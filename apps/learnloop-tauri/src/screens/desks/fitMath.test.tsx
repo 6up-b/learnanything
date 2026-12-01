@@ -4,13 +4,13 @@
 import { describe, expect, it } from "vitest";
 import { MIN_MATH_SCALE, fitDisplayMath } from "./fitMath";
 
-function display(column: number, natural: number): HTMLElement {
+function display(column: number, natural: number, measureScaled = (scale: number) => Math.round(natural * scale)): HTMLElement {
   const root = document.createElement("div");
   root.innerHTML = '<span class="katex-display"><span class="katex">x</span></span>';
   const box = root.querySelector(".katex-display") as HTMLElement;
   const math = root.querySelector(".katex") as HTMLElement;
   Object.defineProperty(box, "clientWidth", { value: column });
-  Object.defineProperty(math, "scrollWidth", { value: natural });
+  Object.defineProperty(math, "scrollWidth", { get: () => math.style.fontSize ? measureScaled(parseFloat(math.style.fontSize) / 1.21) : natural });
   return root;
 }
 
@@ -26,6 +26,12 @@ describe("fitting display math", () => {
     expect(fitDisplayMath(root)).toEqual(["scaled"]);
     expect(parseFloat((root.querySelector(".katex") as HTMLElement).style.fontSize)).toBeCloseTo(1.21 * 0.8, 4);
     expect(MIN_MATH_SCALE).toBe(0.75);
+  });
+
+  it("corrects the fit when scaled glyphs still overflow the column", () => {
+    const root = display(328, 383, (scale) => Math.round(383 * scale) + 6);
+    expect(fitDisplayMath(root)).toEqual(["scaled"]);
+    expect((root.querySelector(".katex") as HTMLElement).scrollWidth).toBeLessThanOrEqual(328);
   });
 
   it("gives one that would go below 0.75 a horizontal scroller instead, at full size", () => {

@@ -358,6 +358,29 @@ it("the section break's quick check opens the check, above the Contents, ready t
   expect(answer.compareDocumentPosition(contentsHeader) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
+it("a desk PDF quick check keeps the draft when minimized and reopened", async () => {
+  backend.withCheck = true;
+  window.localStorage.setItem(`learnloop.reader.position.${SOURCE_ID}`, "s4");
+  await openReader({ windowed: {} });
+  await settle(SETTLED_MS);
+  await scrollTo(2900);
+
+  const toggle = screen.getByRole("button", { name: "quick check" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(toggle);
+  await settle();
+  const answer = screen.getByPlaceholderText("Answer in your own words…") as HTMLTextAreaElement;
+  fireEvent.change(answer, { target: { value: "Probability is useful whenever there is uncertainty." } });
+  fireEvent.click(screen.getByRole("button", { name: "minimize quick check" }));
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(answer.closest("[hidden]")).not.toBeNull();
+  fireEvent.click(toggle);
+  expect(answer.value).toBe("Probability is useful whenever there is uncertainty.");
+  fireEvent.click(screen.getByRole("button", { name: /compare with the source/ }));
+  await settle();
+  expect(screen.getByText("Probability is the logic of uncertainty.")).toBeTruthy();
+});
+
 it("keeps the learner's answer beside the intended answer, and the button names the real shortcut", async () => {
   backend.withCheck = true;
   window.localStorage.setItem(`learnloop.reader.position.${SOURCE_ID}`, "s4");

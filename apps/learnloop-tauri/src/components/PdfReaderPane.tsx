@@ -1288,13 +1288,16 @@ const PdfPage = memo(function PdfPage({
         position: "relative",
         width: widthPx,
         height: widthPx * aspect,
-        background: "#fff",
+        // The page's paper: white unless the surface sets --pdf-paper (the desks set their book paper). The canvas
+        // multiplies onto it, so the PDF's white becomes that paper and its ink stays as printed.
+        background: "var(--pdf-paper, #fff)",
+        isolation: "isolate",
         border: `1px solid ${COLOR.border}`,
         // pdf.js text layer positions glyphs via this variable.
         ["--scale-factor" as string]: String(scale),
       }}
     >
-      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", mixBlendMode: "multiply" }} />
       <div ref={textRef} className="textLayer" style={{ position: "absolute", inset: 0 }} />
       {drawn
         ? blocks

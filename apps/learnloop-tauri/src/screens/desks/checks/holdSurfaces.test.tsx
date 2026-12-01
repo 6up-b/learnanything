@@ -212,6 +212,27 @@ describe("an open check holds every surface it does not list as safe", () => {
     expect(checkTransport.openInline).toHaveBeenCalledTimes(2);
   });
 
+  it("sizes the workbench from the live stage after a delayed recovery", async () => {
+    let finishRecovery!: (value: { administration: null }) => void;
+    const pending = new Promise<{ administration: null }>((resolve) => { finishRecovery = resolve; });
+    mount({ openInline: () => pending });
+    await act(async () => {});
+    const placeholder = document.querySelector(".desk-stage");
+    await act(async () => { finishRecovery({ administration: null }); });
+    await screen.findByTestId("book");
+    const stage = document.querySelector<HTMLElement>("[data-desk-stage]")!;
+    expect(stage).not.toBe(placeholder);
+
+    Object.defineProperties(stage, { clientWidth: { value: 1100 }, clientHeight: { value: 640 } });
+    Object.defineProperty(stage.closest(".desk-shell"), "clientWidth", { value: 1144 });
+    fireEvent(window, new Event("resize"));
+
+    const book = document.querySelector<HTMLElement>('[data-desk-slot-window="fx_w_book"]')!;
+    expect(book.style.width).toBe("511px");
+    expect(book.style.height).toBe("624px");
+    expect(stage.parentElement?.classList.contains("rail")).toBe(true);
+  });
+
   it("the menu waits, says why, and shows nothing of its target", async () => {
     await openedAfterRestart();
     await waitFor(() => expect(held(document.querySelector("[data-note-mark]"))).toBe(true));

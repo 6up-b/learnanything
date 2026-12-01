@@ -354,6 +354,23 @@ function press(key: string, code: string, init: KeyboardEventInit = {}) {
 }
 
 describe("the overview", () => {
+  it("holding alt+o opens the overview once, including repeats after it has opened", async () => {
+    const frames = new ManualFrames();
+    mount(new FixtureDeskServer(), { frameClock: frames, reducedMotion: false });
+    await screen.findByTestId("pane-fx_w_book");
+    alt("KeyO", "o");
+    frames.run(3);
+    alt("KeyO", "o", { repeat: true });
+    frames.run();
+    expect(overviewOn()).toBe(true);
+    alt("KeyO", "o", { repeat: true });
+    frames.run();
+    expect(overviewOn()).toBe(true);
+    alt("KeyO", "o");
+    frames.run();
+    expect(overviewOn()).toBe(false);
+  });
+
   it("alt+o zooms out: every window becomes a preview card; esc zooms back to where it was", async () => {
     const frames = new ManualFrames();
     mount(new FixtureDeskServer(), { frameClock: frames, reducedMotion: false });
@@ -1209,6 +1226,18 @@ describe("the laptop strip (below 1400 px the shelf is a rail; spec §5.6)", () 
 });
 
 describe("RD3b: the companion's summon, dissolve and dock (spec §8.3)", () => {
+  it("holding c leaves the companion open until a fresh press", async () => {
+    mountCompanion();
+    await screen.findByTestId("pane-fx_w_book");
+    selectIn("fx_w_book");
+    press("c", "KeyC");
+    press("c", "KeyC", { repeat: true });
+    await act(async () => { vi.advanceTimersByTime(350); });
+    expect(panel()?.getAttribute("data-companion-mode")).toBe("anchored");
+    press("c", "KeyC");
+    expect(panel()?.className).toContain("leaving-dissolve");
+  });
+
   it("c with a selection opens it anchored at the selection, with the selection as its chip", async () => {
     mountCompanion();
     await screen.findByTestId("pane-fx_w_book");

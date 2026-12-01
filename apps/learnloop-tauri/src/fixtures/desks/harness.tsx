@@ -175,7 +175,7 @@ function NotebookFixture({ search }: { search: string }) {
         <div className="desk-pane-head" style={{ height: 32, boxSizing: "border-box" }}>
           <span>›</span><span>Scratchpads</span>
         </div>
-        <div data-notebook-paper="" style={{ position: "absolute", left: 7, top: 125, width: 542, height: 647, background: "#fdfdfc", border: "1px solid #2a2825", boxSizing: "border-box" }}>
+        <div data-notebook-paper="" style={{ position: "absolute", left: 7, top: 125, width: 542, height: 647, background: "var(--desk-pad-paper)", border: "1px solid #2a2825", boxSizing: "border-box" }}>
           <NotebookBridgeContext.Provider value={host}>
             <WindowScope lifecycle={{ windowId: "fx_w_lesson", state }} hub={DIRECT_HUB}>
               <NotebookFrame owner="lesson:fx_lesson" path="notebooks/lesson.py" title="A slope you can see" style={{ position: "absolute", left: 0, top: 105, right: 0, bottom: 0, height: "auto" }} />

@@ -1,6 +1,6 @@
 // A pad stack window (spec §10.1–§10.9): one window, one scroller, each pad's sticky tab and paper siblings.
 // Tabs of pads passed pile at the top and tabs of pads ahead wait at the bottom; the open tab merges with its
-// paper, and under the `distance` grade curved fillets flare it into the paper as it is revealed. The running
+// paper, and under the `distance` grade the face widens to meet the paper as it is revealed. The running
 // pad is a dated notebook ending in "jot · it lands here by default". Every editable block opens in place;
 // each write goes through the vault's store (applied at once, sent by `pad.apply`). LearnLoop speaks only
 // through gutter marks and their hover cards.
@@ -124,6 +124,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   const openingsKey = openings.join("|");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const padIds = useMemo(() => stackItemKeys(stack, view, openings), [stack, view, openingsKey]);
+  const showTabs = padIds.length > 1;
   useEffect(() => {
     if (paused) return;
     for (const padId of padIds) {
@@ -229,7 +230,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       // Sticky tabs move, so their flow position is read from the paper (the tab sits right above it).
       const paperTop = paper ? paper.getBoundingClientRect().top - base : 0;
       const height = paper?.offsetHeight ?? 0;
-      return { tabTop: paperTop - (tab?.offsetHeight ?? 30), paperTop, paperBottom: paperTop + height };
+      return { tabTop: paperTop - (tab?.offsetHeight ?? 0), paperTop, paperBottom: paperTop + height };
     });
   }, [padIds]);
 
@@ -247,14 +248,14 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       const m = mergeAmount(i, geo, top, h);
       const margin = tabMargin(grade, i, open);
       if (tab) {
-        tab.style.marginLeft = `${margin}px`;
-        tab.style.marginRight = `${margin}px`;
-        tab.style.setProperty("--fillet", grade === "distance" ? m.toFixed(3) : "0");
+        const merge = m.toFixed(3);
+        tab.style.setProperty("--tab-inset", `${grade === "distance" ? margin * (1 - m) : margin}px`);
+        tab.style.setProperty("--merge", merge);
         tab.dataset.merge = m.toFixed(2);
       }
+      // Only the order grade narrows the paper along with its tab.
       if (paper) {
-        paper.style.marginLeft = `${margin}px`;
-        paper.style.marginRight = `${margin}px`;
+        paper.style.marginInline = grade === "order" ? `${margin}px` : "";
       }
     });
     if (now >= 0) setActive(now);
@@ -861,8 +862,6 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             <span className="tl" />
             <span className="tm">{lessonId ? lessonTabMeta(summary) : "opening…"}</span>
           </span>
-          <span className="fl l" />
-          <span className="fl r" />
         </button>
       );
     }
@@ -884,13 +883,11 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           <span className="tl">{first}</span>
           <span className="tm">{state ? tabMeta(state, today) : ""}</span>
         </span>
-        <span className="fl l" />
-        <span className="fl r" />
       </button>
     );
   };
 
-  const minHeight = paperMinHeight(viewport, padIds.length);
+  const minHeight = paperMinHeight(viewport, showTabs ? padIds.length : 0);
   const learnerWords = pads.some((state) => state?.blocks.some(isLearnersWords));
   const cardBlock = card ? store.pads[card.padId]?.blocks.find((block) => block.blockId === card.blockId) ?? null : null;
   const cardProposal = card ? (proposals[card.padId] ?? []).find((each) => each.blockId === card.blockId && each.shown) ?? null : null;
@@ -918,11 +915,11 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           })}
         </div>
       ) : (
-        <div className="pscroller" ref={scrollerRef}>
+        <div className={`pscroller${showTabs ? "" : " no-tabs"}`} ref={scrollerRef}>
           {padIds.map((padId, index) => (
             // An opened lesson keeps its opening's key, so the window that opened it is not remounted.
             <div key={lessons ? lessons.desk.reactKey(padId) : padId} style={{ display: "contents" }}>
-              {tabLabel(pads[index], padId, index)}
+              {showTabs ? tabLabel(pads[index], padId, index) : null}
               {renderPaper(pads[index], padId, index, minHeight)}
             </div>
           ))}

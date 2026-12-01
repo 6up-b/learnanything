@@ -657,6 +657,8 @@ export function DeskShell({
   useSyncExternalStore(store.subscribe, store.getPadVersion);
   const [storeReady, setStoreReady] = useState(store.loaded);
   const ws: Workspace | null = storeReady ? storeWs : null;
+  const recovery = checkDesk.recovery();
+  const desksReady = ws !== null && recovery === "known";
   const wsRef = useMemo(() => ({ get current(): Workspace { return store.ws; } }), [store]);
   const [library, setLibrary] = useState<SourceLibraryCard[] | null>(null);
   const deskKey = `learnloop.desks.current.${vaultKey}`;
@@ -926,29 +928,32 @@ export function DeskShell({
 
   // The stage's size: the window's, less the chrome (or all of it, in focus mode).
   useEffect(() => {
+    if (!desksReady) return;
     const node = stageRef.current;
+    if (!node) return;
+    const shell = node.closest<HTMLElement>(".desk-shell");
     const measure = () => {
-      if (node && node.clientWidth > 0 && node.clientHeight > 0) {
-        const next = { width: node.clientWidth, height: node.clientHeight };
-        const now = stageNow.current;
+      const next = { width: node.clientWidth, height: node.clientHeight };
+      const now = stageNow.current;
+      if (next.width > 0 && next.height > 0 && (next.width !== now.width || next.height !== now.height)) {
         // A zoom's plan holds the rects of the stage it began on: a new size settles it first, so the new
         // layout is laid out at rest and never under transforms computed for the old one.
-        if (controller.active && (next.width !== now.width || next.height !== now.height)) controller.settle();
+        if (controller.active) controller.settle();
         setStage(next);
       }
       // The shelf folds by the desks' own width (the Reader place), not the window's.
-      const shell = node?.closest(".desk-shell") as HTMLElement | null;
       if (shell && shell.clientWidth > 0) setViewportWidth(shell.clientWidth);
     };
     measure();
-    const observer = typeof ResizeObserver === "undefined" || !node ? null : new ResizeObserver(measure);
-    if (observer && node) observer.observe(node);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(node);
+    if (shell) observer?.observe(shell);
     window.addEventListener("resize", measure);
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [ws === null]);
+  }, [desksReady, controller]);
 
   const cam = deskId ? camX[deskId] ?? 0 : 0;
   const visibility = useMemo(() => slotVisibility(cam, slotCount, stage), [cam, slotCount, stage]);
@@ -1714,7 +1719,10 @@ export function DeskShell({
         strip: stripOpenRef.current,
       }, modifiers.read(event));
       if (!resolution || resolution.binding.later) return false;
-      if (!runRef.current(resolution.binding.action)) return false;
+      const action = resolution.binding.action;
+      // Holding a toggle key should never undo the transition started by its first press.
+      const repeatedToggle = event.repeat && (action.kind === "overview" || action.kind === "companion");
+      if (!repeatedToggle && !runRef.current(action)) return false;
       event.preventDefault();
       event.stopPropagation();
       return true;
@@ -1799,6 +1807,7 @@ export function DeskShell({
   }, [controller, commit]);
 
   useEffect(() => {
+    if (!desksReady) return;
     const main = mainRef.current;
     if (!main) return;
     const onWheel = (event: WheelEvent) => {
@@ -1881,7 +1890,7 @@ export function DeskShell({
     };
     main.addEventListener("wheel", onWheel, { passive: false, capture: true });
     return () => main.removeEventListener("wheel", onWheel, { capture: true });
-  }, [ws === null, modifiers, altTracker, timers, controller, beginEnter, beginLeave, endGesture]);
+  }, [desksReady, modifiers, altTracker, timers, controller, beginEnter, beginLeave, endGesture]);
 
   // Ctrl+drag on the stage background scrubs the zoom (320 px is the whole zoom); in the overview a drag
   // on the background pans, and a card dragged farther than 8 px moves.
@@ -2286,6 +2295,7 @@ export function DeskShell({
   // The last pointer position over the stage: `c` with no selection anchors there.
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
+    if (!desksReady) return;
     const stageNode = stageRef.current;
     if (!stageNode) return;
     const onMove = (event: PointerEvent) => {
@@ -2294,7 +2304,7 @@ export function DeskShell({
     };
     stageNode.addEventListener("pointermove", onMove, { passive: true });
     return () => stageNode.removeEventListener("pointermove", onMove);
-  }, [ws === null]);
+  }, [desksReady]);
 
   /** `c` (alt+c while typing) and `shift+c` (spec §8.3): summon at the selection or the cursor, dissolve when
    * anchored, back to the drawer when docked; shift+c to the dock. */
@@ -2401,6 +2411,7 @@ export function DeskShell({
   // …and when the text it is anchored at scrolls away, after its first 250 ms (the companion's own scrolling
   // and the search panel's are not the text's).
   useEffect(() => {
+    if (!desksReady) return;
     const stageNode = stageRef.current;
     if (!stageNode) return;
     const onScroll = (event: Event) => {
@@ -2412,7 +2423,7 @@ export function DeskShell({
     };
     stageNode.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => stageNode.removeEventListener("scroll", onScroll, { capture: true });
-  }, [ws === null, timers, stepCompanion]);
+  }, [desksReady, timers, stepCompanion]);
 
   // Avoid (spec §8.2): when the selection lies under a docked companion, it slides sideways once.
   useEffect(() => {
@@ -3980,12 +3991,11 @@ export function DeskShell({
 
   // Nothing of the desks renders before the recovery read says whether a check is open (an open one's veils come
   // first); a failed read says so and offers to read again, and shows nothing meanwhile (fail closed).
-  const recovery = checkDesk.recovery();
-  if (!ws || recovery !== "known") {
+  if (!desksReady) {
     return (
       <div className="desk-shell" data-desk-shell="" data-check-recovery={recovery}>
         <header className="desk-top"><span className="desk-brand">◇ LearnLoop</span></header>
-        <main className="desk-main"><aside className="desk-shelf" /><section className="desk-stage" ref={stageRef} /></main>
+        <main className="desk-main"><aside className="desk-shelf" /><section className="desk-stage" /></main>
         <footer className="desk-keys">
           {recovery === "failed" ? (
             <span className="note" role="alert">couldn't tell whether a check is open on your desks · <button type="button" onClick={() => checkDesk.retryRecovery()}>try again</button></span>

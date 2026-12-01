@@ -13,8 +13,12 @@
   --desk-t: #d8d8e0;
   --desk-t2: #a8a8b8;
   --desk-t3: #8b8b9d;
+  /* One paper for everything the learner reads and writes on (owner, 2026-11-24): the mockup's book sheet. The pads
+     (the mockup's #fdfdfc) and the original PDF's pages (white, tinted by a multiply layer) take it too, so the
+     scratchpad and the textbook end on the same colour. */
   --desk-paper: #f7f5f0;
-  --desk-pad-paper: #fdfdfc;
+  --desk-pad-paper: var(--desk-paper);
+  --pdf-paper: var(--desk-paper);
   --desk-ink: #1f1e1c;
   --desk-ink2: #55524c;
   --desk-ink3: #7a766e;
@@ -27,6 +31,11 @@
   --desk-cyan: #6ad0e0;
   --desk-search: #2563eb;
   --desk-pen: #2b4fa8;
+  /* Selected text (the owner's choice, 2026-11-24): the salmon of the owner's Firefox theme, measured from the mockup
+     as it showed there. A red-orange laid over the text at 40 %, as Firefox draws it: the paper turns salmon and the
+     ink under it turns a dark red-brown that still reads. Not multiply (the ink would stay black, a different look)
+     and not add (black plus salmon is salmon: the text would vanish). */
+  --desk-selection: rgba(255, 95, 75, 0.4);
   /* the goal lens (§12.3; the goal variant's five tokens) */
   --desk-gl: #5b4a9a;
   --desk-gl-sup: rgba(91,74,154,.34);
@@ -68,6 +77,8 @@
 :where(.desk-sliver) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .desk-shell kbd { font: 500 10.5px var(--desk-mono); color: var(--desk-t); }
 .desk-shell :focus-visible { outline: 1px solid var(--desk-amber); outline-offset: 2px; }
+/* :where keeps it weakest, so the rules that hide a selection (the pen lasso, .noselect-canvas) still win. */
+:where(.desk-shell) ::selection { background: var(--desk-selection); color: inherit; }
 
 /* Source and video windows read on paper (spec §4.2, §7.1): the Reader's palette variables, remapped
    inside the window, and the book's prose in Literata. */
@@ -103,6 +114,7 @@
 /* A source window's own lines above its sheet (the view switch, the detour strip and its way back, side by side's
    notice) sit on the window's dark, not on the paper: they take the desk's dark tokens, so the crumbs read. */
 .desk-pane[data-window-kind="source"] [data-window-source-bar],
+.desk-pane[data-window-kind="video"] [data-window-source-bar],
 .desk-pane[data-window-kind="source"] nav[aria-label="Detour"],
 .desk-pane[data-window-kind="source"] [data-sbs-notice] {
   color-scheme: dark;
@@ -112,6 +124,12 @@
   --amber: var(--desk-amber);
   --amber-link: var(--desk-amber);
   --border: var(--desk-line);
+}
+.desk-pane [data-window-source-bar] {
+  --bg: var(--desk-shell);
+  --elev: var(--desk-shell2);
+  --input: #1d1d21;
+  --border-strong: var(--desk-line2);
 }
 /* The learner's words in a window's margin (spec §7.1 "› for the learner's words"): the glyph is drawn by CSS, so a
    selection over the passage never quotes it. */
@@ -169,6 +187,20 @@
 .desk-main.rail { grid-template-columns: 44px minmax(0, 1fr); }
 
 .desk-stage { position: relative; overflow: hidden; background: #0a0a0b; min-width: 0; min-height: 0; }
+
+/* Keep the check in the PDF viewport, above the isolated page canvases. */
+.desk-pdf-quick-check { position: sticky; bottom: 0; z-index: 9; flex: none; height: 0; margin-top: -12px; }
+.desk-pdf-quick-check > section {
+  position: absolute; bottom: 8px; right: 0; width: max-content; max-width: min(100%, 440px);
+  background: var(--desk-paper); color: var(--desk-ink); border: 1px solid #bcb1cd; border-radius: 4px;
+  box-shadow: 0 4px 16px #0003;
+}
+.desk-pdf-quick-check > section > button {
+  display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 5px 9px;
+  border: 0; border-radius: 3px; background: transparent; color: #5b4a9a; font: 11px var(--desk-mono); cursor: pointer;
+}
+.desk-pdf-quick-check > section > button:hover { background: #ebe5f4; }
+.desk-pdf-quick-check-body { max-height: 60cqh; overflow: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
 
 /* A window sits at its slot: left and top move over .45 s as the strip slides or the desk changes. */
 .desk-window {
@@ -524,29 +556,33 @@
 .desk-pads .pinfo-pop .none { margin-top: 6px; color: var(--desk-t3); }
 .desk-pads .pscroller { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 8px; }
 .desk-pads .ptab {
-  /* A block button shrinks to its text; the tab fills its row between the margins the merge writes. */
-  position: sticky; z-index: 3; display: block; width: -webkit-fill-available; width: stretch; height: 30px; box-sizing: border-box; padding-top: 4px;
-  background: #1a1a1c; transition: margin .25s var(--desk-ease); text-align: left;
+  --merge: 0;
+  position: sticky; z-index: 3; display: flex; flex-direction: column; width: 100%; height: 30px; box-sizing: border-box; padding-top: 4px;
+  background: #1a1a1c; text-align: left;
 }
 .desk-pads .ptab .sheet {
-  position: relative; display: flex; gap: 8px; align-items: baseline; min-width: 0; height: 26px; box-sizing: border-box; padding: 4px 10px 0;
-  background: #e9e6de; border: 1px solid #4a4740; border-bottom-color: #2a2825; border-radius: 6px; color: #3b3832; font-size: 11px; overflow: hidden; white-space: nowrap;
+  --lower-radius: calc(6px * (1 - var(--merge)));
+  position: relative; display: flex; gap: 8px; align-items: baseline; min-width: 0; flex: 1; padding: 4px 10px 0;
+  margin-inline: var(--tab-inset, 0px); transition: margin .25s var(--desk-ease);
+  background: color-mix(in srgb, #e9e6de, var(--desk-pad-paper) calc(var(--merge) * 100%));
+  border: 1px solid color-mix(in srgb, #4a4740, #2a2825 calc(var(--merge) * 100%));
+  border-bottom-color: rgb(42 40 37 / calc(1 - var(--merge)));
+  border-radius: 6px 6px var(--lower-radius) var(--lower-radius);
+  color: #3b3832; font-size: 11px; white-space: nowrap;
 }
-.desk-pads .ptab.open .sheet { background: var(--desk-pad-paper); border-color: #2a2825; border-bottom-color: transparent; border-radius: 6px 6px 0 0; height: 28px; }
+.desk-pads .ptab:focus-visible { outline: none; }
+.desk-pads .ptab:focus-visible .sheet { outline: 1px solid var(--desk-amber); outline-offset: 2px; }
 .desk-pads .ptab .kept { color: var(--desk-amber-ink); }
-.desk-pads .ptab .tt { color: #2a2825; flex: none; font-weight: 500; }
+.desk-pads .ptab .tt { color: #2a2825; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .desk-pads .ptab.open .tt { color: var(--desk-amber-ink); }
 .desk-pads .ptab .tl { color: #8a857a; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.desk-pads .ptab .tm { color: #9a968e; font-size: 10px; flex: none; }
+.desk-pads .ptab .tm { color: #9a968e; font-size: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .desk-pads .ptab.open .tm { color: var(--desk-amber-ink); }
-/* The fillets: as the tab merges, curved corners flare it into its paper (opacity = m, written per tab). */
-.desk-pads .ptab .fl { position: absolute; bottom: 0; width: 10px; height: 10px; opacity: var(--fillet, 0); pointer-events: none; }
-.desk-pads .ptab .fl.l { left: -10px; background: radial-gradient(circle at 0 0, transparent 9px, var(--desk-pad-paper) 10px); }
-.desk-pads .ptab .fl.r { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9px, var(--desk-pad-paper) 10px); }
 .desk-pads .paper {
   box-sizing: border-box; padding: 8px 10px 16px 12px; background: var(--desk-pad-paper); color: var(--desk-ink);
   border: 1px solid #2a2825; border-top: 0; border-radius: 0 0 6px 6px; transition: margin .25s var(--desk-ease);
 }
+.desk-pads .pscroller.no-tabs > div > .paper { border-top: 1px solid #2a2825; border-radius: 6px; }
 .desk-pads .paper .day { margin: 6px 0 4px 46px; padding-bottom: 3px; border-bottom: 1px solid #ebe6db; color: var(--desk-amber-ink); font-size: 10px; letter-spacing: .1em; }
 .desk-pads .pb { position: relative; display: flex; gap: 0; padding: 3px 0; border-radius: 6px; transition: background .18s, color .18s; }
 .desk-pads .pb .gut { flex: none; width: 46px; box-sizing: border-box; padding: 3px 6px 1px; text-align: right; color: #6a5aa8; font-size: 11px; }

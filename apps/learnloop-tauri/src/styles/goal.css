@@ -122,6 +122,48 @@
 /* ── the path view ── */
 .desk-shell .ovl.gpath { position: fixed; z-index: 60; left: 300px; right: 60px; top: 70px; bottom: 120px; display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; background: var(--gl-elev); border: 1px solid var(--gl-bd2); border-radius: 4px; box-shadow: 0 24px 70px rgba(0, 0, 0, .6); color: #eee; font-family: var(--desk-mono); outline: none; }
 .desk-shell .ovl.gpath .gp-l { padding: 22px 22px; border-right: 1px solid #262626; overflow: auto; }
+.desk-shell .desk-book-path {
+  --text: var(--desk-t);
+  --dim: var(--desk-t2);
+  --faint: var(--desk-t2);
+  --bg: var(--desk-shell);
+  --elev: var(--desk-shell2);
+  --border: var(--desk-line2);
+  --amber-link: var(--desk-amber);
+  color-scheme: dark;
+}
+.desk-book-path-route { min-height: 0; display: flex; flex-direction: column; }
+.desk-book-path-next { padding: 20px 50px 14px 20px; border-bottom: 1px solid var(--desk-line2); }
+.desk-book-path-next .act { white-space: normal; text-align: left; }
+.desk-book-path-here { color: var(--desk-ll); margin-bottom: 8px; }
+.desk-book-path-next p { margin: 8px 0 0; color: var(--desk-t2); line-height: 1.5; }
+.desk-book-path-outline { position: relative; min-height: 0; overflow: auto; padding: 15px 20px 20px; }
+.desk-book-path-row { position: relative; border-left: 2px solid transparent; }
+.desk-book-path-row.here { border-left-color: var(--desk-amber); background: #25222b; }
+.desk-book-path-row > button {
+  display: grid; grid-template-columns: 8ch minmax(0, 1fr) auto; align-items: baseline; gap: 10px;
+  width: 100%; border: 0; background: transparent; color: var(--desk-t); text-align: left; padding: 8px; cursor: pointer; font: inherit;
+}
+.desk-book-path-row > button:hover { background: #303036; }
+.desk-book-path-row:has(details) > button { padding-right: 9ch; }
+.desk-book-path-location { color: #9fc2ff; font-size: 10px; }
+.desk-book-path-state, .desk-book-path-row.optional > button { color: var(--desk-t2); }
+.desk-book-path-state { font-size: 10px; }
+.desk-book-path-row details { color: var(--desk-t2); font-size: 11px; }
+.desk-book-path-row details[open] { padding: 0 8px 6px 18px; }
+.desk-book-path-row details p { margin: 4px 0; }
+.desk-book-path-row summary { position: absolute; right: 8px; top: 8px; }
+.desk-book-path-row summary, .desk-book-path-alternatives summary { cursor: pointer; }
+.desk-book-path-row details button { margin: 0 10px 4px 0; border: 0; background: transparent; color: var(--desk-amber); padding: 0; cursor: pointer; }
+.desk-book-path-alternatives { margin-top: 14px; color: var(--desk-ll); }
+@media (max-width: 760px) {
+  .desk-shell .ovl.gpath.desk-book-path {
+    inset: 60px 12px 40px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  }
+  .desk-shell .desk-book-path .gp-l { max-height: 33vh; padding: 12px 44px 12px 12px; border: 0; border-bottom: 1px solid var(--desk-line2); }
+  .desk-book-path-next { padding: 10px 12px; }
+  .desk-book-path-outline { padding: 12px; }
+}
 .desk-shell .ovl.gpath h3 { font: 500 19px/1.35 var(--desk-book); color: #f1eff7; margin: 6px 0 6px; }
 .desk-shell .gp-scope, .desk-shell .gp-unm, .desk-shell .gp-ready { font: 11px/1.55 var(--desk-mono); color: var(--desk-t2); margin-bottom: 12px; }
 .desk-shell .gp-scope b { color: var(--desk-t); font-weight: 500; }
