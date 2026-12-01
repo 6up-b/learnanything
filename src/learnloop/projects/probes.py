@@ -63,6 +63,7 @@ from learnloop.projects.ai_contracts import (
 )
 from learnloop.ai.output_budget import output_budget
 from learnloop.projects.ai_runtime import ROLE_TASK, PaidCalls, PlannedCall, ProjectRoute
+from learnloop.projects.answer_contracts import candidate_contract, closed_book_contract, grade_contract
 from learnloop.projects.capture import BundleIntegrityError, estimate_tokens, load_bundle, parse_hunks
 from learnloop.projects.experiment_store import ProjectStore, store_path
 
@@ -106,6 +107,14 @@ class ProbeStateError(ValueError):
 
 class GenerationError(ValueError):
     """A generation stage failed for a reason whose message is safe to show."""
+
+
+def _contract_failure(info):
+    if info.reason == "schema_failed":
+        return AIInvalidOutput("The project model correction could not be parsed")
+    if info.reason == "deadline":
+        return AITurnTimeout("The time box ran out before the project model correction")
+    return GenerationError("project model answer incomplete; the stage stays pending")
 
 
 def safe_error(exc: BaseException) -> str:
@@ -526,6 +535,8 @@ def grade_items(
         purpose=PROBE_GRADING_PURPOSE,
         prompt=prompt,
         result_model=ProbeGrades,
+        contract=grade_contract(item["key"] for item in items),
+        failure=_contract_failure,
         output_tokens=route.output_tokens or grading_output_tokens(len(items)),
         diff_id=diff_id,
         disclosure={
@@ -672,6 +683,8 @@ def _author(
         purpose=PROBE_AUTHORING_PURPOSE,
         prompt=prompt,
         result_model=ProbeCandidates,
+        contract=candidate_contract(context.candidate_count),
+        failure=_contract_failure,
         output_tokens=route.output_tokens or authoring_output_tokens(config),
         candidates=config.project.candidates_per_diff,
         diff_id=diff["id"],
@@ -744,6 +757,8 @@ def _closed_book(
         purpose=CLOSED_BOOK_PURPOSE,
         prompt=prompt,
         result_model=ClosedBookAnswers,
+        contract=closed_book_contract(keys),
+        failure=_contract_failure,
         output_tokens=route.output_tokens or closed_book_output_tokens(len(keys)),
         diff_id=diff["id"],
         disclosure={
