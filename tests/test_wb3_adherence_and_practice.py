@@ -10,13 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from learnloop.adherence.ambient import build_ambient_thread
-from learnloop.adherence.cliffhangers import latest_cliffhanger, record_cliffhanger
-from learnloop.adherence.deferrals import active_deferred_item_ids, defer_item
-from learnloop.adherence.ignition import build_launch_surface
-from learnloop.adherence.pause_days import active_pause_days, compute_humane_streak, set_pause_day
-from learnloop.adherence.rings import compute_28d_trends, compute_daily_rings
-from learnloop.adherence.wrap_up import build_wrap_up_summary
+from learnloop.daily_plan.adherence.ambient import build_ambient_thread
+from learnloop.daily_plan.adherence.cliffhangers import latest_cliffhanger, record_cliffhanger
+from learnloop.daily_plan.adherence.deferrals import active_deferred_item_ids, defer_item
+from learnloop.daily_plan.adherence.ignition import build_launch_surface
+from learnloop.daily_plan.adherence.pause_days import active_pause_days, compute_humane_streak, set_pause_day
+from learnloop.daily_plan.adherence.rings import compute_28d_trends, compute_daily_rings
+from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
+from learnloop.algorithm_versions import WB3_ALGORITHM_VERSION
 from learnloop.companion.hunch import (
     format_question_with_hunch,
     get_motivation_anchor,
@@ -24,7 +25,7 @@ from learnloop.companion.hunch import (
 )
 from learnloop.db.connection import connect
 from learnloop.figures.overlay_step import AMBER_DASHED_STYLE, OverlayStepError, build_learner_step_overlay
-from learnloop.practice.reactions import (
+from learnloop.attempts.reactions import (
     format_reactions_for_llm_context,
     reactions_for_attempt,
     record_attempt_reaction,
@@ -293,7 +294,7 @@ def test_attempt_reactions_isolation_return_bridge_and_plain_word_rendering(conn
     assert plain == "answered right, marked: parroting, already solid"
     assert format_reactions_for_llm_context(["fuzzy_why"], attempt_correctness=0.4) == "missed, marked: fuzzy why"
 
-    # Verify blind grader modules do not import learnloop.practice.reactions.
+    # Verify blind grader modules do not import learnloop.attempts.reactions.
     blind_grader_path = Path(__file__).resolve().parents[1] / "src" / "learnloop" / "attempts" / "blind_grading.py"
     if blind_grader_path.exists():
         assert "attempt_reactions" not in blind_grader_path.read_text(encoding="utf-8")

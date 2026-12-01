@@ -13,7 +13,7 @@ from typing import Any
 
 from pydantic import Field, model_validator
 
-from learnloop.knowledge_map.transparency import (
+from learnloop.curriculum.knowledge_map_transparency import (
     capability_receipts,
     delta_snapshot,
     dependency_cone,

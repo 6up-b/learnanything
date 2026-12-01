@@ -19,17 +19,17 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from learnloop.adherence.ambient import build_ambient_thread
-from learnloop.adherence.cliffhangers import MAX_CLIFFHANGER_CHARS, record_cliffhanger
-from learnloop.adherence.deferrals import defer_item
-from learnloop.adherence.ignition import build_launch_surface
-from learnloop.adherence.pause_days import compute_humane_streak, set_pause_day
-from learnloop.adherence.wrap_up import build_wrap_up_summary
+from learnloop.daily_plan.adherence.ambient import build_ambient_thread
+from learnloop.daily_plan.adherence.cliffhangers import MAX_CLIFFHANGER_CHARS, record_cliffhanger
+from learnloop.daily_plan.adherence.deferrals import defer_item
+from learnloop.daily_plan.adherence.ignition import build_launch_surface
+from learnloop.daily_plan.adherence.pause_days import compute_humane_streak, set_pause_day
+from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
 from learnloop.clock import SystemClock
 from learnloop.companion.hunch import get_motivation_anchor
 from learnloop.db.connection import connect
 from learnloop.figures.overlay_step import OverlayStepError, build_learner_step_overlay
-from learnloop.practice.reactions import record_attempt_reaction
+from learnloop.attempts.reactions import record_attempt_reaction
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError

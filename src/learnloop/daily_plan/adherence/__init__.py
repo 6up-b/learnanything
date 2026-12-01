@@ -1,13 +1,13 @@
 """Daily Adherence, Habit Architecture & Practice Craft (WB3 DA1–DA5)."""
 
-from learnloop.adherence.ambient import build_ambient_thread
-from learnloop.adherence.cliffhangers import (
+from learnloop.daily_plan.adherence.ambient import build_ambient_thread
+from learnloop.daily_plan.adherence.cliffhangers import (
     MAX_CLIFFHANGER_CHARS,
     latest_cliffhanger,
     recent_cliffhangers,
     record_cliffhanger,
 )
-from learnloop.adherence.deferrals import (
+from learnloop.daily_plan.adherence.deferrals import (
     BACKOFF_SCHEDULE_DAYS,
     TRIAGE_STATES,
     TRIAGE_THRESHOLD,
@@ -16,13 +16,13 @@ from learnloop.adherence.deferrals import (
     defer_item,
     latest_deferral,
 )
-from learnloop.adherence.ignition import (
+from learnloop.daily_plan.adherence.ignition import (
     EVERGREEN_CADENCE_ACTIVE_DAYS,
     EVERGREEN_ESTIMATED_SECONDS,
     EVERGREEN_MIN_AGE_DAYS,
     build_launch_surface,
 )
-from learnloop.adherence.pause_days import (
+from learnloop.daily_plan.adherence.pause_days import (
     DEFAULT_FRESH_START_GAP_DAYS,
     PAUSE_ACTIONS,
     PAUSE_REASONS,
@@ -32,13 +32,13 @@ from learnloop.adherence.pause_days import (
     compute_humane_streak,
     set_pause_day,
 )
-from learnloop.adherence.rings import (
+from learnloop.daily_plan.adherence.rings import (
     DEFAULT_RECALL_TARGET,
     TREND_DELTA_THRESHOLD,
     compute_28d_trends,
     compute_daily_rings,
 )
-from learnloop.adherence.wrap_up import (
+from learnloop.daily_plan.adherence.wrap_up import (
     SHARP_CORRECTNESS_THRESHOLD,
     SOLID_RETRIEVABILITY_THRESHOLD,
     build_wrap_up_summary,

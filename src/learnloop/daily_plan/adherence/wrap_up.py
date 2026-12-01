@@ -11,7 +11,7 @@ import sqlite3
 from datetime import date, datetime
 from typing import Any
 
-from learnloop.adherence.cliffhangers import latest_cliffhanger
+from learnloop.daily_plan.adherence.cliffhangers import latest_cliffhanger
 from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.scheduling import fsrs
 

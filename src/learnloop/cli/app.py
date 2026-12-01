@@ -5244,7 +5244,7 @@ def ambient_status(
     json_output: Annotated[bool, typer.Option("--json", help="Emit JSON for desktop/Wayland bars.")] = False,
 ) -> None:
     """Return one rotating active learning thread (never a numeric debt count) for ambient bars."""
-    from learnloop.adherence.ambient import build_ambient_thread
+    from learnloop.daily_plan.adherence.ambient import build_ambient_thread
 
     repository = _repository(_root(vault))
     with repository.connection() as connection:

@@ -20,7 +20,7 @@ from learnloop.desks.posture import (
     set_desk_posture,
     set_goal_posture,
 )
-from learnloop.knowledge_map.transparency import (
+from learnloop.curriculum.knowledge_map_transparency import (
     capability_receipts,
     delta_snapshot,
     dependency_cone,

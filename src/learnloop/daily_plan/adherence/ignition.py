@@ -17,10 +17,10 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from learnloop.adherence.cliffhangers import latest_cliffhanger
-from learnloop.adherence.deferrals import active_deferred_item_ids
-from learnloop.adherence.pause_days import active_activity_days, compute_humane_streak
-from learnloop.adherence.rings import compute_28d_trends, compute_daily_rings
+from learnloop.daily_plan.adherence.cliffhangers import latest_cliffhanger
+from learnloop.daily_plan.adherence.deferrals import active_deferred_item_ids
+from learnloop.daily_plan.adherence.pause_days import active_activity_days, compute_humane_streak
+from learnloop.daily_plan.adherence.rings import compute_28d_trends, compute_daily_rings
 from learnloop.algorithm_versions import wb3_on
 from learnloop.clock import Clock
 from learnloop.recognition.setup_only import build_setup_only_prompt
