@@ -4,18 +4,27 @@ from learnloop.ai.structured_contracts import Predicate, contract_of, last_answe
 from learnloop.router import requests as rq
 
 
-def answer_contract(request):
+def _schema_parser(answer, request):
+    version = request.llm_schema_version
+    if version == rq.LLM_POLICY_SCHEMA:
+        return rq.parse_llm_policy(answer, request)
+    if version == rq.LLM_POLICY_RESTRAINT_SCHEMA:
+        return rq.parse_llm_policy_restraint(answer)
+    if version == rq.LLM_RESTRAINT_SCHEMA:
+        return rq.parse_llm_restraint(answer)
+    return rq.parse_llm_choice(answer, request)
+
+
+def answer_contract(request, parse=None):
+    """The caller's own parser as the predicate: a correction is asked for exactly what that parser refuses. A
+    request object made for one call (the follow-up gate's, which carries no options) is parsed only by its caller's
+    parser; the schema's default parser is for callers that pass none."""
+
+    parser = parse or _schema_parser
+
     def holds(answer):
         try:
-            version = request.llm_schema_version
-            if version == rq.LLM_POLICY_SCHEMA:
-                rq.parse_llm_policy(answer, request)
-            elif version == rq.LLM_POLICY_RESTRAINT_SCHEMA:
-                rq.parse_llm_policy_restraint(answer)
-            elif version == rq.LLM_RESTRAINT_SCHEMA:
-                rq.parse_llm_restraint(answer)
-            else:
-                rq.parse_llm_choice(answer, request)
+            parser(answer, request)
         except rq.RouterResponseInvalid:
             return False
         return True

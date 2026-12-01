@@ -64,3 +64,20 @@ def test_router_missing_optional_sensor_rows_stay_valid(tmp_path):
     result, accepted = run(client)
     assert result.status == RR.ANSWERED and accepted == answer
     assert len(client.requests) == 1
+
+
+def test_the_contract_is_the_callers_own_parser():
+    # The follow-up gate's request carries no options (only its caller's parser can read the answer): the predicate
+    # is that parser, never the schema's default, which would fail the component on the missing options.
+    from types import SimpleNamespace
+
+    from learnloop.ai.structured_contracts import first_failure
+    from learnloop.daily_plan.router_answer_contracts import answer_contract
+    from learnloop.router import requests as rq
+    from tests.router_contract_helpers import router_variants
+
+    request, good, bad = router_variants()[4]
+    bare = SimpleNamespace(llm_schema_version=request.llm_schema_version, llm_prompt=request.llm_prompt)
+    contract = answer_contract(bare, lambda raw, _request: rq.parse_llm_policy_restraint(raw))
+    assert first_failure(contract, good) is None
+    assert first_failure(contract, bad) is not None

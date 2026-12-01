@@ -683,10 +683,12 @@ def _llm_budget(vault: Any, client: Any) -> int:
 
 def call_llm(
     runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float,
-    purpose: str = rq.PURPOSE,
+    purpose: str = rq.PURPOSE, parse: Any = None,
 ) -> tuple[ComponentResult, Any]:
     """Ask the router LLM one decision's structured question. Returns the result
-    and the raw answer object (None on failure)."""
+    and the raw answer object (None on failure). ``parse(raw, request)`` is the
+    caller's own parser, the one-correction contract's predicate (default: the
+    parser of the request's schema)."""
 
     from learnloop.ai.errors import AIOutputTruncated
     from learnloop.ai.execution import call_labels, generation_limit, requested_reasoning_effort
@@ -752,7 +754,7 @@ def call_llm(
         else:
             try:
                 answer = checked_structured_call(
-                    first_prompt=prompt, contract=answer_contract(request), send=send, checkpoint=None,
+                    first_prompt=prompt, contract=answer_contract(request, parse), send=send, checkpoint=None,
                     recovery=RecoveryAllowance(admit=lambda: active_request_gate() is not None,
                                                remaining_seconds=remaining,
                                                readmit=readmission(vault, repository, request)),

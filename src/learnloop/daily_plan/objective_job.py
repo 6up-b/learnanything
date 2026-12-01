@@ -170,7 +170,10 @@ def _objective_job(entry: Prefetch, *, runtime: RouterRuntime, vault: Any, sqlit
             budget = entry.remaining(runtime.clock())
             call = call_decider if name == DECIDER else call_llm
             try:
-                result, raw = call(runtime, vault, repository, request, card_hash=material.get("card_hash"), budget=budget)
+                # The LLM's correction asks again only for what this parser refuses (its contract is the parser).
+                extra = {"parse": parse} if name == LLM else {}
+                result, raw = call(runtime, vault, repository, request, card_hash=material.get("card_hash"),
+                                   budget=budget, **extra)
                 if result.status == ANSWERED:
                     try:
                         result.parsed = parse(raw, request)
