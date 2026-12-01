@@ -101,7 +101,7 @@ def score_rows(connection: Any, vault: Any, repository: Any) -> list[dict[str, A
         if attempt is None:
             rows.append({**row, "status": "pending", "detail": {"why": "no_attempt"}})
             continue
-        if not attempt.eligible:
+        if not attempt.eligibility.score.eligible:
             rows.append({**row, "attempt_id": attempt.attempt_id, "status": "excluded",
                          "detail": {"why": attempt.reason}})
             continue
