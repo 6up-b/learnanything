@@ -27,7 +27,9 @@ import numpy as np
 from learnloop.ai.execution import content_key
 from learnloop.ai.errors import AIInvalidOutput
 from learnloop.ai.spend import SpendCaps
-from learnloop.ai.structured_contracts import Predicate, RecoveryAllowance, checked_structured_call
+from learnloop.ai.structured_contracts import (
+    LastAnswer, Predicate, RecoveryAllowance, checked_structured_call, last_answer_or,
+)
 from learnloop.ai.transport import execute_structured_operation, render_structured_prompt
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
@@ -494,15 +496,20 @@ def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, An
                 isolated=True, check=check, timeout_seconds=attempt.timeout_seconds if attempt.ordinal else None,
             )
 
-    return checked_structured_call(
-        first_prompt=prompt, contract=prerequisite_draft_contract(owes_edge=bool(context.get("asking_learning_objective"))),
-        send=send, checkpoint=None,
-        # Each attempt enters TextBudget again; its physical-request collector
-        # also admits schema repairs before they can be sent.
-        recovery=RecoveryAllowance(admit=lambda: True,
-                                   remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
-        failure=lambda _: AIInvalidOutput("the model returned an empty prerequisite draft"),
-    )
+    try:
+        return checked_structured_call(
+            first_prompt=prompt, contract=prerequisite_draft_contract(owes_edge=bool(context.get("asking_learning_objective"))),
+            send=send, checkpoint=None,
+            # Each attempt enters TextBudget again; its physical-request collector
+            # also admits schema repairs before they can be sent.
+            recovery=RecoveryAllowance(admit=lambda: True,
+                                       remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+            failure=last_answer_or(lambda _: AIInvalidOutput("the model returned an empty prerequisite draft")),
+        )
+    except LastAnswer as last:
+        # Owner rule: after the one correction the call ends where it ended before the contract, which accepted the
+        # draft as returned (refactor bug ledger SC-2 records that as its own defect).
+        return last.answer
 
 
 PREREQUISITE_DRAFT_CONTRACT = tuple(

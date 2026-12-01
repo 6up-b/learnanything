@@ -164,11 +164,15 @@ def call_receipts(repo, purpose):
             "SELECT * FROM model_call_receipts WHERE purpose = ? ORDER BY rowid", (purpose,))]
 
 
-def test_twice_bad_never_sends_the_queued_third_answer(content_call):
+def test_twice_bad_never_sends_the_queued_third_answer(content_call, request):
     case = content_call
     client = AnswerSequence(case.bad, case.bad, case.good)
-    with pytest.raises(case.error):
-        case.call(client)
+    if request.node.callspec.params["content_call"] == "prerequisite":
+        # Before the contract a prerequisite draft was accepted as returned: after the correction it still is.
+        assert case.call(client) == case.bad
+    else:
+        with pytest.raises(case.error):
+            case.call(client)
     assert len(client.requests) == 2 and client.answers == [case.good]
     with case.repo.connection() as connection:
         assert connection.execute("SELECT count(*) FROM model_work_checkpoints").fetchone()[0] == 0
@@ -269,6 +273,17 @@ def test_passage_daily_limit_counts_rejected_answers(tmp_path, limit):
     else:
         invoke()
     assert len(client.requests) == limit
+
+
+def test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract():
+    """After the one correction the draft is returned as the model gave it, as before step 8 (no failure)."""
+
+    blank = draft(concept_title=" \n")
+    client = AnswerSequence(blank, blank, draft())
+    spend = ReviewSpend(SpendCaps(), price_per_million=1)
+    context = {"named": "eigenvectors", "asking_learning_objective": {"title": "SVD", "statement": "Explain SVD."}}
+    assert draft_prerequisite(TextBudget(spend), client, context) == blank
+    assert len(client.requests) == 2 and spend.budget.used.calls == 2
 
 
 def test_prerequisite_retry_cap_refuses_second_request():

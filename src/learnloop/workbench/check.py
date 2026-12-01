@@ -316,7 +316,8 @@ class CheckRoute:
                                        result_model=result_model or WorkbenchCheckOutputV1,
                                        output_tokens=self.route.output_tokens,
                                        metadata={"assist_id": assist_id, "prompt_version": prompt_version},
-                                       contract=contract)
+                                       # After the one correction the last answer is published as before the contract.
+                                       contract=contract, incomplete="default")
         except SpendLimitExceeded:
             problem = self.problem() if contract is not None else None
             if problem is not None:

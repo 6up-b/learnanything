@@ -36,30 +36,14 @@ def test_empty_comparison_is_corrected_before_publication(tmp_path, by_point):
     assert len(client.requests) == 2
 
 
-@pytest.mark.parametrize("by_point", [False, True])
-def test_twice_empty_comparison_fails_without_publication(tmp_path, by_point):
-    _vault, repository, empty, run = comparison_case(tmp_path / "vault", by_point)
-    client = ComparisonSequence(empty, empty, "good")
-    result = run(client)
-    assert result.status == "failed: AIInvalidOutput"
-    assert result.comparison_id is None and len(client.requests) == 2
-    assert len(client.answers) == 1
-    with repository.connection() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM source_comparisons").fetchone()[0] == 0
-        assert connection.execute("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose='source_compare'").fetchone()[0] == 0
-    assert all(r["status"] == "failed" for r in receipts(repository, "source_compare")
-               if r["parent_call_id"] is None)
-
-
-def test_twice_omitted_steps_never_publish_a_check_or_take_third_slot(tmp_path):
+def test_twice_omitted_steps_publish_the_check_as_before_the_contract(tmp_path):
     _vault, repository, _session, _steps, empty, good, run = check_case(tmp_path)
     client = AnswerSequence(empty, empty, good)
     result = run(client)
-    assert (result.status, result.reason) == ("unavailable", "check_failed")
+    assert result.status == "ready"
     assert len(client.requests) == 2 and len(client.answers) == 1
     with repository.connection() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM help_assists WHERE assist_kind='check'").fetchone()[0] == 0
-        assert connection.execute("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose='workbench_check'").fetchone()[0] == 0
+        assert connection.execute("SELECT COUNT(*) FROM help_assists WHERE assist_kind='check'").fetchone()[0] == 1
 
 
 def test_workbench_correction_cannot_exceed_session_cap(tmp_path):
@@ -177,7 +161,7 @@ def test_workbench_accounting_identity_and_receipt_recovery(tmp_path):
     assert resumed.calls.budget.used.calls == 0 and len(client.requests) == 2
 
 
-def test_workbench_invalid_checkpoint_and_completed_receipt_are_not_reused(tmp_path):
+def test_workbench_saved_answer_is_reused_free_without_the_contract(tmp_path):
     vault, repository, session, steps, empty, good, _run = check_case(tmp_path)
     client = AnswerSequence(empty, good)
     kwargs = dict(assist_id="stable-request")
@@ -188,9 +172,8 @@ def test_workbench_invalid_checkpoint_and_completed_receipt_are_not_reused(tmp_p
 
     assert route().ask("Read supplied steps 1 and 2.", **kwargs) == empty
     resumed = route()
-    assert resumed.ask("Read supplied steps 1 and 2.", **kwargs, contract=check_contract(steps)) == good
-    assert resumed.calls.totals.recovered == 0
-    assert len(client.requests) == 2 and client.requests[0].prompt == client.requests[1].prompt
+    assert resumed.ask("Read supplied steps 1 and 2.", **kwargs, contract=check_contract(steps)) == empty
+    assert resumed.calls.totals.recovered == 1 and len(client.requests) == 1
 
 
 @pytest.mark.parametrize("by_point", [False, True])

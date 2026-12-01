@@ -193,3 +193,16 @@ owner vault was accessed. No vault reference was regenerated and CLAUDE.md was
 not edited. Git add/commit were not attempted as instructed; there is no new
 commit and no post-commit identity run to perform. Identity pins are run against
 the final source instead. Scratch is removed before handoff.
+
+## Fix round (Dec 1): after the correction, the pre-contract path
+
+The landing gate found two e0 tests (`test_e0_review_round3.py::test_f20_*`) failing: before this step a comparison
+whose answer had no lines was accepted (the ranking is the compared sources), and the contract made it
+`compare_failed`. Owner rule: after the one re-ask the call ends where it ended before. Source comparison (both forms)
+and the workbench checks now call `PaidCalls.call(..., incomplete="default")`: after the spent correction the last
+answer takes the pre-contract handling (quote verification and publication; the check published), both receipts kept,
+and a saved answer is reused without the contract. Tests: the two e0 tests pass unchanged;
+`test_twice_empty_comparison_goes_on_as_before_the_contract`, `test_twice_omitted_steps_publish_the_check_as_before_the_contract`
+and `test_workbench_saved_answer_is_reused_free_without_the_contract` replace the tests that pinned the failure. With
+the fix reverted the e0 pair and the two workbench tests failed; the comparison test passed there too (its fixture's
+empty answer is published either way), so the e0 pair is that family's fail-first.
