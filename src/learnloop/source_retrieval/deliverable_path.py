@@ -773,9 +773,11 @@ def judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | Non
     library = SC.Library(vault, repository)
     sent = sorted({(t.extraction_id, t.section_id) for entry in inputs.los for t in entry.treatments})
     guard = SC.CoverageGuard(library, sent, live_vault=live_vault, gate=still_wanted)
+    from learnloop.source_retrieval.path_contracts import deliverable_contract
+
     try:
         output = route.ask(prompt, DeliverablePathOutputV1, owner_id=f"{goal_id}:{inputs.depth}:{key[:16]}",
-                           prompt_version=PROMPT_VERSION, guard=guard)
+                           prompt_version=PROMPT_VERSION, guard=guard, contract=deliverable_contract(inputs))
     except DL.RouteUnavailable as exc:
         return JudgeResult("unavailable", state_key=key, reason=exc.reason, message=exc.message)
     except _GateOff:
