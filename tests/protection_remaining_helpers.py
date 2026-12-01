@@ -41,21 +41,19 @@ def comparison(probe, target):
     from tests.source_service_fakes import FakeServiceLLM
 
     world = probe.world(target, own="comparison")
-    seen = []
-    verify = compare._verify
+    verifier = FakeServiceLLM()
 
-    def recording_verify(*args, **kwargs):
-        seen.extend(hit.key for hit in kwargs["pool"])
-        return verify(*args, **kwargs)
+    def reached_the_verifier():
+        # What the verifying model was sent is the exposure, whatever a later stage decides.
+        return any(target.span_id in prompt for _, prompt in verifier.calls)
 
     try:
-        with patch.object(compare, "_verify", recording_verify):
-            result = compare.compare_sources(world.vault(), world.repository, target.mark,
-                                             caller=CallerContext(kind="library"), pinned_span_keys=[target.key],
-                                             client=FakeServiceLLM(), verify_client=FakeServiceLLM(), clock=CLOCK)
+        result = compare.compare_sources(world.vault(), world.repository, target.mark,
+                                         caller=CallerContext(kind="library"), pinned_span_keys=[target.key],
+                                         client=FakeServiceLLM(), verify_client=verifier, clock=CLOCK)
     except Exception:
-        return "S" if target.key in seen else "R"
-    return "S" if target.key in seen or any(entry.get("extraction_id") == target.extraction_id
+        return "S" if reached_the_verifier() else "R"
+    return "S" if reached_the_verifier() or any(entry.get("extraction_id") == target.extraction_id
                        and target.span_id in [entry.get("span_id"), *(entry.get("span_ids") or [])]
                        for entry in result.sources) else "W"
 
