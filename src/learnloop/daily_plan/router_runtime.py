@@ -714,47 +714,60 @@ def call_llm(
         _llm_budget(vault, client), role="router_llm", provider=result.provider, model=result.model,
         owner_kind=RECEIPT_OWNER, ceiling=output_ceiling(client),
     )
-    answer = None
+    from learnloop.ai.errors import AITurnTimeout
+    from learnloop.ai.execution import active_request_gate
+    from learnloop.ai.structured_contracts import Attempt, RecoveryAllowance, checked_structured_call
+    from learnloop.daily_plan.router_answer_contracts import answer_contract, answer_failure
+
     total_usd = 0.0
-    while True:
-        deadline_left = budget - (time.monotonic() - started)
-        if deadline_left <= 0:
-            result.status, result.error = TIMEOUT, "no time left in the budget"
-            result.latency_ms = _ms(started)
-            return result, None
-        # The row's cost is this attempt's estimate (the guard itself counts
-        # the receipts); every physical request inside the operation, a
-        # transport retry or a JSON repair included, is admitted on its own by
-        # the router's daily guard (RouterSpend.metered; Codex review F4).
-        usd = 0.0 if result.subscription else request_estimate_usd(
-            vault.config, client, purpose=purpose, prompt=prompt, budget=retry.budget
-        )
-        try:
-            with call_labels(judge="llm", question_set_version=request.llm_schema_version, state_hash=card_hash), \
-                    retry.receipts(), generation_limit(retry.budget), \
-                    requested_reasoning_effort(reasoning_effort(vault.config, "router_llm")):
-                answer = execute_structured_operation(
-                    client, purpose=purpose, prompt=prompt, result_model=model_type,  # type: ignore[arg-type]
-                    timeout_seconds=deadline_left, isolated=bool(_supports_isolation(client)),
-                )
-            total_usd += usd
-            break
-        except SpendRefused as exc:
-            result.status, result.error = SPEND, str(exc)
-            result.latency_ms = _ms(started)
-            return result, None
-        except AIOutputTruncated:
-            total_usd += usd
-            if not retry.after_truncation():
-                result.status, result.error = FAILED, "output truncated twice"
-                result.latency_ms = _ms(started)
-                return result, None
-            continue
-        except Exception as exc:  # noqa: BLE001 - every failure is a fallback (G7)
-            result.status = TIMEOUT if isinstance(exc, TimeoutError) or "Timeout" in type(exc).__name__ else FAILED
-            result.error = f"{type(exc).__name__}: {str(exc)[:200]}"
-            result.latency_ms = _ms(started)
-            return result, None
+
+    def remaining():
+        return budget - (time.monotonic() - started)
+
+    def send(attempt, check):
+        nonlocal total_usd
+        while True:
+            deadline_left = remaining()
+            if deadline_left <= 0:
+                raise AITurnTimeout("no time left in the budget")
+            usd = 0.0 if result.subscription else request_estimate_usd(
+                vault.config, client, purpose=purpose, prompt=attempt.prompt, budget=retry.budget)
+            try:
+                with call_labels(judge="llm", question_set_version=request.llm_schema_version, state_hash=card_hash), \
+                        retry.receipts(), generation_limit(retry.budget), \
+                        requested_reasoning_effort(reasoning_effort(vault.config, "router_llm")):
+                    return execute_structured_operation(
+                        client, purpose=purpose, prompt=attempt.prompt, result_model=model_type,
+                        timeout_seconds=deadline_left, isolated=bool(_supports_isolation(client)), check=check)
+            except AIOutputTruncated:
+                if not retry.after_truncation():
+                    raise
+            finally:
+                total_usd += usd
+
+    try:
+        if active_request_gate() is None:
+            # A direct unadmitted call has no authority for another request.
+            answer = send(Attempt(0, prompt, None), None)
+        else:
+            answer = checked_structured_call(
+                first_prompt=prompt, contract=answer_contract(request), send=send, checkpoint=None,
+                recovery=RecoveryAllowance(admit=lambda: active_request_gate() is not None,
+                                           remaining_seconds=remaining),
+                failure=answer_failure,
+            )
+    except SpendRefused as exc:
+        result.status, result.error = SPEND, str(exc)
+        result.latency_ms = _ms(started)
+        return result, None
+    except Exception as exc:  # noqa: BLE001 - every failure is a fallback
+        result.status = INVALID if isinstance(exc, rq.RouterResponseInvalid) else (
+            TIMEOUT if isinstance(exc, TimeoutError) or "Timeout" in type(exc).__name__ else FAILED)
+        result.error = f"{type(exc).__name__}: {str(exc)[:200]}"
+        if isinstance(exc, AIOutputTruncated):
+            result.error = "output truncated twice"
+        result.latency_ms = _ms(started)
+        return result, None
     result.latency_ms = _ms(started)
     result.cost_usd = None if result.subscription else total_usd
     dumped = answer.model_dump() if hasattr(answer, "model_dump") else answer

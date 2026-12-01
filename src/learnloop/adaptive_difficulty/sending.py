@@ -348,7 +348,7 @@ def _sending(guard: SendGuard, envelope: Any) -> Iterator[None]:
 
 def ask_llm(guard: SendGuard, route: Any, client: Any, *, price: float | None, repository: Any,
             caps: Mapping[str, Any], owner_kind: str, owner_id: str, purpose: str, prompt: str,
-            result_model: Any, metadata: Mapping[str, Any], envelope: Any) -> tuple[Any, Any]:
+            result_model: Any, metadata: Mapping[str, Any], envelope: Any, contract=None) -> tuple[Any, Any]:
     """One logical LLM call on ``route`` (its retries included), each attempt checked first.
 
     Returns ``(answer, calls)``; raises what the call raised, and
@@ -368,7 +368,7 @@ def ask_llm(guard: SendGuard, route: Any, client: Any, *, price: float | None, r
                       admit=admit)
     with _sending(guard, envelope):
         answer = calls.call(client, purpose=purpose, prompt=prompt, result_model=result_model,
-                            output_tokens=route.output_tokens, metadata=dict(metadata))
+                            output_tokens=route.output_tokens, metadata=dict(metadata), contract=contract)
     return answer, calls
 
 

@@ -317,6 +317,13 @@ def render_dossier(draft: FacetDossierDraft, neighbor_titles: dict[str, str]) ->
     }
 
 
+def dossier_contract():
+    from learnloop.practice_index.paid_contracts import validator_contract
+
+    return validator_contract("dossier_content", lambda draft: render_dossier(draft, {}),
+                              "Provide at least one nonblank covers entry and one nonblank move.")
+
+
 @contextmanager
 def _generation_lock(root: Path) -> Iterator[None]:
     import fcntl
@@ -365,6 +372,7 @@ def _recoverable(sqlite_path: Path, route, pending: list[DossierPlan]) -> set[st
                 connection, route, purpose="practice_dossier", prompt=plan.prompt,
                 result_model=FacetDossierDraft, output_tokens=route.output_tokens,
                 validate=lambda draft, plan=plan: render_dossier(draft, plan.neighbor_titles),
+                contract=dossier_contract(),
             ) is not None:
                 found.add(plan.facet_id)
     return found
@@ -529,6 +537,7 @@ def generate_dossiers(
                         metadata={"prompt_version": DOSSIER_PROMPT_VERSION, "input_hash": input_hash,
                                   "facet_id": plan.facet_id},
                         validate=lambda draft, plan=plan: (draft, render_dossier(draft, plan.neighbor_titles)),
+                        contract=dossier_contract(),
                     )
                 except AIInterrupted:
                     raise

@@ -33,6 +33,7 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores.source_block_fts import query_terms
 from learnloop.practice_index.listwise import route_skip as listwise_route_skip
 from learnloop.practice_index.paid import PaidCalls, plan_route, resolve_client, transport_problem
+from learnloop.practice_index.paid_contracts import validator_contract
 from learnloop.practice_index.query_vectors import embed_queries, normalize_query
 from learnloop.source_retrieval.contracts import QueryRewrite
 from learnloop.vault.models import LoadedVault
@@ -177,6 +178,8 @@ def rewrite_query(
             output_tokens=route.output_tokens, candidates=1,
             metadata={"prompt_version": REWRITE_PROMPT_VERSION, "input_hash": input_hash},
             validate=_validate, deadline=deadline,
+            contract=validator_contract("rewrite_content", _validate,
+                                        "Provide a nonblank passage or at least one nonblank search keyword."),
         )
     except AIInterrupted:
         return Rewrite("cancelled", usage=calls.report())

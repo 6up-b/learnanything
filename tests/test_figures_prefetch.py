@@ -235,7 +235,7 @@ def test_the_section_judges_answer_is_checked_and_retried_once(tmp_path, monkeyp
     judge = JudgeFake([bad])
     PF.run_trigger(env_for(vault, repository, judge=judge), PF.Trigger("plan", "dp_1"))
     assert judge.calls == 2
-    assert "problems_with_the_last_answer" in judge.contexts[1]
+    assert judge.prompts[1].startswith(judge.prompts[0] + "\n\nThe previous answer failed validation: prefetch_answer.")
     assert len(decisions(repository)) == 1
 
 

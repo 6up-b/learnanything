@@ -438,6 +438,7 @@ class PaidCalls:
              metadata: Mapping[str, Any], candidates: int = 0, pairs: int = 0,
              validate: Callable[[Any], Any] | None = None,
              contract: Contract | None = None,
+             retry_failures: bool = True,
              context: Mapping[str, Any] | None = None,
              deadline: float | None = None,
              request_timeout_seconds: float | None = None,
@@ -457,6 +458,9 @@ class PaidCalls:
         ``contract`` opts into one shared correction inside the same caps. Its
         check runs inside the operation receipt and on every reusable answer;
         exhaustion exits this method without entering the provider retry loop.
+
+        ``retry_failures=False`` retains a caller's terminal provider-failure
+        policy when its former semantic retry is moved into this method.
 
         ``deadline`` (a ``time.monotonic()`` value) time-boxes a live caller:
         each attempt's request carries the remaining time as its timeout (every
@@ -493,6 +497,7 @@ class PaidCalls:
                                      owner_id=self.owner_id, ceiling=output_ceiling(client))
         attempt = 0
         value: Any = None
+        sending = False
         contract_deadline = deadline
         if contract is not None and contract_deadline is None:
             configured = getattr(getattr(client, "profile", None), "timeout_seconds", None)
@@ -504,7 +509,7 @@ class PaidCalls:
             return None if contract_deadline is None else contract_deadline - time.monotonic()
 
         def send(sent: Attempt, check):
-            nonlocal attempt, value
+            nonlocal attempt, value, sending
             if sent.ordinal:
                 attempt += 1
             while True:
@@ -534,11 +539,13 @@ class PaidCalls:
                             with observe_model_calls(self._observer(metadata, events, key, context)), \
                                     generation_limit(truncation.budget), truncation.receipts(), \
                                     requested_reasoning_effort(self.route.reasoning_effort), bound:
+                                sending = True
                                 raw = execute_structured_operation(
                                     client, purpose=purpose, prompt=sent.prompt, result_model=result_model,
                                     timeout_seconds=timeout_seconds, images=images, isolated=isolated, check=check,
                                 )
                         finally:
+                            sending = False
                             self._reconcile(charge, tokens, events)
                     try:
                         result = result_model.model_validate(
@@ -555,22 +562,31 @@ class PaidCalls:
                 except AIOutputTruncated:
                     # Never accepted: logged, then retried once at double the budget
                     # (admitted and charged like any retry), else the call fails.
-                    retry = truncation.after_truncation(allowed=self._retry_allowed())
+                    retry = truncation.after_truncation(allowed=retry_failures and self._retry_allowed())
                     self.totals.truncations.append(truncation.events[-1])
                     if not retry:
                         raise
                     attempt += 1
                 except AIProviderUnavailable:
-                    if not self._retry_allowed():
+                    if not retry_failures or not self._retry_allowed():
                         raise
                     attempt += 1
+
+        def admit_recovery():
+            if sending and self.subscription:
+                # A provider repair stays inside its admitted operation. Checking
+                # the operation retry cap here would suppress the correction's repair.
+                if self.admit is not None:
+                    self.admit(SpendEstimate(calls=0, retries=0, estimated_usd=0.0))
+                return True
+            return self._retry_allowed()
 
         if contract is None:
             result = send(Attempt(0, prompt, None), None)
         else:
             result = checked_structured_call(
                 first_prompt=prompt, contract=contract, send=send,
-                recovery=RecoveryAllowance(admit=self._retry_allowed, remaining_seconds=remaining),
+                recovery=RecoveryAllowance(admit=admit_recovery, remaining_seconds=remaining),
                 checkpoint=None, request_key=key, failure=paid_contracts.failure,
             )
         if contract is not None:

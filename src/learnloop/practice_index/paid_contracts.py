@@ -4,7 +4,23 @@ from collections.abc import Callable
 from typing import Any
 
 from learnloop.ai.errors import AIInvalidOutput, AITurnTimeout
-from learnloop.ai.structured_contracts import Contract, ContractFailure, first_failure
+from learnloop.ai.structured_contracts import Contract, ContractFailure, Predicate, contract_of, first_failure
+
+
+def validator_contract(name: str, validate: Callable[[Any], Any], requirement: str) -> Contract:
+    """Adapt a pure existing validator; transformations remain with the caller.
+
+    Only declared invalid-output failures are correctable. Programming errors,
+    protection refusals and provider failures must not become model instructions.
+    """
+    def holds(answer):
+        try:
+            validate(answer)
+        except AIInvalidOutput:
+            return False
+        return True
+
+    return contract_of(Predicate(name, holds, requirement))
 
 
 def validated(contract: Contract, validate: Callable[[Any], Any] | None):

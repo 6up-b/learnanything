@@ -187,7 +187,7 @@ def test_an_unusable_answer_is_retried_then_reported_per_facet(practice):
     assert report["status"] == "partial"
     assert report["failed"] == [{"facet_id": "facet_span", "error_type": "AIInvalidOutput"}]
     assert report["generated"] == 5
-    assert report["charged"]["retries"] == 2
+    assert report["charged"]["retries"] == 1
 
 
 def test_dossier_fields_are_embedding_recipes(practice):
