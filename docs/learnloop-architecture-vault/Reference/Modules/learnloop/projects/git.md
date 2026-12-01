@@ -122,9 +122,11 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/test_project_cli.py](../../../../../../tests/test_project_cli.py) — imports consumer [[Reference/Modules/learnloop/cli/project|learnloop.cli.project]]
 - [tests/test_project_experiment_store.py](../../../../../../tests/test_project_experiment_store.py) — imports consumer [[Reference/Modules/learnloop/cli/project|learnloop.cli.project]]
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
 - [tests/test_project_atomicity.py](../../../../../../tests/test_project_atomicity.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
 - [tests/test_project_blindness.py](../../../../../../tests/test_project_blindness.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
 - [tests/test_project_capture.py](../../../../../../tests/test_project_capture.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
+- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
 - [tests/test_project_hooks.py](../../../../../../tests/test_project_hooks.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
 - [tests/test_project_probes.py](../../../../../../tests/test_project_probes.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]
 - [tests/test_project_redaction.py](../../../../../../tests/test_project_redaction.py) — imports consumer [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]]

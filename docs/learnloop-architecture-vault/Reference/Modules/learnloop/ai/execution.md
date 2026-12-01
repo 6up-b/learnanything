@@ -312,6 +312,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/passage_cue_fakes.py](../../../../../../tests/passage_cue_fakes.py) — direct import
 - [tests/pf_fakes.py](../../../../../../tests/pf_fakes.py) — direct import
 - [tests/practice_index_fakes.py](../../../../../../tests/practice_index_fakes.py) — direct import
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/query_student_fakes.py](../../../../../../tests/query_student_fakes.py) — direct import
 - [tests/reader_ca3_compare_anywhere_helpers.py](../../../../../../tests/reader_ca3_compare_anywhere_helpers.py) — direct import
 - [tests/reader_digest_narrative_helpers.py](../../../../../../tests/reader_digest_narrative_helpers.py) — direct import
@@ -534,6 +535,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_no_ambient_authorization_sends_no_recovery`
   - `test_without_a_contract_an_operation_and_its_receipt_are_as_before`
 - [tests/test_stuck_prompt.py](../../../../../../tests/test_stuck_prompt.py) — direct import
+- [tests/test_summary_contracts.py](../../../../../../tests/test_summary_contracts.py) — direct import
+  - `test_correction_reservation_includes_the_suffix`
+  - `test_daily_budget_refuses_correction_before_physical_send`
 - [tests/test_synthesis_answer_reuse.py](../../../../../../tests/test_synthesis_answer_reuse.py) — direct import
   - `test_a_checkpoint_discard_keeps_an_answer_saved_after_the_one_judged`
 - [tests/test_synthesis_tail_golden.py](../../../../../../tests/test_synthesis_tail_golden.py) — direct import

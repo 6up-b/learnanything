@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py) |
-| Source lines | 1360 |
+| Source lines | 1361 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -91,27 +91,27 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `subscription(self) -> bool` (line 671; public)
   - `problem(self) -> JudgeUnavailable | None` (line 674; public) — Checked before any call: the learner's OK, the switch's env, the route, the price and the day's cap.
   - `ask(self, prompt: str, *, owner_id: str, contract=None) -> ReadingPathOutputV1` (line 692; public)
-  - `model(self) -> str` (line 712; public)
-- `admission_problem(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None) -> JudgeUnavailable | None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 726) — Whether a judgment would be refused now, before any call (today's envelope, the vault's current config).
-- `class JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 736)
-- `claim_key(extraction_id: str, depth: str, state_key: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 775)
-- `judge(vault: Any, repository: Repository, extraction_id: str, depth: str, *, client: Any | None=None, clock: Clock | None=None, inputs: PathInputs | None=None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 826) — Label the reading's sections at ``depth``: no call when the cached path for the current state exists; otherwise one call, the honest-label rule, the exercises, then the ledger verdicts and the rows in one transaction.
-- `override(vault: Any, repository: Repository, extraction_id: str, depth: str, section_id: str, choice: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 951) — "Read it anyway" / "skip it" (or ``none``, clearing it): one ``learner_card`` ledger verdict and one ``reader_path_sections`` row, nothing else.
-- `next_activity(sections: Sequence[Mapping[str, Any]], depth: str, progress: Mapping[str, Mapping[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1012) — The suggested next activity, composed without a model (§10.1): the next unfinished core or prerequisite section (a "read it anyway" counts as core, a "skip it" leaves it out) and, at learn to use it and fluency, its exercise.
-- `goal_line(goal: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1033)
-- `judged_sections(rows: Iterable[Mapping[str, Any]]) -> frozenset[str]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1039) — The sections one judgment was asked about: its judge rows.
-- `reasons_held_back(rows: Iterable[Mapping[str, Any]], inputs: PathInputs) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1049) — True when the judgment behind ``rows`` was asked about a section that may not be sent now (withheld since: held out, or exam material).
-- `path_view(vault: Any, repository: Repository, extraction_id: str, *, inputs: PathInputs | None=None, judging: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1075) — What the Guide shows.
-- `class PlanSectionRef` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1159) — One section's effective label as the plan read it, with the rows it came from (Codex review F3): the judge's row and the learner's newest override row (None when there is none).
-  - `receipt(self) -> dict[str, Any]` (line 1170; public)
-- `class PlanPath` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1176) — What RW7b's plan reads of one reading's path.
-  - `follows(self) -> bool` (line 1198; public)
-  - `labels(self) -> Mapping[str, str]` (line 1202; public) — Section id -> effective label, for the sections the judgment names.
-  - `label_for(self, section_id: str) -> str | None` (line 1207; public) — The section's effective label, or None for a section the judgment does not name (a fresh judgment names every sendable section, so only a withheld one): never planned through the path.
-  - `plannable(self, section_id: str) -> bool` (line 1214; public)
-  - `receipt(self) -> dict[str, Any]` (line 1219; public) — The receipt's entry (Codex review F3): the inputs' key and the consumed judgment's key apart, and every judge and override row the labels came from, so neither a later judgment nor a later override changes what the receipt says was read.
-- `plan_path(vault: Any, repository: Repository, extraction_id: str) -> PlanPath` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1236) — The reading path RW7b's plan follows for one reading, read now and never judged here (the plan calls no model).
-- `skipped_section_learning_objects(vault: Any, repository: Repository) -> dict[str, dict[str, list[str]]]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1288) — RW7b's report adapter (spec §15's reading-path row, Codex review F4): for every reading with a "skip it" row, each skipped section's linked LOs (``reader_progression.learning_objects_by_section``, the map the report's connection-only reader does not have).
+  - `model(self) -> str` (line 713; public)
+- `admission_problem(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None) -> JudgeUnavailable | None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 727) — Whether a judgment would be refused now, before any call (today's envelope, the vault's current config).
+- `class JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 737)
+- `claim_key(extraction_id: str, depth: str, state_key: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 776)
+- `judge(vault: Any, repository: Repository, extraction_id: str, depth: str, *, client: Any | None=None, clock: Clock | None=None, inputs: PathInputs | None=None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 827) — Label the reading's sections at ``depth``: no call when the cached path for the current state exists; otherwise one call, the honest-label rule, the exercises, then the ledger verdicts and the rows in one transaction.
+- `override(vault: Any, repository: Repository, extraction_id: str, depth: str, section_id: str, choice: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 952) — "Read it anyway" / "skip it" (or ``none``, clearing it): one ``learner_card`` ledger verdict and one ``reader_path_sections`` row, nothing else.
+- `next_activity(sections: Sequence[Mapping[str, Any]], depth: str, progress: Mapping[str, Mapping[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1013) — The suggested next activity, composed without a model (§10.1): the next unfinished core or prerequisite section (a "read it anyway" counts as core, a "skip it" leaves it out) and, at learn to use it and fluency, its exercise.
+- `goal_line(goal: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1034)
+- `judged_sections(rows: Iterable[Mapping[str, Any]]) -> frozenset[str]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1040) — The sections one judgment was asked about: its judge rows.
+- `reasons_held_back(rows: Iterable[Mapping[str, Any]], inputs: PathInputs) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1050) — True when the judgment behind ``rows`` was asked about a section that may not be sent now (withheld since: held out, or exam material).
+- `path_view(vault: Any, repository: Repository, extraction_id: str, *, inputs: PathInputs | None=None, judging: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1076) — What the Guide shows.
+- `class PlanSectionRef` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1160) — One section's effective label as the plan read it, with the rows it came from (Codex review F3): the judge's row and the learner's newest override row (None when there is none).
+  - `receipt(self) -> dict[str, Any]` (line 1171; public)
+- `class PlanPath` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1177) — What RW7b's plan reads of one reading's path.
+  - `follows(self) -> bool` (line 1199; public)
+  - `labels(self) -> Mapping[str, str]` (line 1203; public) — Section id -> effective label, for the sections the judgment names.
+  - `label_for(self, section_id: str) -> str | None` (line 1208; public) — The section's effective label, or None for a section the judgment does not name (a fresh judgment names every sendable section, so only a withheld one): never planned through the path.
+  - `plannable(self, section_id: str) -> bool` (line 1215; public)
+  - `receipt(self) -> dict[str, Any]` (line 1220; public) — The receipt's entry (Codex review F3): the inputs' key and the consumed judgment's key apart, and every judge and override row the labels came from, so neither a later judgment nor a later override changes what the receipt says was read.
+- `plan_path(vault: Any, repository: Repository, extraction_id: str) -> PlanPath` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1237) — The reading path RW7b's plan follows for one reading, read now and never judged here (the plan calls no model).
+- `skipped_section_learning_objects(vault: Any, repository: Repository) -> dict[str, dict[str, list[str]]]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1289) — RW7b's report adapter (spec §15's reading-path row, Codex review F4): for every reading with a "skip it" row, each skipped section's linked LOs (``reader_progression.learning_objects_by_section``, the map the report's connection-only reader does not have).
 
 ### Module constants
 
@@ -141,15 +141,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `NOT_ASSUMED_REASON` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 144)
 - `CODE_REASONS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 146)
 - `_INSTRUCTIONS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 423)
-- `ADMISSION_REASONS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 722)
-- `CLAIM_TASK` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 756)
-- `CLAIM_LEASE_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 757)
-- `CLAIM_HEARTBEAT_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 758)
-- `CLAIM_WAIT_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 761)
-- `_CLAIM_POLL_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 762)
-- `PROCESS_TOKEN` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 763)
-- `PLANNED_LABELS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1145)
-- `PLAN_PATH_STATUSES` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1155)
+- `ADMISSION_REASONS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 723)
+- `CLAIM_TASK` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 757)
+- `CLAIM_LEASE_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 758)
+- `CLAIM_HEARTBEAT_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 759)
+- `CLAIM_WAIT_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 762)
+- `_CLAIM_POLL_SECONDS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 763)
+- `PROCESS_TOKEN` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 764)
+- `PLANNED_LABELS` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1146)
+- `PLAN_PATH_STATUSES` ([src/learnloop/source_retrieval/reading_paths.py](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1156)
 
 ### Explicit exports
 
@@ -210,17 +210,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_one_line(text: str | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 384)
 - `_intent_choice(vault: Any, repository: Repository, source_id: str, extraction_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 568) — DL2's own choice on this source (its intent-control commitment for the source or one of its readings), newest; read only.
 - `_instant(value: str) -> datetime` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 596) — An ISO timestamp as an aware instant (``Z`` and offsets alike); unreadable is the epoch.
-- `class _Claim` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 769)
-- `_lease_now() -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 779) — Wall-clock time for leases: process liveness, never the vault's clock.
-- `_acquire(repository: Repository, extraction_id: str, depth: str, key: str, input_hash: str) -> tuple[str, _Claim | None]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 785) — ``("fresh", None)`` once the state's rows exist, ``("claimed", claim)``, or ``("held", None)`` when another process kept its claim past the wait.
-- `_release(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 813)
-- `_ledger_question(extraction_id: str, depth: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 822)
-- `_judge_claimed(vault: Any, repository: Repository, extraction_id: str, depth: str, *, inputs: PathInputs, key: str, prompt: str, input_hash: str, route: JudgeRoute, claim: _Claim, clock: Clock | None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 864) — The call and the rows, under ``claim`` (the caller releases it unless this returns ``ready``, which completes it).
-- `_latest_ledger(connection: sqlite3.Connection, extraction_id: str, depth: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 935) — The newest ledger row per section on this path's question (what a new verdict supersedes).
-- `_section_marker(label: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 998)
-- `_done(progress: Mapping[str, Mapping[str, Any]], section_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1002)
-- `_reason_by(label: str, reason: str, *, code_wrote: bool) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1062) — Who wrote the line shown: ``code`` (the evidence lines, a changed label's line, a default, a held-back reason's replacement) or ``model``.
-- `_depths() -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1071)
+- `class _Claim` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 770)
+- `_lease_now() -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 780) — Wall-clock time for leases: process liveness, never the vault's clock.
+- `_acquire(repository: Repository, extraction_id: str, depth: str, key: str, input_hash: str) -> tuple[str, _Claim | None]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 786) — ``("fresh", None)`` once the state's rows exist, ``("claimed", claim)``, or ``("held", None)`` when another process kept its claim past the wait.
+- `_release(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 814)
+- `_ledger_question(extraction_id: str, depth: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 823)
+- `_judge_claimed(vault: Any, repository: Repository, extraction_id: str, depth: str, *, inputs: PathInputs, key: str, prompt: str, input_hash: str, route: JudgeRoute, claim: _Claim, clock: Clock | None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 865) — The call and the rows, under ``claim`` (the caller releases it unless this returns ``ready``, which completes it).
+- `_latest_ledger(connection: sqlite3.Connection, extraction_id: str, depth: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 936) — The newest ledger row per section on this path's question (what a new verdict supersedes).
+- `_section_marker(label: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 999)
+- `_done(progress: Mapping[str, Mapping[str, Any]], section_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1003)
+- `_reason_by(label: str, reason: str, *, code_wrote: bool) -> str` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1063) — Who wrote the line shown: ``code`` (the evidence lines, a changed label's line, a default, a held-back reason's replacement) or ``model``.
+- `_depths() -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/reading_paths.py), line 1072)
 
 ## Who imports or calls it
 
@@ -293,7 +293,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_one_ai_ok.py](../../../../../../tests/test_one_ai_ok.py) — direct import
   - `test_the_reading_path_judge_waits_and_judges_once_the_ok_is_given`
 - [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_a_saved_answer_is_reused_free_without_the_contract`
   - `test_admission_is_reread_before_correction`
+  - `test_an_extra_or_duplicate_id_never_asks_again`
   - `test_correction_receipt_recovers_after_checkpoint_write_failure`
   - `test_failed_correction_preserves_failure_and_existing_retry_cap`
   - `test_invalid_checkpoint_and_old_completed_receipt_are_not_reused`

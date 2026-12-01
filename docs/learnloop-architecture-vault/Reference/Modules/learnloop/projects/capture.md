@@ -196,6 +196,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/test_project_atomicity.py](../../../../../../tests/test_project_atomicity.py) — direct import
 - [tests/test_project_blindness.py](../../../../../../tests/test_project_blindness.py) — direct import
   - `test_rendered_prompts_carry_no_provenance_declaration_or_closed_book_origin`
@@ -222,6 +223,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_trailer_detection`
   - `test_untracked_files_need_the_flag_and_respect_gitignore`
   - `test_working_tree_capture_is_pre_commit_and_deduplicated`
+- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_correction_estimate_includes_suffix_and_uses_remaining_money`
+  - `test_valid_first_prompts_and_negative_results_are_preserved`
 - [tests/test_project_experiment_store.py](../../../../../../tests/test_project_experiment_store.py) — direct import
   - `test_replay_and_rebuild_make_no_git_model_or_subprocess_calls`
 - [tests/test_project_hooks.py](../../../../../../tests/test_project_hooks.py) — direct import

@@ -283,6 +283,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/pf_generation_helpers.py](../../../../../../tests/pf_generation_helpers.py) — direct import
 - [tests/practice_index_find_helpers.py](../../../../../../tests/practice_index_find_helpers.py) — direct import
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/recurrence_benchmarks_helpers.py](../../../../../../tests/recurrence_benchmarks_helpers.py) — direct import
 - [tests/recurrence_commands_helpers.py](../../../../../../tests/recurrence_commands_helpers.py) — direct import
 - [tests/source_retrieval_tutor_helpers.py](../../../../../../tests/source_retrieval_tutor_helpers.py) — direct import
@@ -444,6 +445,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_metered_calls_carry_their_admitted_output_limit`
   - `test_metered_output_limit_reaches_the_provider_request_and_its_repair`
   - `test_metered_routes_fail_closed_without_a_price`
+- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_schema_repair_remains_independent_and_receipted`
 - [tests/test_project_probes.py](../../../../../../tests/test_project_probes.py) — direct import
 - [tests/test_project_report.py](../../../../../../tests/test_project_report.py) — direct import
 - [tests/test_query_student.py](../../../../../../tests/test_query_student.py) — direct import

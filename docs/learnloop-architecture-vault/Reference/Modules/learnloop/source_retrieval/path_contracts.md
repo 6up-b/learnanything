@@ -47,15 +47,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/path_contracts.py](../../../../../../src/learnloop/source_retrieval/path_contracts.py) |
-| Source lines | 28 |
+| Source lines | 32 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reading_contract(inputs)` ([source](../../../../../../src/learnloop/source_retrieval/path_contracts.py), line 6)
-- `deliverable_contract(inputs)` ([source](../../../../../../src/learnloop/source_retrieval/path_contracts.py), line 16)
+- `reading_contract(inputs)` ([source](../../../../../../src/learnloop/source_retrieval/path_contracts.py), line 10)
+- `deliverable_contract(inputs)` ([source](../../../../../../src/learnloop/source_retrieval/path_contracts.py), line 19)
 
 ## Internal implementation anchors
 

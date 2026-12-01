@@ -172,6 +172,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/helpers.py](../../../../../../tests/helpers.py) — direct import
 - [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — direct import
 - [tests/plan_first_transport_offer_grants_helpers.py](../../../../../../tests/plan_first_transport_offer_grants_helpers.py) — direct import
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/test_ad23_successor.py](../../../../../../tests/test_ad23_successor.py) — direct import
   - `test_every_new_key_is_a_classified_config_leaf`
   - `test_the_switches_compose`
@@ -420,6 +421,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_metered_output_limit_reaches_the_provider_request_and_its_repair`
   - `test_project_grading_runs_at_high_effort_by_default`
   - `test_project_route_defaults_to_grading_then_active`
+- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_schema_repair_remains_independent_and_receipted`
 - [tests/test_project_hooks.py](../../../../../../tests/test_project_hooks.py) — direct import
   - `test_auto_sweep_is_throttled_at_plan_build`
   - `test_auto_sweep_never_raises`
@@ -498,6 +501,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_structured_contracts.py](../../../../../../tests/test_structured_contracts.py) — direct import
 - [tests/test_structured_transport_parity.py](../../../../../../tests/test_structured_transport_parity.py) — direct import
   - `test_chat_transport_executes_every_feature_operation`
+- [tests/test_summary_contracts.py](../../../../../../tests/test_summary_contracts.py) — direct import
+  - `test_schema_repairs_have_their_own_rule_inside_the_same_guard`
 - [tests/test_surprise.py](../../../../../../tests/test_surprise.py) — direct import
   - `test_fsrs_interval_factor_within_bounds`
 - [tests/test_surprise_forecast_scoring.py](../../../../../../tests/test_surprise_forecast_scoring.py) — direct import

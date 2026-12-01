@@ -46,38 +46,39 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py) |
-| Source lines | 506 |
+| Source lines | 561 |
 | Owning package | [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ProjectRoute` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 60)
-  - `describe(self) -> dict[str, Any]` (line 79; public)
-- `config_for_role(config: LearnLoopConfig, role: str) -> LearnLoopConfig` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 110) — The configuration a role's client is built from.
-- `describe_routes(config: LearnLoopConfig) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 140) — Which provider each role would use, without building any client.
-- `resolve_route(workdir: Path, config: LearnLoopConfig, role: str) -> ProjectRoute` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 165)
-- `set_route_resolver(resolver: ClientResolver | None) -> None` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 189)
-- `project_routes(vault_root: Path, config: LearnLoopConfig, roles: tuple[str, ...], *, hidden: Iterable[Path]=()) -> Iterator[dict[str, ProjectRoute]]` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 213) — Resolve the requested roles around an empty working directory.
-- `class PlannedCall` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 243)
-- `class PaidCalls` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 255) — One command's admission, accounting and receipts for model calls.
-  - `__init__(self, store: ProjectStore, *, caps: SpendCaps, run_id: str, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, require_tool_isolation: bool=True) -> None` (line 258; internal)
-  - `rate(self, route: ProjectRoute | dict[str, Any]) -> float | None` (line 289; public)
-  - `usd(self, route: ProjectRoute | dict[str, Any], tokens: int) -> float | None` (line 295; public)
-  - `plan(self, planned: list[PlannedCall], routes: dict[str, Any]) -> dict[str, Any]` (line 299; public) — Aggregate a dry-run estimate and check it against the caps.
-  - `call(self, route: ProjectRoute, *, purpose: str, prompt: str, result_model: type, output_tokens: int, candidates: int=0, diff_id: str | None=None, disclosure: dict[str, Any] | None=None) -> Any` (line 345; public)
-  - `summary(self) -> dict[str, Any]` (line 457; public)
-- `caps_from_options(*, max_candidates: int, max_calls: int, max_retries: int, max_tokens: int, max_cost_usd: float) -> SpendCaps` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 474)
+- `class ProjectRoute` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 64)
+  - `describe(self) -> dict[str, Any]` (line 83; public)
+- `config_for_role(config: LearnLoopConfig, role: str) -> LearnLoopConfig` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 114) — The configuration a role's client is built from.
+- `describe_routes(config: LearnLoopConfig) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 144) — Which provider each role would use, without building any client.
+- `resolve_route(workdir: Path, config: LearnLoopConfig, role: str) -> ProjectRoute` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 169)
+- `set_route_resolver(resolver: ClientResolver | None) -> None` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 193)
+- `project_routes(vault_root: Path, config: LearnLoopConfig, roles: tuple[str, ...], *, hidden: Iterable[Path]=()) -> Iterator[dict[str, ProjectRoute]]` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 217) — Resolve the requested roles around an empty working directory.
+- `class PlannedCall` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 247)
+- `class PaidCalls` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 259) — One command's admission, accounting and receipts for model calls.
+  - `__init__(self, store: ProjectStore, *, caps: SpendCaps, run_id: str, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, require_tool_isolation: bool=True) -> None` (line 262; internal)
+  - `rate(self, route: ProjectRoute | dict[str, Any]) -> float | None` (line 293; public)
+  - `usd(self, route: ProjectRoute | dict[str, Any], tokens: int) -> float | None` (line 299; public)
+  - `plan(self, planned: list[PlannedCall], routes: dict[str, Any]) -> dict[str, Any]` (line 303; public) — Aggregate a dry-run estimate and check it against the caps.
+  - `call(self, route: ProjectRoute, *, purpose: str, prompt: str, result_model: type, output_tokens: int, candidates: int=0, diff_id: str | None=None, disclosure: dict[str, Any] | None=None, contract: Contract | None=None, failure: Callable[[ContractFailure], BaseException] | None=None) -> Any` (line 349; public)
+  - `_send(self, route: ProjectRoute, *, purpose: str, prompt: str, result_model: type, output_tokens: int, candidates: int=0, diff_id: str | None=None, disclosure: dict[str, Any] | None=None, retry: bool=False, check: Callable[[Any], Any] | None=None, timeout_seconds: float | None=None) -> Any` (line 395; internal)
+  - `summary(self) -> dict[str, Any]` (line 512; public)
+- `caps_from_options(*, max_candidates: int, max_calls: int, max_retries: int, max_tokens: int, max_cost_usd: float) -> SpendCaps` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 529)
 
 ### Module constants
 
-- `SUBSCRIPTION_PROVIDER_TYPES` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 48)
-- `SUBSCRIPTION_REFERENCE_USD_PER_MILLION` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 52)
-- `_UNBOUNDED_COUNT` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 53)
-- `_UNBOUNDED_USD` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 54)
-- `ROLE_TASK` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 56)
-- `ISOLATION_KILL_SWITCH_HINT` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 194)
+- `SUBSCRIPTION_PROVIDER_TYPES` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 52)
+- `SUBSCRIPTION_REFERENCE_USD_PER_MILLION` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 56)
+- `_UNBOUNDED_COUNT` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 57)
+- `_UNBOUNDED_USD` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 58)
+- `ROLE_TASK` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 60)
+- `ISOLATION_KILL_SWITCH_HINT` ([src/learnloop/projects/ai_runtime.py](../../../../../../src/learnloop/projects/ai_runtime.py), line 198)
 
 ### Explicit exports
 
@@ -99,10 +100,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_provider_type(config: LearnLoopConfig, provider_name: str) -> str | None` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 94)
-- `_config_for_workdir(config: LearnLoopConfig, vault_root: Path) -> LearnLoopConfig` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 99) — Pin relative Codex checkout paths to the vault before moving the cwd.
-- `_with_isolation(route: ProjectRoute, isolation: ToolIsolation, *, required: bool) -> ProjectRoute` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 197) — Attach the isolation a route's calls run under, or mark the route not ready.
-- `_physical_start(event: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 250)
+- `_provider_type(config: LearnLoopConfig, provider_name: str) -> str | None` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 98)
+- `_config_for_workdir(config: LearnLoopConfig, vault_root: Path) -> LearnLoopConfig` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 103) — Pin relative Codex checkout paths to the vault before moving the cwd.
+- `_with_isolation(route: ProjectRoute, isolation: ToolIsolation, *, required: bool) -> ProjectRoute` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 201) — Attach the isolation a route's calls run under, or mark the route not ready.
+- `_physical_start(event: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/projects/ai_runtime.py), line 254)
 
 ## Who imports or calls it
 
@@ -122,6 +123,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/output_budget|learnloop.ai.output_budget]] — imports `output_budget`; calls `output_budget`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `provider_for_task`, `ready_client_for_task`; calls `provider_for_task`, `ready_client_for_task`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`; calls `SpendBudget`, `SpendCaps`, `SpendEstimate`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`, `ContractFailure`, `LastAnswer`, `RecoveryAllowance`, `checked_structured_call`; calls `RecoveryAllowance`, `checked_structured_call`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `LearnLoopConfig`
 - [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]] — imports `estimate_tokens`; calls `estimate_tokens`
@@ -129,7 +131,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `dataclasses`, `pathlib`, `tempfile`, `typing`
+- Standard library: `__future__`, `collections`, `contextlib`, `dataclasses`, `pathlib`, `tempfile`, `time`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -144,6 +146,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/project_support.py](../../../../../../tests/project_support.py) — direct import
 - [tests/test_ai_tool_isolation.py](../../../../../../tests/test_ai_tool_isolation.py) — direct import
   - `test_a_confinable_agent_runs_inside_the_isolation`

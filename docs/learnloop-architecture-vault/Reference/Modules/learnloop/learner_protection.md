@@ -299,6 +299,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_exam_or_reserved_work_is_never_summarized`
 - [tests/test_secondary_attach.py](../../../../../tests/test_secondary_attach.py) — direct import
   - `test_a_directory_alias_does_not_hide_a_truncated_source_sets_file_from_the_chat_runtime`
+- [tests/test_summary_contracts.py](../../../../../tests/test_summary_contracts.py) — direct import
+  - `test_old_empty_summary_never_enters_the_card`
+  - `test_protection_is_reread_before_correction`
 - [tests/test_teacher_exam_question_guard.py](../../../../../tests/test_teacher_exam_question_guard.py) — direct import
   - `test_reserved_book_is_unreadable_when_withheld_items_is`
   - `test_the_matcher_reads_both_items_as_withheld_questions`

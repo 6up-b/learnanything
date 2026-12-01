@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py) |
-| Source lines | 736 |
+| Source lines | 758 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -76,13 +76,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `plan(self, token_counts: list[int], *, candidates: int=0, pairs: int=0) -> dict[str, Any]` (line 401; public) — The dry-run view of a whole plan: the budget charge and the estimate.
   - `report(self) -> dict[str, Any]` (line 420; public)
   - `checkpoint_key(self, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> str` (line 430; public) — The full request identity a paid answer is checkpointed under.
-  - `call(self, client: Any, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, metadata: Mapping[str, Any], candidates: int=0, pairs: int=0, validate: Callable[[Any], Any] | None=None, contract: Contract | None=None, context: Mapping[str, Any] | None=None, deadline: float | None=None, request_timeout_seconds: float | None=None, images: tuple[tuple[str, bytes], ...]=(), isolated: bool=False) -> Any` (line 436; public) — One logical call, retried on provider failure within the retry cap.
-  - `_retry_allowed(self) -> bool` (line 580; internal) — Whether one more attempt fits the retry caps (this budget's and the caller's).
-  - `_recover(self, key: str, result_model: type[BaseModel], validate: Callable[[Any], Any] | None) -> Any` (line 592; internal)
-  - `_recover_receipt(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None, contract: Contract | None=None) -> Any` (line 613; internal) — A paid answer whose receipt committed but whose checkpoint did not.
-  - `_checkpoint(self, key: str, purpose: str, result: BaseModel, context: Mapping[str, Any] | None) -> None` (line 638; internal)
-  - `_observer(self, metadata: Mapping[str, Any], events: list[dict[str, Any]], request_key: str, context: Mapping[str, Any] | None=None)` (line 649; internal)
-  - `_reconcile(self, charge, tokens_estimate: int, events: list[dict[str, Any]]) -> None` (line 689; internal)
+  - `call(self, client: Any, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, metadata: Mapping[str, Any], candidates: int=0, pairs: int=0, validate: Callable[[Any], Any] | None=None, contract: Contract | None=None, incomplete: str='fail', context: Mapping[str, Any] | None=None, deadline: float | None=None, request_timeout_seconds: float | None=None, images: tuple[tuple[str, bytes], ...]=(), isolated: bool=False) -> Any` (line 436; public) — One logical call, retried on provider failure within the retry cap.
+  - `_retry_allowed(self) -> bool` (line 602; internal) — Whether one more attempt fits the retry caps (this budget's and the caller's).
+  - `_recover(self, key: str, result_model: type[BaseModel], validate: Callable[[Any], Any] | None) -> Any` (line 614; internal)
+  - `_recover_receipt(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None, contract: Contract | None=None) -> Any` (line 635; internal) — A paid answer whose receipt committed but whose checkpoint did not.
+  - `_checkpoint(self, key: str, purpose: str, result: BaseModel, context: Mapping[str, Any] | None) -> None` (line 660; internal)
+  - `_observer(self, metadata: Mapping[str, Any], events: list[dict[str, Any]], request_key: str, context: Mapping[str, Any] | None=None)` (line 671; internal)
+  - `_reconcile(self, charge, tokens_estimate: int, events: list[dict[str, Any]]) -> None` (line 711; internal)
 
 ### Module constants
 

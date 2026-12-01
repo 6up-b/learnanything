@@ -196,6 +196,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_a_workbench_check_at_its_session_cap_sends_nothing`
   - `test_explicit_unchecked_first_answer_keeps_prompt_and_receipt`
   - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
   - `test_workbench_accounting_identity_and_receipt_recovery`

@@ -47,15 +47,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/paid_contracts.py](../../../../../../src/learnloop/practice_index/paid_contracts.py) |
-| Source lines | 24 |
+| Source lines | 31 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `validated(contract: Contract, validate: Callable[[Any], Any] | None)` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 10) — Check saved answers before the existing validator can return a usable value.
-- `failure(info: ContractFailure) -> Exception` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 21)
+- `validated(contract: Contract, validate: Callable[[Any], Any] | None)` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 12) — Check saved answers before the existing validator can return a usable value.
+- `failure(info: ContractFailure) -> Exception` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 23)
+
+### Explicit exports
+
+`__all__` declares:
+
+- `LastAnswer`
+- `defaulted_failure`
+- `failure`
+- `validated`
 
 ## Internal implementation anchors
 
@@ -73,7 +82,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`, `AITurnTimeout`; calls `AIInvalidOutput`, `AITurnTimeout`
-- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`, `ContractFailure`, `first_failure`; calls `first_failure`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`, `ContractFailure`, `LastAnswer`, `first_failure`, `last_answer_or`; calls `first_failure`, `last_answer_or`
 
 ### Platform and third-party dependencies
 
@@ -112,6 +121,7 @@ No test imports this module directly. These tests exercise a direct production c
 
 - Make changes here when the responsibility remains paid contracts within learnloop.practice_index; otherwise move the behavior to its owning boundary.
 - Run the directly importing tests below, then the architecture/import-linter checks when imports or public ownership change.
+- Treat `__all__` as an intentional compatibility surface and update consumers and documentation when it changes.
 
 ### Regeneration and review checklist
 

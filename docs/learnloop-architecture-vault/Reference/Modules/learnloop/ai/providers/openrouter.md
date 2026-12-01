@@ -119,7 +119,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_path_contracts.py](../../../../../../../tests/test_path_contracts.py) — direct import
   - `test_provider_schema_repairs_remain_separate_on_subscription`
 - [tests/test_practice_index_paid.py](../../../../../../../tests/test_practice_index_paid.py) — direct import
+- [tests/test_project_contracts.py](../../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_schema_repair_remains_independent_and_receipted`
 - [tests/test_structured_contracts.py](../../../../../../../tests/test_structured_contracts.py) — direct import
+- [tests/test_summary_contracts.py](../../../../../../../tests/test_summary_contracts.py) — direct import
+  - `test_schema_repairs_have_their_own_rule_inside_the_same_guard`
 - [tests/test_t6_followup_composition.py](../../../../../../../tests/test_t6_followup_composition.py) — direct import
   - `test_pf_caller_prices_a_truncation_retry_at_its_doubled_output_budget`
 - [tests/test_t6_followup_review.py](../../../../../../../tests/test_t6_followup_review.py) — direct import
