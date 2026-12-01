@@ -15,12 +15,16 @@ from typing import Any
 import uuid
 
 from learnloop.clock import parse_utc, utc_now_iso
+from learnloop.substrate.intervention_outcomes import UNAIDED_TYPES
 
 #: Minimum cooldown (days) between Pass 1 completion and Pass 2 unlock (spec §2.4 RP4).
 PASS2_MIN_DAYS = 3
 
 #: Minimum cold unassisted correctness to count an LO as demonstrated when facet credit is unavailable.
 _COLD_PASS_THRESHOLD = 0.8
+# A cold pass is an unaided production: the canonical attempt types, no hint, no prime.
+_UNAIDED = tuple(sorted(UNAIDED_TYPES))
+_UNAIDED_MARKS = ", ".join("?" for _ in _UNAIDED)
 
 
 def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
@@ -77,16 +81,17 @@ def _lo_readiness_map(
     if _table_exists(connection, "practice_attempts"):
         for row in _rows_as_dicts(
             connection,
-            """
+            f"""
             SELECT learning_object_id,
                    MAX(CASE WHEN correctness >= ? AND COALESCE(hints_used, 0) = 0
-                                 AND COALESCE(primed, 0) = 0 THEN 1 ELSE 0 END) AS has_cold_pass,
+                                 AND COALESCE(primed, 0) = 0 AND attempt_type IN ({_UNAIDED_MARKS})
+                            THEN 1 ELSE 0 END) AS has_cold_pass,
                    COUNT(*) AS attempt_count
             FROM practice_attempts
             WHERE learning_object_id IS NOT NULL
             GROUP BY learning_object_id
             """,
-            (_COLD_PASS_THRESHOLD,),
+            (_COLD_PASS_THRESHOLD, *_UNAIDED),
         ):
             lo_id = str(row["learning_object_id"])
             if int(row["has_cold_pass"] or 0) > 0:

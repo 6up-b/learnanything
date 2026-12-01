@@ -603,3 +603,38 @@ def test_knowledge_map_v3_sidecar_rpcs(tmp_path: Path) -> None:
     cone = km_h.knowledge_map_dependency_cone_handler(ctx, km_h.DependencyConeInput(lo_id="lo_elbo"))
     assert cone["upstreamLoIds"] == ["lo_jensen", "lo_kl"]
     assert cone["downstreamLoIds"] == ["lo_cavi"]
+
+
+@pytest.mark.parametrize("attempt_type", ["reconstruction_after_walkthrough", "guided_walkthrough", "self_report"])
+def test_a_helped_attempt_is_never_shown_as_demonstrated_cold(tmp_path: Path, attempt_type: str) -> None:
+    # A right answer right after a walkthrough, or a self-report, has no hint and no prime recorded, yet it is not an
+    # unaided production: the path and the knowledge map must not call it demonstrated cold.
+    root, repo = _make_vault_dir(tmp_path)
+    vault = _fake_vault(root)
+    now_iso = "2026-11-25T12:00:00Z"
+    with repo.connection() as conn:
+        _seed_path_sections(conn)
+        conn.execute(
+            """
+            INSERT INTO practice_attempts (
+                id, practice_item_id, learning_object_id, practice_mode, attempt_type,
+                evidence_facets_json, correctness, hints_used, primed, entry_surface, created_at, updated_at
+            ) VALUES ('att_helped', 'item_j', 'lo_jensen', 'recall', ?, '["f_jensen"]', 1.0, 0, 0, 'today',
+                      '2026-11-24T10:00:00Z', '2026-11-24T10:00:00Z')
+            """,
+            (attempt_type,),
+        )
+        conn.commit()
+
+        trace = dependency_trace(conn, "goal_vi", "lo_elbo", vault=vault)
+        summary = progress_summary(conn, days=7, vault=vault, now=now_iso)
+        delta = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso)
+        receipts = capability_receipts(conn, "f_jensen", vault=vault)
+
+    assert "lo_jensen" not in trace["upstream_satisfied"]
+    assert "lo_jensen" in [b["learning_object_id"] for b in trace["upstream_blockers"]]
+    assert "lo_jensen" not in {item["id"] for item in summary["moved_to_demonstrated"]}
+    jensen = next(x for x in delta["learning_objects"] if x["id"] == "lo_jensen")
+    assert jensen["current_demonstrated"] is False
+    assert "demonstrated_cold" not in [r["stage"] for r in receipts["receipts"]]
+    assert receipts["has_demonstrated_cold"] is False

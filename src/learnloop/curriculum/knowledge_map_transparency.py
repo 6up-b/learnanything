@@ -14,9 +14,12 @@ import sqlite3
 from typing import Any
 
 from learnloop.clock import parse_utc, utc_now_iso
+from learnloop.substrate.intervention_outcomes import UNAIDED_TYPES, is_assisted
 
 _COLD_PASS_THRESHOLD = 0.8
 _CERTIFIED_CREDIT = 1.0
+_UNAIDED = tuple(sorted(UNAIDED_TYPES))
+_UNAIDED_MARKS = ", ".join("?" for _ in _UNAIDED)
 
 
 def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
@@ -61,12 +64,12 @@ def _sigmoid(x: float) -> float:
 
 
 def _is_cold_pass(row: dict[str, Any]) -> bool:
+    # The canonical unaided test (attempt type, hint, prime): a right answer after a walkthrough records no hint and
+    # no prime, and must not show as demonstrated cold.
     corr = row.get("correctness")
     if corr is None:
         return False
-    hints = int(row.get("hints_used") or 0)
-    primed = int(row.get("primed") or 0)
-    return float(corr) >= _COLD_PASS_THRESHOLD and hints == 0 and primed == 0
+    return float(corr) >= _COLD_PASS_THRESHOLD and not is_assisted(row)
 
 
 def _title_for(entity_id: str, vault: Any = None) -> str:
@@ -156,7 +159,7 @@ def progress_summary(
     if _table_exists(connection, "practice_attempts"):
         for row in _rows_as_dicts(
             connection,
-            """
+            f"""
             SELECT learning_object_id, MAX(created_at) AS moved_at
             FROM practice_attempts
             WHERE learning_object_id IS NOT NULL
@@ -164,10 +167,11 @@ def progress_summary(
               AND correctness >= ?
               AND COALESCE(hints_used, 0) = 0
               AND COALESCE(primed, 0) = 0
+              AND attempt_type IN ({_UNAIDED_MARKS})
             GROUP BY learning_object_id
             ORDER BY moved_at DESC, learning_object_id ASC
             """,
-            (since_iso, _COLD_PASS_THRESHOLD),
+            (since_iso, _COLD_PASS_THRESHOLD, *_UNAIDED),
         ):
             lo_id = str(row["learning_object_id"])
             key = f"lo:{lo_id}"
@@ -231,7 +235,7 @@ def _attempt_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]:
         return _rows_as_dicts(
             connection,
             """
-            SELECT a.id, a.learning_object_id, a.correctness, a.hints_used, a.primed,
+            SELECT a.id, a.learning_object_id, a.attempt_type, a.correctness, a.hints_used, a.primed,
                    a.evidence_facets_json, a.created_at, s.posterior_delta_json
             FROM practice_attempts a
             LEFT JOIN attempt_surprise s ON s.attempt_id = a.id
@@ -241,7 +245,7 @@ def _attempt_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]:
     return _rows_as_dicts(
         connection,
         """
-        SELECT id, learning_object_id, correctness, hints_used, primed,
+        SELECT id, learning_object_id, attempt_type, correctness, hints_used, primed,
                evidence_facets_json, created_at, NULL AS posterior_delta_json
         FROM practice_attempts
         ORDER BY created_at ASC, id ASC
