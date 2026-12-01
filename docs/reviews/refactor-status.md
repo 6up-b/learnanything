@@ -461,7 +461,10 @@ The owner decided on 2026-11-20 that every structured model call gets one shared
 | Step 10 | Diagnostic evidence | stopped before adoption | — | [structured-contracts-step-10.md](structured-contracts-step-10.md) | Trial admissibility/version and recovery admission (SC-7) |
 | Step 11 | Reading/scope/path | two path calls implemented in working tree; scope stopped | uncommitted | [structured-contracts-step-11.md](structured-contracts-step-11.md) | Scope needs a legitimate-empty/positive-scope obligation or a separately authorized identity change (SC-9) |
 | Step 12 | Compare/workbench | implemented in working tree | uncommitted | [structured-contracts-step-12.md](structured-contracts-step-12.md) | Source comparisons and workbench checks adopt completeness contracts; method comparisons explicitly allow an empty difference list |
-| Steps 13 to 22 | Remaining families in design order | not adopted | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 12; project runtime inspected only; feature-audit admissibility still needs an owner decision |
+| Step 13 | Project candidates, closed-book answers and grades | implemented in working tree | uncommitted | [structured-contracts-step-13.md](structured-contracts-step-13.md) | One correction inside the existing command budget, before stage completion; SC-12 |
+| Step 14 | Curriculum authoring | skipped before adoption | — | [structured-contracts-step-14.md](structured-contracts-step-14.md) | Rung backfill and depth-edge authoring have no second-request admission (SC-13) |
+| Step 15 | Feature audits and teach-back summaries | summary implemented in working tree; feature audit stopped | uncommitted | [structured-contracts-step-15.md](structured-contracts-step-15.md) | SC-14 fixes empty summary recovery/reuse; SC-15 needs the owner's audit admissibility decision |
+| Steps 16 to 22 | Remaining families in design order | not adopted | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 15; no partial implementation of later families |
 
 
 ## Reader workbench v3 and daily adherence
