@@ -85,6 +85,7 @@ from learnloop.ids import new_ulid
 from learnloop.practice_index.paid import PaidCalls, plan_route, resolve_client, transport_problem
 from learnloop.practice_index.listwise import route_skip
 from learnloop.source_retrieval.corpus import Scope, exam_withheld, has_item_bound_lead, item_exclusions
+from learnloop.source_retrieval.compare_contracts import comparison_contract
 from learnloop.source_retrieval.find_sources import _span_keys, _verify, facet_lists, scope_for
 from learnloop.source_retrieval.policy import CallerContext, PolicyRefused, derive_policy
 from learnloop.source_retrieval.queries import embed_query_texts
@@ -649,6 +650,7 @@ def _compare_sources(
                 result_model=SourceComparisonV2 if by_point else SourceComparison,
                 output_tokens=route.output_tokens, metadata={"prompt_version": prompt_version},
                 candidates=len(refs), pairs=len(refs), deadline=deadline,
+                contract=comparison_contract(refs, requested_perspectives, by_point=by_point),
             )
     except AIInterrupted:
         result.status = "cancelled"

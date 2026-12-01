@@ -459,5 +459,6 @@ The owner decided on 2026-11-20 that every structured model call gets one shared
 | Step 9 | Misconception identity | stopped before adoption | — | [structured-contracts-step-9.md](structured-contracts-step-9.md) | Owner decision on persisted identity admissibility and recovery admission (SC-5); this task forbids an algorithm tag |
 | Step 10 | Diagnostic evidence | stopped before adoption | — | [structured-contracts-step-10.md](structured-contracts-step-10.md) | Trial admissibility/version and recovery admission (SC-7) |
 | Step 11 | Reading/scope/path | two path calls implemented in working tree; scope stopped | uncommitted | [structured-contracts-step-11.md](structured-contracts-step-11.md) | Scope needs a legitimate-empty/positive-scope obligation or a separately authorized identity change (SC-9) |
-| Steps 12 to 22 | Remaining families in design order | not started | — | [design](structured-contracts-design.md) | Clean stopping boundary after the two step-11 path calls; feature-audit admissibility still needs an owner decision |
+| Step 12 | Compare/workbench | implemented in working tree | uncommitted | [structured-contracts-step-12.md](structured-contracts-step-12.md) | Source comparisons and workbench checks adopt completeness contracts; method comparisons explicitly allow an empty difference list |
+| Steps 13 to 22 | Remaining families in design order | not adopted | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 12; project runtime inspected only; feature-audit admissibility still needs an owner decision |
 
