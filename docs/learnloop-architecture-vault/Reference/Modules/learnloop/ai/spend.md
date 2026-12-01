@@ -359,6 +359,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_e_the_figures_daily_budget_refusing_a_visual_leaves_the_lesson_open`
   - `test_e_the_visual_builder_decides_by_the_lesson_gate_alone`
 - [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract`
   - `test_actual_usage_exhausts_original_budget_before_correction`
   - `test_blank_prerequisite_is_corrected_before_creation`
   - `test_cancellation_before_reask_sends_nothing_more`
