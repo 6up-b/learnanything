@@ -89,6 +89,10 @@ The worktree `../learnanything-current` was not touched.
   for its three insert-or-update blocks), `delta_snapshot` and `capability_receipts` (queries, stage and entry
   helpers at module level). Output unchanged; no golden was raised.
 - `test_wb3_adherence_and_practice.py` lacked the tag's import after the rename (fixed in the package-move commit).
+- Vault validators: `desktop_validate.py`'s hand-kept inventory (437 TypeScript files, 443 ACTIVE) and the
+  configuration and database notes' "1151 effective leaves" were already off on origin/main (438 files with 24
+  vitest-support; 1150 leaves since mvp-0.77 retired a field). Updated to this tree: 463 files (WB3's 25
+  entry-reachable modules named in the script's comment), 469 ACTIVE, 1150 leaves.
 
 ## 6. Review (first reviewer)
 
