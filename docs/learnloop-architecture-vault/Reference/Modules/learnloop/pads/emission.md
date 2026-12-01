@@ -47,24 +47,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py) |
-| Source lines | 258 |
+| Source lines | 335 |
 | Owning package | [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `emittable(version: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/pads/emission.py), line 55) — A version of the learner's own, standing words (spec §10.11 "What is emitted").
-- `lineage(connection: Any, block_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 78) — The versions whose words this block carries, oldest first: its own versions since its last lift-out stub (earlier ones went to the lifted block), after the versions of the block it was lifted from, if it was.
-- `words_version(versions: list[dict[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/pads/emission.py), line 85) — The version where the head's words were written: the earliest of the run of versions, ending at the head, with the head's kind and words.
-- `context_blocks(connection: Any, head: Mapping[str, Any]) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 100) — The blocks and pads whose links and quotes a block's words carry: the block itself, every block of its lift lineage (a lifted block's words came from there, and a lift made before anchors moved with the words left its links on the stub), and the block each of them is a note unde…
-- `passages_of(connection: Any, head: Mapping[str, Any]) -> list[list[str]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 122) — The passages a block's words are linked to, through :func:`context_blocks`, in written order.
-- `quotes_of(connection: Any, repository: Any, head: Mapping[str, Any], passages: list[list[str]] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/pads/emission.py), line 134) — Someone else's words a block of the learner's might carry: the quote blocks of every pad its words passed through (:func:`context_blocks`) and the text of the passages it is linked to.
-- `snapshot(connection: Any, repository: Any, head: Mapping[str, Any], words: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/emission.py), line 156) — What the gap pipeline is handed for one wording: the learner's words and the facts about them, frozen.
-- `class Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 173) — What one pass did: jobs queued, readings set aside before they ran, gaps reversed.
-  - `merge(self, other: 'Settled') -> None` (line 180; public)
-- `settle_blocks(vault: Any, repository: Any, block_ids: Iterable[str], *, clock: Any=None) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 242) — After a pad batch: emit the blocks' new words, supersede what they replaced, retract what was removed.
-- `reconcile(vault: Any, repository: Any, *, clock: Any=None) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 248) — Every block, the same way (a vault's open, after the gap worker drains): words committed while emission could not run are queued, and a reading that finished after its words were replaced is set aside.
+- `compare_table_learner_text(payload: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/pads/emission.py), line 60) — Extract ONLY the learner's own words from a ``compare_table`` payload: ``› you`` cells and rows with ``prompt_provenance == 'learner'``.
+- `emitted_text(version: Mapping[str, Any], *, wb3: bool=False) -> str` ([source](../../../../../../src/learnloop/pads/emission.py), line 93) — The learner-authored text carried by ``version`` for emission.
+- `emittable(version: Mapping[str, Any] | None, *, wb3: bool=False) -> bool` ([source](../../../../../../src/learnloop/pads/emission.py), line 101) — A version of the learner's own, standing words (spec §10.11 "What is emitted", WB3 §4.1/§4.3).
+- `lineage(connection: Any, block_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 132) — The versions whose words this block carries, oldest first: its own versions since its last lift-out stub (earlier ones went to the lifted block), after the versions of the block it was lifted from, if it was.
+- `words_version(versions: list[dict[str, Any]], *, wb3: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/pads/emission.py), line 139) — The version where the head's words were written: the earliest of the run of versions, ending at the head, with the head's kind and words.
+- `context_blocks(connection: Any, head: Mapping[str, Any]) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 155) — The blocks and pads whose links and quotes a block's words carry: the block itself, every block of its lift lineage (a lifted block's words came from there, and a lift made before anchors moved with the words left its links on the stub), and the block each of them is a note unde…
+- `passages_of(connection: Any, head: Mapping[str, Any]) -> list[list[str]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 177) — The passages a block's words are linked to, through :func:`context_blocks`, in written order.
+- `quotes_of(connection: Any, repository: Any, head: Mapping[str, Any], passages: list[list[str]] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/pads/emission.py), line 189) — Someone else's words a block of the learner's might carry: the quote blocks of every pad its words passed through (:func:`context_blocks`) and the text of the passages it is linked to.
+- `snapshot(connection: Any, repository: Any, head: Mapping[str, Any], words: Mapping[str, Any], *, wb3: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/emission.py), line 230) — What the gap pipeline is handed for one wording: the learner's words and the facts about them, frozen.
+- `class Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 248) — What one pass did: jobs queued, readings set aside before they ran, gaps reversed.
+  - `merge(self, other: 'Settled') -> None` (line 255; public)
+- `settle_blocks(vault: Any, repository: Any, block_ids: Iterable[str], *, clock: Any=None) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 318) — After a pad batch: emit the blocks' new words, supersede what they replaced, retract what was removed.
+- `reconcile(vault: Any, repository: Any, *, clock: Any=None) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 324) — Every block, the same way (a vault's open, after the gap worker drains): words committed while emission could not run are queued, and a reading that finished after its words were replaced is set aside.
 
 ### Module constants
 
@@ -72,8 +74,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `PAD_TEXT` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 39)
 - `SNAPSHOT_KEY` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 41)
 - `EMITTED` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 43)
-- `QUOTE_KINDS` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 49)
-- `_MAX_LIFTS` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 52)
+- `WB3_EMITTED` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 49)
+- `QUOTE_KINDS` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 54)
+- `_MAX_LIFTS` ([src/learnloop/pads/emission.py](../../../../../../src/learnloop/pads/emission.py), line 57)
 
 ### Explicit exports
 
@@ -86,8 +89,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SNAPSHOT_KEY`
 - `SUPERSEDED`
 - `Settled`
+- `WB3_EMITTED`
+- `compare_table_learner_text`
 - `context_blocks`
 - `emittable`
+- `emitted_text`
 - `lineage`
 - `passages_of`
 - `quotes_of`
@@ -98,9 +104,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_lineage_until(connection: Any, block_id: str, stop: int | None, depth: int) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 62)
-- `_settle_block(connection: Any, repository: Any, block_id: str, *, emit: bool, gaps: Mapping[str, Mapping[str, Any]], reversed_ids: set[str], now: str) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 186)
-- `_settle(vault: Any, repository: Any, block_ids: Iterable[str] | None, clock: Any) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 221)
+- `_lineage_until(connection: Any, block_id: str, stop: int | None, depth: int) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 116)
+- `_settle_block(connection: Any, repository: Any, block_id: str, *, emit: bool, wb3: bool, gaps: Mapping[str, Mapping[str, Any]], reversed_ids: set[str], now: str) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 261)
+- `_settle(vault: Any, repository: Any, block_ids: Iterable[str] | None, clock: Any) -> Settled` ([source](../../../../../../src/learnloop/pads/emission.py), line 296)
 
 ## Who imports or calls it
 
@@ -114,13 +120,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `reconcile`; statically calls `reconcile`
 - [[Reference/Modules/learnloop_sidecar/handlers/ink|learnloop_sidecar.handlers.ink]] — imports `module`; statically calls `settle_blocks`
 - [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]] — imports `module`; statically calls `settle_blocks`
+- [[Reference/Modules/learnloop_sidecar/handlers/pads_v3|learnloop_sidecar.handlers.pads_v3]] — imports `module`; statically calls `settle_blocks`
 - [[Reference/Modules/learnloop_sidecar/workbench_protection|learnloop_sidecar.workbench_protection]] — imports `context_blocks`; statically calls `context_blocks`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `pad_text_on`; calls `pad_text_on`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `pad_text_on`, `wb3_on`; calls `pad_text_on`, `wb3_on`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/learner_gaps|learnloop.db.stores.learner_gaps]] — imports `module`; calls `enqueue_job`, `gap_tables_present`, `gaps`, `insert_reversal`, `job_for_source`, `reversals`, `skip_queued_job`
 - [[Reference/Modules/learnloop/db/stores/pad_reads|learnloop.db.stores.pad_reads]] — imports `module`; calls `block_ids`, `chain`, `head`, `heads`, `lift_stub_for`, `pad`, `standing_anchors_for_blocks`
@@ -138,7 +145,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/proposals|learnloop.pads.proposals]], [[Reference/Modules/learnloop/pads/submission|learnloop.pads.submission]], [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]], [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] and 3 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/proposals|learnloop.pads.proposals]], [[Reference/Modules/learnloop/pads/submission|learnloop.pads.submission]], [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]], [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -159,6 +166,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_erasing_handwriting_takes_its_automatic_transcription_and_what_was_read_from_it`
 - [tests/test_reader_rd8a_transcribe.py](../../../../../../tests/test_reader_rd8a_transcribe.py) — direct import
   - `test_ink_on_a_page_is_never_read_nor_learner_text`
+- [tests/test_wb3_pads_craft.py](../../../../../../tests/test_wb3_pads_craft.py) — direct import
+  - `test_compare_table_emission_firewall_only_emits_learner_you_and_prompts`
+  - `test_spoken_transcription_emission_and_teach_back_submission`
 
 ## Modification guidance
 

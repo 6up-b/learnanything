@@ -18,7 +18,9 @@ source_paths:
   - "tests/test_config_refactor.py"
   - "src/learnloop/ai/plan_fallback.py"
   - "tests/identity_pins_helpers.py"
+  - "tests/path_contract_helpers.py"
   - "tests/test_approach_maps.py"
+  - "tests/test_compare_contracts.py"
   - "tests/test_figures_rpc.py"
   - "tests/test_figures_scope_redesign.py"
   - "tests/test_followup_codex_review.py"
@@ -27,8 +29,6 @@ source_paths:
   - "tests/test_key_ladder_labels.py"
   - "tests/test_kill_switches.py"
   - "tests/test_library_ask.py"
-  - "tests/test_library_ask_review.py"
-  - "tests/test_passage_links.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/followups"
@@ -62,7 +62,9 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 Every row cites the exact Pydantic field declaration (or typed dynamic-key container). Additional anchors appear only when static analysis resolves the complete dotted path, a typed submodel parameter, or an alias derived from one of those paths; a declaration-only row means no direct runtime read was resolved, not that a same-named token was accepted as evidence. The broad tests most directly mentioning this section include:
 
 - `tests/identity_pins_helpers.py`
+- `tests/path_contract_helpers.py`
 - `tests/test_approach_maps.py`
+- `tests/test_compare_contracts.py`
 - `tests/test_figures_rpc.py`
 - `tests/test_figures_scope_redesign.py`
 - `tests/test_followup_codex_review.py`
@@ -71,8 +73,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/test_key_ladder_labels.py`
 - `tests/test_kill_switches.py`
 - `tests/test_library_ask.py`
-- `tests/test_library_ask_review.py`
-- `tests/test_passage_links.py`
 
 ## Extension and modification guidance
 

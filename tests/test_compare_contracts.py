@@ -72,6 +72,23 @@ def test_workbench_correction_cannot_exceed_session_cap(tmp_path):
     assert len(receipts(repository, "workbench_check")) == 2
 
 
+def test_a_workbench_check_at_its_session_cap_sends_nothing(tmp_path):
+    """A session already at its cap: the first request is refused before it is sent, the learner gets the existing
+    capped outcome, and no receipt names a request that was never sent."""
+
+    vault, repository, session, _steps, _empty, good, run = check_case(tmp_path)
+    first = AnswerSequence(good)
+    vault.config.workbench.max_calls_per_session = 1
+    assert run(first).status == "ready" and WC.session_calls(repository, session) == 1
+    before = len(receipts(repository, "workbench_check"))
+
+    client = AnswerSequence(good)
+    result = run(client)
+    assert (result.status, result.reason) == ("unavailable", "session_capped")
+    assert client.requests == [] and WC.session_calls(repository, session) == 1
+    assert len(receipts(repository, "workbench_check")) == before
+
+
 @pytest.mark.parametrize("kind", ["source", "point", "check"])
 def test_daily_envelope_refuses_correction_but_keeps_first_spend(tmp_path, kind):
     if kind == "check":

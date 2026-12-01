@@ -19,12 +19,12 @@ source_paths:
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/ink_strokes.py"
   - "src/learnloop/db/stores/reader.py"
+  - "src/learnloop/pads/salience.py"
   - "src/learnloop/source_retrieval/vault_notes.py"
   - "src/learnloop_sidecar/handlers/reader.py"
   - "src/learnloop/content/pipeline/reread.py"
   - "src/learnloop/content/sources/source_deletion.py"
   - "src/learnloop/pads/ink.py"
-  - "src/learnloop/passage_union/union.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -48,7 +48,7 @@ It belongs to the **sources and ingest** navigation family. The family context l
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/090_source_annotations.sql`.
-- **Schema touched by:** `090_source_annotations.sql`, `233_learner_notes_vault_origin.sql`.
+- **Schema touched by:** `090_source_annotations.sql`, `233_learner_notes_vault_origin.sql`, `277_wb3_reader_workbench_v3_and_adherence.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -86,6 +86,7 @@ Indexes and uniqueness:
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/ink_strokes.py`
 - `src/learnloop/db/stores/reader.py`
+- `src/learnloop/pads/salience.py`
 - `src/learnloop/source_retrieval/vault_notes.py`
 
 ### Direct SQL writers
@@ -99,6 +100,7 @@ Indexes and uniqueness:
 - `src/learnloop/content/sources/source_deletion.py`
 - `src/learnloop/db/stores/reader.py`
 - `src/learnloop/pads/ink.py`
+- `src/learnloop/pads/salience.py`
 - `src/learnloop/passage_union/union.py`
 - `src/learnloop/reader/annotations.py`
 - `src/learnloop/reader/reader_capture.py`

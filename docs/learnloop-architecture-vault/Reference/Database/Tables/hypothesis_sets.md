@@ -113,6 +113,7 @@ Indexes and uniqueness:
 
 - `tests/test_collection_dataset.py`
 - `tests/test_migrations.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`
 - `tests/test_probe_router_replay.py`
 - `tests/test_probe_router_report.py`
@@ -130,7 +131,6 @@ Indexes and uniqueness:
 - `tests/test_probe_entry.py`
 - `tests/test_probe_router_fixes_mvp077.py`
 - `tests/test_rebuild_history_appends.py`
-- `tests/test_self_attributed_misconceptions.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

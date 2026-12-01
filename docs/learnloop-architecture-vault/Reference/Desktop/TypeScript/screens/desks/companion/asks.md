@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/companion/asks.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/asks.ts) |
-| Source lines | 371 |
+| Source lines | 380 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/companion/_area|TypeScript/screens/desks/companion]] |
 | Refactor status | `ACTIVE` |
@@ -59,37 +59,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface CompanionExchange` — interface, line 22
 - `export type DeskWritesSettled = "saved" | "unsaved"` — type, line 49
 - `export interface AskRequest` — interface, line 51
-- `export function threadKey(deskId: string | null): string` — function, line 96
-- `export class CompanionAsks` — class, line 100
-- `export function forgetCompanionAsks(vaultKey: string, owner: object): void` — function, line 352
-- `export function companionAsksFor(vaultKey: string, owner: object, make: ()` — function, line 359
+- `export function threadKey(deskId: string | null): string` — function, line 102
+- `export class CompanionAsks` — class, line 106
+- `export function forgetCompanionAsks(vaultKey: string, owner: object): void` — function, line 361
+- `export function companionAsksFor(vaultKey: string, owner: object, make: ()` — function, line 368
 
 ## Internal implementation anchors
 
-- `function errorOf(error: unknown):` — function, line 75
-- `const record = error as` — const, line 77
-- `const UNSAVED =` — const, line 90
-- `const index = list.findIndex((exchange)` — const, line 137
-- `const next = [...list]` — const, line 139
-- `const list = this.thread(request.deskId)` — const, line 149
-- `const exchange = list[index]` — const, line 151
-- `const parent = request.parentExchangeId !== undefined ? request.parentExchangeId : this.parentFor(request)` — const, line 161
-- `const input: Omit<CompanionAskInput, "requestId"> =` — const, line 162
-- `const requestId = this.mintRequestId()` — const, line 181
-- `const exchange: CompanionExchange =` — const, line 182
-- `const key = threadKey(exchange.deskId)` — const, line 201
-- `const go = ()` — const, line 204
-- `const exchange = [...this.threads.values()].flat().find((each)` — const, line 233
-- `const remove = this.poller.register<CompanionAskJobDto>(` — const, line 262
-- `const reason = errorOf(error)` — const, line 275
-- `const remove = this.polls.get(requestId)` — const, line 288
-- `const sent = current.sent || (job.sent ?? (job.status === "running" || job.status === "done" || job.kept))` — const, line 299
-- `const base =` — const, line 300
-- `const held = [...this.held]` — const, line 334
-- `const STORES = new WeakMap<object, Map<string, CompanionAsks>>()` — const, line 349
-- `const byVault = STORES.get(owner)` — const, line 353
-- `let byVault = STORES.get(owner)` — let, line 360
-- `let store = byVault.get(vaultKey)` — let, line 365
+- `function errorOf(error: unknown):` — function, line 81
+- `const record = error as` — const, line 83
+- `const UNSAVED =` — const, line 96
+- `const index = list.findIndex((exchange)` — const, line 143
+- `const next = [...list]` — const, line 145
+- `const list = this.thread(request.deskId)` — const, line 155
+- `const exchange = list[index]` — const, line 157
+- `const parent = request.parentExchangeId !== undefined ? request.parentExchangeId : this.parentFor(request)` — const, line 167
+- `const input: Omit<CompanionAskInput, "requestId"> =` — const, line 168
+- `const requestId = this.mintRequestId()` — const, line 190
+- `const exchange: CompanionExchange =` — const, line 191
+- `const key = threadKey(exchange.deskId)` — const, line 210
+- `const go = ()` — const, line 213
+- `const exchange = [...this.threads.values()].flat().find((each)` — const, line 242
+- `const remove = this.poller.register<CompanionAskJobDto>(` — const, line 271
+- `const reason = errorOf(error)` — const, line 284
+- `const remove = this.polls.get(requestId)` — const, line 297
+- `const sent = current.sent || (job.sent ?? (job.status === "running" || job.status === "done" || job.kept))` — const, line 308
+- `const base =` — const, line 309
+- `const held = [...this.held]` — const, line 343
+- `const STORES = new WeakMap<object, Map<string, CompanionAsks>>()` — const, line 358
+- `const byVault = STORES.get(owner)` — const, line 362
+- `let byVault = STORES.get(owner)` — let, line 369
+- `let store = byVault.get(vaultKey)` — let, line 374
 
 ## Who imports or calls it
 

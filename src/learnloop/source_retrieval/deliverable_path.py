@@ -75,6 +75,7 @@ from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import deliverables as store
 from learnloop.db.stores.judgments import append_judgment
+from learnloop.db.stores.judgment_claims import CLAIMED, claim_heartbeat, claim_work, holds_claim, release_claim
 from learnloop.ids import new_ulid
 from learnloop.source_retrieval import deliverables as DL
 from learnloop.source_retrieval import reading_paths as RP
@@ -707,7 +708,7 @@ def exercise_view(vault: Any, repository: Repository, extraction_id: str, lead_s
 
 
 # ---------------------------------------------------------------------------
-# One judgment (the caller runs it in the background; no claim across processes)
+# One judgment, with cross-process admission before paid work
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -726,6 +727,29 @@ def _ledger_question(goal_id: str, depth: str) -> str:
 
 TOO_LARGE_MESSAGE = ("This deliverable's path names more sections than LearnLoop reads in one call "
                      "(curriculum.max_prompt_tokens). Narrow its scope, or raise the bound.")
+
+
+@dataclass(frozen=True)
+class _PathClaim:
+    key: str
+    owner: str
+    epoch: int
+
+
+def _acquire_path(repository: Repository, goal_id: str, depth: str, key: str,
+                  prompt: str) -> tuple[str, _PathClaim | None]:
+    input_hash = content_key(prompt)
+    claim_key = f"deliverable_path_judge:{goal_id}:{depth}:{key}:{input_hash}"
+    owner = "path_" + new_ulid()
+    with repository.atomic():
+        connection = repository.connection()
+        if store.judged(connection, goal_id, depth, key):
+            return "fresh", None
+        status, epoch = claim_work(connection, claim_key=claim_key, task="deliverable_path_judge",
+                                   producer="deliverable_path", prompt_version=PROMPT_VERSION,
+                                   input_hash=input_hash, owner=owner, now=utc_now_iso(),
+                                   lease_seconds=600, rerun=True)
+    return status, _PathClaim(claim_key, owner, epoch) if status == CLAIMED and epoch is not None else None
 
 
 def judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | None = None,
@@ -770,6 +794,32 @@ def judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | Non
     prompt = bounded_prompt(vault, inputs)
     if prompt is None:
         return JudgeResult("unavailable", state_key=key, reason="too_large", message=TOO_LARGE_MESSAGE)
+    status, claim = _acquire_path(repository, goal_id, inputs.depth, key, prompt)
+    if status == "fresh":
+        return JudgeResult("fresh", state_key=key)
+    if claim is None:
+        return JudgeResult("unavailable", state_key=key, reason="coalesced")
+    try:
+        with claim_heartbeat(repository, claim, lease_seconds=600, interval=60):
+            return _judge_claimed(vault, repository, goal_id, inputs=inputs, key=key, prompt=prompt,
+                                  route=route, live_vault=live_vault, still_wanted=still_wanted, clock=clock,
+                                  claim=claim)
+    finally:
+        # Failed or cancelled work is retryable; successful work is found in the path rows.
+        try:
+            with repository.atomic():
+                release_claim(repository.connection(), claim_key=claim.key, owner=claim.owner, epoch=claim.epoch,
+                              now=utc_now_iso())
+        except Exception:  # an unreleased claim expires; a completed path must still be returned
+            import logging
+
+            logging.getLogger(__name__).warning("deliverable work claim release failed", exc_info=True)
+
+
+def _judge_claimed(vault: Any, repository: Repository, goal_id: str, *, inputs: PathInputs, key: str,
+                   prompt: str, route: DL.ChatRoute, live_vault: Callable[[], Any] | None,
+                   still_wanted: Callable[[Any], bool] | None, clock: Clock | None, claim: _PathClaim) -> JudgeResult:
+    """Judge outside the write transaction, then publish only while this claim still holds."""
     library = SC.Library(vault, repository)
     sent = sorted({(t.extraction_id, t.section_id) for entry in inputs.los for t in entry.treatments})
     guard = SC.CoverageGuard(library, sent, live_vault=live_vault, gate=still_wanted)
@@ -796,6 +846,9 @@ def judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | Non
             connection = repository.connection()
             if store.judged(connection, goal_id, inputs.depth, key):
                 return JudgeResult("fresh", state_key=key)
+            if not holds_claim(connection, claim_key=claim.key, owner=claim.owner, epoch=claim.epoch,
+                               now=utc_now_iso()):
+                return JudgeResult("unavailable", state_key=key, reason="claim_lost")
             guard.check("recording the path")  # the last check, inside the write transaction
             for line in lines:
                 ledger_id = append_judgment(

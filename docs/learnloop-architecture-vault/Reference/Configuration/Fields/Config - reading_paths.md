@@ -30,7 +30,7 @@ source_paths:
   - "tests/mobile_host_auth_helpers.py"
   - "tests/mobile_host_helpers.py"
   - "tests/notes_fixtures.py"
-  - "tests/pf_fakes.py"
+  - "tests/path_contract_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/reading-paths"
@@ -72,7 +72,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/mobile_host_auth_helpers.py`
 - `tests/mobile_host_helpers.py`
 - `tests/notes_fixtures.py`
-- `tests/pf_fakes.py`
+- `tests/path_contract_helpers.py`
 
 ## Extension and modification guidance
 

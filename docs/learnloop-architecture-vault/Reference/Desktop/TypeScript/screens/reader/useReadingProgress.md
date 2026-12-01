@@ -201,7 +201,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const result = await api.readerAuthorSectionQuestion(` — const, line 888
 - `const retryQuickCheck = useCallback( (sectionId: string)` — const, line 899
 - `const extractionId = render.extractionId` — const, line 904
-- `const openQuickCheck = useCallback((sectionId: string)` — const, line 917
+- `const openQuickCheck = useCallback((sectionId: string, showGuide = true)` — const, line 917
 - `const frame = window.requestAnimationFrame(()` — const, line 926
 - `const card = railRef.current?.querySelector(`[data-quick-check="$` — const, line 927
 - `const extractionId = render.extractionId` — const, line 937

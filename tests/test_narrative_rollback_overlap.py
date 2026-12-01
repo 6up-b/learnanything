@@ -142,7 +142,8 @@ def test_a_reader_arriving_after_the_claim_delays_the_narrative_by_the_lease_and
     assert _digest_row(rollback_c1).get("narrative_md") is None
 
     with closing(connect(rollback_c1.repository.sqlite_path, read_only=True)) as connection:
-        lease_expires_at = connection.execute("SELECT lease_expires_at FROM judgment_work_claims").fetchone()[0]
+        lease_expires_at = connection.execute(
+            "SELECT lease_expires_at FROM judgment_work_claims WHERE state = 'leased'").fetchone()[0]
     monkeypatch.setattr(claims, "_lease_now", lambda: _after(lease_expires_at))
     after_the_lease = NarrativeFake()
     results = RN.narrate_waiting(rollback_c1.vault, rollback_c1.repository, now=rollback_c1.clock.moment,

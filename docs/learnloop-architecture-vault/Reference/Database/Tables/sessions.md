@@ -21,9 +21,9 @@ source_paths:
   - "src/learnloop/ai/isolation.py"
   - "src/learnloop/capture/report.py"
   - "src/learnloop/cli/hints.py"
+  - "src/learnloop/cli/notebook_headless.py"
   - "src/learnloop/config/schema.py"
   - "src/learnloop/curriculum/ai_contracts.py"
-  - "src/learnloop/curriculum/depth_edge_authoring.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/daily_plan/reentry.py"
@@ -103,6 +103,8 @@ Indexes and uniqueness:
 
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
 - `src/learnloop/capture/report.py`
+- `src/learnloop/daily_plan/adherence/pause_days.py`
+- `src/learnloop/daily_plan/adherence/rings.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`

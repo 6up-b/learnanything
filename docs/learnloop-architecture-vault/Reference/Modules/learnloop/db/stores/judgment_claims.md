@@ -97,6 +97,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/reader/reader_intent|learnloop.reader.reader_intent]] — imports `claim_work`, `complete_claim`, `release_claim`; statically calls `claim_work`, `complete_claim`, `release_claim`
 - [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] — imports `CLAIMED`, `DONE`, `HELD`, `claim_work`, `complete_claim`, `holds_claim`, `lease_holder`, `release_claim`, `take_over_claim`; statically calls `claim_work`, `complete_claim`, `holds_claim`, `lease_holder`, `release_claim`, `take_over_claim`
 - [[Reference/Modules/learnloop/source_retrieval/compare_scope|learnloop.source_retrieval.compare_scope]] — imports `claim_work`, `complete_claim`, `release_claim`; statically calls `claim_work`, `complete_claim`, `release_claim`
+- [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] — imports `CLAIMED`, `claim_heartbeat`, `claim_work`, `holds_claim`, `release_claim`; statically calls `claim_heartbeat`, `claim_work`, `holds_claim`, `release_claim`
 - [[Reference/Modules/learnloop/source_retrieval/reading_paths|learnloop.source_retrieval.reading_paths]] — imports `CLAIMED`, `claim_heartbeat`, `claim_work`, `complete_claim`, `holds_claim`, `release_claim`; statically calls `claim_heartbeat`, `claim_work`, `complete_claim`, `holds_claim`, `release_claim`
 
 ## Dependencies
@@ -117,7 +118,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]], [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]], [[Reference/Modules/learnloop/matching/judge|learnloop.matching.judge]], [[Reference/Modules/learnloop/reader/reader_intent|learnloop.reader.reader_intent]], [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]], [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]], [[Reference/Modules/learnloop/matching/judge|learnloop.matching.judge]], [[Reference/Modules/learnloop/reader/reader_intent|learnloop.reader.reader_intent]], [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

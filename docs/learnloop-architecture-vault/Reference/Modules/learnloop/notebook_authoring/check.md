@@ -69,6 +69,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]] — imports `OutputPathError`, `check_structure`; statically calls `check_structure`
 - [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]] — imports `write_reports`; statically calls `write_reports`
+- [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `_output_directory`, `write_reports`; statically calls `_output_directory`, `write_reports`
 
 ## Dependencies
 
@@ -89,15 +90,14 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]], [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]], [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/test_notebook_contract.py](../../../../../../tests/test_notebook_contract.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]]
+- [tests/test_notebook_run.py](../../../../../../tests/test_notebook_run.py) — direct import
+  - `test_the_run_check_writes_its_report_and_refuses_an_output_before_running`
 
 ## Modification guidance
 

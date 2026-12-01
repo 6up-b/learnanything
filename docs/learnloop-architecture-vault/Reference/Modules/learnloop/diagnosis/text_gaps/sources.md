@@ -224,6 +224,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_figures_switch_off.py](../../../../../../../tests/test_figures_switch_off.py) — direct import
 - [tests/test_followups_nov2_note_gap_unlinked.py](../../../../../../../tests/test_followups_nov2_note_gap_unlinked.py) — direct import
   - `test_switched_off_nothing_is_read_and_nothing_is_set_aside`
+- [tests/test_generated_content_checkpoint.py](../../../../../../../tests/test_generated_content_checkpoint.py) — direct import
+  - `test_blank_saved_draft_is_not_reused_to_create_content`
 - [tests/test_held_grade_composition.py](../../../../../../../tests/test_held_grade_composition.py) — direct import
   - `test_a_diagnosis_of_a_held_attempt_is_never_read_as_a_wrong_answer`
 - [tests/test_hint_feedback_texts.py](../../../../../../../tests/test_hint_feedback_texts.py) — direct import

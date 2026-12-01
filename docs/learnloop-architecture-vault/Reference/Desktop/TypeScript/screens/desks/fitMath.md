@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/fitMath.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/fitMath.tsx) |
-| Source lines | 64 |
+| Source lines | 75 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -56,7 +56,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export const MIN_MATH_SCALE = 0.75` — const, line 8
 - `export function fitDisplayMath(root: HTMLElement): Array<"fits" | "scaled" | "scrolls">` — function, line 11
-- `export function FitMath(` — function, line 40
+- `export function FitMath(` — function, line 51
 
 ## Internal implementation anchors
 
@@ -64,14 +64,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const math = display.querySelector<HTMLElement>(":scope > .katex")` — const, line 14
 - `const column = display.clientWidth` — const, line 19
 - `const natural = math.scrollWidth` — const, line 20
-- `const scale = column / natural` — const, line 25
-- `const ref = useRef<HTMLElement | null>(null)` — const, line 41
-- `const node = ref.current` — const, line 43
-- `let live = true` — let, line 45
-- `const fit = ()` — const, line 46
-- `const fonts = typeof document !== "undefined" ? (document as Document &` — const, line 50
-- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit)` — const, line 52
-- `const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit)` — const, line 55
+- `let scale = column / natural` — let, line 25
+- `let fitted = false` — let, line 26
+- `const scaledWidth = math.scrollWidth` — const, line 31
+- `const ref = useRef<HTMLElement | null>(null)` — const, line 52
+- `const node = ref.current` — const, line 54
+- `let live = true` — let, line 56
+- `const fit = ()` — const, line 57
+- `const fonts = typeof document !== "undefined" ? (document as Document &` — const, line 61
+- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit)` — const, line 63
+- `const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit)` — const, line 66
 
 ## Who imports or calls it
 

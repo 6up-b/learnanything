@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src-tauri/src/commands.rs](../../../../../apps/learnloop-tauri/src-tauri/src/commands.rs) |
-| Source lines | 1544 |
+| Source lines | 1587 |
 | Language | `Rust` |
 | Area | [[Reference/Desktop/Rust/_area|Rust]] |
 | Refactor status | `ACTIVE` |
@@ -531,6 +531,47 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `pub async fn reader_arc(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1510; macro-expanded
 - `pub async fn reader_set_depth_policy(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1511; macro-expanded
 - `pub async fn reader_pause_arc(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1512; macro-expanded
+- `pub async fn desk_set_posture(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1515; macro-expanded
+- `pub async fn goal_set_posture(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1516; macro-expanded
+- `pub async fn desk_assemble_for_intent(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1517; macro-expanded
+- `pub async fn path_dependency_trace(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1518; macro-expanded
+- `pub async fn path_pass_state(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1519; macro-expanded
+- `pub async fn path_complete_pass1(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1520; macro-expanded
+- `pub async fn knowledge_map_progress_summary(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1521; macro-expanded
+- `pub async fn knowledge_map_delta_snapshot(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1522; macro-expanded
+- `pub async fn knowledge_map_capability_receipts(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1523; macro-expanded
+- `pub async fn knowledge_map_dependency_cone(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1524; macro-expanded
+- `pub async fn source_flow_ensure_symbols(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1525; macro-expanded
+- `pub async fn source_flow_symbol_job(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1526; macro-expanded
+- `pub async fn source_flow_get_symbols(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1527; macro-expanded
+- `pub async fn source_flow_section_bridge(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1528; macro-expanded
+- `pub async fn source_flow_skim_facets(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1529; macro-expanded
+- `pub async fn source_flow_fluid_peek(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1530; macro-expanded
+- `pub async fn source_flow_citesee_badges(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1531; macro-expanded
+- `pub async fn pad_compare_table_create_from_compare(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1532; macro-expanded
+- `pub async fn pad_compare_table_add_source(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1533; macro-expanded
+- `pub async fn pad_compare_table_add_row(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1534; macro-expanded
+- `pub async fn pad_compare_table_refresh_cell(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1535; macro-expanded
+- `pub async fn pad_spoken_transcribe(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1536; macro-expanded
+- `pub async fn pad_export_markdown(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1537; macro-expanded
+- `pub async fn pad_sync_create(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1538; macro-expanded
+- `pub async fn pad_sync_unlink(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1539; macro-expanded
+- `pub async fn pad_lens_list(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1540; macro-expanded
+- `pub async fn pad_lens_save(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1541; macro-expanded
+- `pub async fn pad_lens_detect_patterns(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1542; macro-expanded
+- `pub async fn pad_salience_drop(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1543; macro-expanded
+- `pub async fn pad_salience_list(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1544; macro-expanded
+- `pub async fn pad_salience_promote(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1545; macro-expanded
+- `pub async fn notebook_sandbox_eval(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1546; macro-expanded
+- `pub async fn adherence_launch_surface(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1547; macro-expanded
+- `pub async fn adherence_set_pause_day(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1548; macro-expanded
+- `pub async fn adherence_set_cliffhanger(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1549; macro-expanded
+- `pub async fn adherence_ambient_thread(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1550; macro-expanded
+- `pub async fn adherence_wrap_up_summary(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1551; macro-expanded
+- `pub async fn practice_defer_not_now(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1552; macro-expanded
+- `pub async fn practice_record_reaction(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1553; macro-expanded
+- `pub async fn practice_motivation_anchor(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1554; macro-expanded
+- `pub async fn figure_overlay_learner_step(input, sidecar) [expanded by sidecar_passthrough!]` — fn, line 1555; macro-expanded
 
 ## Internal implementation anchors
 
@@ -540,9 +581,9 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `async fn blocking_isolated_cli_call( sidecar: State<'_, SidecarManager>, input: Value, ) -> Result<Value, CommandError>` — fn, line 32
 - `fn is_populate_goal_command(input: &Value) -> bool` — fn, line 49
 - `fn cli_command_succeeded(result: &Value) -> bool` — fn, line 61
-- `fn populate_goal_cli_calls_are_classified_as_isolated()` — fn, line 1520
-- `fn other_cli_calls_stay_on_the_primary_sidecar()` — fn, line 1530
-- `fn successful_cli_results_are_detected_from_the_camel_case_contract()` — fn, line 1539
+- `fn populate_goal_cli_calls_are_classified_as_isolated()` — fn, line 1563
+- `fn other_cli_calls_stay_on_the_primary_sidecar()` — fn, line 1573
+- `fn successful_cli_results_are_detected_from_the_camel_case_contract()` — fn, line 1582
 
 ## Who imports or calls it
 

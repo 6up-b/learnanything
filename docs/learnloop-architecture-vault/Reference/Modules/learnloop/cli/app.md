@@ -38,7 +38,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-This module keeps app behavior inside its owning package, [[Reference/Modules/learnloop/cli/_package|learnloop.cli]]. Its public surface centers on `init`, `upgrade`, `add_subject`, `add_note`, `ingest`, `ingest_exam`, `import_sources`, `quick_add_cmd` and 76 more public symbols.
+This module keeps app behavior inside its owning package, [[Reference/Modules/learnloop/cli/_package|learnloop.cli]]. Its public surface centers on `init`, `upgrade`, `add_subject`, `add_note`, `ingest`, `ingest_exam`, `import_sources`, `quick_add_cmd` and 77 more public symbols.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/app.py](../../../../../../src/learnloop/cli/app.py) |
-| Source lines | 5241 |
+| Source lines | 5258 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -140,6 +140,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `correct_measurement_command(source_practice_item_id: Annotated[str, typer.Argument(help='Attempted PracticeItem whose contract is being corrected.')], corrected_item_path: Annotated[Path, typer.Argument(help='YAML containing corrected PracticeItem fields (include a new id to choose it).')], reason: Annotated[str, typer.Option('--reason', help='Required audit reason for the correction.')], projection_version: Annotated[str, typer.Option('--projection-version', help='Exact projection version authorized to consume this correction.')], reinterpret_history: Annotated[bool, typer.Option('--reinterpret-history/--preserve-history', help='Let the named projection reinterpret old evidence when task invariants match.')]=False, vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None, json_output: Annotated[bool, typer.Option('--json', help='Emit the append-only correction receipt.')]=False) -> None` ([source](../../../../../../src/learnloop/cli/app.py), line 5022) — Supersede an attempted item without rewriting its historical file.
 - `probe_families_command(vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None, promote: Annotated[str | None, typer.Option('--promote', help='Promote family:version to trusted (gates must recommend it unless --force).')]=None, retire: Annotated[str | None, typer.Option('--retire', help='Retire family:version.')]=None, revise: Annotated[str | None, typer.Option('--revise', help='Create the next draft version of a family id.')]=None, force: Annotated[bool, typer.Option('--force', help='Apply --promote even when the metric gates do not recommend it.')]=False, json_output: Annotated[bool, typer.Option('--json', help='Emit the JSON overview.')]=False) -> None` ([source](../../../../../../src/learnloop/cli/app.py), line 5085) — Family-version lifecycle (probe redesign §9.7, Checkpoint 4.7): metric-gated trusted/revise/retire transitions with a persisted audit trail.
 - `probe_gate_command(learning_object_id: Annotated[str, typer.Argument(help='Learning Object whose family/card bindings to gate.')], vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None, family: Annotated[str | None, typer.Option('--family', help='Only this family template id.')]=None, trials: Annotated[int, typer.Option('--trials', min=1, max=10, help='Planted trials per hypothesis.')]=3, json_output: Annotated[bool, typer.Option('--json', help='Emit the JSON results.')]=False) -> None` ([source](../../../../../../src/learnloop/cli/app.py), line 5174) — Run the §9.6 family admission gate with LLM planted-trial traces for one Learning Object's applicable family/card bindings.
+- `ambient_status(vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None, json_output: Annotated[bool, typer.Option('--json', help='Emit JSON for desktop/Wayland bars.')]=False) -> None` ([source](../../../../../../src/learnloop/cli/app.py), line 5242) — Return one rotating active learning thread (never a numeric debt count) for ambient bars.
 
 ## Internal implementation anchors
 
@@ -216,6 +217,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/content/synthesis/source_unit_selection|learnloop.content.synthesis.source_unit_selection]] — imports `SelectionValidationError`, `save_unit_selection`; calls `save_unit_selection`
 - [[Reference/Modules/learnloop/content/synthesis/synthesis_eval|learnloop.content.synthesis.synthesis_eval]] — imports `default_gold_path`, `evaluate`, `extract_candidate_from_vault`, `load_gold`; calls `default_gold_path`, `evaluate`, `extract_candidate_from_vault`, `load_gold`
 - [[Reference/Modules/learnloop/curriculum/integration_backfill|learnloop.curriculum.integration_backfill]] — imports `COORDINATION`, `apply_integration_backfill_and_recalibrate`, `plan_integration_backfill`; calls `apply_integration_backfill_and_recalibrate`, `plan_integration_backfill`
+- [[Reference/Modules/learnloop/daily_plan/adherence/ambient|learnloop.daily_plan.adherence.ambient]] — imports `build_ambient_thread`; calls `build_ambient_thread`
 - [[Reference/Modules/learnloop/daily_plan/estimates|learnloop.daily_plan.estimates]] — imports `Estimator`, `load_duration_evidence`; calls `Estimator`, `load_duration_evidence`
 - [[Reference/Modules/learnloop/daily_plan/schedule_effects|learnloop.daily_plan.schedule_effects]] — imports `schedule_effects`, `serving_schedule`; calls `schedule_effects`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
@@ -558,6 +560,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_notebook_contract.py](../../../../../../tests/test_notebook_contract.py) — direct import
   - `test_contract_cli_never_imports_key_or_client`
   - `test_contract_cli_writes_revision_bound_reports`
+- [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — direct import
+  - `test_the_tracked_sample_notebooks_run_clean_end_to_end_through_the_cli`
 - [tests/test_patch_applier.py](../../../../../../tests/test_patch_applier.py) — direct import
   - `test_accept_cli_all_flag_applies_every_pending_item`
   - `test_accept_cli_applies_and_show_proposal_includes_items`

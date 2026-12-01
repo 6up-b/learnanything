@@ -163,6 +163,10 @@ import { VeilLayer } from "./checks/VeilLayer";
 import { visibleNow, windowKind } from "./checks/model";
 import { SAFE_ATTR } from "./checks/hold";
 import { CheckHoldContext } from "./checks/holdContext";
+import { StackedSpines } from "./StackedSpines";
+import { ClipAccumulatorRail } from "./pads/ClipAccumulatorRail";
+import { EphemeralSandboxPopover } from "./pads/EphemeralSandboxPopover";
+import { useWb3Desk, type ActiveSourceSnapshot, type Wb3DeskApi } from "./useWb3Desk";
 import "../../styles/desk.css";
 // The desks' five fonts ship with the app (SIL OFL 1.1, Fontsource packages pinned in package.json): Vite
 // bundles their files, so nothing is fetched from a font service.
@@ -602,6 +606,8 @@ export interface DeskShellProps {
   /** The vault's inline checks, owned by the app (an open check outlives the desks' screen); absent, the desks make
    *  their own from `checkTransport`. */
   checks?: CheckDesk;
+  /** Optional WB3 API override (for unit tests); absent, reads defensively from `api`. */
+  wb3Api?: Wb3DeskApi;
 }
 
 export interface DeskOpenRequest {
@@ -646,6 +652,7 @@ export function DeskShell({
   openRequest = null,
   checkTransport = LIVE_CHECK_TRANSPORT,
   checks,
+  wb3Api,
 }: DeskShellProps) {
   // The vault's one desk store (store.ts): it outlives this shell, so leaving and coming back never makes a
   // second outbox for the same client.
@@ -676,10 +683,15 @@ export function DeskShell({
   const checkLenses = useMemo(() => new CheckLenses(), []);
   // `u` and `alt+;` reach the latest render's handlers (set below).
   const videoKeys = useRef<{ follow: () => boolean; timestamp: () => boolean }>({ follow: () => false, timestamp: () => false });
+  // WB3 Reader Workbench hook handle (populated below once running-pad and goal callbacks exist).
+  const wb3Ref = useRef<ReturnType<typeof useWb3Desk> | null>(null);
+  const activeSourceSnapshotRef = useRef<() => ActiveSourceSnapshot | null>(() => null);
   // Pad changes re-render the shell too (the passages' ✎ links, the companion's pad proposals).
   useSyncExternalStore(store.subscribe, store.getPadVersion);
   const [storeReady, setStoreReady] = useState(store.loaded);
   const ws: Workspace | null = storeReady ? storeWs : null;
+  const recovery = checkDesk.recovery();
+  const desksReady = ws !== null && recovery === "known";
   const wsRef = useMemo(() => ({ get current(): Workspace { return store.ws; } }), [store]);
   const [library, setLibrary] = useState<SourceLibraryCard[] | null>(null);
   const deskKey = `learnloop.desks.current.${vaultKey}`;
@@ -1005,29 +1017,32 @@ export function DeskShell({
 
   // The stage's size: the window's, less the chrome (or all of it, in focus mode).
   useEffect(() => {
+    if (!desksReady) return;
     const node = stageRef.current;
+    if (!node) return;
+    const shell = node.closest<HTMLElement>(".desk-shell");
     const measure = () => {
-      if (node && node.clientWidth > 0 && node.clientHeight > 0) {
-        const next = { width: node.clientWidth, height: node.clientHeight };
-        const now = stageNow.current;
+      const next = { width: node.clientWidth, height: node.clientHeight };
+      const now = stageNow.current;
+      if (next.width > 0 && next.height > 0 && (next.width !== now.width || next.height !== now.height)) {
         // A zoom's plan holds the rects of the stage it began on: a new size settles it first, so the new
         // layout is laid out at rest and never under transforms computed for the old one.
-        if (controller.active && (next.width !== now.width || next.height !== now.height)) controller.settle();
+        if (controller.active) controller.settle();
         setStage(next);
       }
       // The shelf folds by the desks' own width (the Reader place), not the window's.
-      const shell = node?.closest(".desk-shell") as HTMLElement | null;
       if (shell && shell.clientWidth > 0) setViewportWidth(shell.clientWidth);
     };
     measure();
-    const observer = typeof ResizeObserver === "undefined" || !node ? null : new ResizeObserver(measure);
-    if (observer && node) observer.observe(node);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(node);
+    if (shell) observer?.observe(shell);
     window.addEventListener("resize", measure);
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [ws === null]);
+  }, [desksReady, controller]);
 
   const cam = deskId ? camX[deskId] ?? 0 : 0;
   const visibility = useMemo(() => slotVisibility(cam, slotCount, stage), [cam, slotCount, stage]);
@@ -1560,9 +1575,16 @@ export function DeskShell({
     if (!id) return false;
     const focus = focusIdRef.current;
     switch (action.kind) {
-      case "focusAlong":
-        commit(focusAlong(current, id, action.direction));
+      case "focusAlong": {
+        const before = focusedWindowId(current, deskById(current, id) ?? null);
+        const step = focusAlong(current, id, action.direction);
+        commit(step);
+        const after = focusedWindowId(step.ws, deskById(step.ws, id) ?? null);
+        if (before && after && before !== after) {
+          wb3Ref.current?.recordSlotSwitch(before, after);
+        }
         return true;
+      }
       case "paneOrDesk": {
         // In a pad stack, alt+j/k goes to the next pad (or split pane) first, then on to the next desk.
         const stack = focusedStackRef.current();
@@ -1627,6 +1649,7 @@ export function DeskShell({
         return true;
       case "pair":
         commit(pairFocused(current, id));
+        wb3Ref.current?.markWhisperAdopted("slot_ping_pong");
         return true;
       case "unpair":
         commit(unpairFocused(current, id));
@@ -1728,6 +1751,41 @@ export function DeskShell({
       case "pen":
         setPenOn((on) => !on);
         return true;
+      case "pathExpand":
+        return wb3Ref.current?.handlePathExpandAction(goalPathRef.current.open) ?? false;
+      case "skimMode": {
+        const active = activeSourceSnapshotRef.current();
+        return wb3Ref.current?.toggleSkimMode(active?.extractionId ?? null, active?.sectionId ?? null) ?? false;
+      }
+      case "clipAccumulate": {
+        const active = activeSourceSnapshotRef.current();
+        if (!active) {
+          toastNow("Focus a source window and select text, then press a to stage a clip.");
+          return true;
+        }
+        const selected = readWindowSelection(active.windowId, stageRef.current);
+        const quote = selected?.quote || active.quote || "";
+        const spanId = selected?.spanIds[0] ?? active.spanId ?? "";
+        wb3Ref.current?.stageClip({
+          extractionId: active.extractionId,
+          spanId,
+          sourceId: active.sourceId,
+          sourceTitle: active.title,
+          quote,
+        });
+        return true;
+      }
+      case "salienceMark":
+        return wb3Ref.current?.dropSalienceMark(activeSourceSnapshotRef.current()) ?? false;
+      case "spokenExplainBack":
+        return wb3Ref.current?.toggleSpokenExplainBack(activeSourceSnapshotRef.current()) ?? false;
+      case "ephemeralSandbox":
+        wb3Ref.current?.toggleSandbox();
+        return true;
+      case "foldBlock": {
+        const stack = focusedStackRef.current();
+        return stack?.foldBlock?.() ?? false;
+      }
       default:
         return false;
     }
@@ -1796,7 +1854,8 @@ export function DeskShell({
         // A claim with the focus on the page (the Reader's intent box): the selection's shortcuts still pass.
         typingClaim: has("typing"),
         // Search in context or the drain is open: its keys are its own (as an open menu owns them).
-        menu: has("menu") || searchOpenRef.current || drainingRef.current || menuOpenRef.current || goalPathRef.current.open,
+        // PathView owns keys only in full dialog mode; in Side-Peek rail mode it is non-modal.
+        menu: has("menu") || searchOpenRef.current || drainingRef.current || menuOpenRef.current || (goalPathRef.current.open && (wb3Ref.current?.pathModeRef.current ?? "full") === "full"),
         check: has("check"),
         focus: focusModeRef.current,
         pen: penOnRef.current,
@@ -1804,7 +1863,10 @@ export function DeskShell({
         strip: stripOpenRef.current,
       }, modifiers.read(event));
       if (!resolution || resolution.binding.later) return false;
-      if (!runRef.current(resolution.binding.action)) return false;
+      const action = resolution.binding.action;
+      // Holding a toggle key should never undo the transition started by its first press.
+      const repeatedToggle = event.repeat && (action.kind === "overview" || action.kind === "companion");
+      if (!repeatedToggle && !runRef.current(action)) return false;
       event.preventDefault();
       event.stopPropagation();
       return true;
@@ -1889,6 +1951,7 @@ export function DeskShell({
   }, [controller, commit]);
 
   useEffect(() => {
+    if (!desksReady) return;
     const main = mainRef.current;
     if (!main) return;
     const onWheel = (event: WheelEvent) => {
@@ -1971,7 +2034,7 @@ export function DeskShell({
     };
     main.addEventListener("wheel", onWheel, { passive: false, capture: true });
     return () => main.removeEventListener("wheel", onWheel, { capture: true });
-  }, [ws === null, modifiers, altTracker, timers, controller, beginEnter, beginLeave, endGesture]);
+  }, [desksReady, modifiers, altTracker, timers, controller, beginEnter, beginLeave, endGesture]);
 
   // Ctrl+drag on the stage background scrubs the zoom (320 px is the whole zoom); in the overview a drag
   // on the background pans, and a card dragged farther than 8 px moves.
@@ -2433,6 +2496,7 @@ export function DeskShell({
   // The last pointer position over the stage: `c` with no selection anchors there.
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
+    if (!desksReady) return;
     const stageNode = stageRef.current;
     if (!stageNode) return;
     const onMove = (event: PointerEvent) => {
@@ -2441,7 +2505,7 @@ export function DeskShell({
     };
     stageNode.addEventListener("pointermove", onMove, { passive: true });
     return () => stageNode.removeEventListener("pointermove", onMove);
-  }, [ws === null]);
+  }, [desksReady]);
 
   /** `c` (alt+c while typing) and `shift+c` (spec §8.3): summon at the selection or the cursor, dissolve when
    * anchored, back to the drawer when docked; shift+c to the dock. */
@@ -2548,6 +2612,7 @@ export function DeskShell({
   // …and when the text it is anchored at scrolls away, after its first 250 ms (the companion's own scrolling
   // and the search panel's are not the text's).
   useEffect(() => {
+    if (!desksReady) return;
     const stageNode = stageRef.current;
     if (!stageNode) return;
     const onScroll = (event: Event) => {
@@ -2559,7 +2624,7 @@ export function DeskShell({
     };
     stageNode.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => stageNode.removeEventListener("scroll", onScroll, { capture: true });
-  }, [ws === null, timers, stepCompanion]);
+  }, [desksReady, timers, stepCompanion]);
 
   // Avoid (spec §8.2): when the selection lies under a docked companion, it slides sideways once.
   useEffect(() => {
@@ -2591,7 +2656,7 @@ export function DeskShell({
   personalizedRef.current = readerTutor?.retrieval ? personalizedOn : null;
   const personalizedInput = () => (personalizedRef.current !== null ? { personalized: personalizedRef.current } : {});
 
-  const askCompanion = useCallback((question: string) => {
+  const askCompanion = useCallback((question: string, extras?: { learnerHunch?: string | null }) => {
     const grounding = groundingRef.current;
     if (grounding.reason !== null || !grounding.extractionId) return;
     const spanId = grounding.spanId ?? firstVisibleSpan(grounding.spanWindowId ?? grounding.windowId ?? null);
@@ -2606,6 +2671,9 @@ export function DeskShell({
     // A pad line is the learner's own text, which the tutor may read (§14): it goes with the question, never as
     // the passage's words; the block is recorded with the exchange.
     const padLine = selected?.pad ? selected.quote : null;
+    const wb3Ctx = wb3Ref.current?.getCompanionContext(grounding.extractionId);
+    const learnerHunch = extras?.learnerHunch?.trim() || null;
+    wb3Ref.current?.recordCompanionAsk(question);
     asks.ask({
       deskId: deskIdRef.current,
       windowId: grounding.windowId ?? null,
@@ -2619,6 +2687,9 @@ export function DeskShell({
       ...personalizedInput(),
       // The goal in view (the lens's), so the tutor's answer can aim at it.
       ...(goalIdRef.current ? { goalId: goalIdRef.current } : {}),
+      ...(learnerHunch ? { learnerHunch } : {}),
+      ...(wb3Ctx?.pinnedSpanIds.length ? { pinnedSpanIds: wb3Ctx.pinnedSpanIds } : {}),
+      ...(wb3Ctx?.recentSymbolLookups.length ? { recentSymbolLookups: wb3Ctx.recentSymbolLookups } : {}),
     // The sidecar records the desk's focus and windows with the question: the writes queued so far land first.
     }, store.settled());
     setChip(null);
@@ -3239,10 +3310,25 @@ export function DeskShell({
       where: status[window.windowId]?.where ?? (extractionId ? titleOf(window) : null) };
   }, [focusId, ws, status, titleOf]);
   const openGoalSection = useCallback((section: { extractionId: string; sourceId?: string; startSpanId: string | null }) => {
+    const prevId = focusIdRef.current;
+    const prevWin = prevId ? wsRef.current.windows[prevId] : null;
+    if (
+      prevId &&
+      prevWin?.content &&
+      (prevWin.content.kind === "source" || prevWin.content.kind === "video") &&
+      prevWin.content.extractionId !== section.extractionId
+    ) {
+      wb3Ref.current?.pushDetourSpine({
+        windowId: prevId,
+        title: titleOf(prevWin),
+        locationLabel: statusRef.current[prevId]?.where ?? undefined,
+        scrollAnchor: statusRef.current[prevId]?.readingSpan ?? null,
+      });
+    }
     const onDesk = Object.values(wsRef.current.windows).some((window) => window.content && (window.content.kind === "source" || window.content.kind === "video") && window.content.extractionId === section.extractionId);
     if (onDesk || !section.sourceId) openPassage(section.extractionId, section.startSpanId);
     else openContent({ kind: "source", sourceId: section.sourceId, extractionId: section.extractionId, view: "render" }, { spanId: section.startSpanId });
-  }, [openPassage, openContent]);
+  }, [openPassage, openContent, titleOf]);
   // -- inline cold checks (RD7, spec §12.6) -------------------------------------------------------------------------
   // After a restart the open administration comes back with its veils, and the due checks are read (as handles: the
   // desk's one marker names and places nothing). Nothing of the desks shows before the first read says whether a check
@@ -3345,6 +3431,91 @@ export function DeskShell({
     : reader), [reader, handoffSource]);
   const readerFor = (windowId: string): ReaderPassThrough | undefined => (windowId === handoffWindow ? reader : readerElsewhere);
 
+  const ensureRunningPadForWb3 = useCallback(async () => {
+    const id = deskIdRef.current;
+    if (!id) return null;
+    let padId = runningPadOf(id);
+    if (!padId) {
+      await Promise.all(deskPadIds(id).map((pad) => store.loadPad(pad)));
+      padId = runningPadOf(id);
+    }
+    if (!padId) {
+      const before = new Set(wsRef.current.runningPadIds ?? []);
+      const step = ensureRunningPad(wsRef.current, id, () => mintId("pad"), () => mintId("win"));
+      commit(step);
+      for (const created of step.ws.runningPadIds ?? []) {
+        if (!before.has(created)) store.noteCreatedPad(created, "running", "running", id);
+      }
+      padId = runningPadOf(id);
+    }
+    const pad = padId ? store.pads[padId] : null;
+    if (!padId || !pad) return null;
+    const virtualBlocks: Array<{ blockId: string; positionKey: string }> = pad.blocks.map((b) => ({
+      blockId: b.blockId,
+      positionKey: b.positionKey,
+    }));
+    return {
+      padId,
+      nextPositionKey: () => {
+        const key = keyAfterLast(virtualBlocks);
+        virtualBlocks.push({ blockId: "", positionKey: key });
+        return key;
+      },
+    };
+  }, [commit, deskPadIds, mintId, runningPadOf, store]);
+
+  const activeSourceSnapshot = useCallback((): ActiveSourceSnapshot | null => {
+    const id = focusIdRef.current;
+    if (!id) return null;
+    const win = wsRef.current.windows[id];
+    const content = win?.content;
+    if (!win || !content || (content.kind !== "source" && content.kind !== "video")) return null;
+    const st = statusRef.current[id];
+    const selected = readWindowSelection(id, stageRef.current);
+    const spanId = selected?.spanIds[0] ?? st?.readingSpan ?? firstVisibleSpan(id);
+    const clock = content.kind === "video" ? videoDesk.clockOf(id) : null;
+    return {
+      windowId: id,
+      sourceId: content.sourceId,
+      extractionId: content.extractionId,
+      title: titleOf(win),
+      spanId: spanId ?? null,
+      sectionId: st?.where ?? null,
+      quote: selected?.quote ?? "",
+      videoTimestamp: clock ? clock.t : null,
+    };
+  }, [titleOf, videoDesk]);
+  activeSourceSnapshotRef.current = activeSourceSnapshot;
+
+  const wb3 = useWb3Desk({
+    deskId,
+    goalId: desk?.goalId ?? goalIdRef.current,
+    getGoalId: () => goalIdRef.current ?? desk?.goalId ?? null,
+    timers,
+    mintId,
+    toast: toastNow,
+    wb3Api,
+    ensureRunningPad: ensureRunningPadForWb3,
+    commitPadOps: (padId, ops) => store.commitPad(padId, ops) === null,
+    reloadPad: async (padId) => {
+      await store.loadPad(padId);
+    },
+    openPassage: (target) => openPassage(target.extractionId, target.spanId ?? null, undefined, target.sourceId ?? null),
+    askCompanionWithPrompt: (prompt) => {
+      if (companionStateRef.current.mode === "hidden") stepCompanion({ kind: "dock" });
+      askCompanion(prompt);
+    },
+    focusWindow: (windowId, scrollAnchor) => {
+      const id = deskIdRef.current;
+      if (id && wsRef.current.windows[windowId]) {
+        commit(setFocus(wsRef.current, id, windowId));
+        if (scrollAnchor) jumps.current.get(windowId)?.(scrollAnchor);
+      }
+    },
+    ensurePathOpen: () => goalPathRef.current.toggle(),
+  });
+  wb3Ref.current = wb3;
+
   const goalDesk = useGoalDesk({
     transport: goalTransport,
     deskGoalId: desk?.goalId,
@@ -3362,9 +3533,35 @@ export function DeskShell({
     lessonRow: (learningObjectId, closePath) => (
       <PathLessonRow desk={lessonDesk} learningObjectId={learningObjectId} onOpen={(lessonId) => { closePath(); placeLesson(lessonId); }} />
     ),
+    posture: wb3.posture,
+    onPostureChange: wb3.setPosture,
+    pathMode: wb3.pathMode,
+    onTogglePathMode: wb3.togglePathMode,
+    onStartColdCheck: () => checkNow(),
+    dependencyTrace: wb3.dependencyTrace,
+    onRequestTrace: wb3.requestDependencyTrace,
+    passInfo: wb3.passInfo,
+    onCompletePass1: wb3.completePass1,
+    onOpenPass2: wb3.openPass2,
   });
   goalPathRef.current = { open: goalDesk.pathOpen, toggle: goalDesk.togglePath };
   goalIdRef.current = goalDesk.goalId;
+
+  // Load Timeful Pass-1 / Pass-2 metadata for path lines when PathView opens (no-op if API unstubbed).
+  useEffect(() => {
+    if (!goalDesk.pathOpen) return;
+    for (const line of goalDesk.bandData?.path?.lines ?? []) {
+      if (line.section.extractionId && line.section.sectionId) {
+        wb3.loadPassState(line.section.extractionId, line.section.sectionId);
+      }
+    }
+  }, [goalDesk.pathOpen, goalDesk.bandData?.path?.lines, wb3.loadPassState]);
+
+  // Prune detour spines for windows that were closed or moved off this desk.
+  const deskSlotWindowIds = (desk?.slots.flat() ?? []).join("\u0000");
+  useEffect(() => {
+    wb3.pruneSpines(new Set(deskSlotWindowIds ? deskSlotWindowIds.split("\u0000") : []));
+  }, [deskSlotWindowIds, wb3.pruneSpines]);
 
   // -- videos (RD10): follow-along, the timestamp key ----------------------------------------------------
 
@@ -4168,12 +4365,11 @@ export function DeskShell({
 
   // Nothing of the desks renders before the recovery read says whether a check is open (an open one's veils come
   // first); a failed read says so and offers to read again, and shows nothing meanwhile (fail closed).
-  const recovery = checkDesk.recovery();
-  if (!ws || recovery !== "known") {
+  if (!desksReady) {
     return (
       <div className="desk-shell" data-desk-shell="" data-check-recovery={recovery}>
         <header className="desk-top"><span className="desk-brand">◇ LearnLoop</span></header>
-        <main className="desk-main"><aside className="desk-shelf" /><section className="desk-stage" ref={stageRef} /></main>
+        <main className="desk-main"><aside className="desk-shelf" /><section className="desk-stage" /></main>
         <footer className="desk-keys">
           {recovery === "failed" ? (
             <span className="note" role="alert">couldn't tell whether a check is open on your desks · <button type="button" onClick={() => checkDesk.retryRecovery()}>try again</button></span>
@@ -4238,6 +4434,7 @@ export function DeskShell({
           lens: checkLenses.lensFor(window.windowId, content.extractionId, content.kind === "source"
             ? followLenses.lensFor(window.windowId, goalDesk.lensFor(window.windowId, content.extractionId), videoDesk.followedSpan(window.windowId))
             : goalDesk.lensFor(window.windowId, content.extractionId), checkDesk),
+          flow: wb3.flowPropsFor(content.extractionId),
         };
         if (content.kind === "video") {
           return <VideoWindow {...props} windowId={window.windowId} desk={videoDesk} transport={videoTransport} poller={poller} />;
@@ -4478,6 +4675,13 @@ export function DeskShell({
           onCarriedList={carried.list.length > carried.limit || carried.more ? () => setCarriedOpen(true) : undefined}
           today={shelfToday}
         />
+        {!overview && wb3.spines.length > 0 ? (
+          <StackedSpines
+            spines={wb3.spines}
+            onSelectSpine={wb3.selectDetourSpine}
+            onShowOverflow={() => setOpener(true)}
+          />
+        ) : null}
         <section
           className="desk-stage"
           ref={stageRef}
@@ -4772,6 +4976,7 @@ export function DeskShell({
             onOpenAnchor={(anchor) => openClaim({ extractionId: anchor.extractionId, spanId: anchor.spanId })}
             onOpenThread={openThread}
             figures={shownFigures.length ? <CompanionFigures scope={vaultKey} host={companionFigureHost} /> : null}
+            hunch={{ enabled: wb3.hunchEnabled, onToggleEnabled: wb3.setHunchEnabled }}
             tutor={readerTutor?.retrieval ? {
               personalized: { on: personalizedOn, onToggle: setPersonalizedChoice },
               anotherWay: readerTutor.anotherWay,
@@ -4806,9 +5011,36 @@ export function DeskShell({
           ) : null}
         </section>
       </main>
+      {!overview && wb3.stagedClips.length > 0 ? (
+        <ClipAccumulatorRail
+          clips={wb3.stagedClips}
+          onDropAsCompareTable={(clips) => void wb3.dropClipsAsCompareTable(clips)}
+          onDropAsQuotes={(clips) => void wb3.dropClipsAsQuotes(clips)}
+          onRemoveClip={wb3.removeClip}
+          onClear={wb3.clearClips}
+        />
+      ) : null}
+      <EphemeralSandboxPopover
+        open={wb3.sandboxOpen}
+        onEval={wb3.evalSandbox}
+        onKeepInPad={(code, summary) => void wb3.keepSandboxInPad(code, summary)}
+        onDiscard={wb3.closeSandbox}
+      />
       {goalDesk.overlays}
       {/* The keys' footer is chrome: held quietly while a check is open (its undo line and dots name windows). */}
       <footer className="desk-keys" data-check-region="the footer" data-check-region-quiet="">
+        {wb3.activeWhisper && !overview ? (
+          <button
+            type="button"
+            className="wb3-footer-whisper"
+            data-wb3-whisper={wb3.activeWhisper.id}
+            role="status"
+            title="Dismiss tip"
+            onClick={wb3.dismissWhisper}
+          >
+            {wb3.activeWhisper.text}
+          </button>
+        ) : null}
         {goalDesk.hasBand && !overview ? <span className="gk"><kbd title="Press P to open Path">p</kbd> your path</span> : null}
         {penOn && !overview ? (
           <>

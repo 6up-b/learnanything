@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/pdfSelection/PdfSelectionLayer.tsx](../../../../../../../apps/learnloop-tauri/src/components/pdfSelection/PdfSelectionLayer.tsx) |
-| Source lines | 235 |
+| Source lines | 242 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/pdfSelection/_area|TypeScript/components/pdfSelection]] |
 | Refactor status | `ACTIVE` |
@@ -54,24 +54,24 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface PdfSelectionLayerProps` — interface, line 21
-- `export const PdfSelectionLayer = memo(function PdfSelectionLayer(` — const, line 57
+- `export interface PdfSelectionLayerProps` — interface, line 23
+- `export const PdfSelectionLayer = memo(function PdfSelectionLayer(` — const, line 59
 
 ## Internal implementation anchors
 
 - `const WASH: Record<"highlight" | "other",` — const, line 15
-- `const SELECTION_WASH = "rgba(64, 132, 214, 0.28)"` — const, line 19
-- `function boxStyle(rect: readonly number[], scale: number, pad = 0)` — function, line 46
-- `const onStopKey = (id: string)` — const, line 73
-- `const tone = WASH[entry.kind === "highlight" ? "highlight" : "other"]` — const, line 91
-- `const lit = entry.id === hovered || entry.id === active` — const, line 92
-- `const detail = details.get(entry.id)` — const, line 160
-- `const first = entry.rects[0]` — const, line 161
-- `const entry = chip ? highlights.find((candidate)` — const, line 182
-- `const detail = entry ? details.get(entry.id) : undefined` — const, line 183
-- `const first = entry ? chipRect(entry, chip?.at ?? null) : null` — const, line 184
-- `const state = stateLabel(entry.state)` — const, line 186
-- `const note = detail.note.trim()` — const, line 187
+- `const SELECTION_WASH = "rgba(255, 95, 75, 0.4)"` — const, line 21
+- `function boxStyle(rect: readonly number[], scale: number, pad = 0)` — function, line 48
+- `const onStopKey = (id: string)` — const, line 75
+- `const tone = WASH[entry.kind === "highlight" ? "highlight" : "other"]` — const, line 98
+- `const lit = entry.id === hovered || entry.id === active` — const, line 99
+- `const detail = details.get(entry.id)` — const, line 166
+- `const first = entry.rects[0]` — const, line 167
+- `const entry = chip ? highlights.find((candidate)` — const, line 188
+- `const detail = entry ? details.get(entry.id) : undefined` — const, line 189
+- `const first = entry ? chipRect(entry, chip?.at ?? null) : null` — const, line 190
+- `const state = stateLabel(entry.state)` — const, line 192
+- `const note = detail.note.trim()` — const, line 193
 
 ## Who imports or calls it
 

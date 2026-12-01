@@ -42,7 +42,9 @@ from learnloop.ai.output_budget import output_budget
 from learnloop.ai.isolation import ToolIsolation, isolation_mode, tool_isolation
 from learnloop.ai.routing import ready_client_for_task
 from learnloop.ai.spend import SpendBudget, SpendCaps, SpendEstimate
-from learnloop.ai.structured_contracts import Contract, ContractFailure, RecoveryAllowance, checked_structured_call
+from learnloop.ai.structured_contracts import (
+    Contract, ContractFailure, LastAnswer, RecoveryAllowance, checked_structured_call,
+)
 from learnloop.ai.transport import execute_structured_operation
 from learnloop.config import LearnLoopConfig
 from learnloop.projects.experiment_store import ProjectStore
@@ -379,12 +381,16 @@ class PaidCalls:
 
         # Each send reserves against these same budgets; provider repairs keep
         # their existing physical-request admission in the observer below.
-        return checked_structured_call(
-            first_prompt=prompt, contract=contract, send=send,
-            recovery=RecoveryAllowance(admit=lambda: True,
-                                       remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
-            checkpoint=None, failure=failure,
-        )
+        try:
+            return checked_structured_call(
+                first_prompt=prompt, contract=contract, send=send,
+                recovery=RecoveryAllowance(admit=lambda: True,
+                                           remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+                checkpoint=None, failure=failure,
+            )
+        except LastAnswer as last:
+            # A stage whose failure hands back the last answer (last_answer_or) validates it itself, as before contracts.
+            return last.answer
 
     def _send(
         self,

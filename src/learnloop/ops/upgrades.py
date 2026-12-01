@@ -44,6 +44,8 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    WB3_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
     PAD_TEXT_ALGORITHM_VERSION,
@@ -54,6 +56,7 @@ from learnloop.algorithm_versions import (
     SUCCESSOR_CHAIN,
     UNTAKEN_EPISODE_END_ALGORITHM_VERSION,
 )
+from learnloop.attempts.attempts import reproject_revised_probe_beliefs
 from learnloop.attempts.lifecycle_inputs import reconstructing_legacy_lifecycle_inputs
 from learnloop.attempts.surprise import score_bucket
 from learnloop.learner.mastery_seed import reconstructing_legacy_mastery_seeds
@@ -240,6 +243,26 @@ frozen_grade_curves_then_rebuild = Activation(
 )
 
 
+def _revised_beliefs_then_rebuild(
+    vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None,
+) -> None:
+    # The stored misconception marginals are not derived state a rebuild clears (``learner_state_beliefs`` is COMPAT),
+    # so the episodes whose answers a grading revision released or replaced before the upgrade are persisted again
+    # here, as the tag reads them; the rebuild that follows changes nothing the revisions feed.
+    reproject_revised_probe_beliefs(vault, repository, clock=clock)
+    rebuild_all_derived_state(vault, repository, clock=clock)
+
+
+#: mvp-0.79: the episodes holding a presented answer a grading revision released or replaced get their stored
+#: misconception marginals as the tag reads them, then a whole-vault rebuild under the tag. Both run in the
+#: activation's one transaction, and the rebuild's receipt is the completion record.
+revised_probe_beliefs_then_rebuild = Activation(
+    "the revised probe answers' episode beliefs, persisted again, then a whole-vault rebuild under it",
+    _revised_beliefs_then_rebuild,
+    _rebuild_committed,
+)
+
+
 @dataclass(frozen=True)
 class Link:
     tag: str
@@ -309,6 +332,13 @@ UPGRADES: tuple[Link, ...] = (
     # propensity, a learned draw's, the probe ranking, the prior an episode administers); no recorded decision,
     # episode or observation is reinterpreted, and replay runs no decision policy.
     Link(PROBE_ROUTER_FIXES_ALGORITHM_VERSION, idempotent_projection),
+    # WB3 (mvp-0.78): only blocks, deferrals, pause days, reactions and setup-only reps created from the upgrade on
+    # behave differently; nothing already derived changes.
+    Link(WB3_ALGORITHM_VERSION, idempotent_projection),
+    # Released holds and regrades feed the probe episode's belief: every presented answer a later grading revision
+    # released or replaced is read anew, so the episodes holding one believe otherwise and their stored misconception
+    # marginals are persisted again; no raw row is rewritten.
+    Link(REVISED_PROBE_READING_ALGORITHM_VERSION, revised_probe_beliefs_then_rebuild),
 )
 
 

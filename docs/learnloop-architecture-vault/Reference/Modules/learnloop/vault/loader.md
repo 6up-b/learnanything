@@ -326,6 +326,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/normalize_helpers.py](../../../../../../tests/normalize_helpers.py) — direct import
 - [tests/notes_linked_helpers.py](../../../../../../tests/notes_linked_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../../tests/passage_cue_fakes.py) — direct import
+- [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/pf_fakes.py](../../../../../../tests/pf_fakes.py) — direct import
 - [tests/pf_generation_helpers.py](../../../../../../tests/pf_generation_helpers.py) — direct import
 - [tests/pfc_unverified_unassessed_helpers.py](../../../../../../tests/pfc_unverified_unassessed_helpers.py) — direct import
@@ -1163,6 +1164,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_scope_view_lists_topics_unmatched_and_the_receipt`
   - `test_unmatched_phrases_never_create_an_lo_without_the_learners_yes`
   - `test_ux7_add_it_in_a_library_with_no_subject_yet_files_the_topic_under_a_first_subject`
+- [tests/test_deliverable_work_claim.py](../../../../../../tests/test_deliverable_work_claim.py) — direct import
 - [tests/test_device_eligibility.py](../../../../../../tests/test_device_eligibility.py) — direct import
 - [tests/test_diagnose_review.py](../../../../../../tests/test_diagnose_review.py) — direct import
 - [tests/test_diagnosis_adjudication.py](../../../../../../tests/test_diagnosis_adjudication.py) — direct import
@@ -1752,6 +1754,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_shadow_rebuild_compares_the_gates_records`
   - `test_what_history_shows_reads_the_same_after_a_rebuild`
 - [tests/test_gate_score.py](../../../../../../tests/test_gate_score.py) — direct import
+- [tests/test_generated_content_checkpoint.py](../../../../../../tests/test_generated_content_checkpoint.py) — direct import
+  - `test_blank_saved_draft_is_not_reused_to_create_content`
 - [tests/test_generated_item_gate.py](../../../../../../tests/test_generated_item_gate.py) — direct import
   - `test_registered_facet_accepted`
   - `test_unregistered_facet_rejected`
@@ -2543,6 +2547,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_enter_probe_creates_in_progress_state_and_locked_hypothesis_set`
   - `test_enter_probe_is_deterministic`
   - `test_enter_probe_reduces_target_with_strong_claim`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_a_rebuild_reproduces_the_live_rows`
+  - `test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals`
+  - `test_the_upgrade_reads_the_revisions_already_on_record`
 - [tests/test_probe_hierarchy.py](../../../../../../tests/test_probe_hierarchy.py) — direct import
 - [tests/test_probe_instance_generation.py](../../../../../../tests/test_probe_instance_generation.py) — direct import
   - `test_approving_an_answered_probe_keeps_its_scheduling_state`
@@ -2829,6 +2837,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_section_roles_combine_role_hint_and_visible_rw4e_proposals`
   - `test_the_goal_it_serves_is_named_and_otherwise_the_path_says_it_follows_the_depth`
   - `test_the_state_key_hashes_depth_section_list_and_statuses_only`
+  - `test_unknown_labels_stay_core_and_incomplete_coverage_is_corrected`
 - [tests/test_reading_step_switch.py](../../../../../../tests/test_reading_step_switch.py) — direct import
   - `test_new_vaults_read_on_from_the_furthest_section`
   - `test_replay_never_reads_the_switch`
@@ -3799,6 +3808,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_need_then_a_queue_on_one_attempt_keeps_both_decisions`
   - `test_a_served_probe_records_its_probability_over_the_composed_queue`
 - [tests/test_voi_v2.py](../../../../../../tests/test_voi_v2.py) — direct import
+- [tests/test_wb3_source_flow.py](../../../../../../tests/test_wb3_source_flow.py) — direct import
 - [tests/test_why_reader.py](../../../../../../tests/test_why_reader.py) — direct import
 - [tests/test_why_real_cases.py](../../../../../../tests/test_why_real_cases.py) — direct import
 - [tests/test_workbench_assistance.py](../../../../../../tests/test_workbench_assistance.py) — direct import

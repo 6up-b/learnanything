@@ -189,6 +189,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f6_a_lifted_coverage_admission_refusal_starts_the_coverage_again`
 - [tests/test_deliverable_rpcs.py](../../../../../../tests/test_deliverable_rpcs.py) — direct import
   - `test_the_rpcs_are_registered_and_desktop_only`
+- [tests/test_deliverable_work_claim.py](../../../../../../tests/test_deliverable_work_claim.py) — direct import
+  - `test_automatic_failure_keeps_the_existing_local_day_retry_policy`
 - [tests/test_mobile_allowlist.py](../../../../../../tests/test_mobile_allowlist.py) — direct import
   - `test_the_pinned_c0b_rpcs_are_all_of_them`
 - [tests/test_reader_rd6_fix_freshness.py](../../../../../../tests/test_reader_rd6_fix_freshness.py) — direct import

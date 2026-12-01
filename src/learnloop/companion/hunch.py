@@ -1,0 +1,285 @@
+"""Companion pre-reveal hunch (DA2) & post-answer autobiographical Motivation Anchors (DA8).
+
+- ``validate_learner_hunch`` / ``format_question_with_hunch``: optional 1-line pre-reveal
+  cognitive forcing function for Companion ``c`` — strictly isolated from the blind grader.
+- ``record_exchange_context``: writes ``companion_exchange_context`` atomically including
+  WB3's ``learner_hunch``, ``pinned_span_ids_json``, ``recent_symbol_lookups_json``, and
+  ``motivation_excerpt`` columns (respecting the table's append-only triggers).
+- ``get_motivation_anchor``: strictly returns ``None`` when ``answered=False`` OR when the
+  practice item is neither user-authored nor goal/Quest-linked.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from learnloop.clock import Clock, utc_now_iso
+
+MAX_HUNCH_CHARS = 600
+MAX_PINNED_SPANS = 20
+MAX_RECENT_SYMBOLS = 12
+MAX_MOTIVATION_EXCERPT_CHARS = 280
+LIVE = "live"
+
+
+def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
+    return (
+        connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+            (table,),
+        ).fetchone()
+        is not None
+    )
+
+
+def validate_learner_hunch(raw: str | None) -> str | None:
+    """Normalize and validate an optional 1-line pre-reveal learner hunch."""
+
+    if raw is None:
+        return None
+    cleaned = " ".join(str(raw).split())
+    if not cleaned:
+        return None
+    if len(cleaned) > MAX_HUNCH_CHARS:
+        raise ValueError(f"learner_hunch must be at most {MAX_HUNCH_CHARS} characters.")
+    return cleaned
+
+
+def format_question_with_hunch(question_md: str, learner_hunch: str | None) -> str:
+    """Attach the learner's pre-reveal hunch to the Companion prompt context (never the blind grader)."""
+
+    hunch = validate_learner_hunch(learner_hunch)
+    if not hunch:
+        return question_md
+    return (
+        f"{question_md}\n\n"
+        f"[Learner's pre-reveal hunch — address this prior intuition directly]: {hunch}"
+    )
+
+
+def record_exchange_context(
+    repository: Any,
+    *,
+    question_event_id: str,
+    surface: str,
+    desk_id: str | None = None,
+    window_spec: Mapping[str, Any] | None = None,
+    pad_block_ids: Sequence[str] | None = None,
+    goal_id: str | None = None,
+    learner_hunch: str | None = None,
+    pinned_span_ids: Sequence[str] | None = None,
+    recent_symbol_lookups: Sequence[str] | None = None,
+    motivation_excerpt: str | None = None,
+    clock: Clock | None = None,
+) -> bool:
+    """Record where a companion exchange was asked plus WB3 hunch/pin/symbol/motivation context.
+
+    Append-only: a second call for the same ``question_event_id`` is a no-op returning ``False``.
+    """
+
+    clean_hunch = validate_learner_hunch(learner_hunch)
+    pins = list(dict.fromkeys(str(s).strip() for s in (pinned_span_ids or ()) if str(s).strip()))[:MAX_PINNED_SPANS]
+    symbols = list(dict.fromkeys(str(s).strip() for s in (recent_symbol_lookups or ()) if str(s).strip()))[
+        :MAX_RECENT_SYMBOLS
+    ]
+    excerpt = (
+        " ".join(str(motivation_excerpt).split())[:MAX_MOTIVATION_EXCERPT_CHARS]
+        if motivation_excerpt and str(motivation_excerpt).strip()
+        else None
+    )
+
+    with repository.connection() as connection:
+        exists = connection.execute(
+            "SELECT 1 FROM companion_exchange_context WHERE question_event_id = ?",
+            (str(question_event_id),),
+        ).fetchone()
+        if exists is not None:
+            return False
+        connection.execute(
+            "INSERT INTO companion_exchange_context ("
+            "question_event_id, desk_id, surface, window_spec_json, pad_block_ids_json, goal_id, origin, created_at, "
+            "learner_hunch, pinned_span_ids_json, recent_symbol_lookups_json, motivation_excerpt"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                str(question_event_id),
+                desk_id,
+                surface,
+                json.dumps(dict(window_spec), sort_keys=True) if window_spec is not None else None,
+                json.dumps(list(pad_block_ids)) if pad_block_ids is not None else None,
+                goal_id,
+                LIVE,
+                utc_now_iso(clock),
+                clean_hunch,
+                json.dumps(pins) if pins else None,
+                json.dumps(symbols) if symbols else None,
+                excerpt,
+            ),
+        )
+        return True
+
+
+def _item_eligibility_from_vault(vault: Any | None, practice_item_id: str) -> tuple[bool, bool, str | None]:
+    """Inspect optional vault metadata for user-authorship or goal/Quest linkage."""
+
+    if vault is None or not hasattr(vault, "practice_items"):
+        return False, False, None
+    item = vault.practice_items.get(practice_item_id)
+    if item is None:
+        return False, False, None
+    origin = str(getattr(item, "origin", "") or getattr(item, "source_kind", "") or "").lower()
+    author = str(getattr(item, "author", "") or getattr(item, "authorship", "") or "").lower()
+    user_authored = bool(
+        getattr(item, "user_authored", False)
+        or origin in ("learner", "user", "user_authored", "pad", "companion")
+        or author in ("learner", "user")
+    )
+    goal_id = getattr(item, "goal_id", None) or getattr(item, "quest_id", None)
+    goal_ids = getattr(item, "goal_ids", None) or ()
+    goal_linked = bool(goal_id or goal_ids)
+    resolved_goal = str(goal_id) if goal_id else (str(goal_ids[0]) if goal_ids else None)
+    return user_authored, goal_linked, resolved_goal
+
+
+def get_motivation_anchor(
+    connection: sqlite3.Connection,
+    practice_item_id: str,
+    *,
+    answered: bool = True,
+    vault: Any | None = None,
+    is_user_authored: bool | None = None,
+    is_goal_linked: bool | None = None,
+) -> dict[str, Any] | None:
+    """Return the optional post-answer autobiographical Motivation Anchor for an item.
+
+    **Strict invariants (DA8):**
+    1. Pre-answer (``answered=False``): ALWAYS returns ``None`` to preserve cold blindness.
+    2. Scope: ONLY returned for **user-authored** or **goal/Quest-linked** items; returns
+       ``None`` for generic system-generated items with no learner authorship or goal link.
+    """
+
+    if not answered:
+        return None
+    item_id = str(practice_item_id or "").strip()
+    if not item_id:
+        return None
+
+    vault_user_authored, vault_goal_linked, vault_goal_id = _item_eligibility_from_vault(vault, item_id)
+    user_authored = vault_user_authored if is_user_authored is None else bool(is_user_authored)
+    goal_linked = vault_goal_linked if is_goal_linked is None else bool(is_goal_linked)
+
+    # Look up originating companion exchange context for this item.
+    exchange_anchor: dict[str, Any] | None = None
+    if _table_exists(connection, "companion_exchange_context") and _table_exists(connection, "question_events"):
+        row = connection.execute(
+            "SELECT c.question_event_id, c.desk_id, c.goal_id, c.motivation_excerpt, c.created_at, q.question_md "
+            "FROM companion_exchange_context AS c "
+            "INNER JOIN question_events AS q ON q.id = c.question_event_id "
+            "WHERE q.practice_item_id = ? "
+            "ORDER BY c.created_at DESC LIMIT 1",
+            (item_id,),
+        ).fetchone()
+        if row is not None:
+            q_id, desk_id, goal_id, motivation_excerpt, created_at, question_md = row
+            if goal_id:
+                goal_linked = True
+            text = str(motivation_excerpt or question_md or "").strip()
+            if text:
+                exchange_anchor = {
+                    "origin_kind": "companion_exchange",
+                    "question_event_id": str(q_id),
+                    "desk_id": desk_id,
+                    "goal_id": goal_id or vault_goal_id,
+                    "excerpt": text[:MAX_MOTIVATION_EXCERPT_CHARS],
+                    "created_at": str(created_at),
+                }
+
+    # Look up originating pad block anchor if linked via pad_block_versions payload or desk goal.
+    pad_anchor: dict[str, Any] | None = None
+    if exchange_anchor is None and _table_exists(connection, "pad_block_anchors") and _table_exists(
+        connection, "pad_block_versions"
+    ):
+        row = connection.execute(
+            "SELECT a.block_id, a.extraction_id, a.span_id, v.body_md, v.created_at, p.home_desk_id, d.goal_id, d.title "
+            "FROM pad_block_anchors AS a "
+            "INNER JOIN pad_block_versions AS v ON v.block_id = a.block_id "
+            "INNER JOIN pads AS p ON p.pad_id = v.pad_id "
+            "LEFT JOIN desks AS d ON d.desk_id = p.home_desk_id "
+            "WHERE a.action = 'link' AND v.tombstone = 0 AND v.payload_json LIKE ? "
+            "ORDER BY v.created_at DESC LIMIT 1",
+            (f"%{item_id}%",),
+        ).fetchone()
+        if row is not None:
+            block_id, extraction_id, span_id, body_md, created_at, desk_id, desk_goal_id, desk_title = row
+            if desk_goal_id:
+                goal_linked = True
+            excerpt = " ".join(str(body_md or "").split())[:MAX_MOTIVATION_EXCERPT_CHARS]
+            if excerpt:
+                pad_anchor = {
+                    "origin_kind": "pad_block_anchor",
+                    "block_id": str(block_id),
+                    "extraction_id": extraction_id,
+                    "span_id": span_id,
+                    "desk_id": desk_id,
+                    "desk_title": desk_title,
+                    "goal_id": desk_goal_id or vault_goal_id,
+                    "excerpt": excerpt,
+                    "created_at": str(created_at),
+                }
+
+    # Enforce strict scope: must be user-authored or goal/Quest-linked!
+    if not (user_authored or goal_linked):
+        return None
+
+    chosen = exchange_anchor or pad_anchor
+    if chosen is None:
+        return {
+            "practice_item_id": item_id,
+            "toggle_label": "why I saved this ▸",
+            "collapsed_by_default": True,
+            "origin_kind": "goal_link" if goal_linked else "user_authored",
+            "goal_id": vault_goal_id,
+            "desk_id": None,
+            "excerpt": None,
+            "origin_summary": (
+                f"Origin: linked to your goal ({vault_goal_id})."
+                if (goal_linked and vault_goal_id)
+                else "Origin: saved from your own notes."
+            ),
+            "created_at": None,
+        }
+
+    when = str(chosen["created_at"])[:10] if chosen.get("created_at") else "an earlier session"
+    if chosen["origin_kind"] == "companion_exchange":
+        summary = f"Origin: you asked this on {when} — “{chosen['excerpt']}”"
+    else:
+        where = f" in {chosen['desk_title']}" if chosen.get("desk_title") else ""
+        summary = f"Origin: anchored from your pad on {when}{where} — “{chosen['excerpt']}”"
+
+    return {
+        "practice_item_id": item_id,
+        "toggle_label": "why I saved this ▸",
+        "collapsed_by_default": True,
+        "origin_kind": chosen["origin_kind"],
+        "goal_id": chosen.get("goal_id"),
+        "desk_id": chosen.get("desk_id"),
+        "extraction_id": chosen.get("extraction_id"),
+        "span_id": chosen.get("span_id"),
+        "excerpt": chosen.get("excerpt"),
+        "origin_summary": summary,
+        "created_at": chosen.get("created_at"),
+    }
+
+
+__all__ = [
+    "MAX_HUNCH_CHARS",
+    "MAX_MOTIVATION_EXCERPT_CHARS",
+    "MAX_PINNED_SPANS",
+    "MAX_RECENT_SYMBOLS",
+    "format_question_with_hunch",
+    "get_motivation_anchor",
+    "record_exchange_context",
+    "validate_learner_hunch",
+]

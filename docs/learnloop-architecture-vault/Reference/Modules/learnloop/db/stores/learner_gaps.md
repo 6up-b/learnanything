@@ -213,6 +213,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reading_paths.py](../../../../../../../tests/test_reading_paths.py) — direct import
 - [tests/test_sidecar_close_cancels_jobs.py](../../../../../../../tests/test_sidecar_close_cancels_jobs.py) — direct import
   - `test_shutting_down_the_gaps_slot_inside_a_request_sends_no_further_request`
+- [tests/test_wb3_pads_craft.py](../../../../../../../tests/test_wb3_pads_craft.py) — direct import
+  - `test_compare_table_emission_firewall_only_emits_learner_you_and_prompts`
+  - `test_spoken_transcription_emission_and_teach_back_submission`
 
 ## Modification guidance
 

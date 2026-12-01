@@ -11325,6 +11325,12 @@ export interface CompanionAskInput extends ReaderAskInput {
   notebookRef?: string | null;
   /** The goal in view on the desk (the goal lens's goal): the tutor is given its sentence and depth. */
   goalId?: string | null;
+  /** WB3 DA2: optional 1-line pre-reveal hunch (gentle System-2 CFF; never reaches the blind grader). */
+  learnerHunch?: string | null;
+  /** WB3 FI5: span IDs pinned in the same-book pin strip when `c` is summoned. */
+  pinnedSpanIds?: string[];
+  /** WB3 FI1: symbols/FormulaDAG nodes looked up within the last 120s for notation vs. concept disambiguation. */
+  recentSymbolLookups?: string[];
 }
 
 export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired";

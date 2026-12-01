@@ -225,6 +225,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/test_owner_capture_1025.py](../../../../../../tests/test_owner_capture_1025.py) — direct import
   - `test_b2_the_workbench_fallback_suggestion_reads_the_style`
 - [tests/test_reader_rw2b_fix15.py](../../../../../../tests/test_reader_rw2b_fix15.py) — direct import

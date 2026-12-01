@@ -2,7 +2,7 @@
 // the path view"): the goal's path view (§12.5) needs a goal, so a book read with none keeps RW7a's per-reading path,
 // shown in its window: `p` toggles it in the focused book window, its depth is asked and changed there (stored), a
 // section's "read it anyway" is stored, and the exercise worth trying opens as a problem.
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReadingPathDto } from "../../../api/dto";
 import { setAlgoConfig } from "../../../app/algoConfig";
@@ -74,18 +74,20 @@ async function openBook() {
   return desk;
 }
 
-it("with no goal, p opens the reading's guide in the focused book window, asking its depth and storing it; esc closes it", async () => {
+it("with no goal, p opens the outline before depth is picked; depth and next stop load there", async () => {
   await openBook();
   fireEvent.keyDown(window, { key: "p" });
-  const region = await within(winEl()).findByRole("region", { name: "the reading's guide" });
+  const region = await screen.findByRole("dialog", { name: "Reading path" });
+  expect(within(region).getByRole("button", { name: "Continue reading" })).toBeTruthy();
   const ask = await within(region).findByRole("group", { name: "How deep do you want to go?" });
   fireEvent.click(within(ask).getByRole("button", { name: /learn to use it/ }));
   await settleDesk(0, 4);
   expect(inputsOf("reader_reading_path_set_depth")).toEqual([{ extractionId: book.extractionId, depth: "learn_to_use_it" }]);
   await waitFor(() => expect(region.querySelector(`[data-reading-path-section="${book.extractionId}_s3"]`)).not.toBeNull());
-  fireEvent.keyDown(window, { key: "Escape" });
+  expect(within(region).getByRole("button", { name: /Continue with .*Temperature/ })).toBeTruthy();
+  fireEvent.keyDown(region, { key: "Escape" });
   await settleDesk(0, 2);
-  expect(within(winEl()).queryByRole("region", { name: "the reading's guide" })).toBeNull();
+  expect(screen.queryByRole("dialog", { name: "Reading path" })).toBeNull();
 });
 
 it("a section's read it anyway is stored, and the exercise worth trying opens as a problem", async () => {
@@ -95,14 +97,15 @@ it("a section's read it anyway is stored, and the exercise worth trying opens as
   answers.set("workbench_open", () => { throw { code: "unavailable", message: "not in this test", retryable: false }; });
   await openBook();
   fireEvent.keyDown(window, { key: "p" });
-  const region = await within(winEl()).findByRole("region", { name: "the reading's guide" });
+  const region = await screen.findByRole("dialog", { name: "Reading path" });
   await waitFor(() => expect(region.querySelector(`[data-reading-path-section="${book.extractionId}_s4"]`)).not.toBeNull());
   const row = region.querySelector<HTMLElement>(`[data-reading-path-section="${book.extractionId}_s4"]`)!;
-  fireEvent.click(within(row).getByRole("button", { name: /why/ }));
-  fireEvent.click(within(row).getByRole("button", { name: /read it anyway/ }));
+  fireEvent.click(row.querySelector("summary")!);
+  fireEvent.click(within(row).getByRole("button", { name: /read it anyway/i }));
   await settleDesk(0, 4);
   expect(inputsOf("reader_reading_path_override")).toEqual([expect.objectContaining({ extractionId: book.extractionId, sectionId: `${book.extractionId}_s4`, choice: "read_anyway" })]);
-  fireEvent.click(within(region).getByRole("button", { name: "Try it ▸" }));
+  fireEvent.click(region.querySelector(`[data-reading-path-section="${book.extractionId}_s3"] summary`)!);
+  fireEvent.click(within(region).getByRole("button", { name: "Exercise 3.1" }));
   await settleDesk(0, 6);
   // The Reader's own problem open of the exercise, from this book, on its verbatim words.
   expect(inputsOf("workbench_open")[0]).toMatchObject({ stemMd: EXERCISE.statement });

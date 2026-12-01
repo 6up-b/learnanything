@@ -144,12 +144,12 @@ Indexes and uniqueness:
 - `tests/facet_reword_confirm_helpers.py`
 - `tests/helpers.py`
 - `tests/part_read_helpers.py`
+- `tests/protection_remaining_helpers.py`
 - `tests/reread_safety_helpers.py`
 - `tests/sidecar_quick_add_helpers.py`
 - `tests/source_inventory_helpers.py`
 - `tests/test_ad1_reading_opportunities.py`
 - `tests/test_ad_projection.py`
-- `tests/test_ad_protected_readings.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -1999,5 +1999,89 @@ export const api = {
   adjudicationRecord: (input: AdjudicationRecordInput) =>
     mutating(ATTEMPT_TAGS, call<AdjudicationRecordResultDto>("adjudication_record", { input })),
   adjudicationScoreboard: (groupBy: "version" | "queue_reason" | "none" = "version") =>
-    call<AdjudicationScoreboardDto>("adjudication_scoreboard", { input: { groupBy } })
+    call<AdjudicationScoreboardDto>("adjudication_scoreboard", { input: { groupBy } }),
+  // WB3: Reading Path v3, Quest posture, Knowledge Map transparency, FormulaDAG & In-Text Flow,
+  // Accumulating Pads & Craft, and Daily Adherence & Practice Craft.
+  deskSetPosture: (input: { deskId: string; posture: "syllabus" | "quest" }) =>
+    call<Record<string, unknown>>("desk_set_posture", { input }),
+  goalSetPosture: (input: { goalId: string; posture: "syllabus" | "quest" }) =>
+    call<Record<string, unknown>>("goal_set_posture", { input }),
+  deskAssembleForIntent: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("desk_assemble_for_intent", { input }),
+  pathDependencyTrace: (input: { goalId: string; targetLoId: string }) =>
+    call<Record<string, unknown>>("path_dependency_trace", { input }),
+  pathPassState: (input: { extractionId: string; sectionId: string; goalId?: string | null }) =>
+    call<Record<string, unknown>>("path_pass_state", { input }),
+  pathCompletePass1: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("path_complete_pass1", { input }),
+  knowledgeMapProgressSummary: (input: { days?: number } = {}) =>
+    call<Record<string, unknown>>("knowledge_map_progress_summary", { input }),
+  knowledgeMapDeltaSnapshot: (input: { windowDays?: number } = {}) =>
+    call<Record<string, unknown>>("knowledge_map_delta_snapshot", { input }),
+  knowledgeMapCapabilityReceipts: (input: { facetOrLoId: string }) =>
+    call<Record<string, unknown>>("knowledge_map_capability_receipts", { input }),
+  knowledgeMapDependencyCone: (input: { loId: string }) =>
+    call<Record<string, unknown>>("knowledge_map_dependency_cone", { input }),
+  sourceFlowEnsureSymbols: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("source_flow_ensure_symbols", { input }),
+  sourceFlowSymbolJob: (input: { jobId: string }) =>
+    call<Record<string, unknown>>("source_flow_symbol_job", { input }),
+  sourceFlowGetSymbols: (input: { extractionId: string; sectionId: string }) =>
+    call<Record<string, unknown>>("source_flow_get_symbols", { input }),
+  sourceFlowSectionBridge: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("source_flow_section_bridge", { input }),
+  sourceFlowSkimFacets: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("source_flow_skim_facets", { input }),
+  sourceFlowFluidPeek: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("source_flow_fluid_peek", { input }),
+  sourceFlowCiteseeBadges: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("source_flow_citesee_badges", { input }),
+  padCompareTableCreateFromCompare: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_compare_table_create_from_compare", { input }),
+  padCompareTableAddSource: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_compare_table_add_source", { input }),
+  padCompareTableAddRow: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_compare_table_add_row", { input }),
+  padCompareTableRefreshCell: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_compare_table_refresh_cell", { input }),
+  padSpokenTranscribe: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_spoken_transcribe", { input }),
+  padExportMarkdown: (input: { padId: string; format?: "markdown" | "org" }) =>
+    call<Record<string, unknown>>("pad_export_markdown", { input }),
+  padSyncCreate: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_sync_create", { input }),
+  padSyncUnlink: (input: { syncId: string }) =>
+    call<Record<string, unknown>>("pad_sync_unlink", { input }),
+  padLensList: (input: Record<string, unknown> = {}) =>
+    call<Record<string, unknown>>("pad_lens_list", { input }),
+  padLensSave: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_lens_save", { input }),
+  padLensDetectPatterns: (input: Record<string, unknown> = {}) =>
+    call<Record<string, unknown>>("pad_lens_detect_patterns", { input }),
+  padSalienceDrop: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_salience_drop", { input }),
+  padSalienceList: (input: Record<string, unknown> = {}) =>
+    call<Record<string, unknown>>("pad_salience_list", { input }),
+  padSaliencePromote: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("pad_salience_promote", { input }),
+  notebookSandboxEval: (input: { code: string }) =>
+    call<Record<string, unknown>>("notebook_sandbox_eval", { input }),
+  adherenceLaunchSurface: (input: { today?: string | null } = {}) =>
+    call<Record<string, unknown>>("adherence_launch_surface", { input }),
+  adherenceSetPauseDay: (input: { day: string; action?: "pause" | "cancel"; reason?: string; note?: string | null }) =>
+    call<Record<string, unknown>>("adherence_set_pause_day", { input }),
+  adherenceSetCliffhanger: (input: { text: string; sessionId?: string | null; deskId?: string | null; goalId?: string | null }) =>
+    call<Record<string, unknown>>("adherence_set_cliffhanger", { input }),
+  adherenceAmbientThread: (input: { today?: string | null } = {}) =>
+    call<Record<string, unknown>>("adherence_ambient_thread", { input }),
+  adherenceWrapUpSummary: (input: { sessionId?: string | null; today?: string | null } = {}) =>
+    call<Record<string, unknown>>("adherence_wrap_up_summary", { input }),
+  practiceDeferNotNow: (input: { practiceItemId: string; sessionId?: string | null }) =>
+    call<Record<string, unknown>>("practice_defer_not_now", { input }),
+  practiceRecordReaction: (input: { attemptId: string; reaction: "parroting" | "fuzzy_why" | "wall_of_text" | "already_solid" }) =>
+    call<Record<string, unknown>>("practice_record_reaction", { input }),
+  practiceMotivationAnchor: (input: { practiceItemId: string; answered: boolean }) =>
+    call<Record<string, unknown>>("practice_motivation_anchor", { input }),
+  figureOverlayLearnerStep: (input: Record<string, unknown>) =>
+    call<Record<string, unknown>>("figure_overlay_learner_step", { input })
 };

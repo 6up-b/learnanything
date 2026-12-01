@@ -130,7 +130,9 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/adaptive_difficulty/material_view.py`
+- `src/learnloop/attempts/reactions.py`
 - `src/learnloop/companion/history.py`
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
 - `src/learnloop/db/stores/questions.py`
 - `src/learnloop/diagnosis/text_gaps/jobs.py`

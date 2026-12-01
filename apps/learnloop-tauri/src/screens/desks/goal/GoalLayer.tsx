@@ -4,16 +4,23 @@
 // overlays (the why card, the path view). The router's `p` toggles the path view; while it is open its keys are
 // its own (a menu scope).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { DeliverableSectionDto } from "../../../api/dto";
+import type { DeliverableSectionDto, GoalBandDto } from "../../../api/dto";
 import type { ReaderLens } from "../source/types";
 import type { ListenerHub } from "../lifecycle";
 import { WINDOW_ATTRIBUTE } from "../keys/listeners";
 import type { Timers } from "../keys/router";
 import { useGoalLens, type GoalTransport, type WhyState } from "./controller";
-import { GoalBand, GoalTopChip, type HereView } from "./GoalBand";
+import { GoalBand, GoalTopChip, type DeskPosture, type HereView } from "./GoalBand";
 import { readerLens, WhyCard, WHY_HIDE_MS, WHY_OPEN_MS, type MarkHandlers } from "./marks";
 import { hereLine, markKind, shelfGoal, type LensIndex, type ShelfGoal } from "./model";
-import { PathView, type NotNeeded } from "./PathView";
+import {
+  PathView,
+  type NotNeeded,
+  type PathDependencyTrace,
+  type PathSectionPassInfo,
+  type PathViewMode,
+  type TraceDirection,
+} from "./PathView";
 
 function readFlag(key: string | null): boolean {
   if (!key) return false;
@@ -68,12 +75,39 @@ export interface GoalDesk {
   /** A shelf row through the lens: a reading's, or a pad stack's from its pads' anchors (null: no lens). */
   rowGoal: (extractionId: string | null, padIds: readonly string[]) => ShelfGoal | null;
   pathOpen: boolean;
+  setPathOpen: (open: boolean) => void;
   togglePath: () => boolean;
+  /** The current goal band payload, when loaded. */
+  bandData: GoalBandDto | null;
   /** An LO's primary section on the goal's path (follow-along prefers it, RD10), or null. */
   primaryFor: (learningObjectId: string) => { extractionId: string; sectionId: string } | null;
 }
 
-export function useGoalDesk({ transport, deskGoalId, offKey, onSetGoal, readings, focused, padAnchors, hubFor, timers, mintId, onError, onOpen, lessonRow }: {
+export function useGoalDesk({
+  transport,
+  deskGoalId,
+  offKey,
+  onSetGoal,
+  readings,
+  focused,
+  padAnchors,
+  hubFor,
+  timers,
+  mintId,
+  onError,
+  onOpen,
+  lessonRow,
+  posture,
+  onPostureChange,
+  pathMode,
+  onTogglePathMode,
+  onStartColdCheck,
+  dependencyTrace,
+  onRequestTrace,
+  passInfo,
+  onCompletePass1,
+  onOpenPass2,
+}: {
   transport: GoalTransport;
   deskGoalId: string | null | undefined;
   /** Where this desk's "no goal" is remembered on this machine (a desk with no stored goal shows the primary one). */
@@ -90,6 +124,18 @@ export function useGoalDesk({ transport, deskGoalId, offKey, onSetGoal, readings
   onOpen: (section: { extractionId: string; sourceId?: string; startSpanId: string | null }) => void;
   /** The path view's Teacher lesson row for an LO (RD9a), given a way to close the path before its window opens. */
   lessonRow?: (learningObjectId: string, closePath: () => void) => ReactNode;
+  /** WB3 RP5: optional workbench posture (`syllabus` vs `quest`). */
+  posture?: DeskPosture;
+  onPostureChange?: (posture: DeskPosture) => void;
+  /** WB3 RP1–RP4: PathView non-modal rail vs full mode, inline cold check launcher, trace & Timeful passes. */
+  pathMode?: PathViewMode;
+  onTogglePathMode?: () => void;
+  onStartColdCheck?: (learningObjectId: string) => void;
+  dependencyTrace?: Record<string, PathDependencyTrace>;
+  onRequestTrace?: (learningObjectId: string, direction: TraceDirection) => void;
+  passInfo?: Record<string, PathSectionPassInfo>;
+  onCompletePass1?: (extractionId: string, sectionId: string) => void;
+  onOpenPass2?: (extractionId: string, sectionId: string) => void;
 }): GoalDesk {
   const asked = useMemo(() => [...new Set([
     ...readings.filter((reading) => !reading.paused).map((reading) => reading.extractionId),
@@ -247,6 +293,8 @@ export function useGoalDesk({ transport, deskGoalId, offKey, onSetGoal, readings
       onNext={onNext}
       onChooseGoal={chooseGoal}
       onMapIt={goal.mapIt}
+      posture={posture}
+      onPostureChange={onPostureChange}
     />
   ) : null;
   const topChip = !goal.goalId && goal.goals !== null ? <GoalTopChip goals={goal.goals} labels={goal.labels} onChooseGoal={chooseGoal} /> : null;
@@ -260,11 +308,22 @@ export function useGoalDesk({ transport, deskGoalId, offKey, onSetGoal, readings
           notNeeded={notNeeded}
           onClose={() => goal.setPathOpen(false)}
           onDepth={goal.setDepth}
-          onOpen={(section) => { goal.setPathOpen(false); onOpen(section); }}
+          onOpen={(section) => {
+            if ((pathMode ?? "full") === "full") goal.setPathOpen(false);
+            onOpen(section);
+          }}
           onUseInstead={(learningObjectId: string, section: DeliverableSectionDto) => goal.override(learningObjectId, "use_instead", `${section.extractionId}/${section.sectionId}`)}
           onReadAnyway={goal.readAnyway}
           onAddPhrase={goal.addPhrase}
           onCorrect={goal.correctScope}
+          mode={pathMode}
+          onToggleMode={onTogglePathMode}
+          onStartColdCheck={onStartColdCheck}
+          dependencyTrace={dependencyTrace}
+          onRequestTrace={onRequestTrace}
+          passInfo={passInfo}
+          onCompletePass1={onCompletePass1}
+          onOpenPass2={onOpenPass2}
           {...(lessonRow ? { lessonRow: (learningObjectId: string) => lessonRow(learningObjectId, () => goal.setPathOpen(false)) } : {})}
         />
       ) : null}
@@ -292,5 +351,5 @@ export function useGoalDesk({ transport, deskGoalId, offKey, onSetGoal, readings
     const primary = band?.learningObjects?.find((dot) => dot.learningObjectId === learningObjectId)?.primary;
     return primary ? { extractionId: primary.extractionId, sectionId: primary.sectionId } : null;
   }, [band]);
-  return { band: bandNode, topChip, hasBand, goalId: hasBand ? goal.goalId : null, lensFor, padLine, overlays, rowGoal, pathOpen: goal.pathOpen, togglePath, primaryFor };
+  return { band: bandNode, topChip, hasBand, goalId: hasBand ? goal.goalId : null, lensFor, padLine, overlays, rowGoal, pathOpen: goal.pathOpen, setPathOpen: goal.setPathOpen, togglePath, bandData: band, primaryFor };
 }

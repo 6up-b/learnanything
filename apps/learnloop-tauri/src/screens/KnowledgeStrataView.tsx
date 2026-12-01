@@ -201,13 +201,20 @@ function shortenId(id: string, max: number): string {
   return id.length <= max ? id : `…${id.slice(id.length - max + 1)}`;
 }
 
+export interface StrataGraduationMarker {
+  tMs: number;
+  kind: "cold_check" | "teach_back";
+}
+
 export function KnowledgeStrataView({
   points,
   history,
   selected,
   onSelect,
   onInspect,
-  width
+  width,
+  highlightedLoIds,
+  graduationMarkers
 }: {
   points: KnowledgeMapPoint[];
   history: KnowledgeMapHistory;
@@ -216,6 +223,10 @@ export function KnowledgeStrataView({
   onInspect: (id: string) => void;
   /** Pane width in CSS pixels; the timeline stretches to fill it. */
   width?: number;
+  /** Optional LO highlight filter for Active Goal/Quest scope or ↑ Prereqs / ↓ Unlocks cones (WB3 KM). */
+  highlightedLoIds?: ReadonlySet<string> | readonly string[] | null;
+  /** Optional explicit ● cold-check graduation and ◈ teach-back / spoken markers per LO id. */
+  graduationMarkers?: ReadonlyMap<string, readonly StrataGraduationMarker[]> | null;
 }) {
   // Width follows the pane (the plot band absorbs the slack); height stays
   // content-driven — the strata are a list, so they scroll rather than squash.
@@ -223,6 +234,10 @@ export function KnowledgeStrataView({
   const PLOT_W = W - LABEL_W - STAT_W;
   const nowMs = useMemo(() => Date.now(), []);
   const data = useMemo(() => buildStrata(points, history, nowMs), [points, history, nowMs]);
+  const highlightSet = useMemo<ReadonlySet<string> | null>(() => {
+    if (!highlightedLoIds) return null;
+    return highlightedLoIds instanceof Set ? highlightedLoIds : new Set(highlightedLoIds);
+  }, [highlightedLoIds]);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hoverT, setHoverT] = useState<number | null>(null);
 
@@ -400,10 +415,27 @@ export function KnowledgeStrataView({
 
           const tone = row.currentMastery != null ? masteryTone(row.currentMastery, COLOR) : COLOR.textFaint;
           const hoverM = hoverT != null ? masteryAt(row.series, hoverT) : null;
+          const isDimmedByCone = highlightSet !== null && !highlightSet.has(row.loId);
+
+          // Subtle ● cold-check graduation ticks and ◈ teach-back / spoken ticks (WB3 KM).
+          const derivedTicks: StrataGraduationMarker[] = [];
+          let firstColdAdded = false;
+          for (const attempt of row.attempts) {
+            if (attempt.type === "teach_back") {
+              derivedTicks.push({ tMs: attempt.tMs, kind: "teach_back" });
+            } else if (!firstColdAdded && attempt.correctness != null && attempt.correctness >= 0.8 && attempt.hints === 0) {
+              firstColdAdded = true;
+              derivedTicks.push({ tMs: attempt.tMs, kind: "cold_check" });
+            }
+          }
+          const rowGradTicks = graduationMarkers?.get(row.loId) ?? derivedTicks;
 
           return (
             <g
               key={row.loId}
+              data-strata-lo={row.loId}
+              data-cone-dimmed={isDimmedByCone ? "true" : undefined}
+              opacity={isDimmedByCone ? 0.25 : 1}
               onMouseEnter={() => onSelect(row.repItemId)}
               style={{ cursor: "pointer" }}
             >
@@ -495,6 +527,27 @@ export function KnowledgeStrataView({
                   style={{ pointerEvents: "none" }}
                 />
               ))}
+
+              {/* WB3 KM: ● cold-check graduation and ◈ teach-back / spoken ticks */}
+              {rowGradTicks.map((marker, i) => {
+                const mxPos = tx(marker.tMs);
+                const myPos = y + 5;
+                return (
+                  <text
+                    key={`grad-${marker.kind}-${i}`}
+                    data-strata-tick={marker.kind}
+                    x={mxPos}
+                    y={myPos}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={8}
+                    fill={marker.kind === "cold_check" ? COLOR.green : COLOR.cyan}
+                    style={{ pointerEvents: "none" }}
+                  >
+                    {marker.kind === "cold_check" ? "●" : "◈"}
+                  </text>
+                );
+              })}
 
               {/* attempt ticks on the baseline (diamonds = probes) */}
               {row.attempts.map((attempt, i) => {

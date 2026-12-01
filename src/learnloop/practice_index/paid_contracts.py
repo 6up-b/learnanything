@@ -1,10 +1,20 @@
 """Opt-in structured contracts for paid calls and their reusable answers."""
 
+__all__ = ["LastAnswer", "defaulted_failure", "failure", "validated"]
+
 from collections.abc import Callable
 from typing import Any
 
 from learnloop.ai.errors import AIInvalidOutput, AITurnTimeout
-from learnloop.ai.structured_contracts import Contract, ContractFailure, Predicate, contract_of, first_failure
+from learnloop.ai.structured_contracts import (
+    Contract,
+    ContractFailure,
+    LastAnswer,
+    Predicate,
+    contract_of,
+    first_failure,
+    last_answer_or,
+)
 
 
 def validator_contract(name: str, validate: Callable[[Any], Any], requirement: str) -> Contract:
@@ -38,3 +48,8 @@ def failure(info: ContractFailure) -> Exception:
     if info.reason == "deadline":
         return AITurnTimeout("The time box ran out before the contract correction")
     return AIInvalidOutput(f"The structured answer could not satisfy its contract: {info.reason}")
+
+
+
+#: A spent correction returns its last answer (``PaidCalls.call(incomplete="default")``).
+defaulted_failure = last_answer_or(failure)

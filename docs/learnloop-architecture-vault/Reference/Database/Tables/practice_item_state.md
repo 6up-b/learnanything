@@ -23,7 +23,7 @@ source_paths:
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/content/proposals/patches.py"
   - "src/learnloop/content/synthesis/coverage_rollup.py"
-  - "src/learnloop/daily_plan/objective_inputs.py"
+  - "src/learnloop/daily_plan/adherence/deferrals.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/content/authoring/item_authoring.py"
   - "src/learnloop/content/authoring/practice_generation.py"
@@ -101,6 +101,8 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/content/pipeline/add_source.py`
+- `src/learnloop/daily_plan/adherence/ignition.py`
+- `src/learnloop/daily_plan/adherence/wrap_up.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`

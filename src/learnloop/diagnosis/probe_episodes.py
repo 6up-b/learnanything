@@ -22,7 +22,7 @@ from learnloop.algorithm_versions import probe_router_fixes_on
 from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.config.retired import retired_value
 from learnloop.content.sources.exam_material import serve_refusals
-from learnloop.db.repositories import Repository
+from learnloop.db.repositories import ProbePresentationRecord, Repository
 from learnloop.db.stores.probes import ProbeEpisodeRecord
 from learnloop.ids import new_ulid
 from learnloop.substrate.canonical_projection import surface_group_id
@@ -1514,7 +1514,9 @@ def known_exposure(vault: LoadedVault, repository: Repository, *, practice_item_
     return None if admissibility.admissible else str(admissibility.reason or "not_independent")
 
 
-def effective_episode_observations(vault: LoadedVault, repository: Repository, episode_id: str) -> list[dict[str, Any]]:
+def effective_episode_observations(
+    vault: LoadedVault, repository: Repository, episode_id: str, *, as_of: str | None = None,
+) -> list[dict[str, Any]]:
     """The episode's observation rows (``probe_observations_for_episode``, the held-grade view) as the episode reads
     them at the vault's tag.
 
@@ -1531,13 +1533,31 @@ def effective_episode_observations(vault: LoadedVault, repository: Repository, e
     count rows written after the answer. One recorded before the tag (or held when written) is judged here from
     persisted rows only, as of its own writing (``recorded_at``), so every reading of it agrees; its stored row
     (posteriors included) is untouched, as the held-grade view leaves a held row's. Its state segment is not closed (a read cannot close one), so a live observation leaves the segments
-    as they were too."""
+    as they were too.
+
+    From mvp-0.79 a presented answer whose grade a later revision released or replaced reads as the observation that
+    revision would have made (:func:`revised_observation_row`), at its own place; ``as_of`` reads only a
+    revision published by then."""
 
     rows = repository.probe_observations_for_episode(episode_id)
     from learnloop.algorithm_versions import evidence_reading_fixes_on
 
     if not rows or not evidence_reading_fixes_on(vault.config):
         return rows
+    exposure_read = _exposure_effective_rows(vault, repository, rows)
+    from learnloop.algorithm_versions import revised_probe_readings_on
+
+    if not revised_probe_readings_on(vault.config):
+        return exposure_read
+    return [revised_observation_row(vault, repository, row, as_of=as_of) or row for row in exposure_read]
+
+
+def _exposure_effective_rows(
+    vault: LoadedVault, repository: Repository, rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """The rows with every exposed answer read as inert (:func:`effective_episode_observations`, the evidence reading
+    fixes' part)."""
+
     effective: list[dict[str, Any]] = []
     for row in rows:
         observation = row["observation"]
@@ -1571,6 +1591,214 @@ def _reread_exposure(vault: LoadedVault, repository: Repository, observation: An
     if ANSWER_EXPOSED in contamination or (observation.features or {}).get(EXPOSURE_JUDGED):
         return None
     return answer_exposure(vault, repository, observation.attempt_id, recorded_at=observation.created_at)
+
+
+def _attempt_rubric_score(repository: Repository, attempt_id: str) -> int | None:
+    attempt = repository.fetch_practice_attempt(attempt_id)
+    if attempt is None:
+        return None
+    return attempt.get("rubric_score")
+
+
+def _graded_outcome(
+    vault: LoadedVault,
+    repository: Repository,
+    presentation: ProbePresentationRecord,
+    instrument: CompiledInstrument,
+    *,
+    attempt_id: str,
+    practice_item_id: str,
+    attempt_type: str,
+) -> tuple[str, dict[str, Any] | None, float | None]:
+    """The instrument outcome the answer's grade as it stands now classifies to, with its §8.2 structured trace and
+    the trace's assessable mass (both None for a card without obligations). The observation writer and a grading
+    revision's reading (:func:`revised_observation_row`) both classify here, so a revision to the score an answer was
+    first graded at reads exactly as its observation did."""
+
+    persisted_attempt = repository.fetch_practice_attempt(attempt_id) or {}
+    # "I don't know" is an observation outcome, not an attempt channel.  Keep
+    # the committed probe type for eligibility, but feed the explicit outcome
+    # to the deterministic signature matcher so replay selects `unanswered`.
+    # An empty "I'm stuck" answer (mvp-0.13) answered nothing either, so it
+    # is the same `unanswered` observation; a stuck answer WITH text is
+    # classified from its grade like any other.
+    empty_stuck = bool(persisted_attempt.get("declared_stuck")) and not str(
+        persisted_attempt.get("learner_answer_md") or ""
+    ).strip()
+    outcome_attempt_type = (
+        "dont_know"
+        if persisted_attempt.get("declared_dont_know") or empty_stuck
+        else attempt_type
+    )
+    outcome = classify_outcome(
+        instrument,
+        rubric_score=_attempt_rubric_score(repository, attempt_id),
+        max_points=_item_max_points(vault, practice_item_id),
+        attempt_type=outcome_attempt_type,
+        fired_error_types=_fired_error_types(repository, attempt_id),
+    )
+
+    # §8.2 long-form structured trace: when the card declares ordered
+    # obligations, criterion-level grading evidence localizes the first
+    # invalid step, preserves the correct prefix, marks dependent downstream
+    # obligations unassessable, and bounds the response's evidence mass.
+    structured_trace = None
+    trace_mass: float | None = None
+    trace_result = _assess_longform_trace(
+        vault,
+        repository,
+        presentation,
+        instrument,
+        attempt_id=attempt_id,
+        practice_item_id=practice_item_id,
+        attempt_type=attempt_type,
+    )
+    if trace_result is not None:
+        trace, trace_outcome = trace_result
+        structured_trace = trace.as_dict()
+        trace_mass = trace.assessable_mass
+        if trace_outcome is not None:
+            outcome = trace_outcome
+    return outcome, structured_trace, trace_mass
+
+
+def _evidence_weight(
+    vault: LoadedVault, presentation: ProbePresentationRecord, *, contaminated: bool, trace_mass: float | None,
+) -> float:
+    """The weight an unexposed answer's update carries: damped when the answer was contaminated, and never above its
+    task's committed evidence share or its trace's assessable share."""
+
+    episode_config = vault.config.probe.episode
+    weight = episode_config.contaminated_evidence_weight if contaminated else 1.0
+    # §7.7 bounded task evidence mass: dialogue microprobe turns within one
+    # block share the family's total mass; each turn's likelihood is damped by
+    # its committed share so the block cannot exceed one task's evidence.
+    task_evidence_share = float(presentation.selection_components.get("task_evidence_share", 1.0))
+    weight = min(weight, max(min(task_evidence_share, 1.0), 0.0))
+    if trace_mass is not None:
+        # §8.2: a multi-obligation response is one instrument — its update is
+        # bounded by the assessable share of the task's fixed evidence mass.
+        weight = min(weight, max(min(trace_mass, 1.0), 0.0))
+    return weight
+
+
+#: The key an effective observation row carries when a grading revision of its answer supersedes the recorded reading
+#: (mvp-0.79): the revision's epoch key (``grading_epochs.epoch_key``).
+REVISED_BY_EPOCH = "revised_by_grading_epoch"
+
+
+def revised_observation_row(
+    vault: LoadedVault, repository: Repository, row: Mapping[str, Any], *, as_of: str | None = None,
+) -> dict[str, Any] | None:
+    """The observation a grading revision of a presented answer would have made, as an effective row of
+    ``probe_episodes.effective_episode_observations``; None where the row stands as given (mvp-0.79, K9.17).
+
+    The recorded observation is the receipt of the grade the answer had when it was written: a hold records an inert
+    observation with no outcome, and a regrade leaves the recorded outcome. Once a revision (a regrade, or an
+    adjudication that releases a hold) is the attempt's current grading epoch, the answer is read as its writer would
+    read the grade that stands now: the same classification (:func:`_graded_outcome`, through the presentation's
+    frozen card), the same weight (the recorded contamination, the task's evidence share, the trace's assessable mass).
+    The row keeps its place in the episode, so later evidence folds against the revised belief, and it qualifies as
+    recorded: a released hold moves belief but completes nothing.
+
+    None, so the row stands, when: nothing replaced the first grade; the answer is held now (the held view already
+    reads it as inert); the answer was exposed (judged when it was written, or, for one held at writing, from
+    persisted rows as of that writing); or, with ``as_of``, the current revision was published after it. A cutoff
+    before the current revision reads the receipt even where an earlier revision preceded the cutoff: each revision
+    re-mints the attempt's error events, so an earlier revision's classification is no longer on record."""
+
+    from learnloop.grading_epochs import current_epoch, graded_more_than_once
+    from learnloop.outcome_contract import GRADE_HELD_FOR_REVIEW, HELD_ROW_KEY
+
+    observation = row["observation"]
+    if row.get(HELD_ROW_KEY):
+        return None
+    contamination = dict(observation.contamination or {})
+    if ANSWER_EXPOSED in contamination:
+        return None
+    held_at_writing = bool((observation.features or {}).get(GRADE_HELD_FOR_REVIEW))
+    if not (observation.updates_belief or held_at_writing):
+        return None
+    attempt_id = str(observation.attempt_id)
+    evidence = repository.fetch_grading_evidence(attempt_id, include_superseded=True)
+    if not graded_more_than_once(evidence):
+        return None
+    epoch = current_epoch(evidence)
+    if epoch is None or (as_of is not None and epoch.last_written[0] > as_of):
+        return None
+    presentation = repository.probe_presentation(str(row["presentation_id"]))
+    if presentation is None or presentation.instrument_card_snapshot is None:
+        return None
+    if held_at_writing and answer_exposure(vault, repository, attempt_id, recorded_at=observation.created_at):
+        return None
+    attempt = repository.fetch_practice_attempt(attempt_id) or {}
+    outcome, _trace, trace_mass = _graded_outcome(
+        vault, repository, presentation, CompiledInstrument.from_snapshot(presentation.instrument_card_snapshot),
+        attempt_id=attempt_id, practice_item_id=str(attempt.get("practice_item_id") or ""),
+        attempt_type=str(attempt.get("attempt_type") or ""),
+    )
+    weight = _evidence_weight(vault, presentation, contaminated=bool(contamination), trace_mass=trace_mass)
+    return {
+        **row,
+        # The joined raw columns too, where the row carries them.
+        **{key: 1 for key in ("updates_belief",) if key in row},
+        **{key: weight for key in ("independent_evidence_discount",) if key in row},
+        "observation": replace(
+            observation,
+            grader_channel={**(observation.grader_channel or {}), "observed_outcome": outcome},
+            independent_evidence_discount=weight,
+            updates_belief=True,
+        ),
+        REVISED_BY_EPOCH: epoch.key,
+    }
+
+
+def _assess_longform_trace(
+    vault: LoadedVault,
+    repository: Repository,
+    presentation: ProbePresentationRecord,
+    instrument: CompiledInstrument,
+    *,
+    attempt_id: str,
+    practice_item_id: str,
+    attempt_type: str,
+):
+    """Assess the §8.2 structured trace for a long-form response, or None when
+    the presentation's card declares no obligations (microprobes)."""
+
+    from learnloop.diagnosis.longform_trace import (
+        assess_trace,
+        classify_trace_outcome,
+        obligations_from_bindings,
+        outcomes_from_grading_evidence,
+    )
+
+    if attempt_type != "diagnostic_probe":
+        return None
+    if presentation.instrument_card_id is None or presentation.instrument_card_version is None:
+        return None
+    card_record = repository.probe_instrument_card(
+        presentation.instrument_card_id, presentation.instrument_card_version
+    )
+    if card_record is None:
+        return None
+    card = InstrumentCard.from_dict(card_record.card)
+    obligations = obligations_from_bindings(card.bindings)
+    if not obligations:
+        return None
+    item = vault.practice_items.get(practice_item_id)
+    rubric = vault.rubric_for_item(item) if item is not None else None
+    criteria_max = {
+        criterion.id: float(criterion.points) for criterion in (rubric.criteria if rubric else [])
+    }
+    outcomes = outcomes_from_grading_evidence(
+        obligations, repository.fetch_grading_evidence(attempt_id), criteria_max
+    )
+    trace = assess_trace(
+        obligations, outcomes, total_task_evidence_mass=instrument.total_task_evidence_mass
+    )
+    trace_outcome = classify_trace_outcome(trace, obligations, instrument.outcome_alphabet)
+    return trace, trace_outcome
 
 
 def effective_qualifying_total(vault: LoadedVault, repository: Repository, *, session_id: str | None = None) -> int:
@@ -1613,21 +1841,25 @@ def effective_posterior_as_of(
     reads it (:func:`effective_episode_observations`: an exposed answer contributes nothing). The as-of instant is
     the one the stored reading would name (the newest observation up to ``now_iso``, or the completion when that is
     newer), so a decision's identity marks do not move. The episode is not reopened or re-decided: its status,
-    completion and chosen repair stay as recorded."""
+    completion and chosen repair stay as recorded.
 
-    from learnloop.algorithm_versions import evidence_reading_fixes_on
+    From mvp-0.79 the first answer a grading revision published by ``now_iso`` reads differently from its recorded
+    observation starts the fold too (:func:`effective_episode_observations` with ``as_of``)."""
+
+    from learnloop.algorithm_versions import evidence_reading_fixes_on, revised_probe_readings_on
 
     if not evidence_reading_fixes_on(vault.config):
         return None
     stored = repository.probe_observations_for_episode(episode_id)
-    effective = effective_episode_observations(vault, repository, episode_id)
+    revisions = revised_probe_readings_on(vault.config)
+    effective = effective_episode_observations(vault, repository, episode_id, as_of=now_iso if revisions else None)
     pairs = sorted(
         ((before, after) for before, after in zip(stored, effective, strict=True)
          if str(before["observation"].created_at) <= now_iso),
         key=lambda pair: (str(pair[0]["observation"].created_at), str(pair[0]["observation"].id)),
     )
     first = next((index for index, (before, after) in enumerate(pairs)
-                  if before["observation"].updates_belief and not after["observation"].updates_belief), None)
+                  if _reads_otherwise(before["observation"], after["observation"], revisions=revisions)), None)
     if first is None:
         return None
     episode = repository.probe_episode(episode_id)
@@ -1646,6 +1878,22 @@ def effective_posterior_as_of(
     if episode is not None and episode.completed_at and at < str(episode.completed_at) <= now_iso:
         at = str(episode.completed_at)
     return at, posterior
+
+
+def _reads_otherwise(stored: Any, effective: Any, *, revisions: bool) -> bool:
+    """Does the episode read this observation otherwise than its row recorded? An exposed answer recorded as updating
+    belief; from mvp-0.79 also any change a grading revision makes (an update where none was recorded, another outcome,
+    another weight)."""
+
+    if stored.updates_belief and not effective.updates_belief:
+        return True
+    if not revisions:
+        return False
+    return (
+        stored.updates_belief != effective.updates_belief
+        or (stored.grader_channel or {}).get("observed_outcome") != (effective.grader_channel or {}).get("observed_outcome")
+        or stored.independent_evidence_discount != effective.independent_evidence_discount
+    )
 
 
 def effective_posterior_reader(vault: LoadedVault, repository: Repository) -> Any:

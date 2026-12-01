@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/outcomes.py](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py) |
-| Source lines | 145 |
+| Source lines | 205 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,10 +58,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `before_work(self) -> bool` (line 52; public)
   - `after_work(self) -> bool` (line 56; public)
 - `class AttemptFacts` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 61)
-- `help_timing(facts: AttemptFacts) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 74)
-- `category(facts: AttemptFacts) -> int | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 87) — ``2``, ``1``, ``0``, :data:`CENSORED`, or None when the attempt is excluded (§5.3).
-- `unassisted_success(category_value: int | None) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 109) — The binary event: 1 for ``Y = 2``, 0 otherwise; None when excluded.
-- `help_questions_from_rows(rows: Iterable[dict]) -> tuple[HelpQuestion, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 118)
+- `class EligibilityAnswer` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 75)
+- `class Eligibility` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 81)
+  - `resolved(cls, eligible: bool, reason: str | None, category: int | None, *, bound_presentation: bool) -> Eligibility` (line 88; public) — The predecessor's resolved event, without adding fields to its fingerprint.
+- `eligibility(*, attempt_type: str, first_surface: bool, held: bool, unassessed: bool, zero_mass: bool, inputs_excluded: bool, facts: AttemptFacts | None, bound_presentation: bool) -> Eligibility` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 97) — The predecessor's three answers, with its exclusion precedence and D10 intact.
+- `help_timing(facts: AttemptFacts) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 131)
+- `category(facts: AttemptFacts) -> int | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 144) — ``2``, ``1``, ``0``, :data:`CENSORED`, or None when the attempt is excluded (§5.3).
+- `unassisted_success(category_value: int | None) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 166) — The binary event: 1 for ``Y = 2``, 0 otherwise; None when excluded.
+- `help_questions_from_rows(rows: Iterable[dict]) -> tuple[HelpQuestion, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 175)
 
 ### Module constants
 
@@ -82,12 +86,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `BEFORE_WORK`
 - `DRAFT_STARTED`
 - `ELIGIBLE_TYPES`
+- `Eligibility`
+- `EligibilityAnswer`
 - `HELP_TYPES`
 - `HelpQuestion`
 - `NONE`
 - `NO_DRAFT`
 - `UNKNOWN`
 - `category`
+- `eligibility`
 - `help_questions_from_rows`
 - `help_timing`
 - `unassisted_success`
@@ -102,7 +109,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/history_resolve|learnloop.adaptive_difficulty.history_resolve]] — imports `module`; statically calls `unassisted_success`
-- [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `module`; statically calls `AttemptFacts`, `category`, `help_questions_from_rows`
+- [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `module`; statically calls `AttemptFacts`, `eligibility`, `help_questions_from_rows`
 - [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]] — imports `module`; statically calls `unassisted_success`
 - [[Reference/Modules/learnloop/router_objective/checks|learnloop.router_objective.checks]] — imports `module`; statically calls `AttemptFacts`, `category`, `unassisted_success`
 
@@ -142,6 +149,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_i_dont_know_answer_still_fails_whatever_its_grade`
 - [tests/test_ad2_model.py](../../../../../../tests/test_ad2_model.py) — direct import
   - `test_unknown_hint_timing_never_read_as_after_work`
+- [tests/test_ad_eligibility.py](../../../../../../tests/test_ad_eligibility.py) — direct import
+  - `test_a_repeat_neither_measures_nor_learns_even_after_an_ineligible_first_surface`
+  - `test_an_unbound_attempt_can_measure_and_learn_but_cannot_score_a_receipt`
+  - `test_categories_and_reasons_at_predecessor_values`
+  - `test_exclusions_keep_the_predecessors_precedence`
+  - `test_missing_facts_are_an_invalid_core_input_only_when_admitted`
 - [tests/test_attempt_facts.py](../../../../../../tests/test_attempt_facts.py) — direct import
   - `test_adaptive_difficultys_categories_over_the_facts_match_its_own_on_the_full_matrix`
 - [tests/test_rospeed_join.py](../../../../../../tests/test_rospeed_join.py) — direct import

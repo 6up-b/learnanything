@@ -44,6 +44,7 @@ from learnloop.db.stores.source_service import (
     tool_call_runs,
 )
 from learnloop.ids import new_ulid
+from learnloop.source_retrieval.display_accounting import record_shown_spans as record_shown_spans
 from learnloop.instructional.policy import caller_for_question_event
 from learnloop.source_retrieval.policy import derive_policy
 from learnloop.substrate.intervention_outcomes import (
@@ -275,47 +276,6 @@ def record_tutor_citations(vault: LoadedVault, repository: Repository, event_id:
         targets={"facets": list(event.get("facets") or ()), "learning_object_ids": list(caller.learning_object_ids),
                  "practice_item_ids": [caller.item_id] if caller.item_id else []},
         session_id=event.get("session_id"), attempt_id=event.get("attempt_id"))
-
-
-def record_shown_spans(repository: Repository, keys: Sequence[str], *, context: str, entity_type: str,
-                       entity_id: str, source_versions: Mapping[str, Any] | None = None,
-                       clock: Clock | None = None, exposure_fields: Mapping[str, Any] | None = None) -> list[str]:
-    """One ``source_exposure_events`` row per span whose text became visible.
-
-    Written whatever ``source_service.interventions`` says: the exposure rule
-    (§5.4 rule 3), the coldness receipts and the Reader's progress read these
-    rows, so a passage shown on any surface stops being "unseen" (Codex F3).
-    """
-
-    parsed = []
-    for key in keys:
-        extraction_id, _, span_id = str(key).partition(":")
-        if extraction_id and span_id:
-            parsed.append((extraction_id, span_id))
-    if not parsed:
-        return []
-    from learnloop.db.stores.source_block_fts import blocks_by_key
-    from learnloop.ingest.locators import format_block_span
-
-    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        blocks = blocks_by_key(connection, parsed)
-    versions = dict(source_versions or {})
-    ids = []
-    for extraction_id, span_id in dict.fromkeys(parsed):
-        block = blocks.get((extraction_id, span_id))
-        revision_id = versions.get(extraction_id)
-        if revision_id is None:
-            revision_id = (repository.get_extraction_run(extraction_id) or {}).get("revision_id")
-        revision = repository.get_source_revision(str(revision_id or "")) or {}
-        ids.append(repository.insert_source_exposure_event({
-            "context": context, "extraction_id": extraction_id, "span_id": span_id,
-            "revision_id": revision_id, "source_id": revision.get("source_id"),
-            "entity_type": entity_type, "entity_id": entity_id,
-            "page": getattr(block, "page", None), "locator": format_block_span(extraction_id, span_id),
-            "section_path": list(getattr(block, "section_path", None) or []),
-            **dict(exposure_fields or {}),
-        }, clock=clock))
-    return ids
 
 
 def record_offer_shown(vault: LoadedVault, repository: Repository, tool_call_id: str, *,

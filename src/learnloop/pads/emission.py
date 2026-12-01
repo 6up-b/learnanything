@@ -28,7 +28,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from learnloop.algorithm_versions import pad_text_on
+from learnloop.algorithm_versions import pad_text_on, wb3_on
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores import learner_gaps as gap_store
 from learnloop.db.stores import pad_reads as reads
@@ -45,6 +45,11 @@ EMITTED: Mapping[str, frozenset[str]] = {
     "note": frozenset({"learner"}),
     "ink": frozenset({"ink_transcription", "learner_correction"}),
 }
+#: Additional WB3 block kinds emitted only when ``wb3_on(config)`` is true (spec §4.1, §4.3).
+WB3_EMITTED: Mapping[str, frozenset[str]] = {
+    "spoken": frozenset({"spoken_transcription", "learner_correction"}),
+    "compare_table": frozenset({"learner", "learnloop"}),
+}
 #: The blocks whose words are someone else's (the quote check reads them).
 QUOTE_KINDS = frozenset({"source_quote", "source_piece", "tutor_quote"})
 SUPERSEDED, RETRACTED = "superseded", "retracted"
@@ -52,11 +57,60 @@ SUPERSEDED, RETRACTED = "superseded", "retracted"
 _MAX_LIFTS = 64
 
 
-def emittable(version: Mapping[str, Any] | None) -> bool:
-    """A version of the learner's own, standing words (spec §10.11 "What is emitted")."""
+def compare_table_learner_text(payload: Mapping[str, Any] | None) -> str:
+    """Extract ONLY the learner's own words from a ``compare_table`` payload: ``› you`` cells and rows with
+    ``prompt_provenance == 'learner'``. Source quotes and model summaries never emit (WB3 WC1 firewall)."""
 
-    return (version is not None and not version["tombstone"] and version["provenance"] in EMITTED.get(version["kind"], ())
-            and bool(str(version["body_md"] or "").strip()))
+    if not isinstance(payload, Mapping):
+        return ""
+    columns = payload.get("columns") or []
+    learner_cols = [
+        str(col["col_id"])
+        for col in columns
+        if isinstance(col, Mapping) and col.get("kind") == "learner" and col.get("col_id")
+    ]
+    if not learner_cols:
+        learner_cols = ["you"]
+    parts: list[str] = []
+    for row in payload.get("rows") or []:
+        if not isinstance(row, Mapping):
+            continue
+        if row.get("prompt_provenance") == "learner":
+            prompt = str(row.get("prompt") or "").strip()
+            if prompt:
+                parts.append(prompt)
+        cells = row.get("cells") or {}
+        if isinstance(cells, Mapping):
+            for col_id in learner_cols:
+                cell = cells.get(col_id)
+                if isinstance(cell, Mapping):
+                    body = str(cell.get("body_md") or "").strip()
+                    if body:
+                        parts.append(body)
+    return "\n".join(parts)
+
+
+def emitted_text(version: Mapping[str, Any], *, wb3: bool = False) -> str:
+    """The learner-authored text carried by ``version`` for emission."""
+
+    if version.get("kind") == "compare_table":
+        return compare_table_learner_text(version.get("payload")) if wb3 else ""
+    return str(version.get("body_md") or "")
+
+
+def emittable(version: Mapping[str, Any] | None, *, wb3: bool = False) -> bool:
+    """A version of the learner's own, standing words (spec §10.11 "What is emitted", WB3 §4.1/§4.3)."""
+
+    if version is None or version["tombstone"]:
+        return False
+    kind = version["kind"]
+    if kind in EMITTED:
+        return version["provenance"] in EMITTED[kind] and bool(str(version["body_md"] or "").strip())
+    if wb3 and kind in WB3_EMITTED:
+        if version["provenance"] not in WB3_EMITTED[kind]:
+            return False
+        return bool(emitted_text(version, wb3=True).strip())
+    return False
 
 
 def _lineage_until(connection: Any, block_id: str, stop: int | None, depth: int) -> list[dict[str, Any]]:
@@ -82,16 +136,17 @@ def lineage(connection: Any, block_id: str) -> list[dict[str, Any]]:
     return _lineage_until(connection, block_id, None, 0)
 
 
-def words_version(versions: list[dict[str, Any]]) -> dict[str, Any] | None:
+def words_version(versions: list[dict[str, Any]], *, wb3: bool = False) -> dict[str, Any] | None:
     """The version where the head's words were written: the earliest of the run of versions, ending at the head,
     with the head's kind and words."""
 
-    if not versions or not emittable(versions[-1]):
+    if not versions or not emittable(versions[-1], wb3=wb3):
         return None
     head = versions[-1]
+    head_text = emitted_text(head, wb3=wb3)
     found = head
     for version in reversed(versions[:-1]):
-        if version["kind"] != head["kind"] or version["body_md"] != head["body_md"] or version["tombstone"]:
+        if version["kind"] != head["kind"] or emitted_text(version, wb3=wb3) != head_text or version["tombstone"]:
             break
         found = version
     return found
@@ -139,6 +194,25 @@ def quotes_of(connection: Any, repository: Any, head: Mapping[str, Any],
     _blocks, pads = context_blocks(connection, head)
     quotes = [str(other["body_md"] or "") for pad_id in pads for other in reads.heads(connection, pad_id)
               if not other["tombstone"] and other["kind"] in QUOTE_KINDS]
+    if head.get("kind") == "compare_table":
+        payload = head.get("payload") or {}
+        source_cols = {
+            str(col["col_id"])
+            for col in (payload.get("columns") or [])
+            if isinstance(col, Mapping) and col.get("kind") == "source" and col.get("col_id")
+        }
+        for row in payload.get("rows") or []:
+            if not isinstance(row, Mapping):
+                continue
+            cells = row.get("cells") or {}
+            if not isinstance(cells, Mapping):
+                continue
+            for col_id, cell in cells.items():
+                if col_id in source_cols and isinstance(cell, Mapping):
+                    for key in ("quote", "summary"):
+                        val = str(cell.get(key) or "").strip()
+                        if val:
+                            quotes.append(val)
     by_extraction: dict[str, set[str]] = {}
     for extraction_id, span_id in (passages if passages is not None else passages_of(connection, head)):
         by_extraction.setdefault(extraction_id, set()).add(span_id)
@@ -153,16 +227,17 @@ def quotes_of(connection: Any, repository: Any, head: Mapping[str, Any],
     return quotes
 
 
-def snapshot(connection: Any, repository: Any, head: Mapping[str, Any], words: Mapping[str, Any]) -> dict[str, Any]:
+def snapshot(connection: Any, repository: Any, head: Mapping[str, Any], words: Mapping[str, Any],
+             *, wb3: bool = False) -> dict[str, Any]:
     """What the gap pipeline is handed for one wording: the learner's words and the facts about them, frozen."""
 
     pad = reads.pad(connection, str(head["pad_id"])) or {}
     passages = passages_of(connection, head)
-    text = str(words["body_md"] or "")
+    text = emitted_text(words, wb3=wb3)
     return {
         "version_id": str(words["version_id"]), "block_id": str(head["block_id"]), "pad_id": str(head["pad_id"]),
         "block_kind": str(words["kind"]), "provenance": str(words["provenance"]), "text": text,
-        "transcribed": words["kind"] == "ink",
+        "transcribed": words["kind"] in ("ink", "spoken"),
         "quoted_by_learner": includes_quote(text, quotes_of(connection, repository, head, passages)),
         "passages": passages, "pad_kind": str(pad.get("kind") or ""),
         "workbench_session_id": pad.get("workbench_session_id"), "written_at": str(words["created_at"]),
@@ -183,20 +258,20 @@ class Settled:
         self.reversed += other.reversed
 
 
-def _settle_block(connection: Any, repository: Any, block_id: str, *, emit: bool, gaps: Mapping[str, Mapping[str, Any]],
-                  reversed_ids: set[str], now: str) -> Settled:
+def _settle_block(connection: Any, repository: Any, block_id: str, *, emit: bool, wb3: bool,
+                  gaps: Mapping[str, Mapping[str, Any]], reversed_ids: set[str], now: str) -> Settled:
     done = Settled()
     head = reads.head(connection, block_id)
     if head is None or head["kind"] == "lifted":
         # A lift-out stub: the words it held now belong to the lifted block, which settles them.
         return done
     versions = lineage(connection, block_id)
-    words = words_version(versions)
+    words = words_version(versions, wb3=wb3)
     standing = str(words["version_id"]) if words is not None else None
     if words is not None and emit and gaps.get(standing) is None:
         if gap_store.job_for_source(connection, PAD_TEXT, standing) is None:
             job = gap_store.enqueue_job(connection, source_kind=PAD_TEXT, source_id=standing, now=now,
-                                        payload={SNAPSHOT_KEY: snapshot(connection, repository, head, words)})
+                                        payload={SNAPSHOT_KEY: snapshot(connection, repository, head, words, wb3=wb3)})
             if job:
                 done.queued.append(standing)
     reversal = RETRACTED if head["tombstone"] else SUPERSEDED
@@ -220,6 +295,7 @@ def _settle_block(connection: Any, repository: Any, block_id: str, *, emit: bool
 
 def _settle(vault: Any, repository: Any, block_ids: Iterable[str] | None, clock: Any) -> Settled:
     emit = pad_text_on(vault.config) and bool(vault.config.learner_text_gaps.enabled)
+    wb3 = wb3_on(vault.config)
     done = Settled()
     with repository.atomic():
         connection = repository.connection()
@@ -232,7 +308,7 @@ def _settle(vault: Any, repository: Any, block_ids: Iterable[str] | None, clock:
         wanted = reads.block_ids(connection) if block_ids is None else sorted(set(block_ids))
         now = utc_now_iso(clock)
         for block_id in wanted:
-            done.merge(_settle_block(connection, repository, block_id, emit=emit, gaps=gaps,
+            done.merge(_settle_block(connection, repository, block_id, emit=emit, wb3=wb3, gaps=gaps,
                                      reversed_ids=reversed_ids, now=now))
     if done.reversed:
         repository.bump_queue_revision(clock=clock)
@@ -253,6 +329,7 @@ def reconcile(vault: Any, repository: Any, *, clock: Any = None) -> Settled:
 
 
 __all__ = [
-    "EMITTED", "PAD_TEXT", "QUOTE_KINDS", "RETRACTED", "SNAPSHOT_KEY", "SUPERSEDED", "Settled", "context_blocks",
-    "emittable", "lineage", "passages_of", "quotes_of", "reconcile", "settle_blocks", "snapshot", "words_version",
+    "EMITTED", "PAD_TEXT", "QUOTE_KINDS", "RETRACTED", "SNAPSHOT_KEY", "SUPERSEDED", "Settled", "WB3_EMITTED",
+    "compare_table_learner_text", "context_blocks", "emittable", "emitted_text", "lineage", "passages_of",
+    "quotes_of", "reconcile", "settle_blocks", "snapshot", "words_version",
 ]

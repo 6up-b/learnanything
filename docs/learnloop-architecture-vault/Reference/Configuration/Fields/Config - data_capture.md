@@ -27,8 +27,8 @@ source_paths:
   - "tests/epp_snapshot_helpers.py"
   - "tests/figure_build_golden_helpers.py"
   - "tests/forecast_receipts_helpers.py"
+  - "tests/generated_content_helpers.py"
   - "tests/hint_fakes.py"
-  - "tests/identity_pins_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/data-capture"
@@ -68,8 +68,8 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/epp_snapshot_helpers.py`
 - `tests/figure_build_golden_helpers.py`
 - `tests/forecast_receipts_helpers.py`
+- `tests/generated_content_helpers.py`
 - `tests/hint_fakes.py`
-- `tests/identity_pins_helpers.py`
 
 ## Extension and modification guidance
 

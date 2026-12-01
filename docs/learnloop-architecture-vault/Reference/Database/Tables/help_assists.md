@@ -197,11 +197,11 @@ None found by exact static reference scan.
 - `tests/test_approach_maps.py`
 - `tests/test_architecture.py`
 - `tests/test_attempt_facts.py`
+- `tests/test_compare_contracts.py`
 - `tests/test_compare_methods.py`
 - `tests/test_evidence_cutoff.py`
 - `tests/test_evidence_cutoff_readers.py`
 - `tests/test_field_workbench_signals.py`
-- `tests/test_figure_predictions.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

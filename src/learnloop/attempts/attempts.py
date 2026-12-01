@@ -2938,6 +2938,20 @@ def publish_regraded_probe_grade(
     )
 
 
+def reproject_revised_probe_beliefs(
+    vault: LoadedVault, repository: Repository, *, attempt_id: str | None = None, clock: Clock | None = None,
+) -> int:
+    """mvp-0.79: after a grading revision of ``attempt_id`` (None: of every presented answer, the upgrade's), the
+    misconception marginals of its probe episode persisted again as the episode reads it now; the door to
+    :mod:`learnloop.diagnosis.probe_evidence`'s (``ops`` and ``cli`` do not import ``diagnosis``)."""
+
+    from learnloop.diagnosis import probe_evidence
+
+    if attempt_id is None:
+        return probe_evidence.reproject_every_revised_belief(vault, repository, clock=clock)
+    return probe_evidence.reproject_revised_beliefs(vault, repository, (attempt_id,), clock=clock)
+
+
 def _signature_matched(attempt: ApplyAttemptInput) -> bool:
     """``raw_grade_events.signature_matched`` for this grade.
 

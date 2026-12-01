@@ -117,6 +117,8 @@ export interface PadStackHandle {
   showPad(padId: string): void;
   /** A notebook frame's right-click in this stack (a pad's cells or a lesson's notebook): the pad menu there. */
   openFrameMenu(request: NotebookMenuRequest): void;
+  /** alt+f: fold or unfold the currently edited or hovered foldable block. */
+  foldBlock?(): boolean;
 }
 
 /** A figure Show me finished, waiting to be written below its line. */

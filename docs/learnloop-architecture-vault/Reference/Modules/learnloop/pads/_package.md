@@ -9,14 +9,20 @@ source_paths:
   - "src/learnloop/pads/blocks.py"
   - "src/learnloop/pads/carried.py"
   - "src/learnloop/pads/cells.py"
+  - "src/learnloop/pads/compare_table.py"
   - "src/learnloop/pads/drain.py"
   - "src/learnloop/pads/emission.py"
+  - "src/learnloop/pads/export.py"
   - "src/learnloop/pads/ink.py"
   - "src/learnloop/pads/ink_render.py"
   - "src/learnloop/pads/ink_transcribe.py"
+  - "src/learnloop/pads/lenses.py"
   - "src/learnloop/pads/proposals.py"
   - "src/learnloop/pads/quoting.py"
+  - "src/learnloop/pads/salience.py"
+  - "src/learnloop/pads/speech.py"
   - "src/learnloop/pads/submission.py"
+  - "src/learnloop/pads/sync.py"
 generated: true
 generated_at: "2026-11-02"
 package: "learnloop.pads"
@@ -54,25 +60,31 @@ For system intent, use [[Architecture Overview]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/pads/__init__|learnloop.pads]] | [[Reference/Modules/learnloop/pads/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
-| [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] | [[Reference/Modules/learnloop/pads/blocks#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
-| [[Reference/Modules/learnloop/pads/carried|learnloop.pads.carried]] | [[Reference/Modules/learnloop/pads/carried#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
+| [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] | [[Reference/Modules/learnloop/pads/blocks#^module-purpose|purpose]] | `ACTIVE` | 7 | 5 |
+| [[Reference/Modules/learnloop/pads/carried|learnloop.pads.carried]] | [[Reference/Modules/learnloop/pads/carried#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/pads/cells|learnloop.pads.cells]] | [[Reference/Modules/learnloop/pads/cells#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
+| [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] | [[Reference/Modules/learnloop/pads/compare_table#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/pads/drain|learnloop.pads.drain]] | [[Reference/Modules/learnloop/pads/drain#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] | [[Reference/Modules/learnloop/pads/emission#^module-purpose|purpose]] | `ACTIVE` | 8 | 6 |
+| [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] | [[Reference/Modules/learnloop/pads/emission#^module-purpose|purpose]] | `ACTIVE` | 9 | 7 |
+| [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]] | [[Reference/Modules/learnloop/pads/export#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/pads/ink|learnloop.pads.ink]] | [[Reference/Modules/learnloop/pads/ink#^module-purpose|purpose]] | `ACTIVE` | 3 | 7 |
 | [[Reference/Modules/learnloop/pads/ink_render|learnloop.pads.ink_render]] | [[Reference/Modules/learnloop/pads/ink_render#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/pads/ink_transcribe|learnloop.pads.ink_transcribe]] | [[Reference/Modules/learnloop/pads/ink_transcribe#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
+| [[Reference/Modules/learnloop/pads/lenses|learnloop.pads.lenses]] | [[Reference/Modules/learnloop/pads/lenses#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/pads/proposals|learnloop.pads.proposals]] | [[Reference/Modules/learnloop/pads/proposals#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/pads/quoting|learnloop.pads.quoting]] | [[Reference/Modules/learnloop/pads/quoting#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/pads/submission|learnloop.pads.submission]] | [[Reference/Modules/learnloop/pads/submission#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
+| [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]] | [[Reference/Modules/learnloop/pads/salience#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] | [[Reference/Modules/learnloop/pads/speech#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/pads/submission|learnloop.pads.submission]] | [[Reference/Modules/learnloop/pads/submission#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
+| [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] | [[Reference/Modules/learnloop/pads/sync#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 
 ## Cross-package dependencies
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 19 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 12 static module edges
-- [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] — 4 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 30 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 22 static module edges
+- [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] — 9 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] — 1 static module edge
@@ -82,7 +94,7 @@ For system intent, use [[Architecture Overview]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 12 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 20 static module edges
 - [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 3 static module edges
 
 ### Dependency neighborhood
@@ -102,10 +114,10 @@ flowchart LR
     n_learnloop_content_pipeline["learnloop.content.pipeline"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_ingest_extractors["learnloop.ingest.extractors"]
-    center -->|19| n_learnloop_db_stores
-    center -->|12| n_learnloop
-    n_learnloop_sidecar_handlers -->|12| center
-    center -->|4| n_learnloop_desks
+    center -->|30| n_learnloop_db_stores
+    center -->|22| n_learnloop
+    n_learnloop_sidecar_handlers -->|20| center
+    center -->|9| n_learnloop_desks
     n_learnloop_sidecar -->|3| center
     center -->|2| n_learnloop_ai
     center -->|2| n_learnloop_content_sources

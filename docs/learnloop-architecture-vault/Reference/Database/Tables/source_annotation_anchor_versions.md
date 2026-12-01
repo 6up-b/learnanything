@@ -18,10 +18,11 @@ source_paths:
   - "migrations/090_source_annotations.sql"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/reader.py"
+  - "src/learnloop/pads/salience.py"
+  - "src/learnloop/reader/flow_scaffolds.py"
   - "src/learnloop/source_retrieval/vault_notes.py"
   - "src/learnloop/content/sources/source_deletion.py"
   - "src/learnloop/reader/annotations.py"
-  - "src/learnloop/reader/reader_capture.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -91,6 +92,8 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/reader.py`
+- `src/learnloop/pads/salience.py`
+- `src/learnloop/reader/flow_scaffolds.py`
 - `src/learnloop/source_retrieval/vault_notes.py`
 
 ### Direct SQL writers
@@ -102,6 +105,7 @@ Indexes and uniqueness:
 - `src/learnloop/content/sources/source_deletion.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/reader.py`
+- `src/learnloop/pads/salience.py`
 - `src/learnloop/reader/annotations.py`
 - `src/learnloop/reader/reader_capture.py`
 - `src/learnloop/reader/reader_intent.py`

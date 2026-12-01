@@ -160,6 +160,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_map_fit_learns_an_overconfident_learner`
   - `test_the_stack_keeps_its_base_exactly_on_every_row`
 - [tests/test_eval_harness.py](../../../../../../tests/test_eval_harness.py) — direct import
+- [tests/test_lo_general.py](../../../../../../tests/test_lo_general.py) — direct import
 
 ## Modification guidance
 

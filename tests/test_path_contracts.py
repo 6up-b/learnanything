@@ -86,7 +86,6 @@ def test_valid_first_has_no_recovery_provenance(repository):
 
 @pytest.mark.parametrize("bad", [
     RP.ReadingPathOutputV1(sections=[]),
-    RP.ReadingPathOutputV1(sections=one_section().sections * 2),
     RP.ReadingPathOutputV1(sections=[RP.SectionVerdict(section_id="unknown", label="core", reason="")]),
 ])
 def test_twice_incomplete_never_reaches_a_third_answer_or_checkpoint(repository, bad):
@@ -184,23 +183,61 @@ def test_no_primary_is_owed_for_a_topic_without_eligible_sections():
         DP.PathEntry(learning_object_id="eligible", primary="unknown", reason="")])
     assert first_failure(deliverable_contract(inputs), answer) is None
     assert first_failure(deliverable_contract(inputs), DP.DeliverablePathOutputV1(entries=[])) is not None
+    # An extra id is the validator's to drop, never a reason to ask again.
     unsent = DP.PathEntry(learning_object_id="not_sent", primary="unknown", reason="")
     assert first_failure(deliverable_contract(inputs),
-                         DP.DeliverablePathOutputV1(entries=[*answer.entries, unsent])) is not None
+                         DP.DeliverablePathOutputV1(entries=[*answer.entries, unsent, *answer.entries])) is None
 
 
 @pytest.mark.parametrize("kind", ["reading", "deliverable"])
-def test_failed_path_takes_existing_unavailable_outcome_without_publication(tmp_path, kind):
+def test_twice_incomplete_publishes_the_validators_defaulted_path(tmp_path, kind):
+    """After the one correction the path is published as the validator defaults it (a left-out section core, a
+    missing topic appended), as before contracts; both requests keep their receipts and nothing asks a third time."""
+
     repository, good, empty, judge, _prompt, purpose = path_case(tmp_path / "vault", kind)
     client = AnswerSequence(empty, empty, good)
     result = judge(client)
-    assert result.status == "unavailable"
-    assert result.reason == ("judge_failed" if kind == "reading" else "failed")
+    assert result.status == "ready"
     assert len(client.requests) == 2
     with repository.connection() as connection:
         table = "reader_path_sections" if kind == "reading" else "deliverable_path_sections"
-        assert connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
-    assert all(r["status"] == "failed" for r in receipts(repository, purpose) if r["parent_call_id"] is None)
+        assert connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] > 0
+    roots = [r for r in receipts(repository, purpose) if r["parent_call_id"] is None]
+    assert [r["error_type"] for r in roots] == ["ContractRejected", "ContractRejected"]
+    # Reused as published: no further request.
+    assert judge(client).status == "fresh" and len(client.requests) == 2
+
+
+@pytest.mark.parametrize("extra", [
+    RP.SectionVerdict(section_id="unknown", label="core", reason=""),
+    RP.SectionVerdict(section_id="one", label="core", reason="Twice."),
+])
+def test_an_extra_or_duplicate_id_never_asks_again(repository, extra):
+    answer = RP.ReadingPathOutputV1(sections=[*one_section().sections, extra])
+    client = AnswerSequence(answer, one_section())
+    calls, kwargs = paid_case(repository, client)
+    assert calls.call(client, **kwargs, incomplete="default") == answer
+    assert len(client.requests) == 1 and calls.budget.used.retries == 0
+
+
+def test_a_saved_answer_is_reused_free_without_the_contract(repository):
+    """An answer paid for before its caller declared a contract (its checkpoint, else its receipt) is reused as it
+    is, and the validator defaults it; only a fresh answer is checked."""
+
+    empty = RP.ReadingPathOutputV1(sections=[])
+    client = AnswerSequence(empty, one_section())
+    calls, kwargs = paid_case(repository, client)
+    assert calls.call(client, **{**kwargs, "contract": None}) == empty
+    resumed, _ = paid_case(repository, client)
+    assert resumed.call(client, **kwargs, incomplete="default") == empty
+    assert len(client.requests) == 1 and resumed.budget.used.calls == 0 and resumed.totals.recovered == 1
+
+    with repository.connection() as connection:
+        connection.execute("DELETE FROM model_work_checkpoints")
+        connection.commit()
+    from_receipt, _ = paid_case(repository, client)
+    assert from_receipt.call(client, **kwargs, incomplete="default") == empty
+    assert len(client.requests) == 1 and from_receipt.totals.recovered_from_receipts == 1
 
 
 @pytest.mark.parametrize("kind", ["reading", "deliverable"])

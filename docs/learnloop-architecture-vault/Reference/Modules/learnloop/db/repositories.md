@@ -277,7 +277,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_coverage|learnloop.diagnosis.probe_coverage]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_dialogue|learnloop.diagnosis.probe_dialogue]] — imports `Repository`
-- [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `Repository`
+- [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `ProbePresentationRecord`, `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_evidence|learnloop.diagnosis.probe_evidence]] — imports `ProbePresentationRecord`, `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_families|learnloop.diagnosis.probe_families]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_hard_stops|learnloop.diagnosis.probe_hard_stops]] — imports `Repository`
@@ -479,6 +479,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] — imports `Repository`
 - [[Reference/Modules/learnloop/source_retrieval/deliverables|learnloop.source_retrieval.deliverables]] — imports `Repository`
 - [[Reference/Modules/learnloop/source_retrieval/dense|learnloop.source_retrieval.dense]] — imports `Repository`
+- [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] — imports `Repository`
 - [[Reference/Modules/learnloop/source_retrieval/evaluation|learnloop.source_retrieval.evaluation]] — imports `Repository`
 - [[Reference/Modules/learnloop/source_retrieval/fallback_space|learnloop.source_retrieval.fallback_space]] — imports `Repository`
 - [[Reference/Modules/learnloop/source_retrieval/feedback|learnloop.source_retrieval.feedback]] — imports `Repository`
@@ -620,7 +621,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]], [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]], [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 416 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]], [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]], [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 417 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -648,6 +649,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/certification_cold_probe_helpers.py](../../../../../../tests/certification_cold_probe_helpers.py) — direct import
 - [tests/check_credit_report_helpers.py](../../../../../../tests/check_credit_report_helpers.py) — direct import
 - [tests/cli_generate_practice_helpers.py](../../../../../../tests/cli_generate_practice_helpers.py) — direct import
+- [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/conftest.py](../../../../../../tests/conftest.py) — direct import
 - [tests/contamination_report_helpers.py](../../../../../../tests/contamination_report_helpers.py) — direct import
 - [tests/curriculum_c1_plan_follows_path_helpers.py](../../../../../../tests/curriculum_c1_plan_follows_path_helpers.py) — direct import
@@ -1138,6 +1140,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_commitment_arcs.py](../../../../../../tests/test_commitment_arcs.py) — direct import
 - [tests/test_commitments.py](../../../../../../tests/test_commitments.py) — direct import
 - [tests/test_common_repair_delivery.py](../../../../../../tests/test_common_repair_delivery.py) — direct import
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_method_comparison_has_no_invented_difference_obligation`
 - [tests/test_concept_animation_service.py](../../../../../../tests/test_concept_animation_service.py) — direct import
 - [tests/test_concept_animation_store.py](../../../../../../tests/test_concept_animation_store.py) — direct import
 - [tests/test_concepts.py](../../../../../../tests/test_concepts.py) — direct import
@@ -1292,6 +1296,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_startup_maintenance_regrades_pending_self_grade_when_codex_ready`
 - [tests/test_deliverable_scope.py](../../../../../../tests/test_deliverable_scope.py) — direct import
   - `test_ux7_add_it_in_a_library_with_no_subject_yet_files_the_topic_under_a_first_subject`
+- [tests/test_deliverable_work_claim.py](../../../../../../tests/test_deliverable_work_claim.py) — direct import
+  - `test_cancelled_judgment_releases_work_for_retry`
+  - `test_expired_worker_cannot_publish`
+  - `test_failed_judgment_releases_work_for_retry`
+  - `test_two_connections_admit_one_paid_judgment`
 - [tests/test_depth_transition.py](../../../../../../tests/test_depth_transition.py) — direct import
 - [tests/test_desk_state_damaged_rows.py](../../../../../../tests/test_desk_state_damaged_rows.py) — direct import
 - [tests/test_device_eligibility.py](../../../../../../tests/test_device_eligibility.py) — direct import
@@ -1853,6 +1862,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reject_accepted_concept_create_blocks_when_referenced`
   - `test_reject_accepted_concept_create_removes_concept`
   - `test_reject_proposal_item_does_not_mutate_yaml`
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
 - [tests/test_persistence_open.py](../../../../../../tests/test_persistence_open.py) — direct import
   - `test_repository_attach_can_open_a_writable_scratch_copy`
   - `test_repository_attach_skips_migrations_and_can_be_physically_read_only`
@@ -1932,6 +1942,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_enter_probe_creates_in_progress_state_and_locked_hypothesis_set`
   - `test_enter_probe_is_deterministic`
   - `test_enter_probe_reduces_target_with_strong_claim`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals`
 - [tests/test_probe_hierarchy.py](../../../../../../tests/test_probe_hierarchy.py) — direct import
 - [tests/test_probe_instance_generation.py](../../../../../../tests/test_probe_instance_generation.py) — direct import
 - [tests/test_probe_lifecycle.py](../../../../../../tests/test_probe_lifecycle.py) — direct import
@@ -2710,6 +2722,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_misconceptions_cli_on_a_joint_vault_only_gains_fields`
 - [tests/test_voi_v2.py](../../../../../../tests/test_voi_v2.py) — direct import
   - `test_migration_201_backfills_a_legacy_follow_up_receipt_once`
+- [tests/test_wb3_path_and_km.py](../../../../../../tests/test_wb3_path_and_km.py) — direct import
+- [tests/test_wb3_source_flow.py](../../../../../../tests/test_wb3_source_flow.py) — direct import
 - [tests/test_workbench_assistance.py](../../../../../../tests/test_workbench_assistance.py) — direct import
   - `test_an_abandoned_problem_writes_no_attempt_and_a_rebuild_leaves_the_evidence`
 - [tests/test_workbench_check.py](../../../../../../tests/test_workbench_check.py) — direct import

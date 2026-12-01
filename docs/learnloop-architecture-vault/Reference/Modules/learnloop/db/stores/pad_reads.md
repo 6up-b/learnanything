@@ -135,17 +135,24 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/companion/asks|learnloop.companion.asks]] — imports `module`; statically calls `head`
+- [[Reference/Modules/learnloop/desks/posture|learnloop.desks.posture]] — imports `module`; statically calls `running_pad_ids`
 - [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]] — imports `module`; statically calls `pad`, `running_pad_ids`
 - [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `module`; statically calls `head`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `module`; statically calls `anchor_event_exists`, `first_versions`, `head`, `heads`, `latest_anchor_event`, `lesson_additions_pads`, `list_pads`, `pad`, `standing_anchors_for_blocks`, `version`, `version_exists`
 - [[Reference/Modules/learnloop/pads/carried|learnloop.pads.carried]] — imports `module`; statically calls `carried`, `carried_event_exists`, `carried_events`, `list_carried`
 - [[Reference/Modules/learnloop/pads/cells|learnloop.pads.cells]] — imports `module`; statically calls `heads`, `pad`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `module`; statically calls `head`, `heads`, `pad`, `standing_anchors_for_blocks`
 - [[Reference/Modules/learnloop/pads/drain|learnloop.pads.drain]] — imports `module`; statically calls `heads`, `list_pads`
 - [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] — imports `module`; statically calls `block_ids`, `chain`, `head`, `heads`, `lift_stub_for`, `pad`, `standing_anchors_for_blocks`
+- [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]] — imports `module`; statically calls `head`, `heads`, `pad`, `standing_anchors_for_blocks`
 - [[Reference/Modules/learnloop/pads/ink|learnloop.pads.ink]] — imports `module`; statically calls `head`, `heads`, `pad`
 - [[Reference/Modules/learnloop/pads/ink_transcribe|learnloop.pads.ink_transcribe]] — imports `module`; statically calls `head`
+- [[Reference/Modules/learnloop/pads/lenses|learnloop.pads.lenses]] — imports `module`; statically calls `heads`
 - [[Reference/Modules/learnloop/pads/proposals|learnloop.pads.proposals]] — imports `module`; statically calls `head`, `heads`, `label`, `labels_for`, `pad`, `proposal`, `proposal_for_version`, `proposals_for_versions`
+- [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]] — imports `module`; statically calls `head`, `heads`, `pad`
+- [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] — imports `module`; statically calls `head`, `heads`, `pad`
 - [[Reference/Modules/learnloop/pads/submission|learnloop.pads.submission]] — imports `module`; statically calls `head`, `pad`, `submission`, `submissions_for_blocks`, `version`
+- [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] — imports `module`; statically calls `head`, `heads`, `pad`, `version`
 - [[Reference/Modules/learnloop/passage_union/union|learnloop.passage_union.union]] — imports `module`; statically calls `carried_on_readings`, `head`, `standing_anchors_for_spans`
 - [[Reference/Modules/learnloop/teacher/carried|learnloop.teacher.carried]] — imports `module`; statically calls `list_carried`
 - [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`; statically calls `lesson_additions_pads`
@@ -170,7 +177,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/companion/asks|learnloop.companion.asks]], [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]], [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]], [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/carried|learnloop.pads.carried]] and 12 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/companion/asks|learnloop.companion.asks]], [[Reference/Modules/learnloop/desks/posture|learnloop.desks.posture]], [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]], [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]], [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] and 19 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -183,6 +190,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_reading_is_the_text_glm_ocr_recognised_unchanged`
 - [tests/test_reader_rd8a_fix.py](../../../../../../../tests/test_reader_rd8a_fix.py) — direct import
 - [tests/test_reader_rd8a_transcribe.py](../../../../../../../tests/test_reader_rd8a_transcribe.py) — direct import
+- [tests/test_wb3_pads_craft.py](../../../../../../../tests/test_wb3_pads_craft.py) — direct import
+  - `test_spoken_transcription_emission_and_teach_back_submission`
+  - `test_transform_block_preserves_lineage_and_anchors`
 
 ## Modification guidance
 

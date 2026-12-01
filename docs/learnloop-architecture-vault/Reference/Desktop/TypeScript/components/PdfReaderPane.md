@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/PdfReaderPane.tsx](../../../../../../apps/learnloop-tauri/src/components/PdfReaderPane.tsx) |
-| Source lines | 1431 |
+| Source lines | 1434 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -264,9 +264,9 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const known = measured ?? size` — const, line 1279
 - `const aspect = known ? known.heightPoints / known.widthPoints : 1.294` — const, line 1280
 - `const scale = known ? widthPx / known.widthPoints : 1` — const, line 1281
-- `const active = activeSpan === b.spanId` — const, line 1305
-- `const guided = guidanceSpans.has(b.spanId)` — const, line 1306
-- `const covered = Boolean(coveredSpans?.has(b.spanId))` — const, line 1309
+- `const active = activeSpan === b.spanId` — const, line 1308
+- `const guided = guidanceSpans.has(b.spanId)` — const, line 1309
+- `const covered = Boolean(coveredSpans?.has(b.spanId))` — const, line 1312
 
 ## Who imports or calls it
 

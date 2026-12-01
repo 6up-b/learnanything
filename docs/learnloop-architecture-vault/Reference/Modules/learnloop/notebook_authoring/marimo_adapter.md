@@ -79,6 +79,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/notebook_authoring/contract|learnloop.notebook_authoring.contract]] — imports `inspect_cells`; statically calls `inspect_cells`
 - [[Reference/Modules/learnloop/notebook_authoring/dependencies|learnloop.notebook_authoring.dependencies]] — imports `NotebookDependencyError`; statically calls `NotebookDependencyError`
 - [[Reference/Modules/learnloop/notebook_authoring/examples|learnloop.notebook_authoring.examples]] — imports `inspect_cells`; statically calls `inspect_cells`
+- [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `generate`, `inspect_cells`; statically calls `generate`, `inspect_cells`
 
 ## Dependencies
 
@@ -98,7 +99,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/catalog|learnloop.notebook_authoring.catalog]], [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]], [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]], [[Reference/Modules/learnloop/notebook_authoring/contract|learnloop.notebook_authoring.contract]], [[Reference/Modules/learnloop/notebook_authoring/dependencies|learnloop.notebook_authoring.dependencies]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/catalog|learnloop.notebook_authoring.catalog]], [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]], [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]], [[Reference/Modules/learnloop/notebook_authoring/contract|learnloop.notebook_authoring.contract]], [[Reference/Modules/learnloop/notebook_authoring/dependencies|learnloop.notebook_authoring.dependencies]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

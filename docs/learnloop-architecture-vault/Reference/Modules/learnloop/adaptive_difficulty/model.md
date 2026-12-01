@@ -194,6 +194,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/ad_interface_helpers.py](../../../../../../tests/ad_interface_helpers.py) — direct import
 - [tests/rospeed_ad_link_helpers.py](../../../../../../tests/rospeed_ad_link_helpers.py) — direct import
 - [tests/test_ad2_model.py](../../../../../../tests/test_ad2_model.py) — direct import
   - `test_band_probability_exact`
@@ -209,6 +210,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_proposal_recorded_after_a_coordinate_exists_changes_no_earlier_state`
   - `test_hyperparameters_learned_and_replayable`
   - `test_subject_view_mixture_keeps_propensities_exact`
+- [tests/test_ad_attempt_update.py](../../../../../../tests/test_ad_attempt_update.py) — direct import
+  - `test_update_returns_the_observation_and_exact_trace_values`
+- [tests/test_ad_eligibility.py](../../../../../../tests/test_ad_eligibility.py) — direct import
+  - `test_categories_and_reasons_at_predecessor_values`
 - [tests/test_ad_memory_simulation.py](../../../../../../tests/test_ad_memory_simulation.py) — direct import
   - `test_drilled_success_does_not_identify_transferable_ability`
   - `test_residual_seam_default_is_bit_identical`

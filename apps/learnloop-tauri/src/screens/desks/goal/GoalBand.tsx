@@ -1,9 +1,11 @@
-// The goal band (spec §12.2, §12.8): under the top bar, in five parts: the goal in the learner's words, its
-// learning objects as dots in path order with the depth, where the focused window is reading, the next step for
-// the goal, and the tools (dimming, the path). Every value is goal.band's; the band computes nothing.
+// The goal band (spec §12.2, §12.8 + WB3 §2.5 RP5): under the top bar, in five parts: the goal in the learner's words,
+// its learning objects as dots in path order with the depth, where the focused window is reading, the next step for
+// the goal, and the tools (posture toggle, dimming, the path). Every value is goal.band's; the band computes nothing.
 import { Fragment, useState } from "react";
 import type { GoalBandDto, GoalsListSnapshot, ReadingPathDepth } from "../../../api/dto";
 import { countsLine, dotClasses, dotTitle, formatDay, goalLabel, nextLine } from "./model";
+
+export type DeskPosture = "syllabus" | "quest";
 
 export interface HereView {
   where: string;
@@ -18,7 +20,30 @@ function choiceLabel(labels: Record<string, string> | null, goal: GoalsListSnaps
   return labels?.[goal.id] ?? `Goal ${index + 1} · set ${formatDay(goal.createdAt)}`;
 }
 
-export function GoalBand({ band, goals, labels = null, here, dimOn, onToggleDim, onPath, onDepth, onOpenLo, onNext, onChooseGoal, onMapIt }: {
+function questReadinessLine(band: GoalBandDto): string {
+  const dots = band.learningObjects ?? [];
+  const demonstrated = dots.filter((dot) => dot.readiness === "demonstrated").length;
+  const inProgress = dots.filter((dot) => dot.readiness === "likely").length;
+  const untested = dots.filter((dot) => dot.readiness === "untested").length;
+  return `${demonstrated} ● · ${inProgress} ◌ · ${untested} ○`;
+}
+
+export function GoalBand({
+  band,
+  goals,
+  labels = null,
+  here,
+  dimOn,
+  onToggleDim,
+  onPath,
+  onDepth,
+  onOpenLo,
+  onNext,
+  onChooseGoal,
+  onMapIt,
+  posture,
+  onPostureChange,
+}: {
   band: GoalBandDto;
   goals: GoalsListSnapshot["goals"] | null;
   labels?: Record<string, string> | null;
@@ -31,14 +56,28 @@ export function GoalBand({ band, goals, labels = null, here, dimOn, onToggleDim,
   onNext: () => void;
   onChooseGoal: (goalId: string | null) => void;
   onMapIt: () => void;
+  /** Optional workbench posture (`syllabus` source-first vs. `quest` work-first, WB3 RP5). */
+  posture?: DeskPosture;
+  /** Optional posture toggle handler. */
+  onPostureChange?: (posture: DeskPosture) => void;
 }) {
   const [choosing, setChoosing] = useState(false);
   const mapped = band.status !== "no_scope" && band.status !== "not_a_deliverable";
   const dots = band.learningObjects ?? [];
   const next = nextLine(band);
   const active = (goals ?? []).filter((goal) => goal.status === "active");
+  const activePosture: DeskPosture = posture ?? "syllabus";
+  const showPostureToggle = posture !== undefined || onPostureChange !== undefined;
+
   return (
-    <div className="desk-goalband goalband" role="region" aria-label="your goal" data-goal-status={band.status} data-check-region="the goal band">
+    <div
+      className="desk-goalband goalband"
+      role="region"
+      aria-label="your goal"
+      data-goal-status={band.status}
+      data-desk-posture={activePosture}
+      data-check-region="the goal band"
+    >
       <div className="gb-goal">
         <div className="gb-lab">{goalLabel(band)} <span className="gb-prov">your words, {formatDay(band.goal.setAt)}</span></div>
         {/* The learner's sentence as the server gives it: a held topic's name is masked there, nothing else. */}
@@ -68,7 +107,16 @@ export function GoalBand({ band, goals, labels = null, here, dimOn, onToggleDim,
         </div>
       ) : (
         <div className="gb-path">
-          <div className="gb-lab">{band.status === "ask_depth" ? "how deep for this?" : countsLine(band)} <span className="gb-prov">readiness from cold checks</span></div>
+          <div className="gb-lab">
+            {activePosture === "quest" ? (
+              <span data-quest-readiness="">{questReadinessLine(band)}</span>
+            ) : (
+              band.status === "ask_depth" ? "how deep for this?" : countsLine(band)
+            )}{" "}
+            <span className="gb-prov">
+              {activePosture === "quest" ? "milestone & blocker readiness" : "readiness from cold checks"}
+            </span>
+          </div>
           <div className="gb-row">
             <div className="gb-stops">
               {dots.map((dot) => (
@@ -109,6 +157,30 @@ export function GoalBand({ band, goals, labels = null, here, dimOn, onToggleDim,
           : <button type="button" className="gb-nb" onClick={onNext}>{next.text}</button>}
       </div>
       <div className="gb-tools">
+        {showPostureToggle ? (
+          <div className="gb-posture" role="group" aria-label="desk posture" data-gb-posture="">
+            <button
+              type="button"
+              className={`gb-posture-btn${activePosture === "syllabus" ? " on" : ""}`}
+              aria-pressed={activePosture === "syllabus"}
+              data-posture-btn="syllabus"
+              title="Syllabus · Source-first"
+              onClick={() => onPostureChange?.("syllabus")}
+            >
+              Syllabus
+            </button>
+            <button
+              type="button"
+              className={`gb-posture-btn${activePosture === "quest" ? " on" : ""}`}
+              aria-pressed={activePosture === "quest"}
+              data-posture-btn="quest"
+              title="Quest · Work-first"
+              onClick={() => onPostureChange?.("quest")}
+            >
+              Quest
+            </button>
+          </div>
+        ) : null}
         <button type="button" className={`gb-dim${dimOn ? " on" : ""}`} aria-pressed={dimOn} data-gdim="" title="dim the passages you can skip for this goal (they stay readable)" onClick={onToggleDim}>
           <span className="lg"><i className="b core" /><i className="b sup" /><i className="b skip" /></span>{dimOn ? "dimmed" : "shown"}
         </button>

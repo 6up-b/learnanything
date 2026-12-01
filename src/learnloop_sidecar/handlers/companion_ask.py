@@ -45,7 +45,14 @@ from typing import Any, Literal
 from pydantic import Field
 
 from learnloop.companion.asks import AskContext, CompanionAskError, MAX_PAD_BLOCKS, ask_context
-from learnloop.companion.history import record_exchange_context
+from learnloop.companion.hunch import (
+    MAX_HUNCH_CHARS,
+    MAX_PINNED_SPANS,
+    MAX_RECENT_SYMBOLS,
+    format_question_with_hunch,
+    record_exchange_context,
+    validate_learner_hunch,
+)
 from learnloop_sidecar import polled_jobs as PJ
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
@@ -81,6 +88,12 @@ class CompanionAskInput(ReaderAskInput):
     #: The goal in view on the desk (the goal lens's: the desk's goal, else the vault's primary one, unless the
     #: learner turned the lens off), sent to the tutor as its sentence and depth (owner decision 2026-11-23).
     goal_id: str | None = Field(default=None, min_length=1)
+    #: WB3 DA2: optional 1-line pre-reveal hunch (gentle System-2 CFF; never reaches the blind grader).
+    learner_hunch: str | None = Field(default=None, max_length=MAX_HUNCH_CHARS)
+    #: WB3 FI5: span IDs pinned in the same-book pin strip when ``c`` is summoned.
+    pinned_span_ids: list[str] = Field(default_factory=list, max_length=MAX_PINNED_SPANS)
+    #: WB3 FI1: symbols/FormulaDAG nodes looked up within the last 120s for notation vs. concept disambiguation.
+    recent_symbol_lookups: list[str] = Field(default_factory=list, max_length=MAX_RECENT_SYMBOLS)
 
 
 class CompanionAskJobInput(ParamsModel):
@@ -91,10 +104,21 @@ class _ContextWriter:
     """Records where one question was asked, once, as soon as the question exists; a failed write is kept
     for a retry (at the job's end, then on each poll) and said, never swallowed."""
 
-    def __init__(self, repository: Any, where: AskContext) -> None:
+    def __init__(
+        self,
+        repository: Any,
+        where: AskContext,
+        *,
+        learner_hunch: str | None = None,
+        pinned_span_ids: list[str] | None = None,
+        recent_symbol_lookups: list[str] | None = None,
+    ) -> None:
         self._job: PJ.PolledJob | None = None
         self._repository = repository
         self._where = where
+        self._learner_hunch = learner_hunch
+        self._pinned_span_ids = list(pinned_span_ids) if pinned_span_ids else None
+        self._recent_symbol_lookups = list(recent_symbol_lookups) if recent_symbol_lookups else None
         self._lock = threading.Lock()
 
     def bind(self, job: PJ.PolledJob) -> None:
@@ -118,8 +142,15 @@ class _ContextWriter:
             if notes.get("context_recorded"):
                 return True
             try:
+                extra: dict[str, Any] = {}
+                if self._learner_hunch is not None:
+                    extra["learner_hunch"] = self._learner_hunch
+                if self._pinned_span_ids:
+                    extra["pinned_span_ids"] = self._pinned_span_ids
+                if self._recent_symbol_lookups:
+                    extra["recent_symbol_lookups"] = self._recent_symbol_lookups
                 record_exchange_context(self._repository, question_event_id=str(question_event_id),
-                                        **self._where.record())
+                                        **self._where.record(), **extra)
             except Exception as exc:  # noqa: BLE001 - the question stands; the write is retried and reported
                 LOG.warning("could not record where exchange %s was asked", question_event_id, exc_info=True)
                 self._job.note(context_recorded=False, context_error=type(exc).__name__)
@@ -165,7 +196,11 @@ def _request_key(params: CompanionAskInput) -> dict[str, Any]:
 
 
 def _reader_params(params: CompanionAskInput) -> ReaderAskInput:
-    return ReaderAskInput.model_validate(params.model_dump(include=set(ReaderAskInput.model_fields)))
+    data = params.model_dump(include=set(ReaderAskInput.model_fields))
+    hunch = validate_learner_hunch(params.learner_hunch)
+    if hunch:
+        data["question"] = format_question_with_hunch(str(data["question"]), hunch)
+    return ReaderAskInput.model_validate(data)
 
 
 def _payload(request_id: str, state: dict[str, Any]) -> dict[str, Any]:
@@ -259,7 +294,13 @@ def companion_ask(ctx: SidecarContext, params: CompanionAskInput) -> dict[str, A
     if params.goal_id is not None:
         # The exchange records the goal it was asked under (the lens's, which may be the vault's primary goal).
         where = replace(where, goal_id=params.goal_id)
-    writer = _ContextWriter(call.repository, where)
+    writer = _ContextWriter(
+        call.repository,
+        where,
+        learner_hunch=validate_learner_hunch(params.learner_hunch),
+        pinned_span_ids=params.pinned_span_ids,
+        recent_symbol_lookups=params.recent_symbol_lookups,
+    )
 
     def work(job: PJ.PolledJob) -> dict[str, Any]:
         check_origin()

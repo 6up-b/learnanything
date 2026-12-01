@@ -307,7 +307,8 @@ def test_a_denied_dose_response_rolls_the_draw_back(tmp_path, monkeypatch, swall
         return None
 
     monkeypatch.setattr(MaterialView, "question", planted)
-    ctx = SimpleNamespace(require_vault=lambda: (vault, repo))
+    # request_origin None: the desktop asks; a phone request carries its origin and takes the stricter gate.
+    ctx = SimpleNamespace(require_vault=lambda: (vault, repo), request_origin=None)
     result = H.reader_dose_offer(ctx, H.ReaderDoseOfferInput(extraction_id="ext1", section_id="u1", visit_id=visit))
     assert result["offer"] is None and result["reason"] == "unavailable", result
     with sqlite3.connect(paths.sqlite_path) as connection:

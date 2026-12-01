@@ -8,6 +8,7 @@ source_paths:
   - "src/learnloop/companion/__init__.py"
   - "src/learnloop/companion/asks.py"
   - "src/learnloop/companion/history.py"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
 generated: true
 generated_at: "2026-11-02"
@@ -47,7 +48,8 @@ For system intent, use [[Architecture Overview]].
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/companion/__init__|learnloop.companion]] | [[Reference/Modules/learnloop/companion/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/companion/asks|learnloop.companion.asks]] | [[Reference/Modules/learnloop/companion/asks#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]] | [[Reference/Modules/learnloop/companion/history#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
+| [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]] | [[Reference/Modules/learnloop/companion/history#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
+| [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] | [[Reference/Modules/learnloop/companion/hunch#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/companion/search|learnloop.companion.search]] | [[Reference/Modules/learnloop/companion/search#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 
 ## Cross-package dependencies
@@ -56,14 +58,14 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 5 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 3 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 1 static module edge
+- [[Reference/Modules/learnloop/_package|learnloop]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 1 static module edge
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 1 static module edge
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 1 static module edge
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 4 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 5 static module edges
 
 ### Dependency neighborhood
 
@@ -80,9 +82,9 @@ flowchart LR
     n_learnloop_substrate["learnloop.substrate"]
     n_learnloop_tutor["learnloop.tutor"]
     center -->|5| n_learnloop_db_stores
-    n_learnloop_sidecar_handlers -->|4| center
+    n_learnloop_sidecar_handlers -->|5| center
     center -->|3| n_learnloop_db
-    center -->|1| n_learnloop
+    center -->|2| n_learnloop
     center -->|1| n_learnloop_content_sources
     center -->|1| n_learnloop_substrate
     center -->|1| n_learnloop_tutor

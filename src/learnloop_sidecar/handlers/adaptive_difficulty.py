@@ -31,6 +31,10 @@ AD23_RPCS = ("reader.dose_offer", "reader.dose_offer_event", "adaptive_difficult
              "adaptive_difficulty.why_item")
 
 
+class _PhoneDoseWithheld(Exception):
+    """Abort the response and roll back a new draw before it consumes the offer budget."""
+
+
 class ReaderDoseOfferInput(ParamsModel):
     extraction_id: str
     section_id: str
@@ -53,7 +57,9 @@ def reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict
 
     vault, repository = ctx.require_vault()
     try:
-        return versioned(_dose_offer(vault, repository, params))
+        return versioned(_dose_offer(vault, repository, params, phone=ctx.request_origin is not None))
+    except _PhoneDoseWithheld:
+        return versioned({"eligible": False, "reason": "withheld", "draw_id": None, "offer": None})
     except Exception as exc:
         if not is_denial(exc):
             raise
@@ -62,7 +68,7 @@ def reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict
         return versioned({"eligible": False, "reason": "unavailable", "draw_id": None, "offer": None})
 
 
-def _dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput) -> dict[str, Any]:
+def _dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput, *, phone: bool = False) -> dict[str, Any]:
     from learnloop.adaptive_difficulty.dose import Boundary, decide
     from learnloop.adaptive_difficulty.operation import optional_operation
 
@@ -82,14 +88,15 @@ def _dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput) -> di
         if offer and offer.get("variant") == "extra_question" and view is not None:
             # The exact question the draw chose, so the Reader shows it (Codex review F6), never the
             # section's ordinary check; read at response time, nothing more persisted.
-            offer["question"] = _offered_question(repository, view, (offer.get("content") or {}).get("question_id"))
+            offer["question"] = _offered_question(repository, view, (offer.get("content") or {}).get("question_id"),
+                                                   phone_vault=vault if phone else None)
             if offer["question"] is None:
                 # Withheld between the draw and the response: nothing of it is shown.
                 result["offer"] = None
     return result
 
 
-def _offered_question(repository: Any, view: Any, question_id: Any) -> dict[str, Any] | None:
+def _offered_question(repository: Any, view: Any, question_id: Any, *, phone_vault: Any = None) -> dict[str, Any] | None:
     import json
     from contextlib import closing
 
@@ -103,12 +110,40 @@ def _offered_question(repository: Any, view: Any, question_id: Any) -> dict[str,
         row = view.question(connection, question_id)
     if row is None:
         return None
+    if phone_vault is not None:
+        _admit_phone_question(phone_vault, repository, row)
     try:
         spans = [str(span) for span in json.loads(row.get("span_ids_json") or "[]")]
     except (TypeError, ValueError):
         spans = []
     return {"question_id": str(row["id"]), "section_id": row.get("section_id"), "prompt": row.get("question_md") or "",
             "expected_answer": row.get("expected_answer_md") or "", "span_ids": spans}
+
+
+def _admit_phone_question(vault: Any, repository: Any, row: dict[str, Any]) -> None:
+    import json
+
+    from learnloop.adaptive_difficulty.operation import suspended
+    from learnloop.content.sources.exam_material import reference_keys, surface_material
+
+    # Destination admission reads E outside AD's narrower projection, but inside the draw's
+    # transaction. Raising here rolls back a fresh unseen offer without altering AD's policy.
+    with suspended():
+        try:
+            extraction = row["extraction_id"]
+            spans = []
+            for column in ("anchor_span_ids_json", "span_ids_json"):
+                values = json.loads(row.get(column) or "[]")
+                if not isinstance(values, list) or any(not isinstance(value, str) or not value for value in values):
+                    raise _PhoneDoseWithheld
+                spans.extend(values)
+            material = surface_material(vault, repository, "phone_dose_offer")
+            keys, whole = reference_keys({"extraction_id": extraction, "span_ids": spans})
+            if not extraction or not (keys or whole) or any(material.covers(e, s) for e, s in keys) \
+                    or any(e in material.touched for e in whole):
+                raise _PhoneDoseWithheld
+        except Exception as exc:
+            raise _PhoneDoseWithheld from exc
 
 
 class ReaderDoseOfferEventInput(ParamsModel):

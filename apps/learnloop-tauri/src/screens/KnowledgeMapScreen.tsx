@@ -11,6 +11,18 @@ import { masteryTone } from "../app/algoConfig";
 import { KnowledgeTerrainView } from "./KnowledgeTerrainView";
 import { ASSUMED_LABEL, KnowledgeWellView } from "./KnowledgeWellView";
 import { KnowledgeStrataView } from "./KnowledgeStrataView";
+import {
+  CapabilityReceiptsPanel,
+  TransparencyStrip,
+  type CapabilityReceiptItem,
+  type ConeDirection,
+  type DeltaSnapshotData,
+  type DeltaWindow,
+  type DependencyConeData,
+  type KnowledgeMapScope,
+  type ProgressMovedItem,
+  type ProgressSummaryData
+} from "./knowledgeMap/TransparencyStrip";
 import { neighborCaption } from "./knowledgeNeighbors";
 import { useElementSize } from "./wire3d";
 import type { ReportError } from "../errors";
@@ -29,7 +41,34 @@ import type { ReportError } from "../errors";
 
 const FRONTIER_LEVEL = 0.7;
 
-export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: string) => void; onError: ReportError }) {
+export function KnowledgeMapView({
+  onInspect,
+  onError,
+  progressSummary,
+  deltaSnapshot,
+  goalFacetIds,
+  receiptsByTarget,
+  dependencyCones,
+  onDeltaWindowChange,
+  onOpenDeepLink
+}: {
+  onInspect: (id: string) => void;
+  onError: ReportError;
+  /** Optional server-provided Recently Moved to ● strip summary (knowledge_map.progress_summary). */
+  progressSummary?: ProgressSummaryData | null;
+  /** Optional server-provided 7d/30d before-depth snapshot (knowledge_map.delta_snapshot). */
+  deltaSnapshot?: DeltaSnapshotData | null;
+  /** Optional active Goal/Quest facet IDs for the Goal/Quest scope filter. */
+  goalFacetIds?: readonly string[] | null;
+  /** Optional Capability Receipts keyed by facet or LO ID (knowledge_map.capability_receipts). */
+  receiptsByTarget?: Record<string, readonly CapabilityReceiptItem[]> | null;
+  /** Optional asymmetric dependency cones keyed by facet or LO ID (knowledge_map.dependency_cone). */
+  dependencyCones?: Record<string, DependencyConeData> | null;
+  /** Optional callback when the user toggles the Delta window (`off` | `7d` | `30d`). */
+  onDeltaWindowChange?: (window: DeltaWindow) => void;
+  /** Optional callback when clicking a Capability Receipt deep link (`learnloop://...`). */
+  onOpenDeepLink?: (deepLink: string, receipt: CapabilityReceiptItem) => void;
+}) {
   // The map is the most expensive read in the app (pure-Python MDS plus a
   // scheduler pass), so it is cached with generous freshness: returning to
   // the field repaints instantly and revalidates only after five minutes or
@@ -49,6 +88,10 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
   // coming back to the field is a fresh look.
   const [pinned, setPinned] = useState(false);
   const [mode, setMode] = useState<"terrain" | "well" | "strata">("terrain");
+  // WB3 KM transparency controls: scope filter, delta ghost-ring window, and asymmetric cone direction.
+  const [scope, setScope] = useState<KnowledgeMapScope>("library");
+  const [deltaWindow, setDeltaWindow] = useState<DeltaWindow>("off");
+  const [coneDirection, setConeDirection] = useState<ConeDirection>("none");
   // The strata view's history feed loads lazily on first switch and then stays
   // cached across tab switches.
   const historyQuery = useCachedQuery(["get_knowledge_map_history"], () => api.getKnowledgeMapHistory(), {
@@ -103,15 +146,151 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
   useEffect(() => setPinned(false), [mode]);
 
   const points = snapshot?.points ?? [];
+  const facetPoints = snapshot?.facetField.points ?? [];
+
+  // Fallback calm progress summary derived purely from the already-loaded snapshot when
+  // no explicit `progressSummary` prop is supplied.
+  const effectiveSummary = useMemo<ProgressSummaryData | null>(() => {
+    if (progressSummary !== undefined) return progressSummary;
+    if (!snapshot) return null;
+    const demonstratedItems: ProgressMovedItem[] = facetPoints
+      .filter((fp) => fp.demonstratedMass >= 0.5)
+      .slice(0, 4)
+      .map((fp) => ({
+        id: fp.id,
+        kind: "facet" as const,
+        title: fp.title,
+        movedAt: new Date().toISOString(),
+        facetId: fp.id
+      }));
+    const pendingColdCheckCount = facetPoints.filter((fp) => fp.coldCheckPending).length;
+    return {
+      since: new Date(Date.now() - 7 * 86400_000).toISOString(),
+      days: 7,
+      movedToDemonstrated: demonstratedItems,
+      allMovedCount: demonstratedItems.length,
+      pendingColdCheckCount
+    };
+  }, [progressSummary, snapshot, facetPoints]);
+
+  const goalFacetSet = useMemo<ReadonlySet<string> | null>(() => {
+    if (!goalFacetIds || goalFacetIds.length === 0) return null;
+    return new Set(goalFacetIds);
+  }, [goalFacetIds]);
+
+  const goalReadinessCounts = useMemo(() => {
+    if (!goalFacetSet) return null;
+    let demonstrated = 0;
+    let inProgress = 0;
+    let untested = 0;
+    for (const fp of facetPoints) {
+      if (!goalFacetSet.has(fp.id)) continue;
+      if (fp.demonstratedMass >= 0.5) demonstrated += 1;
+      else if (fp.untested) untested += 1;
+      else inProgress += 1;
+    }
+    return { demonstrated, inProgress, untested };
+  }, [goalFacetSet, facetPoints]);
+
+  const deltaBeforeDepths = useMemo<ReadonlyMap<string, number> | null>(() => {
+    if (deltaWindow === "off" || !deltaSnapshot) return null;
+    const map = new Map<string, number>();
+    for (const entry of deltaSnapshot.facets) map.set(entry.id, entry.beforeDepth);
+    return map;
+  }, [deltaWindow, deltaSnapshot]);
+
+  const newlyDemonstratedIds = useMemo<ReadonlySet<string> | null>(() => {
+    if (deltaWindow === "off" || !deltaSnapshot) return null;
+    const set = new Set<string>();
+    for (const entry of deltaSnapshot.facets) {
+      if (entry.newlyDemonstrated) set.add(entry.id);
+    }
+    return set;
+  }, [deltaWindow, deltaSnapshot]);
+
+  const handleDeltaChange = (next: DeltaWindow) => {
+    setDeltaWindow(next);
+    onDeltaWindowChange?.(next);
+  };
 
   if (!snapshot) {
     return <div style={{ padding: 30, color: COLOR.textFaint, fontSize: 13 }}>loading knowledge map…</div>;
   }
 
   const pointById = new Map(points.map((point) => [point.id, point] as const));
-  const facetById = new Map(snapshot.facetField.points.map((point) => [point.id, point] as const));
+  const facetById = new Map(facetPoints.map((point) => [point.id, point] as const));
   const active = selected ? pointById.get(selected) ?? null : null;
   const activeFacet = selected ? facetById.get(selected) ?? null : null;
+
+  // Resolve active target's dependency cone (from prop or fallback recipe edges).
+  const activeTargetId = mode === "strata" ? active?.learningObjectId ?? null : activeFacet?.id ?? null;
+  const activeCone: DependencyConeData | null = activeTargetId
+    ? dependencyCones?.[activeTargetId] ??
+      (activeFacet?.learningObjectIds[0] ? dependencyCones?.[activeFacet.learningObjectIds[0]] ?? null : null)
+    : null;
+
+  const highlightedFacetIds: ReadonlySet<string> | null = (() => {
+    const scopeSet = scope === "goal" && goalFacetSet ? goalFacetSet : null;
+    let coneSet: Set<string> | null = null;
+    if (coneDirection !== "none" && activeFacet) {
+      coneSet = new Set<string>([activeFacet.id]);
+      if (activeCone) {
+        const ids = coneDirection === "upstream" ? activeCone.upstreamFacetIds : activeCone.downstreamFacetIds;
+        for (const id of ids) coneSet.add(id);
+      } else {
+        for (const edge of snapshot.facetField.edges) {
+          if (edge.source === activeFacet.id) coneSet.add(edge.target);
+          else if (edge.target === activeFacet.id) coneSet.add(edge.source);
+        }
+      }
+    }
+    if (scopeSet && coneSet) {
+      return new Set([...coneSet].filter((id) => scopeSet.has(id)));
+    }
+    return coneSet ?? scopeSet;
+  })();
+
+  const highlightedLoIds: ReadonlySet<string> | null = (() => {
+    let scopeLos: Set<string> | null = null;
+    if (scope === "goal" && goalFacetSet) {
+      scopeLos = new Set<string>();
+      for (const fp of facetPoints) {
+        if (goalFacetSet.has(fp.id)) {
+          for (const lo of fp.learningObjectIds) scopeLos.add(lo);
+        }
+      }
+    }
+    let coneLos: Set<string> | null = null;
+    if (coneDirection !== "none" && activeTargetId && activeCone) {
+      coneLos = new Set<string>([activeTargetId]);
+      const ids = coneDirection === "upstream" ? activeCone.upstreamLoIds : activeCone.downstreamLoIds;
+      for (const id of ids) coneLos.add(id);
+    }
+    if (scopeLos && coneLos) {
+      return new Set([...coneLos].filter((id) => scopeLos.has(id)));
+    }
+    return coneLos ?? scopeLos;
+  })();
+
+  const activeReceipts: readonly CapabilityReceiptItem[] = (() => {
+    if (!activeTargetId) return [];
+    if (receiptsByTarget?.[activeTargetId]) return receiptsByTarget[activeTargetId];
+    if (activeFacet?.learningObjectIds[0] && receiptsByTarget?.[activeFacet.learningObjectIds[0]]) {
+      return receiptsByTarget[activeFacet.learningObjectIds[0]];
+    }
+    return [];
+  })();
+
+  const handleSelectMovedItem = (item: ProgressMovedItem) => {
+    const targetFacetId = item.facetId ?? (facetById.has(item.id) ? item.id : null);
+    if (targetFacetId) {
+      setSelected(targetFacetId);
+      setPinned(true);
+      setInspectFacetId(targetFacetId);
+    } else if (item.learningObjectId) {
+      onInspect(item.learningObjectId);
+    }
+  };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
@@ -187,6 +366,17 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
               </div>
             </div>
 
+            <TransparencyStrip
+              summary={effectiveSummary}
+              scope={scope}
+              onScopeChange={setScope}
+              hasActiveGoal={goalFacetSet !== null}
+              goalReadinessCounts={goalReadinessCounts}
+              deltaWindow={deltaWindow}
+              onDeltaWindowChange={handleDeltaChange}
+              onSelectMovedItem={handleSelectMovedItem}
+            />
+
             {(mode === "strata" ? points.length : snapshot.facetField.points.length) === 0 ? (
               <div style={{ color: COLOR.textFaint, fontSize: 13, padding: 30 }}>no mapped evidence yet</div>
             ) : mode === "strata" ? (
@@ -203,6 +393,7 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
                     onSelect={setSelected}
                     onInspect={onInspect}
                     width={canvas.width}
+                    highlightedLoIds={highlightedLoIds}
                   />
                 )}
               </div>
@@ -235,6 +426,9 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
                       onInspect={onInspect}
                       width={canvas.width}
                       height={canvas.height}
+                      deltaBeforeDepths={deltaBeforeDepths}
+                      newlyDemonstratedIds={newlyDemonstratedIds}
+                      highlightedFacetIds={highlightedFacetIds}
                     />
                   )
                 ) : null}
@@ -251,6 +445,12 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
             onInspectFacet={setInspectFacetId}
             pinned={pinned}
             onEnter={() => setPinned(false)}
+            receipts={activeReceipts}
+            coneDirection={coneDirection}
+            onConeDirectionChange={setConeDirection}
+            upstreamCount={activeCone?.upstreamFacetIds.length}
+            downstreamCount={activeCone?.downstreamFacetIds.length}
+            onOpenDeepLink={onOpenDeepLink}
           />
         ) : (
           <PointDetail
@@ -259,6 +459,12 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
             onInspectFacet={setInspectFacetId}
             pointById={pointById}
             itemText={snapshot.itemTextNeighbors}
+            receipts={activeReceipts}
+            coneDirection={coneDirection}
+            onConeDirectionChange={setConeDirection}
+            upstreamCount={activeCone?.upstreamLoIds.length}
+            downstreamCount={activeCone?.downstreamLoIds.length}
+            onOpenDeepLink={onOpenDeepLink}
           />
         )}
       </div>
@@ -309,6 +515,8 @@ export function KnowledgeMapView({ onInspect, onError }: { onInspect: (id: strin
             <Faint>strata:</Faint>
             <span style={{ color: COLOR.green }}>▁▄ row = LO belief over time</span>
             <span style={{ color: COLOR.amber }}>● frontier crossing ≥ {FRONTIER_LEVEL.toFixed(1)}</span>
+            <span style={{ color: COLOR.green }}>● cold graduation</span>
+            <span style={{ color: COLOR.cyan }}>◈ teach-back / spoken</span>
             <span style={{ color: COLOR.green }}>| attempt tick (◆ probe)</span>
             <span style={{ color: COLOR.textFaint }}>╌╌ no belief yet</span>
             <Dim>rows ordered by latent similarity · top band = portfolio drift</Dim>
@@ -346,7 +554,13 @@ export function FacetFieldDetail({
   onInspect,
   onInspectFacet,
   pinned,
-  onEnter
+  onEnter,
+  receipts,
+  coneDirection = "none",
+  onConeDirectionChange,
+  upstreamCount,
+  downstreamCount,
+  onOpenDeepLink
 }: {
   point: KnowledgeFacetPoint | null;
   nextGap: KnowledgeMapSnapshot["facetField"]["nextGap"];
@@ -356,6 +570,12 @@ export function FacetFieldDetail({
   pinned?: boolean;
   /** Pointer reached the sidebar — releases the field's hard select. */
   onEnter?: () => void;
+  receipts?: readonly CapabilityReceiptItem[];
+  coneDirection?: ConeDirection;
+  onConeDirectionChange?: (direction: ConeDirection) => void;
+  upstreamCount?: number;
+  downstreamCount?: number;
+  onOpenDeepLink?: (deepLink: string, receipt: CapabilityReceiptItem) => void;
 }) {
   if (!point) {
     return (
@@ -443,6 +663,17 @@ export function FacetFieldDetail({
           {point.assumedLearningObjectIds?.includes(id) ? <Faint> · {ASSUMED_LABEL}</Faint> : null}
         </div>
       )) : <Faint>no BlueprintRecipe references this facet</Faint>}
+      {onConeDirectionChange ? (
+        <CapabilityReceiptsPanel
+          targetLabel={point.title}
+          receipts={receipts ?? []}
+          coneDirection={coneDirection}
+          onConeDirectionChange={onConeDirectionChange}
+          upstreamCount={upstreamCount}
+          downstreamCount={downstreamCount}
+          onOpenDeepLink={onOpenDeepLink}
+        />
+      ) : null}
     </div>
   );
 }
@@ -463,13 +694,25 @@ function PointDetail({
   onInspect,
   onInspectFacet,
   pointById,
-  itemText
+  itemText,
+  receipts,
+  coneDirection = "none",
+  onConeDirectionChange,
+  upstreamCount,
+  downstreamCount,
+  onOpenDeepLink
 }: {
   point: KnowledgeMapPoint | null;
   onInspect: (id: string) => void;
   onInspectFacet: (facetId: string) => void;
   pointById: Map<string, KnowledgeMapPoint>;
   itemText: KnowledgeItemTextNeighbors | undefined;
+  receipts?: readonly CapabilityReceiptItem[];
+  coneDirection?: ConeDirection;
+  onConeDirectionChange?: (direction: ConeDirection) => void;
+  upstreamCount?: number;
+  downstreamCount?: number;
+  onOpenDeepLink?: (deepLink: string, receipt: CapabilityReceiptItem) => void;
 }) {
   if (!point) {
     return (
@@ -584,6 +827,17 @@ function PointDetail({
           )}
         </div>
       ))}
+      {onConeDirectionChange ? (
+        <CapabilityReceiptsPanel
+          targetLabel={point.learningObjectId}
+          receipts={receipts ?? []}
+          coneDirection={coneDirection}
+          onConeDirectionChange={onConeDirectionChange}
+          upstreamCount={upstreamCount}
+          downstreamCount={downstreamCount}
+          onOpenDeepLink={onOpenDeepLink}
+        />
+      ) : null}
     </div>
   );
 }

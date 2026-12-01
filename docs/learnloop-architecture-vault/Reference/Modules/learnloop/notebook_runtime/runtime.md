@@ -111,6 +111,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] — imports `NotebookRuntime`; statically calls `NotebookRuntime`
 - [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]] — imports `module`; statically calls `NotebookRuntime`
 
 ### Repository tooling consumers
@@ -139,7 +140,7 @@ Use this module in context through:
 
 - [[Configure AI Providers]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]], [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -154,6 +155,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_refused_release_is_said_and_the_inputs_refuse_extra_fields`
 - [tests/test_notebook_rpcs.py](../../../../../../tests/test_notebook_rpcs.py) — direct import
   - `test_runtime_refusals_are_stable_errors`
+- [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — direct import
 - [tests/test_notebook_runtime.py](../../../../../../tests/test_notebook_runtime.py) — direct import
   - `test_a_refused_runtime_is_said_before_anything_starts`
   - `test_a_runtime_directory_too_deep_for_a_socket_is_refused`

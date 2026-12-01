@@ -170,6 +170,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_shadow_reports_forecast_digests_hold_across_two_rebuilds_at_the_facts_tag`
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
   - `test_replay_reenters_each_attempts_stored_lane`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_a_rebuild_reproduces_the_live_rows`
 - [tests/test_reader_digest_narrative.py](../../../../../../tests/test_reader_digest_narrative.py) — direct import
   - `test_rebuild_shadow_is_zero_with_a_narrative_present`
 - [tests/test_reader_followups.py](../../../../../../tests/test_reader_followups.py) — direct import

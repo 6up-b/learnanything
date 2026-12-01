@@ -180,6 +180,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/test_ai_tool_isolation.py](../../../../../../tests/test_ai_tool_isolation.py) — direct import
   - `test_a_confinable_agent_runs_inside_the_isolation`
   - `test_an_unconfinable_agent_is_refused_before_any_request`

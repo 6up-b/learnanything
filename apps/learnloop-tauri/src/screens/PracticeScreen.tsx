@@ -52,6 +52,7 @@ import { AskOverlay, type AskTarget } from "../components/AskOverlay";
 import { ASK_COPY } from "../components/askPanel";
 import { DockedAsk } from "../components/DockedAsk";
 import { PANEL_FIGURE_COPY, type PanelFigureEvent } from "../components/askFigures";
+import { parseDeferralResult, type PracticeDeferralResult } from "./today/useAdherenceSurface";
 
 /** RW2a (D9): "Work in steps", remembered once chosen, on this device. */
 const WORK_IN_STEPS_KEY = "ll.workbench.workInSteps";
@@ -382,6 +383,10 @@ export function PracticeScreen({
   // paused), said on the card. It goes with the question and the check it was
   // about.
   const [refusal, setRefusal] = useState<string | null>(null);
+  // WB3 DA5: Guilt-free "Not right now" exponential-backoff deferral valve (1d -> 3d -> 7d).
+  const [deferring, setDeferring] = useState(false);
+  const [deferNotice, setDeferNotice] = useState<PracticeDeferralResult | null>(null);
+  const deferAvailable = typeof api.practiceDeferNotNow === "function";
   const draftWrites = useRef<Promise<unknown>>(Promise.resolve());
   const isTeachBack = item?.practiceMode === "teach_back";
   // Teach-back conversations own the checkpoint (the sidecar stores the
@@ -640,6 +645,8 @@ export function PracticeScreen({
     setCheckWhyOpen(false);
     setFieldErrors({});
     setSubmitting(false);
+    setDeferring(false);
+    setDeferNotice(null);
     setWhyLine(frozen?.explanationMd ?? "");
     setStuck(Boolean(restoredStuck));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1026,6 +1033,18 @@ export function PracticeScreen({
       } else if (ctrl && event.key.toLowerCase() === "s") {
         event.preventDefault();
         void skip();
+      } else if (
+        !ctrl &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "d" &&
+        !isTypingTarget(event.target) &&
+        !isTeachBack &&
+        !selfGradeVisible &&
+        deferAvailable
+      ) {
+        event.preventDefault();
+        void deferNotNow();
       } else if (event.key === "?" && !ctrl && !isTypingTarget(event.target)) {
         event.preventDefault();
         if (isTeachBack) {
@@ -1479,6 +1498,31 @@ export function PracticeScreen({
       onBack();
     } catch (error) {
       onError(errorMessage(error, "Could not skip this practice item."));
+    }
+  }
+
+  async function deferNotNow() {
+    if (!item || !interactionReady || deferring || submitting || !deferAvailable) return;
+    const deferredIdentity = { practiceItemId: item.id, submissionId: submissionId.current };
+    setDeferring(true);
+    try {
+      const raw = await api.practiceDeferNotNow({
+        practiceItemId: item.id,
+        sessionId: session.sessionId
+      });
+      if (!mountedRef.current) return;
+      const result = parseDeferralResult(raw);
+      if (result.needsTriage) {
+        setDeferNotice(result);
+        return;
+      }
+      suppressDraftFlush.current = true;
+      onCheckpointCleared(deferredIdentity);
+      onBack();
+    } catch (error) {
+      if (mountedRef.current) onError(errorMessage(error, "Could not defer this practice item."));
+    } finally {
+      if (mountedRef.current) setDeferring(false);
     }
   }
 
@@ -2288,7 +2332,16 @@ export function PracticeScreen({
                   <QuietAction onClick={() => openAsk()} disabled={submitting}>Ask</QuietAction>
                 ) : null}
                 {!selfGradeVisible ? (
-                  <QuietAction onClick={() => void skip()} disabled={submitting}>Skip</QuietAction>
+                  <QuietAction onClick={() => void skip()} disabled={submitting || deferring}>Skip</QuietAction>
+                ) : null}
+                {!selfGradeVisible && deferAvailable ? (
+                  <QuietAction
+                    onClick={() => void deferNotNow()}
+                    disabled={submitting || deferring}
+                    ariaLabel="Not right now (d)"
+                  >
+                    Not right now
+                  </QuietAction>
                 ) : null}
                 <span style={{ flex: 1 }} />
                 <DetailsToggle open={cardDetailsOpen} onToggle={() => setCardDetailsOpen((open) => !open)} />
@@ -2308,12 +2361,88 @@ export function PracticeScreen({
                   <span className="queue-title">I'm stuck</span>
                 </button>
               ) : null}
+              {!selfGradeVisible && deferAvailable ? (
+                <button
+                  className="queue-row"
+                  type="button"
+                  data-testid="practice-defer-not-now"
+                  onClick={() => void deferNotNow()}
+                  disabled={submitting || deferring}
+                >
+                  <span className="queue-hotkey">d</span>
+                  <span className="queue-title">Not right now</span>
+                </button>
+              ) : null}
               {ratingTap && !isTeachBack ? (
                 <DifficultyRatingTap sessionId={session.sessionId} value={difficultyRating}
                                      onChange={setDifficultyRating} locked={submitting || selfGradeVisible} />
               ) : null}
             </div>
             )}
+            {deferNotice?.needsTriage ? (
+              <div
+                data-testid="practice-defer-triage-banner"
+                role="status"
+                style={{
+                  marginTop: 10,
+                  padding: "10px 12px",
+                  border: `1px solid ${COLOR.amber}`,
+                  borderLeft: `3px solid ${COLOR.amber}`,
+                  background: COLOR.washAmber,
+                  color: COLOR.text,
+                  fontFamily: FONT_MONO,
+                  fontSize: 12,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  flexWrap: "wrap"
+                }}
+              >
+                <span style={{ flex: 1, minWidth: 220 }}>
+                  {deferNotice.triagePrompt ??
+                    `Deferred ${deferNotice.deferCountInRun}× — rewrite, attach to a passage/goal, or retire?`}
+                </span>
+                <button
+                  type="button"
+                  data-testid="defer-triage-controls"
+                  onClick={() => {
+                    setControlsOpen(true);
+                    setCardDetailsOpen(true);
+                  }}
+                  style={{
+                    border: `1px solid ${COLOR.borderStrong}`,
+                    background: "transparent",
+                    color: COLOR.text,
+                    borderRadius: 4,
+                    padding: "4px 9px",
+                    fontSize: 11,
+                    fontFamily: FONT_MONO,
+                    cursor: "pointer"
+                  }}
+                >
+                  Rewrite or retire
+                </button>
+                <button
+                  type="button"
+                  data-testid="defer-triage-back"
+                  onClick={() => {
+                    suppressDraftFlush.current = true;
+                    onCheckpointCleared({ practiceItemId: item.id, submissionId: submissionId.current });
+                    onBack();
+                  }}
+                  style={{
+                    border: "none",
+                    background: "transparent",
+                    color: COLOR.textDim,
+                    fontSize: 11,
+                    fontFamily: FONT_MONO,
+                    cursor: "pointer"
+                  }}
+                >
+                  Back to Today
+                </button>
+              </div>
+            ) : null}
             {/* §4.6 calibration duel — predicting the correctness of the answer
                 they just composed (not the prompt). Placed under the row with
                 Submit: it appears once the learner types, and above Submit it
@@ -2421,6 +2550,7 @@ export function PracticeScreen({
           : [adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" }]),
         { key: "^d", label: "I'm stuck" },
         { key: "^s", label: "skip" },
+        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : []),
         // Reader CA2 (§7.6): in steps the key asks about the focused step.
         ...(probeActive ? [] : [{ key: "?", label: panelOn && stepsMode ? "ask about this step" : "ask" }]),
         { key: "esc", label: "back" }
@@ -2438,6 +2568,7 @@ export function PracticeScreen({
         adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" },
         { key: "^d", label: "I'm stuck" },
         { key: "^s", label: "skip" },
+        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : []),
         { key: "?", label: "ask tutor" },
         { key: "esc", label: "today" }
       ]} />

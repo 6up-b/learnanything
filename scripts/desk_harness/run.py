@@ -200,6 +200,19 @@ async def run_desks(page: Page, base: str, results: Results, shots: Path | None)
     results.check("slivers on both sides once the strip has moved", await page.locator(".desk-sliver").count() == 2)
     await shot(page, shots, "focus-3")
 
+    for viewport, folded in (({"width": 1160, "height": 750}, True), (VIEWPORT, False)):
+        await page.set_viewport_size(viewport)
+        await settle(page)
+        resized_stage = await stage_box(page)
+        guide = next(w for w in await windows(page) if w["id"] == "fx_w_guide")
+        slot = guide["slot"]
+        rail = await page.locator(".desk-main.rail").count()
+        results.check(f"the focused slot fits the resized stage at {viewport['width']} × {viewport['height']}",
+                      guide["state"] == "active" and rail == int(folded) and
+                      abs(slot["w"] - (resized_stage["w"] - 78) / 2) < 1 and abs(slot["h"] - (resized_stage["h"] - 16)) < 1 and
+                      slot["x"] >= resized_stage["x"] and slot["x"] + slot["w"] <= resized_stage["x"] + resized_stage["w"],
+                      [resized_stage, guide, rail])
+
     # #move: alt+] moves the focused window one slot right.
     order_before = await page.evaluate("() => [...document.querySelectorAll('[data-shelf-window]')].map((e) => e.dataset.shelfWindow)")
     await page.keyboard.press("Alt+BracketRight")
@@ -869,6 +882,12 @@ async def run_latex(page: Page, base: str, results: Results, shots: Path | None)
     await page.wait_for_selector("[data-latex-column] .katex-display")
     await page.evaluate("document.fonts.ready")
     await settle(page, 900)
+    single_pads = await page.locator("[data-latex-column] .pscroller").evaluate_all("""scrollers =>
+      scrollers.map(scroller => ({ tabs: scroller.querySelectorAll(".ptab").length,
+        paperHeight: scroller.querySelector(".paper").offsetHeight, viewport: scroller.clientHeight }))""")
+    results.check("a single pad fills its scroller without a tab",
+                  len(single_pads) == 3 and all(p["tabs"] == 0 and p["paperHeight"] >= p["viewport"] for p in single_pads),
+                  single_pads)
     for width in (640, 430, 300):
         column = f'[data-latex-column="{width}"]'
         rows = []
@@ -917,12 +936,32 @@ async def run_pads(page: Page, base: str, results: Results, shots: Path | None) 
     results.check("the running pad has dated headings, the newest marked today, and the jot line (#s11=run)", len(days) >= 2 and days[-1].endswith("· TODAY") and "jot · it lands here by default" in jot, [days, jot])
     await shot(page, shots, "pads-run")
 
-    # #tabs=distance,pad=2,padf=0.4: tabs merge into the paper with fillets as the next pad nears.
+    # The open header and its paper have the same edges, with curves only on the outside.
+    joined = await scroller.locator(".ptab.open").evaluate("""tab => {
+      const face = tab.querySelector(".sheet");
+      const a = face.getBoundingClientRect();
+      const b = tab.nextElementSibling.getBoundingClientRect();
+      return { offset: Math.abs(a.left - b.left) + Math.abs(a.right - b.right) + Math.abs(a.bottom - b.top),
+        outerRadius: getComputedStyle(face).borderTopRightRadius,
+        joinRadius: getComputedStyle(face).borderBottomRightRadius, seam: getComputedStyle(face).borderBottomColor };
+    }""")
+    results.check("the open tab and paper share one rounded outline", joined["offset"] < 1 and joined["outerRadius"] == "6px"
+                  and joined["joinRadius"] == "0px" and joined["seam"].endswith(", 0)"), joined)
+
+    # #tabs=distance,pad=2,padf=0.4: tabs widen to the paper's edges as they merge.
     geo = await page.evaluate("""() => { const s = document.querySelector('.desk-pads .pscroller'); const p = document.querySelectorAll('.desk-pads .paper')[1]; return { top: p.offsetTop, h: s.clientHeight }; }""")
     await scroller.evaluate("(s, y) => { s.scrollTop = y; }", max(0, geo["top"] - geo["h"] * 0.6))
     await settle(page, 500)
-    merges = await page.evaluate("() => [...document.querySelectorAll('.desk-pads .ptab')].map((t) => [Number(t.dataset.merge), getComputedStyle(t).getPropertyValue('--fillet').trim(), parseFloat(t.style.marginLeft)])")
-    results.check("the sticky tabs carry a merge amount, fillets at that opacity, and margins by distance (#tabs=distance,pad=2,padf=0.4)", len(merges) == 2 and all(0 <= m[0] <= 1 for m in merges) and all(m[1] != "" for m in merges), merges)
+    merges = await scroller.locator(".ptab").evaluate_all("""tabs => tabs.map(tab => {
+      const sheet = tab.querySelector(".sheet");
+      const row = tab.getBoundingClientRect();
+      const face = sheet.getBoundingClientRect();
+      return { merge: Number(tab.dataset.merge), radius: parseFloat(getComputedStyle(sheet).borderBottomRightRadius),
+        inset: face.left - row.left, overhang: face.bottom - row.bottom };
+    })""")
+    results.check("tab joins straighten and widen as they merge with the paper (#tabs=distance,pad=2,padf=0.4)",
+                  len(merges) == 2 and all(abs(m["radius"] - 6 * (1 - m["merge"])) < 0.04
+                                           and m["inset"] >= 0 and abs(m["overhang"]) < 1 for m in merges), merges)
     await shot(page, shots, "pads-tabs-distance")
     await scroller.evaluate("(s) => { s.scrollTop = 0; }")
     await settle(page, 400)
@@ -936,7 +975,8 @@ async def run_pads(page: Page, base: str, results: Results, shots: Path | None) 
     await page.mouse.move(5, 5)
     await page.wait_for_timeout(400)
     after = await row.evaluate("(r) => [getComputedStyle(r).backgroundColor, getComputedStyle(r.querySelector('.bx p, .bx .quote') || r).color]")
-    results.check("a § row darkens on hover and its text fades to the paper's white, and back (§10.3)", during[0] == "rgb(42, 40, 37)" and during[1] == "rgb(253, 253, 252)" and before == after and before != during[:2] and "color" in during[2], [before, during, after])
+    paper_color = await row.evaluate("(r) => getComputedStyle(r.closest('.paper')).backgroundColor")
+    results.check("a § row darkens on hover and its text fades to the paper color, and back (§10.3)", during[0] == "rgb(42, 40, 37)" and during[1] == paper_color and before == after and before != during[:2] and "color" in during[2], [before, during, after])
 
     # #s12=submitted: the green tag on a submitted block; a quote says it is kept, not read.
     tag = await page.locator('.desk-pads [data-block="fx_b_r4"] .submitted').inner_text()
@@ -1270,20 +1310,21 @@ async def run_intent(page: Page, base: str, results: Results, shots: Path | None
                   bool(drain) and drain["after"] and drain["lines"] and "Softmax" in drain["from"], drain)
     await page.keyboard.press("Escape")
 
-    # With no goal, p opens the focused book's own reading path in its window (RW7a kept on a desk), at its top.
+    # With no goal, p opens the focused book's path map over the desk.
     await settle(page, 300)
     await page.locator('[data-desk-window="fx_w_book"] .desk-pane-head').click()
     await settle(page, 300)
     await page.keyboard.press("p")
     await settle(page, 800)
-    region = await page.evaluate("""() => { const r = document.querySelector('[data-desk-window="fx_w_book"] [data-window-path]'); if (!r) return null;
-      const sc = r.closest('.ll-scroll'); const rr = r.getBoundingClientRect(), sr = sc.getBoundingClientRect();
-      return { text: r.textContent.slice(0, 120), top: Math.round(rr.top - sr.top), height: Math.round(rr.height), visible: rr.bottom > sr.top && rr.top < sr.bottom }; }""")
+    region = await page.evaluate("""() => { const map = document.querySelector('[data-window-path]'); if (!map) return null;
+      const rect = map.getBoundingClientRect(); return { text: map.textContent, focused: document.activeElement === map,
+        width: rect.width, deskOverlay: map.parentElement.matches('.desk-shell'), rows: map.querySelectorAll('[data-reading-path-section]').length }; }""")
     await shot(page, shots, "window-path")
-    results.check("with no goal, p opens the book's reading path in its window, in view at its top", bool(region) and region["visible"] and region["height"] > 60 and "How deep" in region["text"], region)
+    results.check("with no goal, p opens the book's path map over the desk before a depth is chosen", bool(region) and region["deskOverlay"]
+                  and region["focused"] and region["width"] > 600 and region["rows"] > 1 and "Continue reading" in region["text"], region)
     await page.keyboard.press("Escape")
     await settle(page, 300)
-    closed = await page.locator('[data-desk-window="fx_w_book"] [data-window-path]').count()
+    closed = await page.locator('[data-window-path]').count()
     results.check("esc closes the reading path", closed == 0, closed)
 
     # A quick check placed before a section (`?checks=1`) shows in the book's window under the section's opening.

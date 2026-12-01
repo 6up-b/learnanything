@@ -99,10 +99,16 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]] — imports `OpConflict`, `OpRefused`, `apply_batch`, `client_seq_heads`, `run_op`; statically calls `OpConflict`, `OpRefused`, `apply_batch`, `client_seq_heads`, `run_op`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `OpConflict`, `OpRefused`, `apply_batch`, `run_op`; statically calls `OpConflict`, `OpRefused`, `apply_batch`, `run_op`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `OpConflict`, `OpRefused`; statically calls `OpConflict`, `OpRefused`
 - [[Reference/Modules/learnloop/pads/ink|learnloop.pads.ink]] — imports `OpRefused`, `apply_batch`, `run_op`; statically calls `OpRefused`, `apply_batch`, `run_op`
+- [[Reference/Modules/learnloop/pads/lenses|learnloop.pads.lenses]] — imports `OpRefused`; statically calls `OpRefused`
+- [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]] — imports `OpRefused`; statically calls `OpRefused`
+- [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] — imports `OpRefused`; statically calls `OpRefused`
+- [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] — imports `OpConflict`, `OpRefused`; statically calls `OpConflict`, `OpRefused`
 - [[Reference/Modules/learnloop_sidecar/handlers/desks|learnloop_sidecar.handlers.desks]] — imports `ProtocolError`
 - [[Reference/Modules/learnloop_sidecar/handlers/ink|learnloop_sidecar.handlers.ink]] — imports `ProtocolError`
 - [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]] — imports `ProtocolError`
+- [[Reference/Modules/learnloop_sidecar/handlers/pads_v3|learnloop_sidecar.handlers.pads_v3]] — imports `ProtocolError`
 
 ## Dependencies
 
@@ -123,7 +129,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]], [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/ink|learnloop.pads.ink]], [[Reference/Modules/learnloop_sidecar/handlers/desks|learnloop_sidecar.handlers.desks]], [[Reference/Modules/learnloop_sidecar/handlers/ink|learnloop_sidecar.handlers.ink]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]], [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]], [[Reference/Modules/learnloop/pads/ink|learnloop.pads.ink]], [[Reference/Modules/learnloop/pads/lenses|learnloop.pads.lenses]] and 7 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -137,6 +143,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reader_rd8a_ink.py](../../../../../../tests/test_reader_rd8a_ink.py) — direct import
   - `test_a_retried_batch_returns_its_receipt_and_a_resent_ink_id_is_a_no_op`
   - `test_ink_shares_the_clients_one_sequence_with_pad_batches`
+- [tests/test_wb3_pads_craft.py](../../../../../../tests/test_wb3_pads_craft.py) — direct import
+  - `test_pad_block_syncs_edit_routing_keep_both_and_unlink`
 
 ## Modification guidance
 

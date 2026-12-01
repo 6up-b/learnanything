@@ -102,6 +102,7 @@ None found by exact static reference scan.
 - `tests/test_architecture.py`
 - `tests/test_connection_reuse.py`
 - `tests/test_mcp_tools.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`
 - `tests/test_sidecar_contract.py`
 - `tests/test_writer_fence.py`

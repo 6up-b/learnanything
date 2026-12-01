@@ -34,12 +34,12 @@ source_paths:
   - "tests/ad23_fakes.py"
   - "tests/ad_fakes.py"
   - "tests/ad_ingest_fakes.py"
+  - "tests/ad_interface_helpers.py"
   - "tests/ai_ok_world.py"
   - "tests/apply_write_ahead_helpers.py"
   - "tests/approach_map_fakes.py"
   - "tests/attempt_predicate_helpers.py"
   - "tests/causal_orchestrator_helpers.py"
-  - "tests/causal_p2_acceptance_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/embedding"
@@ -98,12 +98,12 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/ad23_fakes.py`
 - `tests/ad_fakes.py`
 - `tests/ad_ingest_fakes.py`
+- `tests/ad_interface_helpers.py`
 - `tests/ai_ok_world.py`
 - `tests/apply_write_ahead_helpers.py`
 - `tests/approach_map_fakes.py`
 - `tests/attempt_predicate_helpers.py`
 - `tests/causal_orchestrator_helpers.py`
-- `tests/causal_p2_acceptance_helpers.py`
 
 ## Extension and modification guidance
 

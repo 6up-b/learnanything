@@ -67,6 +67,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]] — imports `notebook_pins`; statically calls `notebook_pins`
 - [[Reference/Modules/learnloop/notebook_authoring/manifest|learnloop.notebook_authoring.manifest]] — imports `notebook_pins`; statically calls `notebook_pins`
+- [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `notebook_pins`; statically calls `notebook_pins`
 
 ## Dependencies
 
@@ -86,7 +87,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]], [[Reference/Modules/learnloop/notebook_authoring/manifest|learnloop.notebook_authoring.manifest]].
+Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]], [[Reference/Modules/learnloop/notebook_authoring/manifest|learnloop.notebook_authoring.manifest]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -96,6 +97,8 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/test_notebook_catalog.py](../../../../../../tests/test_notebook_catalog.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]]
 - [tests/test_notebook_contract.py](../../../../../../tests/test_notebook_contract.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/manifest|learnloop.notebook_authoring.manifest]]
+- [tests/test_notebook_run.py](../../../../../../tests/test_notebook_run.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]]
+- [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]]
 
 ## Modification guidance
 

@@ -1,0 +1,33 @@
+{
+  "method": "adherence.set_pause_day",
+  "requests": [
+    {
+      "wrapper": "setPauseDay",
+      "envelope": {
+        "method": "adherence.set_pause_day",
+        "params": {
+          "day": "2026-11-25",
+          "action": "pause",
+          "reason": "rest"
+        }
+      }
+    },
+    {
+      "wrapper": "setPauseDay",
+      "envelope": {
+        "method": "adherence.set_pause_day",
+        "params": {
+          "day": "2026-11-25",
+          "action": "cancel",
+          "reason": "rest"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "event.paused",
+    "streak.today",
+    "streak.todayPaused",
+    "streak.label"
+  ]
+}

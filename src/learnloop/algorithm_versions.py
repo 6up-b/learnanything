@@ -1089,6 +1089,15 @@ OUTCOME_FIXES_ALGORITHM_VERSION = "mvp-0.76"
 # no family multiplier; an episode administers the prior its offer valued. One constant: renumbering the tag is this
 # line.
 PROBE_ROUTER_FIXES_ALGORITHM_VERSION = "mvp-0.77"
+# Reader Workbench v3, FormulaDAG, Knowledge Map Transparency & Daily Adherence (spec_reader_workbench_v3_and_daily_adherence.md):
+# gates compare_table/spoken pad_text emission, System-1 Ignition / backoff deferral / Pause-Day streak, RE3 Setup-Only,
+# and attempt_reactions context rendering.
+WB3_ALGORITHM_VERSION = "mvp-0.78"
+# Released holds and regrades feed the probe episode's belief (refactor K9.17; docs/reviews/algorithm-mvp-0.79.md): a
+# presented answer whose grade a later grading revision released or replaced is read, at its own place in the episode,
+# as the observation that revision would have made. One constant: renumbering the tag is this line.
+# Built on mvp-0.77 under its reserved name while mvp-0.78 landed first; the successor of mvp-0.78.
+REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1165,6 +1174,8 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    WB3_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
 )
 
 
@@ -1438,12 +1449,35 @@ def probe_router_fixes_on(algorithm_version: str | None) -> bool:
     return algorithm_version in PROBE_ROUTER_FIXES_VERSIONS
 
 
+REVISED_PROBE_READING_VERSIONS = successors_from(REVISED_PROBE_READING_ALGORITHM_VERSION)
+
+
+def revised_probe_readings_on(config: object) -> bool:
+    """Released holds and regrades feed the probe episode's belief (K9.17): a presented answer whose grade a later
+    grading revision released or replaced is read as the observation that revision would have made, at its own place
+    in the episode. Below it mvp-0.78's exactly: the observation as recorded (a hold released later stays inert, a
+    regrade leaves the recorded outcome). ``config`` is a vault's config, as :func:`evidence_reading_fixes_on`'s."""
+
+    algorithms = getattr(config, "algorithms", None)
+    return getattr(algorithms, "algorithm_version", None) in REVISED_PROBE_READING_VERSIONS
+
+
 def mastery_facts_recorded(algorithm_version: str | None) -> bool:
     """Mastery records each application's facts, observed at whole seconds, and the lesson-weight fit and every
     reader of a lesson outcome read them in one order (the facts' tag); below it mvp-0.73's exactly. Takes the
     vault's tag."""
 
     return algorithm_version in LESSON_WEIGHT_FACT_VERSIONS
+
+
+WB3_VERSIONS: frozenset[str] = successors_from(WB3_ALGORITHM_VERSION)
+
+
+def wb3_on(config: object) -> bool:
+    """WB3 workbench emissions, adherence Ignition/Pause/deferrals, RE3 setup-only, and attempt_reactions (mvp-0.78)."""
+
+    algorithms = getattr(config, "algorithms", None)
+    return getattr(algorithms, "algorithm_version", None) in WB3_VERSIONS
 
 
 # The newest successor: the last tag in the chain. ``learnloop upgrade`` with
