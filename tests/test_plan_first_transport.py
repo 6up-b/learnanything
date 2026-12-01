@@ -533,6 +533,9 @@ HTTP_MODULES = {
     # (test_the_runtimes_http_only_ever_targets_its_sessions_unix_socket).
     "learnloop/notebook_runtime/proxy.py": "notebook frame proxy: relays to its sandboxed marimo server over the Unix socket",
     "learnloop/notebook_runtime/supervisor.py": "notebook supervisor: health, token, shutdown and kernel calls over the Unix socket",
+    # The authoring harness's headless frame (owner-side `notebook check --scope run`): it joins a runtime session
+    # the way a frame does, at settings.FRAME_HOST (127.0.0.1) on the session proxy's own port, and nowhere else.
+    "learnloop/cli/notebook_headless.py": "headless notebook frame: the session's 127.0.0.1 proxy only",
 }
 _HTTP_ROOTS = ("urllib", "http.client", "httpx", "requests", "openai", "aiohttp", "openai_codex")
 

@@ -71,6 +71,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]] — imports `RECIPES`, `TOOL_NOTES`
+- [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `TOOL_NOTES`
 
 ## Dependencies
 
@@ -90,7 +91,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]].
+Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/cards|learnloop.notebook_authoring.cards]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

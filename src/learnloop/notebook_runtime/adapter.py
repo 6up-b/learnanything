@@ -169,6 +169,22 @@ def cell_progress(message: str) -> tuple[str, str | None, float | None, bool] | 
             float(stamp) if isinstance(stamp, (int, float)) else None, bool(error))
 
 
+#: The WebSocket message that ends one run of the kernel (an instantiate, a run, a release), whatever its outcome.
+COMPLETED_RUN_OP = "completed-run"
+
+
+def is_completed_run(message: str) -> bool:
+    """Whether a WebSocket message is marimo's ``completed-run``."""
+
+    if COMPLETED_RUN_OP not in message[:60]:
+        return False
+    try:
+        data = json.loads(message)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("op") == COMPLETED_RUN_OP
+
+
 def ui_values(set_request_body: bytes) -> dict[str, Any]:
     """The UI element values a ``set_ui_element_value`` request sets (object id to value)."""
 
@@ -340,6 +356,10 @@ def interface_problems() -> list[str]:
     if ready is None or KERNEL_READY_OP not in repr(getattr(ready, "__struct_config__", "")) + inspect.getsource(
             ready):
         problems.append(f"the {KERNEL_READY_OP!r} WebSocket message is gone")
+    for name, op in (("CompletedRunNotification", COMPLETED_RUN_OP), ("CellNotification", CELL_OP)):
+        struct = getattr(notification, name, None)
+        if struct is None or getattr(getattr(struct, "__struct_config__", None), "tag", None) != op:
+            problems.append(f"the {op!r} WebSocket message is gone")
     probe = notebook_from_cells([("c_one", "x = 2"), ("c_two", "y = x * 3\ny"), ("c_bad", "def (")])
     try:
         load = importlib.import_module("marimo._ast.load")

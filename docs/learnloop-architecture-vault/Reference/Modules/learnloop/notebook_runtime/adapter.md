@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/notebook_runtime/adapter.py](../../../../../../src/learnloop/notebook_runtime/adapter.py) |
-| Source lines | 420 |
+| Source lines | 440 |
 | Owning package | [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,16 +59,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `kernel_ready_cells(message: str) -> tuple[dict[str, str], dict[str, str]] | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 115) — From a WebSocket message: ``({cell name: cell id}, {cell id: code})`` when it is ``kernel-ready``.
 - `is_reconnected_notice(message: str) -> bool` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 134) — Whether a WebSocket message is marimo's "Reconnected" banner or toast.
 - `cell_progress(message: str) -> tuple[str, str | None, float | None, bool] | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 152) — From a ``cell-op`` message: ``(cell id, status or None, timestamp, whether its output is an error)``.
-- `ui_values(set_request_body: bytes) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 172) — The UI element values a ``set_ui_element_value`` request sets (object id to value).
-- `instantiate_with_values(body: bytes, recorded: dict[str, Any]) -> bytes | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 185) — An ``instantiate`` request filled with recorded UI values, or None to send it as it is.
-- `cell_name(block_id: str) -> str` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 206) — A cell's marimo name from the block that holds it: stable, a valid identifier, unique per block id.
-- `notebook_from_cells(cells: list[tuple[str, str]]) -> str` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 236) — A marimo notebook file from ``(name, code)`` pairs, in order: the same cells always give the same bytes.
-- `cell_config_body(cell_ids: list[str], *, disabled: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 249)
-- `run_body(cell_ids: list[str], codes: list[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 253)
-- `pinned_version() -> str | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 259) — The exact marimo version LearnLoop's ``notebook`` extra pins, from its installed metadata.
-- `installed_version() -> str | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 275)
-- `interface_problems() -> list[str]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 284) — Every private interface above that the installed marimo no longer has, said in words; empty when all hold.
-- `launch(argv: list[str]) -> None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 394) — ``argv``: ``[this file, FD, "--", *marimo-args]``.
+- `is_completed_run(message: str) -> bool` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 176) — Whether a WebSocket message is marimo's ``completed-run``.
+- `ui_values(set_request_body: bytes) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 188) — The UI element values a ``set_ui_element_value`` request sets (object id to value).
+- `instantiate_with_values(body: bytes, recorded: dict[str, Any]) -> bytes | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 201) — An ``instantiate`` request filled with recorded UI values, or None to send it as it is.
+- `cell_name(block_id: str) -> str` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 222) — A cell's marimo name from the block that holds it: stable, a valid identifier, unique per block id.
+- `notebook_from_cells(cells: list[tuple[str, str]]) -> str` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 252) — A marimo notebook file from ``(name, code)`` pairs, in order: the same cells always give the same bytes.
+- `cell_config_body(cell_ids: list[str], *, disabled: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 265)
+- `run_body(cell_ids: list[str], codes: list[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 269)
+- `pinned_version() -> str | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 275) — The exact marimo version LearnLoop's ``notebook`` extra pins, from its installed metadata.
+- `installed_version() -> str | None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 291)
+- `interface_problems() -> list[str]` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 300) — Every private interface above that the installed marimo no longer has, said in words; empty when all hold.
+- `launch(argv: list[str]) -> None` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 414) — ``argv``: ``[this file, FD, "--", *marimo-args]``.
 
 ### Module constants
 
@@ -99,17 +100,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `MARIMO_TOML` ([src/learnloop/notebook_runtime/adapter.py](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 76)
 - `BASE_URL_ENV` ([src/learnloop/notebook_runtime/adapter.py](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 105)
 - `CELL_OP` ([src/learnloop/notebook_runtime/adapter.py](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 149)
+- `COMPLETED_RUN_OP` ([src/learnloop/notebook_runtime/adapter.py](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 173)
 
 ## Internal implementation anchors
 
-- `_cell_source(name: str, code: str) -> str` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 219)
-- `_route_paths(routes: Any, prefix: str='') -> Any` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 383)
+- `_cell_source(name: str, code: str) -> str` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 235)
+- `_route_paths(routes: Any, prefix: str='') -> Any` ([source](../../../../../../src/learnloop/notebook_runtime/adapter.py), line 403)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] — imports `module`; statically calls `cell_progress`, `is_completed_run`
 - [[Reference/Modules/learnloop/notebook_runtime/proxy|learnloop.notebook_runtime.proxy]] — imports `module`; statically calls `cell_progress`, `instantiate_with_values`, `is_reconnected_notice`, `kernel_ready_cells`, `ui_values`
 - [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]] — imports `module`; statically calls `cell_config_body`, `notebook_from_cells`, `run_body`
 - [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]] — imports `module`; statically calls `marimo_edit_args`
@@ -138,7 +141,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_runtime/proxy|learnloop.notebook_runtime.proxy]], [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]], [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]], [[Reference/Modules/learnloop/notebook_runtime/supervisor|learnloop.notebook_runtime.supervisor]], [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]], [[Reference/Modules/learnloop/notebook_runtime/proxy|learnloop.notebook_runtime.proxy]], [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]], [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]], [[Reference/Modules/learnloop/notebook_runtime/supervisor|learnloop.notebook_runtime.supervisor]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -151,6 +154,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ids_that_differ_only_in_case_get_distinct_names`
   - `test_the_derived_notebook_never_follows_a_link_out_of_the_vault`
   - `test_the_notebook_is_generated_from_the_pads_cells_in_pad_order`
+- [tests/test_notebook_run.py](../../../../../../tests/test_notebook_run.py) — direct import
+  - `test_the_runtime_recognises_a_completed_run`
 - [tests/test_notebook_runtime.py](../../../../../../tests/test_notebook_runtime.py) — direct import
   - `test_a_cells_run_is_timed_from_marimos_messages`
   - `test_an_edited_cell_survives_a_restart_and_a_live_reopen_refreshes_the_snapshot`

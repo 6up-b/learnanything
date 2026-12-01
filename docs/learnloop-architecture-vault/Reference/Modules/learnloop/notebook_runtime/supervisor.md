@@ -154,6 +154,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_no_unsandboxed_call_site_touches_a_host_path_without_the_safe_helpers`
 - [tests/test_notebook_lessons.py](../../../../../../tests/test_notebook_lessons.py) — direct import
   - `test_a_commit_is_a_value_on_a_commit_points_own_control_and_a_review_commits_nothing`
+- [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — direct import
 - [tests/test_notebook_runtime.py](../../../../../../tests/test_notebook_runtime.py) — direct import
   - `test_a_cells_run_is_timed_from_marimos_messages`
   - `test_a_crashed_server_is_restarted_with_backoff`

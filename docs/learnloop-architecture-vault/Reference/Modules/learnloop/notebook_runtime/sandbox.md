@@ -90,6 +90,8 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]] — imports `Limits`, `RuntimeUnavailable`
+- [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] — imports `Limits`, `runtime_base_dir`; statically calls `runtime_base_dir`
 - [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]] — imports `Layout`, `Limits`, `RuntimeUnavailable`, `SOCKET_PATH_MAX_BYTES`, `missing_requirements`, `runtime_base_dir`, `scope_available`, `write_shared_files`; statically calls `Layout`, `RuntimeUnavailable`, `runtime_base_dir`, `scope_available`, `write_shared_files`
 - [[Reference/Modules/learnloop/notebook_runtime/supervisor|learnloop.notebook_runtime.supervisor]] — imports `Layout`, `Limits`, `launch_command`; statically calls `launch_command`
 - [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]] — imports `Limits`, `RuntimeUnavailable`
@@ -119,7 +121,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]], [[Reference/Modules/learnloop/notebook_runtime/supervisor|learnloop.notebook_runtime.supervisor]], [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]], [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]], [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]], [[Reference/Modules/learnloop/notebook_runtime/supervisor|learnloop.notebook_runtime.supervisor]], [[Reference/Modules/learnloop_sidecar/handlers/notebooks|learnloop_sidecar.handlers.notebooks]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -133,6 +135,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_notebook_rpcs.py](../../../../../../tests/test_notebook_rpcs.py) — direct import
   - `test_open_reads_the_notebook_snapshot_and_the_vaults_settings`
   - `test_runtime_refusals_are_stable_errors`
+- [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — direct import
 - [tests/test_notebook_runtime.py](../../../../../../tests/test_notebook_runtime.py) — direct import
   - `test_a_refused_runtime_is_said_before_anything_starts`
   - `test_a_runtime_directory_too_deep_for_a_socket_is_passed_over`

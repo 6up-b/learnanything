@@ -101,6 +101,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_notebook_catalog.py](../../../../../../tests/test_notebook_catalog.py) — direct import
   - `test_static_folder_includes_installed_examples`
+- [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — direct import
+  - `test_a_widget_example_slice_from_the_installed_toolbox_executes`
 
 ## Modification guidance
 
