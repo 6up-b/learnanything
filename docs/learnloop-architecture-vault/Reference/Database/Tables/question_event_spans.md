@@ -16,11 +16,11 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/262_reader_workbench_foundations.sql"
+  - "src/learnloop/attempts/reactions.py"
   - "src/learnloop/companion/history.py"
   - "src/learnloop/db/stores/span_projection_reads.py"
   - "src/learnloop/db/stores/span_projections.py"
   - "src/learnloop/passage_union/union.py"
-  - "src/learnloop/practice/reactions.py"
   - "src/learnloop/substrate/passage_spans.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
@@ -82,7 +82,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/practice/reactions.py`
+- `src/learnloop/attempts/reactions.py`
 
 ### Direct SQL writers
 

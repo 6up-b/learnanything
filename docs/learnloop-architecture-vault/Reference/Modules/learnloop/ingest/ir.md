@@ -250,6 +250,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ux_phase1_usability_round1.py](../../../../../../tests/test_ux_phase1_usability_round1.py) — direct import
   - `test_u2_pdf_view_lists_each_passages_page_for_a_text_only_extraction`
 - [tests/test_ux_phase3_today.py](../../../../../../tests/test_ux_phase3_today.py) — direct import
+- [tests/test_wb3_source_flow.py](../../../../../../tests/test_wb3_source_flow.py) — direct import
 - [tests/ux_phase1_round2_review_helpers.py](../../../../../../tests/ux_phase1_round2_review_helpers.py) — direct import
 - [tests/web_page_reading_helpers.py](../../../../../../tests/web_page_reading_helpers.py) — direct import
 

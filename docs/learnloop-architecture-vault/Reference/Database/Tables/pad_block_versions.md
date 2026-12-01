@@ -16,11 +16,12 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/262_reader_workbench_foundations.sql"
-  - "src/learnloop/adherence/ignition.py"
-  - "src/learnloop/adherence/pause_days.py"
-  - "src/learnloop/adherence/rings.py"
   - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
+  - "src/learnloop/daily_plan/adherence/ignition.py"
+  - "src/learnloop/daily_plan/adherence/pause_days.py"
+  - "src/learnloop/daily_plan/adherence/rings.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/db/stores/pads.py"
 tags:
@@ -101,13 +102,13 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/adherence/ignition.py`
-- `src/learnloop/adherence/pause_days.py`
-- `src/learnloop/adherence/rings.py`
 - `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
+- `src/learnloop/daily_plan/adherence/ignition.py`
+- `src/learnloop/daily_plan/adherence/pause_days.py`
+- `src/learnloop/daily_plan/adherence/rings.py`
 - `src/learnloop/db/stores/pad_reads.py`
-- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 

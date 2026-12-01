@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/fakeCore.ts](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/fakeCore.ts) |
-| Source lines | 544 |
+| Source lines | 563 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -57,8 +57,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type InvokeArgs = Record<string, unknown>` — type, line 16
 - `export interface HarnessCall` — interface, line 18
 - `export const FIXTURE_PREPARING_CARD =` — const, line 32
-- `export async function invoke<T>(command: string, args: InvokeArgs =` — function, line 536
-- `export function convertFileSrc(filePath: string, protocol = "asset"): string` — function, line 542
+- `export async function invoke<T>(command: string, args: InvokeArgs =` — function, line 555
+- `export function convertFileSrc(filePath: string, protocol = "asset"): string` — function, line 561
 
 ## Internal implementation anchors
 
@@ -124,36 +124,41 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const segments = nodes.map((node)` — const, line 258
 - `const applied = server.applyInk(` — const, line 279
 - `const read = inkHelpReading(String(input.inkId))` — const, line 287
-- `const extractionId = String(input.extractionId)` — const, line 321
-- `const bySpan = new Map<string, Array<Record<string, unknown>>>()` — const, line 322
-- `const block = pad.blocks.find((each)` — const, line 326
-- `const sectionOf = (spanId: string)` — const, line 332
-- `const extractionId = String(input.extractionId)` — const, line 337
-- `const view = viewFor(extractionId)` — const, line 338
-- `const spanId = String(input.fromSpanId ?? "")` — const, line 339
-- `const block = view?.blocks.find((each)` — const, line 340
-- `const rows = cheapRows(input)` — const, line 347
-- `const jobId = typeof input.spanId === "string" ? `pj_$` — const, line 348
-- `const job = promotedJobs.get(String(input.jobId))` — const, line 353
-- `const paper = FIXTURE_SOURCES.paper` — const, line 358
-- `const job = promotedJobs.get(String(input.jobId))` — const, line 366
-- `const spanId = typeof input.spanId === "string" ? input.spanId : null` — const, line 371
-- `const extractionId = typeof input.extractionId === "string" ? input.extractionId : null` — const, line 372
-- `const question =` — const, line 378
-- `const question = carried.find((each)` — const, line 385
-- `function recapAnswer(command: string, input: Record<string, unknown>): unknown` — function, line 482
-- `const extractionId = String(input.extractionId ?? "")` — const, line 483
-- `const ours = extractionId === FIXTURE_SOURCES.book.extractionId` — const, line 485
-- `const session =` — const, line 486
-- `const open = [` — const, line 487
-- `interface Window` — interface, line 506
-- `function notebookLesson(view: LessonViewDto): LessonViewDto` — function, line 514
-- `const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("nblesson")` — const, line 515
-- `function notebookSession(command: string, input: Record<string, unknown>)` — function, line 521
-- `const forced = new URLSearchParams(window.location.search).get("nbstate")` — const, line 522
-- `const real = window.__notebookHarness` — const, line 523
-- `const state = forced && forced !== "ready" ? forced : "ready"` — const, line 527
-- `const input = (args.input as Record<string, unknown> | undefined) ?? args` — const, line 537
+- `const extractionId = String(input.extractionId)` — const, line 307
+- `const depths = [` — const, line 308
+- `const guide = FIXTURE_GUIDES[extractionId]` — const, line 313
+- `const sections = guide.sections.map((section, index)` — const, line 315
+- `const next = sections[1]` — const, line 321
+- `const extractionId = String(input.extractionId)` — const, line 340
+- `const bySpan = new Map<string, Array<Record<string, unknown>>>()` — const, line 341
+- `const block = pad.blocks.find((each)` — const, line 345
+- `const sectionOf = (spanId: string)` — const, line 351
+- `const extractionId = String(input.extractionId)` — const, line 356
+- `const view = viewFor(extractionId)` — const, line 357
+- `const spanId = String(input.fromSpanId ?? "")` — const, line 358
+- `const block = view?.blocks.find((each)` — const, line 359
+- `const rows = cheapRows(input)` — const, line 366
+- `const jobId = typeof input.spanId === "string" ? `pj_$` — const, line 367
+- `const job = promotedJobs.get(String(input.jobId))` — const, line 372
+- `const paper = FIXTURE_SOURCES.paper` — const, line 377
+- `const job = promotedJobs.get(String(input.jobId))` — const, line 385
+- `const spanId = typeof input.spanId === "string" ? input.spanId : null` — const, line 390
+- `const extractionId = typeof input.extractionId === "string" ? input.extractionId : null` — const, line 391
+- `const question =` — const, line 397
+- `const question = carried.find((each)` — const, line 404
+- `function recapAnswer(command: string, input: Record<string, unknown>): unknown` — function, line 501
+- `const extractionId = String(input.extractionId ?? "")` — const, line 502
+- `const ours = extractionId === FIXTURE_SOURCES.book.extractionId` — const, line 504
+- `const session =` — const, line 505
+- `const open = [` — const, line 506
+- `interface Window` — interface, line 525
+- `function notebookLesson(view: LessonViewDto): LessonViewDto` — function, line 533
+- `const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("nblesson")` — const, line 534
+- `function notebookSession(command: string, input: Record<string, unknown>)` — function, line 540
+- `const forced = new URLSearchParams(window.location.search).get("nbstate")` — const, line 541
+- `const real = window.__notebookHarness` — const, line 542
+- `const state = forced && forced !== "ready" ? forced : "ready"` — const, line 546
+- `const input = (args.input as Record<string, unknown> | undefined) ?? args` — const, line 556
 
 ## Who imports or calls it
 

@@ -17,7 +17,7 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
   - "src/learnloop/algorithm_versions.py"
-  - "src/learnloop/practice/reactions.py"
+  - "src/learnloop/attempts/reactions.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -78,11 +78,11 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/practice/reactions.py`
+- `src/learnloop/attempts/reactions.py`
 
 ### Direct SQL writers
 
-- `src/learnloop/practice/reactions.py`
+- `src/learnloop/attempts/reactions.py`
 
 ### Upstream callers of the repository access surface
 

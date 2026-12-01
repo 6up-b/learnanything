@@ -18,12 +18,12 @@ source_paths:
   - "migrations/001_initial.sql"
   - "src/learnloop/adaptive_difficulty/surprise_forecast.py"
   - "src/learnloop/algorithm_versions.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/db/stores/grade_curves.py"
   - "src/learnloop/db/stores/intent_reads.py"
   - "src/learnloop/db/stores/learner_model.py"
-  - "src/learnloop/db/stores/practice_state.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/post_attempt.py"
   - "src/learnloop/cli/app.py"
@@ -114,6 +114,7 @@ Database triggers:
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/db/stores/grade_curves.py`
@@ -122,7 +123,6 @@ Database triggers:
 - `src/learnloop/db/stores/practice_state.py`
 - `src/learnloop/db/stores/remediation.py`
 - `src/learnloop/evsi_calibration/live_report.py`
-- `src/learnloop/knowledge_map/transparency.py`
 - `src/learnloop/learner/lesson_weight.py`
 - `src/learnloop/router_objective/miss_cause.py`
 - `src/learnloop/substrate/shadow_rebuild.py`

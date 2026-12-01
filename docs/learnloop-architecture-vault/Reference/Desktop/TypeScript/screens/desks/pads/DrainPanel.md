@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/DrainPanel.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/DrainPanel.tsx) |
-| Source lines | 110 |
+| Source lines | 194 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -55,19 +55,25 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export interface DrainActions` — interface, line 10
-- `export function DrainPanel(` — function, line 16
+- `export interface SalienceMarkRow` — interface, line 17
+- `export interface SalienceDrainActions` — interface, line 26
+- `export function DrainPanel(` — function, line 32
 
 ## Internal implementation anchors
 
-- `const pending = useRef<number | null>(null)` — const, line 31
-- `let live = true` — let, line 33
-- `const onKey = (event: KeyboardEvent)` — const, line 40
-- `const match = /^([1-9])$/.exec(event.key)` — const, line 49
-- `const index = pending.current` — const, line 55
-- `const pad = index !== null ? drain?.pads[index] : drain?.pads.length === 1 ? drain.pads[0] : undefined` — const, line 56
-- `const act = (padId: string, said: string, run: ()` — const, line 69
-- `const next =` — const, line 73
-- `const next =` — const, line 81
+- `const pending = useRef<number | null>(null)` — const, line 53
+- `let live = true` — let, line 55
+- `const actSalience = (annotationId: string, said: string, run: ()` — const, line 62
+- `const next =` — const, line 66
+- `const next =` — const, line 74
+- `const onKey = (event: KeyboardEvent)` — const, line 81
+- `const match = /^([1-9])$/.exec(event.key)` — const, line 90
+- `const index = pending.current` — const, line 96
+- `const pad = index !== null ? drain?.pads[index] : drain?.pads.length === 1 ? drain.pads[0] : undefined` — const, line 97
+- `const nextMark = (salienceMarks ?? []).find((m)` — const, line 107
+- `const act = (padId: string, said: string, run: ()` — const, line 125
+- `const next =` — const, line 129
+- `const next =` — const, line 137
 
 ## Who imports or calls it
 
@@ -96,7 +102,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
-- No repository test directly names this source path or a uniquely owned export. `npm run typecheck`, `npm test` and `npm run frontend:build` are the executable frontend gates; add a focused test when changing behavior.
+- [apps/learnloop-tauri/src/screens/desks/pads/CompareTableBlock.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/CompareTableBlock.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

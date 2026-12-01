@@ -16,7 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/266_reader_workbench_pads.sql"
-  - "src/learnloop/adherence/ignition.py"
+  - "src/learnloop/daily_plan/adherence/ignition.py"
   - "src/learnloop/db/stores/pad_ledgers.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/pads/salience.py"
@@ -85,7 +85,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/adherence/ignition.py`
+- `src/learnloop/daily_plan/adherence/ignition.py`
 - `src/learnloop/db/stores/pad_ledgers.py`
 - `src/learnloop/db/stores/pad_reads.py`
 

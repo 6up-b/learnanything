@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/attempts/attempts.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/db/records.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/facet_projection.py"
-  - "src/learnloop/knowledge_map/transparency.py"
   - "src/learnloop/content/facet_identity/actions.py"
   - "src/learnloop/goals/certification_cold_probe.py"
   - "src/learnloop/goals/exam_readiness.py"
@@ -101,8 +101,8 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/stores/facet_projection.py`
-- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 

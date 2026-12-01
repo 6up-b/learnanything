@@ -16,12 +16,12 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/262_reader_workbench_foundations.sql"
+  - "src/learnloop/attempts/reactions.py"
   - "src/learnloop/companion/hunch.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/db/stores/pads.py"
   - "src/learnloop/pads/blocks.py"
   - "src/learnloop/pads/compare_table.py"
-  - "src/learnloop/practice/reactions.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -90,9 +90,9 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/attempts/reactions.py`
 - `src/learnloop/companion/hunch.py`
 - `src/learnloop/db/stores/pad_reads.py`
-- `src/learnloop/practice/reactions.py`
 
 ### Direct SQL writers
 

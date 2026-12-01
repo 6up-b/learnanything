@@ -16,11 +16,11 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/270_reader_workbench_inline_checks.sql"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/daily_plan/check_delivery.py"
   - "src/learnloop/db/stores/check_administrations.py"
   - "src/learnloop/intent/inline_administration.py"
   - "src/learnloop/intent/inline_checks.py"
-  - "src/learnloop/knowledge_map/transparency.py"
   - "src/learnloop/pads/compare_table.py"
   - "src/learnloop/reader/formula_dag.py"
 tags:
@@ -102,8 +102,8 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/stores/check_administrations.py`
-- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 

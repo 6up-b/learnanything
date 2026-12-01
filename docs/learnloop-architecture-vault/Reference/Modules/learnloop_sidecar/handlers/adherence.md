@@ -1,0 +1,166 @@
+---
+title: "learnloop_sidecar.handlers.adherence"
+type: "module-reference"
+status: "current"
+refactor_status: "ACTIVE"
+version: "1.0.0"
+source_path: "src/learnloop_sidecar/handlers/adherence.py"
+source_paths:
+  - "src/learnloop_sidecar/handlers/adherence.py"
+generated: true
+generated_at: "2026-11-02"
+package: "learnloop_sidecar.handlers"
+layer: "adapter"
+concepts:
+  - "Architecture Overview"
+workflows:
+  - "Initialize a Vault"
+  - "Start a Learning Cycle"
+  - "Import Canonical Sources"
+  - "Process Model Output"
+  - "Inspect Persistent State"
+aliases:
+  - "learnloop_sidecar.handlers.adherence module"
+  - "src/learnloop_sidecar/handlers/adherence.py"
+tags:
+  - "docs/module"
+  - "architecture/reference"
+  - "refactor/active"
+  - "layer/adapter"
+  - "package/learnloop-sidecar-handlers"
+---
+
+# `learnloop_sidecar.handlers.adherence`
+
+> [!info] Generated source reference
+> Facts in this note are generated from the Python AST and repository tests, at the commit in [[Reference/_generated|Generated Reference Provenance]]. Purpose and change guidance are conservative inferences from those facts. Regenerate with `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_generate.py`; do not hand-edit generated sections.
+
+Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] · Root: [[Module Catalog]] · Jump to [[#Public API|API]], [[#Who imports or calls it|callers]], [[#Tests that define behavior|tests]], or [[#Modification guidance|change guidance]].
+
+## Why this module exists
+
+`learnloop_sidecar.handlers.adherence` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Daily Adherence, Habit Architecture & Practice Craft RPCs (WB3 DA1–DA8).
+
+The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
+
+^module-purpose
+
+## Source facts
+
+| Fact | Value |
+|---|---|
+| Source | [src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py) |
+| Source lines | 283 |
+| Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
+| Architecture layer | `adapter` |
+| Refactor status | `ACTIVE` |
+
+## Public API
+
+- `class LaunchSurfaceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 67)
+- `class SetPauseDayInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 72)
+- `class SetCliffhangerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 79)
+- `class AmbientThreadInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 86)
+- `class WrapUpSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 91)
+- `class DeferNotNowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 96)
+- `class RecordReactionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 102)
+- `class MotivationAnchorInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 107)
+- `class OverlayLearnerStepInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 114)
+- `adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 124)
+- `adherence_set_pause_day(ctx: SidecarContext, params: SetPauseDayInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 139)
+- `adherence_set_cliffhanger(ctx: SidecarContext, params: SetCliffhangerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 157)
+- `adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 174)
+- `adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 183)
+- `practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 192)
+- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 208)
+- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 219)
+- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 234)
+
+### Module constants
+
+- `ADHERENCE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 38)
+- `ADHERENCE_PHONE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 50)
+
+### Explicit exports
+
+`__all__` declares:
+
+- `ADHERENCE_PHONE_RPCS`
+- `ADHERENCE_RPCS`
+- `AmbientThreadInput`
+- `DeferNotNowInput`
+- `LaunchSurfaceInput`
+- `MotivationAnchorInput`
+- `OverlayLearnerStepInput`
+- `RecordReactionInput`
+- `SetCliffhangerInput`
+- `SetPauseDayInput`
+- `WrapUpSummaryInput`
+
+## Internal implementation anchors
+
+- `_today_iso(explicit: str | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 61)
+
+## Who imports or calls it
+
+> [!note] Static evidence boundary
+> “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
+
+- [[Reference/Modules/learnloop_sidecar/handlers/__init__|learnloop_sidecar.handlers]] — imports `module`
+
+## Dependencies
+
+### LearnLoop dependencies
+
+- [[Reference/Modules/learnloop/attempts/reactions|learnloop.attempts.reactions]] — imports `record_attempt_reaction`; calls `record_attempt_reaction`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `SystemClock`; calls `SystemClock`
+- [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] — imports `get_motivation_anchor`; calls `get_motivation_anchor`
+- [[Reference/Modules/learnloop/daily_plan/adherence/ambient|learnloop.daily_plan.adherence.ambient]] — imports `build_ambient_thread`; calls `build_ambient_thread`
+- [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers|learnloop.daily_plan.adherence.cliffhangers]] — imports `MAX_CLIFFHANGER_CHARS`, `record_cliffhanger`; calls `record_cliffhanger`
+- [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `defer_item`; calls `defer_item`
+- [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] — imports `build_launch_surface`; calls `build_launch_surface`
+- [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] — imports `compute_humane_streak`, `set_pause_day`; calls `compute_humane_streak`, `set_pause_day`
+- [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] — imports `build_wrap_up_summary`; calls `build_wrap_up_summary`
+- [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
+- [[Reference/Modules/learnloop/figures/overlay_step|learnloop.figures.overlay_step]] — imports `OverlayStepError`, `build_learner_step_overlay`; calls `build_learner_step_overlay`
+- [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
+- [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `versioned`; calls `versioned`
+- [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`
+- [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `method`; calls `method`
+
+### Platform and third-party dependencies
+
+- Standard library: `__future__`, `contextlib`, `typing`
+- Third party: `pydantic`
+
+## Larger workflow participation
+
+Use this module in context through:
+
+- [[Initialize a Vault]]
+- [[Start a Learning Cycle]]
+- [[Import Canonical Sources]]
+- [[Process Model Output]]
+- [[Inspect Persistent State]]
+
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/__init__|learnloop_sidecar.handlers]].
+
+The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
+
+## Tests that define behavior
+
+- [tests/test_wb3_adherence_and_practice.py](../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
+  - `test_adherence_sidecar_rpcs_registered_and_callable`
+
+## Modification guidance
+
+- Change request/response adaptation or presentation here. Put reusable learning policy in its domain package, not in the adapter.
+- Run the directly importing tests below, then the architecture/import-linter checks when imports or public ownership change.
+- Treat `__all__` as an intentional compatibility surface and update consumers and documentation when it changes.
+
+### Regeneration and review checklist
+
+1. Modify [src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py) and its owning tests.
+2. Regenerate [[Module Catalog]] so imports, symbols, source provenance, and test anchors remain current.
+3. Run `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_validate.py`.
+4. If ownership or workflow behavior changed, update the linked canonical concept or workflow note—not a duplicate explanation here.

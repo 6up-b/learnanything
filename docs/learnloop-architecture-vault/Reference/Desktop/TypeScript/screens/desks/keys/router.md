@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/keys/router.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/keys/router.ts) |
-| Source lines | 372 |
+| Source lines | 386 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/keys/_area|TypeScript/screens/desks/keys]] |
 | Refactor status | `ACTIVE` |
@@ -57,41 +57,41 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type DeskScope = "notebook" | "check" | "menu" | "typing" | "arrange" | "strip" | "pen" | "overview" | "focus" | "reading"` — type, line 9
 - `export const SCOPE_ORDER: readonly DeskScope[] = ["notebook", "check", "menu", "typing", "arrange", "strip", "pen", "overview", "focus", "reading"]` — const, line 12
 - `export type DeskAction = |` — type, line 14
-- `export interface Chord` — interface, line 50
-- `export interface DeskBinding` — interface, line 60
-- `export const DESK_BINDINGS: readonly DeskBinding[] = [ alt("move.left", "alt+h", "window left", "KeyH",` — const, line 88
-- `export interface ScopeState` — interface, line 154
-- `export function openScopes(state: ScopeState): DeskScope[]` — function, line 172
-- `export interface KeyLike` — interface, line 176
-- `export interface Resolution` — interface, line 224
-- `export const SELECTION_SHORTCUTS: ReadonlySet<string> = new Set(["reading.companion", "reading.companion-dock", "reading.search"])` — const, line 235
-- `export function resolveKey(event: KeyLike, state: ScopeState, mods:` — function, line 237
-- `export class ModifierTracker` — class, line 258
-- `export const WHICH_KEY_HOLD_MS = 400` — const, line 285
-- `export interface Timers` — interface, line 287
-- `export const REAL_TIMERS: Timers =` — const, line 293
-- `export type AltOutcome = "tap" | "hold" | "chord" | "cancelled"` — type, line 300
-- `export class BareAltTracker` — class, line 305
-- `export function isTypingTarget(target: EventTarget | null): boolean` — function, line 368
+- `export interface Chord` — interface, line 57
+- `export interface DeskBinding` — interface, line 67
+- `export const DESK_BINDINGS: readonly DeskBinding[] = [ alt("move.left", "alt+h", "window left", "KeyH",` — const, line 95
+- `export interface ScopeState` — interface, line 168
+- `export function openScopes(state: ScopeState): DeskScope[]` — function, line 186
+- `export interface KeyLike` — interface, line 190
+- `export interface Resolution` — interface, line 238
+- `export const SELECTION_SHORTCUTS: ReadonlySet<string> = new Set(["reading.companion", "reading.companion-dock", "reading.search"])` — const, line 249
+- `export function resolveKey(event: KeyLike, state: ScopeState, mods:` — function, line 251
+- `export class ModifierTracker` — class, line 272
+- `export const WHICH_KEY_HOLD_MS = 400` — const, line 299
+- `export interface Timers` — interface, line 301
+- `export const REAL_TIMERS: Timers =` — const, line 307
+- `export type AltOutcome = "tap" | "hold" | "chord" | "cancelled"` — type, line 314
+- `export class BareAltTracker` — class, line 319
+- `export function isTypingTarget(target: EventTarget | null): boolean` — function, line 382
 
 ## Internal implementation anchors
 
-- `const ALT_TYPING: readonly DeskScope[] = ["typing", "focus", "reading"]` — const, line 76
-- `const READING: readonly DeskScope[] = ["reading"]` — const, line 77
-- `function alt(id: string, keys: string, label: string, code: string, action: DeskAction, scopes: readonly DeskScope[], extra: Partial<DeskBinding> =` — function, line 79
-- `function bare(id: string, keys: string, label: string, key: string, action: DeskAction, scopes: readonly DeskScope[], extra: Partial<DeskBinding> =` — function, line 83
-- `const letter = "hjkl"[index]` — const, line 131
-- `const arrow =` — const, line 132
-- `function chordMatches(chord: Chord, event: KeyLike, mods:` — function, line 185
-- `const altDown = mods.alt` — const, line 186
-- `const ctrlDown = mods.ctrl || event.metaKey` — const, line 187
-- `function passesThrough(scope: DeskScope, binding: DeskBinding): boolean` — function, line 199
-- `const unclaimed = resolveKey(event, rest, mods)` — const, line 240
-- `const matching = DESK_BINDINGS.filter((binding)` — const, line 244
-- `const owned = matching.find((binding)` — const, line 247
-- `const held = this.held || this.timers.now() - this.pressedAt >= WHICH_KEY_HOLD_MS` — const, line 336
-- `const outcome: AltOutcome = this.spoiled ?? (held ? "hold" : "tap")` — const, line 337
-- `const wasHeld = this.held` — const, line 348
+- `const ALT_TYPING: readonly DeskScope[] = ["typing", "focus", "reading"]` — const, line 83
+- `const READING: readonly DeskScope[] = ["reading"]` — const, line 84
+- `function alt(id: string, keys: string, label: string, code: string, action: DeskAction, scopes: readonly DeskScope[], extra: Partial<DeskBinding> =` — function, line 86
+- `function bare(id: string, keys: string, label: string, key: string, action: DeskAction, scopes: readonly DeskScope[], extra: Partial<DeskBinding> =` — function, line 90
+- `const letter = "hjkl"[index]` — const, line 145
+- `const arrow =` — const, line 146
+- `function chordMatches(chord: Chord, event: KeyLike, mods:` — function, line 199
+- `const altDown = mods.alt` — const, line 200
+- `const ctrlDown = mods.ctrl || event.metaKey` — const, line 201
+- `function passesThrough(scope: DeskScope, binding: DeskBinding): boolean` — function, line 213
+- `const unclaimed = resolveKey(event, rest, mods)` — const, line 254
+- `const matching = DESK_BINDINGS.filter((binding)` — const, line 258
+- `const owned = matching.find((binding)` — const, line 261
+- `const held = this.held || this.timers.now() - this.pressedAt >= WHICH_KEY_HOLD_MS` — const, line 350
+- `const outcome: AltOutcome = this.spoiled ?? (held ? "hold" : "tap")` — const, line 351
+- `const wasHeld = this.held` — const, line 362
 
 ## Who imports or calls it
 
@@ -105,6 +105,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/goal/controller|src/screens/desks/goal/controller.ts]] — import-or-re-export: `Timers`; references `Timers`
 - [[Reference/Desktop/TypeScript/screens/desks/search/SearchPanel|src/screens/desks/search/SearchPanel.tsx]] — import-or-re-export: `Timers`; references `Timers`
 - [[Reference/Desktop/TypeScript/screens/desks/store|src/screens/desks/store.ts]] — import-or-re-export: `Timers`; references `Timers`
+- [[Reference/Desktop/TypeScript/screens/desks/useWb3Desk|src/screens/desks/useWb3Desk.ts]] — import-or-re-export: `Timers`; references `Timers`
 - [[Reference/Desktop/TypeScript/screens/reader/bareAlt|src/screens/reader/bareAlt.ts]] — import-or-re-export: `WHICH_KEY_HOLD_MS`; references `WHICH_KEY_HOLD_MS`
 
 ## Dependencies
@@ -125,6 +126,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/desks/useWb3Desk.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/useWb3Desk.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/store.test.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/store.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/search/SearchPanel.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/search/SearchPanel.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/pen/inkPad.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pen/inkPad.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
@@ -132,7 +134,6 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 - [apps/learnloop-tauri/src/screens/desks/lesson/lessonWindows.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/lessonWindows.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/keys/router.test.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/keys/router.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/goal/freshness.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/freshness.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
-- [apps/learnloop-tauri/src/screens/desks/goal/components.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/components.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

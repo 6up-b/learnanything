@@ -18,7 +18,6 @@ source_paths:
   - "migrations/256_reader_seen_spans.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
-  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/db/stores/reader.py"
   - "src/learnloop/reader/seen_passages.py"
   - "src/learnloop_sidecar/handlers/reader.py"
@@ -82,7 +81,6 @@ Database triggers:
 
 ### Direct SQL readers
 
-- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/db/stores/reader.py`
 
 ### Direct SQL writers

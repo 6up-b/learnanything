@@ -47,26 +47,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/pads/submission.py](../../../../../../src/learnloop/pads/submission.py) |
-| Source lines | 177 |
+| Source lines | 178 |
 | Owning package | [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SubmissionRefused(Exception)` ([source](../../../../../../src/learnloop/pads/submission.py), line 48)
-  - `__init__(self, code: str, message: str, details: dict[str, Any] | None=None) -> None` (line 49; internal)
-- `class Prepared` ([source](../../../../../../src/learnloop/pads/submission.py), line 55) — A block version cleared for hand-off, or the row of a submission already made (``existing``).
-- `request_hash(*, block_id: str, version_id: str, submitted_as: str, practice_item_id: str, session_id: str) -> str` ([source](../../../../../../src/learnloop/pads/submission.py), line 70)
-- `prepare(repository: Any, *, submission_id: str, block_id: str, version_id: str, submitted_as: str, practice_item_id: str, session_id: str) -> Prepared` ([source](../../../../../../src/learnloop/pads/submission.py), line 88) — Check one submission and freeze its text (raises :class:`SubmissionRefused`).
-- `record(repository: Any, prepared: Prepared, *, attempt_id: str | None, teach_back_id: str | None, clock: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/submission.py), line 135) — Write the submission's row once (a concurrent retry that wrote it first wins); returns the row.
-- `tags(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/pads/submission.py), line 154) — Each block's submissions for ``pad.get`` (the "submitted · …" tag), each saying whether it froze the block's current words or an earlier version.
+- `class SubmissionRefused(Exception)` ([source](../../../../../../src/learnloop/pads/submission.py), line 49)
+  - `__init__(self, code: str, message: str, details: dict[str, Any] | None=None) -> None` (line 50; internal)
+- `class Prepared` ([source](../../../../../../src/learnloop/pads/submission.py), line 56) — A block version cleared for hand-off, or the row of a submission already made (``existing``).
+- `request_hash(*, block_id: str, version_id: str, submitted_as: str, practice_item_id: str, session_id: str) -> str` ([source](../../../../../../src/learnloop/pads/submission.py), line 71)
+- `prepare(repository: Any, *, submission_id: str, block_id: str, version_id: str, submitted_as: str, practice_item_id: str, session_id: str) -> Prepared` ([source](../../../../../../src/learnloop/pads/submission.py), line 89) — Check one submission and freeze its text (raises :class:`SubmissionRefused`).
+- `record(repository: Any, prepared: Prepared, *, attempt_id: str | None, teach_back_id: str | None, clock: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/submission.py), line 136) — Write the submission's row once (a concurrent retry that wrote it first wins); returns the row.
+- `tags(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/pads/submission.py), line 155) — Each block's submissions for ``pad.get`` (the "submitted · …" tag), each saying whether it froze the block's current words or an earlier version.
 
 ### Module constants
 
 - `SUBMITTABLE` ([src/learnloop/pads/submission.py](../../../../../../src/learnloop/pads/submission.py), line 37)
-- `ENTRY_SURFACE` ([src/learnloop/pads/submission.py](../../../../../../src/learnloop/pads/submission.py), line 44)
-- `QUOTED_MESSAGE` ([src/learnloop/pads/submission.py](../../../../../../src/learnloop/pads/submission.py), line 45)
+- `ENTRY_SURFACE` ([src/learnloop/pads/submission.py](../../../../../../src/learnloop/pads/submission.py), line 45)
+- `QUOTED_MESSAGE` ([src/learnloop/pads/submission.py](../../../../../../src/learnloop/pads/submission.py), line 46)
 
 ### Explicit exports
 
@@ -86,7 +86,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_answered_item(connection: Any, pad: dict[str, Any], version: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/pads/submission.py), line 76) — The item this block may be "my answer to": its check cell's, else its problem pad's.
+- `_answered_item(connection: Any, pad: dict[str, Any], version: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/pads/submission.py), line 77) — The item this block may be "my answer to": its check cell's, else its problem pad's.
 
 ## Who imports or calls it
 
@@ -94,6 +94,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `tags`; statically calls `tags`
+- [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] — imports `module`; statically calls `SubmissionRefused`, `prepare`, `record`
 - [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]] — imports `module`; statically calls `prepare`, `record`
 
 ## Dependencies
@@ -118,7 +119,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]].
+Static participation evidence comes from [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]], [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

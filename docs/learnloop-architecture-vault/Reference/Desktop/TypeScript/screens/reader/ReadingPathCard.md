@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/ReadingPathCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/ReadingPathCard.tsx) |
-| Source lines | 310 |
+| Source lines | 339 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -50,42 +50,45 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > [!success] ACTIVE
 > A static TypeScript import path reaches this file from the Vite entry src/main.tsx.
 >
-> Build/entry chain: [[Reference/Desktop/TypeScript/main|src/main.tsx]] → [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] → [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] → [[Reference/Desktop/TypeScript/screens/desks/windows/SourceWindow|src/screens/desks/windows/SourceWindow.tsx]] → [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] → [[Reference/Desktop/TypeScript/screens/reader/ReadingPathCard|src/screens/reader/ReadingPathCard.tsx]]
+> Build/entry chain: [[Reference/Desktop/TypeScript/main|src/main.tsx]] → [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] → [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] → [[Reference/Desktop/TypeScript/screens/desks/useWb3Desk|src/screens/desks/useWb3Desk.ts]] → [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] → [[Reference/Desktop/TypeScript/screens/reader/ReadingPathCard|src/screens/reader/ReadingPathCard.tsx]]
 
 ## Public API
 
-- `export interface ReadingPathCardProps` — interface, line 32
-- `export function ReadingPathCard(` — function, line 53
+- `export interface ReadingPathCardProps` — interface, line 33
+- `export function ReadingPathCard(` — function, line 55
 
 ## Internal implementation anchors
 
-- `const LINK =` — const, line 27
-- `let askedOnReaderEntry = false` — let, line 51
-- `const jump = (spanId: string, sectionId: string)` — const, line 54
-- `const shown = useRef(extractionId)` — const, line 59
-- `const cardRef = useRef<HTMLDivElement | null>(null)` — const, line 60
-- `const read = useCallback(async (params:` — const, line 62
-- `const asked = extractionId` — const, line 63
-- `const result = await api.readerReadingPath(` — const, line 65
-- `const okAsked = useAiOkAsked()` — const, line 82
-- `const waitingForOk = path?.status === "failed" && path.reason === WAITING_FOR_OK` — const, line 83
-- `const wasAsked = useRef(okAsked)` — const, line 89
-- `const whenLive = useWhenLive()` — const, line 97
-- `let cancelled = false` — let, line 100
-- `const timer = window.setTimeout(()` — const, line 101
-- `const refreshedFor = useRef(refreshKey)` — const, line 116
-- `let cancelled = false` — let, line 120
-- `const timer = window.setTimeout(()` — const, line 121
-- `const chooseDepth = async (depth: ReadingPathDepth)` — const, line 128
-- `const result = await api.readerReadingPathSetDepth(` — const, line 131
-- `const choose = async (section: ReadingPathSectionDto, choice: ReadingPathChoice)` — const, line 143
-- `const result = await api.readerReadingPathOverride(` — const, line 147
-- `const askDepth = path.status === "ask_depth" || choosing` — const, line 167
-- `const exercises = exercisesWorthTrying(path)` — const, line 168
-- `function nextLine(text: string, title: string | undefined): string` — function, line 256
-- `const words = sectionWords(title)` — const, line 258
-- `function SectionRow(` — function, line 262
-- `const offered = offeredChoice(section)` — const, line 272
+- `const LINK =` — const, line 28
+- `let askedOnReaderEntry = false` — let, line 53
+- `const jump = (spanId: string, sectionId: string)` — const, line 56
+- `const shown = useRef(extractionId)` — const, line 62
+- `const cardRef = useRef<HTMLDivElement | null>(null)` — const, line 63
+- `const enabled = map?.enabled !== false` — const, line 64
+- `const read = useCallback(async (params:` — const, line 66
+- `const asked = extractionId` — const, line 68
+- `const result = await api.readerReadingPath(` — const, line 70
+- `const okAsked = useAiOkAsked()` — const, line 94
+- `const waitingForOk = path?.status === "failed" && path.reason === WAITING_FOR_OK` — const, line 95
+- `const wasAsked = useRef(okAsked)` — const, line 101
+- `const whenLive = useWhenLive()` — const, line 109
+- `let cancelled = false` — let, line 112
+- `const timer = window.setTimeout(()` — const, line 113
+- `const refreshedFor = useRef(refreshKey)` — const, line 128
+- `let cancelled = false` — let, line 132
+- `const timer = window.setTimeout(()` — const, line 133
+- `const chooseDepth = async (depth: ReadingPathDepth)` — const, line 140
+- `const result = await api.readerReadingPathSetDepth(` — const, line 143
+- `const choose = async (section: ReadingPathSectionDto, choice: ReadingPathChoice)` — const, line 155
+- `const result = await api.readerReadingPathOverride(` — const, line 159
+- `const status = path?.status === "judging" || path?.status === "pending" ? ( <Faint style=` — const, line 168
+- `const spanId = exercise.spanIds[0] ?? map.sections.find((section)` — const, line 189
+- `const askDepth = path.status === "ask_depth" || choosing` — const, line 208
+- `const exercises = exercisesWorthTrying(path)` — const, line 209
+- `function nextLine(text: string, title: string | undefined): string` — function, line 285
+- `const words = sectionWords(title)` — const, line 287
+- `function SectionRow(` — function, line 291
+- `const offered = offeredChoice(section)` — const, line 301
 
 ## Who imports or calls it
 
@@ -105,6 +108,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `Card`, `FONT_MONO`, `Faint`, `Pill`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`
 - [[Reference/Desktop/TypeScript/screens/desks/lifecycle|src/screens/desks/lifecycle.tsx]] — import-or-re-export; imports `useWhenLive`
+- [[Reference/Desktop/TypeScript/screens/reader/ReadingPathMap|src/screens/reader/ReadingPathMap.tsx]] — import-or-re-export; imports `ReadingPathMap`, `ReadingPathMapContext`
 - [[Reference/Desktop/TypeScript/screens/reader/readerShared|src/screens/reader/readerShared.ts]] — import-or-re-export; imports `sectionWords`
 - [[Reference/Desktop/TypeScript/screens/reader/readingPath|src/screens/reader/readingPath.ts]] — import-or-re-export; imports `COPY`, `READING_PATH_POLL_MS`, `READING_PATH_REFRESH_MS`, `WAITING_FOR_OK`, `depthSourceLine`, `exercisesWorthTrying`, `offeredChoice`, `pathHeading`, `reasonIsModels`, `shouldPoll`
 - [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]] — import-or-re-export; imports `MeaningLabel`

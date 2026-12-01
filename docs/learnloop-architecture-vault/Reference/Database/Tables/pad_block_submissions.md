@@ -16,9 +16,9 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/266_reader_workbench_pads.sql"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/db/stores/pad_ledgers.py"
   - "src/learnloop/db/stores/pad_reads.py"
-  - "src/learnloop/knowledge_map/transparency.py"
   - "src/learnloop/pads/submission.py"
 tags:
   - "learnloop/database/table"
@@ -93,8 +93,8 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/stores/pad_reads.py`
-- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/api/dto.ts](../../../../../../apps/learnloop-tauri/src/api/dto.ts) |
-| Source lines | 11830 |
+| Source lines | 11836 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/api/_area|TypeScript/api]] |
 | Refactor status | `ACTIVE` |
@@ -971,56 +971,56 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type CheckSubmitDto = Record<string, unknown> &` — type, line 11303
 - `export type CompanionAskSurface = "desk" | "reader" | "lesson" | "notebook"` — type, line 11313
 - `export interface CompanionAskInput extends ReaderAskInput` — interface, line 11317
-- `export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired"` — type, line 11330
-- `export interface PolledJobErrorDto` — interface, line 11332
-- `export interface CompanionAskJobDto` — interface, line 11340
-- `export type SearchScope = "sources" | "passages" | "notes" | "pads" | "threads" | "exchanges"` — type, line 11369
-- `export interface SearchEverythingInput` — interface, line 11371
-- `export interface SearchRowBase` — interface, line 11381
-- `export interface SearchSourceRowDto extends SearchRowBase` — interface, line 11387
-- `export interface SearchPassageRowDto extends SearchRowBase` — interface, line 11391
-- `export type SearchNoteRowDto = SearchRowBase & ( |` — type, line 11395
-- `export interface SearchPadRowDto extends SearchRowBase` — interface, line 11402
-- `export interface SearchThreadRowDto extends SearchRowBase` — interface, line 11407
-- `export interface SearchExchangeRowDto extends SearchRowBase` — interface, line 11411
-- `export interface SearchGroupDto` — interface, line 11416
-- `export interface SearchEverythingDto` — interface, line 11433
-- `export interface SearchJobDto` — interface, line 11446
-- `export type NotebookOwner = `pad:$` — type, line 11461
-- `export interface NotebookOpenInput` — interface, line 11463
-- `export type NotebookSessionState = "starting" | "ready" | "restarting" | "stopping" | "stopped" | "failed"` — type, line 11471
-- `export interface NotebookSessionDto` — interface, line 11473
-- `export interface NotebookLessonDto` — interface, line 11500
-- `export interface NotebookCellRunDto` — interface, line 11506
-- `export interface NotebookCellInput` — interface, line 11512
-- `export interface NotebookReleaseDto` — interface, line 11517
-- `export interface NotebookRunCellsDto` — interface, line 11523
-- `export interface DeliverablePathViewDto` — interface, line 11534
-- `export type GoalLensStatus = DeliverablePathViewDto["status"] | "not_a_deliverable"` — type, line 11557
-- `export interface GoalLensGoalDto` — interface, line 11559
-- `export type GoalLensDepth = ReadingPathDepth` — type, line 11571
-- `export interface GoalSectionRefDto` — interface, line 11574
-- `export interface GoalBandLoDto` — interface, line 11583
-- `export interface GoalChoicesDto` — interface, line 11601
-- `export interface GoalBandDto` — interface, line 11607
-- `export type GoalLensInput = |` — type, line 11643
-- `export type GoalLensLevel = "core" | "supporting" | "later" | "already_shown" | "skippable" | "partial" | "unmapped"` — type, line 11648
-- `export type GoalLensReasonKey = | "primary" | "prerequisite" | "alternate" | "another_treatment" | "applies" | "mentions" | "learner_about" | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "n…` — type, line 11650
-- `export interface GoalLensSectionDto` — interface, line 11656
-- `export interface GoalLensDto` — interface, line 11686
-- `export interface GoalSectionChoiceInput` — interface, line 11700
-- `export interface GoalSectionChoiceDto` — interface, line 11709
-- `export interface InkStrokeDto` — interface, line 11719
-- `export type InkOwnerDto = |` — type, line 11726
-- `export interface InkEraseInput` — interface, line 11732
-- `export interface InkEraseDto` — interface, line 11741
-- `export interface InkSaveInput` — interface, line 11748
-- `export interface InkSaveDto` — interface, line 11760
-- `export type InkConfidenceLabel = "may_be_wrong" | "nothing_read"` — type, line 11769
-- `export interface InkOwnerViewDto` — interface, line 11771
-- `export interface InkListDto` — interface, line 11794
-- `export interface InkReadingDto` — interface, line 11801
-- `export interface InkTranscribeJobDto` — interface, line 11820
+- `export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired"` — type, line 11336
+- `export interface PolledJobErrorDto` — interface, line 11338
+- `export interface CompanionAskJobDto` — interface, line 11346
+- `export type SearchScope = "sources" | "passages" | "notes" | "pads" | "threads" | "exchanges"` — type, line 11375
+- `export interface SearchEverythingInput` — interface, line 11377
+- `export interface SearchRowBase` — interface, line 11387
+- `export interface SearchSourceRowDto extends SearchRowBase` — interface, line 11393
+- `export interface SearchPassageRowDto extends SearchRowBase` — interface, line 11397
+- `export type SearchNoteRowDto = SearchRowBase & ( |` — type, line 11401
+- `export interface SearchPadRowDto extends SearchRowBase` — interface, line 11408
+- `export interface SearchThreadRowDto extends SearchRowBase` — interface, line 11413
+- `export interface SearchExchangeRowDto extends SearchRowBase` — interface, line 11417
+- `export interface SearchGroupDto` — interface, line 11422
+- `export interface SearchEverythingDto` — interface, line 11439
+- `export interface SearchJobDto` — interface, line 11452
+- `export type NotebookOwner = `pad:$` — type, line 11467
+- `export interface NotebookOpenInput` — interface, line 11469
+- `export type NotebookSessionState = "starting" | "ready" | "restarting" | "stopping" | "stopped" | "failed"` — type, line 11477
+- `export interface NotebookSessionDto` — interface, line 11479
+- `export interface NotebookLessonDto` — interface, line 11506
+- `export interface NotebookCellRunDto` — interface, line 11512
+- `export interface NotebookCellInput` — interface, line 11518
+- `export interface NotebookReleaseDto` — interface, line 11523
+- `export interface NotebookRunCellsDto` — interface, line 11529
+- `export interface DeliverablePathViewDto` — interface, line 11540
+- `export type GoalLensStatus = DeliverablePathViewDto["status"] | "not_a_deliverable"` — type, line 11563
+- `export interface GoalLensGoalDto` — interface, line 11565
+- `export type GoalLensDepth = ReadingPathDepth` — type, line 11577
+- `export interface GoalSectionRefDto` — interface, line 11580
+- `export interface GoalBandLoDto` — interface, line 11589
+- `export interface GoalChoicesDto` — interface, line 11607
+- `export interface GoalBandDto` — interface, line 11613
+- `export type GoalLensInput = |` — type, line 11649
+- `export type GoalLensLevel = "core" | "supporting" | "later" | "already_shown" | "skippable" | "partial" | "unmapped"` — type, line 11654
+- `export type GoalLensReasonKey = | "primary" | "prerequisite" | "alternate" | "another_treatment" | "applies" | "mentions" | "learner_about" | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "n…` — type, line 11656
+- `export interface GoalLensSectionDto` — interface, line 11662
+- `export interface GoalLensDto` — interface, line 11692
+- `export interface GoalSectionChoiceInput` — interface, line 11706
+- `export interface GoalSectionChoiceDto` — interface, line 11715
+- `export interface InkStrokeDto` — interface, line 11725
+- `export type InkOwnerDto = |` — type, line 11732
+- `export interface InkEraseInput` — interface, line 11738
+- `export interface InkEraseDto` — interface, line 11747
+- `export interface InkSaveInput` — interface, line 11754
+- `export interface InkSaveDto` — interface, line 11766
+- `export type InkConfidenceLabel = "may_be_wrong" | "nothing_read"` — type, line 11775
+- `export interface InkOwnerViewDto` — interface, line 11777
+- `export interface InkListDto` — interface, line 11800
+- `export interface InkReadingDto` — interface, line 11807
+- `export interface InkTranscribeJobDto` — interface, line 11826
 
 ## Internal implementation anchors
 
@@ -1168,7 +1168,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/companion/companionFigures|src/screens/desks/companion/companionFigures.tsx]] — import-or-re-export: `FigureViewDto`; references `FigureViewDto`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/model|src/screens/desks/companion/model.ts]] — import-or-re-export: `CompanionDock`; references `CompanionDock`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/GoalBand|src/screens/desks/goal/GoalBand.tsx]] — import-or-re-export: `GoalBandDto`, `GoalsListSnapshot`, `ReadingPathDepth`; references `GoalBandDto`, `GoalsListSnapshot`, `ReadingPathDepth`
-- [[Reference/Desktop/TypeScript/screens/desks/goal/GoalLayer|src/screens/desks/goal/GoalLayer.tsx]] — import-or-re-export: `DeliverableSectionDto`; references `DeliverableSectionDto`
+- [[Reference/Desktop/TypeScript/screens/desks/goal/GoalLayer|src/screens/desks/goal/GoalLayer.tsx]] — import-or-re-export: `DeliverableSectionDto`, `GoalBandDto`; references `DeliverableSectionDto`, `GoalBandDto`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/PathView|src/screens/desks/goal/PathView.tsx]] — import-or-re-export: `DeliverableSectionDto`, `GoalBandDto`, `GoalBandLoDto`, `GoalLensSectionDto`, `ReadingPathDepth`; references `DeliverableSectionDto`, `GoalBandDto`, `GoalBandLoDto`, `GoalLensSectionDto`, `ReadingPathDepth`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/controller|src/screens/desks/goal/controller.ts]] — import-or-re-export: `DeliverablePathChoice`, `GoalBandDto`, `GoalChoicesDto`, `GoalLensDto`, `GoalLensInput`, `GoalLensSectionDto`, `GoalSectionChoiceDto`, `GoalSectionChoiceInput`, `GoalsListSnapshot`, `ReadingPathDepth`; references `DeliverablePathChoice`, `GoalBandDto`, `GoalChoicesDto`, `GoalLensDto`, `GoalLensInput`, `GoalLensSectionDto`, `GoalSectionChoiceDto`, `GoalSectionChoiceInput`, `GoalsListSnapshot`, `ReadingPathDepth`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/marks|src/screens/desks/goal/marks.tsx]] — import-or-re-export: `GoalBandDto`; references `GoalBandDto`
@@ -1208,6 +1208,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `CorrespondentFigureDto`, `CorrespondentSectionDto`, `FigurePassageDto`, `FigureViewDto`, `LibraryAskEntry`, `LibraryHitDto`, `PassageTarget`, `ProposedItemDto`, `ReaderAnnotationPlacementDto`, `ReaderAnswerMode`, `ReaderArcDto`, `ReaderCoachLintDto`, `ReaderCueDto`, `ReaderDisposition`, `ReaderGuidePlanDto`, `ReaderGuideSectionDto`, `ReaderImportExerciseInput`, `ReaderIntentActionDto`, `ReaderPdfViewDto`, `ReaderPresetReceiptDto`, `ReaderPromptContractDto`, `ReaderRenderBlockDto`, `ReaderRenderViewDto`, `ReaderWatchPlanDto`, `ReadingPathExerciseDto`, `SourceIdentity`, `SourceLibraryCard`; references `CorrespondentFigureDto`, `CorrespondentSectionDto`, `FigurePassageDto`, `FigureViewDto`, `LibraryAskEntry`, `LibraryHitDto`, `PassageTarget`, `ProposedItemDto`, `ReaderAnnotationPlacementDto`, `ReaderAnswerMode`, `ReaderArcDto`, `ReaderCoachLintDto`, `ReaderCueDto`, `ReaderDisposition`, `ReaderGuidePlanDto`, `ReaderGuideSectionDto`, `ReaderImportExerciseInput`, `ReaderIntentActionDto`, `ReaderPdfViewDto`, `ReaderPresetReceiptDto`, `ReaderPromptContractDto`, `ReaderRenderBlockDto`, `ReaderRenderViewDto`, `ReaderWatchPlanDto`, `ReadingPathExerciseDto`, `SourceIdentity`, `SourceLibraryCard`
 - [[Reference/Desktop/TypeScript/screens/desks/source/types|src/screens/desks/source/types.ts]] — import-or-re-export: `SourceLibraryCard`; references `SourceLibraryCard`
 - [[Reference/Desktop/TypeScript/screens/desks/store|src/screens/desks/store.ts]] — import-or-re-export: `DeskOpDto`, `DeskStateDto`, `PadBlockSubmissionDto`, `PadOpDto`, `PadViewDto`, `WriteOpResultDto`; references `DeskOpDto`, `DeskStateDto`, `PadBlockSubmissionDto`, `PadOpDto`, `PadViewDto`, `WriteOpResultDto`
+- [[Reference/Desktop/TypeScript/screens/desks/useWb3Desk|src/screens/desks/useWb3Desk.ts]] — import-or-re-export: `PadOpDto`; references `PadOpDto`
 - [[Reference/Desktop/TypeScript/screens/desks/video/ChaptersPanel|src/screens/desks/video/ChaptersPanel.tsx]] — import-or-re-export: `ChaptersJobDto`, `VideoChapterDto`; references `ChaptersJobDto`, `VideoChapterDto`
 - [[Reference/Desktop/TypeScript/screens/desks/video/VideoWindow|src/screens/desks/video/VideoWindow.tsx]] — import-or-re-export: `VideoChapterDto`; references `VideoChapterDto`
 - [[Reference/Desktop/TypeScript/screens/desks/video/desk|src/screens/desks/video/desk.ts]] — import-or-re-export: `ChaptersJobDto`, `CorrespondentsDto`, `FollowAlongDto`, `VideoChapterDto`; references `ChaptersJobDto`, `CorrespondentsDto`, `FollowAlongDto`, `VideoChapterDto`
@@ -1257,6 +1258,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderNotes|src/screens/reader/ReaderNotes.tsx]] — import-or-re-export: `NoteHitDto`, `NoteLinkDto`, `NoteMarksDto`, `NotesContractDto`; references `NoteHitDto`, `NoteLinkDto`, `NoteMarksDto`, `NotesContractDto`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderWorkingPosture|src/screens/reader/ReaderWorkingPosture.tsx]] — import-or-re-export: `PassageTarget`, `WorkbenchSessionDto`; references `PassageTarget`, `WorkbenchSessionDto`
 - [[Reference/Desktop/TypeScript/screens/reader/ReadingPathCard|src/screens/reader/ReadingPathCard.tsx]] — import-or-re-export: `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `ReadingPathExerciseDto`, `ReadingPathSectionDto`; references `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `ReadingPathExerciseDto`, `ReadingPathSectionDto`
+- [[Reference/Desktop/TypeScript/screens/reader/ReadingPathMap|src/screens/reader/ReadingPathMap.tsx]] — import-or-re-export: `ReaderGuideSectionDto`, `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `ReadingPathExerciseDto`, `ReadingPathSectionDto`; references `ReaderGuideSectionDto`, `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `ReadingPathExerciseDto`, `ReadingPathSectionDto`
 - [[Reference/Desktop/TypeScript/screens/reader/RecapCard|src/screens/reader/RecapCard.tsx]] — import-or-re-export: `ReaderRecapCardDto`; references `ReaderRecapCardDto`
 - [[Reference/Desktop/TypeScript/screens/reader/ScopeFromPassage|src/screens/reader/ScopeFromPassage.tsx]] — import-or-re-export: `DeliverableScopeDto`; references `DeliverableScopeDto`
 - [[Reference/Desktop/TypeScript/screens/reader/TutorAnswer|src/screens/reader/TutorAnswer.tsx]] — import-or-re-export: `PracticeRequestDto`, `ReaderTutorButtonDto`, `SourceToolRequestDto`; references `PracticeRequestDto`, `ReaderTutorButtonDto`, `SourceToolRequestDto`

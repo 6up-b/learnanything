@@ -21,9 +21,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/material_view.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/adaptive_difficulty/report.py"
-  - "src/learnloop/adherence/ignition.py"
   - "src/learnloop/attempts/salience_firewall.py"
   - "src/learnloop/cli/field_classification.py"
+  - "src/learnloop/cli/surfaces.py"
   - "src/learnloop/content/authoring/exercise_authoring.py"
   - "src/learnloop/content/authoring/item_authoring.py"
   - "src/learnloop/content/sources/source_deletion.py"
@@ -127,9 +127,9 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/adaptive_difficulty/material_view.py`
-- `src/learnloop/adherence/ignition.py`
 - `src/learnloop/cli/field_classification.py`
 - `src/learnloop/companion/search.py`
+- `src/learnloop/daily_plan/adherence/ignition.py`
 - `src/learnloop/db/stores/activity.py`
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/db/stores/workbench.py`

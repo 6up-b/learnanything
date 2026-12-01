@@ -3799,6 +3799,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_need_then_a_queue_on_one_attempt_keeps_both_decisions`
   - `test_a_served_probe_records_its_probability_over_the_composed_queue`
 - [tests/test_voi_v2.py](../../../../../../tests/test_voi_v2.py) — direct import
+- [tests/test_wb3_source_flow.py](../../../../../../tests/test_wb3_source_flow.py) — direct import
 - [tests/test_why_reader.py](../../../../../../tests/test_why_reader.py) — direct import
 - [tests/test_why_real_cases.py](../../../../../../tests/test_why_real_cases.py) — direct import
 - [tests/test_workbench_assistance.py](../../../../../../tests/test_workbench_assistance.py) — direct import

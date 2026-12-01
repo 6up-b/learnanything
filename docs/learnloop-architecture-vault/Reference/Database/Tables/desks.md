@@ -16,14 +16,14 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/262_reader_workbench_foundations.sql"
-  - "src/learnloop/adherence/ambient.py"
-  - "src/learnloop/adherence/ignition.py"
+  - "src/learnloop/attempts/reactions.py"
   - "src/learnloop/companion/asks.py"
   - "src/learnloop/companion/history.py"
   - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
   - "src/learnloop/curriculum/goal_lens.py"
-  - "src/learnloop/db/stores/desks.py"
+  - "src/learnloop/daily_plan/adherence/ambient.py"
+  - "src/learnloop/daily_plan/adherence/ignition.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -86,13 +86,13 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/adherence/ambient.py`
-- `src/learnloop/adherence/ignition.py`
+- `src/learnloop/attempts/reactions.py`
 - `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
+- `src/learnloop/daily_plan/adherence/ambient.py`
+- `src/learnloop/daily_plan/adherence/ignition.py`
 - `src/learnloop/db/stores/desks.py`
 - `src/learnloop/desks/posture.py`
-- `src/learnloop/practice/reactions.py`
 
 ### Direct SQL writers
 

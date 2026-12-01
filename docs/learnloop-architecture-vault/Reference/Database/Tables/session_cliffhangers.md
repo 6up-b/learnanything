@@ -16,7 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
-  - "src/learnloop/adherence/cliffhangers.py"
+  - "src/learnloop/daily_plan/adherence/cliffhangers.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -79,11 +79,11 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/adherence/cliffhangers.py`
+- `src/learnloop/daily_plan/adherence/cliffhangers.py`
 
 ### Direct SQL writers
 
-- `src/learnloop/adherence/cliffhangers.py`
+- `src/learnloop/daily_plan/adherence/cliffhangers.py`
 
 ### Upstream callers of the repository access surface
 

@@ -21,9 +21,9 @@ source_paths:
   - "src/learnloop/cli/curriculum.py"
   - "src/learnloop/content/sources/exam_material.py"
   - "src/learnloop/curriculum/goal_lens.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/daily_plan/lesson_suggestion.py"
-  - "src/learnloop/data_capture/reading_exposures.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -102,12 +102,12 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/db/stores/data_capture.py`
 - `src/learnloop/db/stores/section_coverage.py`
 - `src/learnloop/desks/posture.py`
 - `src/learnloop/figures/help.py`
-- `src/learnloop/knowledge_map/transparency.py`
 - `src/learnloop/passage_union/union.py`
 - `src/learnloop/source_retrieval/deliverable_path.py`
 - `src/learnloop/source_retrieval/section_coverage.py`

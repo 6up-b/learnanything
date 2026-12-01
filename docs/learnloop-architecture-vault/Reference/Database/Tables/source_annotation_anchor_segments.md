@@ -18,6 +18,7 @@ source_paths:
   - "migrations/090_source_annotations.sql"
   - "src/learnloop/db/stores/reader.py"
   - "src/learnloop/pads/salience.py"
+  - "src/learnloop/reader/flow_scaffolds.py"
   - "src/learnloop/source_retrieval/vault_notes.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/reader/annotations.py"
@@ -92,6 +93,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/db/stores/reader.py`
 - `src/learnloop/pads/salience.py`
+- `src/learnloop/reader/flow_scaffolds.py`
 - `src/learnloop/source_retrieval/vault_notes.py`
 
 ### Direct SQL writers

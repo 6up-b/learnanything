@@ -47,73 +47,89 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py) |
-| Source lines | 569 |
+| Source lines | 746 |
 | Owning package | [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CreatePad(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 45)
-- `class SetTitle(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 54)
-- `class Keep(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 60)
-- `class Unkeep(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 65)
-- `class InsertBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 70)
-- `class KeepBoth(WireModel)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 82) — Where a stale edit's words go instead of being lost (spec §3.5): a new block, client-minted, right after the block's current head, marked with what it conflicted with.
-- `class EditBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 92)
-- `class RemoveBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 104)
-- `class MoveBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 111)
-- `class LiftOut(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 119)
-- `class LinkAnchor(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 131)
-- `class UnlinkAnchor(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 144)
-- `class EraseInk(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 153) — The pen's barrel button over an ink block's strokes: a tombstone over their ids (``pads.ink``).
-- `class PadNotFound(LookupError)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 196)
-- `pad_view(repository: Any, pad_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 243) — ``pad.get``: the pad, its standing blocks in order (removed blocks left out) and their links.
-- `pad_list(repository: Any, *, desk_id: str | None=None, query: str | None=None, kept: bool | None=None, cursor: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 276) — ``pad.list``: pads most recently changed first, a page at a time, each with its first line.
-- `key_between(a: str | None, b: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 323) — A position key strictly between ``a`` and ``b`` (either may be None: before or after everything).
-- `apply_pad_ops(repository: Any, *, client_id: str, seq: int, pad_id: str, ops: list[Any], clock: Any=None, check_material: Callable[[], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 546) — ``pad.apply``: one batch on one pad, applied once and in order (``learnloop.desks.protocol``).
+- `class CreatePad(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 48)
+- `class SetTitle(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 57)
+- `class Keep(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 63)
+- `class Unkeep(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 68)
+- `class InsertBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 73)
+- `class KeepBoth(WireModel)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 85) — Where a stale edit's words go instead of being lost (spec §3.5): a new block, client-minted, right after the block's current head, marked with what it conflicted with.
+- `class EditBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 95)
+- `class RemoveBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 107)
+- `class MoveBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 114)
+- `class LiftOut(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 122)
+- `class LinkAnchor(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 134)
+- `class UnlinkAnchor(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 147)
+- `class EraseInk(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 156) — The pen's barrel button over an ink block's strokes: a tombstone over their ids (``pads.ink``).
+- `class TransformBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 168) — Atomic ``Turn Into`` (WB3 WC5): transform an editable block's kind in place while preserving ``block_id``, ``supersedes_id`` lineage, and every ``pad_block_anchors`` link.
+- `class PadNotFound(LookupError)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 213)
+- `compute_stale_upstream(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 260) — Deterministic Marimo-style stale-upstream detection (WB3 WC2, zero model calls).
+- `pad_view(repository: Any, pad_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 334) — ``pad.get``: the pad, its standing blocks in order (removed blocks left out) and their links.
+- `pad_list(repository: Any, *, desk_id: str | None=None, query: str | None=None, kept: bool | None=None, cursor: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 389) — ``pad.list``: pads most recently changed first, a page at a time, each with its first line.
+- `key_between(a: str | None, b: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 436) — A position key strictly between ``a`` and ``b`` (either may be None: before or after everything).
+- `apply_pad_ops(repository: Any, *, client_id: str, seq: int, pad_id: str, ops: list[Any], clock: Any=None, check_material: Callable[[], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 720) — ``pad.apply``: one batch on one pad, applied once and in order (``learnloop.desks.protocol``).
 
 ### Module constants
 
-- `EDITABLE_KINDS` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 36)
-- `PAGE_SIZE` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 38)
-- `PAD_OPS` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 171)
-- `_DIGITS` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 302)
+- `EDITABLE_KINDS` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 38)
+- `PAGE_SIZE` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 41)
+- `PAD_OPS` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 188)
+- `_DIGITS` ([src/learnloop/pads/blocks.py](../../../../../../src/learnloop/pads/blocks.py), line 415)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `BlockKind`
 - `EDITABLE_KINDS`
 - `PAD_OPS`
 - `PAGE_SIZE`
 - `PadNotFound`
 - `PadOp`
+- `Provenance`
+- `TransformBlock`
 - `apply_pad_ops`
+- `compute_stale_upstream`
+- `key_between`
 - `pad_list`
 - `pad_view`
 
 ## Internal implementation anchors
 
-- `class _Op(WireModel)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 41)
-- `_block_out(head: dict[str, Any], created: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 180)
-- `_pad_out(row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 189)
-- `class _Places` ([source](../../../../../../src/learnloop/pads/blocks.py), line 200) — Where a link points, enough to open it with no window of that source open (review finding 13): the source the reading belongs to (a ``ContentRef``'s ``source_id``), and on a transcript the cue's start (``t``, a video reference's time).
-- `_inherited_anchors(connection: Any, heads: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 224) — Links a lifted block carries from the block it was lifted out of, where a lift made before links moved with the words left them on the stub: shown on the lifted block, read-only (``inherited_from_block_id`` names the stub's block, whose link events they are).
-- `_midpoint(a: str, b: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 305)
-- `_key_after(connection: Any, pad_id: str, head: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 331) — A key right after ``head`` in its pad, before the next block; the head's own key when the next block shares it (equal keys order by block id: as close as the keys allow).
-- `_keep_both(connection: Any, pad_id: str, client_id: str, op: EditBlock, head: dict[str, Any], base: dict[str, Any], now: str, heads: dict[str, str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 344) — A stale edit's words as a block of their own right after the current head; the head is left as it is.
-- `_version_id(connection: Any, minted: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 371)
-- `_current_head(connection: Any, pad_id: str, block_id: str, expected: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 379)
-- `_successor(head: dict[str, Any], version_id: str, client_id: str, now: str, **changes: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 390)
-- `_apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str, heads: dict[str, str], versions: dict[str, int]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/pads/blocks.py), line 398)
+- `class _Op(WireModel)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 44)
+- `_block_out(head: dict[str, Any], created: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 197)
+- `_pad_out(row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 206)
+- `class _Places` ([source](../../../../../../src/learnloop/pads/blocks.py), line 217) — Where a link points, enough to open it with no window of that source open (review finding 13): the source the reading belongs to (a ``ContentRef``'s ``source_id``), and on a transcript the cue's start (``t``, a video reference's time).
+- `_inherited_anchors(connection: Any, heads: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 241) — Links a lifted block carries from the block it was lifted out of, where a lift made before links moved with the words left them on the stub: shown on the lifted block, read-only (``inherited_from_block_id`` names the stub's block, whose link events they are).
+- `_active_sync_canonical(connection: Any, block_id: str) -> str | None` ([source](../../../../../../src/learnloop/pads/blocks.py), line 305) — Resolve an active ``pad_block_syncs`` row for ``ref_block_id`` -> ``canonical_block_id``.
+- `_sync_peer_count(connection: Any, canonical_block_id: str) -> int` ([source](../../../../../../src/learnloop/pads/blocks.py), line 321)
+- `_midpoint(a: str, b: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 418)
+- `_key_after(connection: Any, pad_id: str, head: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 444) — A key right after ``head`` in its pad, before the next block; the head's own key when the next block shares it (equal keys order by block id: as close as the keys allow).
+- `_keep_both(connection: Any, pad_id: str, client_id: str, op: EditBlock, head: dict[str, Any], base: dict[str, Any], now: str, heads: dict[str, str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 457) — A stale edit's words as a block of their own right after the current head; the head is left as it is.
+- `_version_id(connection: Any, minted: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 484)
+- `_current_head(connection: Any, pad_id: str, block_id: str, expected: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 492)
+- `_successor(head: dict[str, Any], version_id: str, client_id: str, now: str, **changes: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 503)
+- `_apply_anchor_or_ink_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str, heads: dict[str, str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 511)
+- `_apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str, heads: dict[str, str], versions: dict[str, int]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/pads/blocks.py), line 547)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `key_between`; statically calls `key_between`
+- [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]] — imports `PadNotFound`; statically calls `PadNotFound`
+- [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]] — imports `key_between`; statically calls `key_between`
+- [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] — imports `key_between`; statically calls `key_between`
+- [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] — imports `EDITABLE_KINDS`, `key_between`; statically calls `key_between`
 - [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]] — imports `PadNotFound`, `PadOp`, `apply_pad_ops`, `pad_list`, `pad_view`; statically calls `apply_pad_ops`, `pad_list`, `pad_view`
+- [[Reference/Modules/learnloop_sidecar/handlers/pads_v3|learnloop_sidecar.handlers.pads_v3]] — imports `PadNotFound`
 
 ## Dependencies
 
@@ -142,7 +158,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]].
+Static participation evidence comes from [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]], [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]], [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]], [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]], [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -168,6 +184,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reader_rd4_emission.py](../../../../../../tests/test_reader_rd4_emission.py) — direct import
   - `test_a_lift_made_before_links_moved_still_carries_them`
   - `test_a_lift_out_takes_the_blocks_links_and_its_quotes_with_its_words`
+- [tests/test_wb3_pads_craft.py](../../../../../../tests/test_wb3_pads_craft.py) — direct import
+  - `test_depends_on_block_ids_stale_detection_and_acknowledgement`
+  - `test_pad_block_syncs_edit_routing_keep_both_and_unlink`
+  - `test_salience_clicker_drop_list_and_promotions`
+  - `test_transform_block_preserves_lineage_and_anchors`
 
 ## Modification guidance
 

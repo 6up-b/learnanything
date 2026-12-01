@@ -16,8 +16,9 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
-  - "src/learnloop/adherence/rings.py"
   - "src/learnloop/curriculum/path_v3.py"
+  - "src/learnloop/daily_plan/adherence/rings.py"
+  - "src/learnloop/reader/flow_scaffolds.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -78,8 +79,9 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/adherence/rings.py`
 - `src/learnloop/curriculum/path_v3.py`
+- `src/learnloop/daily_plan/adherence/rings.py`
+- `src/learnloop/reader/flow_scaffolds.py`
 
 ### Direct SQL writers
 

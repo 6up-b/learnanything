@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/models.py](../../../../../../src/learnloop/vault/models.py) |
-| Source lines | 1045 |
+| Source lines | 1048 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -60,74 +60,74 @@ The authoritative system-level explanation remains in [[State and Persistence]];
   - `is_empty(self) -> bool` (line 53; public)
 - `class GoalExamConfig(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 57)
 - `class Goal(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 62) — A measurable commitment: target recall over a facet set by a due date.
-  - `_convert_legacy_concept_anchors(cls, data)` (line 97; internal)
-- `class GoalsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 110)
-- `class SourceSetScope(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 115) — One unit in a member's scope, with an optional per-unit role override (spec_source_ingestion_v2 §4.3 — a textbook chapter's exercise section can act as a problem set).
-- `class SourceSetMember(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 124) — A pinned source in a set.
-  - `_omit_unrecorded_scope_reading(self, handler: Any) -> Any` (line 153; internal)
-- `class SourceSet(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 162) — A source collection with pinned revisions (§4.3).
-- `class SourceSetsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 176)
-- `class Concept(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 181)
-- `class ConceptsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 192)
-- `class ConceptEdge(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 197)
-- `class RelationsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 208)
-- `class SubjectMetadata(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 213)
-- `class ConceptGraph(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 222)
-- `class CriterionTarget(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 230) — What a rubric criterion observes (knowledge-model §5.1).
-- `class RubricCriterion(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 243)
-- `class RubricFatalError(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 263)
-- `class Rubric(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 272)
-  - `derive_max_points_from_criteria(self) -> 'Rubric'` (line 278; public) — Treat criterion weights as the scoring authority.
-- `class RubricAppliesTo(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 298)
-- `class DefaultRubric(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 302)
-- `class RecipeComponent(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 314) — One facet-capability requirement inside a recipe (§7.2).
-- `class BlueprintRecipe(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 322) — A valid method for satisfying a blueprint (§7.2).
-- `class Blueprint(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 338) — A performance blueprint over one or more requirement recipes (§7.2).
-- `class LearningObject(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 346)
-- `recipe_components(recipe: 'BlueprintRecipe') -> list['RecipeComponent']` ([source](../../../../../../src/learnloop/vault/models.py), line 371) — Every facet-capability component of a recipe, integration included.
-- `learning_object_facet_union(lo: 'LearningObject') -> list[str]` ([source](../../../../../../src/learnloop/vault/models.py), line 380) — Derived flat union of every facet referenced by an LO's blueprints (§7.2).
-- `class HintPolicy(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 396)
-- `class EvidenceFingerprint(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 403) — Global surface/correlation fingerprint (knowledge-model §6).
-- `class TraceRecipe(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 418)
-- `class TraceContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 424)
-  - `validate_trace_contract(self) -> 'TraceContract'` (line 429; public)
-- `class VariantManipulation(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 456)
-- `class VariantAuthoringContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 462)
-- `class DiscriminationProfile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 472) — What a holder of one candidate hypothesis visibly produces (Meas §3.A5).
-- `class DifferingComponent(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 528) — The ONE requirement an A4 contrast pair's members differ on (Meas §3.A4).
-- `class PlantedError(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 547) — One error planted into an A3 worked solution (Meas §3.A3).
-- `class ErrorHuntContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 578) — A fully worked solution the learner must repair (Meas §3.A3).
-  - `is_clean(self) -> bool` (line 599; public)
-- `class LadderedStemContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 603) — One part of a stimulus whose parts climb the capability ladder (Meas §3.A2).
-- `class TeachBackSourceContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 637) — Provenance for a teach-back transformed from one completed item.
-- `class FamilyReference(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 655) — Minimal reference status; verification must name its performed check.
-  - `_verified_check(self) -> FamilyReference` (line 662; internal)
-- `class ActivityFamily(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 668) — Versioned authored content of a purpose-practice activity family.
-- `class RequiredMethod(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 687) — The method an item's own statement requires (owner rule, 2026-10-13).
-- `class CanonicalExercise(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 735) — The textbook exercise a practice item presents (canonical sources S1, §7.4).
-- `class PracticeItem(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 752)
-  - `_family_relationship(self) -> PracticeItem` (line 850; internal)
-  - `_omit_absent_family_fields(self, handler: Any) -> dict[str, Any]` (line 858; internal)
-- `discriminates(item: 'PracticeItem', rubric: 'Rubric | None'=None) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/vault/models.py), line 866) — Item-level view of which misconceptions this item's fatal errors catch.
-- `class ErrorType(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 887)
-- `class ErrorTypesFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 899)
-- `class FacetProvenance(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 924) — Synthesis-time embedded provenance snapshot for a facet (§3.2).
-- `class EvidenceFacet(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 935) — A registry entry for an assessable semantic atom (schema_version 2, §3.2).
-- `class EvidenceFacetsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 967)
-- `class Note(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 972)
-- `class Subject` ([source](../../../../../../src/learnloop/vault/models.py), line 986)
-- `class DoctorIssue` ([source](../../../../../../src/learnloop/vault/models.py), line 994)
-- `class LoadedVault` ([source](../../../../../../src/learnloop/vault/models.py), line 1001)
-  - `learning_object_for_item(self, item: PracticeItem) -> LearningObject | None` (line 1019; public)
-  - `subjects_for_item(self, item: PracticeItem) -> list[str]` (line 1022; public)
-  - `canonical_facet_id(self, facet_id: str) -> str` (line 1028; public)
-  - `rubric_for_item(self, item: PracticeItem) -> Rubric | None` (line 1031; public)
-- `class GradingValidationError(ValueError)` ([source](../../../../../../src/learnloop/vault/models.py), line 1035)
-- `resolved_rubric(vault: LoadedVault, item: PracticeItem) -> Rubric` ([source](../../../../../../src/learnloop/vault/models.py), line 1039)
+  - `_convert_legacy_concept_anchors(cls, data)` (line 100; internal)
+- `class GoalsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 113)
+- `class SourceSetScope(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 118) — One unit in a member's scope, with an optional per-unit role override (spec_source_ingestion_v2 §4.3 — a textbook chapter's exercise section can act as a problem set).
+- `class SourceSetMember(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 127) — A pinned source in a set.
+  - `_omit_unrecorded_scope_reading(self, handler: Any) -> Any` (line 156; internal)
+- `class SourceSet(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 165) — A source collection with pinned revisions (§4.3).
+- `class SourceSetsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 179)
+- `class Concept(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 184)
+- `class ConceptsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 195)
+- `class ConceptEdge(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 200)
+- `class RelationsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 211)
+- `class SubjectMetadata(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 216)
+- `class ConceptGraph(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 225)
+- `class CriterionTarget(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 233) — What a rubric criterion observes (knowledge-model §5.1).
+- `class RubricCriterion(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 246)
+- `class RubricFatalError(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 266)
+- `class Rubric(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 275)
+  - `derive_max_points_from_criteria(self) -> 'Rubric'` (line 281; public) — Treat criterion weights as the scoring authority.
+- `class RubricAppliesTo(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 301)
+- `class DefaultRubric(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 305)
+- `class RecipeComponent(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 317) — One facet-capability requirement inside a recipe (§7.2).
+- `class BlueprintRecipe(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 325) — A valid method for satisfying a blueprint (§7.2).
+- `class Blueprint(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 341) — A performance blueprint over one or more requirement recipes (§7.2).
+- `class LearningObject(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 349)
+- `recipe_components(recipe: 'BlueprintRecipe') -> list['RecipeComponent']` ([source](../../../../../../src/learnloop/vault/models.py), line 374) — Every facet-capability component of a recipe, integration included.
+- `learning_object_facet_union(lo: 'LearningObject') -> list[str]` ([source](../../../../../../src/learnloop/vault/models.py), line 383) — Derived flat union of every facet referenced by an LO's blueprints (§7.2).
+- `class HintPolicy(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 399)
+- `class EvidenceFingerprint(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 406) — Global surface/correlation fingerprint (knowledge-model §6).
+- `class TraceRecipe(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 421)
+- `class TraceContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 427)
+  - `validate_trace_contract(self) -> 'TraceContract'` (line 432; public)
+- `class VariantManipulation(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 459)
+- `class VariantAuthoringContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 465)
+- `class DiscriminationProfile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 475) — What a holder of one candidate hypothesis visibly produces (Meas §3.A5).
+- `class DifferingComponent(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 531) — The ONE requirement an A4 contrast pair's members differ on (Meas §3.A4).
+- `class PlantedError(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 550) — One error planted into an A3 worked solution (Meas §3.A3).
+- `class ErrorHuntContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 581) — A fully worked solution the learner must repair (Meas §3.A3).
+  - `is_clean(self) -> bool` (line 602; public)
+- `class LadderedStemContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 606) — One part of a stimulus whose parts climb the capability ladder (Meas §3.A2).
+- `class TeachBackSourceContract(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 640) — Provenance for a teach-back transformed from one completed item.
+- `class FamilyReference(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 658) — Minimal reference status; verification must name its performed check.
+  - `_verified_check(self) -> FamilyReference` (line 665; internal)
+- `class ActivityFamily(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 671) — Versioned authored content of a purpose-practice activity family.
+- `class RequiredMethod(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 690) — The method an item's own statement requires (owner rule, 2026-10-13).
+- `class CanonicalExercise(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 738) — The textbook exercise a practice item presents (canonical sources S1, §7.4).
+- `class PracticeItem(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 755)
+  - `_family_relationship(self) -> PracticeItem` (line 853; internal)
+  - `_omit_absent_family_fields(self, handler: Any) -> dict[str, Any]` (line 861; internal)
+- `discriminates(item: 'PracticeItem', rubric: 'Rubric | None'=None) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/vault/models.py), line 869) — Item-level view of which misconceptions this item's fatal errors catch.
+- `class ErrorType(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 890)
+- `class ErrorTypesFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 902)
+- `class FacetProvenance(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 927) — Synthesis-time embedded provenance snapshot for a facet (§3.2).
+- `class EvidenceFacet(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 938) — A registry entry for an assessable semantic atom (schema_version 2, §3.2).
+- `class EvidenceFacetsFile(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 970)
+- `class Note(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 975)
+- `class Subject` ([source](../../../../../../src/learnloop/vault/models.py), line 989)
+- `class DoctorIssue` ([source](../../../../../../src/learnloop/vault/models.py), line 997)
+- `class LoadedVault` ([source](../../../../../../src/learnloop/vault/models.py), line 1004)
+  - `learning_object_for_item(self, item: PracticeItem) -> LearningObject | None` (line 1022; public)
+  - `subjects_for_item(self, item: PracticeItem) -> list[str]` (line 1025; public)
+  - `canonical_facet_id(self, facet_id: str) -> str` (line 1031; public)
+  - `rubric_for_item(self, item: PracticeItem) -> Rubric | None` (line 1034; public)
+- `class GradingValidationError(ValueError)` ([source](../../../../../../src/learnloop/vault/models.py), line 1038)
+- `resolved_rubric(vault: LoadedVault, item: PracticeItem) -> Rubric` ([source](../../../../../../src/learnloop/vault/models.py), line 1042)
 
 ### Module constants
 
-- `CAPABILITY_VOCABULARY` ([src/learnloop/vault/models.py](../../../../../../src/learnloop/vault/models.py), line 907)
+- `CAPABILITY_VOCABULARY` ([src/learnloop/vault/models.py](../../../../../../src/learnloop/vault/models.py), line 910)
 
 ## Internal implementation anchors
 

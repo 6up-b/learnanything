@@ -18,9 +18,7 @@ source_paths:
   - "migrations/256_reader_seen_spans.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
-  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/db/stores/reader.py"
-  - "src/learnloop/reader/flow_scaffolds.py"
   - "src/learnloop/reader/seen_passages.py"
   - "src/learnloop_sidecar/handlers/reader.py"
 tags:
@@ -86,9 +84,7 @@ Database triggers:
 
 ### Direct SQL readers
 
-- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/db/stores/reader.py`
-- `src/learnloop/reader/flow_scaffolds.py`
 
 ### Direct SQL writers
 
@@ -96,7 +92,6 @@ Database triggers:
 
 ### Upstream callers of the repository access surface
 
-- `src/learnloop/reader/flow_scaffolds.py`
 - `src/learnloop/reader/seen_passages.py`
 - `src/learnloop_sidecar/handlers/reader.py`
 
@@ -108,7 +103,6 @@ Database triggers:
 - `tests/reader_seen_spans_migration_helpers.py`
 - `tests/test_reader_seen_passages.py`
 - `tests/test_reader_seen_spans_migration.py`
-- `tests/test_wb3_source_flow.py`
 - `tests/ad23_contract_helpers.py`
 - `tests/ad_ingest_fakes.py`
 - `tests/curriculum_c1_plan_follows_path_helpers.py`
@@ -125,6 +119,7 @@ Database triggers:
 - `tests/test_followups_batch6_prefetch_decided_once.py`
 - `tests/test_followups_batch7_prefetch_capped_resume.py`
 - `tests/test_part_read_request.py`
+- `tests/test_plan_follows_path.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

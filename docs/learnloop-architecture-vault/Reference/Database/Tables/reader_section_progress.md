@@ -112,6 +112,7 @@ Database triggers:
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/figures/prefetch.py`
 - `src/learnloop/instructional/exposure.py`
+- `src/learnloop/reader/flow_scaffolds.py`
 - `src/learnloop/reader/recap.py`
 - `src/learnloop/reader/section_generation.py`
 

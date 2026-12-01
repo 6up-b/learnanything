@@ -165,6 +165,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/figures/book_math|learnloop.figures.book_math]] — imports `module`; statically calls `Node`, `free_names`, `is_name`, `node_count`
 - [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]] — imports `module`; statically calls `GrammarError`
 - [[Reference/Modules/learnloop/figures/manim_figure|learnloop.figures.manim_figure]] — imports `module`; statically calls `check_names`, `evaluate`, `is_name`, `parse`
+- [[Reference/Modules/learnloop/figures/overlay_step|learnloop.figures.overlay_step]] — imports `module`; statically calls `canonical`, `check_names`, `evaluate`, `parse`
 - [[Reference/Modules/learnloop/figures/sketch|learnloop.figures.sketch]] — imports `module`; statically calls `check_names`, `free_names`, `is_name`, `parse`
 - [[Reference/Modules/learnloop/figures/sketch_verify|learnloop.figures.sketch_verify]] — imports `module`; statically calls `evaluate`
 - [[Reference/Modules/learnloop/figures/source_check|learnloop.figures.source_check]] — imports `module`; statically calls `Node`, `evaluate`, `walk`
@@ -189,7 +190,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/figures/book_math|learnloop.figures.book_math]], [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]], [[Reference/Modules/learnloop/figures/manim_figure|learnloop.figures.manim_figure]], [[Reference/Modules/learnloop/figures/sketch|learnloop.figures.sketch]], [[Reference/Modules/learnloop/figures/sketch_verify|learnloop.figures.sketch_verify]] and 3 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/figures/book_math|learnloop.figures.book_math]], [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]], [[Reference/Modules/learnloop/figures/manim_figure|learnloop.figures.manim_figure]], [[Reference/Modules/learnloop/figures/overlay_step|learnloop.figures.overlay_step]], [[Reference/Modules/learnloop/figures/sketch|learnloop.figures.sketch]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

@@ -103,6 +103,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]] — imports `module`; statically calls `held_windows`
 - [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `module`; statically calls `by_request`, `by_token`, `close`, `insert_administration`, `insert_veil_set`, `open_administration`, `open_commitments`, `release_submission`, `set_exposure`, `set_submission`, `veil_sets`
 - [[Reference/Modules/learnloop/intent/inline_checks|learnloop.intent.inline_checks]] — imports `module`; statically calls `administration_counts`, `open_administration`, `table_present`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `module`; statically calls `open_administration`, `table_present`, `veil_sets`
+- [[Reference/Modules/learnloop/reader/formula_dag|learnloop.reader.formula_dag]] — imports `module`; statically calls `open_administration`, `table_present`, `veil_sets`
 - [[Reference/Modules/learnloop/scheduling/intent/serving|learnloop.scheduling.intent.serving]] — imports `module`, `open_commitments`; statically calls `held_windows`, `open_commitments`
 - [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]] — imports `module`; statically calls `open_administration`, `table_present`
 - [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]] — imports `module`; statically calls `open_commitments`
@@ -126,7 +128,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]], [[Reference/Modules/learnloop/intent/inline_checks|learnloop.intent.inline_checks]], [[Reference/Modules/learnloop/scheduling/intent/serving|learnloop.scheduling.intent.serving]], [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]], [[Reference/Modules/learnloop/intent/inline_checks|learnloop.intent.inline_checks]], [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]], [[Reference/Modules/learnloop/reader/formula_dag|learnloop.reader.formula_dag]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -135,6 +137,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/inline_hold_helpers.py](../../../../../../../tests/inline_hold_helpers.py) — direct import
 - [tests/test_reader_rd7a_inline_checks.py](../../../../../../../tests/test_reader_rd7a_inline_checks.py) — direct import
   - `test_no_prompt_leaves_when_the_veils_cannot_be_recorded`
+- [tests/test_wb3_source_flow.py](../../../../../../../tests/test_wb3_source_flow.py) — direct import
 
 ## Modification guidance
 

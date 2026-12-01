@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/curriculum/goal_lens.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/db/stores/deliverables.py"
   - "src/learnloop/desks/posture.py"
-  - "src/learnloop/intent/inline_administration.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -99,12 +99,12 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/db/stores/deliverables.py`
 - `src/learnloop/desks/posture.py`
 - `src/learnloop/intent/inline_administration.py`
 - `src/learnloop/intent/inline_checks.py`
-- `src/learnloop/knowledge_map/transparency.py`
 - `src/learnloop/source_retrieval/goal_lens_reads.py`
 
 ### Direct SQL writers

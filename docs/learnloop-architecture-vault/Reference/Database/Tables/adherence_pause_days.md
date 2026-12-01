@@ -16,7 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
-  - "src/learnloop/adherence/pause_days.py"
+  - "src/learnloop/daily_plan/adherence/pause_days.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -79,11 +79,11 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/adherence/pause_days.py`
+- `src/learnloop/daily_plan/adherence/pause_days.py`
 
 ### Direct SQL writers
 
-- `src/learnloop/adherence/pause_days.py`
+- `src/learnloop/daily_plan/adherence/pause_days.py`
 
 ### Upstream callers of the repository access surface
 
