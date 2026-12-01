@@ -1,4 +1,4 @@
-"""Project stages reject incomplete parsed output inside the paid receipt."""
+"""Project stages ask once more for an incomplete parsed answer, then end as they did before."""
 
 import json
 from dataclasses import replace
@@ -15,7 +15,7 @@ from learnloop.projects.ai_contracts import (
 from learnloop.projects.answer_contracts import candidate_contract, closed_book_contract, grade_contract
 from learnloop.projects.capture import load_bundle
 from learnloop.projects.probes import (
-    authoring_context, grade_items, grade_responses, record_response,
+    GenerationError, authoring_context, grade_items, grade_responses, record_response,
 )
 from tests.project_contract_helpers import (
     ProjectSequence, answers, candidates, captured_project, generate, grades, paid_routes, roots,
@@ -60,19 +60,30 @@ def test_incomplete_stage_is_corrected_before_completion(tmp_path, stage, bad):
     (0, ProbeCandidates(), None), (1, ClosedBookAnswers(), "pending_closed_book"),
     (2, ProbeGrades(), "pending_closed_book_grade"),
 ])
-def test_two_bad_answers_leave_stage_pending_without_third_send(tmp_path, stage, bad, pending):
+def test_two_bad_answers_end_as_before_without_a_third_send(tmp_path, stage, bad, pending):
+    # After the correction each stage ends as it did before contracts: an empty candidate batch settles the diff
+    # under_probed; incomplete answers and grades fail with the stage's own error and stay pending.
     captured = captured_project(tmp_path)
     sequence = [candidates(), answers(), grades()]
     sequence[stage:stage] = [bad, bad]
     fake = ProjectSequence(*sequence)
     report, _paid = generate(captured, fake)
-    assert report.status == "partial"
-    assert "GenerationError" in report.diffs[0]["error"]
     assert len(fake.requests) == stage + 2
     assert fake.answers
-    assert captured[2].diff("diff")["probe_status"] == "pending"
-    assert {row["status"] for row in captured[2].probes_for_diff("diff")} == ({pending} if pending else set())
+    if stage == 0:
+        assert_under_probed(report, captured)
+    else:
+        assert report.status == "partial"
+        assert "GenerationError" in report.diffs[0]["error"]
+        assert captured[2].diff("diff")["probe_status"] == "pending"
+        assert {row["status"] for row in captured[2].probes_for_diff("diff")} == {pending}
     assert [row["status"] for row in roots(captured[2])][-2:] == ["failed", "failed"]
+
+
+def assert_under_probed(report, captured):
+    assert report.status == "complete"
+    assert captured[2].diff("diff")["probe_status"] == "under_probed"
+    assert captured[2].all_probes() == []
 
 
 @pytest.mark.parametrize("subscription", [False, True])
@@ -81,10 +92,10 @@ def test_correction_needs_the_existing_call_and_retry_slots(tmp_path, subscripti
     captured = captured_project(tmp_path)
     fake = ProjectSequence(ProbeCandidates(), candidates())
     report, paid = generate(captured, fake, subscription=subscription, **caps)
-    assert report.status == "over_budget"
+    # The refused correction leaves the empty batch, which settles as before.
+    assert_under_probed(report, captured)
     assert len(fake.requests) == 1 and paid.summary()["retries"] == 0
     assert len(roots(captured[2])) == 1 and roots(captured[2])[0]["status"] == "failed"
-    assert captured[2].all_probes() == []
 
 
 @pytest.mark.parametrize("cap", ["max_total_tokens", "max_estimated_usd"])
@@ -100,8 +111,8 @@ def test_correction_estimate_includes_suffix_and_uses_remaining_money(tmp_path, 
     value = 2 * tokens if cap == "max_total_tokens" else 2 * tokens / 1_000_000
     fake = ProjectSequence(ProbeCandidates(), candidates())
     report, _paid = generate(captured, fake, **{cap: value})
-    assert report.status == "over_budget" and len(fake.requests) == 1
-    assert len(roots(captured[2])) == 1
+    assert_under_probed(report, captured)
+    assert len(fake.requests) == 1 and len(roots(captured[2])) == 1
 
 
 def test_cancellation_prevents_correction(tmp_path):
@@ -123,25 +134,27 @@ def test_correction_uses_remaining_configured_time(tmp_path, monkeypatch, elapse
     report, _paid = generate(captured_project(tmp_path), fake)
     assert fake.requests[0].timeout_seconds is None
     if elapsed > 10:
-        assert report.status == "partial" and len(fake.requests) == 1
-        assert "AITurnTimeout" in report.diffs[0]["error"]
+        assert report.status == "complete" and len(fake.requests) == 1
+        assert report.diffs[0].get("error") is None
     else:
         assert report.status == "complete" and len(fake.requests) == 4
         assert fake.requests[1].timeout_seconds == 7
 
 
-@pytest.mark.parametrize("error,status", [
-    (AIInvalidOutput("malformed correction"), "partial"),
-    (AIProviderUnavailable("provider failed"), "partial"),
-    (AIInterrupted("cancelled"), "cancelled"),
+@pytest.mark.parametrize("error", [
+    AIInvalidOutput("malformed correction"), AIProviderUnavailable("provider failed"), AIInterrupted("cancelled"),
 ])
-def test_failed_correction_keeps_failure_category(tmp_path, error, status):
+def test_a_failed_correction_leaves_the_first_answer(tmp_path, error):
+    # The correction was the only new request: its failure ends where the empty batch did before (under_probed),
+    # except a cancellation, the caller's own stop.
     captured = captured_project(tmp_path)
     fake = ProjectSequence(ProbeCandidates(), error, candidates())
     report, _paid = generate(captured, fake)
-    assert report.status == status and len(fake.requests) == 2
-    assert type(error).__name__ in report.diffs[0]["error"]
-    assert captured[2].all_probes() == []
+    assert len(fake.requests) == 2
+    if isinstance(error, AIInterrupted):
+        assert report.status == "cancelled" and captured[2].all_probes() == []
+    else:
+        assert_under_probed(report, captured)
 
 
 @pytest.mark.parametrize("stage", [0, 1, 2])
@@ -211,8 +224,13 @@ def test_coverage_checks_duplicates_and_unknown_ids(tmp_path, stage, shape):
     sequence.insert(stage, good.model_copy(update={field: rows}))
     fake = ProjectSequence(*sequence)
     report, _paid = generate(captured, fake)
-    assert report.status == "complete" and len(fake.requests) == 4
-    assert roots(captured[2])[stage]["error_type"] == "ContractRejected"
+    assert report.status == "complete"
+    if stage == 2 and shape == "extra":
+        # The grade stage reads only the supplied ids, as before: an extra unique grade is no reason to ask again.
+        assert len(fake.requests) == 3 and all(row["status"] == "completed" for row in roots(captured[2]))
+    else:
+        assert len(fake.requests) == 4
+        assert roots(captured[2])[stage]["error_type"] == "ContractRejected"
 
 
 def test_owner_answer_grading_corrects_without_losing_the_response(tmp_path):
@@ -235,7 +253,6 @@ def test_owner_answer_grading_corrects_without_losing_the_response(tmp_path):
 @pytest.mark.parametrize("limit", [2, 4])
 def test_schema_repair_remains_independent_and_receipted(tmp_path, monkeypatch, subscription, limit):
     from learnloop.ai.providers.openrouter import OpenRouterProviderClient
-    from learnloop.ai.spend import SpendLimitExceeded
     from learnloop.config import AIProviderConfig
     from tests.openai_fakes import install_fake_openai
 
@@ -250,7 +267,8 @@ def test_schema_repair_remains_independent_and_receipted(tmp_path, monkeypatch, 
     route = replace(routes["grading"], output_tokens=1000)
     items = [{"key": "q0", "question": "Question", "reference_answer": "Key", "citations": [], "answer": "No idea"}]
     if not subscription and limit == 2:
-        with pytest.raises(SpendLimitExceeded):
+        # The refused correction leaves the empty grades to the stage's own check, as before.
+        with pytest.raises(GenerationError, match="no grade for q0"):
             grade_items(paid, route, items, diff_id="diff", stage="closed_book_grading")
         assert len(sdk.instances[0].requests) == 2
     else:

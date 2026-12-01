@@ -23,9 +23,15 @@ def closed_book_contract(ids):
 
 def grade_contract(ids):
     expected = frozenset(ids)
-    # Zero scores, incorrect verdicts and blank feedback are valid grades.
+
+    def covered(answer):
+        returned = [row.id for row in answer.grades]
+        # The stage's own checks: a supplied id without a grade, or two grades for one id. An extra unique id is
+        # left unread downstream, so it is no reason to ask again. Zero scores, incorrect verdicts and blank
+        # feedback are valid grades.
+        return expected <= set(returned) and len(set(returned)) == len(returned)
+
     return contract_of(Predicate(
-        "grade_coverage",
-        lambda answer: len(answer.grades) == len(expected) and {row.id for row in answer.grades} == expected,
+        "grade_coverage", covered,
         "Return exactly one grade for each supplied item id, with no duplicate or unknown ids.",
     ))
