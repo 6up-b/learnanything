@@ -250,7 +250,7 @@ The orchestrator updates this file in each landing commit. This snapshot is main
 | K9.14 | Update the Diagnosis note to match code | landed | `1d3edadcfe` | [Diagnosis and Remediation](../learnloop-architecture-vault/Concepts/Diagnosis%20and%20Remediation.md) | — |
 | K9.15 | Remove failure triage and its registry entries | landed | `be3cb2ac11` | [refactor-k9.15.md](refactor-k9.15.md) | — |
 | K9.16 | Remove EVSI shadow selection and its panel | landed | `1fad9526bd` | [refactor-k9.16.md](refactor-k9.16.md) | — |
-| K9.17 | Feed released holds and regrades into belief | built, awaiting landing | branch `refactor/k9.17-holds-regrades` | [algorithm-mvp-0.79.md](algorithm-mvp-0.79.md) | mvp-0.79, built on mvp-0.77 while mvp-0.78 lands first: at that merge mvp-0.78 goes before it in `SUCCESSOR_CHAIN`. No migration (the carrier is the grading-evidence epoch). Fixes K9-3; found K9-62 (queued). The owner-copy run is the orchestrator's |
+| K9.17 | Feed released holds and regrades into belief | built, awaiting landing | branch `refactor/k9.17-holds-regrades` | [algorithm-mvp-0.79.md](algorithm-mvp-0.79.md) | mvp-0.79, the successor of mvp-0.78 (merged with main's workbench v3). No migration (the carrier is the grading-evidence epoch). Fixes K9-3; found K9-62 (queued). The owner-copy run is the orchestrator's |
 
 ## Arc K: figures
 

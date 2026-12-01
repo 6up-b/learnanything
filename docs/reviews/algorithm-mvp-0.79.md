@@ -4,12 +4,11 @@ Refactor step K9.17, designed in `docs/reviews/refactor-k9.13-k9.17.md` ("K9.17 
 refactor bug ledger K9-3. One constant (`REVISED_PROBE_READING_ALGORITHM_VERSION` in `algorithm_versions.py`, read
 through `revised_probe_readings_on`), one upgrade row (`ops/upgrades.py`: `revised_probe_beliefs_then_rebuild`), one
 test row (`tests/test_upgrades.py`). No migration. No kill switch (owner rule, 2026-11-16). Below the tag every reading
-and every stored byte is mvp-0.77's.
+and every stored byte is mvp-0.78's.
 
-**The tag's name.** `mvp-0.79` is reserved for this step while `mvp-0.78` (the workbench v3 branch) lands first. This
-branch builds it as the successor of `mvp-0.77`: at that merge `mvp-0.78` goes before it in `SUCCESSOR_CHAIN` (the
-upgrade row's predecessor is read from the chain, so nothing else names it), and the chain-pinned tests and the goldens
-that carry the tag move again with their writers.
+**The tag's name.** `mvp-0.79` was reserved for this step while `mvp-0.78` (workbench v3) landed first; it was
+built on `mvp-0.77` and, at the merge with main, placed after `mvp-0.78` in `SUCCESSOR_CHAIN` (the upgrade row's
+predecessor is read from the chain). The chain-pinned tests and the tag-carrying goldens moved with their writers.
 
 ## What changes for the learner
 
@@ -85,7 +84,7 @@ episodes holding one (persisted again). Kept as recorded: the observation rows, 
 
 ## The upgrade walk
 
-`learnloop upgrade` from `mvp-0.77` runs one activation in one transaction: every attempt with an observation whose
+`learnloop upgrade` from `mvp-0.78` runs one activation in one transaction: every attempt with an observation whose
 first grade a later write replaced is collected, the marginals of each such answer's episode (its learning object's
 latest) are persisted again under the tag, then a whole-vault rebuild under the tag, whose receipt is the completion
 record. What a rebuild after the upgrade changes: nothing a rebuild derives (no rebuilt projection reads the episode
@@ -107,12 +106,12 @@ commit 8 failed, every predecessor side and the "contributes nothing" guards pas
 - a later answer's recorded `posterior_before` is the revised belief (both sides);
 - the as-of reader sees a revision only from its publication, and names the observation's instant (both sides);
 - the marginals are persisted again by a regrade that releases a hold (both sides);
-- the upgrade on a seeded vault at `mvp-0.77` with a released hold and a regrade: the posterior and the marginals
+- the upgrade on a seeded vault at `mvp-0.78` with a released hold and a regrade: the posterior and the marginals
   equal those of the same history lived at the tag, and no row of the ten raw tables the reading uses moves;
 - live against rebuild, both sides: a shadow rebuild shows zero mastery, facet and schedule deltas, leaves the live
   database's hash unchanged, appends none of those raw tables and reads the same posterior and marginals; a real
   rebuild leaves the raw tables and the reading as they were;
-- the writer fence: after the upgrade a regrade by a writer bound to `mvp-0.77` is refused whole, the marginals and
+- the writer fence: after the upgrade a regrade by a writer bound to `mvp-0.78` is refused whole, the marginals and
   raw tables unchanged.
 
 ## Owner-copy procedure
@@ -122,7 +121,7 @@ Run by the orchestrator, on backup-API copies only, printing counts and digests,
 1. Copy each owner vault with `learnloop.db.copies.copy_tree_with_databases` to a scratch directory under
    `fixtures-local/` (two siblings per vault: `pre` and `up`); record `sha256` of each live `state.sqlite` before and
    after.
-2. On `pre`, at `mvp-0.77`, print counts only: presented answers (`probe_observations`), held at writing
+2. On `pre`, at `mvp-0.78`, print counts only: presented answers (`probe_observations`), held at writing
    (`features_json` carrying `grade_held_for_review`), held now (`held_grades.held_attempt_ids`), revised
    (`grading_epochs.graded_more_than_once` over each attempt's grading evidence, superseded rows included), of those
    released (held at writing and not held now) and exposed (`contamination_json` carrying `answer_exposed`); episodes
