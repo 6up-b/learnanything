@@ -37,6 +37,7 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    DELAYED_GENERATED_ALGORITHM_VERSION,
     LESSON_WEIGHT_CURVES_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
@@ -96,6 +97,8 @@ EXPECTED_ACTIVATIONS = {
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION: whole_vault_rebuild,
     OUTCOME_FIXES_ALGORITHM_VERSION: whole_vault_rebuild,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION: idempotent_projection,
+    # Merge point: the mvp-0.78 and mvp-0.79 rows go above this one.
+    DELAYED_GENERATED_ALGORITHM_VERSION: idempotent_projection,
 }
 
 LINKS = pytest.mark.parametrize("link", UPGRADES, ids=lambda link: link.tag)

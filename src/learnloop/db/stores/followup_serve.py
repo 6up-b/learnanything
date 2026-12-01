@@ -240,6 +240,33 @@ def finish_generation_job(connection: sqlite3.Connection, job: Mapping[str, Any]
     return cursor.rowcount > 0
 
 
+def park_generation_job(connection: sqlite3.Connection, job: Mapping[str, Any], *, at: str, not_before: str,
+                        error: str) -> bool:
+    """Teacher TE6: requeue a leased job that sent nothing (its route was not ready) for ``not_before``, giving back
+    the lease's attempt: the attempt bound counts physical runs, and a delayed check waits for the plan route until its
+    date, however many times it finds it down. Fenced on the lease epoch."""
+
+    cursor = connection.execute(
+        "UPDATE followup_generation_jobs SET state = 'queued', last_error = ?, not_before = ?, lease_owner = NULL, "
+        "lease_expires_at = NULL, attempt_count = MAX(attempt_count - 1, 0), updated_at = ? "
+        "WHERE id = ? AND lease_epoch = ?",
+        (error, not_before, at, job["id"], job["lease_epoch"]),
+    )
+    return cursor.rowcount > 0
+
+
+def spend_generation_attempt(connection: sqlite3.Connection, job: Mapping[str, Any], *, limit: int) -> bool:
+    """Teacher TE6: a contract correction inside a leased job's run spends one more of its physical runs, when it has
+    one under ``limit``; False (nothing spent) otherwise. Fenced on the lease epoch."""
+
+    cursor = connection.execute(
+        "UPDATE followup_generation_jobs SET attempt_count = attempt_count + 1 "
+        "WHERE id = ? AND lease_epoch = ? AND attempt_count < ?",
+        (job["id"], job["lease_epoch"], int(limit)),
+    )
+    return cursor.rowcount > 0
+
+
 def cancel_generation_jobs(connection: sqlite3.Connection, *, workflow_id: str | None = None,
                            probe_episode_id: str | None = None, reason: str, at: str) -> int:
     """Queued work whose reason has gone (its hypotheses closed, a skip): never run."""

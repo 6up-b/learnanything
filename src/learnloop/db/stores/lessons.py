@@ -286,7 +286,61 @@ def intervals(connection: sqlite3.Connection, lesson_id: str | None = None) -> l
     return [_row(cursor, row) for row in cursor.fetchall()]
 
 
+# --- Teacher TE6 (migration 278): a delayed check's commitment and what became of it --------------------------------
+
+#: The columns of one event row, in insert order.
+DELAYED_COLUMNS: tuple[str, ...] = (
+    "id", "lesson_id", "node_id", "purpose", "learning_object_id", "event", "source", "item_id", "commitment_id",
+    "generation_job_id", "due", "reason", "detail_json", "algorithm_version", "created_at",
+)
+
+
+def delayed_present(connection: sqlite3.Connection) -> bool:
+    return connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lesson_delayed_checks'"
+                              ).fetchone() is not None
+
+
+def insert_delayed_event(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool:
+    """One event of a check, at most once per kind (the table's UNIQUE key): a retried write is a no-op, False."""
+
+    values = {**row, "id": row.get("id") or new_ulid(), "detail_json": _dumps(row.get("detail") or {})}
+    cursor = connection.execute(
+        f"INSERT OR IGNORE INTO lesson_delayed_checks ({', '.join(DELAYED_COLUMNS)}) "
+        f"VALUES ({', '.join('?' for _ in DELAYED_COLUMNS)})", [values.get(column) for column in DELAYED_COLUMNS])
+    return cursor.rowcount > 0
+
+
+def delayed_events(connection: sqlite3.Connection, *, lesson_id: str | None = None, item_id: str | None = None,
+                   until: str | None = None) -> list[dict[str, Any]]:
+    """Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 278."""
+
+    if not delayed_present(connection):
+        return []
+    clauses, values = [], []
+    if lesson_id is not None:
+        clauses.append("lesson_id = ?")
+        values.append(lesson_id)
+    if item_id is not None:
+        clauses.append("lesson_id IN (SELECT lesson_id FROM lesson_delayed_checks WHERE item_id = ?)")
+        values.append(item_id)
+    if until is not None:
+        clauses.append("created_at <= ?")
+        values.append(until)
+    where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+    cursor = connection.execute(f"SELECT * FROM lesson_delayed_checks{where} ORDER BY created_at, id", values)
+    out = []
+    for raw in cursor.fetchall():
+        row = _row(cursor, raw)
+        row["detail"] = json.loads(row.pop("detail_json") or "{}")
+        out.append(row)
+    return out
+
+
 __all__ = [
+    "DELAYED_COLUMNS",
+    "delayed_events",
+    "delayed_present",
+    "insert_delayed_event",
     "EPISODE_CLOSE_COLUMNS",
     "EPISODE_OPEN_COLUMNS",
     "append_turn",

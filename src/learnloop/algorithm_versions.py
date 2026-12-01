@@ -1089,6 +1089,12 @@ OUTCOME_FIXES_ALGORITHM_VERSION = "mvp-0.76"
 # no family multiplier; an episode administers the prior its offer valued. One constant: renumbering the tag is this
 # line.
 PROBE_ROUTER_FIXES_ALGORITHM_VERSION = "mvp-0.77"
+# Teacher v2 TE6 (docs/reviews/algorithm-mvp-0.80.md): a lesson's delayed retention check may be a generated question,
+# drawn against a vault item where one exists, reserved for its check from admission to serve or expiry; the
+# lesson-weight fit learns a difficulty offset for generated checks. Reserved as mvp-0.80 while mvp-0.78 and mvp-0.79
+# land on other branches: at the merge, this tag follows the newest of them in SUCCESSOR_CHAIN (the one place).
+# One constant: renumbering the tag is this line.
+DELAYED_GENERATED_ALGORITHM_VERSION = "mvp-0.80"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1165,6 +1171,8 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    # Merge point: mvp-0.78 and mvp-0.79 (other branches) go above this line.
+    DELAYED_GENERATED_ALGORITHM_VERSION,
 )
 
 
@@ -1426,6 +1434,16 @@ def cutoff_reads_the_view(algorithm_version: str | None) -> bool:
 
 
 PROBE_ROUTER_FIXES_VERSIONS = successors_from(PROBE_ROUTER_FIXES_ALGORITHM_VERSION)
+DELAYED_GENERATED_VERSIONS = successors_from(DELAYED_GENERATED_ALGORITHM_VERSION)
+
+
+def delayed_generated_on(algorithm_version: str | None) -> bool:
+    """Teacher TE6 (mvp-0.80): a landed node's retention check is drawn between a vault item and a generated question
+    (generated when no vault item exists), the generated one reserved for its check until served or expired, and the
+    lesson-weight fit reads a generated check's outcome with a learned difficulty offset. Below it mvp-0.77's exactly.
+    Takes the vault's tag."""
+
+    return algorithm_version in DELAYED_GENERATED_VERSIONS
 
 
 def probe_router_fixes_on(algorithm_version: str | None) -> bool:

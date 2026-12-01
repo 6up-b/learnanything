@@ -44,6 +44,7 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    DELAYED_GENERATED_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
     PAD_TEXT_ALGORITHM_VERSION,
@@ -309,6 +310,10 @@ UPGRADES: tuple[Link, ...] = (
     # propensity, a learned draw's, the probe ranking, the prior an episode administers); no recorded decision,
     # episode or observation is reinterpreted, and replay runs no decision policy.
     Link(PROBE_ROUTER_FIXES_ALGORITHM_VERSION, idempotent_projection),
+    # Teacher TE6: only lessons whose nodes land after the upgrade draw a generated check, and the fit's difficulty
+    # offset reads only a generated check's answer; no stored check, forecast or attempt is reinterpreted. (Merge
+    # point: the mvp-0.78 and mvp-0.79 rows go above this one.)
+    Link(DELAYED_GENERATED_ALGORITHM_VERSION, idempotent_projection),
 )
 
 

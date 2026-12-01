@@ -1,11 +1,25 @@
 # Migration-head fixture
 
-**Holds migration 276 (`276_writer_fence_more_writes.sql`), the head.** The directory's name carries no number (since
+**Holds migration 278 (`278_teacher_te6_delayed_generated.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
+
+## Teacher TE6's generated delayed checks (migration 278), `teacher/te6-generated-delayed-checks`, 2026-12-01
+
+Upgraded in place (no rename; base: the writer fence's further writes, head 276; 277 is claimed by a branch landing
+before this one and is absent here, which the runner allows) by the B1 procedure below:
+`278_teacher_te6_delayed_generated.sql` (`followup_generation_jobs.kind` and `generated_probe_items.source` gain
+`lesson_delayed`, each table rebuilt with its index and append-only triggers recreated; the new append-only RECEIPT
+table `lesson_delayed_checks` with its index, its no-update and no-delete triggers and its writer-fence insert trigger)
+applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 276 file, outside the
+checkout, under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[278]` only; `wal_checkpoint(TRUNCATE)`
+(0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file
+removed and the copy written into its place with `backup_database`, no companion files. Both rebuilt tables were empty
+here; the only table whose rows changed is `schema_migrations` (gains 278). The file is 7,954,432 bytes. When 277
+lands first, this file is rebuilt from that branch's head the same way (apply `[278]` to its 277 file).
 
 ## The writer fence's further writes (migration 276), `refactor/writer-fence-round-2` (ledger WF-R2, WF-R6, WF-R8, WF-R9), 2026-11-25
 
