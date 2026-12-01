@@ -76,6 +76,9 @@ from learnloop.ai.routing import (
     runtime_for_provider,
 )
 from learnloop.ai.spend import SpendBudget, SpendEstimate, SpendLimitExceeded
+from learnloop.ai.structured_contracts import (
+    Attempt, Contract, RecoveryAllowance, checked_structured_call, recover_from_receipts,
+)
 from learnloop.ai.transport import (
     BOUNDED_STRUCTURED_COMPLETION,
     STRUCTURED_COMPLETION,
@@ -84,6 +87,7 @@ from learnloop.ai.transport import (
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
 from learnloop.db.stores.practice_index import completed_root_receipts
+from learnloop.practice_index import paid_contracts
 from learnloop.vault.models import LoadedVault
 from learnloop.vault.paths import VaultPaths
 from learnloop.vault.repository import vault_repository
@@ -314,6 +318,7 @@ def receipt_answer(
     connection: sqlite3.Connection, route: PaidRoute, *, purpose: str, prompt: str,
     result_model: type[BaseModel], output_tokens: int,
     validate: Callable[[Any], Any] | None = None,
+    contract: Contract | None = None,
 ) -> tuple[Any, BaseModel, dict[str, Any]] | None:
     """A paid answer left only on its completed receipt, or None.
 
@@ -326,7 +331,8 @@ def receipt_answer(
     key = checkpoint_key(route, purpose=purpose, prompt=prompt, result_model=result_model,
                          output_tokens=output_tokens)
     schema_hash = content_key(result_model.model_json_schema())
-    receipts = completed_root_receipts(connection, purpose=purpose, prompt_hash=content_key(prompt))
+    receipts = completed_root_receipts(connection, purpose=purpose,
+                                       prompt_hash=content_key(prompt) if contract is None else None)
     # A truncation retry ran the same request with a larger budget: double,
     # or less when the transport's ceiling held it.
     for receipt in receipts:
@@ -336,6 +342,11 @@ def receipt_answer(
                 or not output_tokens <= budget <= output_tokens * TRUNCATION_RETRY_FACTOR):
             continue
         try:
+            if contract is not None and recover_from_receipts(
+                [receipt], first_prompt=prompt, request_key=key, contract=contract,
+                read=result_model.model_validate_json,
+            ) is None:
+                continue
             answer = result_model.model_validate_json(receipt["output_text"])
             value = validate(answer) if validate is not None else answer
         except _UNUSABLE:
@@ -426,6 +437,7 @@ class PaidCalls:
              result_model: type[BaseModel], output_tokens: int,
              metadata: Mapping[str, Any], candidates: int = 0, pairs: int = 0,
              validate: Callable[[Any], Any] | None = None,
+             contract: Contract | None = None,
              context: Mapping[str, Any] | None = None,
              deadline: float | None = None,
              request_timeout_seconds: float | None = None,
@@ -441,6 +453,10 @@ class PaidCalls:
         answer; it is then retried like a provider failure. A validated answer
         is checkpointed (with ``context``) before it is returned, and an
         existing checkpoint for the same request is returned without a request.
+
+        ``contract`` opts into one shared correction inside the same caps. Its
+        check runs inside the operation receipt and on every reusable answer;
+        exhaustion exits this method without entering the provider retry loop.
 
         ``deadline`` (a ``time.monotonic()`` value) time-boxes a live caller:
         each attempt's request carries the remaining time as its timeout (every
@@ -460,12 +476,13 @@ class PaidCalls:
         """
         key = self.checkpoint_key(purpose=purpose, prompt=prompt, result_model=result_model,
                                   output_tokens=output_tokens)
-        recovered = self._recover(key, result_model, validate)
+        saved_validate = validate if contract is None else paid_contracts.validated(contract, validate)
+        recovered = self._recover(key, result_model, saved_validate)
         if recovered is _MISSING:
             recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
                                               result_model=result_model,
-                                              output_tokens=output_tokens, validate=validate,
-                                              context=context)
+                                              output_tokens=output_tokens, validate=saved_validate,
+                                              context=context, contract=contract)
         if recovered is not _MISSING:
             return recovered
         problem = transport_problem(self.route, client)
@@ -475,58 +492,90 @@ class PaidCalls:
                                      model=self.route.model, owner_kind=self.owner_kind,
                                      owner_id=self.owner_id, ceiling=output_ceiling(client))
         attempt = 0
-        while True:
-            tokens = estimated_call_tokens(prompt, result_model, truncation.budget)
-            timeout_seconds = request_timeout_seconds
-            if deadline is not None:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise AITurnTimeout(f"{purpose}: the time box ran out before the request")
-                timeout_seconds = remaining if timeout_seconds is None else min(timeout_seconds, remaining)
-            estimate = self.estimate(
-                tokens, candidates=0 if attempt else candidates,
-                pairs=0 if attempt else pairs, retries=1 if attempt else 0,
-            )
-            events: list[dict[str, Any]] = []
-            try:
-                if self.admit is not None:
-                    self.admit(estimate)
-                with self.budget.request(estimate, subscription_route=self.subscription) as charge:
-                    # Metered: exactly one physical request per admitted attempt.
-                    bound = nullcontext() if self.subscription else single_request()
-                    try:
-                        with observe_model_calls(self._observer(metadata, events, key, context)), \
-                                generation_limit(truncation.budget), truncation.receipts(), \
-                                requested_reasoning_effort(self.route.reasoning_effort), bound:
-                            raw = execute_structured_operation(
-                                client, purpose=purpose, prompt=prompt, result_model=result_model,
-                                timeout_seconds=timeout_seconds, images=images, isolated=isolated,
-                            )
-                    finally:
-                        self._reconcile(charge, tokens, events)
+        value: Any = None
+        contract_deadline = deadline
+        if contract is not None and contract_deadline is None:
+            configured = getattr(getattr(client, "profile", None), "timeout_seconds", None)
+            timeout = request_timeout_seconds if request_timeout_seconds is not None else configured
+            if timeout is not None:
+                contract_deadline = time.monotonic() + timeout
+
+        def remaining():
+            return None if contract_deadline is None else contract_deadline - time.monotonic()
+
+        def send(sent: Attempt, check):
+            nonlocal attempt, value
+            if sent.ordinal:
+                attempt += 1
+            while True:
+                tokens = estimated_call_tokens(sent.prompt, result_model, truncation.budget)
+                timeout_seconds = request_timeout_seconds
+                if sent.ordinal and sent.timeout_seconds is not None:
+                    timeout_seconds = (sent.timeout_seconds if timeout_seconds is None
+                                       else min(timeout_seconds, sent.timeout_seconds))
+                at = contract_deadline if contract is not None and (attempt or sent.ordinal) else deadline
+                if at is not None:
+                    seconds_left = at - time.monotonic()
+                    if seconds_left <= 0:
+                        raise AITurnTimeout(f"{purpose}: the time box ran out before the request")
+                    timeout_seconds = seconds_left if timeout_seconds is None else min(timeout_seconds, seconds_left)
+                estimate = self.estimate(
+                    tokens, candidates=0 if attempt else candidates,
+                    pairs=0 if attempt else pairs, retries=1 if attempt else 0,
+                )
+                events: list[dict[str, Any]] = []
                 try:
-                    result = result_model.model_validate(
-                        raw.model_dump(mode="json") if isinstance(raw, BaseModel) else raw
-                    )
-                except ValidationError as exc:
-                    raise AIInvalidOutput(f"{purpose} returned an invalid {result_model.__name__}") from exc
-                value = validate(result) if validate is not None else result
-                self._checkpoint(key, purpose, result, context)
-                return value
-            except AIInterrupted:
-                raise
-            except AIOutputTruncated:
-                # Never accepted: logged, then retried once at double the budget
-                # (admitted and charged like any retry), else the call fails.
-                retry = truncation.after_truncation(allowed=self._retry_allowed())
-                self.totals.truncations.append(truncation.events[-1])
-                if not retry:
+                    if self.admit is not None:
+                        self.admit(estimate)
+                    with self.budget.request(estimate, subscription_route=self.subscription) as charge:
+                        # Metered: exactly one physical request per admitted attempt.
+                        bound = nullcontext() if self.subscription else single_request()
+                        try:
+                            with observe_model_calls(self._observer(metadata, events, key, context)), \
+                                    generation_limit(truncation.budget), truncation.receipts(), \
+                                    requested_reasoning_effort(self.route.reasoning_effort), bound:
+                                raw = execute_structured_operation(
+                                    client, purpose=purpose, prompt=sent.prompt, result_model=result_model,
+                                    timeout_seconds=timeout_seconds, images=images, isolated=isolated, check=check,
+                                )
+                        finally:
+                            self._reconcile(charge, tokens, events)
+                    try:
+                        result = result_model.model_validate(
+                            raw.model_dump(mode="json") if isinstance(raw, BaseModel) else raw
+                        )
+                    except ValidationError as exc:
+                        raise AIInvalidOutput(f"{purpose} returned an invalid {result_model.__name__}") from exc
+                    value = validate(result) if validate is not None else result
+                    if contract is None:
+                        self._checkpoint(key, purpose, result, context)
+                    return result
+                except AIInterrupted:
                     raise
-                attempt += 1
-            except AIProviderUnavailable:
-                if not self._retry_allowed():
-                    raise
-                attempt += 1
+                except AIOutputTruncated:
+                    # Never accepted: logged, then retried once at double the budget
+                    # (admitted and charged like any retry), else the call fails.
+                    retry = truncation.after_truncation(allowed=self._retry_allowed())
+                    self.totals.truncations.append(truncation.events[-1])
+                    if not retry:
+                        raise
+                    attempt += 1
+                except AIProviderUnavailable:
+                    if not self._retry_allowed():
+                        raise
+                    attempt += 1
+
+        if contract is None:
+            result = send(Attempt(0, prompt, None), None)
+        else:
+            result = checked_structured_call(
+                first_prompt=prompt, contract=contract, send=send,
+                recovery=RecoveryAllowance(admit=self._retry_allowed, remaining_seconds=remaining),
+                checkpoint=None, request_key=key, failure=paid_contracts.failure,
+            )
+        if contract is not None:
+            self._checkpoint(key, purpose, result, context)
+        return value
 
     def _retry_allowed(self) -> bool:
         """Whether one more attempt fits the retry caps (this budget's and the caller's)."""
@@ -564,7 +613,7 @@ class PaidCalls:
     def _recover_receipt(self, key: str, *, purpose: str, prompt: str,
                          result_model: type[BaseModel], output_tokens: int,
                          validate: Callable[[Any], Any] | None,
-                         context: Mapping[str, Any] | None) -> Any:
+                         context: Mapping[str, Any] | None, contract: Contract | None = None) -> Any:
         """A paid answer whose receipt committed but whose checkpoint did not.
 
         It is checkpointed now, so the caller materializes it like any other
@@ -574,7 +623,7 @@ class PaidCalls:
         with closing(connect(self.repository.sqlite_path, read_only=True)) as connection:
             found = receipt_answer(connection, self.route, purpose=purpose, prompt=prompt,
                                    result_model=result_model, output_tokens=output_tokens,
-                                   validate=validate)
+                                   validate=validate, contract=contract)
         if found is None:
             return _MISSING
         value, answer, receipt = found

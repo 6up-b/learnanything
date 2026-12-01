@@ -66,16 +66,27 @@ def test_one_primary_per_lo_from_its_coverage_alternates_from_other_books(scoped
     assert DP.judge(vault, repository, goal_id, client=fake).status == "fresh" and fake.calls == 1
 
 
-def test_an_unknown_section_falls_back_to_codes_choice_and_an_omitted_lo_is_still_placed(scoped):
+def test_an_unknown_section_falls_back_and_an_omitted_lo_is_corrected(scoped):
     paths, repository, goal_id, vault = scoped
     DP.judge(vault, repository, goal_id, client=DeliverableFake(bogus_primary=("Eigenvalues",)))
     line = DP.path_view(vault, repository, goal_id)["lines"][0]
     assert line["reason_by"] == "code" and line["reason"] == DP.DEFAULT_REASON
     assert line["section"]["treatment"] in DP.PRIMARY_TREATMENTS
-    # Omitted by the model: code places it with its first eligible section.
+    # The local fallback still places an omitted topic, but a paid omission must be corrected first.
     paths2 = paths
     goal2, vault2 = _scoped(paths2, repository, "eigenvalues again")
-    DP.judge(vault2, repository, goal2, client=DeliverableFake(omit=("Eigenvalues",)))
+    inputs = DP.path_inputs(vault2, repository, goal2)
+    assert [line.learning_object_id for line in DP.validate(DP.DeliverablePathOutputV1(entries=[]), inputs)] == ["lo_eigen"]
+
+    class OmittedOnce(DeliverableFake):
+        def complete(self, request):
+            if self.calls:
+                self.omit.clear()
+            return super().complete(request)
+
+    fake = OmittedOnce(omit=("Eigenvalues",))
+    assert DP.judge(vault2, repository, goal2, client=fake).status == "ready"
+    assert fake.calls == 2
     assert [line["learning_object_id"] for line in DP.path_view(vault2, repository, goal2)["lines"]] == ["lo_eigen"]
 
 

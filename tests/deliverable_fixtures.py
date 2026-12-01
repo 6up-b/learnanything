@@ -71,7 +71,8 @@ def cover_all(paths: VaultPaths, repository: Repository, *lo_ids: str,
 
 def prompt_context(prompt: str) -> dict[str, Any]:
     start = prompt.index("{", prompt.index("prompt_version"))
-    return json.loads(prompt[start:])["context"]
+    payload, _end = json.JSONDecoder().raw_decode(prompt[start:])
+    return payload["context"]
 
 
 class DeliverableFake(StructuredClientFake):
