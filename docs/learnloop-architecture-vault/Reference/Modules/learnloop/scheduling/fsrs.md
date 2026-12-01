@@ -84,6 +84,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/adaptive_difficulty/memory|learnloop.adaptive_difficulty.memory]] — imports `MemoryState`, `Rating`, `apply_review`; statically calls `apply_review`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `FSRS6_DEFAULT_WEIGHTS`, `MemoryState`, `Rating`, `apply_review`, `interval_for_retention`, `rating_from_score`; statically calls `MemoryState`, `Rating`, `apply_review`, `interval_for_retention`, `rating_from_score`
 - [[Reference/Modules/learnloop/cli/fit|learnloop.cli.fit]] — imports `FSRS6_DEFAULT_WEIGHTS`
 - [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `retrievability`
@@ -137,7 +138,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/cli/fit|learnloop.cli.fit]], [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] and 25 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/memory|learnloop.adaptive_difficulty.memory]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/cli/fit|learnloop.cli.fit]], [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] and 26 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -147,6 +148,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ro4_value_helpers.py](../../../../../../tests/ro4_value_helpers.py) — direct import
 - [tests/rospeed_ad_link_helpers.py](../../../../../../tests/rospeed_ad_link_helpers.py) — direct import
 - [tests/test_action_kinds_complete.py](../../../../../../tests/test_action_kinds_complete.py) — direct import
+- [tests/test_ad_memory_fold.py](../../../../../../tests/test_ad_memory_fold.py) — direct import
+  - `test_current_corrections_and_explicit_weights_change_only_the_new_fold`
+  - `test_item_and_surface_use_the_live_rating_rule_and_their_own_gaps`
+  - `test_protected_ungraded_equal_and_future_reviews_are_invisible`
+  - `test_singleton_surface_matches_item_and_ties_keep_supplied_application_order`
 - [tests/test_administration_adapters.py](../../../../../../tests/test_administration_adapters.py) — direct import
   - `test_ineligible_practice_observation_leaves_card_state_untouched`
   - `test_only_practice_eligible_updates_card_state`

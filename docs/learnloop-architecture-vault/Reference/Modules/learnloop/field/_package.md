@@ -60,7 +60,7 @@ For system intent, use [[Architecture Overview]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/field/__init__|learnloop.field]] | [[Reference/Modules/learnloop/field/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
-| [[Reference/Modules/learnloop/field/answer_signals|learnloop.field.answer_signals]] | [[Reference/Modules/learnloop/field/answer_signals#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
+| [[Reference/Modules/learnloop/field/answer_signals|learnloop.field.answer_signals]] | [[Reference/Modules/learnloop/field/answer_signals#^module-purpose|purpose]] | `ACTIVE` | 2 | 4 |
 | [[Reference/Modules/learnloop/field/classification|learnloop.field.classification]] | [[Reference/Modules/learnloop/field/classification#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/field/decider|learnloop.field.decider]] | [[Reference/Modules/learnloop/field/decider#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/field/evaluation|learnloop.field.evaluation]] | [[Reference/Modules/learnloop/field/evaluation#^module-purpose|purpose]] | `ACTIVE` | 5 | 8 |

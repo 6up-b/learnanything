@@ -185,7 +185,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]] — imports `ad_operation`, `is_denial`; statically calls `ad_operation`, `is_denial`
 - [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]] — imports `is_denial`; statically calls `is_denial`
 - [[Reference/Modules/learnloop/daily_plan/ad_slot|learnloop.daily_plan.ad_slot]] — imports `ad_operation`, `is_denial`, `take_denials`; statically calls `ad_operation`, `is_denial`, `take_denials`
-- [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `is_denial`, `optional_operation`; statically calls `is_denial`, `optional_operation`
+- [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `is_denial`, `optional_operation`, `suspended`; statically calls `is_denial`, `optional_operation`, `suspended`
 
 ## Dependencies
 
@@ -223,6 +223,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — direct import
 - [tests/ad_reachable_reads.py](../../../../../../tests/ad_reachable_reads.py) — direct import
+- [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/test_ad23_fix_r8.py](../../../../../../tests/test_ad23_fix_r8.py) — direct import
   - `test_a_withheld_items_facet_never_enters_the_facet_maps_or_the_reading_map`
 - [tests/test_ad23_intent_compose.py](../../../../../../tests/test_ad23_intent_compose.py) — direct import

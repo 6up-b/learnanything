@@ -403,6 +403,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_attempt_layer_validates_the_tap_and_the_marker`
 - [tests/test_ad23_fix_r8.py](../../../../../../tests/test_ad23_fix_r8.py) — direct import
 - [tests/test_ad23_fix_review.py](../../../../../../tests/test_ad23_fix_review.py) — direct import
+- [tests/test_ad_memory_fold.py](../../../../../../tests/test_ad_memory_fold.py) — direct import
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
 - [tests/test_answer_calibration_duel.py](../../../../../../tests/test_answer_calibration_duel.py) — direct import

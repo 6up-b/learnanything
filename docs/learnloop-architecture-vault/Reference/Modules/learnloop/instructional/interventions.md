@@ -47,28 +47,27 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/instructional/interventions.py](../../../../../../src/learnloop/instructional/interventions.py) |
-| Source lines | 513 |
+| Source lines | 473 |
 | Owning package | [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `interventions_active(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 61)
-- `record_intervention(vault: LoadedVault, repository: Repository, *, kind: str, clock: Clock | None=None, existing: Callable[[Any], str | None] | None=None, **fields: Any) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 66) — Append one intervention row; None (nothing written) when the switch is off.
-- `seconds_since_related_exposure(verdicts: Sequence[Mapping[str, Any] | None], *, now: str) -> float | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 178) — Seconds from the most recent related exposure any verdict records to ``now`` (the delivery), or None when none records one (Codex third pass F13).
-- `record_pick(vault: LoadedVault, repository: Repository, *, proposal_id: str, practice_item_id: str | None=None, exercise: Mapping[str, Any] | None=None, serve_verdict: Mapping[str, Any] | None=None, session_id: str | None=None, router_decision_id: str | None=None, import_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 189) — A picked proposal delivered: an item (``practice_pick``) or an imported textbook exercise (``source_exercise``, with the item it became).
-- `record_tutor_citations(vault: LoadedVault, repository: Repository, event_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 254) — A tutor answer citing retrieved or pinned spans (``source_passage``).
-- `record_shown_spans(repository: Repository, keys: Sequence[str], *, context: str, entity_type: str, entity_id: str, source_versions: Mapping[str, Any] | None=None, clock: Clock | None=None, exposure_fields: Mapping[str, Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 280) — One ``source_exposure_events`` row per span whose text became visible.
-- `record_offer_shown(vault: LoadedVault, repository: Repository, tool_call_id: str, *, span_keys: Sequence[str]=(), session_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 321) — A tool's passage offer opened (``source_passage``) or comparison shown (``comparison``).
-- `offer_shown(vault: LoadedVault, repository: Repository, tool_call_id: str, *, span_keys: Sequence[str]=(), session_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 330) — The passages that became visible are recorded as exposure first, always; the intervention (when ``interventions`` is on) links those rows.
-- `record_remediation_delivery(vault: LoadedVault, repository: Repository, episode: Mapping[str, Any], *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 371) — Ranked remediation passages delivered (``remediation_passage``); the fallback prescription is not retrieval.
-- `record_need_served(vault: LoadedVault, repository: Repository, need: Mapping[str, Any], *, practice_item_id: str, proposal_id: str | None=None, session_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 391) — A need fulfilled from the sources and then served (``source_exercise``).
-- `outcomes_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 432) — ``learnloop sources outcomes``: associations by intent, kind, caller and source.
+- `interventions_active(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 62)
+- `record_intervention(vault: LoadedVault, repository: Repository, *, kind: str, clock: Clock | None=None, existing: Callable[[Any], str | None] | None=None, **fields: Any) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 67) — Append one intervention row; None (nothing written) when the switch is off.
+- `seconds_since_related_exposure(verdicts: Sequence[Mapping[str, Any] | None], *, now: str) -> float | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 179) — Seconds from the most recent related exposure any verdict records to ``now`` (the delivery), or None when none records one (Codex third pass F13).
+- `record_pick(vault: LoadedVault, repository: Repository, *, proposal_id: str, practice_item_id: str | None=None, exercise: Mapping[str, Any] | None=None, serve_verdict: Mapping[str, Any] | None=None, session_id: str | None=None, router_decision_id: str | None=None, import_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 190) — A picked proposal delivered: an item (``practice_pick``) or an imported textbook exercise (``source_exercise``, with the item it became).
+- `record_tutor_citations(vault: LoadedVault, repository: Repository, event_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 255) — A tutor answer citing retrieved or pinned spans (``source_passage``).
+- `record_offer_shown(vault: LoadedVault, repository: Repository, tool_call_id: str, *, span_keys: Sequence[str]=(), session_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 281) — A tool's passage offer opened (``source_passage``) or comparison shown (``comparison``).
+- `offer_shown(vault: LoadedVault, repository: Repository, tool_call_id: str, *, span_keys: Sequence[str]=(), session_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 290) — The passages that became visible are recorded as exposure first, always; the intervention (when ``interventions`` is on) links those rows.
+- `record_remediation_delivery(vault: LoadedVault, repository: Repository, episode: Mapping[str, Any], *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 331) — Ranked remediation passages delivered (``remediation_passage``); the fallback prescription is not retrieval.
+- `record_need_served(vault: LoadedVault, repository: Repository, need: Mapping[str, Any], *, practice_item_id: str, proposal_id: str | None=None, session_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 351) — A need fulfilled from the sources and then served (``source_exercise``).
+- `outcomes_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 392) — ``learnloop sources outcomes``: associations by intent, kind, caller and source.
 
 ### Module constants
 
-- `ASSOCIATIONS_LABEL` ([src/learnloop/instructional/interventions.py](../../../../../../src/learnloop/instructional/interventions.py), line 57)
+- `ASSOCIATIONS_LABEL` ([src/learnloop/instructional/interventions.py](../../../../../../src/learnloop/instructional/interventions.py), line 58)
 
 ### Explicit exports
 
@@ -89,13 +88,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_pick_delivery(proposal_id: str, practice_item_id: str | None, import_id: str | None) -> Callable[[Any], str | None]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 88) — One delivery per picked proposal candidate (Codex re-review F10).
-- `_revision_ids(repository: Repository, extraction_ids: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 105)
-- `_check_entry(valuation: Mapping[str, Any] | None, ref: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 113) — The valued check (or valued candidate) for ``ref`` in a proposal's valuation receipt: the calibration fields (§11.4).
-- `_state_ref(valuation: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 149)
-- `_exposure_moments(verdict: Mapping[str, Any]) -> list[datetime]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 159) — When the verdict's related exposures happened: the persisted stamps, else (a verdict recorded before them) its check time less the age it measured then.
-- `_wilson(successes: int, n: int, z: float=1.96) -> list[float] | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 408)
-- `_rates(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 417)
+- `_pick_delivery(proposal_id: str, practice_item_id: str | None, import_id: str | None) -> Callable[[Any], str | None]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 89) — One delivery per picked proposal candidate (Codex re-review F10).
+- `_revision_ids(repository: Repository, extraction_ids: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 106)
+- `_check_entry(valuation: Mapping[str, Any] | None, ref: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 114) — The valued check (or valued candidate) for ``ref`` in a proposal's valuation receipt: the calibration fields (§11.4).
+- `_state_ref(valuation: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 150)
+- `_exposure_moments(verdict: Mapping[str, Any]) -> list[datetime]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 160) — When the verdict's related exposures happened: the persisted stamps, else (a verdict recorded before them) its check time less the age it measured then.
+- `_wilson(successes: int, n: int, z: float=1.96) -> list[float] | None` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 368)
+- `_rates(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/interventions.py), line 377)
 
 ## Who imports or calls it
 
@@ -121,12 +120,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `proposal`; calls `proposal`
-- [[Reference/Modules/learnloop/db/stores/source_block_fts|learnloop.db.stores.source_block_fts]] — imports `blocks_by_key`; calls `blocks_by_key`
 - [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `KEY_STATUS_LABELS`, `effective_key_status`, `exercise_import_ids`, `impressions_for_proposal`, `insert_intervention`, `interventions`, `outcomes`, `tool_call`, `tool_call_runs`; calls `effective_key_status`, `exercise_import_ids`, `impressions_for_proposal`, `insert_intervention`, `interventions`, `outcomes`, `tool_call`, `tool_call_runs`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
-- [[Reference/Modules/learnloop/ingest/locators|learnloop.ingest.locators]] — imports `format_block_span`; calls `format_block_span`
 - [[Reference/Modules/learnloop/instructional/policy|learnloop.instructional.policy]] — imports `caller_for_question_event`; calls `caller_for_question_event`
 - [[Reference/Modules/learnloop/router_objective/exposure|learnloop.router_objective.exposure]] — imports `module`; calls `fields`
+- [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] — imports `record_shown_spans`; calls `record_shown_spans`
 - [[Reference/Modules/learnloop/source_retrieval/policy|learnloop.source_retrieval.policy]] — imports `derive_policy`; calls `derive_policy`
 - [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `COLD_STATES`, `MEASURED_COLD_STATES`, `SUCCESS_CORRECTNESS`, `rebuild_intervention_outcomes`; calls `rebuild_intervention_outcomes`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
@@ -149,6 +147,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — direct import
 - [tests/test_coldness_receipt.py](../../../../../../tests/test_coldness_receipt.py) — direct import
   - `test_recent_retrieval_resets_the_cold_delay_anchor`
 - [tests/test_intervention_outcomes_replayer.py](../../../../../../tests/test_intervention_outcomes_replayer.py) — direct import
