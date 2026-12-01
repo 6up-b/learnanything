@@ -16,13 +16,14 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/262_reader_workbench_foundations.sql"
+  - "src/learnloop/adherence/ambient.py"
+  - "src/learnloop/adherence/ignition.py"
   - "src/learnloop/companion/asks.py"
   - "src/learnloop/companion/history.py"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
   - "src/learnloop/curriculum/goal_lens.py"
   - "src/learnloop/db/stores/desks.py"
-  - "src/learnloop/desks/__init__.py"
-  - "src/learnloop/desks/workspace.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -46,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/262_reader_workbench_foundations.sql`.
-- **Schema touched by:** `262_reader_workbench_foundations.sql`, `272_reader_workbench_preparing_windows.sql`.
+- **Schema touched by:** `262_reader_workbench_foundations.sql`, `272_reader_workbench_preparing_windows.sql`, `277_wb3_reader_workbench_v3_and_adherence.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -66,6 +67,8 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `created_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
 | `updated_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
 | `archived_at` | `TEXT` | no | — | — | Timestamp (ISO-8601 UTC text) |
+| `posture` | `TEXT` | yes | `'syllabus'` | — | Stored value |
+| `accumulator_json` | `TEXT` | no | — | — | JSON-encoded structured payload |
 
 ## Relationships and access paths
 
@@ -83,12 +86,18 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/adherence/ambient.py`
+- `src/learnloop/adherence/ignition.py`
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
 - `src/learnloop/db/stores/desks.py`
+- `src/learnloop/desks/posture.py`
+- `src/learnloop/practice/reactions.py`
 
 ### Direct SQL writers
 
 - `src/learnloop/db/stores/desks.py`
+- `src/learnloop/desks/posture.py`
 
 ### Upstream callers of the repository access surface
 
@@ -147,7 +156,7 @@ CREATE TABLE desks (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   archived_at TEXT
-);
+, posture TEXT NOT NULL DEFAULT 'syllabus' CHECK (posture IN ('syllabus', 'quest')), accumulator_json TEXT);
 ```
 
 ## Related notes

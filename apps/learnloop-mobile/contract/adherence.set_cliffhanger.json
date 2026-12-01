@@ -1,0 +1,19 @@
+{
+  "method": "adherence.set_cliffhanger",
+  "requests": [
+    {
+      "wrapper": "setCliffhanger",
+      "envelope": {
+        "method": "adherence.set_cliffhanger",
+        "params": {
+          "text": "Check why eigenvalues stay real.",
+          "sessionId": "s1"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "cliffhanger.cliffhangerId",
+    "cliffhanger.text"
+  ]
+}

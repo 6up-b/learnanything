@@ -138,6 +138,245 @@ export interface FollowupNextDto {
   readonly presentationId: string | null;
 }
 
+// ── WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back ──
+
+export type PauseReason = "rest" | "travel" | "crunch" | "other";
+export type AttemptReaction = "parroting" | "fuzzy_why" | "wall_of_text" | "already_solid";
+export type DeferTriageResolution = "pending" | "rewritten" | "linked" | "retired";
+
+export interface RingMetricDto {
+  readonly label: string;
+  readonly current: number;
+  readonly target: number;
+  readonly progress: number;
+  readonly closed: boolean;
+}
+
+export interface DailyRingsDto {
+  readonly day: string;
+  readonly rings: {
+    readonly showUp: RingMetricDto;
+    readonly activeRecall: RingMetricDto;
+    readonly readingSynthesis: RingMetricDto;
+  };
+  readonly allClosed: boolean;
+}
+
+export interface RhythmDotDto {
+  readonly day: string;
+  readonly status: "active" | "paused" | "missed" | "today_open";
+  readonly reason: string | null;
+}
+
+export interface HumaneStreakDto {
+  readonly today: string;
+  readonly streakDays: number;
+  readonly pausedDaysInStreak: number;
+  readonly todayActive: boolean;
+  readonly todayPaused: boolean;
+  readonly lastActiveDay: string | null;
+  readonly unpausedGapDays: number;
+  readonly freshStartNeeded: boolean;
+  readonly label: string;
+  readonly rhythm14d: readonly RhythmDotDto[];
+}
+
+export interface Trends28dDto {
+  readonly windowDays: number;
+  readonly coldCheckFluency: {
+    readonly direction: "up" | "down" | "steady" | "insufficient_data";
+    readonly arrow: string;
+    readonly recentMean: number | null;
+    readonly priorMean: number | null;
+    readonly recentCount: number;
+    readonly priorCount: number;
+  };
+  readonly practiceRhythm: {
+    readonly direction: "up" | "down" | "steady" | "insufficient_data";
+    readonly arrow: string;
+    readonly recentActiveDays: number;
+    readonly priorActiveDays: number;
+  };
+  readonly summaryLine: string;
+}
+
+export interface CliffhangerDto {
+  readonly cliffhangerId: string;
+  readonly sessionId: string | null;
+  readonly deskId: string | null;
+  readonly goalId: string | null;
+  readonly text: string;
+  readonly createdAt: string;
+}
+
+export interface IgnitionStepDto {
+  readonly kind: "re3_setup_only" | "desk_resume" | "quick_reflection";
+  readonly title: string;
+  readonly ctaLabel: string;
+  readonly estimatedSeconds: number;
+  readonly penFree: boolean;
+  readonly practiceItemId: string | null;
+  readonly prompt: string | null;
+  readonly templateKind: string | null;
+  readonly deskId: string | null;
+  readonly focusWindowId?: string | null;
+}
+
+export interface FreshStartDto {
+  readonly needed: boolean;
+  readonly unpausedGapDays: number;
+  readonly message: string | null;
+}
+
+export interface LaunchSurfaceDto {
+  readonly version: number;
+  readonly enabled: boolean;
+  readonly today: string;
+  readonly headline: string;
+  readonly headlineSource: "cliffhanger" | "active_desk" | "default";
+  readonly cliffhanger: CliffhangerDto | null;
+  readonly eventAnchor: string | null;
+  readonly ignitionStep: IgnitionStepDto;
+  readonly rings: DailyRingsDto;
+  readonly streak: HumaneStreakDto;
+  readonly rhythm14d: readonly RhythmDotDto[];
+  readonly trends28d: Trends28dDto;
+  readonly freshStart: FreshStartDto;
+  readonly evergreenRevisit: Record<string, unknown> | null;
+}
+
+export interface PauseDayEventDto {
+  readonly eventId: string;
+  readonly day: string;
+  readonly action: "pause" | "cancel";
+  readonly reason: PauseReason;
+  readonly note: string | null;
+  readonly createdAt: string;
+  readonly paused: boolean;
+}
+
+export interface SetPauseDayResultDto {
+  readonly version: number;
+  readonly event: PauseDayEventDto;
+  readonly streak: HumaneStreakDto;
+}
+
+export interface SetCliffhangerResultDto {
+  readonly version: number;
+  readonly cliffhanger: CliffhangerDto;
+}
+
+export interface PeakReceiptDto {
+  readonly attemptId: string;
+  readonly practiceItemId: string;
+  readonly learningObjectId: string | null;
+  readonly label: string;
+  readonly badge: string;
+  readonly kind: string;
+  readonly createdAt: string;
+}
+
+export interface WrapUpSummaryDto {
+  readonly version: number;
+  readonly today: string;
+  readonly sessionId: string | null;
+  readonly totalActiveItems: number;
+  readonly evaluatedItems: number;
+  readonly solidCount: number;
+  readonly wholeLibrarySolidPct: number | null;
+  readonly sessionAttempts: number;
+  readonly sessionSharpCount: number;
+  readonly hardestSharePct: number | null;
+  readonly contextLine: string;
+  readonly peakReceipts: readonly PeakReceiptDto[];
+  readonly cliffhangerPrompt: string;
+  readonly latestCliffhanger: CliffhangerDto | null;
+  readonly displayOnly: boolean;
+}
+
+export interface DeferNotNowResultDto {
+  readonly version: number;
+  readonly deferralId: string;
+  readonly practiceItemId: string;
+  readonly sessionId: string | null;
+  readonly deferCountInRun: number;
+  readonly backoffDays: number;
+  readonly backoffUntil: string;
+  readonly needsTriage: boolean;
+  readonly triageState: DeferTriageResolution | null;
+  readonly triagePrompt: string | null;
+  readonly fsrsPenalty: boolean;
+  readonly createdAt: string;
+}
+
+export interface ReactionReturnBridgeDto {
+  readonly available: boolean;
+  readonly label: string;
+  readonly extractionId: string | null;
+  readonly spanId: string | null;
+  readonly deskId: string | null;
+  readonly openCompanion: boolean;
+  readonly deepLink: string | null;
+}
+
+export interface RecordReactionResultDto {
+  readonly version: number;
+  readonly reactionId: string;
+  readonly attemptId: string;
+  readonly reaction: AttemptReaction;
+  readonly label: string;
+  readonly createdAt: string;
+  readonly returnBridge: ReactionReturnBridgeDto | null;
+  readonly affectsFsrs: boolean;
+  readonly affectsBlindGrader: boolean;
+}
+
+export interface MotivationAnchorDto {
+  readonly practiceItemId: string;
+  readonly toggleLabel: string;
+  readonly collapsedByDefault: boolean;
+  readonly originKind: string;
+  readonly goalId: string | null;
+  readonly deskId: string | null;
+  readonly extractionId?: string | null;
+  readonly spanId?: string | null;
+  readonly excerpt: string | null;
+  readonly originSummary: string;
+  readonly createdAt: string | null;
+}
+
+export interface MotivationAnchorResultDto {
+  readonly version: number;
+  readonly anchor: MotivationAnchorDto | null;
+  readonly visible: boolean;
+}
+
+export interface SpokenTranscribeInput {
+  readonly padId: string;
+  readonly blockId?: string | null;
+  readonly versionId?: string | null;
+  readonly positionKey?: string | null;
+  readonly audioB64?: string | null;
+  readonly audioPath?: string | null;
+  readonly transcriptHint?: string | null;
+  readonly audioRef?: string | null;
+  readonly language?: string | null;
+  readonly durationSeconds?: number | null;
+  readonly anchor?: Record<string, unknown> | null;
+  readonly clientId?: string;
+}
+
+export interface SpokenTranscribeResultDto {
+  readonly version: number;
+  readonly padId: string;
+  readonly blockId: string;
+  readonly versionId: string;
+  readonly kind: string;
+  readonly bodyMd: string;
+  readonly provenance: string;
+  readonly payload: Record<string, unknown>;
+}
+
 export const phone = {
   startSession: (availableMinutes: number, replace?: string) =>
     call<SessionSnapshot>("start_session", { availableMinutes, ...(replace ? { replace } : {}) }),
@@ -287,6 +526,27 @@ export const phone = {
   /** A taken extra question's answer, as the desktop's quick-check card sends it (Codex review F9). */
   authoredQuestionAction: (questionId: string, response: string) =>
     call<{ question: unknown }>("reader.authored_question_action", { questionId, action: "answered", response }),
+  // ── WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back ──
+  launchSurface: (input: { today?: string | null; plannedRecallTarget?: number } = {}) =>
+    call<LaunchSurfaceDto>("adherence.launch_surface", input),
+  setPauseDay: (input: { day: string; action?: "pause" | "cancel"; reason?: PauseReason; note?: string | null }) =>
+    call<SetPauseDayResultDto>("adherence.set_pause_day", input),
+  setCliffhanger: (input: { text: string; sessionId?: string | null; deskId?: string | null; goalId?: string | null }) =>
+    call<SetCliffhangerResultDto>("adherence.set_cliffhanger", input),
+  wrapUpSummary: (input: { today?: string | null; sessionId?: string | null } = {}) =>
+    call<WrapUpSummaryDto>("adherence.wrap_up_summary", input),
+  deferNotNow: (input: { practiceItemId: string; sessionId?: string | null; triageResolution?: DeferTriageResolution | null }) =>
+    call<DeferNotNowResultDto>("practice.defer_not_now", input),
+  recordReaction: (input: { attemptId: string; reaction: AttemptReaction }) =>
+    call<RecordReactionResultDto>("practice.record_reaction", input),
+  motivationAnchor: (input: {
+    practiceItemId: string;
+    answered?: boolean;
+    isUserAuthored?: boolean | null;
+    isGoalLinked?: boolean | null;
+  }) => call<MotivationAnchorResultDto>("practice.motivation_anchor", input),
+  spokenTranscribe: (input: SpokenTranscribeInput) =>
+    call<SpokenTranscribeResultDto>("pad.spoken.transcribe", input),
   queueRevision: () => getJson<{ revision: number }>("/api/v1/queue-revision"),
   submissionStatus: (submissionId: string) =>
     getJson<JobState<AttemptResultDto>>(`/api/v1/submissions/${encodeURIComponent(submissionId)}`)

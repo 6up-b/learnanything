@@ -5,97 +5,22 @@
 
 
 [ratchet]
-# 86 and 221: adaptive_difficulty.surprise_forecast and grade_forecast, the grade's read of AD's forecast of the answer
-# (the difficulty label's retirement), join the component attempts.attempts and AD's serving were already in; the
-# package edge attempts.attempts -> adaptive_difficulty.surprise_forecast is frozen in the import contract.
 largest_import_component = 86
 modules_in_an_import_cycle = 221
-# 221: learnloop.scheduling.intent.recall_targets, which joins the diagnosis repair lane's existing cycle (it already
-# imports diagnosis.causal_activity_policy) once diagnosis.remediation reads the plan's effective due from it (mvp-0.64).
-# 47: learnloop.notebook_authoring, the owner-side notebook harness the owner queued on 2026-11-20. It is its own
-# first-level package so an import contract can keep every serving package from importing it.
-# 51: the Reader workbench v2's four backend packages (spec_reader_workbench_v2 §3.2): learnloop.desks,
-# learnloop.pads, learnloop.passage_union and learnloop.companion, each its own package so the import fences
-# of its §3.3 can name it (evidence never reads desks or pads; the grader never reads any of the four).
-# 52: learnloop.notebook_runtime, the sandboxed marimo servers and their frame proxies, its own package so two
-# import contracts can name it (it reads no evidence or store; nothing that writes evidence reads it).
 first_level_packages = 52
-# 37: learnloop.sandbox_profile, the one hardened bubblewrap profile, moved out of the Manim module so the notebook
-# runtime shares it without importing figure or authoring code (standard library only).
 first_level_root_modules = 37
 first_level_root_modules_not_upgrade = 37
 functions_over_200_lines = 70
 comment_lines_naming_a_stage_artifact = 2351
 test_files_named_for_a_stage = 184
-# 466: the handwriting reader's tests patch the GLM-OCR client's private opener and probe cache
-# (ingest.extractors.glm_ocr._open, _PROBES) so no test reaches a network or a local OCR server.
-# 467: and inline cold checks' protection-set test patches the inline checks' private section reader
-# (intent.inline_checks._Sections) to give it a fixed book; it sat under the golden on its own branch.
 private_patch_sites = 467
 source_text_assertions = 23
 "src/learnloop/daily_plan/engine.py" = 6777
-# 5833: from mvp-0.66 a grade application reads its required facets through the lifecycle-inputs seam, records a live
-# one with its attempt and replays the recorded one (two fields, the seam call, the replay's read; the logic itself
-# lives in attempts/lifecycle_inputs.py).
-# 5840: from mvp-0.67 an attempt's prior keeps the seed it was built from when its learning object had no mastery
-# row, and a live application records it with the row (two fields, the prior's seed read, the capture call and its
-# persistence keyword; the logic lives in learner/mastery_seed.py).
-# 5831: the grade's decision records come from the core with its result (L6a), and the attempt step's record builder
-# went with them.
-# 5853: the difficulty label's retirement threads adaptive difficulty's forecast of the answer through the grade (the
-# input, the reads, the evidence, the surprise call and the receipt write; the logic lives in
-# adaptive_difficulty/surprise_forecast.py and grade_forecast.py) and passes the vault's tag to the IRT seam.
-# 5871: the lesson-weight curves (mvp-0.72) read an epoch's recorded curve in replay and keep it beside the label-free
-# seam in the grade's evidence (one field, the read, the branch), the capture itself living in db/stores/grade_curves.
-# 5871 (unchanged): from mvp-0.75 a live grade observes at the whole second replay observes at, and the grade's payload
-# records mastery's application facts (the gate and the call; the builder lives in learner/mastery.py), within what
-# mvp-0.74 freed.
-# 5886: review round 3 (class 3, a rebuild derives): replay is told whether it may write an answer's missing grade
-# record (one field, its replay keyword, the check and its warning), and the ordinary grade's failed dual write is
-# logged where it happens, naming the answer and the repair (the rule lives in substrate/compat/activity_backfill.py).
-# 5889: review round 3 (FR3-23, owner decision b): the door records points given without evidence rows as the grade's
-# rows (the import, the call and its comment; the rows are built in attempts/given_points.py).
-# 5963: review round 4 (doctor's repair of a missing grade record): the live grade channel's inputs read back from
-# durable facts (recover_grade_channel, its dataclass and refusal) next to replay_grader_identity, which it extends,
-# and replay's keyword applying them to an explicitly repaired answer.
 "src/learnloop/attempts/attempts.py" = 5963
-# 3034: the writer fence's review fix round (WF-R1): a repository keeps the binding it was made with (the field, the
-# connection helper and its three call sites, the import).
 "src/learnloop/db/repositories.py" = 3034
-# 4468: the probe router's continuation (G2 R8): a router-owned episode's one candidate is the item its standing pin
-# names, admitted by that decision whatever its EIG and placed first (the episode reads, the probe gate's admission, the
-# lazy reads' field, the front placement).
-# 4469: the IRT seam takes the vault's tag (the difficulty label's retirement), one more line in one call.
 "src/learnloop/scheduling/scheduler.py" = 4469
 "src/learnloop_sidecar/handlers/reader.py" = 3026
-# 269250 + I2b's two intent goldens: the diagnosis journey and grade-application goldens record every persisted row, and from mvp-0.65 each
-# applied attempt also writes its row in attempt_application_order (115 lines; no existing value moved).
-# 281362: the diagnosis journey golden's text_prerequisite case records the Reader workbench's derived passage rows
-# its tutor question and its gap reading now write (question_event_spans, learner_text_gap_spans; 24 lines, both
-# unanchored rows naming the case's LO; no existing value moved).
-# 281654: from mvp-0.66 each live attempt also writes its row in attempt_lifecycle_inputs, and the grade-application
-# golden records the application's new lifecycle_inputs field (292 lines; no existing value moved).
-# 295944: the grade-application golden records the application's new grade_decision field, the records its core
-# returns (L6a): 802 lines, the eleven live applications' records and a null on each replay; no existing value moved.
-# 295990: the figure goldens record each press's figure_request row and two figure_withheld rows (34 new rows,
-# about 1,040 lines); the existing rows are unchanged but for their trace tokens, a build's records now sharing one.
-# 296669: the rich job golden records each attempt's figure_rich_author row and each stop's figure_rich_stop row
-# (21 new rows), and the build golden's delivery case its delivery's figure_withheld row (it now delivers the job's
-# own result); the existing rows are unchanged.
-# 302592: the diagnosis journey golden's two router_learner journeys record what the probe router's fix round 2
-# adds to a learner-lane decision: its frozen exposure and lossless replay payload, the session on its facts receipt,
-# and the outcome target it freezes (the decision objective and the "Check once" measurement it arranges); 398 lines.
-# 304816: the difficulty label's retirement regenerates the due queue's fourteen goldens (the label-free priorities),
-# the grade application and diagnosis journey goldens (the surprise rows' source, the grade-time receipts) and the
-# joint grading builder's (ids renumbered around those receipts).
-# 305132: the lesson-weight curves (mvp-0.72): the diagnosis journey golden records each graded attempt's
-# attempt_grade_curves row (23 rows) and the tag; no other value moved.
-# 307812: from mvp-0.75 each graded attempt's payload records mastery's application facts (the grade-application
-# golden's 88 and the diagnosis journey golden's 18 payloads) and the tag; no other value moved.
-# 308712: review round 3 (FR3-23, option i): the diagnosis journey golden's answers gave points without evidence rows;
-# the door records them as rows, so the journey takes production's evidence path (grade evidence and contract
-# snapshots, the grade channel, facet evidence and the probe state that reads it).
-golden_json_lines = 308712
+golden_json_lines = 308794
 
 [members]
 import_component = [
@@ -103,6 +28,7 @@ import_component = [
     "learnloop.adaptive_difficulty.dose",
     "learnloop.adaptive_difficulty.feature_audit",
     "learnloop.adaptive_difficulty.generation",
+    "learnloop.adaptive_difficulty.grade_forecast",
     "learnloop.adaptive_difficulty.material_view",
     "learnloop.adaptive_difficulty.operation",
     "learnloop.adaptive_difficulty.predict",
@@ -114,6 +40,7 @@ import_component = [
     "learnloop.adaptive_difficulty.sending",
     "learnloop.adaptive_difficulty.serve_inputs",
     "learnloop.adaptive_difficulty.serving",
+    "learnloop.adaptive_difficulty.surprise_forecast",
     "learnloop.attempts.attempts",
     "learnloop.attempts.blind_grading",
     "learnloop.attempts.clarification",
@@ -511,7 +438,6 @@ stage_test_files = [
 "src/learnloop/adaptive_difficulty/sending.py" = 5
 "src/learnloop/adaptive_difficulty/serve.py" = 5
 "src/learnloop/adaptive_difficulty/serving.py" = 2
-"src/learnloop/ai/client.py" = 1
 "src/learnloop/ai/disclosures.py" = 1
 "src/learnloop/ai/isolation.py" = 3
 "src/learnloop/ai/plan_fallback.py" = 3
@@ -527,7 +453,7 @@ stage_test_files = [
 "src/learnloop/attempts/clarification.py" = 2
 "src/learnloop/attempts/grade_resolution.py" = 4
 "src/learnloop/attempts/grading.py" = 3
-"src/learnloop/attempts/grading_support.py" = 15
+"src/learnloop/attempts/grading_support.py" = 12
 "src/learnloop/attempts/hint_fold.py" = 21
 "src/learnloop/attempts/post_attempt.py" = 2
 "src/learnloop/attempts/regrade.py" = 16
@@ -544,7 +470,7 @@ stage_test_files = [
 "src/learnloop/cli/experiments.py" = 1
 "src/learnloop/cli/field_classification.py" = 3
 "src/learnloop/cli/gaps.py" = 1
-"src/learnloop/cli/grading.py" = 1
+"src/learnloop/cli/grading.py" = 4
 "src/learnloop/cli/ingest_batches.py" = 1
 "src/learnloop/cli/probability_arms.py" = 1
 "src/learnloop/cli/success_head.py" = 1
@@ -555,6 +481,7 @@ stage_test_files = [
 "src/learnloop/content/authoring/concept_animation.py" = 5
 "src/learnloop/content/authoring/exercise_authoring.py" = 3
 "src/learnloop/content/authoring/item_authoring.py" = 2
+"src/learnloop/content/authoring/jobs.py" = 11
 "src/learnloop/content/authoring/pf_contracts.py" = 1
 "src/learnloop/content/authoring/practice_generation.py" = 9
 "src/learnloop/content/authoring/practice_leakage.py" = 2
@@ -565,8 +492,9 @@ stage_test_files = [
 "src/learnloop/content/facet_identity/dedupe.py" = 1
 "src/learnloop/content/facet_identity/judge.py" = 2
 "src/learnloop/content/facet_identity/plan.py" = 1
-"src/learnloop/content/pipeline/add_source.py" = 25
+"src/learnloop/content/pipeline/add_source.py" = 24
 "src/learnloop/content/pipeline/ai_contracts.py" = 1
+"src/learnloop/content/pipeline/import_jobs.py" = 9
 "src/learnloop/content/pipeline/jobs.py" = 13
 "src/learnloop/content/pipeline/quick_add.py" = 1
 "src/learnloop/content/pipeline/reread.py" = 3
@@ -618,6 +546,7 @@ stage_test_files = [
 "src/learnloop/db/repositories.py" = 2
 "src/learnloop/db/stores/ad_serving.py" = 4
 "src/learnloop/db/stores/attempts.py" = 1
+"src/learnloop/db/stores/check_administrations.py" = 1
 "src/learnloop/db/stores/collection.py" = 1
 "src/learnloop/db/stores/content.py" = 1
 "src/learnloop/db/stores/help_assists.py" = 4
@@ -634,7 +563,7 @@ stage_test_files = [
 "src/learnloop/db/table_roles.py" = 6
 "src/learnloop/decider_judgments.py" = 1
 "src/learnloop/diagnosis/causal_attribution.py" = 1
-"src/learnloop/diagnosis/causal_discrimination.py" = 2
+"src/learnloop/diagnosis/causal_discrimination.py" = 1
 "src/learnloop/diagnosis/causal_probe_coherence.py" = 1
 "src/learnloop/diagnosis/contrast_pairs.py" = 1
 "src/learnloop/diagnosis/diagnosis_adjudication.py" = 1
@@ -649,7 +578,7 @@ stage_test_files = [
 "src/learnloop/diagnosis/offline_review/runner.py" = 6
 "src/learnloop/diagnosis/offline_review/spot_check.py" = 2
 "src/learnloop/diagnosis/probe_dialogue.py" = 2
-"src/learnloop/diagnosis/probe_episodes.py" = 3
+"src/learnloop/diagnosis/probe_episodes.py" = 4
 "src/learnloop/diagnosis/probe_evidence.py" = 2
 "src/learnloop/diagnosis/probe_offer.py" = 3
 "src/learnloop/diagnosis/probe_presentations.py" = 1
@@ -719,7 +648,7 @@ stage_test_files = [
 "src/learnloop/figures/help.py" = 2
 "src/learnloop/figures/labels.py" = 6
 "src/learnloop/figures/learner_state.py" = 1
-"src/learnloop/figures/listing.py" = 8
+"src/learnloop/figures/listing.py" = 7
 "src/learnloop/figures/manim_figure.py" = 4
 "src/learnloop/figures/power.py" = 1
 "src/learnloop/figures/predictions.py" = 1
@@ -779,6 +708,7 @@ stage_test_files = [
 "src/learnloop/instructional/valuation.py" = 2
 "src/learnloop/intent/checks.py" = 4
 "src/learnloop/intent/deadline.py" = 2
+"src/learnloop/intent/inline_administration.py" = 1
 "src/learnloop/learner/assessment_contracts.py" = 2
 "src/learnloop/learner/facet_evidence_timeline.py" = 4
 "src/learnloop/learner/lesson_weight.py" = 2
@@ -789,6 +719,7 @@ stage_test_files = [
 "src/learnloop/local_embeddings/student_server.py" = 1
 "src/learnloop/local_embeddings/student_trainer.py" = 5
 "src/learnloop/matching/judge.py" = 1
+"src/learnloop/notebook_runtime/supervisor.py" = 1
 "src/learnloop/ops/contamination/judge.py" = 1
 "src/learnloop/ops/contamination/report.py" = 1
 "src/learnloop/ops/doctor.py" = 2
@@ -859,7 +790,7 @@ stage_test_files = [
 "src/learnloop/scheduling/frame_constraints.py" = 1
 "src/learnloop/scheduling/fsrs_fitting.py" = 1
 "src/learnloop/scheduling/intent/followup_gate.py" = 3
-"src/learnloop/scheduling/intent/serving.py" = 22
+"src/learnloop/scheduling/intent/serving.py" = 23
 "src/learnloop/scheduling/review_log.py" = 1
 "src/learnloop/scheduling/scheduler.py" = 21
 "src/learnloop/scheduling/staged_policy.py" = 1
@@ -869,6 +800,7 @@ stage_test_files = [
 "src/learnloop/sim/diagnostic_validation.py" = 1
 "src/learnloop/source_retrieval/bench.py" = 1
 "src/learnloop/source_retrieval/compare.py" = 12
+"src/learnloop/source_retrieval/corpus.py" = 1
 "src/learnloop/source_retrieval/deliverable_path.py" = 9
 "src/learnloop/source_retrieval/deliverables.py" = 15
 "src/learnloop/source_retrieval/evaluation.py" = 8
@@ -890,7 +822,7 @@ stage_test_files = [
 "src/learnloop/source_retrieval/spaces.py" = 4
 "src/learnloop/source_retrieval/student_data.py" = 3
 "src/learnloop/source_retrieval/student_encoder.py" = 1
-"src/learnloop/source_retrieval/tutor.py" = 4
+"src/learnloop/source_retrieval/tutor.py" = 3
 "src/learnloop/source_retrieval/vault_notes.py" = 5
 "src/learnloop/substrate/activity_patterns.py" = 1
 "src/learnloop/substrate/canonical_projection.py" = 3
@@ -903,9 +835,9 @@ stage_test_files = [
 "src/learnloop/substrate/state_sync.py" = 1
 "src/learnloop/teacher/actions.py" = 1
 "src/learnloop/teacher/brief.py" = 3
-"src/learnloop/teacher/contracts.py" = 1
 "src/learnloop/teacher/episodes.py" = 1
 "src/learnloop/teacher/guards.py" = 3
+"src/learnloop/teacher/legacy_turns.py" = 1
 "src/learnloop/teacher/probes.py" = 1
 "src/learnloop/teacher/service.py" = 29
 "src/learnloop/text_canon.py" = 1
@@ -945,7 +877,7 @@ stage_test_files = [
 "src/learnloop_sidecar/handlers/exams.py" = 8
 "src/learnloop_sidecar/handlers/feedback.py" = 5
 "src/learnloop_sidecar/handlers/figures.py" = 27
-"src/learnloop_sidecar/handlers/first_run.py" = 9
+"src/learnloop_sidecar/handlers/first_run.py" = 7
 "src/learnloop_sidecar/handlers/goals.py" = 3
 "src/learnloop_sidecar/handlers/hints.py" = 9
 "src/learnloop_sidecar/handlers/ingest.py" = 3
@@ -954,11 +886,12 @@ stage_test_files = [
 "src/learnloop_sidecar/handlers/lesson.py" = 2
 "src/learnloop_sidecar/handlers/library_ask.py" = 12
 "src/learnloop_sidecar/handlers/library_exercises.py" = 3
+"src/learnloop_sidecar/handlers/passage_union.py" = 1
 "src/learnloop_sidecar/handlers/placement.py" = 1
 "src/learnloop_sidecar/handlers/practice.py" = 42
 "src/learnloop_sidecar/handlers/proposals.py" = 7
 "src/learnloop_sidecar/handlers/queue.py" = 6
-"src/learnloop_sidecar/handlers/reader.py" = 44
+"src/learnloop_sidecar/handlers/reader.py" = 43
 "src/learnloop_sidecar/handlers/reader_cue_discovery.py" = 10
 "src/learnloop_sidecar/handlers/reader_followups.py" = 2
 "src/learnloop_sidecar/handlers/reader_intent.py" = 6

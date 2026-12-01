@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/db/stores/check_administrations.py"
   - "src/learnloop/intent/inline_administration.py"
   - "src/learnloop/intent/inline_checks.py"
-  - "src/learnloop/scheduling/intent/serving.py"
-  - "src/learnloop_sidecar/check_hold.py"
-  - "src/learnloop_sidecar/handlers/goal_lens.py"
+  - "src/learnloop/knowledge_map/transparency.py"
+  - "src/learnloop/pads/compare_table.py"
+  - "src/learnloop/reader/formula_dag.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -103,6 +103,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/check_administrations.py`
+- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 
@@ -124,6 +125,7 @@ None found by exact static reference scan.
 - `tests/test_reader_rd7_unlocated_marker.py`
 - `tests/test_reader_rd7a_inline_checks.py`
 - `tests/test_reader_rd7a_migration.py`
+- `tests/test_wb3_source_flow.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

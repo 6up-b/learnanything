@@ -830,6 +830,27 @@
       }
     }
   },
+  "ambient-status": {
+    "arguments": [],
+    "options": {
+      "--json": {
+        "default": false,
+        "flag": true,
+        "multiple": false,
+        "nargs": 1,
+        "required": false,
+        "type": "boolean"
+      },
+      "--vault": {
+        "default": null,
+        "flag": false,
+        "multiple": false,
+        "nargs": 1,
+        "required": true,
+        "type": "path"
+      }
+    }
+  },
   "attempt": {
     "arguments": [
       {
@@ -9402,6 +9423,43 @@
       }
     }
   },
+  "notebook": {
+    "arguments": [],
+    "options": {}
+  },
+  "notebook check": {
+    "arguments": [
+      {
+        "default": null,
+        "name": "path",
+        "nargs": 1,
+        "required": true,
+        "type": "path"
+      }
+    ],
+    "options": {
+      "--out": {
+        "default": null,
+        "flag": false,
+        "multiple": false,
+        "nargs": 1,
+        "required": true,
+        "type": "path"
+      },
+      "--scope": {
+        "choices": [
+          "contract",
+          "structure"
+        ],
+        "default": null,
+        "flag": false,
+        "multiple": false,
+        "nargs": 1,
+        "required": true,
+        "type": "choice"
+      }
+    }
+  },
   "observation-templates": {
     "arguments": [],
     "options": {
@@ -14871,7 +14929,7 @@
     "arguments": [],
     "options": {
       "--to": {
-        "default": "mvp-0.76",
+        "default": "mvp-0.77",
         "flag": false,
         "multiple": false,
         "nargs": 1,
@@ -14931,12 +14989,36 @@
         "default": null,
         "name": "practice_item_id",
         "nargs": 1,
-        "required": true,
+        "required": false,
         "type": "text"
       }
     ],
     "options": {
+      "--first-build": {
+        "default": false,
+        "flag": true,
+        "multiple": false,
+        "nargs": 1,
+        "required": false,
+        "type": "boolean"
+      },
       "--json": {
+        "default": false,
+        "flag": true,
+        "multiple": false,
+        "nargs": 1,
+        "required": false,
+        "type": "boolean"
+      },
+      "--kind": {
+        "default": null,
+        "flag": false,
+        "multiple": false,
+        "nargs": 1,
+        "required": false,
+        "type": "text"
+      },
+      "--payload": {
         "default": false,
         "flag": true,
         "multiple": false,

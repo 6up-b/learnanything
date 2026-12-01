@@ -5238,4 +5238,21 @@ def probe_gate_command(
         for reason in entry["reasons"]:
             typer.echo(f"    {reason}")
 
+@app.command("ambient-status")
+def ambient_status(
+    vault: Annotated[Path | None, typer.Option("--vault", help="Vault root.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON for desktop/Wayland bars.")] = False,
+) -> None:
+    """Return one rotating active learning thread (never a numeric debt count) for ambient bars."""
+    from learnloop.adherence.ambient import build_ambient_thread
+
+    repository = _repository(_root(vault))
+    with repository.connection() as connection:
+        payload = build_ambient_thread(connection)
+    if json_output:
+        typer.echo(_dump({"version": 1, **payload}))
+        return
+    typer.echo(f"{payload['headline']} — {payload['subtitle']}")
+
+
 __all__ = [name for name in globals() if not name.startswith("__")]

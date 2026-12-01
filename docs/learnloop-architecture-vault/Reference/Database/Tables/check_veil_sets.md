@@ -17,6 +17,8 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/270_reader_workbench_inline_checks.sql"
   - "src/learnloop/db/stores/check_administrations.py"
+  - "src/learnloop/reader/flow_scaffolds.py"
+  - "src/learnloop/reader/formula_dag.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"

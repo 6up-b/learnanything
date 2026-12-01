@@ -21,12 +21,13 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/adaptive_difficulty/reading.py"
   - "src/learnloop/attempts/salience_firewall.py"
+  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/daily_plan/next_practice.py"
-  - "src/learnloop/daily_plan/reading.py"
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/content/pipeline/reread.py"
   - "src/learnloop/content/sources/source_deletion.py"
+  - "src/learnloop/daily_plan/reading.py"
   - "src/learnloop/reader/part_read.py"
 tags:
   - "learnloop/database/table"
@@ -103,6 +104,7 @@ Database triggers:
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/daily_plan/engine.py`
 - `src/learnloop/daily_plan/next_practice.py`
 - `src/learnloop/db/stores/data_capture.py`

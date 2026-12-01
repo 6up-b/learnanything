@@ -322,7 +322,7 @@ def test_only_reports_read_the_new_modules():
         text = path.read_text(encoding="utf-8")
         if "learnloop.recognition" in text:
             importers.append(str(path.relative_to(ROOT)))
-    assert importers == ["src/learnloop/ops/capture_report.py"]
+    assert importers == ["src/learnloop/adherence/ignition.py", "src/learnloop/ops/capture_report.py"]
 
 
 # -- the sidecar: each request that can carry it does -----------------------------------------------------------------

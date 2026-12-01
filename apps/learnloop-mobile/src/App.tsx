@@ -7,7 +7,7 @@ import type { AttemptResultDto, CommandError, ScheduledItemDto, SessionEndSummar
 import { invalidate, peek, setQueryData, clear as clearQueries } from "@desktop/api/queryCache";
 import { TAG } from "@desktop/api/queryTags";
 import { committedAttempt, pollJob, refusedOutright } from "./api/http";
-import { phone, type OwnerSnapshot } from "./api/phone";
+import { phone, type AttemptReaction, type OwnerSnapshot } from "./api/phone";
 import { useVisibleInterval } from "./util/useVisibleInterval";
 import { CaptureScreen, settleLastCapture, type LastCapture } from "./capture/CaptureScreen";
 import { FeedbackScreen } from "./practice/FeedbackScreen";
@@ -194,6 +194,8 @@ function Phone({ credential }: { credential: Credential }) {
   const probesOnPhone = useRef(true);
   // Next on a miss's feedback waits while its question is being written (FG1 §6.1): the line it says.
   const [followupWait, setFollowupWait] = useState<string | null>(null);
+  // WB3 DA7: optional 1-tap reaction chip recorded for the active feedback attempt.
+  const [attemptReaction, setAttemptReaction] = useState<{ attemptId: string; reaction: AttemptReaction } | null>(null);
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const deviceId = credential.deviceId;
@@ -673,6 +675,29 @@ function Phone({ credential }: { credential: Credential }) {
     if (sessionRef.current) await planNext();
   }
 
+  /** WB3 DA1/DA3: 60s Ignition or Waiting Room micro-drill launch; starts a short session if none is open. */
+  async function startIgnition(practiceItemId: string | null) {
+    if (!sessionRef.current) await begin(5);
+    const open = sessionRef.current;
+    if (!open) return;
+    if (practiceItemId) {
+      setView({ name: "question", target: { practiceItemId, schedulerCandidateId: null } });
+      return;
+    }
+    if (planModeRef.current === "queue") await queueNext(null);
+    else await planNext();
+  }
+
+  /** WB3 DA7: append-only 1-tap reaction chip on feedback (never mutates scheduling or grading). */
+  async function recordAttemptReaction(attemptId: string, reaction: AttemptReaction) {
+    setAttemptReaction({ attemptId, reaction });
+    try {
+      await phone.recordReaction({ attemptId, reaction });
+    } catch {
+      // Soft metacognitive note: degrades quietly if offline or unsupported.
+    }
+  }
+
   async function queueNext(practiceItemId: string | null) {
     const open = sessionRef.current;
     if (!open) {
@@ -810,6 +835,7 @@ function Phone({ credential }: { credential: Credential }) {
       onEnd={() => void endSession()}
       onMode={setPlanMode}
       onSomethingElse={(reply) => session && openStep(reply, session.sessionId)}
+      onStartIgnition={(practiceItemId) => void startIgnition(practiceItemId)}
       onResume={resume}
       onError={reportError}
     />
@@ -908,23 +934,48 @@ function Phone({ credential }: { credential: Credential }) {
             // A grade the host still holds (after a reload, a reopened app, or a resend it already had): the same wait as Submit's, said the same way.
             <div className="screen"><Waiting testId="grading-wait" line={WAITING_COPY.checkingAnswer} later={`${WAITING_COPY.checkingAnswerLater} ${CAN_LEAVE}`} /></div>
           ) : view.name === "feedback" ? (
-            <FeedbackScreen
-              key={view.attemptId}
-              attemptId={view.attemptId}
-              choosing={choosing}
-              waitLine={followupWait}
-              onNext={() => void feedbackNext(view.attemptId)}
-              onOpenFeedback={(attemptId) => { setFollowupWait(null); setView({ name: "feedback", attemptId, practiceItemId: null }); }}
-              onSettled={planPrefetch}
-              // IH3: from the plan the phone already holds, never a read here: a read at a finished block crosses the
-              // boundary (§4.5). No plan held, or the host's flag absent: no link.
-              somethingElse={session && planMode === "plan" && peek<PhonePlanDto>(planKey(session.sessionId)).data?.somethingElse ? {
-                sessionId: session.sessionId,
-                onServed: (reply) => openStep(reply, session.sessionId),
-                onAgreed: () => void planNext()
-              } : null}
-              onError={reportError}
-            />
+            <>
+              <FeedbackScreen
+                key={view.attemptId}
+                attemptId={view.attemptId}
+                choosing={choosing}
+                waitLine={followupWait}
+                onNext={() => void feedbackNext(view.attemptId)}
+                onOpenFeedback={(attemptId) => { setFollowupWait(null); setView({ name: "feedback", attemptId, practiceItemId: null }); }}
+                onSettled={planPrefetch}
+                // IH3: from the plan the phone already holds, never a read here: a read at a finished block crosses the
+                // boundary (§4.5). No plan held, or the host's flag absent: no link.
+                somethingElse={session && planMode === "plan" && peek<PhonePlanDto>(planKey(session.sessionId)).data?.somethingElse ? {
+                  sessionId: session.sessionId,
+                  onServed: (reply) => openStep(reply, session.sessionId),
+                  onAgreed: () => void planNext()
+                } : null}
+                onError={reportError}
+              />
+              <div
+                data-testid="mobile-reaction-chips"
+                className="chips"
+                aria-label="Quick note on this answer"
+                style={{ maxWidth: "45rem", margin: "0 auto 1rem", paddingTop: "0.25rem" }}
+              >
+                {MOBILE_REACTIONS.map((chip) => {
+                  const active = attemptReaction?.attemptId === view.attemptId && attemptReaction.reaction === chip.value;
+                  return (
+                    <button
+                      key={chip.value}
+                      type="button"
+                      className="plain"
+                      data-testid={`mobile-reaction-${chip.value}`}
+                      aria-pressed={active}
+                      onClick={() => void recordAttemptReaction(view.attemptId, chip.value)}
+                      style={{ fontSize: "0.82rem", padding: "0.35rem 0.65rem", minHeight: "2.2rem" }}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           ) : todayHome}
         </div>
       </ScreenFrame>
@@ -947,6 +998,13 @@ function Phone({ credential }: { credential: Credential }) {
     </div>
   );
 }
+
+const MOBILE_REACTIONS: ReadonlyArray<{ value: AttemptReaction; label: string }> = [
+  { value: "parroting", label: "Parroting" },
+  { value: "fuzzy_why", label: "Fuzzy why" },
+  { value: "wall_of_text", label: "Wall of text" },
+  { value: "already_solid", label: "Already solid" }
+];
 
 function targetOf(row: ScheduledItemDto): QuestionTarget {
   return { practiceItemId: row.practiceItemId, schedulerCandidateId: row.schedulerCandidateId ?? null };

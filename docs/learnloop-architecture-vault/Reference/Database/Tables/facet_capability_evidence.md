@@ -18,11 +18,11 @@ source_paths:
   - "migrations/037_canonical_facet_state.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/db/records.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/facet_projection.py"
   - "src/learnloop/diagnosis/scoreboard.py"
-  - "src/learnloop/goals/certification_cold_probe.py"
   - "src/learnloop/attempts/trace_evidence.py"
   - "src/learnloop/content/synthesis/coverage_rollup.py"
   - "src/learnloop/daily_plan/headline.py"
@@ -95,8 +95,10 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/db/stores/facet_projection.py`
 - `src/learnloop/hints/state.py`
+- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 

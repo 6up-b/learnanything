@@ -18,6 +18,7 @@ source_paths:
   - "migrations/262_reader_workbench_foundations.sql"
   - "src/learnloop/companion/asks.py"
   - "src/learnloop/companion/history.py"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/db/stores/span_projection_reads.py"
   - "src/learnloop/db/stores/span_projections.py"
   - "src/learnloop_sidecar/handlers/companion_ask.py"
@@ -47,7 +48,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/262_reader_workbench_foundations.sql`.
-- **Schema touched by:** `262_reader_workbench_foundations.sql`, `264_reader_workbench_guards.sql`.
+- **Schema touched by:** `262_reader_workbench_foundations.sql`, `264_reader_workbench_guards.sql`, `277_wb3_reader_workbench_v3_and_adherence.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -64,6 +65,10 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `goal_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `origin` | `TEXT` | yes | — | — | Stored value |
 | `created_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
+| `learner_hunch` | `TEXT` | no | — | — | Stored value |
+| `pinned_span_ids_json` | `TEXT` | no | — | — | JSON-encoded structured payload |
+| `recent_symbol_lookups_json` | `TEXT` | no | — | — | JSON-encoded structured payload |
+| `motivation_excerpt` | `TEXT` | no | — | — | Stored value |
 
 ## Relationships and access paths
 
@@ -89,11 +94,13 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/companion/history.py`
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/db/stores/span_projection_reads.py`
 - `src/learnloop/db/stores/span_projections.py`
 
 ### Direct SQL writers
 
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/db/stores/span_projections.py`
 
 ### Upstream callers of the repository access surface
@@ -111,6 +118,8 @@ None found by exact static reference scan.
 - `tests/test_reader_rd3_fix_backend.py`
 - `tests/test_reader_rd3a_companion_ask.py`
 - `tests/test_tutor_goal_in_view.py`
+- `tests/test_wb3_adherence_and_practice.py`
+- `tests/wb3_migration_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -136,7 +145,7 @@ CREATE TABLE companion_exchange_context (
   goal_id TEXT,
   origin TEXT NOT NULL CHECK (origin IN ('live', 'backfill')),
   created_at TEXT NOT NULL
-);
+, learner_hunch TEXT, pinned_span_ids_json TEXT, recent_symbol_lookups_json TEXT, motivation_excerpt TEXT);
 ```
 
 ## Related notes

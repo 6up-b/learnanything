@@ -1,0 +1,24 @@
+{
+  "method": "practice.defer_not_now",
+  "requests": [
+    {
+      "wrapper": "deferNotNow",
+      "envelope": {
+        "method": "practice.defer_not_now",
+        "params": {
+          "practiceItemId": "i1",
+          "sessionId": "s1"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "deferralId",
+    "practiceItemId",
+    "deferCountInRun",
+    "backoffDays",
+    "backoffUntil",
+    "needsTriage",
+    "fsrsPenalty"
+  ]
+}

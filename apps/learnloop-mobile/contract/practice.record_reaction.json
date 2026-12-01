@@ -1,0 +1,23 @@
+{
+  "method": "practice.record_reaction",
+  "requests": [
+    {
+      "wrapper": "recordReaction",
+      "envelope": {
+        "method": "practice.record_reaction",
+        "params": {
+          "attemptId": "a1",
+          "reaction": "fuzzy_why"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "reactionId",
+    "attemptId",
+    "reaction",
+    "label",
+    "affectsFsrs",
+    "affectsBlindGrader"
+  ]
+}

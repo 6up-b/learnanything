@@ -1083,6 +1083,10 @@ LESSON_WEIGHT_FACTS_ALGORITHM_VERSION = "mvp-0.75"
 # unassessed) resolves no lesson check in any outcome reader (docs/reviews/algorithm-mvp-0.76.md).
 # One constant: renumbering the tag is this line.
 OUTCOME_FIXES_ALGORITHM_VERSION = "mvp-0.76"
+# Reader Workbench v3, FormulaDAG, Knowledge Map Transparency & Daily Adherence (spec_reader_workbench_v3_and_daily_adherence.md):
+# gates compare_table/spoken pad_text emission, System-1 Ignition / backoff deferral / Pause-Day streak, RE3 Setup-Only,
+# and attempt_reactions context rendering.
+WB3_ALGORITHM_VERSION = "mvp-0.77"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1158,6 +1162,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     SELECTED_FORECAST_ALGORITHM_VERSION,
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
+    WB3_ALGORITHM_VERSION,
 )
 
 
@@ -1424,6 +1429,16 @@ def mastery_facts_recorded(algorithm_version: str | None) -> bool:
     vault's tag."""
 
     return algorithm_version in LESSON_WEIGHT_FACT_VERSIONS
+
+
+WB3_VERSIONS: frozenset[str] = successors_from(WB3_ALGORITHM_VERSION)
+
+
+def wb3_on(config: object) -> bool:
+    """WB3 workbench emissions, adherence Ignition/Pause/deferrals, RE3 setup-only, and attempt_reactions (mvp-0.77)."""
+
+    algorithms = getattr(config, "algorithms", None)
+    return getattr(algorithms, "algorithm_version", None) in WB3_VERSIONS
 
 
 # The newest successor: the last tag in the chain. ``learnloop upgrade`` with

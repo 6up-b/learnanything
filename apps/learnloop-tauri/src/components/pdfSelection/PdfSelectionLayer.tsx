@@ -16,7 +16,9 @@ const WASH: Record<"highlight" | "other", { wash: string; strong: string; edge: 
   highlight: { wash: "rgba(245, 166, 35, 0.24)", strong: "rgba(245, 166, 35, 0.40)", edge: "rgba(215, 135, 15, 0.85)" },
   other: { wash: "rgba(147, 112, 219, 0.20)", strong: "rgba(147, 112, 219, 0.34)", edge: "rgba(120, 85, 200, 0.8)" },
 };
-const SELECTION_WASH = "rgba(64, 132, 214, 0.28)";
+// The selection on the page: desk.css's --desk-selection (the owner's Firefox salmon), laid over the page as Firefox
+// draws a selection, so the ink under it shows tinted. It sits outside the marks' multiply layer for that reason.
+const SELECTION_WASH = "rgba(255, 95, 75, 0.4)";
 
 export interface PdfSelectionLayerProps {
   page: number;
@@ -86,7 +88,12 @@ export const PdfSelectionLayer = memo(function PdfSelectionLayer({
     }
   };
   return (
-    <div data-pdf-layer={page} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 2 }}>
+    <>
+    {/* The marks (highlights, the caret, the marquee) multiply onto the drawn page as one layer, so
+        the printed ink under them stays as dark as printed. The blend is on this container itself: a positioned
+        container with a z-index is its own stacking context, and a child's blend mode would stop at it and paint
+        over the ink. */}
+    <div data-pdf-marks={page} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 2, mixBlendMode: "multiply" }}>
       {highlights.map((entry) => {
         const tone = WASH[entry.kind === "highlight" ? "highlight" : "other"];
         const lit = entry.id === hovered || entry.id === active;
@@ -98,7 +105,6 @@ export const PdfSelectionLayer = memo(function PdfSelectionLayer({
             style={{
               ...boxStyle(rect, scale, entry.state === "flagged" ? 3 : 1),
               background: entry.state === "flagged" ? "transparent" : lit ? tone.strong : tone.wash,
-              mixBlendMode: "multiply",
               borderRadius: 2,
               border: entry.state === "flagged" ? `1.5px dashed ${tone.edge}` : undefined,
               borderBottom:
@@ -108,13 +114,6 @@ export const PdfSelectionLayer = memo(function PdfSelectionLayer({
           />
         ));
       })}
-      {selectionRects.map((rect, index) => (
-        <div
-          key={`sel-${index}`}
-          data-pdf-selection-rect=""
-          style={{ ...boxStyle(rect, scale, 1), background: SELECTION_WASH, mixBlendMode: "multiply", borderRadius: 2 }}
-        />
-      ))}
       {caret ? (
         <div
           data-pdf-caret=""
@@ -137,7 +136,6 @@ export const PdfSelectionLayer = memo(function PdfSelectionLayer({
             background: "rgba(245, 166, 35, 0.16)",
             border: "1.5px solid rgba(215, 135, 15, 0.9)",
             borderRadius: 3,
-            mixBlendMode: "multiply",
           }}
         />
       ))}
@@ -148,10 +146,18 @@ export const PdfSelectionLayer = memo(function PdfSelectionLayer({
             background: "rgba(245, 166, 35, 0.10)",
             border: "1.5px dashed rgba(215, 135, 15, 0.8)",
             borderRadius: 3,
-            mixBlendMode: "multiply",
           }}
         />
       ) : null}
+    </div>
+    <div data-pdf-layer={page} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 2 }}>
+      {selectionRects.map((rect, index) => (
+        <div
+          key={`sel-${index}`}
+          data-pdf-selection-rect=""
+          style={{ ...boxStyle(rect, scale, 1), background: SELECTION_WASH, borderRadius: 2 }}
+        />
+      ))}
       {/* A keyboard stop per highlight on every page it is drawn on (a
           highlight running on from the page before has one here too, so it
           is reachable wherever it is in view): Tab reaches it, Enter opens
@@ -231,5 +237,6 @@ export const PdfSelectionLayer = memo(function PdfSelectionLayer({
         );
       })()}
     </div>
+    </>
   );
 });

@@ -22,10 +22,11 @@ source_paths:
   - "src/learnloop/db/records.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/facet_projection.py"
-  - "src/learnloop/learner/facet_evidence_timeline.py"
+  - "src/learnloop/knowledge_map/transparency.py"
   - "src/learnloop/content/facet_identity/actions.py"
   - "src/learnloop/goals/certification_cold_probe.py"
   - "src/learnloop/goals/exam_readiness.py"
+  - "src/learnloop/learner/facet_evidence_timeline.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
   - "learnloop/database/table"
@@ -101,6 +102,7 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/facet_projection.py`
+- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 

@@ -43,6 +43,10 @@ import type { LessonEntry } from "./LessonScreen";
 import { planStepAction, useDailyPlan } from "../app/dailyPlan";
 import type { DailyPlanDto, PlanReadingDto, PlanStepDto, SomethingElseChosenDto, TodayHeadlineDto } from "../api/dto";
 import { lessonEntryFor } from "./today/SomethingElse";
+import { CalmDailyRings } from "./today/CalmDailyRings";
+import { IgnitionLaunchCard, type IgnitionStepData } from "./today/IgnitionLaunchCard";
+import { ZeroSighWrapUp } from "./today/ZeroSighWrapUp";
+import { useAdherenceSurface } from "./today/useAdherenceSurface";
 
 const HOTKEYS = "123456789abcdef";
 
@@ -265,6 +269,10 @@ export function TodayScreen({
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [bannerOpen, setBannerOpen] = useState(true);
   const [ending, setEnding] = useState(false);
+  // WB3 DA1 / DA4 / DA5: Calm Daily Rings, 60s Ignition Launch Card, and Zero-Sigh Wrap-Up.
+  const adherence = useAdherenceSurface({ refreshKey: session?.sessionId ?? null });
+  const [wrapUpOpen, setWrapUpOpen] = useState(false);
+  const [wrapUpDismissed, setWrapUpDismissed] = useState(false);
   const goalsQuery = useCachedQuery(["goals_list"], () => api.goalsList(), { tags: [TAG.goals] });
   const goals: GoalDto[] | null = goalsQuery.data?.goals ?? null;
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -515,19 +523,22 @@ export function TodayScreen({
     if (detailQuery.error) onError(detailQuery.error.message);
   }, [detailQuery.error, onError]);
 
+  const loadAdherenceWrapUp = adherence.loadWrapUp;
   const finishSession = useCallback(async () => {
     if (!session || ending) return;
     setEnding(true);
     try {
       const summary = await api.endSession(session.sessionId);
       setEnded(true);
+      setWrapUpDismissed(false);
+      await loadAdherenceWrapUp(session.sessionId);
       onEndSession(summary);
     } catch (error) {
       onError((error as Error).message);
     } finally {
       setEnding(false);
     }
-  }, [ending, onEndSession, onError, session]);
+  }, [ending, loadAdherenceWrapUp, onEndSession, onError, session]);
 
   // Daily-loop DL1 (L3, §6.1): opening an item from the full list while the
   // plan serves is a learner pick -- a one-item block that displaces the
@@ -738,6 +749,113 @@ export function TodayScreen({
     void finishSession();
   }
 
+  const planCompleted = Boolean(planView && planData?.plan && planData.plan.status !== "open");
+  useEffect(() => {
+    if (!planCompleted) return;
+    void loadAdherenceWrapUp(session?.sessionId ?? null);
+  }, [loadAdherenceWrapUp, planCompleted, session?.sessionId]);
+
+  const openWrapUp = useCallback(async () => {
+    setWrapUpDismissed(false);
+    setWrapUpOpen(true);
+    await loadAdherenceWrapUp(session?.sessionId ?? null);
+  }, [loadAdherenceWrapUp, session?.sessionId]);
+
+  const handleStartIgnition = (step: IgnitionStepData) => {
+    if (step.practiceItemId) {
+      openPractice(step.practiceItemId, null);
+      return;
+    }
+    if (step.kind === "desk_resume" && onGotoReader) {
+      onGotoReader();
+      return;
+    }
+    if (planView) {
+      void continuePlan();
+      return;
+    }
+    if (focusedItem) {
+      openPractice(focusedItem.practiceItemId, focusedItem.schedulerCandidateId);
+      return;
+    }
+    onGotoReader?.();
+  };
+
+  const wrapUpVisible =
+    !wrapUpDismissed && (ended || wrapUpOpen || planCompleted) && adherence.wrapUpSummary !== null;
+  const showIgnitionCard =
+    adherence.surface !== null &&
+    !ended &&
+    !wrapUpVisible &&
+    !planData?.plan?.waiting;
+
+  const adherenceBand =
+    adherence.surface || wrapUpVisible ? (
+      <div
+        data-testid="today-adherence-band"
+        style={{
+          padding: "12px 24px 0",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          flexShrink: 0
+        }}
+      >
+        {adherence.surface ? (
+          <CalmDailyRings
+            rings={adherence.surface.rings}
+            streak={adherence.surface.streak}
+            trends28d={adherence.surface.trends28d}
+            busy={adherence.busy}
+            onTogglePauseDay={adherence.togglePauseDay}
+          />
+        ) : null}
+        {showIgnitionCard && adherence.surface ? (
+          <IgnitionLaunchCard
+            headline={adherence.surface.headline}
+            headlineSource={adherence.surface.headlineSource}
+            eventAnchor={adherence.surface.eventAnchor}
+            ignitionStep={adherence.surface.ignitionStep}
+            freshStart={adherence.surface.freshStart}
+            plannedMinutes={planData?.plan?.minutesBudget ?? session?.availableMinutes ?? null}
+            ignitionCompleted={Boolean(session) && adherence.surface.rings.rings.showUp.closed}
+            busy={planBusy || adherence.busy}
+            onStartIgnition={handleStartIgnition}
+            onOpenFullPlan={
+              planView
+                ? () => void continuePlan()
+                : () => {
+                    document
+                      .getElementById("today-practice-queue")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+            }
+            onKeepGoing={() => {
+              if (planView) void continuePlan();
+              else if (focusedItem) openPractice(focusedItem.practiceItemId, focusedItem.schedulerCandidateId);
+            }}
+            onDoneForToday={() => void openWrapUp()}
+          />
+        ) : null}
+        {wrapUpVisible && adherence.wrapUpSummary ? (
+          <ZeroSighWrapUp
+            summary={adherence.wrapUpSummary}
+            evergreenRevisit={adherence.surface?.evergreenRevisit ?? null}
+            onSaveCliffhanger={(text) =>
+              adherence.saveCliffhanger(text, {
+                sessionId: session?.sessionId ?? null,
+                goalId: primaryGoalId
+              })
+            }
+            onClose={() => {
+              setWrapUpDismissed(true);
+              setWrapUpOpen(false);
+            }}
+          />
+        ) : null}
+      </div>
+    ) : null;
+
   // Teacher TE1b: the router's lesson suggestion card (at most one a day), only while the sidecar says
   // Today may suggest one; otherwise nothing is asked and Today is exactly what it was.
   const suggestion = onStartLesson && algoConfig().lessonSuggestions
@@ -753,6 +871,7 @@ export function TodayScreen({
     return (
       <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         <InboxStrip subjects={subjects} onAsk={onAsk} />
+        {adherenceBand}
         {suggestionCard}
         {planData.routerDecision ? (
           <div style={{ padding: "0 24px" }}><RouterDecisionLine decision={planData.routerDecision} /></div>
@@ -785,6 +904,7 @@ export function TodayScreen({
     return (
       <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         <InboxStrip subjects={subjects} onAsk={onAsk} />
+        {adherenceBand}
         <EmptyPlaceholder title="Loading today's queue" />
       </div>
     );
@@ -793,6 +913,7 @@ export function TodayScreen({
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
       <InboxStrip subjects={subjects} onAsk={onAsk} />
+      {adherenceBand}
       {suggestionCard}
       {/* F7 welcome-back diff (§4.4): survival-first, BEFORE the hero. */}
       {reentry && !planEnabled ? <ReentryPanel summary={reentry} refreshers={reentryRefreshers(reentry, queue)} /> : null}

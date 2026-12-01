@@ -23,7 +23,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/adaptive_difficulty/scoring.py"
   - "src/learnloop/adaptive_difficulty/surprise_forecast.py"
-  - "src/learnloop/algorithm_versions.py"
+  - "src/learnloop/adherence/deferrals.py"
   - "src/learnloop/attempts/attempt_trace.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/calibration_streams.py"
@@ -200,10 +200,15 @@ Database triggers:
 - `src/learnloop/adaptive_difficulty/data_check.py`
 - `src/learnloop/adaptive_difficulty/material_view.py`
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
+- `src/learnloop/adherence/deferrals.py`
+- `src/learnloop/adherence/pause_days.py`
+- `src/learnloop/adherence/rings.py`
+- `src/learnloop/adherence/wrap_up.py`
 - `src/learnloop/attempts/stuck.py`
 - `src/learnloop/capture/report.py`
 - `src/learnloop/confidence_events.py`
 - `src/learnloop/content/proposals/method_phrasing.py`
+- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/daily_plan/check_delivery.py`
 - `src/learnloop/daily_plan/check_inputs.py`
 - `src/learnloop/daily_plan/engine.py`
@@ -273,6 +278,7 @@ Database triggers:
 - `src/learnloop/instructional/reader_followups.py`
 - `src/learnloop/instructional/valuation.py`
 - `src/learnloop/intent/inline_administration.py`
+- `src/learnloop/knowledge_map/transparency.py`
 - `src/learnloop/learner/lesson_weight.py`
 - `src/learnloop/learner_context.py`
 - `src/learnloop/learner_protection.py`
@@ -283,6 +289,7 @@ Database triggers:
 - `src/learnloop/placement/decisions.py`
 - `src/learnloop/placement/report.py`
 - `src/learnloop/placement/state.py`
+- `src/learnloop/practice/reactions.py`
 - `src/learnloop/practice_index/retrieval.py`
 - `src/learnloop/reader/reader_report.py`
 - `src/learnloop/reader/recap.py`

@@ -127,6 +127,7 @@ Indexes and uniqueness:
 - `src/learnloop/db/stores/remediation.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`
 - `src/learnloop/evsi_calibration/live_report.py`
+- `src/learnloop/knowledge_map/transparency.py`
 - `src/learnloop/recognition/ledger.py`
 - `src/learnloop/scheduling/intent/followup_gate.py`
 - `src/learnloop_sidecar/handlers/sessions.py`

@@ -72,6 +72,9 @@ class Goal(VaultModel):
     # remain useful without one: consumers may derive a narrower exam/practice
     # quest from the rest of the goal contract.
     intent_sentence: str | None = None
+    # WB3: user-chosen workbench posture per Goal ('syllabus' source-first vs. 'quest' work-first / fiery).
+    # Omitted when default ('syllabus') so existing vault YAML / identity pins remain byte-identical.
+    posture: Literal["syllabus", "quest"] = Field(default="syllabus", exclude_if=lambda v: v == "syllabus")
     # Distinguishes a learner-authored operational goal from one created merely
     # to link imported source material. Missing on existing vaults.
     creation_source: Literal["learner", "source_ingestion", "study_map", "legacy"] = "legacy"

@@ -1,0 +1,783 @@
+"""Knowledge Map Transparency projections (spec §5 KM, WB3-6).
+
+Pure deterministic SQL / replay queries over existing mastery, attempt, certification,
+check, and pad tables. Zero model calls, zero evidence/mastery/FSRS writes, safe fallbacks
+when optional tables are absent.
+"""
+from __future__ import annotations
+
+from collections import deque
+from datetime import timedelta
+import json
+import math
+import sqlite3
+from typing import Any
+
+from learnloop.clock import parse_utc, utc_now_iso
+
+_COLD_PASS_THRESHOLD = 0.8
+_CERTIFIED_CREDIT = 1.0
+
+
+def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
+    row = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (table,),
+    ).fetchone()
+    return row is not None
+
+
+def _rows_as_dicts(
+    connection: sqlite3.Connection,
+    sql: str,
+    params: tuple[Any, ...] = (),
+) -> list[dict[str, Any]]:
+    try:
+        cursor = connection.execute(sql, params)
+    except sqlite3.OperationalError:
+        return []
+    columns = [col[0] for col in cursor.description]
+    return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+
+
+def _safe_json(raw: Any, default: Any) -> Any:
+    if not raw:
+        return default
+    if isinstance(raw, type(default)):
+        return raw
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return default
+    return parsed if isinstance(parsed, type(default)) else default
+
+
+def _sigmoid(x: float) -> float:
+    if x >= 0:
+        z = math.exp(-x)
+        return 1.0 / (1.0 + z)
+    z = math.exp(x)
+    return z / (1.0 + z)
+
+
+def _is_cold_pass(row: dict[str, Any]) -> bool:
+    corr = row.get("correctness")
+    if corr is None:
+        return False
+    hints = int(row.get("hints_used") or 0)
+    primed = int(row.get("primed") or 0)
+    return float(corr) >= _COLD_PASS_THRESHOLD and hints == 0 and primed == 0
+
+
+def _title_for(entity_id: str, vault: Any = None) -> str:
+    if vault is None:
+        return entity_id
+    facets = getattr(vault, "evidence_facets", {}) or {}
+    if entity_id in facets and getattr(facets[entity_id], "title", None):
+        return str(facets[entity_id].title)
+    los = getattr(vault, "learning_objects", {}) or {}
+    if entity_id in los and getattr(los[entity_id], "title", None):
+        return str(los[entity_id].title)
+    return entity_id
+
+
+def _lo_facets_map(vault: Any = None) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Return ``(lo_to_facets, facet_to_los)`` from vault blueprints when available."""
+
+    lo_to_facets: dict[str, set[str]] = {}
+    facet_to_los: dict[str, set[str]] = {}
+    if vault is None:
+        return lo_to_facets, facet_to_los
+    canonical = getattr(vault, "canonical_facet_id", lambda f: str(f))
+    for lo_id, lo in (getattr(vault, "learning_objects", {}) or {}).items():
+        for blueprint in getattr(lo, "blueprints", ()) or ():
+            for recipe in getattr(blueprint, "recipes", ()) or ():
+                comps = [*getattr(recipe, "all_of", ()), *getattr(recipe, "any_of", ())]
+                integ = getattr(recipe, "integration", None)
+                if integ is not None:
+                    comps.append(integ)
+                for comp in comps:
+                    raw_facet = getattr(comp, "facet", None)
+                    if not raw_facet:
+                        continue
+                    fid = str(canonical(str(raw_facet)))
+                    lo_to_facets.setdefault(lo_id, set()).add(fid)
+                    facet_to_los.setdefault(fid, set()).add(lo_id)
+    return lo_to_facets, facet_to_los
+
+
+def progress_summary(
+    connection: sqlite3.Connection,
+    days: int = 7,
+    *,
+    vault: Any = None,
+    now: str | None = None,
+    limit: int = 4,
+) -> dict[str, Any]:
+    """Compute the calm top strip ``Recently Moved to ●`` items + pending cold check count.
+
+    Pure deterministic SQL over ``facet_capability_evidence``, ``practice_attempts``,
+    ``followup_tasks``, and ``check_administrations`` (zero model calls).
+    """
+
+    window = max(1, int(days))
+    now_iso = now or utc_now_iso()
+    now_dt = parse_utc(now_iso)
+    if now_dt is None:
+        raise ValueError(f"Invalid timestamp: {now_iso!r}")
+    since_iso = (now_dt - timedelta(days=window)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    moved: dict[str, dict[str, Any]] = {}
+
+    # 1. Recently certified facets in facet_capability_evidence.
+    if _table_exists(connection, "facet_capability_evidence"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT facet_id, MAX(updated_at) AS moved_at
+            FROM facet_capability_evidence
+            WHERE certification_credit >= ? AND updated_at >= ?
+            GROUP BY facet_id
+            ORDER BY moved_at DESC, facet_id ASC
+            """,
+            (_CERTIFIED_CREDIT, since_iso),
+        ):
+            fid = str(row["facet_id"])
+            moved[f"facet:{fid}"] = {
+                "id": fid,
+                "kind": "facet",
+                "title": _title_for(fid, vault),
+                "moved_at": str(row["moved_at"]),
+                "facet_id": fid,
+                "learning_object_id": None,
+            }
+
+    # 2. Recently cold-passed LOs in practice_attempts (unassisted, unprimed).
+    if _table_exists(connection, "practice_attempts"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT learning_object_id, MAX(created_at) AS moved_at
+            FROM practice_attempts
+            WHERE learning_object_id IS NOT NULL
+              AND created_at >= ?
+              AND correctness >= ?
+              AND COALESCE(hints_used, 0) = 0
+              AND COALESCE(primed, 0) = 0
+            GROUP BY learning_object_id
+            ORDER BY moved_at DESC, learning_object_id ASC
+            """,
+            (since_iso, _COLD_PASS_THRESHOLD),
+        ):
+            lo_id = str(row["learning_object_id"])
+            key = f"lo:{lo_id}"
+            moved[key] = {
+                "id": lo_id,
+                "kind": "lo",
+                "title": _title_for(lo_id, vault),
+                "moved_at": str(row["moved_at"]),
+                "facet_id": None,
+                "learning_object_id": lo_id,
+            }
+
+    all_moved = sorted(
+        moved.values(),
+        key=lambda item: (item["moved_at"], item["id"]),
+        reverse=True,
+    )
+
+    # 3. Pending cold check count: open followup_tasks (kind='cold_retry') + open cold check_administrations.
+    pending_keys: set[str] = set()
+    if _table_exists(connection, "followup_tasks"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT id, learning_object_id, selected_item_id
+            FROM followup_tasks
+            WHERE kind = 'cold_retry' AND status IN ('pending', 'served')
+            """,
+        ):
+            ref = row.get("learning_object_id") or row.get("selected_item_id") or row["id"]
+            pending_keys.add(f"task:{ref}")
+
+    if _table_exists(connection, "check_administrations"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT administration_token, commitment_id, practice_item_id
+            FROM check_administrations
+            WHERE cold = 1 AND state = 'open'
+            """,
+        ):
+            ref = row.get("commitment_id") or row.get("practice_item_id") or row["administration_token"]
+            pending_keys.add(f"admin:{ref}")
+
+    return {
+        "since": since_iso,
+        "as_of": now_iso,
+        "days": window,
+        "moved_to_demonstrated": all_moved[: max(0, int(limit))],
+        "all_moved_count": len(all_moved),
+        "pending_cold_check_count": len(pending_keys),
+    }
+
+
+def delta_snapshot(
+    connection: sqlite3.Connection,
+    window_days: int = 7,
+    *,
+    vault: Any = None,
+    now: str | None = None,
+) -> dict[str, Any]:
+    """Compute before-depth at ``now - window_days`` vs. current depth per facet and LO.
+
+    Pure deterministic replay/query over ``practice_attempts``, ``attempt_surprise``,
+    ``learning_object_mastery``, ``facet_recall_state``, and ``facet_capability_evidence``.
+    Zero model calls.
+    """
+
+    window = max(1, int(window_days))
+    now_iso = now or utc_now_iso()
+    now_dt = parse_utc(now_iso)
+    if now_dt is None:
+        raise ValueError(f"Invalid timestamp: {now_iso!r}")
+    cutoff_iso = (now_dt - timedelta(days=window)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    # -- Learning Objects ------------------------------------------------------------------------
+    lo_before_depth: dict[str, float] = {}
+    lo_current_depth: dict[str, float] = {}
+    lo_before_demo: set[str] = set()
+    lo_current_demo: set[str] = set()
+    lo_ids: set[str] = set()
+
+    # Reconstruct LO trajectory from attempt_surprise + practice_attempts.
+    if _table_exists(connection, "practice_attempts"):
+        has_surprise = _table_exists(connection, "attempt_surprise")
+        if has_surprise:
+            attempt_rows = _rows_as_dicts(
+                connection,
+                """
+                SELECT a.id, a.learning_object_id, a.correctness, a.hints_used, a.primed,
+                       a.evidence_facets_json, a.created_at, s.posterior_delta_json
+                FROM practice_attempts a
+                LEFT JOIN attempt_surprise s ON s.attempt_id = a.id
+                ORDER BY a.created_at ASC, a.id ASC
+                """,
+            )
+        else:
+            attempt_rows = _rows_as_dicts(
+                connection,
+                """
+                SELECT id, learning_object_id, correctness, hints_used, primed,
+                       evidence_facets_json, created_at, NULL AS posterior_delta_json
+                FROM practice_attempts
+                ORDER BY created_at ASC, id ASC
+                """,
+            )
+    else:
+        attempt_rows = []
+
+    # Also track per-facet replay counts for before vs current.
+    facet_before_stats: dict[str, list[float]] = {}  # [pos_sum, total_count]
+    facet_current_stats: dict[str, list[float]] = {}
+    facet_before_demo: set[str] = set()
+    facet_current_demo: set[str] = set()
+    facet_ids: set[str] = set()
+
+    # Optional trace_exercised_facets joined by attempt_id.
+    trace_facets_by_attempt: dict[str, list[str]] = {}
+    if _table_exists(connection, "trace_exercised_facets"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT attempt_id, facet_id FROM trace_exercised_facets ORDER BY created_at ASC, id ASC",
+        ):
+            trace_facets_by_attempt.setdefault(str(row["attempt_id"]), []).append(str(row["facet_id"]))
+
+    lo_before_scores: dict[str, list[float]] = {}
+    lo_current_scores: dict[str, list[float]] = {}
+
+    for row in attempt_rows:
+        created_at = str(row["created_at"])
+        is_before = created_at <= cutoff_iso
+        cold_pass = _is_cold_pass(row)
+        corr = float(row["correctness"]) if row.get("correctness") is not None else None
+
+        lo_id = row.get("learning_object_id")
+        if lo_id:
+            lo_str = str(lo_id)
+            lo_ids.add(lo_str)
+            delta_obj = _safe_json(row.get("posterior_delta_json"), {})
+            mu_after = delta_obj.get("mu_after")
+            if mu_after is not None:
+                val = _sigmoid(float(mu_after))
+                lo_current_depth[lo_str] = val
+                if is_before:
+                    lo_before_depth[lo_str] = val
+            elif corr is not None:
+                lo_current_scores.setdefault(lo_str, []).append(corr)
+                if is_before:
+                    lo_before_scores.setdefault(lo_str, []).append(corr)
+            if cold_pass:
+                lo_current_demo.add(lo_str)
+                if is_before:
+                    lo_before_demo.add(lo_str)
+
+        # Collect facets referenced on this attempt.
+        row_facets = [str(f) for f in _safe_json(row.get("evidence_facets_json"), []) if f]
+        row_facets.extend(trace_facets_by_attempt.get(str(row["id"]), ()))
+        for fid in sorted(set(row_facets)):
+            facet_ids.add(fid)
+            if corr is not None:
+                cur = facet_current_stats.setdefault(fid, [0.0, 0.0])
+                cur[0] += corr
+                cur[1] += 1.0
+                if is_before:
+                    bef = facet_before_stats.setdefault(fid, [0.0, 0.0])
+                    bef[0] += corr
+                    bef[1] += 1.0
+            if cold_pass:
+                facet_current_demo.add(fid)
+                if is_before:
+                    facet_before_demo.add(fid)
+
+    # Supplement LO current depth from learning_object_mastery when present.
+    if _table_exists(connection, "learning_object_mastery"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT learning_object_id, logit_mean, evidence_count FROM learning_object_mastery",
+        ):
+            lo_str = str(row["learning_object_id"])
+            lo_ids.add(lo_str)
+            if int(row["evidence_count"] or 0) > 0 and lo_str not in lo_current_depth:
+                lo_current_depth[lo_str] = _sigmoid(float(row["logit_mean"] or 0.0))
+
+    # Fallback LO depth from attempt scores if no surprise/mastery row existed.
+    for lo_str, scores in lo_current_scores.items():
+        if lo_str not in lo_current_depth and scores:
+            lo_current_depth[lo_str] = sum(scores) / len(scores)
+    for lo_str, scores in lo_before_scores.items():
+        if lo_str not in lo_before_depth and scores:
+            lo_before_depth[lo_str] = sum(scores) / len(scores)
+
+    # Supplement facet current depth and certification from canonical tables.
+    facet_recall_current: dict[str, float] = {}
+    if _table_exists(connection, "facet_recall_state"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT facet_id, recall_alpha, recall_beta, independent_evidence_mass
+            FROM facet_recall_state
+            WHERE practice_item_id IS NULL
+            """,
+        ):
+            fid = str(row["facet_id"])
+            facet_ids.add(fid)
+            alpha = float(row["recall_alpha"] or 1.0)
+            beta = float(row["recall_beta"] or 1.0)
+            mass = float(row["independent_evidence_mass"] or 0.0)
+            if mass > 0.0 and (alpha + beta) > 0.0:
+                facet_recall_current[fid] = alpha / (alpha + beta)
+
+    if _table_exists(connection, "facet_capability_evidence"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT facet_id, certification_credit, updated_at
+            FROM facet_capability_evidence
+            """,
+        ):
+            fid = str(row["facet_id"])
+            facet_ids.add(fid)
+            if float(row["certification_credit"] or 0.0) >= _CERTIFIED_CREDIT:
+                facet_current_demo.add(fid)
+                if str(row["updated_at"]) <= cutoff_iso:
+                    facet_before_demo.add(fid)
+
+    def _beta_depth(stats: list[float] | None) -> float:
+        if not stats or stats[1] <= 0.0:
+            return 0.0
+        pos, total = stats
+        # Smooth Beta(1, 1) posterior mean weighted by visibility = n / (n + 1.2)
+        mean = (1.0 + pos) / (2.0 + total)
+        vis = total / (total + 1.2)
+        return round(mean * vis, 4)
+
+    lo_entries: list[dict[str, Any]] = []
+    for lo_str in sorted(lo_ids):
+        before = round(float(lo_before_depth.get(lo_str, 0.0)), 4)
+        current = round(float(lo_current_depth.get(lo_str, 0.0)), 4)
+        was_demo = lo_str in lo_before_demo
+        now_demo = lo_str in lo_current_demo
+        lo_entries.append(
+            {
+                "id": lo_str,
+                "title": _title_for(lo_str, vault),
+                "before_depth": before,
+                "current_depth": current,
+                "delta": round(current - before, 4),
+                "before_demonstrated": was_demo,
+                "current_demonstrated": now_demo,
+                "newly_demonstrated": now_demo and not was_demo,
+            }
+        )
+
+    facet_entries: list[dict[str, Any]] = []
+    for fid in sorted(facet_ids):
+        before = _beta_depth(facet_before_stats.get(fid))
+        if fid in facet_recall_current:
+            current = round(facet_recall_current[fid], 4)
+        else:
+            current = _beta_depth(facet_current_stats.get(fid))
+        was_demo = fid in facet_before_demo
+        now_demo = fid in facet_current_demo
+        facet_entries.append(
+            {
+                "id": fid,
+                "title": _title_for(fid, vault),
+                "before_depth": before,
+                "current_depth": current,
+                "delta": round(current - before, 4),
+                "before_demonstrated": was_demo,
+                "current_demonstrated": now_demo,
+                "newly_demonstrated": now_demo and not was_demo,
+            }
+        )
+
+    return {
+        "window_days": window,
+        "as_of": now_iso,
+        "before_at": cutoff_iso,
+        "facets": facet_entries,
+        "learning_objects": lo_entries,
+    }
+
+
+def capability_receipts(
+    connection: sqlite3.Connection,
+    facet_or_lo_id: str,
+    *,
+    vault: Any = None,
+) -> dict[str, Any]:
+    """Ordered capability receipt timeline for a facet or learning object (spec §5 KM).
+
+    Shows progression such as ``worked with help`` -> ``demonstrated cold``, plus
+    ``teach_back``, ``spoken`` explain-back, and originating pad block deep links.
+    Zero model calls.
+    """
+
+    target = str(facet_or_lo_id).strip()
+    _, facet_to_los = _lo_facets_map(vault)
+    related_los = set(facet_to_los.get(target, set()))
+    related_los.add(target)
+
+    # Index pad submissions by attempt_id for enrichment.
+    pad_subs_by_attempt: dict[str, dict[str, Any]] = {}
+    all_pad_subs: list[dict[str, Any]] = []
+    if _table_exists(connection, "pad_block_submissions"):
+        all_pad_subs = _rows_as_dicts(
+            connection,
+            """
+            SELECT submission_id, block_id, version_id, pad_id, submitted_as,
+                   practice_item_id, attempt_id, teach_back_id, created_at
+            FROM pad_block_submissions
+            ORDER BY created_at ASC, submission_id ASC
+            """,
+        )
+        for sub in all_pad_subs:
+            if sub.get("attempt_id"):
+                pad_subs_by_attempt[str(sub["attempt_id"])] = sub
+
+    # Index spoken block ids for quick detection.
+    spoken_block_ids: set[str] = set()
+    if _table_exists(connection, "pad_block_versions"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT DISTINCT block_id FROM pad_block_versions WHERE kind = 'spoken' AND tombstone = 0",
+        ):
+            spoken_block_ids.add(str(row["block_id"]))
+
+    # Index check administrations by attempt_id for inline check surface info.
+    check_by_attempt: dict[str, dict[str, Any]] = {}
+    if _table_exists(connection, "check_administrations"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT attempt_id, surface, cold, administration_token FROM check_administrations WHERE attempt_id IS NOT NULL",
+        ):
+            check_by_attempt[str(row["attempt_id"])] = row
+
+    # Index trace_exercised_facets matching target.
+    trace_attempt_ids: set[str] = set()
+    if _table_exists(connection, "trace_exercised_facets"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT DISTINCT attempt_id FROM trace_exercised_facets WHERE facet_id = ?",
+            (target,),
+        ):
+            trace_attempt_ids.add(str(row["attempt_id"]))
+
+    receipts: list[dict[str, Any]] = []
+    seen_attempt_ids: set[str] = set()
+    seen_submission_ids: set[str] = set()
+
+    if _table_exists(connection, "practice_attempts"):
+        rows = _rows_as_dicts(
+            connection,
+            """
+            SELECT id, practice_item_id, learning_object_id, attempt_type,
+                   evidence_facets_json, correctness, hints_used, primed,
+                   entry_surface, created_at
+            FROM practice_attempts
+            ORDER BY created_at ASC, id ASC
+            """,
+        )
+        for row in rows:
+            attempt_id = str(row["id"])
+            lo_id = str(row.get("learning_object_id") or "")
+            facets = [str(f) for f in _safe_json(row.get("evidence_facets_json"), []) if f]
+            matches = (
+                lo_id in related_los
+                or target in facets
+                or attempt_id in trace_attempt_ids
+            )
+            if not matches:
+                continue
+
+            seen_attempt_ids.add(attempt_id)
+            pad_sub = pad_subs_by_attempt.get(attempt_id)
+            if pad_sub is not None:
+                seen_submission_ids.add(str(pad_sub["submission_id"]))
+            check_row = check_by_attempt.get(attempt_id)
+
+            attempt_type = str(row.get("attempt_type") or "practice")
+            hints = int(row.get("hints_used") or 0)
+            primed = int(row.get("primed") or 0)
+            corr = float(row["correctness"]) if row.get("correctness") is not None else None
+            is_spoken = bool(pad_sub and str(pad_sub.get("block_id")) in spoken_block_ids)
+            is_teach_back = attempt_type == "teach_back" or (
+                pad_sub is not None and str(pad_sub.get("submitted_as") or "") == "teach_back"
+            )
+
+            if is_teach_back:
+                stage = "teach_back"
+                symbol = "◈"
+                label = "spoken teach-back" if is_spoken else "teach-back"
+            elif _is_cold_pass(row):
+                stage = "demonstrated_cold"
+                symbol = "●"
+                label = "demonstrated cold"
+            elif hints > 0 or primed > 0 or (corr is not None and corr >= 0.5):
+                stage = "worked_with_help"
+                symbol = "◌"
+                label = "worked with help"
+            else:
+                stage = "attempted"
+                symbol = "○"
+                label = "attempted"
+
+            surface = (
+                str(check_row["surface"])
+                if check_row and check_row.get("surface")
+                else str(row.get("entry_surface") or "practice")
+            )
+            if pad_sub is not None:
+                deep_link = f"learnloop://pad/{pad_sub['pad_id']}/{pad_sub['block_id']}"
+            else:
+                deep_link = f"learnloop://attempt/{attempt_id}"
+
+            receipts.append(
+                {
+                    "receipt_id": f"rcpt_attempt_{attempt_id}",
+                    "created_at": str(row["created_at"]),
+                    "stage": stage,
+                    "symbol": symbol,
+                    "label": label,
+                    "surface": surface,
+                    "attempt_id": attempt_id,
+                    "practice_item_id": row.get("practice_item_id"),
+                    "learning_object_id": lo_id or None,
+                    "correctness": corr,
+                    "hints_used": hints,
+                    "spoken": is_spoken,
+                    "pad_id": pad_sub.get("pad_id") if pad_sub else None,
+                    "block_id": pad_sub.get("block_id") if pad_sub else None,
+                    "teach_back_id": pad_sub.get("teach_back_id") if pad_sub else None,
+                    "deep_link": deep_link,
+                }
+            )
+
+    # Include standalone pad_block_submissions (e.g. teach-back without an attempt row yet)
+    # when linked to a practice item belonging to the target LO.
+    target_item_ids: set[str] = set()
+    if vault is not None:
+        for item_id, item in (getattr(vault, "practice_items", {}) or {}).items():
+            if getattr(item, "learning_object_id", None) in related_los or target in (
+                getattr(item, "evidence_facets", ()) or ()
+            ):
+                target_item_ids.add(str(item_id))
+
+    for sub in all_pad_subs:
+        sub_id = str(sub["submission_id"])
+        if sub_id in seen_submission_ids:
+            continue
+        item_id = str(sub.get("practice_item_id") or "")
+        if item_id and (item_id == target or item_id in target_item_ids):
+            is_spoken = str(sub.get("block_id")) in spoken_block_ids
+            is_tb = str(sub.get("submitted_as") or "") == "teach_back"
+            receipts.append(
+                {
+                    "receipt_id": f"rcpt_padsub_{sub_id}",
+                    "created_at": str(sub["created_at"]),
+                    "stage": "teach_back" if is_tb else "worked_with_help",
+                    "symbol": "◈" if is_tb else "◌",
+                    "label": ("spoken teach-back" if is_spoken else "teach-back") if is_tb else "pad submission",
+                    "surface": "pad",
+                    "attempt_id": sub.get("attempt_id"),
+                    "practice_item_id": item_id or None,
+                    "learning_object_id": target if target in related_los else None,
+                    "correctness": None,
+                    "hints_used": 0,
+                    "spoken": is_spoken,
+                    "pad_id": sub.get("pad_id"),
+                    "block_id": sub.get("block_id"),
+                    "teach_back_id": sub.get("teach_back_id"),
+                    "deep_link": f"learnloop://pad/{sub['pad_id']}/{sub['block_id']}",
+                }
+            )
+
+    receipts.sort(key=lambda item: (item["created_at"], item["receipt_id"]))
+
+    return {
+        "target_id": target,
+        "title": _title_for(target, vault),
+        "receipts": receipts,
+        "has_demonstrated_cold": any(r["stage"] == "demonstrated_cold" for r in receipts),
+        "has_teach_back": any(r["stage"] == "teach_back" for r in receipts),
+    }
+
+
+def dependency_cone(
+    connection: sqlite3.Connection,
+    lo_id: str,
+    *,
+    vault: Any = None,
+) -> dict[str, Any]:
+    """Compute upstream prerequisite cone and downstream unlock cone IDs for ``lo_id`` (or a facet ID).
+
+    Pure deterministic graph traversal over vault prerequisites, concept prerequisite edges,
+    ``deliverable_path_sections``, and ``section_coverage.assumes_json``. Zero model calls.
+    """
+
+    target = str(lo_id).strip()
+    lo_to_facets, facet_to_los = _lo_facets_map(vault)
+
+    # Build directed prereq -> dependent graph over LOs.
+    prereqs_of: dict[str, set[str]] = {}
+    unlocks_of: dict[str, set[str]] = {}
+
+    def add_edge(prereq: str, dependent: str) -> None:
+        if not prereq or not dependent or prereq == dependent:
+            return
+        prereqs_of.setdefault(dependent, set()).add(prereq)
+        unlocks_of.setdefault(prereq, set()).add(dependent)
+
+    if vault is not None:
+        learning_objects = getattr(vault, "learning_objects", {}) or {}
+        by_concept: dict[str, list[str]] = {}
+        for lid, lo in learning_objects.items():
+            cid = getattr(lo, "concept_id", None)
+            if cid:
+                by_concept.setdefault(str(cid), []).append(lid)
+        for lid, lo in learning_objects.items():
+            for req in getattr(lo, "prerequisites", ()) or ():
+                req_str = str(req)
+                if req_str in learning_objects:
+                    add_edge(req_str, lid)
+                for req_lo in by_concept.get(req_str, ()):
+                    add_edge(req_lo, lid)
+        for edge in getattr(vault, "concept_edges", ()) or ():
+            if getattr(edge, "relation_type", None) != "prerequisite":
+                continue
+            src = str(getattr(edge, "from_concept_id", "") or "")
+            dst = str(getattr(edge, "to_concept_id", "") or "")
+            for src_lo in by_concept.get(src, ()):
+                for dst_lo in by_concept.get(dst, ()):
+                    add_edge(src_lo, dst_lo)
+
+    if _table_exists(connection, "section_coverage"):
+        cov_rows = _rows_as_dicts(
+            connection,
+            "SELECT learning_object_id, assumes_json FROM section_coverage WHERE learner_override IS NULL",
+        )
+        known_cov = {str(r["learning_object_id"]) for r in cov_rows}
+        for row in cov_rows:
+            lid = str(row["learning_object_id"])
+            for assumed in _safe_json(row.get("assumes_json"), []):
+                aid = str(assumed)
+                if aid and (aid in known_cov or aid in prereqs_of or aid in unlocks_of):
+                    add_edge(aid, lid)
+
+    if _table_exists(connection, "deliverable_path_sections"):
+        by_goal: dict[str, list[dict[str, Any]]] = {}
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT goal_id, learning_object_id, label, ordinal
+            FROM deliverable_path_sections
+            WHERE learner_override IS NULL AND label != 'alternate'
+            ORDER BY ordinal ASC, learning_object_id ASC
+            """,
+        ):
+            by_goal.setdefault(str(row["goal_id"]), []).append(row)
+        for goal_rows in by_goal.values():
+            prereqs = [r for r in goal_rows if r["label"] == "prerequisite"]
+            cores = [r for r in goal_rows if r["label"] in ("core", "already_shown", "assumed")]
+            for pre in prereqs:
+                for core in cores:
+                    if int(pre["ordinal"]) < int(core["ordinal"]):
+                        add_edge(str(pre["learning_object_id"]), str(core["learning_object_id"]))
+
+    # Seed traversal with target (and owning LOs if target is a facet ID).
+    seed_los = set(facet_to_los.get(target, set()))
+    seed_los.add(target)
+
+    def _bfs(adj: dict[str, set[str]]) -> list[str]:
+        visited: set[str] = set()
+        queue: deque[str] = deque()
+        for seed in sorted(seed_los):
+            for nxt in sorted(adj.get(seed, set())):
+                if nxt not in seed_los and nxt not in visited:
+                    visited.add(nxt)
+                    queue.append(nxt)
+        while queue:
+            curr = queue.popleft()
+            for nxt in sorted(adj.get(curr, set())):
+                if nxt not in seed_los and nxt not in visited:
+                    visited.add(nxt)
+                    queue.append(nxt)
+        return sorted(visited)
+
+    upstream_lo_ids = _bfs(prereqs_of)
+    downstream_lo_ids = _bfs(unlocks_of)
+
+    upstream_facet_ids = sorted(
+        {fid for lid in upstream_lo_ids for fid in lo_to_facets.get(lid, set())} - {target}
+    )
+    downstream_facet_ids = sorted(
+        {fid for lid in downstream_lo_ids for fid in lo_to_facets.get(lid, set())} - {target}
+    )
+
+    return {
+        "target_id": target,
+        "upstream_lo_ids": upstream_lo_ids,
+        "downstream_lo_ids": downstream_lo_ids,
+        "upstream_facet_ids": upstream_facet_ids,
+        "downstream_facet_ids": downstream_facet_ids,
+    }
+
+
+__all__ = [
+    "capability_receipts",
+    "delta_snapshot",
+    "dependency_cone",
+    "progress_summary",
+]

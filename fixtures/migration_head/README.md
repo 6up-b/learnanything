@@ -1,11 +1,22 @@
 # Migration-head fixture
 
-**Holds migration 276 (`276_writer_fence_more_writes.sql`), the head.** The directory's name carries no number (since
+**Holds migration 277 (`277_wb3_reader_workbench_v3_and_adherence.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
+
+## Reader Workbench v3, FormulaDAG & Daily Adherence (migration 277), `feat/workbench-v3-adherence`, 2026-11-25
+
+Upgraded in place (base: migration 276) by the B1 procedure below:
+`277_wb3_reader_workbench_v3_and_adherence.sql` (ten new tables: `source_symbol_defs`, `source_formula_dags`,
+`source_section_scaffolds`, `reading_path_section_passes`, `pad_block_syncs`, `pad_lenses`, `adherence_pause_days`,
+`session_cliffhangers`, `item_deferrals`, `attempt_reactions` with append-only guards and indexes; columns on `desks`
+and `companion_exchange_context`; widened CHECK constraints on `desk_windows`, `pad_block_versions`, and
+`source_annotation_versions`) applied via `apply_migrations` on a backup-API scratch copy under
+`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, `[277]` only; `wal_checkpoint(TRUNCATE)` `(0, 0, 0)`,
+`journal_mode=DELETE`, `integrity_check` ok, `foreign_key_check` empty; replaced via `backup_database` (8,097,792 bytes).
 
 ## The writer fence's further writes (migration 276), `refactor/writer-fence-round-2` (ledger WF-R2, WF-R6, WF-R8, WF-R9), 2026-11-25
 

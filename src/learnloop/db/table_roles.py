@@ -78,6 +78,8 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # replayer's current posterior per view; cleared and rebuilt with zero
     # model calls.
     ("ad_state", TableRole.DERIVED),
+    # WB3 (migration 277): explicit Pause / Rest Day events preserving streak continuity honestly (append-only).
+    ("adherence_pause_days", TableRole.RAW_LEDGER),
     ("activity_administrations", TableRole.RAW_LEDGER),
     ("activity_card_authoring", TableRole.RAW_LEDGER),
     # The scheduling head and its only historical review stream are co-located
@@ -122,6 +124,9 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # receipt portion, so the table is an authoritative attempt artifact.
     ("attempt_debug_payloads", TableRole.RAW_LEDGER),
     ("attempt_feedback_metadata", TableRole.RAW_LEDGER),
+    # WB3 (migration 277): 1-tap metacognitive friction chips (parroting / fuzzy_why / wall_of_text / already_solid);
+    # tier-2 LLM context only, never numeric FSRS or blind grader.
+    ("attempt_reactions", TableRole.RAW_LEDGER),
     ("attempt_submission_receipts", TableRole.RECEIPT),
     ("attempt_surprise", TableRole.DERIVED),
     ("attention_block_events", TableRole.RECEIPT),
@@ -215,6 +220,8 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("decision_state_receipts", TableRole.RECEIPT),
     ("goal_lifecycle_events", TableRole.RECEIPT),
     ("reading_exposure_receipts", TableRole.RECEIPT),
+    # WB3 (migration 277): Timeful multi-pass Reading Path state & Pass-1 pre-questions.
+    ("reading_path_section_passes", TableRole.WORKFLOW),
     # Router objective RO2 (migration 245; spec_router_objective_v1 §6.3): the seeded draw of the
     # lower rung asked beside H3 per presentation, with its propensity and what each frozen card
     # holds. Immutable, written in the serve transaction; replay and rebuild never touch it.
@@ -383,6 +390,7 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # observed evidence.  The deterministic backfill is not its full source.
     # Slice A Phase 5a (PF-b): deterministic symbolic fingerprints of family
     # items, rebuilt from vault content and persisted skeletons only.
+    ("item_deferrals", TableRole.RAW_LEDGER),
     ("item_fingerprints", TableRole.DERIVED),
     # Adaptive difficulty AD1 (migration 213; spec §8.1): the raw requests and
     # responses of the paid outside forecasters (and the feature audit's LLM
@@ -506,7 +514,10 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # or a teach-back (append-only by trigger), and each connection LearnLoop suggested for a
     # committed block version (a receipt, append-only by trigger).
     ("pad_block_submissions", TableRole.RAW_LEDGER),
+    # WB3 (migration 277): synced / transcluded block references across Desks and /lens workflows.
+    ("pad_block_syncs", TableRole.WORKFLOW),
     ("pad_block_versions", TableRole.RAW_LEDGER),
+    ("pad_lenses", TableRole.WORKFLOW),
     ("pad_op_receipts", TableRole.RECEIPT),
     ("pad_proposals", TableRole.RECEIPT),
     ("pads", TableRole.WORKFLOW),
@@ -678,6 +689,8 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # retrieval context only, replay never reads it; append-only by trigger.
     ("section_coverage", TableRole.WORKFLOW),
     ("session_checkpoints", TableRole.WORKFLOW),
+    # WB3 (migration 277): Zeigarnik "Handle for tomorrow" curiosity cues (append-only).
+    ("session_cliffhangers", TableRole.RAW_LEDGER),
     # Mobile PR-4 (migration 226; spec_mobile_tailnet_v1 §6.5, §8): one
     # append-only receipt per session handoff (an adopt, or a replace that
     # keeps the replaced session's checkpoint and draft). Never evidence;
@@ -717,6 +730,8 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("source_exercise_imports", TableRole.WORKFLOW),
     ("source_exposure_events", TableRole.RAW_LEDGER),
     ("source_extraction_runs", TableRole.WORKFLOW),
+    # WB3 (migration 277): wigglystuff.FormulaDAG equation dependency graphs per section (append-only cached receipt).
+    ("source_formula_dags", TableRole.RECEIPT),
     # Exam protection by extraction identity: the held-out signals each
     # model run marked on the reading it read, append-only (migration 204).
     ("source_held_out_signal_marks", TableRole.RAW_LEDGER),
@@ -728,11 +743,14 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("source_render_block_crosswalk", TableRole.RAW_LEDGER),
     ("source_render_views", TableRole.WORKFLOW),
     ("source_revisions", TableRole.RAW_LEDGER),
+    # WB3 (migration 277): cached PaperWeaver bridges, Scim structural facets, Pass-2 contrast prompts & symbol defs.
+    ("source_section_scaffolds", TableRole.RECEIPT),
     # The daily cap's shared reservations (canonical sources, Codex re-review
     # F2; sources-spend-accounting): in-flight, settled and released request
     # charges with their owners' leases, never rebuilt.
     ("source_service_spend", TableRole.WORKFLOW),
     ("source_span_reanchors", TableRole.RAW_LEDGER),
+    ("source_symbol_defs", TableRole.RECEIPT),
     ("source_tool_calls", TableRole.RECEIPT),
     ("source_unit_inventories", TableRole.RAW_LEDGER),
     ("source_unit_selections", TableRole.WORKFLOW),

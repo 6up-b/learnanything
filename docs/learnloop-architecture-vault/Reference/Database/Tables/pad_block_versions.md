@@ -16,6 +16,10 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/262_reader_workbench_foundations.sql"
+  - "src/learnloop/adherence/ignition.py"
+  - "src/learnloop/adherence/pause_days.py"
+  - "src/learnloop/adherence/rings.py"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/db/stores/pads.py"
@@ -45,7 +49,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/262_reader_workbench_foundations.sql`.
-- **Schema touched by:** `262_reader_workbench_foundations.sql`, `264_reader_workbench_guards.sql`, `266_reader_workbench_pads.sql`.
+- **Schema touched by:** `262_reader_workbench_foundations.sql`, `264_reader_workbench_guards.sql`, `266_reader_workbench_pads.sql`, `277_wb3_reader_workbench_v3_and_adherence.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -97,8 +101,13 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/adherence/ignition.py`
+- `src/learnloop/adherence/pause_days.py`
+- `src/learnloop/adherence/rings.py`
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
 - `src/learnloop/db/stores/pad_reads.py`
+- `src/learnloop/knowledge_map/transparency.py`
 
 ### Direct SQL writers
 
@@ -119,6 +128,9 @@ None found by exact static reference scan.
 - `tests/test_reader_rd0_protocol.py`
 - `tests/test_reader_rd4_migration.py`
 - `tests/test_reader_rd4_rpcs.py`
+- `tests/test_wb3_adherence_and_practice.py`
+- `tests/test_wb3_path_and_km.py`
+- `tests/wb3_migration_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -135,7 +147,7 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 > It captures CHECK constraints and defaults that a column summary can hide. The migration files remain authoritative.
 
 ```sql
-CREATE TABLE pad_block_versions (
+CREATE TABLE "pad_block_versions" (
   version_id TEXT PRIMARY KEY,
   block_id TEXT NOT NULL,
   supersedes_id TEXT REFERENCES pad_block_versions(version_id),
@@ -144,12 +156,12 @@ CREATE TABLE pad_block_versions (
   day TEXT,
   kind TEXT NOT NULL CHECK (kind IN (
     'text', 'note', 'source_quote', 'source_piece', 'tutor_quote', 'figure', 'sketch', 'cell', 'ink',
-    'lifted', 'check_cell'
+    'lifted', 'check_cell', 'compare_table', 'spoken', 'synced_ref'
   )),
   body_md TEXT NOT NULL DEFAULT '',
   payload_json TEXT NOT NULL DEFAULT '{}',
   provenance TEXT NOT NULL CHECK (provenance IN (
-    'learner', 'source', 'tutor', 'learnloop', 'ink_transcription', 'learner_correction'
+    'learner', 'source', 'tutor', 'learnloop', 'ink_transcription', 'learner_correction', 'spoken_transcription'
   )),
   tombstone INTEGER NOT NULL DEFAULT 0 CHECK (tombstone IN (0, 1)),
   client_id TEXT,

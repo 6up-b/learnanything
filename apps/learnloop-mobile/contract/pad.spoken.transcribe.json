@@ -1,0 +1,23 @@
+{
+  "method": "pad.spoken.transcribe",
+  "requests": [
+    {
+      "wrapper": "spokenTranscribe",
+      "envelope": {
+        "method": "pad.spoken.transcribe",
+        "params": {
+          "padId": "pad_1",
+          "transcriptHint": "Orthogonal eigenvectors span the space."
+        }
+      }
+    }
+  ],
+  "reads": [
+    "padId",
+    "blockId",
+    "versionId",
+    "kind",
+    "bodyMd",
+    "provenance"
+  ]
+}

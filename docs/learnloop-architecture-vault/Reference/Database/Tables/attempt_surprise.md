@@ -122,6 +122,7 @@ Database triggers:
 - `src/learnloop/db/stores/practice_state.py`
 - `src/learnloop/db/stores/remediation.py`
 - `src/learnloop/evsi_calibration/live_report.py`
+- `src/learnloop/knowledge_map/transparency.py`
 - `src/learnloop/learner/lesson_weight.py`
 - `src/learnloop/router_objective/miss_cause.py`
 - `src/learnloop/substrate/shadow_rebuild.py`

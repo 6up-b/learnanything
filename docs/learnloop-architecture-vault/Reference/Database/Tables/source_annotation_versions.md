@@ -18,10 +18,10 @@ source_paths:
   - "migrations/090_source_annotations.sql"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/reader.py"
+  - "src/learnloop/pads/salience.py"
   - "src/learnloop/source_retrieval/vault_notes.py"
   - "src/learnloop/content/sources/source_deletion.py"
   - "src/learnloop/reader/annotations.py"
-  - "src/learnloop/reader/reader_capture.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -45,7 +45,7 @@ It belongs to the **sources and ingest** navigation family. The family context l
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/090_source_annotations.sql`.
-- **Schema touched by:** `090_source_annotations.sql`.
+- **Schema touched by:** `090_source_annotations.sql`, `277_wb3_reader_workbench_v3_and_adherence.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -90,6 +90,7 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/reader.py`
+- `src/learnloop/pads/salience.py`
 - `src/learnloop/source_retrieval/vault_notes.py`
 
 ### Direct SQL writers
@@ -101,6 +102,7 @@ Indexes and uniqueness:
 - `src/learnloop/content/sources/source_deletion.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/reader.py`
+- `src/learnloop/pads/salience.py`
 - `src/learnloop/reader/annotations.py`
 - `src/learnloop/reader/reader_capture.py`
 - `src/learnloop/reader/reader_intent.py`
@@ -117,6 +119,7 @@ Indexes and uniqueness:
 - `tests/desk_helpers.py`
 - `tests/test_notes_vault_search.py`
 - `tests/test_reader_capture.py`
+- `tests/wb3_migration_helpers.py`
 - `tests/test_ad1_reading_opportunities.py`
 - `tests/test_annotations.py`
 - `tests/test_p3_journeys.py`
@@ -137,12 +140,12 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 > It captures CHECK constraints and defaults that a column summary can hide. The migration files remain authoritative.
 
 ```sql
-CREATE TABLE source_annotation_versions (
+CREATE TABLE "source_annotation_versions" (
   id TEXT PRIMARY KEY,
   annotation_id TEXT NOT NULL REFERENCES source_annotations(id),
   version_ordinal INTEGER NOT NULL,
   annotation_type TEXT NOT NULL
-    CHECK (annotation_type IN ('highlight', 'question', 'confusion', 'interpretation', 'disposition')),
+    CHECK (annotation_type IN ('highlight', 'question', 'confusion', 'interpretation', 'disposition', 'salience')),
   learner_text TEXT NOT NULL DEFAULT '',
   what_i_think_is_going_on TEXT,
   privacy_locality TEXT NOT NULL DEFAULT 'local_private',

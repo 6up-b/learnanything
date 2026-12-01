@@ -20,6 +20,7 @@ source_paths:
   - "src/learnloop/db/stores/span_projection_reads.py"
   - "src/learnloop/db/stores/span_projections.py"
   - "src/learnloop/passage_union/union.py"
+  - "src/learnloop/practice/reactions.py"
   - "src/learnloop/substrate/passage_spans.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
@@ -81,7 +82,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-None found by exact static reference scan.
+- `src/learnloop/practice/reactions.py`
 
 ### Direct SQL writers
 
@@ -102,6 +103,7 @@ None found by exact static reference scan.
 - `tests/test_reader_rd0_spans.py`
 - `tests/test_reader_rd3a_companion_ask.py`
 - `tests/test_rebuild_orchestrator.py`
+- `tests/test_wb3_adherence_and_practice.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

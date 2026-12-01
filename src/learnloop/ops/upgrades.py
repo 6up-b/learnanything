@@ -43,6 +43,7 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_CURVES_ALGORITHM_VERSION,
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
+    WB3_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
     PAD_TEXT_ALGORITHM_VERSION,
@@ -304,6 +305,9 @@ UPGRADES: tuple[Link, ...] = (
     # An answer mastery did not apply resolves no lesson check: the rebuild refits the lesson weight on the outcomes
     # that remain (no stored row is rewritten by hand).
     Link(OUTCOME_FIXES_ALGORITHM_VERSION, whole_vault_rebuild),
+    # WB3 (mvp-0.77): only blocks, deferrals, pause days, reactions and setup-only reps created from the upgrade on
+    # behave differently; nothing already derived changes.
+    Link(WB3_ALGORITHM_VERSION, idempotent_projection),
 )
 
 

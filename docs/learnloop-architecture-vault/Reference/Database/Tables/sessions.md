@@ -17,13 +17,13 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/001_initial.sql"
   - "src/learnloop/adaptive_difficulty/surprise_forecast.py"
+  - "src/learnloop/adherence/pause_days.py"
+  - "src/learnloop/adherence/rings.py"
   - "src/learnloop/ai/chatgpt_plan/oauth.py"
   - "src/learnloop/ai/isolation.py"
   - "src/learnloop/capture/report.py"
   - "src/learnloop/cli/hints.py"
   - "src/learnloop/config/schema.py"
-  - "src/learnloop/curriculum/ai_contracts.py"
-  - "src/learnloop/curriculum/depth_edge_authoring.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/daily_plan/reentry.py"
@@ -102,6 +102,8 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
+- `src/learnloop/adherence/pause_days.py`
+- `src/learnloop/adherence/rings.py`
 - `src/learnloop/capture/report.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
 - `src/learnloop/db/repositories.py`

@@ -42,6 +42,18 @@ REGISTERED_SQL_OWNERS = frozenset(
     {
         "src/learnloop/db/migrate.py",
         "src/learnloop/db/repositories.py",
+        # WB3 (migration 277): append-only adherence, reaction, formula DAG, flow scaffold, path pass, posture, sync, lens, hunch stores.
+        "src/learnloop/adherence/cliffhangers.py",
+        "src/learnloop/adherence/deferrals.py",
+        "src/learnloop/adherence/pause_days.py",
+        "src/learnloop/companion/hunch.py",
+        "src/learnloop/curriculum/path_v3.py",
+        "src/learnloop/desks/posture.py",
+        "src/learnloop/pads/lenses.py",
+        "src/learnloop/pads/sync.py",
+        "src/learnloop/practice/reactions.py",
+        "src/learnloop/reader/flow_scaffolds.py",
+        "src/learnloop/reader/formula_dag.py",
         # The writer fence's one row, set by an activation inside its transaction.
         "src/learnloop/db/writer_fence.py",
         "src/learnloop/db/stores/reading_requests.py",
