@@ -1705,6 +1705,7 @@ source_modules = [
     "learnloop.cli.inbox",
     "learnloop.cli.ingest_batches",
     "learnloop.cli.mcp",
+    "learnloop.cli.notebook_headless",
     "learnloop.cli.pf",
     "learnloop.cli.placement",
     "learnloop.cli.plan",
