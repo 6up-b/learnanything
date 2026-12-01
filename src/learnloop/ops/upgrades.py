@@ -44,6 +44,7 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
     PAD_TEXT_ALGORITHM_VERSION,
@@ -309,6 +310,9 @@ UPGRADES: tuple[Link, ...] = (
     # propensity, a learned draw's, the probe ranking, the prior an episode administers); no recorded decision,
     # episode or observation is reinterpreted, and replay runs no decision policy.
     Link(PROBE_ROUTER_FIXES_ALGORITHM_VERSION, idempotent_projection),
+    # Released holds and regrades feed the probe episode's belief: every presented answer a later grading revision
+    # released or replaced is read anew, so the episodes holding one believe otherwise.
+    Link(REVISED_PROBE_READING_ALGORITHM_VERSION, whole_vault_rebuild),
 )
 
 

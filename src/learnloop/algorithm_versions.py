@@ -1089,6 +1089,12 @@ OUTCOME_FIXES_ALGORITHM_VERSION = "mvp-0.76"
 # no family multiplier; an episode administers the prior its offer valued. One constant: renumbering the tag is this
 # line.
 PROBE_ROUTER_FIXES_ALGORITHM_VERSION = "mvp-0.77"
+# Released holds and regrades feed the probe episode's belief (refactor K9.17; docs/reviews/algorithm-mvp-0.79.md): a
+# presented answer whose grade a later grading revision released or replaced is read, at its own place in the episode,
+# as the observation that revision would have made. One constant: renumbering the tag is this line.
+# The name mvp-0.79 is reserved while mvp-0.78 lands first on another branch; this branch builds it as the successor of
+# mvp-0.77, so at that merge mvp-0.78 goes before it in SUCCESSOR_CHAIN and nothing else moves.
+REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1165,6 +1171,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
 )
 
 
@@ -1436,6 +1443,19 @@ def probe_router_fixes_on(algorithm_version: str | None) -> bool:
     exactly. Takes the vault's tag."""
 
     return algorithm_version in PROBE_ROUTER_FIXES_VERSIONS
+
+
+REVISED_PROBE_READING_VERSIONS = successors_from(REVISED_PROBE_READING_ALGORITHM_VERSION)
+
+
+def revised_probe_readings_on(config: object) -> bool:
+    """Released holds and regrades feed the probe episode's belief (K9.17): a presented answer whose grade a later
+    grading revision released or replaced is read as the observation that revision would have made, at its own place
+    in the episode. Below it mvp-0.77's exactly: the observation as recorded (a hold released later stays inert, a
+    regrade leaves the recorded outcome). ``config`` is a vault's config, as :func:`evidence_reading_fixes_on`'s."""
+
+    algorithms = getattr(config, "algorithms", None)
+    return getattr(algorithms, "algorithm_version", None) in REVISED_PROBE_READING_VERSIONS
 
 
 def mastery_facts_recorded(algorithm_version: str | None) -> bool:
