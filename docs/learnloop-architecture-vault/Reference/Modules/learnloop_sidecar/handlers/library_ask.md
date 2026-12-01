@@ -192,6 +192,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/test_library_ask_review.py](../../../../../../tests/test_library_ask_review.py) — direct import
   - `test_reading_a_pending_job_never_waits_on_the_serial_loop`
 - [tests/test_mobile_allowlist.py](../../../../../../tests/test_mobile_allowlist.py) — direct import

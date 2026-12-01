@@ -233,6 +233,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/ad_interface_helpers.py](../../../../../../tests/ad_interface_helpers.py) — direct import
 - [tests/rospeed_ad_link_helpers.py](../../../../../../tests/rospeed_ad_link_helpers.py) — direct import
 - [tests/test_ad23_sim.py](../../../../../../tests/test_ad23_sim.py) — direct import
   - `test_hyperparameters_learned_on_synthetic_vaults`

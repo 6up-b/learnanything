@@ -119,6 +119,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/helpers.py](../../../../../../tests/helpers.py) — direct import
 - [tests/ink_helpers.py](../../../../../../tests/ink_helpers.py) — direct import
 - [tests/protection_matrix_helpers.py](../../../../../../tests/protection_matrix_helpers.py) — direct import
+- [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/rich_fixtures.py](../../../../../../tests/rich_fixtures.py) — direct import
 - [tests/test_concept_animation_service.py](../../../../../../tests/test_concept_animation_service.py) — direct import
   - `test_request_video_model_requires_a_ready_route`

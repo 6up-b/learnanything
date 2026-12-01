@@ -102,6 +102,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/instructional/tools|learnloop.instructional.tools]] — imports `CallerContext`, `PolicyRefused`, `derive_policy`; statically calls `PolicyRefused`, `derive_policy`
 - [[Reference/Modules/learnloop/remote/sources|learnloop.remote.sources]] — imports `PolicyRefused`, `derive_policy`; statically calls `derive_policy`
 - [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]] — imports `CallerContext`, `PolicyRefused`, `derive_policy`; statically calls `PolicyRefused`, `derive_policy`
+- [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] — imports `CallerContext`
 - [[Reference/Modules/learnloop/source_retrieval/find_sources|learnloop.source_retrieval.find_sources]] — imports `CallerContext`, `POLICIES`, `PolicyRefused`, `derive_policy`; statically calls `CallerContext`, `PolicyRefused`, `derive_policy`
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `CallerContext`, `PolicyRefused`; statically calls `CallerContext`
 - [[Reference/Modules/learnloop/workbench/passage_draw|learnloop.workbench.passage_draw]] — imports `derive_policy`; statically calls `derive_policy`
@@ -133,12 +134,14 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/sources|learnloop.cli.sources]], [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]], [[Reference/Modules/learnloop/figures/grounding|learnloop.figures.grounding]], [[Reference/Modules/learnloop/hints/map_seeds|learnloop.hints.map_seeds]], [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]] and 19 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/sources|learnloop.cli.sources]], [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]], [[Reference/Modules/learnloop/figures/grounding|learnloop.figures.grounding]], [[Reference/Modules/learnloop/hints/map_seeds|learnloop.hints.map_seeds]], [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]] and 20 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — direct import
+- [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/test_batch3_landing.py](../../../../../../tests/test_batch3_landing.py) — direct import
   - `test_iv_with_the_student_off_rw5ds_grounding_retrieval_is_p1s`
 - [tests/test_compare_sources.py](../../../../../../tests/test_compare_sources.py) — direct import

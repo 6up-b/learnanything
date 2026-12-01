@@ -1163,6 +1163,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_scope_view_lists_topics_unmatched_and_the_receipt`
   - `test_unmatched_phrases_never_create_an_lo_without_the_learners_yes`
   - `test_ux7_add_it_in_a_library_with_no_subject_yet_files_the_topic_under_a_first_subject`
+- [tests/test_deliverable_work_claim.py](../../../../../../tests/test_deliverable_work_claim.py) — direct import
 - [tests/test_device_eligibility.py](../../../../../../tests/test_device_eligibility.py) — direct import
 - [tests/test_diagnose_review.py](../../../../../../tests/test_diagnose_review.py) — direct import
 - [tests/test_diagnosis_adjudication.py](../../../../../../tests/test_diagnosis_adjudication.py) — direct import

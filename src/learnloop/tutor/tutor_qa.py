@@ -119,7 +119,8 @@ from learnloop.tutor.context_delivery import (
 )
 from learnloop.learner.assessment_contracts import snapshot_for_presentation
 from learnloop.learner.facet_diagnostics import required_facets, scope_facets
-from learnloop.attempts.reveal_ledger import record_reveal, reveal_episode_id
+from learnloop.attempts.reveal_ledger import reveal_episode_id
+from learnloop.source_retrieval.display_accounting import record_tutor_display
 from learnloop.vault.loader import add_note
 from learnloop.vault.models import LoadedVault, PracticeItem
 from learnloop.vault.required_method import presented_prompt
@@ -1366,71 +1367,10 @@ def ask_question(
     if reader_view is not None and isinstance(reader_view.get("figure_goal"), Mapping):
         _record_figure_goal(repository, event_id, reader_view["figure_goal"], model=getattr(client, "model", None),
                             prompt_version=_prompt_version(ai_context, tools=tools), clock=clock)
-    if item is not None:
-        record_reveal(
-            repository,
-            practice_item_id=item.id,
-            learning_object_id=item.learning_object_id,
-            remediation_episode_id=episode,
-            source_kind="tutor_answer",
-            amount=leak_overlap,
-            basis=f"tutor_qa:{context}",
-            question_event_id=event_id,
-            attempt_id=attempt_id,
-            clock=clock,
-        )
-        if bound_item is not None and (citations or (reader_view or {}).get("excerpt")):
-            # RW1c (Codex review F1): the cited passages and the excerpt are
-            # shown under the answer; what they expose of the key is a source
-            # review, as T6's cited retrieved spans are (the guard keeps a
-            # passage that reproduces the key out of the context entirely).
-            # The excerpt is counted here only: the tutor_answer overlap above
-            # leaves it out (Codex re-review F11). K6-9: each is measured on
-            # what it shows -- a chip its label (and excerpt), the excerpt its
-            # verified quote -- never on the passage behind it, which the
-            # learner reads only by opening it (a source exposure of its own).
-            span_overlap = max(
-                _shown_citation_overlap(citations, item.expected_answer),
-                span_answer_overlap(str(((reader_view or {}).get("excerpt") or {}).get("quote") or ""),
-                                    item.expected_answer),
-            )
-            record_reveal(
-                repository,
-                practice_item_id=item.id,
-                learning_object_id=item.learning_object_id,
-                remediation_episode_id=episode,
-                source_kind="source_review",
-                amount=span_overlap,
-                basis="tutor_qa:reader:workbench_cited_source_span",
-                question_event_id=event_id,
-                attempt_id=attempt_id,
-                clock=clock,
-            )
-        if citations and bound_item is None and source_span_provider is not None:
-            # (A bound Reader answer's cited pins are its source review above,
-            # counted once: K6-2.)
-            # Slice 2 T6: a cited retrieved span opens in the Ask overlay, so
-            # what it exposes of the expected answer is a reveal of its own
-            # (the tutor's prose is scored above). Spans that reproduce the
-            # answer never reach the tutor; partial overlap is debited here.
-            # K6-3: whichever branch delivered it -- the provider's picks or
-            # pins, or the linked spans it fell back to when it declined or
-            # failed -- a cited passage is shown alike, so it is measured
-            # alike. With no provider at all (source_retrieval.enabled off)
-            # the predecessor's accounting stands, as that switch promises.
-            span_overlap = _shown_citation_overlap(citations, item.expected_answer)
-            record_reveal(
-                repository,
-                practice_item_id=item.id,
-                learning_object_id=item.learning_object_id,
-                remediation_episode_id=episode,
-                source_kind="source_review",
-                amount=span_overlap,
-                basis=f"tutor_qa:{context}:cited_source_span",
-                question_event_id=event_id,
-                attempt_id=attempt_id,
-                clock=clock,
-            )
+    record_tutor_display(repository, item, leak_overlap=leak_overlap, episode=episode, context=context,
+                         event_id=event_id, attempt_id=attempt_id, bound_item=bound_item, citations=citations,
+                         reader_view=reader_view, source_span_provider=source_span_provider,
+                         measure_citations=_shown_citation_overlap, measure_span=span_answer_overlap, clock=clock)
 
     # The question join. A question asked INSIDE a repair episode is causal
     # evidence in its own right, and until now it was only ever a hint debit.

@@ -27,7 +27,7 @@ source_paths:
   - "src/learnloop/content/sources/source_deletion.py"
   - "src/learnloop/content/sources/source_outcome_analytics.py"
   - "src/learnloop/diagnosis/remediation.py"
-  - "src/learnloop/instructional/interventions.py"
+  - "src/learnloop/reader/span_view.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -121,10 +121,10 @@ Indexes and uniqueness:
 - `src/learnloop/content/sources/source_deletion.py`
 - `src/learnloop/content/sources/source_outcome_analytics.py`
 - `src/learnloop/diagnosis/remediation.py`
-- `src/learnloop/instructional/interventions.py`
 - `src/learnloop/reader/span_view.py`
 - `src/learnloop/reader/workbench.py`
 - `src/learnloop/remote/telemetry.py`
+- `src/learnloop/source_retrieval/display_accounting.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

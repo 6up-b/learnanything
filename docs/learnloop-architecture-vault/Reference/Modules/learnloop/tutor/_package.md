@@ -61,7 +61,7 @@ For system intent, use [[Learning System]], [[AI Architecture]].
 | [[Reference/Modules/learnloop/tutor/question_signal|learnloop.tutor.question_signal]] | [[Reference/Modules/learnloop/tutor/question_signal#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
 | [[Reference/Modules/learnloop/tutor/reader_modes|learnloop.tutor.reader_modes]] | [[Reference/Modules/learnloop/tutor/reader_modes#^module-purpose|purpose]] | `ACTIVE` | 3 | 4 |
 | [[Reference/Modules/learnloop/tutor/teach_back|learnloop.tutor.teach_back]] | [[Reference/Modules/learnloop/tutor/teach_back#^module-purpose|purpose]] | `ACTIVE` | 7 | 6 |
-| [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] | [[Reference/Modules/learnloop/tutor/tutor_qa#^module-purpose|purpose]] | `ACTIVE` | 29 | 63 |
+| [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] | [[Reference/Modules/learnloop/tutor/tutor_qa#^module-purpose|purpose]] | `ACTIVE` | 29 | 64 |
 
 ## Cross-package dependencies
 
@@ -86,6 +86,7 @@ For system intent, use [[Learning System]], [[AI Architecture]].
 - [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] — 1 static module edge
 - [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] — 1 static module edge
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 1 static module edge
+- [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 1 static module edge
 
 ### Packages that import this package
 
@@ -124,8 +125,8 @@ flowchart LR
     n_learnloop_learner["learnloop.learner"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
-    n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
+    n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_reader["learnloop.reader"]
     n_learnloop -->|1| center
     center -->|14| n_learnloop
@@ -137,9 +138,10 @@ flowchart LR
     center -->|8| n_learnloop_db
     n_learnloop_diagnosis -->|3| center
     center -->|4| n_learnloop_diagnosis
+    n_learnloop_source_retrieval -->|6| center
+    center -->|1| n_learnloop_source_retrieval
     n_learnloop_content_authoring -->|2| center
     center -->|4| n_learnloop_content_authoring
-    n_learnloop_source_retrieval -->|6| center
     n_learnloop_reader -->|3| center
     center -->|2| n_learnloop_reader
 ```

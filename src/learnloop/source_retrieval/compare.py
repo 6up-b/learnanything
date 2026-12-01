@@ -84,7 +84,8 @@ from learnloop.db.stores.source_service import add_comparison_reuse_provenance, 
 from learnloop.ids import new_ulid
 from learnloop.practice_index.paid import PaidCalls, plan_route, resolve_client, transport_problem
 from learnloop.practice_index.listwise import route_skip
-from learnloop.source_retrieval.corpus import Scope, exam_withheld, has_item_bound_lead, item_exclusions
+from learnloop.source_retrieval.corpus import Scope, exam_withheld, has_item_bound_lead
+from learnloop.source_retrieval.display_accounting import record_comparison as _debit_shown_own_passages
 from learnloop.source_retrieval.find_sources import _span_keys, _verify, facet_lists, scope_for
 from learnloop.source_retrieval.policy import CallerContext, PolicyRefused, derive_policy
 from learnloop.source_retrieval.queries import embed_query_texts
@@ -277,29 +278,6 @@ def compare_sources(
     return result
 
 
-def _debit_shown_own_passages(vault: LoadedVault, repository: Repository, caller: CallerContext,
-                              result: Comparison, *, clock: Clock | None) -> None:
-    """K6-8: a ``post_attempt`` comparison that returns the item's own passage is a full reveal of it,
-    whichever way it returned: a fresh comparison, a reused stored one, one book only
-    (``too_few_sources``), or a route skipped or down with the passages listed. Read from the final
-    passage list, at the one exit every return passes, so a branch added later cannot skip it; each
-    call that returns the passage is a presentation, as Find Sources counts its own."""
-
-    if result.policy != "post_attempt" or not caller.item_id or not result.sources:
-        return
-    item = vault.practice_items.get(caller.item_id)
-    if item is None:
-        return
-    shown = {(str(entry.get("extraction_id")), str(span))
-             for entry in result.sources
-             for span in [entry.get("span_id"), *(entry.get("span_ids") or [])] if span}
-    if not shown & set(item_exclusions(repository, item).spans):
-        return
-    from learnloop.attempts.reveal_ledger import record_reveal
-
-    result.manifest["reveal_id"] = record_reveal(
-        repository, practice_item_id=item.id, learning_object_id=item.learning_object_id,
-        source_kind="source_review", amount=1.0, basis="compare_sources:post_attempt", clock=clock)
 
 
 def _compare_sources(

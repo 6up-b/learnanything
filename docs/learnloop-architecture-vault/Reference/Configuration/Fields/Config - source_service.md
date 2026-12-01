@@ -28,6 +28,7 @@ source_paths:
   - "tests/attempt_predicate_helpers.py"
   - "tests/curriculum_c1_plan_follows_path_helpers.py"
   - "tests/diagnosis_identity_helpers.py"
+  - "tests/display_accounting_helpers.py"
   - "tests/due_queue_helpers.py"
   - "tests/facet_identity_ingest_helpers.py"
   - "tests/figures_fix_round2_helpers.py"
@@ -35,7 +36,6 @@ source_paths:
   - "tests/followup_serve_helpers.py"
   - "tests/helpers.py"
   - "tests/identity_pins_helpers.py"
-  - "tests/learner_pick_proposal_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/source-service"
@@ -68,7 +68,7 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 | `source_service.remediation_passages` | `true` | boolean | modeled default or validator seed | Turns remediation passages behavior on or off within canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3656`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/instructional/sources.py:40` |
 | `source_service.compare` | `true` | boolean | modeled default or validator seed | Turns compare behavior on or off within canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3657`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/instructional/sources.py:40` |
 | `source_service.tutor_tools` | `true` | boolean | modeled default or validator seed | Turns tutor tools behavior on or off within canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3659`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/instructional/sources.py:40` |
-| `source_service.interventions` | `true` | boolean | modeled default or validator seed | Turns interventions behavior on or off within canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3660`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/instructional/interventions.py:63` |
+| `source_service.interventions` | `true` | boolean | modeled default or validator seed | Turns interventions behavior on or off within canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3660`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/instructional/interventions.py:64` |
 | `source_service.verify_timeout_seconds` | `90.0` | number | modeled default or validator seed | Sets the verify timeout duration in seconds for canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3663`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/jobs.py:545` |
 | `source_service.compare_max_prompt_tokens` | `24000` | integer | modeled default or validator seed | Controls compare max prompt tokens in canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3666`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/instructional/sources.py:40` |
 | `source_service.import_max_cost_usd` | `null` | nullable | modeled default or validator seed | Controls import max cost usd in canonical sources as a shared instructional service (mvp-0.18/0.19): the master switch, one kill switch per phase (tutor offers, the exercise arm and its key checks, discriminating search, source-first needs, intent-aware grounding, comparisons, tutor tools, intervention records), the interactive verifier's time box, a comparison's prompt-size bound and the money caps, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3673`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/source_exercise_import.py:302` |
@@ -87,6 +87,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/attempt_predicate_helpers.py`
 - `tests/curriculum_c1_plan_follows_path_helpers.py`
 - `tests/diagnosis_identity_helpers.py`
+- `tests/display_accounting_helpers.py`
 - `tests/due_queue_helpers.py`
 - `tests/facet_identity_ingest_helpers.py`
 - `tests/figures_fix_round2_helpers.py`
@@ -94,7 +95,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/followup_serve_helpers.py`
 - `tests/helpers.py`
 - `tests/identity_pins_helpers.py`
-- `tests/learner_pick_proposal_helpers.py`
 
 ## Extension and modification guidance
 

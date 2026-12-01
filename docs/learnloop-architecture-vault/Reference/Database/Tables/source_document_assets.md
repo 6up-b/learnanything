@@ -129,6 +129,7 @@ Indexes and uniqueness:
 - `tests/facet_reword_confirm_helpers.py`
 - `tests/helpers.py`
 - `tests/part_read_helpers.py`
+- `tests/protection_remaining_helpers.py`
 - `tests/reread_safety_helpers.py`
 - `tests/sidecar_quick_add_helpers.py`
 - `tests/source_inventory_helpers.py`
@@ -140,7 +141,6 @@ Indexes and uniqueness:
 - `tests/test_exam_protection.py`
 - `tests/test_exam_protection_identity.py`
 - `tests/test_facet_authority_review.py`
-- `tests/test_figures_show_me_codex_review.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

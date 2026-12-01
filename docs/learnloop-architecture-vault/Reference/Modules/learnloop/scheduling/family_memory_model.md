@@ -78,6 +78,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/adaptive_difficulty/memory|learnloop.adaptive_difficulty.memory]] — imports `weights_digest`; statically calls `weights_digest`
 - [[Reference/Modules/learnloop/field/evaluation|learnloop.field.evaluation]] — imports `weights_digest`; statically calls `weights_digest`
 - [[Reference/Modules/learnloop/field/memory|learnloop.field.memory]] — imports `FamilyMemory`, `MEMORY_KEYS`; statically calls `FamilyMemory`
 - [[Reference/Modules/learnloop/substrate/family_memory|learnloop.substrate.family_memory]] — imports `FamilyMemory`, `weights_digest`; statically calls `FamilyMemory`, `weights_digest`
@@ -101,7 +102,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/field/evaluation|learnloop.field.evaluation]], [[Reference/Modules/learnloop/field/memory|learnloop.field.memory]], [[Reference/Modules/learnloop/substrate/family_memory|learnloop.substrate.family_memory]].
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/memory|learnloop.adaptive_difficulty.memory]], [[Reference/Modules/learnloop/field/evaluation|learnloop.field.evaluation]], [[Reference/Modules/learnloop/field/memory|learnloop.field.memory]], [[Reference/Modules/learnloop/substrate/family_memory|learnloop.substrate.family_memory]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
