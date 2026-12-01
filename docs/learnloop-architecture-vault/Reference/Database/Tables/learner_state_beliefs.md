@@ -21,6 +21,7 @@ source_paths:
   - "src/learnloop/diagnosis/probe_completion.py"
   - "src/learnloop/diagnosis/probes.py"
   - "src/learnloop/ops/debug_time.py"
+  - "src/learnloop/ops/upgrades.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/diagnosis/causal_attribution.py"
   - "src/learnloop_sidecar/handlers/inspector.py"
@@ -115,6 +116,7 @@ Indexes and uniqueness:
 - `tests/test_attempt_ai_flow.py`
 - `tests/test_codex_attempt_flow.py`
 - `tests/test_e2e_codex_mock.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_show.py`
 - `tests/test_source_ingestion.py`
 

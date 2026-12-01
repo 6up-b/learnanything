@@ -1708,6 +1708,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_enter_probe_reduces_target_with_strong_claim`
 - [tests/test_probe_episodes.py](../../../../../tests/test_probe_episodes.py) — direct import
   - `test_stop_and_teach_ends_measurement_and_segments_evidence`
+- [tests/test_probe_held_release.py](../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_the_upgrade_reads_the_revisions_already_on_record`
 - [tests/test_probe_hierarchy.py](../../../../../tests/test_probe_hierarchy.py) — direct import
 - [tests/test_probe_instance_generation.py](../../../../../tests/test_probe_instance_generation.py) — direct import
   - `test_approving_an_answered_probe_keeps_its_scheduling_state`

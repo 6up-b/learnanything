@@ -182,6 +182,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_adjudication_reverses_projection_and_preserves_history`
   - `test_mvp08_mastery_reliability_sources_certainty_lcb`
   - `test_ruling_a_superseded_rows_inert_nonsuperseded_rows_authoritative`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
 - [tests/test_projection_timeline_agreement.py](../../../../../../tests/test_projection_timeline_agreement.py) — direct import
 - [tests/test_rebuild_history_appends.py](../../../../../../tests/test_rebuild_history_appends.py) — direct import
   - `test_a_contest_flag_survives_rebuilds`

@@ -147,6 +147,7 @@ Indexes and uniqueness:
 - `tests/test_grading_support.py`
 - `tests/test_joint_grading_builder.py`
 - `tests/test_mvp017_route_check_replay.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_rebuild_history_appends.py`
 - `tests/test_rebuild_writes_no_grade_record.py`
 - `tests/test_regrade_contract_successor.py`
@@ -157,7 +158,6 @@ Indexes and uniqueness:
 - `tests/certain_grade_helpers.py`
 - `tests/test_observation_ledger_bulk.py`
 - `tests/test_p0_projection_cutover.py`
-- `tests/test_probe_robust_cutover.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

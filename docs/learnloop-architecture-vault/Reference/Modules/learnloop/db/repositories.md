@@ -277,7 +277,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_coverage|learnloop.diagnosis.probe_coverage]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_dialogue|learnloop.diagnosis.probe_dialogue]] — imports `Repository`
-- [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `Repository`
+- [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `ProbePresentationRecord`, `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_evidence|learnloop.diagnosis.probe_evidence]] — imports `ProbePresentationRecord`, `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_families|learnloop.diagnosis.probe_families]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_hard_stops|learnloop.diagnosis.probe_hard_stops]] — imports `Repository`
@@ -1932,6 +1932,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_enter_probe_creates_in_progress_state_and_locked_hypothesis_set`
   - `test_enter_probe_is_deterministic`
   - `test_enter_probe_reduces_target_with_strong_claim`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals`
 - [tests/test_probe_hierarchy.py](../../../../../../tests/test_probe_hierarchy.py) — direct import
 - [tests/test_probe_instance_generation.py](../../../../../../tests/test_probe_instance_generation.py) — direct import
 - [tests/test_probe_lifecycle.py](../../../../../../tests/test_probe_lifecycle.py) — direct import

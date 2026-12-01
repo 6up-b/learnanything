@@ -188,6 +188,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_marker_opens_real_connections`
 - [tests/test_mcp_tools.py](../../../../../../tests/test_mcp_tools.py) — direct import
   - `test_a_write_the_writer_fence_refused_is_recorded_and_says_try_again`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals`
 - [tests/test_probe_router_episode_owner.py](../../../../../../tests/test_probe_router_episode_owner.py) — direct import
   - `test_a_stale_first_acceptance_writes_no_episode_lock_or_segment`
   - `test_a_stale_worker_commits_neither_arm_of_the_continuation`

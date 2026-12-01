@@ -155,6 +155,7 @@ Database triggers:
 - `tests/test_goal_series.py`
 - `tests/test_help_outcomes.py`
 - `tests/test_mvp017_route_check_replay.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_required_method_grading.py`
 - `tests/test_ro5_codex_review.py`
 - `tests/test_router_r2c_teach_back.py`
@@ -169,7 +170,6 @@ Database triggers:
 - `tests/test_diagnosis_replay.py`
 - `tests/test_evidence_cutoff_readers.py`
 - `tests/test_field_split_outcomes.py`
-- `tests/test_followup_codex_review.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

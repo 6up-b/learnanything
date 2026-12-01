@@ -168,11 +168,11 @@ Database triggers:
 - `src/learnloop/diagnosis/causal_discrimination.py`
 - `src/learnloop/diagnosis/causal_probe_coherence.py`
 - `src/learnloop/diagnosis/misconceptions.py`
+- `src/learnloop/diagnosis/probe_episodes.py`
 - `src/learnloop/diagnosis/probe_evidence.py`
 - `src/learnloop/diagnosis/split/live.py`
 - `src/learnloop/learner/assessment_contracts.py`
 - `src/learnloop/learner/calibration.py`
-- `src/learnloop/learner/facet_evidence_timeline.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

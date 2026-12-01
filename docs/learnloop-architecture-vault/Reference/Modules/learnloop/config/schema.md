@@ -507,6 +507,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_decider_end_to_end_through_the_fake_endpoint`
   - `test_llm_judge_metered_route_is_isolated_bounded_and_ledgered`
   - `test_rate_limits_retry_within_caps_and_malformed_answers_fail_closed`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
 - [tests/test_probe_router.py](../../../../../../tests/test_probe_router.py) — direct import
   - `test_the_share_is_the_stop_coins_rate_read_through_one_function`
 - [tests/test_probe_router_fixes_mvp077.py](../../../../../../tests/test_probe_router_fixes_mvp077.py) — direct import

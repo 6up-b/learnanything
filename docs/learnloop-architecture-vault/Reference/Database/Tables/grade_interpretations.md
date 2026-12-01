@@ -133,6 +133,7 @@ Indexes and uniqueness:
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_observation_ledger_bulk.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_rebuild_history_appends.py`
 - `tests/test_rebuild_writes_no_grade_record.py`
 - `tests/test_replay_writes_no_ledger.py`

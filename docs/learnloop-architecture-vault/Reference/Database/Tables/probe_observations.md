@@ -94,6 +94,7 @@ Indexes and uniqueness:
 ### Repository access surface
 
 - `Repository.insert_probe_observation()`
+- `Repository.probe_observation_attempt_ids()`
 - `Repository.probe_observation_for_attempt()`
 - `Repository.probe_observations_for_episode()`
 - `Repository.qualifying_probe_observation_attempt_ids()`
@@ -136,6 +137,7 @@ Indexes and uniqueness:
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_notes_as_learner_text.py`
 - `tests/test_probe_audit.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_probe_router_replay.py`
 - `tests/test_reader_reconstruct.py`
 - `tests/test_robust_completion_gate.py`
@@ -148,7 +150,6 @@ Indexes and uniqueness:
 - `tests/test_characterization_probe_regrade.py`
 - `tests/test_characterization_probe_replay.py`
 - `tests/test_characterization_probe_submission.py`
-- `tests/test_held_grade_evidence.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
