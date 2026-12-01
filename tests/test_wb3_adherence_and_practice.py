@@ -402,7 +402,7 @@ def test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count(conn: sqlite
 
     surface = build_launch_surface(
         conn,
-        SimpleNamespace(algorithms=SimpleNamespace(algorithm_version="mvp-0.77")),
+        SimpleNamespace(algorithms=SimpleNamespace(algorithm_version=WB3_ALGORITHM_VERSION)),
         "2026-11-25",
     )
     assert surface["enabled"] is True

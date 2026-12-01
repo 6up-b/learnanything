@@ -10,6 +10,7 @@ from functools import cached_property
 from math import exp, log
 from typing import Any, Mapping, Sequence
 
+from learnloop.algorithm_versions import probe_router_fixes_on
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
 from learnloop.config import LearnLoopConfig
 from learnloop.db.repositories import MasteryState, PracticeItemState, Repository
@@ -28,12 +29,13 @@ from learnloop.diagnosis.probe_episodes import (
     episode_hypothesis_set,
     episode_posterior,
     qualifying_observation_count,
+    router_pin_first,
     router_pinned_item,
     router_selected_episode,
     session_qualifying_total,
 )
 from learnloop.diagnosis.probe_presentations import (
-    RoutineDisplayCovered,
+    EpisodeOwned, RoutineDisplayCovered,
     presentation_commit_payload,
     probe_serving_block_reason,
     record_presentation_forecast,
@@ -790,6 +792,7 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
 
     # The contrast pairs' drawn order of the live composition, recorded by the persist step.
     live_contrast_decisions: list[Any] = []
+    pin_in_composition = probe_router_fixes_on(config.algorithms.algorithm_version)  # see router_pin_first
 
     def compose(composed: list[ScheduledItem], *, record: bool) -> list[ScheduledItem]:
         # The deterministic composition after the exploration draw. One function
@@ -825,13 +828,9 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
         composed, decisions = _apply_contrast_pair_order(vault, composed, session)
         if record:
             live_contrast_decisions[:] = decisions
-        return composed
+        return router_pin_first(composed) if pin_in_composition else composed
 
-    queue = compose(queue, record=True)
-    # The probe router's standing pin is a durable assignment as a session's presentation is: first.
-    pinned = [item for item in queue if item.components.get("router_pinned_probe")]
-    if pinned:
-        queue = pinned + [item for item in queue if item not in pinned]
+    queue = compose(queue, record=True) if pin_in_composition else router_pin_first(compose(queue, record=True))
     active_session_presentation = inputs.active_session_presentation
     # The session's committed presentation this build ends ("invalidated"), by the persist step.
     invalidated_presentation_id: str | None = None
@@ -1421,7 +1420,7 @@ def _head_probe_presentation(
                             extra_selection_components=extra_components,
                             clock=clock,
                         )
-                    except RoutineDisplayCovered:
+                    except (RoutineDisplayCovered, EpisodeOwned):
                         # UX Phase 4 round 7: its answer was just shown on
                         # a routine display. No presentation is committed;
                         # the slate still records and the item is served

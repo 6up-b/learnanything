@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from learnloop.algorithm_versions import probe_router_fixes_on
 from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 from learnloop.diagnosis.causal_attribution import CAUSAL_DECISION_POLICY_VERSION
@@ -22,6 +23,7 @@ from learnloop.diagnosis.causal_probe_coherence import (
     order_probe_candidates,
 )
 from learnloop.diagnosis.causal_reads import CAUSAL_ORCHESTRATOR_FORMULA_VERSION, CausalRepairError
+from learnloop.db.writer_fence import require_current
 from learnloop.diagnosis.probe_hard_stops import (
     EPISODE_CONFLICT_REASON,
     _causal_origin,
@@ -271,6 +273,7 @@ def _accept_probe_offer(
         retarget_episode_to_causal_factor,
     )
     from learnloop.diagnosis.probe_presentations import (
+        EpisodeOwned,
         RoutineDisplayCovered,
         commit_presentation,
     )
@@ -352,6 +355,15 @@ def _accept_probe_offer(
                 },
                 clock=clock,
             )
+        except EpisodeOwned as owned:
+            # Another decision's accepted question stands in the episode: nothing is pinned, and a retarget made in
+            # this offer is rolled back with it.
+            raise _OfferRefusedAtCommit(ProbeOffer(
+                accepted=False,
+                reason=owned.reason,
+                factor_id=factor_id,
+                candidate_id=str(candidate["id"]),
+            ))
         except RoutineDisplayCovered:
             # Its answer was shown after the check above (UX Phase 4 rounds 6
             # and 7): no probe is administered for it until that coverage ends,
@@ -375,6 +387,9 @@ def _accept_probe_offer(
         )
 
     origin = _causal_origin(factor_id)
+    # mvp-0.77: the episode administers the lock the offer was valued on (its versions and its prior).
+    valued_lock_id = (str(candidate["hypothesis_set_id"])
+                      if probe_router_fixes_on(vault.config.algorithms.algorithm_version) else None)
     existing = repository.open_probe_episode(learning_object_id)
     if existing is not None and str(existing.origin or "") != origin:
         if episode_conflict_reason(repository, existing) is not None:
@@ -396,33 +411,39 @@ def _accept_probe_offer(
         # transaction (UX Phase 4 round 7): a commit-time refusal leaves the
         # episode's lock and its presentation as they were.
         try:
-            with repository.atomic():
+            with repository.atomic(), repository.connection() as connection:
+                require_current(connection)
                 episode = retarget_episode_to_causal_factor(
                     vault, repository, existing, factor_id, origin=origin, clock=clock,
-                    reserved_for=practice_item_id,
+                    reserved_for=practice_item_id, valued_lock_id=valued_lock_id,
                 )
                 return finish(episode)
         except _OfferRefusedAtCommit as refused:
             return refused.offer
-    episode = enter_episode(
-        vault,
-        repository,
-        learning_object_id,
-        # `probe_episodes.trigger` is a closed CHECK vocabulary; a cause-set
-        # probe IS a belief-diagnosis trigger.  The causal provenance rides
-        # on `origin`, which is free-form and is what `accept_probe_offer`
-        # matches on when deciding whether an already-open episode is ours.
-        trigger="misconception",
-        origin=origin,
-        causal_factor_id=factor_id,
-        clock=clock,
-        ai_client=ai_client,
-        reserved_for=practice_item_id,
-    )
+    # The entry (its episode, lock and segment) and the pin are one transaction under the writer fence: a stale
+    # process is refused before it writes any of them, and a commit-time refusal leaves no episode behind.
     try:
-        return finish(episode)
+        with repository.atomic(), repository.connection() as connection:
+            require_current(connection)
+            episode = enter_episode(
+                vault,
+                repository,
+                learning_object_id,
+                # `probe_episodes.trigger` is a closed CHECK vocabulary; a cause-set
+                # probe IS a belief-diagnosis trigger.  The causal provenance rides
+                # on `origin`, which is free-form and is what `accept_probe_offer`
+                # matches on when deciding whether an already-open episode is ours.
+                trigger="misconception",
+                origin=origin,
+                causal_factor_id=factor_id,
+                clock=clock,
+                ai_client=ai_client,
+                reserved_for=practice_item_id,
+                valued_lock_id=valued_lock_id,
+            )
+            return finish(episode)
     except _OfferRefusedAtCommit as refused:
-        # A new episode only: nothing that existed before is changed.
+        # A new episode only: it is rolled back with the refused pin.
         return refused.offer
 
 
@@ -458,17 +479,22 @@ def request_teaching_now(
     session_id: str | None = None,
     clock: Clock | None = None,
 ) -> RepairStatus:
-    """"Teach me now": an explicit learner authorisation to skip the check."""
+    """"Teach me now": an explicit learner authorisation to skip the check. The pair is validated before the consent
+    is written, in the same transaction (a rejected pair records nothing on any factor)."""
 
-    record_learner_preference(
-        repository,
-        preference="teach_now",
-        factor_id=factor_id,
-        session_id=session_id,
-        source="teach_me_now",
-        detail={"misconception_id": misconception_id},
-        clock=clock,
-    )
+    from learnloop.diagnosis.causal_orchestrator import validate_shown_factor
+
+    with repository.atomic():
+        validate_shown_factor(repository, misconception_id=misconception_id, factor_id=factor_id)
+        record_learner_preference(
+            repository,
+            preference="teach_now",
+            factor_id=factor_id,
+            session_id=session_id,
+            source="teach_me_now",
+            detail={"misconception_id": misconception_id},
+            clock=clock,
+        )
     # The status of the factor the consent was recorded on, never another factor of the same cause.
     return causal_repair_status(
         vault,

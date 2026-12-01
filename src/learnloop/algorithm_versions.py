@@ -1083,10 +1083,16 @@ LESSON_WEIGHT_FACTS_ALGORITHM_VERSION = "mvp-0.75"
 # unassessed) resolves no lesson check in any outcome reader (docs/reviews/algorithm-mvp-0.76.md).
 # One constant: renumbering the tag is this line.
 OUTCOME_FIXES_ALGORITHM_VERSION = "mvp-0.76"
+# The probe router's re-review fixes (docs/reviews/algorithm-mvp-0.77.md): a logged propensity is exactly the served
+# distribution (a head a standing pin forces is composed where every probability is, and a learned draw logs 1 only
+# when no other option has mass); the probe instrument ranks on expected information over the observed posterior, with
+# no family multiplier; an episode administers the prior its offer valued. One constant: renumbering the tag is this
+# line.
+PROBE_ROUTER_FIXES_ALGORITHM_VERSION = "mvp-0.77"
 # Reader Workbench v3, FormulaDAG, Knowledge Map Transparency & Daily Adherence (spec_reader_workbench_v3_and_daily_adherence.md):
 # gates compare_table/spoken pad_text emission, System-1 Ignition / backoff deferral / Pause-Day streak, RE3 Setup-Only,
 # and attempt_reactions context rendering.
-WB3_ALGORITHM_VERSION = "mvp-0.77"
+WB3_ALGORITHM_VERSION = "mvp-0.78"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1162,6 +1168,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     SELECTED_FORECAST_ALGORITHM_VERSION,
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
+    PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
 )
 
@@ -1423,6 +1430,19 @@ def cutoff_reads_the_view(algorithm_version: str | None) -> bool:
     return algorithm_version in OUTCOME_FIXES_VERSIONS
 
 
+PROBE_ROUTER_FIXES_VERSIONS = successors_from(PROBE_ROUTER_FIXES_ALGORITHM_VERSION)
+
+
+def probe_router_fixes_on(algorithm_version: str | None) -> bool:
+    """The probe router's re-review fixes (mvp-0.77): a head a standing router pin forces is promoted inside the one
+    composition live service and every probability calculation share, and a head mismatch refuses the offer; a draw
+    logs 1 only when no other option has mass; probe instruments rank on expected information over the observed
+    posterior (no family multiplier); entry and retarget bind the episode to the valued lock. Below it mvp-0.76's
+    exactly. Takes the vault's tag."""
+
+    return algorithm_version in PROBE_ROUTER_FIXES_VERSIONS
+
+
 def mastery_facts_recorded(algorithm_version: str | None) -> bool:
     """Mastery records each application's facts, observed at whole seconds, and the lesson-weight fit and every
     reader of a lesson outcome read them in one order (the facts' tag); below it mvp-0.73's exactly. Takes the
@@ -1435,7 +1455,7 @@ WB3_VERSIONS: frozenset[str] = successors_from(WB3_ALGORITHM_VERSION)
 
 
 def wb3_on(config: object) -> bool:
-    """WB3 workbench emissions, adherence Ignition/Pause/deferrals, RE3 setup-only, and attempt_reactions (mvp-0.77)."""
+    """WB3 workbench emissions, adherence Ignition/Pause/deferrals, RE3 setup-only, and attempt_reactions (mvp-0.78)."""
 
     algorithms = getattr(config, "algorithms", None)
     return getattr(algorithms, "algorithm_version", None) in WB3_VERSIONS

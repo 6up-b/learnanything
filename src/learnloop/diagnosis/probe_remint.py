@@ -46,23 +46,23 @@ schedules it normally.
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.content.sources.exam_material import serve_refusals
 from learnloop.db.repositories import Repository
 from learnloop.ids import new_ulid
 from learnloop.substrate.canonical_projection import surface_group_id
 from learnloop.vault.hashes import practice_item_hash
 from learnloop.vault.models import LoadedVault, PracticeItem
+from learnloop.vault.copy_locators import REMINT_ORIGIN, source_locators
 from learnloop.vault.writer import upsert_practice_item
 
 _LOGGER = logging.getLogger(__name__)
 
 #: Provenance origin stamped on every reminted item (vault/models.Provenance).
-REMINT_ORIGIN = "probe_remint"
 
 #: Tag added to every remint; diagnostic-only tags below are stripped.
 REMINT_TAG = "probe_remint"
@@ -207,6 +207,9 @@ def _remint_payload(
         "repair_targets": list(source.repair_targets),
         "grading_rubric": _dump(source.grading_rubric),
         "status": "active",
+        # The source's own locators travel with the copy (the canonical exercise and every source ref the exam
+        # classifier reads, ``exam_material.item_source_keys``), so protecting the passage later protects the copy.
+        **source_locators(source),
         "provenance": {
             "origin": REMINT_ORIGIN,
             "source_refs": [
@@ -214,7 +217,8 @@ def _remint_payload(
                     "ref_type": "existing_entity",
                     "ref_id": source.id,
                     "locator": f"administering_attempt:{attempt_id}",
-                }
+                },
+                *source_locators(source)["source_refs"],
             ],
         },
         "created_at": now_iso,
@@ -263,6 +267,16 @@ def remint_probe_as_practice_item(
             f"{source.id} is a generated single-use probe and is never served again.",
         )
 
+    protected = serve_refusals(vault, repository, [source], surface="session_serve").get(source.id)
+    if protected is not None:
+        # Exam material the session serve refuses: a copy kept as practice would be refused too (it keeps the
+        # source's locators), so none is made.
+        raise ProbeRemintError(
+            "protected_exam_material",
+            f"{source.id} was made from exam material held out for evaluation, so it can't be kept as practice.",
+            details={"reason": protected},
+        )
+
     existing = existing_remint(vault, source.id)
     if existing is not None:
         raise ProbeRemintError(
@@ -289,27 +303,6 @@ def remint_probe_as_practice_item(
         content_hash=practice_item_hash(minted),
         clock=clock,
     )
-
-    try:
-        repository.append_interaction_event(
-            kind="probe_reminted",
-            origin="learner",
-            subject_type="practice_item",
-            subject_id=source.id,
-            attempt_id=attempt_id,
-            payload_json=json.dumps(
-                {
-                    "created_practice_item_id": new_id,
-                    "practice_mode": minted.practice_mode,
-                    "surface_group_id": surface_group_id(minted),
-                },
-                sort_keys=True,
-            ),
-            occurred_at=now_iso,
-            clock=clock,
-        )
-    except Exception:  # noqa: BLE001 - provenance trail is best-effort
-        _LOGGER.warning("failed to record probe_reminted for %s", source.id, exc_info=True)
 
     try:
         repository.bump_queue_revision(clock=clock)

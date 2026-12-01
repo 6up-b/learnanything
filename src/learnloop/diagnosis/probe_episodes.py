@@ -18,7 +18,10 @@ from typing import Any, Iterable, Mapping
 from learnloop.followup_serve.gates import generate_and_serve_on
 from learnloop.followup_serve.queue import enqueue_entry
 from learnloop.attempts.reveal_ledger import ProductionAdmissibility, production_admissibility
+from learnloop.algorithm_versions import probe_router_fixes_on
 from learnloop.clock import Clock, parse_utc, utc_now_iso
+from learnloop.config.retired import retired_value
+from learnloop.content.sources.exam_material import serve_refusals
 from learnloop.db.repositories import Repository
 from learnloop.db.stores.probes import ProbeEpisodeRecord
 from learnloop.ids import new_ulid
@@ -92,11 +95,14 @@ class EligibleInstrument:
     # lookahead batch holds at most one check per group (voi_stopping, Codex
     # review of voi-v2 F13). Not logged.
     surface_group: str | None = field(default=None, compare=False, repr=False)
+    # mvp-0.77: what the ranking read, recorded with the selected instrument
+    # (:data:`OBSERVED_POSTERIOR_RANKING`); None below the tag, whose ranking multiplied the family penalty in.
+    ranking_basis: str | None = None
 
     def selection_components(self) -> dict[str, Any]:
         """§7.3 separately-inspectable utility components for telemetry."""
 
-        return {
+        components = {
             "actual_hypothesis_eig": self.expected_information_gain,
             "predictive_eig": self.predictive_eig,
             "predictive_prior_entropy": self.predictive_prior_entropy,
@@ -106,6 +112,15 @@ class EligibleInstrument:
             "selection_objective": self.selection_objective,
             "redundancy_penalty": self.redundancy_penalty,
         }
+        if self.ranking_basis is not None:
+            components["ranking_basis"] = self.ranking_basis
+        return components
+
+
+#: mvp-0.77's probe ranking basis: the selection objective's own expected information, computed over the episode's
+#: observed posterior (which already conditions on what an earlier observation of the same family showed), with no
+#: family multiplier.
+OBSERVED_POSTERIOR_RANKING = "expected_information_over_observed_posterior"
 
 
 @dataclass(frozen=True)
@@ -212,11 +227,16 @@ def enter_episode(
     clock: Clock | None = None,
     ai_client: object | None = None,
     reserved_for: str | None = None,
+    valued_lock_id: str | None = None,
 ) -> ProbeEpisodeRecord:
     """Open a diagnostic episode with a fresh ULID and locked hypothesis set.
 
     ``reserved_for`` (FG1): the generated probe this episode is opened to serve, which
     no other selector may read.
+
+    ``valued_lock_id`` (mvp-0.77): the causal lock the accepted offer was valued on; the episode is bound
+    to it (its hypotheses, their versions and its support-weighted prior) instead of a fresh lock, so the offer and
+    the episode use one prior (:func:`valued_causal_lock`).
 
     Idempotent per LO: an already-open episode is returned unchanged. The
     episode enters ``in_progress`` when an eligible instrument exists locally,
@@ -268,12 +288,15 @@ def enter_episode(
             lock_causal_hypothesis_set,
         )
 
-        hypothesis_set = lock_causal_hypothesis_set(
-            repository,
-            causal_factor_id,
-            probe_phase_id=episode_id,
-            algorithm_version=algorithm_version,
-            clock=clock,
+        hypothesis_set = (
+            valued_causal_lock(repository, valued_lock_id) if valued_lock_id is not None
+            else lock_causal_hypothesis_set(
+                repository,
+                causal_factor_id,
+                probe_phase_id=episode_id,
+                algorithm_version=algorithm_version,
+                clock=clock,
+            )
         )
         if hypothesis_set.learning_object_id != learning_object_id:
             raise ValueError(
@@ -387,6 +410,18 @@ _CONTRACT_COLUMNS = (
 )
 
 
+def valued_causal_lock(repository: Repository, lock_id: str) -> HypothesisSet:
+    """The causal lock an accepted offer was valued on, as the episode administers it (mvp-0.77): the same row,
+    so its hypotheses, their pinned versions and its prior (support-weighted where the diagnosis receipt scored the
+    arms) are the ones the offer priced. Below the tag entry and retarget locked afresh without the scores, which could
+    fall back to verbalized or uniform weights."""
+
+    record = repository.fetch_hypothesis_set(lock_id)
+    if record is None:
+        raise ValueError(f"the valued hypothesis set {lock_id} is missing")
+    return HypothesisSet.from_record(record)
+
+
 def _relock_episode_row(
     repository: Repository,
     episode_id: str,
@@ -447,8 +482,10 @@ def retarget_episode_to_causal_factor(
     origin: str,
     clock: Clock | None = None,
     reserved_for: str | None = None,
+    valued_lock_id: str | None = None,
 ) -> ProbeEpisodeRecord:
-    """Point an OBSERVATION-FREE open episode at a causal cause set.
+    """Point an OBSERVATION-FREE open episode at a causal cause set (``valued_lock_id``: the lock the accepted offer
+    was valued on, bound as at :func:`enter_episode`).
 
     At most one episode may be open per Learning Object (unique index
     ``idx_probe_episodes_open``), and vault state sync cold-starts a plain
@@ -482,12 +519,15 @@ def retarget_episode_to_causal_factor(
 
     from learnloop.diagnosis.causal_probe_coherence import lock_causal_hypothesis_set
 
-    hypothesis_set = lock_causal_hypothesis_set(
-        repository,
-        causal_factor_id,
-        probe_phase_id=episode.id,
-        algorithm_version=vault.config.algorithms.algorithm_version,
-        clock=clock,
+    hypothesis_set = (
+        valued_causal_lock(repository, valued_lock_id) if valued_lock_id is not None
+        else lock_causal_hypothesis_set(
+            repository,
+            causal_factor_id,
+            probe_phase_id=episode.id,
+            algorithm_version=vault.config.algorithms.algorithm_version,
+            clock=clock,
+        )
     )
     if hypothesis_set.learning_object_id != episode.learning_object_id:
         raise ValueError("causal factor belongs to a different learning object")
@@ -808,6 +848,16 @@ def router_selected_episode(vault: LoadedVault, repository: Repository, episode:
     return False
 
 
+def router_pin_first(queue: list[Any]) -> list[Any]:
+    """A queue with the probe router's standing pin first (a scheduled item marked ``router_pinned_probe``): a
+    durable assignment, as a session's presentation is. From mvp-0.77 the scheduler runs this inside the composition
+    every probability calculation recomposes, so a head the pin forces is logged with probability 1; below the tag it
+    ran after the composition, which the counterfactual outcomes never saw."""
+
+    pinned = [item for item in queue if item.components.get("router_pinned_probe")]
+    return pinned + [item for item in queue if item not in pinned] if pinned else queue
+
+
 def router_pinned_item(repository: Repository, episode: Any) -> str | None:
     """The item of the router's standing, unanswered pin in this episode, or None: a presentation committed for a
     decision the probe router made at its tag that asked the probe (the learner lane's accepted offer, a continuation),
@@ -858,6 +908,49 @@ def administered_surface_exclusions(
         if attempted_item is not None:
             attempted_surfaces.add(surface_group_id(attempted_item))
     return attempted_ids, attempted_surfaces
+
+
+#: Why an item is not a probe instrument now, whatever the episode (:func:`item_refusals`).
+PROBE_ITEM_RETIRED = "probe_item_retired"
+PROBE_ITEM_INACTIVE = "probe_item_inactive"
+PROBE_ITEM_ALREADY_ANSWERED = "probe_item_already_answered"
+PROBE_ITEM_UNRENDERABLE = "probe_item_unrenderable"
+PROBE_ITEM_PROTECTED = "probe_item_protected"
+
+
+def item_refusals(vault: LoadedVault, repository: Repository, items: Iterable[PracticeItem]) -> dict[str, str]:
+    """``{item id: why}`` for the items that cannot be a probe instrument now, whatever the episode: the one item-level
+    eligibility read that instrument selection (:func:`eligible_instruments`), the learner lane's offer, its reread and
+    its acceptance share, so nothing is offered that acceptance would refuse.
+
+    * retired, or its practice-item state inactive (an inactive item is never administered);
+    * answered before, or a near-clone of an answered item (the never-before-seen rule,
+      :func:`administered_surface_exclusions`);
+    * a stimulus the surface cannot render (``unservable_reason``);
+    * exam material the session serve refuses (``exam_material.serve_refusals`` on the ``session_serve`` row: reserved
+      for a goal's held-out exam, or made from held-out material). The probe door shows its item in the session, so it
+      asks the session serve's verdict before anything is priced, reserved or marked served."""
+
+    items = list(items)
+    if not items:
+        return {}
+    attempted_ids, attempted_surfaces = administered_surface_exclusions(vault, repository)
+    item_states = repository.practice_item_states()
+    found: dict[str, str] = {}
+    for item in items:
+        state = item_states.get(item.id)
+        if item.status != "active":
+            found[item.id] = PROBE_ITEM_RETIRED
+        elif state is not None and not state.active:
+            found[item.id] = PROBE_ITEM_INACTIVE
+        elif item.id in attempted_ids or surface_group_id(item) in attempted_surfaces:
+            found[item.id] = PROBE_ITEM_ALREADY_ANSWERED
+        elif unservable_reason(item) is not None:
+            found[item.id] = PROBE_ITEM_UNRENDERABLE
+    rest = [item for item in items if item.id not in found]
+    for item_id in serve_refusals(vault, repository, rest, surface="session_serve"):
+        found[item_id] = PROBE_ITEM_PROTECTED
+    return found
 
 
 def eligible_instruments(
@@ -911,7 +1004,6 @@ def eligible_instruments(
         live = episode_posterior(vault, repository, episode, hypothesis_set=hypothesis_set)
         posterior = live.posterior if live is not None else hypothesis_set.prior
     belief = dict(posterior)
-    item_states = repository.practice_item_states()
 
     # §5.4 exposure rule: an item already observed in this episode — or another
     # item of an already-observed surface group — is a disallowed repeat.
@@ -953,32 +1045,23 @@ def eligible_instruments(
     # history: familiarity DISCOUNTS ordinary-practice priority, but for probe
     # candidacy it is a hard exclusion. The scheduler annotates the exclusion
     # (`probe_surface_repeat_excluded`) so it never fails silently.
-    attempted_ids, attempted_surfaces = administered_surface_exclusions(vault, repository)
-    used_item_ids |= attempted_ids
-    used_surfaces |= attempted_surfaces
+    # The whole-history half of that rule, an inactive or retired item, an unrenderable stimulus (Meas §3.A2/§3.A3: a
+    # probe's outcome moves belief, so an unanswerable instrument would move it toward the hypothesis whose failure the
+    # learner could not avoid) and exam material the session serve refuses are the one item-level read
+    # (:func:`item_refusals`) the learner lane's offer and acceptance share.
+    on_object = [
+        item for item in vault.practice_items.values()
+        if item.status == "active"
+        and item.learning_object_id == episode.learning_object_id
+        and item.id not in staged_owned_item_ids
+        and item.id not in used_item_ids
+        and surface_group_id(item) not in used_surfaces
+    ]
+    refused = item_refusals(vault, repository, on_object)
 
     resolved: list[tuple[PracticeItem, CompiledInstrument, dict[str, str]]] = []
-    for item in vault.practice_items.values():
-        if item.status != "active":
-            continue
-        if item.learning_object_id != episode.learning_object_id:
-            continue
-        if item.id in staged_owned_item_ids:
-            continue
-        if item.id in used_item_ids:
-            continue
-        if surface_group_id(item) in used_surfaces:
-            continue
-        state = item_states.get(item.id)
-        if state is not None and not state.active:
-            continue
-        # Meas §3.A2/§3.A3: an item whose stimulus the surface cannot render is
-        # not administrable. A probe is the worst place to miss this — its
-        # outcome updates a hypothesis posterior, so serving an unanswerable
-        # instrument does not merely waste an administration, it moves belief
-        # toward the hypothesis whose predicted failure the learner was
-        # structurally unable to avoid.
-        if unservable_reason(item) is not None:
+    for item in on_object:
+        if item.id in refused:
             continue
         instrument_and_map = resolve_instrument(vault, repository, item, hypothesis_set)
         if instrument_and_map is None:
@@ -994,6 +1077,9 @@ def eligible_instruments(
         (instrument, slot_map) for _item, instrument, slot_map in resolved
     ][: episode_config.predictive_target_cap + 1]
 
+    observed_ranking = probe_router_fixes_on(vault.config.algorithms.algorithm_version)
+    family_penalty = None if observed_ranking else float(retired_value(vault.config.probe.block,
+                                                                       "family_redundancy_penalty"))
     results: list[EligibleInstrument] = []
     for item, instrument, slot_map in resolved:
         eig = instrument_expected_information_gain(belief, instrument, slot_map)
@@ -1012,13 +1098,13 @@ def eligible_instruments(
             instrument.expected_seconds,
             overhead_seconds=episode_config.selection_overhead_seconds,
         )
-        # Checkpoint 5.2: a family that already produced an observation this
-        # episode is likely redundant with what was measured; each prior
-        # observation multiplies the ranking score by the configured penalty.
-        # Logged as its own component — the EIG values stay unpenalized.
+        # Below mvp-0.77 (Checkpoint 5.2): a family that already produced an observation this episode multiplied
+        # the ranking score by a hand-set penalty per prior observation, logged as its own component. From the tag
+        # the ranking is the expected information over the observed posterior alone, which already
+        # conditions on what that observation showed; the basis is recorded with the selected instrument.
         family_id = instrument.family_template_id
         prior_observations = observed_family_counts.get(str(family_id), 0) if family_id else 0
-        penalty = vault.config.probe.block.family_redundancy_penalty ** prior_observations
+        penalty = 1.0 if observed_ranking else family_penalty ** prior_observations
         results.append(
             EligibleInstrument(
                 item=item,
@@ -1033,6 +1119,7 @@ def eligible_instruments(
                 redundancy_penalty=penalty,
                 predictive_targets=tuple((target, dict(target_map)) for target, target_map in targets),
                 surface_group=surface_group_id(item),
+                ranking_basis=OBSERVED_POSTERIOR_RANKING if observed_ranking else None,
             )
         )
     # §7.5: within the feasible set, predictive candidates rank by information

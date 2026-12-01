@@ -436,7 +436,7 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
                 suppressed_actions_json, algorithm_version, created_at
             ) VALUES (
                 'att_old', '{}', '{}', 0.1, 0.1, 'none', 1.0,
-                '{"mu_after": -0.4}', '[]', '[]', 'mvp-0.77', '2026-11-11T10:00:00Z'
+                '{"mu_after": -0.4}', '[]', '[]', 'mvp-0.78', '2026-11-11T10:00:00Z'
             )
             """
         )
@@ -464,7 +464,7 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
                 suppressed_actions_json, algorithm_version, created_at
             ) VALUES (
                 'att_cold', '{}', '{}', 0.2, 0.2, 'positive', 1.2,
-                '{"mu_after": 1.6}', '[]', '[]', 'mvp-0.77', '2026-11-23T10:00:00Z'
+                '{"mu_after": 1.6}', '[]', '[]', 'mvp-0.78', '2026-11-23T10:00:00Z'
             )
             """
         )
@@ -522,7 +522,7 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
                 independent_surface_groups_json, algorithm_version, created_at, updated_at
             ) VALUES (
                 'f_elbo', 'derive', 2.0, 0.0, 0.0, 0.0, 1.0, '["s1"]',
-                'mvp-0.77', '2026-11-23T10:00:00Z', '2026-11-23T10:00:00Z'
+                'mvp-0.78', '2026-11-23T10:00:00Z', '2026-11-23T10:00:00Z'
             )
             """
         )

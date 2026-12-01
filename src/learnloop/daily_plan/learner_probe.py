@@ -38,7 +38,7 @@ import logging
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
-from learnloop.diagnosis.learner_probe_proposal import CHANNEL_SOURCE
+from learnloop.diagnosis.learner_probe_proposal import CHANNEL_SOURCE, instrument_items
 from learnloop.ids import new_ulid
 from learnloop.router.plan_log import NO_PROBE_REF, PROBE_REF, log_learner_probe_decision
 from learnloop.router_objective import diagnostic_payload as DP
@@ -316,24 +316,6 @@ def information(valuation: Any) -> float:
     return float((valuation.record.get("values") or {}).get("information") or 0.0)
 
 
-def instrument_items(vault: Any, repository: Any, learning_object_id: str | None,
-                     factor_id: str | None = None) -> set[str]:
-    """The items on the learning object a probe may administer (bound to an instrument card, a diagnostic surface, or a
-    probe candidate of the factor): the measurement a router decision arranges never takes one of them as its check,
-    which would hold the probe's own instrument back as an ordinary question."""
-
-    items: set[str] = set()
-    if factor_id:
-        items |= {str(row.get("practice_item_id")) for row in repository.causal_probe_candidates_for_factor(factor_id)
-                  if row.get("practice_item_id")}
-    for item in getattr(vault, "practice_items", {}).values():
-        if learning_object_id is None or getattr(item, "learning_object_id", None) != learning_object_id:
-            continue
-        if getattr(item, "practice_mode", None) == "diagnostic_probe" or repository.probe_item_family_links(item.id):
-            items.add(str(item.id))
-    return items
-
-
 def draw(vault: Any, repository: Any, *, key: str, unit: str, valuation: Any, now_iso: str, probe_ref: str,
          other_ref: str) -> tuple[str, float, dict[str, float], dict[str, Any], list[dict[str, Any]]]:
     """The router's draw between asking a probe (``probe_ref``) and not (``other_ref``) at the boundary ``key``:
@@ -366,7 +348,7 @@ def draw(vault: Any, repository: Any, *, key: str, unit: str, valuation: Any, no
             support=(other_ref, probe_ref), staged_ref=other_ref, wait_ref=other_ref, per_option=True,
             llm_status=LLM_NOT_ASKED, llm_options=None, llm_option_rationale=None, llm_p_yes=None, llm_rationale=None,
             numeric_status=C.ANSWERED, numeric_choice=numeric, w=w, to_other_policy=to_other, epsilon=epsilon,
-            seed=seed))
+            seed=seed, algorithm_version=config.algorithms.algorithm_version))
         served, propensity, served_pi = choice.drawn.chosen, choice.propensity, dict(choice.drawn.pi)
         fields["mixture"] = {"design": mix.DESIGN, "policy": mix.POLICY, "seed": seed, "boundary_key": key,
                              "support": [other_ref, probe_ref], "staged_ref": other_ref, "epsilon": epsilon,
@@ -434,6 +416,11 @@ def decide_proposal(vault: Any, repository: Any, proposal: Any, *, clock: Clock 
     detail["served_pi"] = served_pi
     try:
         with repository.atomic(), repository.connection() as connection:
+            # One initial probe decision per factor across the two lanes, claimed in this transaction: the automatic
+            # lane may have committed its decision while this one valued; then it is the factor's decision.
+            automatic = automatic_probe_decision(connection, proposal.factor_id)
+            if automatic is not None:
+                raise _DecidedElsewhere(str(automatic["id"]))
             recorded = log_learner_probe_decision(connection, {
                 "decision_id": decision_id, "factor_id": proposal.factor_id, "chosen_ref": served,
                 "propensity": propensity, "served_pi": served_pi, "practice_item_id": proposal.practice_item_id,
@@ -462,11 +449,21 @@ def decide_proposal(vault: Any, repository: Any, proposal: Any, *, clock: Clock 
                                   clock=clock, exclude=instrument_items(vault, repository,
                                                                         proposal.learning_object_id,
                                                                         proposal.factor_id))
+    except _DecidedElsewhere as elsewhere:
+        return elsewhere.decision_id
     except Exception:  # noqa: BLE001 - an unrecorded decision offers nothing: the status stays pending
         LOG.warning("probe router: the learner lane's decision was not recorded for factor %s", proposal.factor_id,
                     exc_info=True)
         return None
     return recorded
+
+
+class _DecidedElsewhere(Exception):
+    """The automatic lane committed the factor's probe decision first: this lane's draw rolls back and reads it."""
+
+    def __init__(self, decision_id: str) -> None:
+        super().__init__(decision_id)
+        self.decision_id = decision_id
 
 
 __all__ = ["LLM_NOT_ASKED", "OWNER_DECISIONS", "POLICY", "decide", "decide_proposal", "diagnostic_payload", "draw",

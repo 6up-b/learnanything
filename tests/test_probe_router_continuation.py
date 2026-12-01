@@ -110,8 +110,10 @@ def test_the_continuation_answer_closes_its_block_by_its_pin_and_no_legacy_worth
     assert served["active"] is True
     result = _submit(case.vault, case.repository, item_id=SECOND, presentation_id=served["presentationId"], score=0)
     assert result.probe_block_end is not None
-    # No instrument is left: the episode parks on its evidence rule, as any episode with an empty pool.
-    assert case.repository.probe_episode(case.episode_id).status in ("pending_items", "in_progress", "complete")
+    # No instrument is left: the episode parks with one generation need (it is never left waiting on a decision no
+    # run can make), and the next job leaves it alone.
+    assert case.repository.probe_episode(case.episode_id).status == "pending_items"
+    assert PCN.requested(case.vault, case.repository) == []
 
 
 def test_a_router_stop_completes_the_episode_with_its_own_reason(tmp_path, monkeypatch):
@@ -178,39 +180,54 @@ def test_below_the_tag_no_episode_waits_on_the_router(tmp_path):
     assert PCN.requested(case.vault, case.repository) == []
 
 
+#: The activity substrate's catalog a vault's first rebuild backfills for rows it never recorded
+#: (``tests/test_replay_writes_no_ledger.py``, ``FIRST_REBUILD_BACKFILL``).
+_CATALOG_BACKFILL = frozenset({"activity_cards", "activity_card_versions", "activity_families",
+                               "activity_family_versions", "activity_surfaces"})
+
+
 def test_a_rebuild_after_a_router_stop_reproduces_the_live_rows_and_writes_no_ledger(tmp_path, monkeypatch):
+    """G2-R36: the live rows (every table: decisions, assignments, presentations, episodes, receipts, ledgers and
+    derived rows) are snapshotted before the first rebuild, and each rebuild is compared with them row by row, so a
+    rebuild that changed a row and then stabilized fails. A rebuild adds its own receipt; the first may also
+    materialize a derived projection the live path had not built yet (a derived table empty live) and add the
+    activity catalog's backfill beside the rows live wrote (``tests/test_replay_writes_no_ledger.py``'s first-rebuild
+    rule); the second must reproduce the first exactly. Every row live wrote stays as it was."""
+
     from learnloop.db.table_roles import TABLE_ROLES, TableRole
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
     from learnloop.vault.loader import load_vault
 
     case = _answered(tmp_path, monkeypatch, u=0.9)
     _job(case)
-    ledgers = sorted(name for name, role in TABLE_ROLES.items() if role in (TableRole.RAW_LEDGER, TableRole.RECEIPT))
-    derived = sorted(name for name, role in TABLE_ROLES.items() if role == TableRole.DERIVED)
 
-    def snapshot() -> tuple[dict[str, int], dict[str, list[str]]]:
+    def snapshot() -> dict[str, list[str]]:
         with case.repository.connection() as connection:
             present = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-            counts = {name: connection.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0]
-                      for name in ledgers if name in present}
-            rows = {name: sorted(json.dumps(dict(row), sort_keys=True, default=str)
+            return {name: sorted(json.dumps(dict(row), sort_keys=True, default=str)
                                  for row in connection.execute(f'SELECT * FROM "{name}"'))
-                    for name in derived if name in present}
-            episode = dict(connection.execute("SELECT status, completion_reason FROM probe_episodes WHERE id = ?",
-                                              (case.episode_id,)).fetchone())
-        return counts, {**rows, "episode": [json.dumps(episode, sort_keys=True)]}
+                    for name in sorted(TABLE_ROLES) if name in present}
 
+    live = snapshot()
+    for table in ("router_decisions", "policy_experiment_assignments", "probe_presentations", "probe_episodes",
+                  "causal_probe_decision_receipts", "decision_objectives"):
+        assert live.get(table), f"the live history has {table} rows"
     vault = load_vault(case.root)
     rebuild_all_derived_state(vault, case.repository)
-    counts_first, rows_first = snapshot()
+    first = snapshot()
     rebuild_all_derived_state(vault, case.repository)
-    counts_second, rows_second = snapshot()
-    added = {name: counts_second[name] - counts_first[name] for name in counts_second
-             if counts_second[name] != counts_first[name]}
-    # A whole-vault rebuild appends its own receipt and nothing else.
-    assert added == {"derived_state_rebuilds": 1}
-    assert rows_second == rows_first
-    assert json.loads(rows_second["episode"][0]) == {"status": "complete", "completion_reason": ROUTER_STOP}
+    second = snapshot()
+    for rebuilt, receipts in ((first, 1), (second, 2)):
+        added = set(rebuilt.pop("derived_state_rebuilds")) - set(live.get("derived_state_rebuilds", []))
+        assert len(added) == receipts  # its own receipt
+        changed = sorted(name for name in rebuilt if rebuilt[name] != live.get(name, []))
+        materialized = sorted(name for name in changed
+                              if (not live.get(name) and TABLE_ROLES[name] == TableRole.DERIVED)
+                              or (name in _CATALOG_BACKFILL and set(live.get(name, [])) <= set(rebuilt[name])))
+        assert [name for name in changed if name not in materialized] == []
+    assert second == first
+    episode = case.repository.probe_episode(case.episode_id)
+    assert (episode.status, episode.completion_reason) == ("complete", ROUTER_STOP)
 
 
 @pytest.mark.parametrize("u", [0.0, 0.9])
@@ -236,3 +253,133 @@ def test_no_router_decisions_measurement_takes_a_probe_instrument_as_its_check(t
     # The learner lane's decision and the continuation each arranged a "Check once" on the learning object; neither
     # took an item a probe administers, so neither holds the router's next instrument back.
     assert not checks & {PROBE_ITEM, SECOND}
+
+
+def _pending_check_on(case, item_id: str) -> str:
+    """A "Check once" already pending on ``item_id`` (an ordinary-mode, card-bound item), dated past the window."""
+
+    from datetime import timedelta
+
+    from learnloop.clock import SystemClock
+    from learnloop.curriculum import commitments as C
+    from learnloop.daily_plan import measurement as M
+
+    now = SystemClock().now()
+    commitment = C.create_commitment(
+        case.repository, action="test_me_later", intent_text="one question on your own, later, to see what stuck",
+        targets=[{"target_kind": "legacy_practice_item", "target_ref": item_id, "role": "required"}],
+        depth_preset=M.CHECK_DEPTH_PRESET, client_idempotency_key=f"test:check:{item_id}",
+        due_hint=(now + timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ"), reason="decision_measurement",
+        provenance={"via": M.VIA, "decision_id": "dec_other", "learning_object_id": case.offer.get("learningObjectId")})
+    return commitment.id
+
+
+def test_a_probe_decisions_measurement_never_shares_a_check_on_its_instrument(tmp_path, monkeypatch):
+    """G2-R29: a pending "Check once" on the last fresh instrument is not shared as the continuation's measurement
+    (sharing made that instrument the decision's check)."""
+
+    from learnloop.curriculum import commitments as C
+
+    case = _answered(tmp_path, monkeypatch, u=0.0)
+    # The learner lane's own check (on another item) is retired: the one pending check on the learning object is on
+    # the last fresh instrument.
+    with case.repository.connection() as connection:
+        earlier = [row[0] for row in connection.execute(
+            "SELECT commitment_id FROM decision_objectives WHERE commitment_id IS NOT NULL")]
+    for commitment_id in earlier:
+        C.retire(case.repository, commitment_id=commitment_id)
+    held = _pending_check_on(case, SECOND)
+    _job(case)
+    (decision,) = _continuations(case)
+    with case.repository.connection() as connection:
+        objective = dict(connection.execute("SELECT * FROM decision_objectives WHERE decision_id = ?",
+                                            (decision["id"],)).fetchone())
+    assert objective["commitment_id"] != held and objective["practice_item_id"] != SECOND
+
+
+def test_a_replacement_check_keeps_the_decisions_instrument_exclusions(tmp_path, monkeypatch):
+    """G2-R29: the replacement an unread answer leaves carries the probe decision's exclusions through a check this
+    settlement made for another decision (``fresh``) and through a new pick."""
+
+    from learnloop.clock import SystemClock
+    from learnloop.daily_plan import measurement as M
+    from learnloop.router.plan_log import LEARNER_PROBE_SURFACE
+
+    case = _answered(tmp_path, monkeypatch, u=0.0)
+    lo = case.vault.practice_items[SECOND].learning_object_id
+    row = {"decision_surface": LEARNER_PROBE_SURFACE, "learning_object_id": lo,
+           "decision_receipt_key": f"plan_interrupt:learner_probe:{case.factor}"}
+    exclude = M.decision_exclusions(case.vault, case.repository, row)
+    assert SECOND in exclude
+    fresh = {lo: M._Arrangement(M.ARRANGED, commitment_id="cm_other", practice_item_id=SECOND)}
+    arranged = M._replacement_check(case.vault, case.repository, "dec_probe", lo, answered_item=None, serving=None,
+                                    now=SystemClock().now(), clock=None, fresh=fresh, exclude=exclude)
+    assert arranged.commitment_id != "cm_other" and arranged.practice_item_id not in exclude
+
+
+# -- G2-R26: one resolver for "Continue", read by the desktop and the terminal client --------------------------------
+
+
+def _next(case, **params) -> dict:
+    return call(case.ctx, "get_next_probe_item", {"learningObjectId": case.vault.practice_items[SECOND]
+                                                  .learning_object_id, **params})
+
+
+def test_continue_opens_the_routers_question_on_both_sides_of_its_decision(tmp_path, monkeypatch):
+    case = _answered(tmp_path, monkeypatch, u=0.0)
+    # Before the router's job decides: pending, and no other instrument is offered or committed.
+    before = _next(case)
+    assert (before["active"], before["routerState"], before["practiceItemId"]) == (False, "pending", None)
+    assert case.repository.active_probe_presentation(case.episode_id) is None
+    _job(case)
+    standing = case.repository.active_probe_presentation(case.episode_id)
+    after = _next(case)
+    assert (after["active"], after["routerState"]) == (True, "standing")
+    assert (after["practiceItemId"], after["presentationId"]) == (SECOND, standing.id)
+    # Opening it serves that exact presentation.
+    served = call(case.ctx, "get_probe_contract", {"practiceItemId": SECOND, "sessionId": "sess"})
+    assert served["active"] is True and served["presentationId"] == standing.id
+
+
+def test_continue_after_a_router_stop_reports_the_transition(tmp_path, monkeypatch):
+    case = _answered(tmp_path, monkeypatch, u=0.9)
+    _job(case)
+    done = _next(case, episodeId=case.episode_id)
+    assert (done["active"], done["routerState"], done["episodeStatus"]) == (False, "completed", "complete")
+
+
+def test_the_resolver_retires_a_pin_that_became_protected(tmp_path, monkeypatch):
+    from learnloop.diagnosis import probe_episodes
+
+    case = _answered(tmp_path, monkeypatch, u=0.0)
+    _job(case)
+    standing = case.repository.active_probe_presentation(case.episode_id)
+    real = probe_episodes.item_refusals
+    monkeypatch.setattr(probe_episodes, "item_refusals", lambda vault, repository, items: {
+        **real(vault, repository, items), **{item.id: "protected_exam_material" for item in items if item.id == SECOND}})
+    retired = _next(case)
+    assert (retired["active"], retired["routerState"]) == (False, "pending")
+    assert case.repository.probe_presentation(standing.id).status == "ended"
+    assert case.repository.active_probe_presentation(case.episode_id) is None
+
+
+def test_the_terminal_client_serves_the_routers_standing_question(tmp_path, monkeypatch):
+    pytest.importorskip("textual")  # the TUI needs the optional `tui` extra
+    from types import SimpleNamespace
+
+    from learnloop.ai import routing
+    from learnloop.tui.screens.practice import PracticeScreen
+
+    case = _answered(tmp_path, monkeypatch, u=0.0)
+    monkeypatch.setattr(routing, "ready_client_for_task", lambda *_a, **_k: SimpleNamespace(
+        runtime=SimpleNamespace(ready=True), client=object()))
+    state = SimpleNamespace(vault=case.vault, repository=case.repository)
+    lo = case.vault.practice_items[SECOND].learning_object_id
+    pending = PracticeScreen(state, SimpleNamespace(practice_item_id=SECOND, learning_object_id=lo))
+    # Before the decision nothing is committed: the screen is ordinary practice, as the desktop's door answers.
+    assert pending.probe_presentation_id is None and case.repository.active_probe_presentation(case.episode_id) is None
+    _job(case)
+    standing = case.repository.active_probe_presentation(case.episode_id)
+    screen = PracticeScreen(state, SimpleNamespace(practice_item_id=SECOND, learning_object_id=lo))
+    assert screen.probe_presentation_id == standing.id and screen.probe_contract
+    assert case.repository.probe_presentation(standing.id).status == "served"

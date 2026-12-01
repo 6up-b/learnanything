@@ -648,6 +648,23 @@ def causal_repair_status(
     )
 
 
+def validate_shown_factor(repository: Repository, *, misconception_id: str, factor_id: str) -> None:
+    """Raise :class:`CausalRepairError` unless ``factor_id`` is the factor the status of ``misconception_id`` can show:
+    the durable misconception's case factor, or one of the provisional cause's open factors (``_requested_factor``).
+    What a learner action recorded on a factor (Teach me now's consent) asks first, so a stale pair changes nothing."""
+
+    misconception = repository.misconception(misconception_id)
+    if misconception is not None and misconception.status in {"active", "resolving"}:
+        factor = _durable_case_factor(repository, misconception)
+        if factor is None or str(factor["id"]) != factor_id:
+            raise CausalRepairError("the named factor is not this misconception's open factor")
+        return
+    candidate_case = repository.misconception_candidate_by_id(misconception_id)
+    if candidate_case is None or candidate_case.get("status") != "candidate":
+        raise CausalRepairError("repair requires an active durable misconception or provisional belief")
+    _requested_factor(open_factors_for_hypothesis(repository, misconception_id), factor_id=factor_id, attempt_id=None)
+
+
 def _requested_factor(
     factors: Sequence[Mapping[str, Any]], *, factor_id: str | None, attempt_id: str | None
 ) -> Mapping[str, Any]:
@@ -1286,9 +1303,11 @@ ROUTER_DECIDES = "router_decides"
 
 def candidate_unservable(vault: Any, repository: Repository, candidate: Mapping[str, Any] | None) -> str | None:
     """Why the quick check on ``candidate`` could not be administered now, or None: the executability read the
-    router draws on and the status reads back. Its item is in the vault and the learner has never answered it or a
-    near-clone of it (the probe's never-seen rule). An answer shown on a routine display is the offer's own refusal
-    at acceptance (``probe_offer``), read there."""
+    router draws on, the status reads back and acceptance asks again. Its item is in the vault and passes the one
+    item-level eligibility read instrument selection makes (``probe_episodes.item_refusals``: active in the vault and
+    in its practice-item state, never answered nor a near-clone of an answered item, renderable, and not exam material
+    the session serve refuses), so the offer never names an instrument acceptance would refuse. An answer shown on a
+    routine display is the offer's own refusal at acceptance (``probe_offer``), read there."""
 
     from learnloop.diagnosis import probe_episodes
 
@@ -1298,10 +1317,7 @@ def candidate_unservable(vault: Any, repository: Repository, candidate: Mapping[
     item = vault.practice_items.get(item_id) if vault is not None else None
     if item is None:
         return "probe_item_missing_from_vault"
-    attempted_ids, attempted_surfaces = probe_episodes.administered_surface_exclusions(vault, repository)
-    if item_id in attempted_ids or probe_episodes.surface_group_id(item) in attempted_surfaces:
-        return "probe_item_already_answered"
-    return None
+    return probe_episodes.item_refusals(vault, repository, [item]).get(item.id)
 
 
 def _routed(

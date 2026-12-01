@@ -72,34 +72,41 @@ def stop_diagnosing_and_teach(
     # model client, as the attempt step's block end: normalization then asks no
     # model. Before the posterior, which the block end also reads after it.
     released_feedback, _ = settle_block_answers(vault, repository, episode, ai_client=None, clock=clock)
-    posterior = episode_posterior(vault, repository, episode)
-    active = repository.active_probe_presentation(episode.id)
-    if active is not None:
-        repository.end_probe_presentation(active.id, end_reason="invalidated", clock=clock)
+    # One transaction from the reread to the conversion: the probe router's continuation job decides inside its own
+    # transaction against the episode as it then stands, so it either sees the episode converted and records nothing,
+    # or it committed first and its pin is ended here.
+    with repository.atomic():
+        episode = repository.probe_episode(episode.id)
+        if episode is None or repository.open_probe_episode(learning_object_id) is None:
+            return None
+        posterior = episode_posterior(vault, repository, episode)
+        active = repository.active_probe_presentation(episode.id)
+        if active is not None:
+            repository.end_probe_presentation(active.id, end_reason="invalidated", clock=clock)
 
-    decision = build_typed_transition_decision(
-        vault,
-        repository,
-        episode,
-        posterior,
-        first_error_step_or_claim=first_error_from_block(
-            block_observation_rows(repository, episode)
-        ),
-    )
-    repository.update_probe_episode_status(
-        episode.id,
-        status="converted_to_tutoring",
-        completion_reason="converted_to_tutoring",
-        completed_at=utc_now_iso(clock),
-        clock=clock,
-    )
-    set_target_decision(repository, episode.id, decision, clock=clock)
-    repository.open_state_segment(
-        learning_object_id=learning_object_id,
-        probe_episode_id=episode.id,
-        reason="tutoring_transition",
-        clock=clock,
-    )
+        decision = build_typed_transition_decision(
+            vault,
+            repository,
+            episode,
+            posterior,
+            first_error_step_or_claim=first_error_from_block(
+                block_observation_rows(repository, episode)
+            ),
+        )
+        repository.update_probe_episode_status(
+            episode.id,
+            status="converted_to_tutoring",
+            completion_reason="converted_to_tutoring",
+            completed_at=utc_now_iso(clock),
+            clock=clock,
+        )
+        set_target_decision(repository, episode.id, decision, clock=clock)
+        repository.open_state_segment(
+            learning_object_id=learning_object_id,
+            probe_episode_id=episode.id,
+            reason="tutoring_transition",
+            clock=clock,
+        )
     return StoppedCheck(decision=decision, released_feedback=released_feedback)
 
 
@@ -136,6 +143,60 @@ def episode_contract(
         # session), so a surface must not say "of up to N".
         contract["value_stopping"] = True
     return contract
+
+
+#: :func:`router_next`'s states: the router has not decided the next question yet; its question stands; the episode
+#: is done (its status says how: complete, parked for questions, converted to teaching).
+PENDING = "pending"
+STANDING = "standing"
+COMPLETED = "completed"
+
+
+@dataclass(frozen=True)
+class RouterNext:
+    """Where a router-owned episode's next question stands, for every client's "Continue"."""
+
+    state: str
+    episode_id: str
+    practice_item_id: str | None = None
+    presentation_id: str | None = None
+    episode_status: str | None = None
+    completion_reason: str | None = None
+
+
+def router_next(vault: Any, repository: Any, learning_object_id: str, *, episode_id: str | None = None,
+                clock: Clock | None = None) -> RouterNext | None:
+    """The one resolver of a router-owned episode's next question, which the desktop's and the terminal's Continue
+    both read: ``pending`` (the router's decision job has not decided yet: no door commits another instrument),
+    ``standing`` (the exact presentation the router's decision pinned: open and answer that one) or ``completed``
+    (the transition: the episode's status and reason). None when the episode is no router's (the ordinary peek
+    applies). A pin whose item became protected or ineligible (``item_refusals``) is retired here, unshown, and the
+    router decides again (``pending``). ``episode_id`` names the episode a block end reported (a completed episode is
+    no longer the learning object's open one)."""
+
+    from learnloop.algorithm_versions import probe_router_on
+    from learnloop.diagnosis.probe_episodes import item_refusals, router_pinned_item, router_selected_episode
+
+    if not probe_router_on(vault.config):
+        return None
+    episode = (repository.probe_episode(episode_id) if episode_id is not None
+               else repository.open_probe_episode(learning_object_id))
+    if episode is None or str(episode.learning_object_id) != str(learning_object_id):
+        return None
+    if not router_selected_episode(vault, repository, episode):
+        return None
+    if episode.status != "in_progress":
+        return RouterNext(COMPLETED, str(episode.id), episode_status=str(episode.status),
+                          completion_reason=episode.completion_reason)
+    item_id = router_pinned_item(repository, episode)
+    standing = repository.active_probe_presentation(str(episode.id)) if item_id is not None else None
+    if item_id is not None and standing is not None:
+        item = vault.practice_items.get(item_id)
+        if item is not None and not item_refusals(vault, repository, [item]):
+            return RouterNext(STANDING, str(episode.id), practice_item_id=item_id, presentation_id=str(standing.id))
+        # Protected or no longer eligible since it was pinned: retired unshown; its boundary reopens.
+        repository.end_probe_presentation(standing.id, end_reason="invalidated", clock=clock)
+    return RouterNext(PENDING, str(episode.id))
 
 
 def next_probe_item(

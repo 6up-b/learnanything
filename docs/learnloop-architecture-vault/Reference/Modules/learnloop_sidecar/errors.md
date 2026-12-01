@@ -339,6 +339,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_followups_batch5_lesson.py](../../../../../tests/test_followups_batch5_lesson.py) — direct import
   - `test_c_a_step_of_a_saved_lesson_whose_route_is_down_says_it_is_saved`
   - `test_c_an_opening_whose_route_is_down_says_nothing_was_saved`
+- [tests/test_forced_withdrawal_records.py](../../../../../tests/test_forced_withdrawal_records.py) — direct import
+  - `test_a_head_mismatch_records_both_heads_and_from_mvp_077_refuses_the_offer`
 - [tests/test_goal_scope_material.py](../../../../../tests/test_goal_scope_material.py) — direct import
   - `test_a_facet_only_scope_that_resolves_to_nothing_is_refused`
   - `test_create_goal_refuses_a_concept_with_no_learning_objects`
@@ -463,6 +465,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_sidecar_rpcs`
 - [tests/test_probe_router_decision_integrity.py](../../../../../tests/test_probe_router_decision_integrity.py) — direct import
   - `test_r12_a_factor_that_is_not_the_causes_is_refused`
+- [tests/test_probe_router_episode_owner.py](../../../../../tests/test_probe_router_episode_owner.py) — direct import
+  - `test_a_rejected_teach_me_now_records_no_consent_on_any_factor`
+- [tests/test_probe_router_protection.py](../../../../../tests/test_probe_router_protection.py) — direct import
+  - `test_a_pin_held_out_after_it_was_accepted_is_never_marked_served_by_the_contract_request`
 - [tests/test_protection_surface_matrix.py](../../../../../tests/test_protection_surface_matrix.py) — direct import
   - `test_a_completed_pinned_answer_is_refused_once_its_passage_is_held_out`
   - `test_a_completed_pinned_answer_is_refused_when_protection_cannot_be_read`

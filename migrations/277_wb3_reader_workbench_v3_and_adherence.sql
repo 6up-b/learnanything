@@ -1,5 +1,5 @@
 -- Reader Workbench v3, In-Text Flow Instruments (FormulaDAG), Knowledge Map Transparency & Daily Adherence
--- (docs/specs/spec_reader_workbench_v3_and_daily_adherence.md §8, mvp-0.77).
+-- (docs/specs/spec_reader_workbench_v3_and_daily_adherence.md §8, mvp-0.78).
 --
 -- 1. Ten new tables:
 --      source_symbol_defs          RECEIPT (append-only): position-sensitive symbol/notation glosses per section.
