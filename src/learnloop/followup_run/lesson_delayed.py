@@ -107,6 +107,13 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
                                    recovery=RecoveryAllowance(admit=admit), checkpoint=None, failure=failure)
 
 
+def _exposure(vault: Any, receipt: Any) -> Any:
+    """The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal)."""
+
+    inputs = (receipt or {}).get("delayed_screen") or {}
+    return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or ())
+
+
 def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int,
         wait_seconds: float, clock: Clock | None) -> None:
     """One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed
@@ -115,7 +122,6 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
 
     from learnloop.ai.spend import is_subscription_transport
     from learnloop.followup_run import admission, authoring
-    from learnloop.teacher.service import lesson_exposure
 
     key = DG.parse_key(str(job.get("dedupe_key") or ""))
     if key is None:
@@ -126,7 +132,8 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         return
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id)
-    entry = DG.receipt_entry(repository, lesson_id, node_id) if lesson and lesson.get("closed_at") else None
+    entry_receipt = DG.lesson_receipt(repository, lesson_id) if lesson and lesson.get("closed_at") else None
+    entry = DG.receipt_entry(repository, lesson_id, node_id) if entry_receipt is not None else None
     due = str(entry["due"]) if entry and entry.get("due") else None
     now = utc_now_iso(clock)
     if due is not None and DG.past(due, now):
@@ -135,7 +142,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     if check.item_id:
         # Admitted before the close; the close screens it, or (closed since) it is screened here.
         if entry is not None:
-            DG.screen_and_commit(vault, repository, check, exposure=lesson_exposure(vault, repository, lesson_id),
+            DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
                                  due=due or "", dated_by=entry.get("dated_by"), clock=clock)
         return
 
@@ -194,7 +201,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     if entry is not None:
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
-        DG.screen_and_commit(vault, repository, check, exposure=lesson_exposure(vault, repository, lesson_id),
+        DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
                           due=due or "", dated_by=entry.get("dated_by"), clock=clock)
 
 

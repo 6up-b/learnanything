@@ -2743,8 +2743,8 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
             if DG.on(loaded):
                 # TE6: each retention check's commitment and events; a generated question admitted already is
                 # screened against everything the lesson displayed, the recap included.
-                exposure = DG.exposure_of(loaded, [*_taught(state), *([recap] if recap else [])],
-                                          state.minted.values(), shown)
+                screen = _delayed_screen(state, recap, shown)
+                exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
                 warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=state.lesson_id,
                                                     entries=delayed_checks, exposure=exposure, clock=clock)]
         if T2.lesson_te2(state):
@@ -2768,6 +2768,14 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     state.lesson["closed_at"], state.lesson["close_reason"] = now, reason
     outcome.shown.append({"kind": "close", "reason": reason, "recap": recap,
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
+
+
+def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
+    """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
+    passages and recap, its own check items and the vault items it showed."""
+
+    return {"texts": [*_taught(state), *([recap] if recap else [])], "minted": sorted(state.minted.values()),
+            "shown": list(shown_items)}
 
 
 def _draw_for(vault: Any, repository: Any, state: LessonState) -> Any:
@@ -2866,18 +2874,6 @@ def _lesson_shown(vault: Any, state: LessonState) -> list[str]:
     from learnloop.teacher import delayed as D
 
     return [*state.minted.values(), *D.shown_vault_items(vault, displayed_texts(state))]
-
-
-def lesson_exposure(vault: Any, repository: Any, lesson_id: str) -> Any:
-    """TE6: a closed lesson's exposure for a delayed check's screen, read back from its journal: everything it
-    displayed with the passages it cited and its recap, the vault items it showed, and its own checks."""
-
-    from learnloop.teacher import delayed as D
-
-    state = load_state(repository, lesson_id)
-    recap = [str((entry.get("payload") or {}).get("recap") or "") for entry in state.turns if entry["action"] == "close"]
-    shown = D.shown_vault_items(vault, [*displayed_texts(state), *recap])
-    return DG.exposure_of(vault, [*_taught(state), *recap], state.minted.values(), shown)
 
 
 def taught_texts(state: LessonState) -> list[str]:
@@ -2997,6 +2993,10 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
         # TE2-log: the episode ids by kind, the minutes and the placement forecasts (absent off: TE1's receipt).
         **episode_fields,
         **te2_fields,
+        # TE6: a question still being written is screened when it lands, against what this lesson displayed (absent
+        # otherwise); the job reads it here instead of the lesson's journal.
+        **({"delayed_screen": _delayed_screen(state, recap, shown_items)}
+           if any(entry.get("state") == DG.BEING_WRITTEN for entry in delayed_checks) else {}),
     }
 
 

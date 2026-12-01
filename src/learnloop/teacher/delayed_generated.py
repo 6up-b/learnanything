@@ -305,6 +305,11 @@ def refuse(vault: Any, repository: Any, job: Mapping[str, Any], reason: str, *, 
 
 
 
+def lesson_receipt(repository: Any, lesson_id: str) -> dict[str, Any] | None:
+    with repository.connection() as connection:
+        return store.receipt(connection, lesson_id)
+
+
 def receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None:
     """The closed lesson's receipt entry for the node's retention check (its date), or None (still open)."""
 
@@ -315,6 +320,6 @@ __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
     "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
     "REVEAL_JUDGE", "SCREEN_VERSION", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
-    "commit_at_landing", "exposure_of", "on", "parse_key", "past", "receipt_entry", "refuse", "screen",
+    "commit_at_landing", "exposure_of", "lesson_receipt", "on", "parse_key", "past", "receipt_entry", "refuse", "screen",
     "screen_and_commit", "source_draw", "state", "write_event",
 ]

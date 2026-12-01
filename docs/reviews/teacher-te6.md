@@ -33,7 +33,7 @@ from admission to its serve or expiry.
 | Draw | `teacher/delayed_draw.py` (a leaf) | `source_draw(lesson, node, vault_item_id)`: no vault candidate → generated (propensity 1); else a uniform from `seed_for(lesson, node)` (a persisted-id seed; pinned in tests through `tests/pinned_draws.py`), vault below 0.5 (owner Q2). |
 | Landing | `teacher/service.py::_forecast` → `delayed_generated.commit_at_landing` | In the forecast's transaction: the `committed` event with the draw, and for a generated node the job `lesson_delayed:<lesson>:<node>:retention`. The forecast's reference (`checks.cold_reference`) reads the same draw (a generated reference names no item: the LO's own parameters). |
 | Writing | `followup_run/lesson_delayed.py::run` (FG1's worker slot) | FG1's author with one reading ("no longer holds what was taught on <LO>") and the LO's taught facets as target; never the transcript, the lesson's checks or examples (the vault's admissible, unreserved prompts are the "don't repeat" list, the lesson's minted items left out). The shared contract step (`ai.structured_contracts.checked_structured_call`) corrects a retryable contract break once, spending the job's second physical run (`spend_generation_attempt`). FG1's `check_output` and `persist_item(source="lesson_delayed", practice_mode="short_answer", attempt_types=("independent_attempt",))` admit it; `admitted` event. Plan route only: no ready client or a metered one → `Parked` (requeued for an hour, never past the date, the run given back: `park_generation_job`); protection unreadable → parked too. |
-| Close | `service._close` → `delayed.commit_checks(draw_for=...)` → `delayed_generated.at_close` | Vault-drawn nodes commit their item (`ready`); generated nodes get a dated receipt entry, and an admitted question is screened now (exposure: displayed text + cited passages + recap, the shown vault items' lineage, the lesson's own checks). |
+| Close | `service._close` → `delayed.commit_checks(draw_for=...)` → `delayed_generated.at_close` | Vault-drawn nodes commit their item (`ready`); generated nodes get a dated receipt entry, and an admitted question is screened now (exposure: displayed text + cited passages + recap, the shown vault items' lineage, the lesson's own checks). When a question is still being written, the receipt keeps those screen inputs (`delayed_screen`, built inside `_receipt`, so a receipt rebuilt from the journal is byte-equal), and the job screens against them without reading the lesson's journal (which would make FG1's worker reach the notes' code through the lesson service). |
 | Screen | `delayed_generated.screen` | 1 `restates_lesson`: `question_overlap` with everything displayed at the house exposure threshold (`AUTO_PRIME_REVEAL_THRESHOLD`, reused as `shown_vault_items` uses it) or shared lineage; 2 `same_as_lesson_check`: a lesson check's question reproduces it, or a lesson check's solution gives its answer away (`span_leaks_expected`); 3 `answer_shown`: its answer in what the lesson showed (`span_answer_overlap` at the tutor's leak threshold) — the **lexical stand-in** for the Decider's reveal judgment, recorded as `lexical_stand_in:span_answer_overlap`. Pass → `test_me_later` commitment (dated as the vault path), `ready`; fail → withdrawn, `missing` with the gate. |
 | Serve | `scheduling/lesson_delayed.py` | `due_items(now)`: ready, on/after the date, unanswered, not exposed. The serving exclusions carry it as `lesson_delayed_due_ids`; the reachable set, the request gate and the frame's active-card constraint let it through only for a request; the sidecar/phone item door asks `serve_refusal` then takes FG1's claim. An exposure found at the door is recorded (`exposed`) and the question withdrawn. |
 | Retire | FG1's burn at first serve | Closed for every door afterwards; never a practice item (parked, inactive), never a delayed-check candidate, never reminted. |
@@ -142,8 +142,12 @@ and a rebuild's diff of `lesson_weight_state` against the pre-upgrade copy (expe
    generated check is a router change (owner's call; mvp-0.62's estimator was specified for it, §7.4).
 8. **Parked, not activated:** the question stays inactive and the check path alone lets it through, so every door
    that relies on inactivity keeps refusing it; activating it would have needed new exclusions in the mode-keyed doors.
-9. **Draw seed pinned in tests** (`tests/pinned_draws.py` gains `delayed_source`), so tests at the head do not flake
-   on the coin; `tests/test_teacher_te1_lesson.py`'s whole-lesson test pins the vault arm (its subject is the picker).
+9. **The receipt keeps a still-written check's screen inputs** (`delayed_screen`: the lesson's displayed text, cited
+   passages and recap, its check items and shown vault items). They were all shown, and the journal already holds
+   them; the copy keeps the worker off the lesson service.
+10. **Draw seed pinned in tests** (`tests/pinned_draws.py` gains `delayed_source`), so tests at the head do not flake
+   on the coin; `tests/test_teacher_te1_lesson.py`'s whole-lesson test and `tests/test_teacher_te1_review_fixes.py`'s F5
+   test pin the vault arm (their subject is the vault picker's reference).
 
 ## Open
 
@@ -158,6 +162,7 @@ and a rebuild's diff of `lesson_weight_state` against the pre-upgrade copy (expe
 No bug found in existing code (no ledger row). Mechanical edits by script, each re-run under the tests: the chain-tail
 and latest-tag pins in 44 test files (index −1, `"mvp-0.80"` appended), `TE6_ADDED_OBJECTS` subtracted in 13 earlier
 migrations' "nothing else" diffs, the split of the first `delayed_generated` draft into three modules, and qualified
-names in the job module. Assertions changed: `test_teacher_te2_migration.py::test_the_head_fixture_holds_248_in_rollback_mode`
+names in the job module. Golden regenerated with its writer by the tag alone: `tests/goldens/placement_stored_misses.json` (the report carries
+the vault's tag). Assertions changed: `test_teacher_te2_migration.py::test_the_head_fixture_holds_248_in_rollback_mode`
 expects 278's widened CHECK text (`'lesson', 'lesson_delayed'`); every other edited assertion only moved by the tag
 or the new objects.

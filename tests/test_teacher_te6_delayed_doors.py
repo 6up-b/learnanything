@@ -95,9 +95,10 @@ def test_the_practice_index_remint_and_the_lesson_never_show_it(ready):
 
     lesson, check = ready
     item_id, vault = check.item_id, lesson.vault()
-    admission = PracticeAdmission.build(vault, lesson.repository) if hasattr(PracticeAdmission, "build") else None
-    if admission is not None:
-        assert admission.exclusion_reason(vault, vault.practice_items[item_id]) is not None
+    for days in (-1, 0, 3):
+        # find_practice (and the dossiers it feeds) never lists it, before its date, on it or after.
+        admission = PracticeAdmission.load(vault, lesson.repository, clock=_at(check, days))
+        assert admission.exclusion_reason(vault, vault.practice_items[item_id]) == "inactive_state"
     assert QUESTION not in str(lesson.look()) and QUESTION not in lesson.fake.all_prompts()
 
 
@@ -176,3 +177,12 @@ def test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_an
     state = lesson.repository.practice_item_state(item_id)
     assert state is None or not state.active
     assert _gates(lesson, item_id, later, requested=True)[1] is not None
+    # Never reminted into a practice item from its answer.
+    from learnloop.diagnosis.probe_remint import ProbeRemintError, remint_probe_as_practice_item
+
+    with pytest.raises(ProbeRemintError):
+        remint_probe_as_practice_item(lesson.paths.root, lesson.vault(), lesson.repository, attempt_id=attempt_id)
+    # Never held out for an exam either (exam pools leave every generated identity out).
+    from learnloop.followup_serve.identity import generated_probe_ids
+
+    assert item_id in generated_probe_ids(lesson.repository)
