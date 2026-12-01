@@ -80,13 +80,16 @@ def _matrix() -> tuple[list[str], dict[tuple[str, str], str], frozenset[str]]:
 
 COLUMNS, CELLS, NOT_DRIVEN = _matrix()
 #: The columns whose cells are each asked of the production function.
-ASKED = [column for column in COLUMNS if column not in NOT_DRIVEN and column not in LABELS_ONLY]
+ASKED = [column for column in COLUMNS if column not in NOT_DRIVEN and column not in LABELS_ONLY and column != "FB"]
 
 
 def test_every_matrix_surface_has_a_row_and_every_row_a_surface() -> None:
     assert set(SURFACE_OF) == set(COLUMNS)
     assert set(SURFACE_OF.values()) | set(SECOND_DECISIONS) == set(EM.SURFACE_SETS)
     assert set(EM.SURFACE_SETS.values()) <= {EM.ALL_EXAM, EM.HELD_OUT, EM.NO_EXAM_SET}
+    # Feedback's only applicable cell is a workflow hold, not a span classification.
+    assert EM.SURFACE_SETS[SURFACE_OF["FB"]] == EM.NO_EXAM_SET
+    assert CELLS[("+.held-feedback", "FB")] == "W"
 
 
 def _cells(column: str, rows: tuple[str, ...]) -> dict[str, str]:
