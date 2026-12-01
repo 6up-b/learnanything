@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
+from learnloop.attempts.reveal_ledger import production_admissibility
 from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -155,8 +156,6 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
 
 def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None:
     """Why a ready check can no longer be taken cold, or None (the module docstring)."""
-
-    from learnloop.attempts.reveal_ledger import production_admissibility
 
     since = check.ready_at
     if since is None or not check.item_id:

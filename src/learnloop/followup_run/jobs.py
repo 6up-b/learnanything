@@ -259,7 +259,8 @@ def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients:
             # Teacher TE6 (spec_teacher_v2 §7.2): a lesson's generated delayed check, through FG1's authoring.
             from learnloop.followup_run import lesson_delayed
 
-            lesson_delayed.run(vault, repository, job, clients=clients, clock=clock)
+            lesson_delayed.run(vault, repository, job, author_client=_author_client(vault, clients),
+                               max_attempts=MAX_GENERATION_ATTEMPTS, wait_seconds=NEED_RETRY_DELAY_SECONDS, clock=clock)
         elif job.get("need_id"):
             _run_need(vault, repository, str(job["need_id"]), clients=clients, clock=clock)
         else:

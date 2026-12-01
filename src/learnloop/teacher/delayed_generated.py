@@ -87,7 +87,7 @@ def _write(repository: Any, vault: Any, **event: Any) -> bool:
 
 
 # =============================================================================
-# Landing and closing (the lesson's side)
+# A node lands, the lesson closes (the lesson's side)
 # =============================================================================
 
 
@@ -173,20 +173,6 @@ def exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], s
                     lineage=frozenset(set().union(*(lineage(item) for item in shown)) if shown else set()),
                     check_prompts=tuple(str(item.prompt or "") for item in minted),
                     check_solutions=tuple(_answer_text(item.expected_answer) for item in minted))
-
-
-def lesson_exposure(vault: Any, repository: Any, lesson_id: str) -> Exposure:
-    """A closed lesson's exposure, read back from its journal (the job's screen after the close)."""
-
-    from learnloop.teacher import delayed as D
-    from learnloop.teacher import service as S
-
-    lesson_state = S.load_state(repository, lesson_id)
-    recap = [str((entry.get("payload") or {}).get("recap") or "") for entry in lesson_state.turns
-             if entry["action"] == "close"]
-    texts = [*S.taught_texts(lesson_state), *recap]
-    shown = D.shown_vault_items(vault, [*S.displayed_texts(lesson_state), *recap])
-    return exposure_of(vault, texts, lesson_state.minted.values(), shown)
 
 
 def _answer_text(value: Any) -> str:
@@ -329,6 +315,6 @@ __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
     "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
     "REVEAL_JUDGE", "SCREEN_VERSION", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
-    "commit_at_landing", "exposure_of", "lesson_exposure", "on", "parse_key", "past", "receipt_entry", "refuse", "screen",
+    "commit_at_landing", "exposure_of", "on", "parse_key", "past", "receipt_entry", "refuse", "screen",
     "screen_and_commit", "source_draw", "state", "write_event",
 ]

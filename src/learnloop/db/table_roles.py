@@ -445,7 +445,7 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("lesson_episodes", TableRole.RECEIPT),
     ("lesson_activity_intervals", TableRole.RECEIPT),
     # Teacher v2 TE6 (migration 278; spec_teacher_v2 §7.2): each delayed check's commitment (the vault-or-generated
-    # draw at the node's landing) and what became of it, one append-only row per event. The receipt, the brief and
+    # draw as the node lands) and what became of it, one append-only row per event. The receipt, the brief and
     # the delivery reader read it; replay never does, so it has no replayer.
     ("lesson_delayed_checks", TableRole.RECEIPT),
     # Deliverable curriculum C2 (migration 229): snapshots of the learner's

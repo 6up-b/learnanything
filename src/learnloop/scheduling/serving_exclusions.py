@@ -233,6 +233,15 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     return None
 
 
+def reachable_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
+    """The routine gate as the build's reachable set asks it: a due generated delayed check (teacher TE6) passes its
+    reservation and parking here, so it reaches the admission, which serves it only as its own Check once (a
+    request) and refuses it to every routine path."""
+
+    return routine_withhold_reason(vault, item, state, exclusions,
+                                   own_check=item.id in exclusions.lesson_delayed_due_ids)
+
+
 #: The routine gate's reason codes, in the order :func:`routine_withhold_reason` asks.
 ROUTINE_GATES: tuple[str, ...] = (
     "retired",

@@ -7,6 +7,8 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 from learnloop.clock import FrozenClock
 from learnloop.followup_run.jobs import process_next_job
 from learnloop.scheduling import lesson_delayed as LD
@@ -25,7 +27,21 @@ def force_arm(monkeypatch: Any, source: str) -> None:
 
     from learnloop.teacher import delayed_draw
 
-    monkeypatch.setattr(delayed_draw, "_uniform", lambda seed: 0.25 if source == "vault" else 0.75)
+    def lands(seed: str) -> bool:
+        draw = delayed_draw.source_draw("l", "n", vault_item_id="i")
+        return draw["source"] == source if draw["seed"] == seed else False
+
+    # A seed whose draw falls on the arm: the draw itself stays production's, only its seed is chosen.
+    seeds = (f"te6-arm-{index}" for index in range(256))
+    with pytest.MonkeyPatch.context() as probe:
+        chosen = None
+        for seed in seeds:
+            probe.setattr(delayed_draw, "seed_for", lambda lesson_id, node_id, seed=seed: seed)
+            if lands(seed):
+                chosen = seed
+                break
+    assert chosen is not None
+    monkeypatch.setattr(delayed_draw, "seed_for", lambda lesson_id, node_id: chosen)
 
 
 class DelayedAuthor(StructuredClientFake):

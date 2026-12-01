@@ -79,7 +79,8 @@ def _context(vault: Any, repository: Any, *, learning_object_id: str, card: Any,
     return context, {"H1": "retained"}
 
 
-def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str]) -> Any:
+def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str], *,
+            max_attempts: int) -> Any:
     """One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule
     (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend
     (the correction spends it); otherwise the rejection is the call's."""
@@ -89,11 +90,10 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
     from learnloop.db.stores import followup_serve as jobs_store
     from learnloop.diagnosis.ai_contracts import FollowupProbeAuthored
     from learnloop.followup_run import authoring
-    from learnloop.followup_run.jobs import MAX_GENERATION_ATTEMPTS
 
     def admit() -> bool:
         with repository.atomic(), repository.connection() as connection:
-            return jobs_store.spend_generation_attempt(connection, job, limit=MAX_GENERATION_ATTEMPTS)
+            return jobs_store.spend_generation_attempt(connection, job, limit=max_attempts)
 
     def failure(info: ContractFailure) -> BaseException:
         return authoring.AuthoringRejected(str(info.predicate or info.reason))
@@ -107,14 +107,15 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
                                    recovery=RecoveryAllowance(admit=admit), checkpoint=None, failure=failure)
 
 
-def run(vault: Any, repository: Any, job: Mapping[str, Any], *, clients: Any, clock: Clock | None) -> None:
+def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int,
+        wait_seconds: float, clock: Clock | None) -> None:
     """One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed
     ``missing``, or :class:`Parked` while the plan route is down (before the check's date). A transport failure
     raises (the worker's bounded retry, then :func:`refuse`)."""
 
     from learnloop.ai.spend import is_subscription_transport
     from learnloop.followup_run import admission, authoring
-    from learnloop.followup_run.jobs import NEED_RETRY_DELAY_SECONDS, _author_client
+    from learnloop.teacher.service import lesson_exposure
 
     key = DG.parse_key(str(job.get("dedupe_key") or ""))
     if key is None:
@@ -134,12 +135,12 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, clients: Any, cl
     if check.item_id:
         # Admitted before the close; the close screens it, or (closed since) it is screened here.
         if entry is not None:
-            DG.screen_and_commit(vault, repository, check, exposure=DG.lesson_exposure(vault, repository, lesson_id),
+            DG.screen_and_commit(vault, repository, check, exposure=lesson_exposure(vault, repository, lesson_id),
                                  due=due or "", dated_by=entry.get("dated_by"), clock=clock)
         return
 
     def wait(reason: str) -> None:
-        later = _iso_after(clock, NEED_RETRY_DELAY_SECONDS)
+        later = _iso_after(clock, wait_seconds)
         if due is not None:
             later = min(later, f"{due[:10]}T23:59:59Z")
         raise Parked(reason, later)
@@ -160,12 +161,12 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, clients: Any, cl
         return
     except authoring.AuthoringRejected:
         wait("protection_unavailable")
-    client = _author_client(vault, clients)
+    client = author_client
     if client is None or not is_subscription_transport(client=client):
         # The plan route only (spec_teacher_v2 §12): a metered client is sent nothing. The check waits for the plan.
         wait(WAIT_REASON)
     try:
-        authored = _author(repository, job, client, context, refs)
+        authored = _author(repository, job, client, context, refs, max_attempts=max_attempts)
         checked = authoring.check_output(vault, repository, authored, refs=refs, learning_object_id=lo)
     except authoring.AuthoringRejected as rejected:
         DG.refuse(vault, repository, job, "protection_unavailable" if str(rejected) == "protection_unavailable"
@@ -193,7 +194,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, clients: Any, cl
     if entry is not None:
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
-        DG.screen_and_commit(vault, repository, check, exposure=DG.lesson_exposure(vault, repository, lesson_id),
+        DG.screen_and_commit(vault, repository, check, exposure=lesson_exposure(vault, repository, lesson_id),
                           due=due or "", dated_by=entry.get("dated_by"), clock=clock)
 
 

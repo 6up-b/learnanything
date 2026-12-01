@@ -55,7 +55,7 @@ from learnloop.scheduling.serving_exclusions import (
     admission_reason,
     out_of_timing_serving_exclusions,
     routine_serving_exclusions,
-    routine_withhold_reason,
+    reachable_withhold_reason,
 )
 from learnloop.diagnosis import voi_stopping as voi
 from learnloop.scheduling import slate_record
@@ -3505,14 +3505,10 @@ def _reachable_items(
         if item_ids is None
         else [vault.practice_items[item_id] for item_id in item_ids if item_id in vault.practice_items]
     )
-    # Teacher TE6: a due generated delayed check reaches the admission, which serves it only as its own Check once
-    # (a request); every routine path still refuses it there.
-    due_checks = getattr(exclusions, "lesson_delayed_due_ids", frozenset())
     return [
         item
         for item in items
-        if routine_withhold_reason(vault, item, item_states.get(item.id), exclusions,
-                                   own_check=item.id in due_checks) is None
+        if reachable_withhold_reason(vault, item, item_states.get(item.id), exclusions) is None
         and (intent_gate is None or intent_gate(item.id) is None)
     ]
 

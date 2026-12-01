@@ -2868,6 +2868,18 @@ def _lesson_shown(vault: Any, state: LessonState) -> list[str]:
     return [*state.minted.values(), *D.shown_vault_items(vault, displayed_texts(state))]
 
 
+def lesson_exposure(vault: Any, repository: Any, lesson_id: str) -> Any:
+    """TE6: a closed lesson's exposure for a delayed check's screen, read back from its journal: everything it
+    displayed with the passages it cited and its recap, the vault items it showed, and its own checks."""
+
+    from learnloop.teacher import delayed as D
+
+    state = load_state(repository, lesson_id)
+    recap = [str((entry.get("payload") or {}).get("recap") or "") for entry in state.turns if entry["action"] == "close"]
+    shown = D.shown_vault_items(vault, [*displayed_texts(state), *recap])
+    return DG.exposure_of(vault, [*_taught(state), *recap], state.minted.values(), shown)
+
+
 def taught_texts(state: LessonState) -> list[str]:
     """What the lesson showed, its words and the passages they cited (TE6's screen reads a closed lesson's)."""
 
