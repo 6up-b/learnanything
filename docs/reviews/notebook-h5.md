@@ -176,7 +176,7 @@ The gate's results are in the section below.
 | `ruff check` | All checks passed |
 | `lint-imports --no-cache` | 55 kept, 0 broken |
 | `scripts/check_gate_partition.py` | landing 35351 + arc_close 66 |
-| The four vault validators, after the regeneration | listed with the regeneration commit |
+| The four vault validators, after the regeneration | all four exit 0; a second `generate_all.py` run changes nothing |
 
 **Existing assertions changed:** none. One audit list gained an entry (`HTTP_MODULES` in
 `tests/test_plan_first_transport.py`) and one import contract a source module, both designed to grow.
