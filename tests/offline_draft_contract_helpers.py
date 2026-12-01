@@ -17,6 +17,8 @@ def draft_case(root, client, *, retries=1):
     spend.collector.sink = lambda action, event: run.repository.record_model_event(
         action, event, owner_kind=REVIEW_RECEIPT_OWNER_KIND, owner_id=run.run_id)
     item = next(iter(vault.practice_items.values()))
+    run.contract_item = item
+
     def draft(previous=None):
         with spend.collector.observing():
             return run._draft("valid_alternative", item, previous, P.ValidAlternativeDraft,

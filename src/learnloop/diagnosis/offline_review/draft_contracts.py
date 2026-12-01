@@ -2,7 +2,7 @@
 import time
 
 from learnloop.ai.errors import AIInvalidOutput, AITurnTimeout
-from learnloop.ai.structured_contracts import RecoveryAllowance, checked_structured_call
+from learnloop.ai.structured_contracts import LastAnswer, RecoveryAllowance, checked_structured_call, last_answer_or
 
 
 def generate_draft(client, prompt, contract, request, admission):
@@ -22,7 +22,13 @@ def generate_draft(client, prompt, contract, request, admission):
             return AITurnTimeout("The probe draft deadline expired")
         return AIInvalidOutput("The probe draft is unusable")
 
-    return checked_structured_call(
-        first_prompt=prompt, contract=contract, send=send, checkpoint=None,
-        recovery=RecoveryAllowance(admit=lambda: True, remaining_seconds=remaining), failure=failure,
-    )
+    try:
+        return checked_structured_call(
+            first_prompt=prompt, contract=contract, send=send, checkpoint=None,
+            recovery=RecoveryAllowance(admit=lambda: True, remaining_seconds=remaining),
+            failure=last_answer_or(failure),
+        )
+    except LastAnswer as last:
+        # Still blank: saved as drafted under its own probe id and taken by the verifier or the exclusion checks,
+        # as every draft was before the correction (a settled outcome, never generated again).
+        return last.answer

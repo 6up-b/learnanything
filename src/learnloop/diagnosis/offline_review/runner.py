@@ -1702,15 +1702,7 @@ class ReviewRun:
         detail = previous.get("detail") or {}
         if not detail.get("draft") or not detail.get("probe_attempt_id"):
             return None, None
-        from learnloop.ai.structured_contracts import first_failure
-
-        try:
-            draft = model.model_validate(detail["draft"])
-        except ValueError:
-            return None, None
-        if first_failure(probing.draft_contract(model), draft) is not None:
-            return None, None
-        return draft, str(detail["probe_attempt_id"])
+        return model.model_validate(detail["draft"]), str(detail["probe_attempt_id"])
 
     def _generate(self, purpose: str, prompt: str, request: Callable[..., Any], subject: str, model: type) -> Any | None:
         from learnloop.diagnosis.offline_review.draft_contracts import generate_draft
