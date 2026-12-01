@@ -310,7 +310,8 @@ class ChatRoute:
                 stack.enter_context(call_labels(judge="llm", question_set_version=prompt_version))
                 return self.calls.call(self.client, purpose=self.task, prompt=prompt, result_model=result_model,
                                        output_tokens=self.route.output_tokens,
-                                       metadata={"prompt_version": prompt_version}, validate=validate, contract=contract)
+                                       metadata={"prompt_version": prompt_version}, validate=validate, contract=contract,
+                                       incomplete="default")
         except RouteUnavailable:
             raise
         except SpendLimitExceeded as exc:

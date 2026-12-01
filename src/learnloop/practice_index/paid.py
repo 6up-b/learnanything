@@ -438,6 +438,7 @@ class PaidCalls:
              metadata: Mapping[str, Any], candidates: int = 0, pairs: int = 0,
              validate: Callable[[Any], Any] | None = None,
              contract: Contract | None = None,
+             incomplete: str = "fail",
              context: Mapping[str, Any] | None = None,
              deadline: float | None = None,
              request_timeout_seconds: float | None = None,
@@ -458,6 +459,13 @@ class PaidCalls:
         check runs inside the operation receipt and on every reusable answer;
         exhaustion exits this method without entering the provider retry loop.
 
+        ``incomplete="default"`` is for a caller whose ``validate`` already
+        defaults an incomplete answer (the reading and deliverable paths): only
+        a fresh answer is checked, so a saved one is reused as it is, free, and
+        once the correction is spent the last answer is returned for that
+        default instead of failing, as before contracts. Both requests keep
+        their receipts.
+
         ``deadline`` (a ``time.monotonic()`` value) time-boxes a live caller:
         each attempt's request carries the remaining time as its timeout (every
         transport enforces ``StructuredRequest.timeout_seconds``), and no attempt
@@ -476,13 +484,20 @@ class PaidCalls:
         """
         key = self.checkpoint_key(purpose=purpose, prompt=prompt, result_model=result_model,
                                   output_tokens=output_tokens)
-        saved_validate = validate if contract is None else paid_contracts.validated(contract, validate)
+        defaults = contract is not None and incomplete == "default"
+        saved_validate = validate if contract is None or defaults else paid_contracts.validated(contract, validate)
         recovered = self._recover(key, result_model, saved_validate)
         if recovered is _MISSING:
             recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
                                               result_model=result_model,
                                               output_tokens=output_tokens, validate=saved_validate,
                                               context=context, contract=contract)
+        if recovered is _MISSING and defaults:
+            # An answer paid for before its caller declared a contract: reused unchecked, never paid for again.
+            recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
+                                              result_model=result_model,
+                                              output_tokens=output_tokens, validate=saved_validate,
+                                              context=context, contract=None)
         if recovered is not _MISSING:
             return recovered
         problem = transport_problem(self.route, client)
@@ -568,11 +583,18 @@ class PaidCalls:
         if contract is None:
             result = send(Attempt(0, prompt, None), None)
         else:
-            result = checked_structured_call(
-                first_prompt=prompt, contract=contract, send=send,
-                recovery=RecoveryAllowance(admit=self._retry_allowed, remaining_seconds=remaining),
-                checkpoint=None, request_key=key, failure=paid_contracts.failure,
-            )
+            try:
+                result = checked_structured_call(
+                    first_prompt=prompt, contract=contract, send=send,
+                    recovery=RecoveryAllowance(admit=self._retry_allowed, remaining_seconds=remaining),
+                    checkpoint=None, request_key=key,
+                    failure=paid_contracts.defaulted_failure if defaults else paid_contracts.failure,
+                )
+            except paid_contracts.LastAnswer as last:
+                result = result_model.model_validate(
+                    last.answer.model_dump(mode="json") if isinstance(last.answer, BaseModel) else last.answer
+                )
+                value = validate(result) if validate is not None else result
         if contract is not None:
             self._checkpoint(key, purpose, result, context)
         return value

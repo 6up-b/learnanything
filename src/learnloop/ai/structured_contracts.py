@@ -125,9 +125,30 @@ class ContractRejected(Exception):
     not catch it and start a fresh request outside the shared recovery.
     """
 
-    def __init__(self, predicate: Predicate[Any]) -> None:
+    def __init__(self, predicate: Predicate[Any], answer: Any = None) -> None:
         super().__init__(f"the structured answer failed its contract: {predicate.name}")
         self.predicate = predicate
+        self.answer = answer
+
+
+class LastAnswer(Exception):
+    """The correction is spent and the answer still fails its contract: handed back, by a caller's ``failure``, to a
+    caller whose own validation then decides as it did before contracts (defaults it, or fails with its own error)."""
+
+    def __init__(self, answer: Any) -> None:
+        super().__init__("the structured answer still fails its contract; the caller's own validation decides")
+        self.answer = answer
+
+
+def last_answer_or(failure: Callable[["ContractFailure"], BaseException]) -> Callable[["ContractFailure"], BaseException]:
+    """``failure``, except that a spent correction with an answer in hand returns :class:`LastAnswer`."""
+
+    def decide(info: "ContractFailure") -> BaseException:
+        if info.reason == "contract_failed" and info.answer is not None:
+            return LastAnswer(info.answer)
+        return failure(info)
+
+    return decide
 
 
 @dataclass(frozen=True)
@@ -199,6 +220,9 @@ class ContractFailure:
     predicate: str | None
     state: RecoveryState
     sends: int
+    #: The last rejected answer, on ``contract_failed`` when this run received one: a caller whose validator defaults
+    #: an incomplete answer (the reading and deliverable paths) publishes it rather than failing.
+    answer: Any = None
 
 
 @dataclass(frozen=True)
@@ -315,7 +339,7 @@ def _checker(contract: tuple[Predicate[T], ...]) -> Callable[[T], T]:
     def check(answer: T) -> T:
         failed = first_failure(contract, answer)
         if failed is not None:
-            raise ContractRejected(failed)
+            raise ContractRejected(failed, answer)
         return answer
 
     return check
@@ -409,7 +433,7 @@ def checked_structured_answer(
                 checkpoint.save(answer, usage(answer) if usage is not None else None)
             return CheckedAnswer(answer, False, sends, ledger.state, discarded)
         if ledger.state.recoveries >= MAX_STRUCTURED_RECOVERIES:
-            raise failure(ContractFailure("contract_failed", failed.name, ledger.state, sends)) from cause
+            raise failure(ContractFailure("contract_failed", failed.name, ledger.state, sends, answer)) from cause
         ledger.note(RecoveryState(ledger.state.recoveries, failed.name))
         if recovery.defer:
             raise failure(ContractFailure("correction_deferred", failed.name, ledger.state, sends)) from cause
@@ -436,7 +460,7 @@ def _run(
         with note:
             answer = send(attempt, _checker(contract))
     except ContractRejected as rejected:
-        return None, rejected.predicate, rejected
+        return rejected.answer, rejected.predicate, rejected
     except AIOutputTruncated:
         raise
     except AIInvalidOutput as invalid:
@@ -448,7 +472,7 @@ def _run(
     finally:
         _active.reset(token)
     failed = first_failure(contract, answer)
-    return (answer, None, None) if failed is None else (None, failed, None)
+    return (answer, None, None) if failed is None else (answer, failed, None)
 
 
 def recovery_note(budget_json: str | None) -> dict[str, Any] | None:

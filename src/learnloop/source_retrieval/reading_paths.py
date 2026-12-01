@@ -706,7 +706,8 @@ class JudgeRoute:
         with spend_envelopes(self.envelope):
             return self.calls.call(self.client, purpose=ROUTE_TASK, prompt=prompt, result_model=ReadingPathOutputV1,
                                    output_tokens=self.route.output_tokens,
-                                   metadata={"prompt_version": PROMPT_VERSION}, contract=contract)
+                                   metadata={"prompt_version": PROMPT_VERSION}, contract=contract,
+                                   incomplete="default")
 
     @property
     def model(self) -> str:

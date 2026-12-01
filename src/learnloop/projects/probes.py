@@ -62,6 +62,7 @@ from learnloop.projects.ai_contracts import (
     probe_grading_prompt,
 )
 from learnloop.ai.output_budget import output_budget
+from learnloop.ai.structured_contracts import last_answer_or
 from learnloop.projects.ai_runtime import ROLE_TASK, PaidCalls, PlannedCall, ProjectRoute
 from learnloop.projects.answer_contracts import candidate_contract, closed_book_contract, grade_contract
 from learnloop.projects.capture import BundleIntegrityError, estimate_tokens, load_bundle, parse_hunks
@@ -536,7 +537,8 @@ def grade_items(
         prompt=prompt,
         result_model=ProbeGrades,
         contract=grade_contract(item["key"] for item in items),
-        failure=_contract_failure,
+        # A grade still incomplete after its correction fails with the stage's own error, as before contracts.
+        failure=last_answer_or(_contract_failure),
         output_tokens=route.output_tokens or grading_output_tokens(len(items)),
         diff_id=diff_id,
         disclosure={
@@ -758,7 +760,8 @@ def _closed_book(
         prompt=prompt,
         result_model=ClosedBookAnswers,
         contract=closed_book_contract(keys),
-        failure=_contract_failure,
+        # Answers still incomplete after the correction fail with the stage's own error (F8), as before contracts.
+        failure=last_answer_or(_contract_failure),
         output_tokens=route.output_tokens or closed_book_output_tokens(len(keys)),
         diff_id=diff["id"],
         disclosure={

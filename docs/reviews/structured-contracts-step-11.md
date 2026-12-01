@@ -189,3 +189,30 @@ command review before execution (rm-f style commands disallowed). A venv Python
 cleanup verified the target was a nonsymlink immediate child of the checkout, then
 used `shutil.rmtree`: `Removed checkout-local .codex-scratch.` The final
 `git diff --check` exited 0. No permission request or sandbox workaround was used.
+
+## Fix round (Dec 1): defaulted paths, missing coverage only, free reuse
+
+The orchestrator's review against the owner's rule ("an answer that fails a declared predicate is discarded and asked
+for once more, inside the caller's own budget; after that the call fails the way it failed before"): before this step
+an incomplete reading or deliverable path answer did not fail at all, the validators defaulted it. Three changes:
+
+1. **After the one correction, the defaulted path.** A second incomplete answer is no longer `unavailable/judge_failed`
+   or `unavailable/failed`: the reading and deliverable calls pass `incomplete="default"` to `PaidCalls.call`, the
+   exhausted correction hands its last answer back (`paid_contracts.defaulted_failure`, `ContractFailure.answer`),
+   and the validator publishes it as before this step (a left-out section `core`, missing topics appended). Both
+   requests keep their receipts (each root receipt records `ContractRejected`); the answer is checkpointed, so a rerun
+   reuses it without a request. Other adopters keep the failing behaviour (`incomplete="fail"`, the default).
+2. **Missing coverage only.** `reading_contract` asks again only for a supplied section left out;
+   `deliverable_contract` only for a topic with an eligible primary left out, or an empty answer to supplied topics.
+   An extra, unknown or duplicate id is dropped by the validator, as before, and never costs a request.
+3. **Reuse stays free.** With `incomplete="default"` a saved answer (its checkpoint, else its completed receipt,
+   linked correction first, then the first request's own receipt) is reused without the contract: an answer paid
+   for before the contract existed is never paid for again. Only a fresh answer is checked.
+
+Tests (`tests/test_path_contracts.py`): `test_twice_incomplete_publishes_the_validators_defaulted_path` (both kinds),
+`test_an_extra_or_duplicate_id_never_asks_again`, `test_a_saved_answer_is_reused_free_without_the_contract`, and the
+contract unit test now treats an extra id as covered. With the fix reverted 6 failed: the defaulted-path and
+contract cases on behaviour; the reuse and extra-id cases at the new `incomplete` argument. The generic
+`test_twice_incomplete_never_reaches_a_third_answer_or_checkpoint` keeps the failing mode for its empty and
+unknown-only answers (unknown-only leaves the supplied section uncovered). The superseded
+`test_failed_path_takes_existing_unavailable_outcome_without_publication` was replaced by the defaulted-path test.
