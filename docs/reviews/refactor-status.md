@@ -457,5 +457,7 @@ The owner decided on 2026-11-20 that every structured model call gets one shared
 | Step 7 | First build | skipped | — | [design](structured-contracts-design.md) | Owner's rule for a second empty build and aggregate recovery allocation |
 | Step 8 | Generated questions/content | implemented in working tree on admitted paths | uncommitted | [structured-contracts-step-8.md](structured-contracts-step-8.md) | Ungated generated-content calls skipped (SC-4); no new allowance invented |
 | Step 9 | Misconception identity | stopped before adoption | — | [structured-contracts-step-9.md](structured-contracts-step-9.md) | Owner decision on persisted identity admissibility and recovery admission (SC-5); this task forbids an algorithm tag |
-| Steps 10 to 22 | Remaining families in design order | not started | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 8; diagnostic evidence and feature-audit admissibility also need owner decisions |
+| Step 10 | Diagnostic evidence | stopped before adoption | — | [structured-contracts-step-10.md](structured-contracts-step-10.md) | Trial admissibility/version and recovery admission (SC-7) |
+| Step 11 | Reading/scope/path | two path calls implemented in working tree; scope stopped | uncommitted | [structured-contracts-step-11.md](structured-contracts-step-11.md) | Scope needs a legitimate-empty/positive-scope obligation or a separately authorized identity change (SC-9) |
+| Steps 12 to 22 | Remaining families in design order | not started | — | [design](structured-contracts-design.md) | Clean stopping boundary after the two step-11 path calls; feature-audit admissibility still needs an owner decision |
 
