@@ -20,12 +20,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from learnloop.ai.errors import AIOutputTruncated
+from learnloop.ai.errors import AIInvalidOutput, AIOutputTruncated
 from learnloop.ai.execution import (
     content_key,
     generation_limit,
@@ -43,6 +44,7 @@ from learnloop.ai.spend import (
     subscription_usage_estimate,
 )
 from learnloop.ai.transport import StructuredTransport, execute_structured_operation
+from learnloop.ai.structured_contracts import Predicate, RecoveryAllowance, checked_structured_call
 from learnloop.config.schema import DEFAULT_OUTPUT_TOKENS
 from learnloop.reader.ai_contracts import (
     ACTIVE_QUESTION_STYLES,
@@ -213,7 +215,8 @@ def request_reading_quick_check(
 
 
 def request_passage_check(
-    client: StructuredTransport, context: ReadingQuickCheckContext
+    client: StructuredTransport, context: ReadingQuickCheckContext, *,
+    prompt_override: str | None = None, check: Callable | None = None, timeout_seconds: float | None = None,
 ) -> ReadingQuickCheck:
     """Author one passage-scoped quick check (RW1a) through the shared transport.
 
@@ -227,9 +230,9 @@ def request_passage_check(
     return execute_structured_operation(
         client,
         purpose=PASSAGE_CHECK_PURPOSE,
-        prompt=reading_passage_check_prompt(context),
+        prompt=reading_passage_check_prompt(context) if prompt_override is None else prompt_override,
         result_model=ReadingQuickCheck,
-        isolated=True,
+        isolated=True, check=check, timeout_seconds=timeout_seconds,
     )
 
 
@@ -276,7 +279,9 @@ def _admitted_passage_check(
     ) >= limit:
         raise capped()
     subscription = is_subscription_transport(client=client)
-    prompt_tokens = _estimate_tokens(prompt(context))
+    first_prompt = prompt(context)
+    seconds = getattr(getattr(client, "profile", None), "timeout_seconds", None)
+    deadline = time.monotonic() + float(seconds) if seconds is not None else None
     price = spend.price_per_million
     if price is None and not subscription:
         raise PassageCheckRefused(
@@ -290,33 +295,83 @@ def _admitted_passage_check(
         model=getattr(client, "model", None), owner_kind=PASSAGE_CHECK_RECEIPT_OWNER, owner_id=owner_id,
         ceiling=output_ceiling(client),
     )
-    while True:
-        retry = truncation.retried
-        planned = prompt_tokens + truncation.budget
-        estimate = SpendEstimate(
-            candidates=0 if retry else 1, calls=1, retries=1 if retry else 0, total_tokens=planned,
-            estimated_usd=(planned * price / 1_000_000) if price is not None else None,
-        )
-        try:
-            budget.check(estimate)
-        except SpendLimitExceeded as exc:
-            what = (
-                f"its answer was cut off and the retry at {truncation.budget} output tokens was refused"
-                if retry else "the quick check was refused"
+    def send(attempt, check):
+        while True:
+            retry = bool(budget.used.calls)
+            planned = _estimate_tokens(attempt.prompt) + truncation.budget
+            estimate = SpendEstimate(
+                candidates=0 if retry else 1, calls=1, retries=1 if retry else 0, total_tokens=planned,
+                estimated_usd=(planned * price / 1_000_000) if price is not None else None,
             )
-            raise PassageCheckRefused(
-                "spend_refused", f"{what[0].upper()}{what[1:]} before sending: {exc}.", refusal="over_cap",
-            ) from exc
+            try:
+                budget.check(estimate)
+            except SpendLimitExceeded as exc:
+                what = (
+                    f"its answer was cut off and the retry at {truncation.budget} output tokens was refused"
+                    if truncation.retried else "the quick check was refused"
+                )
+                raise PassageCheckRefused(
+                    "spend_refused", f"{what[0].upper()}{what[1:]} before sending: {exc}.", refusal="over_cap",
+                ) from exc
+            try:
+                return _send_passage_check(
+                    repository, client, context, budget=budget, estimate=estimate, planned=planned,
+                    price=price, subscription=subscription, limit=limit, day=day, capped=capped,
+                    owner_id=owner_id, output_tokens=truncation.budget, truncation=truncation,
+                    effort=spend.reasoning_effort,
+                    request=lambda client, context: request(
+                        client, context, prompt_override=attempt.prompt, check=check,
+                        timeout_seconds=attempt.timeout_seconds if attempt.ordinal else None,
+                    ),
+                )
+            except AIOutputTruncated:
+                if not truncation.after_truncation(allowed=budget.used.retries < budget.caps.max_retries):
+                    raise
+
+    active = isinstance(context, ReadingActiveContext)
+    return checked_structured_call(
+        first_prompt=first_prompt, contract=_active_contract(context.passage) if active else _passage_contract(context.section),
+        send=send, checkpoint=None, request_key=owner_id,
+        # send reserves each attempt against the same budget and daily count;
+        # the shared allowance does not supply another call or more money.
+        recovery=RecoveryAllowance(admit=lambda: True,
+                                   remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+        failure=lambda failure: AIInvalidOutput("the model returned an invalid reading check response")
+        if failure.reason == "schema_failed" else ReaderQuickCheckError({
+            "empty_question": "the model returned an empty question",
+            "empty_question_or_answer": "the model returned an empty question or answer",
+            "empty_expected_answer": "the model returned no expected answer",
+            "missing_passage_citation": "the model cited no valid passage spans",
+        }.get(failure.predicate, "the model returned an empty question or answer")),
+    )
+
+
+def _passage_contract(view: dict[str, Any]) -> tuple[Predicate, ...]:
+    spans = frozenset(block["span_id"] for block in view["blocks"])
+    return (
+        Predicate("empty_question_or_answer", lambda answer: bool(answer.question_md.strip() and answer.expected_answer_md.strip()),
+                  "Provide non-blank question_md and expected_answer_md."),
+        Predicate("missing_passage_citation", lambda answer: bool(spans.intersection(answer.span_ids)),
+                  "Cite at least one span_id supplied in the passage."),
+    )
+
+
+def _active_contract(view: dict[str, Any]) -> tuple[Predicate, ...]:
+    def has_answer(answer):
         try:
-            return _send_passage_check(
-                repository, client, context, budget=budget, estimate=estimate, planned=planned,
-                price=price, subscription=subscription, limit=limit, day=day, capped=capped,
-                owner_id=owner_id, output_tokens=truncation.budget, truncation=truncation,
-                effort=spend.reasoning_effort, request=request,
-            )
-        except AIOutputTruncated:
-            if not truncation.after_truncation(allowed=budget.used.retries < budget.caps.max_retries):
-                raise
+            _expected_answer(view, answer)
+        except ReaderQuickCheckError:
+            return False
+        return True
+
+    # Next-step and reconstruction keys come from the book; requiring model
+    # prose here would reject the intentionally empty authored key.
+    return (
+        Predicate("empty_question", lambda answer: bool(answer.question_md.strip()),
+                  "Provide a non-blank question_md."),
+        Predicate("empty_expected_answer", has_answer,
+                  "Provide a non-blank expected_answer_md or a source_quote found in the supplied passage."),
+    )
 
 
 def _send_passage_check(
@@ -1041,16 +1096,18 @@ def folded_span_ids(repository: Repository, *, extraction_id: str, anchor_span_i
     return [b["span_id"] for b in view["following"]]
 
 
-def request_active_question(client: StructuredTransport, context: ReadingActiveContext) -> ReadingActiveCheck:
+def request_active_question(client: StructuredTransport, context: ReadingActiveContext, *,
+                            prompt_override: str | None = None, check: Callable | None = None,
+                            timeout_seconds: float | None = None) -> ReadingActiveCheck:
     """Author one selection-scoped question (RW1b) as an isolated turn (the
     passage is untrusted source text, as for RW1a's passage check)."""
 
     return execute_structured_operation(
         client,
         purpose=PASSAGE_CHECK_PURPOSE,
-        prompt=reading_active_prompt(context),
+        prompt=reading_active_prompt(context) if prompt_override is None else prompt_override,
         result_model=ReadingActiveCheck,
-        isolated=True,
+        isolated=True, check=check, timeout_seconds=timeout_seconds,
     )
 
 
