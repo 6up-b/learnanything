@@ -1596,6 +1596,8 @@ ignore_imports = [
     "learnloop.tutor.teach_back -> learnloop.goals.goal_intent",
     "learnloop.tutor.teach_back -> learnloop.goals.goal_projection",
     "learnloop.tutor.tutor_qa -> learnloop.attempts.reveal_ledger",
+    # Display accounting is a writer leaf: overlap functions are injected, so it never imports the tutor.
+    "learnloop.tutor.tutor_qa -> learnloop.source_retrieval.display_accounting",
     "learnloop.tutor.tutor_qa -> learnloop.diagnosis.causal_attribution",
     "learnloop.tutor.tutor_qa -> learnloop.diagnosis.causal_discrimination",
     "learnloop.tutor.tutor_qa -> learnloop.reader.reader_progression",
