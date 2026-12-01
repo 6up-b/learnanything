@@ -236,8 +236,14 @@ def main() -> int:
     # RD-retire phase 2, step 1: screens/desks/source/ScopedSource.tsx and types.ts (entry-reachable).
     # RD-retire phase 2, step 2: screens/ReaderScreen.tsx, screens/reader/readerKeys.ts and searchBasis.ts deleted;
     # screens/desks/model/restore.ts (entry-reachable) and fixtures/deskShellStub.tsx (vitest-support) added.
-    if len(ts_sources) != 437:
-        errors.append(f"source inventory drift: expected 437 TypeScript/TSX files, found {len(ts_sources)}")
+    # Reader workbench v3 and daily adherence: 25 entry-reachable modules (screens/desks StackedSpines, deskEventBus,
+    # useWb3Desk, whispers, companion/PreRevealHunchBox, pads/ ClipAccumulatorRail, CompareTableBlock,
+    # EphemeralSandboxPopover, LensPalette, SpokenBlock, source/ CheckpointSynthesis, FluidPeekCard, FormulaDagCard,
+    # PaperWeaverBridge, PinStrip, ScimSkimBar, SymbolGlossPopover; knowledgeMap/TransparencyStrip; practice/
+    # FrictionReactionChips, MotivationAnchorToggle; reader/ReadingPathMap; today/ CalmDailyRings, IgnitionLaunchCard,
+    # ZeroSighWrapUp, useAdherenceSurface), on a main already at 438 with 24 vitest-support files.
+    if len(ts_sources) != 463:
+        errors.append(f"source inventory drift: expected 463 TypeScript/TSX files, found {len(ts_sources)}")
     if len(rust_sources) != 6:
         errors.append(f"source inventory drift: expected 6 authored Rust modules, found {len(rust_sources)}")
     for path in sorted(expected - actual):
@@ -354,7 +360,7 @@ def main() -> int:
         # RD-retire phase 2, step 2: ReaderScreen.tsx, readerKeys.ts and searchBasis.ts deleted, model/restore.ts added,
         # and fixtures/readerRenderView.ts read by tests alone now (the old screen's offline demo went with it).
         # RD-retire's review fix round: screens/reader/readingReports.ts (reading reports bound to their vault).
-        "entry-reachable build graph": 410,
+        "entry-reachable build graph": 435,
         # RW5d P2 sketch compartment: sketch.worker.ts and sketchWorkerCore.ts, bundled by vite.config.mjs.
         "bundled worker entry": 2,
         "compiler-implicit": 2,
@@ -362,7 +368,7 @@ def main() -> int:
         # RD9a: fixtures/desks/lessons.ts. RD10: fixtures/desks/video.ts. RD-retire: fixtures/desks/realDesk.tsx, figures.ts and workbench.ts. RD7: fixtures/desks/checks.ts.
         # RD-retire's loose ends: fixtures/desks/realApp.tsx. RD-retire phase 2, step 2: fixtures/deskShellStub.tsx and
         # fixtures/readerRenderView.ts.
-        "vitest-support": 23,
+        "vitest-support": 24,
         "native-entry-reachable": 6,
     }
     if dict(activation_counts) != expected_activation_counts:
@@ -372,7 +378,7 @@ def main() -> int:
     status_counts: dict[str, int] = defaultdict(int)
     for info in audited_infos.values():
         status_counts[info.refactor_status] += 1
-    if dict(status_counts) != {"ACTIVE": 443}:
+    if dict(status_counts) != {"ACTIVE": 469}:
         errors.append(f"lifecycle classification drift requires review: {dict(status_counts)}")
 
     link_errors, wikilinks, fragments, markdown_links = validate_links(sorted(actual))
