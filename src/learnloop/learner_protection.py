@@ -70,6 +70,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from learnloop.ai.errors import AIProviderUnavailable
 from learnloop.content.sources.exam_material import SNAPSHOT_UNSETTLED, protection_issues
 from learnloop.serve_eligibility import COLD_FOLLOWUP_TASK_KINDS
 
@@ -234,6 +235,60 @@ def attempt_protection(withheld: Withheld, attempt: Mapping[str, Any] | None) ->
     if attempt.get("type") == "diagnostic_probe" or attempt.get("probe"):
         return WITHHELD_PROBE
     return None
+
+
+def _material_key(material: Any) -> tuple[Any, ...]:
+    return (tuple(sorted(material.extractions)), tuple(sorted(material.spans)))
+
+
+def protection_snapshot(vault: Any, repository: Any, attempt_ids: Iterable[Any] = ()) -> tuple[Any, Any]:
+    """Everything this module protects, as one comparable value: the withheld items and their reasons with the exam
+    and held-out source material they were read from (None when they cannot be read), and which of ``attempt_ids``
+    hold their grade for review (None when unreadable). Every surface's exam or held-out material is part of the
+    one exam read (``exam_material``), so a source passage's protection is in it too."""
+
+    from learnloop import held_grades
+
+    withheld = withheld_items(vault, repository)
+    reasons = None
+    if withheld.available and withheld.exam is not None:
+        reasons = (tuple(sorted(withheld.reasons.items())), _material_key(withheld.exam.material),
+                   _material_key(withheld.exam.held_out))
+    ids = sorted({str(attempt_id) for attempt_id in attempt_ids if attempt_id})
+    try:
+        held: tuple[str, ...] | None = tuple(sorted(held_grades.held_attempt_ids(repository, ids))) if ids else ()
+    except Exception:  # noqa: BLE001 - unreadable holds fail closed (protection_unchanged)
+        _LOG.warning("learner protection: held grades not read", exc_info=True)
+        held = None
+    return reasons, held
+
+
+def protection_unchanged(before: tuple[Any, Any], after: tuple[Any, Any]) -> bool:
+    """Whether a prompt built under ``before`` may be sent again under ``after``: both read and equal. Any difference
+    counts, even on an item the prompt does not show, because protection is read whole and fails closed."""
+
+    return None not in before and None not in after and before == after
+
+
+class ProtectionChanged(AIProviderUnavailable):
+    """The protection read before a model's first request changed while it was out: its prompt is not sent again,
+    and the caller fails the call as it fails an unavailable model."""
+
+
+def readmission(vault: Any, repository: Any, attempt_ids: Iterable[Any] = ()) -> Callable[[], None]:
+    """A structured call's correction check (``RecoveryAllowance.readmit``): protection is read now, before the
+    first request, and again before a correction would send the same prompt, which is refused
+    (:class:`ProtectionChanged`) unless nothing changed. A fresh request would rebuild its prompt under the new
+    protection; a correction cannot, so it must find the protection its prompt was built under."""
+
+    attempts = [str(attempt_id) for attempt_id in attempt_ids if attempt_id]
+    before = protection_snapshot(vault, repository, attempts)
+
+    def readmit() -> None:
+        if not protection_unchanged(before, protection_snapshot(vault, repository, attempts)):
+            raise ProtectionChanged("protection changed while the first answer was out: the correction is not sent")
+
+    return readmit
 
 
 # -- held grades ---------------------------------------------------------------------
@@ -696,6 +751,7 @@ __all__ = [
     "PastWork",
     "PastWorkText",
     "PinnedContract",
+    "ProtectionChanged",
     "TextRule",
     "Withheld",
     "attempt_protection",
@@ -706,6 +762,9 @@ __all__ = [
     "past_work_text",
     "pinned_contracts",
     "protection_issues",
+    "protection_snapshot",
+    "protection_unchanged",
+    "readmission",
     "statement_text",
     "withheld_items",
 ]

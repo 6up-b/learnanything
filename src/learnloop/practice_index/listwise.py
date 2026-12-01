@@ -41,6 +41,7 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores.judgments import append_judgment
 from learnloop.db.stores.practice_index import judgments_by_ids
 from learnloop.practice_index.paid import PaidCalls, PaidRoute, plan_route, resolve_client, transport_problem
+from learnloop.learner_protection import readmission
 from learnloop.practice_index.paid_contracts import validator_contract
 from learnloop.vault.models import LoadedVault
 
@@ -241,6 +242,9 @@ def judge_listwise(
             validate=validate or (lambda value: validate_all_judged(value, refs)), deadline=deadline,
             contract=validator_contract("candidate_coverage", lambda value: validate_all_judged(value, refs),
                                         "Judge every supplied candidate; negative judgments and no picks are valid."),
+            # The candidates' protection read again before a correction resends them (a caller's per-attempt
+            # ``admit`` may read its own too).
+            readmit=readmission(vault, repository),
             context=context,
         )
     except AIInterrupted:

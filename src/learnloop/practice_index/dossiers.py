@@ -317,6 +317,13 @@ def render_dossier(draft: FacetDossierDraft, neighbor_titles: dict[str, str]) ->
     }
 
 
+def readmission(vault, repository):
+    # The grounding items' protection (reserved exam pools above all) read again before a correction resends them.
+    from learnloop.learner_protection import readmission as protection_readmission
+
+    return protection_readmission(vault, repository)
+
+
 def dossier_contract():
     from learnloop.practice_index.paid_contracts import validator_contract
 
@@ -537,7 +544,7 @@ def generate_dossiers(
                         metadata={"prompt_version": DOSSIER_PROMPT_VERSION, "input_hash": input_hash,
                                   "facet_id": plan.facet_id},
                         validate=lambda draft, plan=plan: (draft, render_dossier(draft, plan.neighbor_titles)),
-                        contract=dossier_contract(),
+                        contract=dossier_contract(), readmit=readmission(vault, repository),
                     )
                 except AIInterrupted:
                     raise

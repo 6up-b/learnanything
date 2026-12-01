@@ -23,25 +23,49 @@ def test_empty_generation_gets_one_correction_before_progress_is_saved(tmp_path)
     assert len(client.requests) == 2
 
 
-@pytest.mark.parametrize("cancel", [False, True])
-def test_failed_generation_never_marks_empty_passages_done(tmp_path, cancel):
+def test_a_cancelled_correction_marks_nothing_done(tmp_path):
     stopped = []
     repo, vault, bad, good, run = generation_case(tmp_path, cancelled=lambda: bool(stopped))
-    client = AnswerSequence(bad, bad, good, after_send=(lambda: stopped.append(True)) if cancel else None)
+    client = AnswerSequence(bad, bad, good, after_send=lambda: stopped.append(True))
     result = run(client)
-    assert result["status"] == ("cancelled" if cancel else "failed")
+    assert result["status"] == "cancelled"
     assert result["passages_written"] == result["questions_written"] == 0
-    assert len(client.requests) == (1 if cancel else 2)
+    assert len(client.requests) == 1
     directory = D.data_dir(tmp_path / "data", "synthetic", vault)
     assert D.done_passages(directory) == set()
 
 
-def test_generation_correction_is_refused_by_the_existing_dollar_budget(tmp_path):
+def first_passage_only(good):
+    return good.model_copy(update={"passages": good.passages[:1]})
+
+
+@pytest.mark.parametrize("budgeted", [False, True])
+def test_a_still_uncovered_answer_keeps_its_covered_passages_as_before(tmp_path, budgeted):
+    # After the correction (or when the dollar budget refuses it) the last answer goes through the old filter: the
+    # covered passage's questions and every supplied passage's progress are written, as for every answer before.
     repo, vault, bad, good, run = generation_case(tmp_path)
-    client = AnswerSequence(bad, good, input_tokens=10**10)
+    partial = first_passage_only(good)
+    client = AnswerSequence(partial, partial, good, input_tokens=10**10 if budgeted else 100)
     result = run(client)
-    assert result["status"] == "capped"
-    assert len(client.requests) == 1
-    assert result["questions_written"] == result["passages_written"] == 0
+    assert result["status"] == "complete"
+    assert len(client.requests) == (1 if budgeted else 2)
+    assert result["questions_written"] == 1
+    assert result["passages_written"] == len(good.passages) == result["passages"]["planned"]
+    directory = D.data_dir(tmp_path / "data", "synthetic", vault)
+    assert len(D.done_passages(directory)) == len(good.passages)
     roots = [r for r in receipts(repo, D.TASK) if r["parent_call_id"] is None]
-    assert len(roots) == 1 and roots[0]["status"] == "failed"
+    assert {r["error_type"] for r in roots} == {"ContractRejected"}
+
+
+def test_a_saved_uncovered_answer_is_reused_free(tmp_path):
+    # A raw checkpoint whose progress write never happened goes through the old filter on resume, never bought again.
+    repo, vault, bad, good, run = generation_case(tmp_path)
+    partial = first_passage_only(good)
+    assert run(AnswerSequence(partial, partial))["questions_written"] == 1
+    directory = D.data_dir(tmp_path / "data", "synthetic", vault)
+    for name in ("queries.jsonl", "passages.jsonl"):
+        (directory / name).unlink()
+    client = AnswerSequence(good)
+    result = run(client)
+    assert client.requests == [] and result["questions_written"] == 1
+    assert result["passages_written"] == len(good.passages)

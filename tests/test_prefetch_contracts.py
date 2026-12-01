@@ -91,3 +91,27 @@ def test_prefetch_keeps_both_provider_schema_repairs_inside_two_operations(tmp_p
     assert len(roots) == 2
     with repo.connection() as conn:
         assert conn.execute("SELECT COUNT(*) FROM model_call_receipts WHERE parent_call_id IS NOT NULL").fetchone()[0] == 4
+
+
+def test_a_saved_first_answer_from_before_the_correction_owes_only_the_correction(tmp_path):
+    # The old two rounds saved the first round's answer whatever it was: a rerun reads it free and, since it fails,
+    # owes one request in the second round's slot, the correction, never the first prompt again.
+    from learnloop.ai.errors import AIProviderUnavailable
+    from learnloop.figures import routes as R
+
+    _paths, repo, vault = make_vault(tmp_path)
+    probe = AnswerSequence(AIProviderUnavailable("offline"))
+    probe.provider_type = "chatgpt_plan"
+    with pytest.raises(AIProviderUnavailable):
+        PF.judge_section(env_for(vault, repo, judge=probe), EXTRACTION, "u54")
+    [first] = [request.prompt for request in probe.requests]
+    bad = PF.PrefetchSectionOutputV1(blocks=[PF.PrefetchBlockV1(block="unknown", goal="", p_open=.5)])
+    old = AnswerSequence(bad)
+    old.provider_type = "chatgpt_plan"
+    old_route = R.FigureRoute(vault, repo, PF.JUDGE_TASK, client=old, envelope=None, owner_id="before", max_calls=1)
+    assert old_route.ask(first, PF.PrefetchSectionOutputV1) == bad
+    client = AnswerSequence(PF.PrefetchSectionOutputV1(blocks=[]), PF.PrefetchSectionOutputV1(blocks=[]))
+    client.provider_type = "chatgpt_plan"
+    assert PF.judge_section(env_for(vault, repo, judge=client), EXTRACTION, "u54") == []
+    [sent] = client.requests
+    assert sent.prompt.startswith(first + "\n\nThe previous answer failed validation: prefetch_answer.")

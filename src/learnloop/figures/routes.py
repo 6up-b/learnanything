@@ -585,8 +585,17 @@ class FigureRoute:
             return self.calls.last_resolved_model
         return getattr(self.client, "model", None) or self.route.model
 
-    def ask_checked(self, prompt: str, result_model: type[WireModel], *, contract, admit) -> Any:
-        """Use this route's remaining attempts for a shared correction, without an outer retry."""
+    def saved(self, prompt: str, result_model: type[WireModel]) -> Any:
+        """The answer ``prompt`` was already paid for on this route, read only (``PaidCalls.saved_answer``)."""
+        self.resolve()
+        assert self.calls is not None
+        return self.calls.saved_answer(purpose=self.task, prompt=prompt, result_model=result_model,
+                                       output_tokens=self.route.output_tokens)
+
+    def ask_checked(self, prompt: str, result_model: type[WireModel], *, contract, admit,
+                    owed: str | None = None) -> Any:
+        """Use this route's remaining attempts for a shared correction, without an outer retry (``owed``: the
+        saved first answer already failed that predicate, so the correction goes first, ``PaidCalls.call``)."""
         client = self.resolve()
         problem = self.problem()
         if problem is not None:
@@ -601,7 +610,7 @@ class FigureRoute:
             with spend_envelopes(self.envelope):
                 return self.calls.call(client, purpose=self.task, prompt=prompt, result_model=result_model,
                                        output_tokens=self.route.output_tokens, metadata={}, isolated=True,
-                                       contract=contract, retry_failures=False)
+                                       contract=contract, retry_failures=False, owed=owed)
         finally:
             self.made += self.calls.budget.used.calls - before
 

@@ -142,16 +142,22 @@ def test_one_deadline_bounds_correction(repository, monkeypatch, elapsed):
         assert [r.timeout_seconds for r in client.requests] == [10, 7]
 
 
-def test_invalid_checkpoint_and_old_completed_receipt_are_not_reused(repository):
+@pytest.mark.parametrize("saved", ["checkpoint", "receipt"])
+def test_a_saved_answer_the_contract_rejects_is_reused_free(repository, saved):
+    # Reuse goes through the caller's own validate alone: an answer already paid for never becomes a request.
     empty = RP.ReadingPathOutputV1(sections=[])
     client = AnswerSequence(empty, one_section())
     calls, kwargs = paid_case(repository, client)
     assert calls.call(client, **{**kwargs, "contract": None}) == empty
+    if saved == "receipt":
+        key = calls.checkpoint_key(purpose=kwargs["purpose"], prompt=kwargs["prompt"],
+                                   result_model=kwargs["result_model"], output_tokens=kwargs["output_tokens"])
+        repository.discard_model_checkpoint(key, result=repository.model_checkpoint(key)["result"])
     resumed, _ = paid_case(repository, client)
-    assert resumed.call(client, **kwargs) == one_section()
-    assert len(client.requests) == 2
-    assert client.requests[1].prompt == kwargs["prompt"]
-    assert resumed.totals.recovered == 0
+    assert resumed.call(client, **kwargs) == empty
+    assert len(client.requests) == 1 and resumed.budget.used.calls == 0
+    assert resumed.totals.recovered == 1
+    assert resumed.totals.recovered_from_receipts == (saved == "receipt")
 
 
 def test_correction_receipt_recovers_after_checkpoint_write_failure(repository, monkeypatch):
@@ -242,10 +248,11 @@ def test_a_saved_answer_is_reused_free_without_the_contract(repository):
 
 @pytest.mark.parametrize("kind", ["reading", "deliverable"])
 def test_daily_envelope_refuses_correction_and_keeps_first_usage(tmp_path, kind):
+    # The refused correction leaves the first answer, defaulted and published, as before the correction existed.
     repository, good, empty, judge, _prompt, purpose = path_case(tmp_path / "vault", kind, cap=0.03)
     client = AnswerSequence(empty, good, input_tokens=25_000)
     result = judge(client)
-    assert (result.status, result.reason) == ("unavailable", "capped")
+    assert result.status == "ready"
     assert len(client.requests) == 1
     rows = receipts(repository, purpose)
     assert len(rows) == 2

@@ -436,8 +436,26 @@ def _ask(route: R.FigureRoute, prompt: Callable[[list[str]], str], result_model:
         "Provide a nonblank figure goal and a probability in [0, 1]."
     )
     contract = contract_of(Predicate("prefetch_answer", lambda answer: validate(answer) is None, requirement))
+    first = prompt([])
+    owed = None
     try:
-        return route.ask_checked(prompt([]), result_model, contract=contract, admit=admit)
+        # Answers paid for before the correction existed go through the old two rounds, free: the first prompt's
+        # saved answer, then, when it fails, the second round's (told the first's problem). Only a first answer that
+        # fails with no second one saved owes a request: the correction, in the second round's slot.
+        admit()
+        saved = route.saved(first, result_model)
+        if saved is not None:
+            problem = validate(saved)
+            if problem is None:
+                return saved
+            admit()
+            legacy = route.saved(prompt([problem]), result_model)
+            if legacy is not None:
+                if validate(legacy) is None:
+                    return legacy
+                raise JudgeUnavailable("invalid_output", f"{JUDGE_TASK} gave no usable answer.")
+            owed = contract[0].name
+        return route.ask_checked(first, result_model, contract=contract, admit=admit, owed=owed)
     except R.FigureUnavailable as exc:
         raise JudgeUnavailable(exc.reason, exc.message) from exc
     except AIInvalidOutput as exc:

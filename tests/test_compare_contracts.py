@@ -37,29 +37,30 @@ def test_empty_comparison_is_corrected_before_publication(tmp_path, by_point):
 
 
 @pytest.mark.parametrize("by_point", [False, True])
-def test_twice_empty_comparison_fails_without_publication(tmp_path, by_point):
+def test_twice_empty_comparison_is_published_as_before(tmp_path, by_point):
+    # After the correction the last answer goes through quote verification and publication, as every answer did
+    # before the correction existed; it is saved, so a rerun pays nothing.
     _vault, repository, empty, run = comparison_case(tmp_path / "vault", by_point)
     client = ComparisonSequence(empty, empty, "good")
     result = run(client)
-    assert result.status == "failed: AIInvalidOutput"
-    assert result.comparison_id is None and len(client.requests) == 2
-    assert len(client.answers) == 1
+    assert result.status == "ok" and result.comparison_id is not None
+    assert len(client.requests) == 2 and len(client.answers) == 1
     with repository.connection() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM source_comparisons").fetchone()[0] == 0
-        assert connection.execute("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose='source_compare'").fetchone()[0] == 0
+        assert connection.execute("SELECT COUNT(*) FROM source_comparisons").fetchone()[0] == 1
+        assert connection.execute("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose='source_compare'").fetchone()[0] == 1
     assert all(r["status"] == "failed" for r in receipts(repository, "source_compare")
                if r["parent_call_id"] is None)
 
 
-def test_twice_omitted_steps_never_publish_a_check_or_take_third_slot(tmp_path):
+def test_twice_omitted_steps_publish_the_check_as_before_without_a_third_slot(tmp_path):
     _vault, repository, _session, _steps, empty, good, run = check_case(tmp_path)
     client = AnswerSequence(empty, empty, good)
     result = run(client)
-    assert (result.status, result.reason) == ("unavailable", "check_failed")
+    assert result.status == "ready"
     assert len(client.requests) == 2 and len(client.answers) == 1
     with repository.connection() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM help_assists WHERE assist_kind='check'").fetchone()[0] == 0
-        assert connection.execute("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose='workbench_check'").fetchone()[0] == 0
+        assert connection.execute("SELECT COUNT(*) FROM help_assists WHERE assist_kind='check'").fetchone()[0] == 1
+        assert connection.execute("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose='workbench_check'").fetchone()[0] == 1
 
 
 def test_workbench_correction_cannot_exceed_session_cap(tmp_path):
@@ -67,7 +68,8 @@ def test_workbench_correction_cannot_exceed_session_cap(tmp_path):
     vault.config.workbench.max_calls_per_session = 1
     client = AnswerSequence(empty, good)
     result = run(client)
-    assert (result.status, result.reason) == ("unavailable", "session_capped")
+    # The cap refuses the correction; the first answer is the check, as before the correction existed.
+    assert result.status == "ready"
     assert len(client.requests) == WC.session_calls(repository, session) == 1
     assert len(receipts(repository, "workbench_check")) == 2
 
@@ -103,10 +105,8 @@ def test_daily_envelope_refuses_correction_but_keeps_first_spend(tmp_path, kind)
         purpose = "source_compare"
     result = run(client)
     assert len(client.requests) == 1
-    if kind == "check":
-        assert (result.status, result.reason) == ("unavailable", "capped")
-    else:
-        assert result.status.startswith("over_budget:")
+    # The refused correction leaves the first answer, published as before the correction existed.
+    assert result.status == ("ready" if kind == "check" else "ok")
     rows = receipts(repository, purpose)
     root = next(r for r in rows if r["parent_call_id"] is None)
     physical = next(r for r in rows if r["parent_call_id"] is not None)
@@ -126,12 +126,16 @@ def test_workbench_cancellation_before_correction_sends_nothing_more(tmp_path):
 
 @pytest.mark.parametrize("failure", [AIInvalidOutput("malformed"), AIProviderUnavailable("offline"),
                                     AIInterrupted("cancelled")])
-def test_source_failed_correction_keeps_existing_failure_category(tmp_path, failure):
+def test_a_failed_source_correction_leaves_the_first_answer(tmp_path, failure):
+    # The correction was the only new request: its failure ends where the first answer did before (published),
+    # except a cancellation, the caller's own stop.
     _vault, repository, empty, run = comparison_case(tmp_path / "vault")
     client = ComparisonSequence(empty, failure, "good")
     result = run(client)
-    expected = "cancelled" if isinstance(failure, AIInterrupted) else f"failed: {type(failure).__name__}"
-    assert result.status == expected and result.comparison_id is None
+    if isinstance(failure, AIInterrupted):
+        assert result.status == "cancelled" and result.comparison_id is None
+    else:
+        assert result.status == "ok" and result.comparison_id is not None
     assert len(client.requests) == 2
     roots = [r for r in receipts(repository, "source_compare") if r["parent_call_id"] is None]
     assert [r["status"] for r in roots] == ["failed", "interrupted" if isinstance(failure, AIInterrupted) else "failed"]
@@ -177,7 +181,7 @@ def test_workbench_accounting_identity_and_receipt_recovery(tmp_path):
     assert resumed.calls.budget.used.calls == 0 and len(client.requests) == 2
 
 
-def test_workbench_invalid_checkpoint_and_completed_receipt_are_not_reused(tmp_path):
+def test_a_saved_workbench_answer_the_contract_rejects_is_reused_free(tmp_path):
     vault, repository, session, steps, empty, good, _run = check_case(tmp_path)
     client = AnswerSequence(empty, good)
     kwargs = dict(assist_id="stable-request")
@@ -188,9 +192,9 @@ def test_workbench_invalid_checkpoint_and_completed_receipt_are_not_reused(tmp_p
 
     assert route().ask("Read supplied steps 1 and 2.", **kwargs) == empty
     resumed = route()
-    assert resumed.ask("Read supplied steps 1 and 2.", **kwargs, contract=check_contract(steps)) == good
-    assert resumed.calls.totals.recovered == 0
-    assert len(client.requests) == 2 and client.requests[0].prompt == client.requests[1].prompt
+    assert resumed.ask("Read supplied steps 1 and 2.", **kwargs, contract=check_contract(steps)) == empty
+    assert resumed.calls.totals.recovered == 1
+    assert len(client.requests) == 1
 
 
 @pytest.mark.parametrize("by_point", [False, True])
@@ -320,7 +324,7 @@ def test_check_correction_uses_remaining_configured_deadline(tmp_path, monkeypat
     result = run(client)
     assert client.requests[0].timeout_seconds is None
     if elapsed > 10:
-        assert (result.status, result.reason) == ("unavailable", "check_failed")
+        assert result.status == "ready"
         assert len(client.requests) == 1
         assert len(receipts(repository, "workbench_check")) == 2
     else:

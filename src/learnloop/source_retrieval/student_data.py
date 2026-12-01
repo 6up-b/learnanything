@@ -608,7 +608,10 @@ def generate(vault: LoadedVault, repository: Repository, *, space_id: str, bank_
             try:
                 answer = calls.call(client, purpose=TASK, prompt=prompt, result_model=GeneratedQuestionsV1,
                                     output_tokens=OUTPUT_TOKENS, metadata={"owner_id": space_id},
-                                    candidates=len(batch), contract=generation_contract(refs))
+                                    candidates=len(batch), contract=generation_contract(refs),
+                                    # Still uncovered after the correction: ``validated`` below keeps the covered
+                                    # passages' questions and progress, as for every answer before the correction.
+                                    incomplete="default")
             except AIInterrupted as exc:
                 status, out["reason"] = "cancelled", str(exc)
                 break
