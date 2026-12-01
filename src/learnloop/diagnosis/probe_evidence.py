@@ -18,7 +18,6 @@ from learnloop.db.stores.probes import ProbeEpisodeRecord
 from learnloop.diagnosis.probe_families import (
     APPROVED_DIAGNOSTIC_GRADING_SOURCES,
     CompiledInstrument,
-    InstrumentCard,
     classify_outcome,
     instrument_observation_likelihoods,
     record_real_observation_counts,
@@ -31,7 +30,8 @@ from learnloop.diagnosis.probe_episodes import (
     EXPOSURE_JUDGED,
     _bayes_update,
     _entropy,
-    _fired_error_types,
+    _evidence_weight,
+    _graded_outcome,
     _item_max_points,
     _resolved_slot_map_from_snapshot,
     answer_exposure,
@@ -572,49 +572,10 @@ def _record_presentation_observation(
         return
 
     persisted_attempt = repository.fetch_practice_attempt(attempt_id) or {}
-    # "I don't know" is an observation outcome, not an attempt channel.  Keep
-    # the committed probe type for eligibility, but feed the explicit outcome
-    # to the deterministic signature matcher so replay selects `unanswered`.
-    # An empty "I'm stuck" answer (mvp-0.13) answered nothing either, so it
-    # is the same `unanswered` observation; a stuck answer WITH text is
-    # classified from its grade like any other.
-    empty_stuck = bool(persisted_attempt.get("declared_stuck")) and not str(
-        persisted_attempt.get("learner_answer_md") or ""
-    ).strip()
-    outcome_attempt_type = (
-        "dont_know"
-        if persisted_attempt.get("declared_dont_know") or empty_stuck
-        else attempt_type
+    outcome, structured_trace, trace_mass = _graded_outcome(
+        vault, repository, presentation, instrument,
+        attempt_id=attempt_id, practice_item_id=practice_item_id, attempt_type=attempt_type,
     )
-    outcome = classify_outcome(
-        instrument,
-        rubric_score=_attempt_rubric_score(repository, attempt_id),
-        max_points=_item_max_points(vault, practice_item_id),
-        attempt_type=outcome_attempt_type,
-        fired_error_types=_fired_error_types(repository, attempt_id),
-    )
-
-    # §8.2 long-form structured trace: when the card declares ordered
-    # obligations, criterion-level grading evidence localizes the first
-    # invalid step, preserves the correct prefix, marks dependent downstream
-    # obligations unassessable, and bounds the response's evidence mass.
-    structured_trace = None
-    trace_mass: float | None = None
-    trace_result = _assess_longform_trace(
-        vault,
-        repository,
-        presentation,
-        instrument,
-        attempt_id=attempt_id,
-        practice_item_id=practice_item_id,
-        attempt_type=attempt_type,
-    )
-    if trace_result is not None:
-        trace, trace_outcome = trace_result
-        structured_trace = trace.as_dict()
-        trace_mass = trace.assessable_mass
-        if trace_outcome is not None:
-            outcome = trace_outcome
 
     likelihoods = instrument_observation_likelihoods(instrument, slot_map, outcome)
 
@@ -638,17 +599,7 @@ def _record_presentation_observation(
     # repair, while the discriminating observation refuses it outright.
     exposed = ANSWER_EXPOSED in contamination
 
-    episode_config = vault.config.probe.episode
-    weight = episode_config.contaminated_evidence_weight if contaminated else 1.0
-    # §7.7 bounded task evidence mass: dialogue microprobe turns within one
-    # block share the family's total mass; each turn's likelihood is damped by
-    # its committed share so the block cannot exceed one task's evidence.
-    task_evidence_share = float(presentation.selection_components.get("task_evidence_share", 1.0))
-    weight = min(weight, max(min(task_evidence_share, 1.0), 0.0))
-    if trace_mass is not None:
-        # §8.2: a multi-obligation response is one instrument — its update is
-        # bounded by the assessable share of the task's fixed evidence mass.
-        weight = min(weight, max(min(trace_mass, 1.0), 0.0))
+    weight = _evidence_weight(vault, presentation, contaminated=contaminated, trace_mass=trace_mass)
     if exposed:
         weight = 0.0
         posterior_after = dict(posterior_before)
@@ -761,59 +712,52 @@ def _record_presentation_observation(
         )
 
 
-def _attempt_rubric_score(repository: Repository, attempt_id: str) -> int | None:
-    attempt = repository.fetch_practice_attempt(attempt_id)
-    if attempt is None:
-        return None
-    return attempt.get("rubric_score")
+def reproject_revised_beliefs(
+    vault: LoadedVault, repository: Repository, attempt_ids: Iterable[str], *, clock: Clock | None = None,
+) -> int:
+    """At mvp-0.79, persist again the misconception marginals (``persist_episode_beliefs``) of the episode each
+    presented answer of ``attempt_ids`` belongs to, after a grading revision of it; returns how many episodes. Below
+    the tag nothing (a revision moved no belief there).
+
+    An episode is persisted only when it is its learning object's latest: the stored marginals are keyed by learning
+    object, and a later episode's posterior never reads an earlier episode's answers, so persisting the earlier one
+    would overwrite the later one's belief with an older episode's."""
+
+    from learnloop.algorithm_versions import revised_probe_readings_on
+
+    if not revised_probe_readings_on(vault.config):
+        return 0
+    episodes: dict[str, ProbeEpisodeRecord] = {}
+    for attempt_id in attempt_ids:
+        attempt = repository.fetch_practice_attempt(str(attempt_id)) or {}
+        presentation_id = attempt.get("probe_presentation_id")
+        if not presentation_id or repository.probe_observation_for_attempt(str(attempt_id)) is None:
+            continue
+        presentation = repository.probe_presentation(str(presentation_id))
+        episode = repository.probe_episode(presentation.probe_episode_id) if presentation is not None else None
+        if episode is None or episode.id in episodes:
+            continue
+        on_object = repository.probe_episodes_for_learning_object(episode.learning_object_id)
+        if on_object and on_object[-1].id == episode.id:
+            episodes[episode.id] = episode
+    for episode in episodes.values():
+        posterior = episode_posterior(vault, repository, episode)
+        if posterior is not None:
+            persist_episode_beliefs(vault, repository, episode, posterior, clock=clock)
+    return len(episodes)
 
 
-def _assess_longform_trace(
-    vault: LoadedVault,
-    repository: Repository,
-    presentation: ProbePresentationRecord,
-    instrument: CompiledInstrument,
-    *,
-    attempt_id: str,
-    practice_item_id: str,
-    attempt_type: str,
-):
-    """Assess the §8.2 structured trace for a long-form response, or None when
-    the presentation's card declares no obligations (microprobes)."""
+def reproject_every_revised_belief(vault: LoadedVault, repository: Repository, *, clock: Clock | None = None) -> int:
+    """:func:`reproject_revised_beliefs` over every presented answer whose first grade a later write replaced: the
+    upgrade to mvp-0.79 brings the stored marginals of the episodes holding one to what the tag reads."""
 
-    from learnloop.diagnosis.longform_trace import (
-        assess_trace,
-        classify_trace_outcome,
-        obligations_from_bindings,
-        outcomes_from_grading_evidence,
-    )
+    from learnloop.grading_epochs import graded_more_than_once
 
-    if attempt_type != "diagnostic_probe":
-        return None
-    if presentation.instrument_card_id is None or presentation.instrument_card_version is None:
-        return None
-    card_record = repository.probe_instrument_card(
-        presentation.instrument_card_id, presentation.instrument_card_version
-    )
-    if card_record is None:
-        return None
-    card = InstrumentCard.from_dict(card_record.card)
-    obligations = obligations_from_bindings(card.bindings)
-    if not obligations:
-        return None
-    item = vault.practice_items.get(practice_item_id)
-    rubric = vault.rubric_for_item(item) if item is not None else None
-    criteria_max = {
-        criterion.id: float(criterion.points) for criterion in (rubric.criteria if rubric else [])
-    }
-    outcomes = outcomes_from_grading_evidence(
-        obligations, repository.fetch_grading_evidence(attempt_id), criteria_max
-    )
-    trace = assess_trace(
-        obligations, outcomes, total_task_evidence_mass=instrument.total_task_evidence_mass
-    )
-    trace_outcome = classify_trace_outcome(trace, obligations, instrument.outcome_alphabet)
-    return trace, trace_outcome
+    revised = [
+        attempt_id for attempt_id in repository.probe_observation_attempt_ids()
+        if graded_more_than_once(repository.fetch_grading_evidence(attempt_id, include_superseded=True))
+    ]
+    return reproject_revised_beliefs(vault, repository, revised, clock=clock)
 
 
 def _observation_features(

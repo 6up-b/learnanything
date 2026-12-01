@@ -93,6 +93,12 @@ def grading_adjudicate(
                 revised = adj["evidence_revision"]["status"] == "revised"
                 replay_learning_object(loaded, repository, attempt["learning_object_id"],
                                        applying_grade_to=attempt_id if revised else None)
+                if revised:
+                    # mvp-0.79: a probe answer's episode reads the revised grade at the answer's place, so its stored
+                    # misconception marginals are persisted again, in the adjudication's transaction (nothing below it).
+                    from learnloop.attempts.attempts import reproject_revised_probe_beliefs
+
+                    reproject_revised_probe_beliefs(loaded, repository, attempt_id=attempt_id)
             _require_ruling_as_head(repository, observation_id, attempt_id, adj["interpretation_id"])
     except _RulingNotHead as exc:
         typer.echo(f"Adjudication rolled back: {exc}")
