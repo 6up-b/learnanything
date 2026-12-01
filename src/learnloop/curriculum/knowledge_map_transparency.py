@@ -222,6 +222,102 @@ def progress_summary(
     }
 
 
+def _attempt_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Every attempt, oldest first, with its surprise row's posterior delta when there is one."""
+
+    if not _table_exists(connection, "practice_attempts"):
+        return []
+    if _table_exists(connection, "attempt_surprise"):
+        return _rows_as_dicts(
+            connection,
+            """
+            SELECT a.id, a.learning_object_id, a.correctness, a.hints_used, a.primed,
+                   a.evidence_facets_json, a.created_at, s.posterior_delta_json
+            FROM practice_attempts a
+            LEFT JOIN attempt_surprise s ON s.attempt_id = a.id
+            ORDER BY a.created_at ASC, a.id ASC
+            """,
+        )
+    return _rows_as_dicts(
+        connection,
+        """
+        SELECT id, learning_object_id, correctness, hints_used, primed,
+               evidence_facets_json, created_at, NULL AS posterior_delta_json
+        FROM practice_attempts
+        ORDER BY created_at ASC, id ASC
+        """,
+    )
+
+
+def _facet_canonical_state(
+    connection: sqlite3.Connection,
+    cutoff_iso: str,
+    facet_ids: set[str],
+    current_demo: set[str],
+    before_demo: set[str],
+) -> dict[str, float]:
+    """The facets' current recall from ``facet_recall_state`` (returned), and their certification from
+    ``facet_capability_evidence`` (added to the demonstrated sets); every facet seen joins ``facet_ids``."""
+
+    recall_current: dict[str, float] = {}
+    if _table_exists(connection, "facet_recall_state"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT facet_id, recall_alpha, recall_beta, independent_evidence_mass
+            FROM facet_recall_state
+            WHERE practice_item_id IS NULL
+            """,
+        ):
+            fid = str(row["facet_id"])
+            facet_ids.add(fid)
+            alpha = float(row["recall_alpha"] or 1.0)
+            beta = float(row["recall_beta"] or 1.0)
+            mass = float(row["independent_evidence_mass"] or 0.0)
+            if mass > 0.0 and (alpha + beta) > 0.0:
+                recall_current[fid] = alpha / (alpha + beta)
+
+    if _table_exists(connection, "facet_capability_evidence"):
+        for row in _rows_as_dicts(
+            connection,
+            """
+            SELECT facet_id, certification_credit, updated_at
+            FROM facet_capability_evidence
+            """,
+        ):
+            fid = str(row["facet_id"])
+            facet_ids.add(fid)
+            if float(row["certification_credit"] or 0.0) >= _CERTIFIED_CREDIT:
+                current_demo.add(fid)
+                if str(row["updated_at"]) <= cutoff_iso:
+                    before_demo.add(fid)
+    return recall_current
+
+
+def _beta_depth(stats: list[float] | None) -> float:
+    if not stats or stats[1] <= 0.0:
+        return 0.0
+    pos, total = stats
+    # Smooth Beta(1, 1) posterior mean weighted by visibility = n / (n + 1.2)
+    mean = (1.0 + pos) / (2.0 + total)
+    vis = total / (total + 1.2)
+    return round(mean * vis, 4)
+
+
+def _delta_entry(entity_id: str, vault: Any, before: float, current: float, was_demo: bool,
+                 now_demo: bool) -> dict[str, Any]:
+    return {
+        "id": entity_id,
+        "title": _title_for(entity_id, vault),
+        "before_depth": before,
+        "current_depth": current,
+        "delta": round(current - before, 4),
+        "before_demonstrated": was_demo,
+        "current_demonstrated": now_demo,
+        "newly_demonstrated": now_demo and not was_demo,
+    }
+
+
 def delta_snapshot(
     connection: sqlite3.Connection,
     window_days: int = 7,
@@ -250,32 +346,7 @@ def delta_snapshot(
     lo_current_demo: set[str] = set()
     lo_ids: set[str] = set()
 
-    # Reconstruct LO trajectory from attempt_surprise + practice_attempts.
-    if _table_exists(connection, "practice_attempts"):
-        has_surprise = _table_exists(connection, "attempt_surprise")
-        if has_surprise:
-            attempt_rows = _rows_as_dicts(
-                connection,
-                """
-                SELECT a.id, a.learning_object_id, a.correctness, a.hints_used, a.primed,
-                       a.evidence_facets_json, a.created_at, s.posterior_delta_json
-                FROM practice_attempts a
-                LEFT JOIN attempt_surprise s ON s.attempt_id = a.id
-                ORDER BY a.created_at ASC, a.id ASC
-                """,
-            )
-        else:
-            attempt_rows = _rows_as_dicts(
-                connection,
-                """
-                SELECT id, learning_object_id, correctness, hints_used, primed,
-                       evidence_facets_json, created_at, NULL AS posterior_delta_json
-                FROM practice_attempts
-                ORDER BY created_at ASC, id ASC
-                """,
-            )
-    else:
-        attempt_rows = []
+    attempt_rows = _attempt_rows(connection)
 
     # Also track per-facet replay counts for before vs current.
     facet_before_stats: dict[str, list[float]] = {}  # [pos_sum, total_count]
@@ -360,88 +431,22 @@ def delta_snapshot(
             lo_before_depth[lo_str] = sum(scores) / len(scores)
 
     # Supplement facet current depth and certification from canonical tables.
-    facet_recall_current: dict[str, float] = {}
-    if _table_exists(connection, "facet_recall_state"):
-        for row in _rows_as_dicts(
-            connection,
-            """
-            SELECT facet_id, recall_alpha, recall_beta, independent_evidence_mass
-            FROM facet_recall_state
-            WHERE practice_item_id IS NULL
-            """,
-        ):
-            fid = str(row["facet_id"])
-            facet_ids.add(fid)
-            alpha = float(row["recall_alpha"] or 1.0)
-            beta = float(row["recall_beta"] or 1.0)
-            mass = float(row["independent_evidence_mass"] or 0.0)
-            if mass > 0.0 and (alpha + beta) > 0.0:
-                facet_recall_current[fid] = alpha / (alpha + beta)
+    facet_recall_current = _facet_canonical_state(connection, cutoff_iso, facet_ids, facet_current_demo,
+                                                  facet_before_demo)
 
-    if _table_exists(connection, "facet_capability_evidence"):
-        for row in _rows_as_dicts(
-            connection,
-            """
-            SELECT facet_id, certification_credit, updated_at
-            FROM facet_capability_evidence
-            """,
-        ):
-            fid = str(row["facet_id"])
-            facet_ids.add(fid)
-            if float(row["certification_credit"] or 0.0) >= _CERTIFIED_CREDIT:
-                facet_current_demo.add(fid)
-                if str(row["updated_at"]) <= cutoff_iso:
-                    facet_before_demo.add(fid)
-
-    def _beta_depth(stats: list[float] | None) -> float:
-        if not stats or stats[1] <= 0.0:
-            return 0.0
-        pos, total = stats
-        # Smooth Beta(1, 1) posterior mean weighted by visibility = n / (n + 1.2)
-        mean = (1.0 + pos) / (2.0 + total)
-        vis = total / (total + 1.2)
-        return round(mean * vis, 4)
-
-    lo_entries: list[dict[str, Any]] = []
-    for lo_str in sorted(lo_ids):
-        before = round(float(lo_before_depth.get(lo_str, 0.0)), 4)
-        current = round(float(lo_current_depth.get(lo_str, 0.0)), 4)
-        was_demo = lo_str in lo_before_demo
-        now_demo = lo_str in lo_current_demo
-        lo_entries.append(
-            {
-                "id": lo_str,
-                "title": _title_for(lo_str, vault),
-                "before_depth": before,
-                "current_depth": current,
-                "delta": round(current - before, 4),
-                "before_demonstrated": was_demo,
-                "current_demonstrated": now_demo,
-                "newly_demonstrated": now_demo and not was_demo,
-            }
-        )
-
-    facet_entries: list[dict[str, Any]] = []
-    for fid in sorted(facet_ids):
-        before = _beta_depth(facet_before_stats.get(fid))
-        if fid in facet_recall_current:
-            current = round(facet_recall_current[fid], 4)
-        else:
-            current = _beta_depth(facet_current_stats.get(fid))
-        was_demo = fid in facet_before_demo
-        now_demo = fid in facet_current_demo
-        facet_entries.append(
-            {
-                "id": fid,
-                "title": _title_for(fid, vault),
-                "before_depth": before,
-                "current_depth": current,
-                "delta": round(current - before, 4),
-                "before_demonstrated": was_demo,
-                "current_demonstrated": now_demo,
-                "newly_demonstrated": now_demo and not was_demo,
-            }
-        )
+    lo_entries = [
+        _delta_entry(lo_str, vault, round(float(lo_before_depth.get(lo_str, 0.0)), 4),
+                     round(float(lo_current_depth.get(lo_str, 0.0)), 4), lo_str in lo_before_demo,
+                     lo_str in lo_current_demo)
+        for lo_str in sorted(lo_ids)
+    ]
+    facet_entries = [
+        _delta_entry(fid, vault, _beta_depth(facet_before_stats.get(fid)),
+                     round(facet_recall_current[fid], 4) if fid in facet_recall_current
+                     else _beta_depth(facet_current_stats.get(fid)),
+                     fid in facet_before_demo, fid in facet_current_demo)
+        for fid in sorted(facet_ids)
+    ]
 
     return {
         "window_days": window,
@@ -450,6 +455,125 @@ def delta_snapshot(
         "facets": facet_entries,
         "learning_objects": lo_entries,
     }
+
+
+def _receipt_indexes(
+    connection: sqlite3.Connection, target: str,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], set[str], dict[str, dict[str, Any]], set[str]]:
+    """What a receipt timeline joins its attempts to: the pad submissions (all, and by attempt), the spoken blocks,
+    the check administrations by attempt, and the attempts whose trace exercised ``target``."""
+
+    pad_subs_by_attempt: dict[str, dict[str, Any]] = {}
+    all_pad_subs: list[dict[str, Any]] = []
+    if _table_exists(connection, "pad_block_submissions"):
+        all_pad_subs = _rows_as_dicts(
+            connection,
+            """
+            SELECT submission_id, block_id, version_id, pad_id, submitted_as,
+                   practice_item_id, attempt_id, teach_back_id, created_at
+            FROM pad_block_submissions
+            ORDER BY created_at ASC, submission_id ASC
+            """,
+        )
+        for sub in all_pad_subs:
+            if sub.get("attempt_id"):
+                pad_subs_by_attempt[str(sub["attempt_id"])] = sub
+
+    spoken_block_ids: set[str] = set()
+    if _table_exists(connection, "pad_block_versions"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT DISTINCT block_id FROM pad_block_versions WHERE kind = 'spoken' AND tombstone = 0",
+        ):
+            spoken_block_ids.add(str(row["block_id"]))
+
+    check_by_attempt: dict[str, dict[str, Any]] = {}
+    if _table_exists(connection, "check_administrations"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT attempt_id, surface, cold, administration_token FROM check_administrations WHERE attempt_id IS NOT NULL",
+        ):
+            check_by_attempt[str(row["attempt_id"])] = row
+
+    trace_attempt_ids: set[str] = set()
+    if _table_exists(connection, "trace_exercised_facets"):
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT DISTINCT attempt_id FROM trace_exercised_facets WHERE facet_id = ?",
+            (target,),
+        ):
+            trace_attempt_ids.add(str(row["attempt_id"]))
+    return all_pad_subs, pad_subs_by_attempt, spoken_block_ids, check_by_attempt, trace_attempt_ids
+
+
+def _attempt_stage(row: dict[str, Any], pad_sub: dict[str, Any] | None, is_spoken: bool) -> tuple[str, str, str]:
+    """An attempt's place on the receipt timeline: its stage, symbol and label."""
+
+    attempt_type = str(row.get("attempt_type") or "practice")
+    hints = int(row.get("hints_used") or 0)
+    primed = int(row.get("primed") or 0)
+    corr = float(row["correctness"]) if row.get("correctness") is not None else None
+    is_teach_back = attempt_type == "teach_back" or (
+        pad_sub is not None and str(pad_sub.get("submitted_as") or "") == "teach_back"
+    )
+    if is_teach_back:
+        return "teach_back", "◈", "spoken teach-back" if is_spoken else "teach-back"
+    if _is_cold_pass(row):
+        return "demonstrated_cold", "●", "demonstrated cold"
+    if hints > 0 or primed > 0 or (corr is not None and corr >= 0.5):
+        return "worked_with_help", "◌", "worked with help"
+    return "attempted", "○", "attempted"
+
+
+def _standalone_submission_receipts(
+    all_pad_subs: list[dict[str, Any]],
+    seen_submission_ids: set[str],
+    spoken_block_ids: set[str],
+    target: str,
+    related_los: set[str],
+    vault: Any,
+) -> list[dict[str, Any]]:
+    """Pad submissions with no attempt row on the timeline yet (a teach-back still being graded), when they name a
+    practice item of the target."""
+
+    target_item_ids: set[str] = set()
+    if vault is not None:
+        for item_id, item in (getattr(vault, "practice_items", {}) or {}).items():
+            if getattr(item, "learning_object_id", None) in related_los or target in (
+                getattr(item, "evidence_facets", ()) or ()
+            ):
+                target_item_ids.add(str(item_id))
+
+    receipts: list[dict[str, Any]] = []
+    for sub in all_pad_subs:
+        sub_id = str(sub["submission_id"])
+        if sub_id in seen_submission_ids:
+            continue
+        item_id = str(sub.get("practice_item_id") or "")
+        if item_id and (item_id == target or item_id in target_item_ids):
+            is_spoken = str(sub.get("block_id")) in spoken_block_ids
+            is_tb = str(sub.get("submitted_as") or "") == "teach_back"
+            receipts.append(
+                {
+                    "receipt_id": f"rcpt_padsub_{sub_id}",
+                    "created_at": str(sub["created_at"]),
+                    "stage": "teach_back" if is_tb else "worked_with_help",
+                    "symbol": "◈" if is_tb else "◌",
+                    "label": ("spoken teach-back" if is_spoken else "teach-back") if is_tb else "pad submission",
+                    "surface": "pad",
+                    "attempt_id": sub.get("attempt_id"),
+                    "practice_item_id": item_id or None,
+                    "learning_object_id": target if target in related_los else None,
+                    "correctness": None,
+                    "hints_used": 0,
+                    "spoken": is_spoken,
+                    "pad_id": sub.get("pad_id"),
+                    "block_id": sub.get("block_id"),
+                    "teach_back_id": sub.get("teach_back_id"),
+                    "deep_link": f"learnloop://pad/{sub['pad_id']}/{sub['block_id']}",
+                }
+            )
+    return receipts
 
 
 def capability_receipts(
@@ -470,50 +594,8 @@ def capability_receipts(
     related_los = set(facet_to_los.get(target, set()))
     related_los.add(target)
 
-    # Index pad submissions by attempt_id for enrichment.
-    pad_subs_by_attempt: dict[str, dict[str, Any]] = {}
-    all_pad_subs: list[dict[str, Any]] = []
-    if _table_exists(connection, "pad_block_submissions"):
-        all_pad_subs = _rows_as_dicts(
-            connection,
-            """
-            SELECT submission_id, block_id, version_id, pad_id, submitted_as,
-                   practice_item_id, attempt_id, teach_back_id, created_at
-            FROM pad_block_submissions
-            ORDER BY created_at ASC, submission_id ASC
-            """,
-        )
-        for sub in all_pad_subs:
-            if sub.get("attempt_id"):
-                pad_subs_by_attempt[str(sub["attempt_id"])] = sub
-
-    # Index spoken block ids for quick detection.
-    spoken_block_ids: set[str] = set()
-    if _table_exists(connection, "pad_block_versions"):
-        for row in _rows_as_dicts(
-            connection,
-            "SELECT DISTINCT block_id FROM pad_block_versions WHERE kind = 'spoken' AND tombstone = 0",
-        ):
-            spoken_block_ids.add(str(row["block_id"]))
-
-    # Index check administrations by attempt_id for inline check surface info.
-    check_by_attempt: dict[str, dict[str, Any]] = {}
-    if _table_exists(connection, "check_administrations"):
-        for row in _rows_as_dicts(
-            connection,
-            "SELECT attempt_id, surface, cold, administration_token FROM check_administrations WHERE attempt_id IS NOT NULL",
-        ):
-            check_by_attempt[str(row["attempt_id"])] = row
-
-    # Index trace_exercised_facets matching target.
-    trace_attempt_ids: set[str] = set()
-    if _table_exists(connection, "trace_exercised_facets"):
-        for row in _rows_as_dicts(
-            connection,
-            "SELECT DISTINCT attempt_id FROM trace_exercised_facets WHERE facet_id = ?",
-            (target,),
-        ):
-            trace_attempt_ids.add(str(row["attempt_id"]))
+    all_pad_subs, pad_subs_by_attempt, spoken_block_ids, check_by_attempt, trace_attempt_ids = _receipt_indexes(
+        connection, target)
 
     receipts: list[dict[str, Any]] = []
     seen_attempt_ids: set[str] = set()
@@ -548,31 +630,10 @@ def capability_receipts(
                 seen_submission_ids.add(str(pad_sub["submission_id"]))
             check_row = check_by_attempt.get(attempt_id)
 
-            attempt_type = str(row.get("attempt_type") or "practice")
             hints = int(row.get("hints_used") or 0)
-            primed = int(row.get("primed") or 0)
             corr = float(row["correctness"]) if row.get("correctness") is not None else None
             is_spoken = bool(pad_sub and str(pad_sub.get("block_id")) in spoken_block_ids)
-            is_teach_back = attempt_type == "teach_back" or (
-                pad_sub is not None and str(pad_sub.get("submitted_as") or "") == "teach_back"
-            )
-
-            if is_teach_back:
-                stage = "teach_back"
-                symbol = "◈"
-                label = "spoken teach-back" if is_spoken else "teach-back"
-            elif _is_cold_pass(row):
-                stage = "demonstrated_cold"
-                symbol = "●"
-                label = "demonstrated cold"
-            elif hints > 0 or primed > 0 or (corr is not None and corr >= 0.5):
-                stage = "worked_with_help"
-                symbol = "◌"
-                label = "worked with help"
-            else:
-                stage = "attempted"
-                symbol = "○"
-                label = "attempted"
+            stage, symbol, label = _attempt_stage(row, pad_sub, is_spoken)
 
             surface = (
                 str(check_row["surface"])
@@ -605,44 +666,8 @@ def capability_receipts(
                 }
             )
 
-    # Include standalone pad_block_submissions (e.g. teach-back without an attempt row yet)
-    # when linked to a practice item belonging to the target LO.
-    target_item_ids: set[str] = set()
-    if vault is not None:
-        for item_id, item in (getattr(vault, "practice_items", {}) or {}).items():
-            if getattr(item, "learning_object_id", None) in related_los or target in (
-                getattr(item, "evidence_facets", ()) or ()
-            ):
-                target_item_ids.add(str(item_id))
-
-    for sub in all_pad_subs:
-        sub_id = str(sub["submission_id"])
-        if sub_id in seen_submission_ids:
-            continue
-        item_id = str(sub.get("practice_item_id") or "")
-        if item_id and (item_id == target or item_id in target_item_ids):
-            is_spoken = str(sub.get("block_id")) in spoken_block_ids
-            is_tb = str(sub.get("submitted_as") or "") == "teach_back"
-            receipts.append(
-                {
-                    "receipt_id": f"rcpt_padsub_{sub_id}",
-                    "created_at": str(sub["created_at"]),
-                    "stage": "teach_back" if is_tb else "worked_with_help",
-                    "symbol": "◈" if is_tb else "◌",
-                    "label": ("spoken teach-back" if is_spoken else "teach-back") if is_tb else "pad submission",
-                    "surface": "pad",
-                    "attempt_id": sub.get("attempt_id"),
-                    "practice_item_id": item_id or None,
-                    "learning_object_id": target if target in related_los else None,
-                    "correctness": None,
-                    "hints_used": 0,
-                    "spoken": is_spoken,
-                    "pad_id": sub.get("pad_id"),
-                    "block_id": sub.get("block_id"),
-                    "teach_back_id": sub.get("teach_back_id"),
-                    "deep_link": f"learnloop://pad/{sub['pad_id']}/{sub['block_id']}",
-                }
-            )
+    receipts.extend(_standalone_submission_receipts(all_pad_subs, seen_submission_ids, spoken_block_ids, target,
+                                                    related_los, vault))
 
     receipts.sort(key=lambda item: (item["created_at"], item["receipt_id"]))
 

@@ -317,6 +317,39 @@ def _window_summary(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _upsert_window(
+    connection: sqlite3.Connection,
+    desk_id: str,
+    open_wins: list[dict[str, Any]],
+    existing: dict[str, Any] | None,
+    *,
+    kind: str,
+    spec: dict[str, Any],
+    view: dict[str, Any],
+    now: str,
+    replace: bool,
+) -> dict[str, Any]:
+    """Open a ``kind`` window at the strip's end, or bring an open one to this intention: ``replace`` rewrites its
+    spec and view, otherwise the intention's view keys are merged into the window's own view."""
+
+    if existing is None:
+        window_id = f"win_{uuid.uuid4().hex[:10]}"
+        desk_store.insert_window(connection, window_id=window_id, desk_id=desk_id, slot=len(open_wins), kind=kind,
+                                 spec=spec, view=view, now=now)
+        created = desk_store.window(connection, window_id)
+        assert created is not None
+        open_wins.append(created)
+        return created
+    if replace:
+        changes = {"spec_json": json.dumps(spec, sort_keys=True), "view_json": json.dumps(view, sort_keys=True)}
+    else:
+        merged = json.loads(existing.get("view_json") or "{}")
+        merged.update(view)
+        changes = {"view_json": json.dumps(merged, sort_keys=True)}
+    desk_store.update_window(connection, existing["window_id"], changes)
+    return existing
+
+
 def assemble_for_intent(
     connection: sqlite3.Connection,
     intent_kind: str,
@@ -396,37 +429,9 @@ def assemble_for_intent(
         if target["section_id"]:
             source_view["section_id"] = target["section_id"]
 
-        if source_win is None:
-            source_win_id = f"win_{uuid.uuid4().hex[:10]}"
-            source_spec = {
-                "content": {
-                    "kind": "source",
-                    "source_id": src_id,
-                    "extraction_id": ext_id,
-                    "view": "render",
-                }
-            }
-            desk_store.insert_window(
-                connection,
-                window_id=source_win_id,
-                desk_id=desk_id,
-                slot=len(open_wins),
-                kind="source",
-                spec=source_spec,
-                view=source_view,
-                now=ts,
-            )
-            source_win = desk_store.window(connection, source_win_id)
-            assert source_win is not None
-            open_wins.append(source_win)
-        else:
-            existing_view = json.loads(source_win.get("view_json") or "{}")
-            existing_view.update(source_view)
-            desk_store.update_window(
-                connection,
-                source_win["window_id"],
-                {"view_json": json.dumps(existing_view, sort_keys=True)},
-            )
+        source_spec = {"content": {"kind": "source", "source_id": src_id, "extraction_id": ext_id, "view": "render"}}
+        source_win = _upsert_window(connection, desk_id, open_wins, source_win, kind="source", spec=source_spec,
+                                    view=source_view, now=ts, replace=False)
 
     # Prepare Pad / Work Artifact window.
     pad_win = find_window("pad_stack")
@@ -435,30 +440,9 @@ def assemble_for_intent(
         "open_thread": ref_clean,
         "intent_kind": kind_clean,
     }
-    if pad_win is None:
-        pad_win_id = f"win_{uuid.uuid4().hex[:10]}"
-        pad_spec = {"stack": [{"kind": "pad", "pad_id": pad_id}]}
-        desk_store.insert_window(
-            connection,
-            window_id=pad_win_id,
-            desk_id=desk_id,
-            slot=len(open_wins),
-            kind="pad_stack",
-            spec=pad_spec,
-            view=pad_view,
-            now=ts,
-        )
-        pad_win = desk_store.window(connection, pad_win_id)
-        assert pad_win is not None
-        open_wins.append(pad_win)
-    else:
-        existing_view = json.loads(pad_win.get("view_json") or "{}")
-        existing_view.update(pad_view)
-        desk_store.update_window(
-            connection,
-            pad_win["window_id"],
-            {"view_json": json.dumps(existing_view, sort_keys=True)},
-        )
+    pad_win = _upsert_window(connection, desk_id, open_wins, pad_win, kind="pad_stack",
+                             spec={"stack": [{"kind": "pad", "pad_id": pad_id}]}, view=pad_view, now=ts,
+                             replace=False)
 
     # Prepare optional reading_path window when requested or when intent_kind == 'reading_path'.
     path_win: dict[str, Any] | None = None
@@ -477,30 +461,8 @@ def assemble_for_intent(
                 "target_lo_id": ref_clean,
             }
         }
-        if path_win is None:
-            path_win_id = f"win_{uuid.uuid4().hex[:10]}"
-            desk_store.insert_window(
-                connection,
-                window_id=path_win_id,
-                desk_id=desk_id,
-                slot=len(open_wins),
-                kind="reading_path",
-                spec=path_spec,
-                view=path_view,
-                now=ts,
-            )
-            path_win = desk_store.window(connection, path_win_id)
-            assert path_win is not None
-            open_wins.append(path_win)
-        else:
-            desk_store.update_window(
-                connection,
-                path_win["window_id"],
-                {
-                    "spec_json": json.dumps(path_spec, sort_keys=True),
-                    "view_json": json.dumps(path_view, sort_keys=True),
-                },
-            )
+        path_win = _upsert_window(connection, desk_id, open_wins, path_win, kind="reading_path", spec=path_spec,
+                                  view=path_view, now=ts, replace=True)
 
     # Order the primary slots according to posture:
     # - syllabus: [Source, Pad, (optional reading_path), ...others]
