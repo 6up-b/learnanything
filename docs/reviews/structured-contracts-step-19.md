@@ -58,3 +58,9 @@ No network, credential/config file, other checkout or owner vault was accessed.
 No algorithm tag, migration, config switch, new numerical policy constant,
 vault-reference regeneration or CLAUDE.md edit was made. Scratch was removed
 before handoff. See step 22 for the complete command/result log for this run.
+
+## Review fix round (Dec 1)
+
+Unchanged: `contract=()` sends no correction, so there is nothing to end, reuse or readmit.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

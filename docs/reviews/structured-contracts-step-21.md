@@ -76,3 +76,12 @@ No network, credential/config file, other checkout or owner vault was accessed.
 No algorithm tag, migration, config switch, new numerical policy constant,
 vault-reference regeneration or CLAUDE.md edit was made. Scratch was removed
 before handoff. See step 22 for the complete command/result log for this run.
+
+## Review fix round (Dec 1)
+
+M4: after the correction (or when the cap refuses it) the last draft is saved as `drafted` under its probe id
+and goes to the verifier or the exclusion checks, a settled outcome as before. B2: a saved draft is reused as it is,
+its probe id kept. Offline review reads no protection, so nothing is read again. Replaced: the saved-blank and
+exhaustion cases of `test_offline_draft_contracts`.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

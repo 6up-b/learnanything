@@ -216,3 +216,14 @@ contract cases on behaviour; the reuse and extra-id cases at the new `incomplete
 `test_twice_incomplete_never_reaches_a_third_answer_or_checkpoint` keeps the failing mode for its empty and
 unknown-only answers (unknown-only leaves the supplied section uncovered). The superseded
 `test_failed_path_takes_existing_unavailable_outcome_without_publication` was replaced by the defaulted-path test.
+
+## Review fix round (Dec 1)
+
+On top of the K9.17 fix round: a refused or failed correction also publishes the defaulted path (the first
+answer), as before (`test_daily_envelope_refuses_correction_and_keeps_first_usage` asserted `capped`; now `ready`);
+a saved answer is reused free through `validate` alone in PaidCalls itself, for every family
+(`test_a_saved_answer_the_contract_rejects_is_reused_free` replaced the test that bought it again). Both path calls
+read protection again before a correction (`learner_protection.readmission`; the deliverable judge's guard still
+reads its sections per attempt).
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

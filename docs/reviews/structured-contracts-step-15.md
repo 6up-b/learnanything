@@ -213,3 +213,15 @@ edited. Git add/commit were not attempted, as required by the linked-checkout
 restriction; no post-source-commit identity run exists because no commit exists.
 The final source was tested with identity pins. The orchestrator owns the commit
 and `Co-Authored-By: Codex <noreply@openai.com>` trailer.
+
+## Review fix round (Dec 1)
+
+M5: the predicate owes a point or quote only when the transcript holds the learner's own words
+(`learner_spoke`: a nonblank opening explanation or answered follow-up); every list is "up to" its limit. After
+the correction, and when it is refused, out of time or fails, the clipped summary is saved as before, empty
+included. B2: a saved summary (empty too) is reused, and old empty summaries reach the card, as before. The
+admission's protection checks became `readmit`, which refuses the correction (no summary saved) when the grade is
+held, regraded or newly protected. Replaced: every test in `test_summary_contracts` that expected an empty answer to
+leave nothing saved, a saved empty summary to be bought again, or an old one to be hidden.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

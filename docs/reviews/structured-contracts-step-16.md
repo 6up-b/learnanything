@@ -83,3 +83,13 @@ No network, credential/config file, other checkout or owner vault was accessed.
 No algorithm tag, migration, config switch, new numerical policy constant,
 vault-reference regeneration or CLAUDE.md edit was made. Scratch was removed
 before handoff. See step 22 for the complete command/result log for this run.
+
+## Review fix round (Dec 1)
+
+Dossiers, query rewrite and listwise coverage keep their old ending (the validator's failure: facet failed,
+the retrieval fallback, unjudged); their predicates equal the validators every caller already ran, checked caller by
+caller for listwise. Reuse is free through `validate` alone. Dossiers and listwise read protection again before a
+correction (`readmission`; a change fails the call as an unavailable model: `provider_failed`, `failed`); the
+rewrite sends only the learner's question.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

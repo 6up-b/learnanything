@@ -82,3 +82,12 @@ them into JudgeUnavailable: only failures caused by ContractRejected use the
 existing invalid_output judge outcome. The added control sends exactly twice and
 asserts that provider-failure category. The fake-SDK prefetch control also reaches
 four physical requests (both schema repairs) inside two operations.
+
+## Review fix round (Dec 1)
+
+The judges read the old two rounds' saved answers free (`PaidCalls.saved_answer`): a valid first answer,
+else a valid second-round answer; a failing first answer with no second one owes only the correction
+(`PaidCalls.call(owed=...)`), never the first prompt again. Protection is still read per attempt (`revalidate`). The
+prefetch test whose double turned valid when its queue ran dry is scripted.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

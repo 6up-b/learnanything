@@ -193,3 +193,14 @@ owner vault was accessed. No vault reference was regenerated and CLAUDE.md was
 not edited. Git add/commit were not attempted as instructed; there is no new
 commit and no post-commit identity run to perform. Identity pins are run against
 the final source instead. Scratch is removed before handoff.
+
+## Review fix round (Dec 1)
+
+Comparisons and workbench checks take `incomplete="default"`: after the correction, or when it is refused,
+out of time or fails, the last answer is verified and published as before (status `ok` / `ready`), and saved, so a
+rerun pays nothing. A saved workbench answer is reused free. Comparisons readmit protection before a correction;
+the workbench check reads none at send (the learner's own item). The method comparison's empty contract is
+unchanged. Replaced: the twice-empty, refused-envelope, session-cap, deadline and failed-correction cases of
+`test_compare_contracts`, which reported failures the old code never had.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

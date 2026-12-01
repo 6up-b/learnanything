@@ -74,3 +74,15 @@ rows. The new negative fixture initially treated empty sensor lists as invalid;
 it now uses an unknown topic ID, which the existing parser rejects. A separate
 control explicitly keeps empty sensor lists valid in one send. No parser or
 production predicate was tightened to satisfy that mistaken fixture.
+
+## Review fix round (Dec 1)
+
+B1: on an admitted call `call_llm` reads `router_answer_contracts.readmission` (protection over the card's
+shown attempts) before the first request and again before a correction; a change fails the component (`FAILED`)
+with nothing resent. A spent, refused or failed correction returns the last answer, which the caller parses into
+`INVALID` as before. Decision-level tests over five options (`test_router_contract_decisions.py`): late
+correction, exhaustion, failed correction and protection change, each asserting the served block, the logged LLM
+distribution and the replay of block and propensity from the log. Replaced: `test_router_answer_contracts`' refused
+or spent correction case, which expected no answer and `SPEND`.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

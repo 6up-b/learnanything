@@ -72,3 +72,12 @@ before handoff. See step 22 for the complete command/result log for this run.
 The final metered control reports enough real first-request usage to exhaust the
 existing dollar cap. The correction is refused before send: one failed root
 receipt, status capped, zero questions and zero completed-passage writes.
+
+## Review fix round (Dec 1)
+
+M1: `incomplete="default"`; after the correction, or when the budget refuses it, the old filter writes the
+covered passages' questions and every supplied passage's progress. The prompt asks for questions for each passage,
+so the predicate stays. A raw checkpoint left before its progress write is reused free. A cancellation still
+stops the batch with nothing written. Replaced: the exhaustion and refused-budget cases that expected no progress.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).
