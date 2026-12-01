@@ -455,3 +455,14 @@ The owner decided on 2026-11-20 that every structured model call gets one shared
 | Steps 1 to 5 | The five local fixes of Nov 20: three stay local (pinned by tests), the empty-build predicate is extracted, the follow-up question's re-ask moves onto the shared step | landed | this commit | [structured-contracts-steps-1-4.md](structured-contracts-steps-1-4.md), [structured-contracts-step-5.md](structured-contracts-step-5.md) | Step 5 amended step 0: the one re-ask counts contract re-asks only; a provider's schema repair keeps its own rule (one per attempt, admitted by the caller); transport retries are untouched |
 | Steps 6 to 22 | Adoption by call-site family, starting with blank replies in live dialogue (tutor, teach-back, teacher) | landed (step 6, the teacher turn) | this commit | [structured-contracts-step-6.md](structured-contracts-step-6.md) | The tutor's reply and the teach-back question are not adopted: neither call has an admission for a second request (ledger SC-1, the owner's call). Step 7 (the first build) needs the owner's rule for a second empty build. Steps 8 to 22 not started |
 
+
+## Reader workbench v3 and daily adherence
+
+The owner built Reader Workbench v3 and daily adherence on `feat/workbench-v3-adherence`
+(`docs/specs/spec_reader_workbench_v3_and_daily_adherence.md`: migration 277 with ten tables, the tag mvp-0.78, the
+adherence, knowledge-map transparency, compare-table, spoken, symbol/FormulaDAG, reading-path and posture surfaces on
+desktop and phone) and asked for it to be merged with origin/main and with `reader/highlight-color`.
+
+| Step | What | State | Landing commit | Record | Waits on |
+|---|---|---|---|---|---|
+| WB3 | Merged with origin/main (the tag renamed mvp-0.77 → mvp-0.78), migration-head fixture rebuilt from main's 276 file, `reader/highlight-color` merged (already contained), three packages moved and three long functions split for the structure ratchet, one review fix (WB3-1) | built, awaiting landing gate | — | [reader-wb3-landing.md](reader-wb3-landing.md), [algorithm-mvp-0.78.md](algorithm-mvp-0.78.md) | The landing gate; ledger WB3-2..WB3-6 (open, review findings) |
