@@ -649,6 +649,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/certification_cold_probe_helpers.py](../../../../../../tests/certification_cold_probe_helpers.py) — direct import
 - [tests/check_credit_report_helpers.py](../../../../../../tests/check_credit_report_helpers.py) — direct import
 - [tests/cli_generate_practice_helpers.py](../../../../../../tests/cli_generate_practice_helpers.py) — direct import
+- [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/conftest.py](../../../../../../tests/conftest.py) — direct import
 - [tests/contamination_report_helpers.py](../../../../../../tests/contamination_report_helpers.py) — direct import
 - [tests/curriculum_c1_plan_follows_path_helpers.py](../../../../../../tests/curriculum_c1_plan_follows_path_helpers.py) — direct import
@@ -1139,6 +1140,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_commitment_arcs.py](../../../../../../tests/test_commitment_arcs.py) — direct import
 - [tests/test_commitments.py](../../../../../../tests/test_commitments.py) — direct import
 - [tests/test_common_repair_delivery.py](../../../../../../tests/test_common_repair_delivery.py) — direct import
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_method_comparison_has_no_invented_difference_obligation`
 - [tests/test_concept_animation_service.py](../../../../../../tests/test_concept_animation_service.py) — direct import
 - [tests/test_concept_animation_store.py](../../../../../../tests/test_concept_animation_store.py) — direct import
 - [tests/test_concepts.py](../../../../../../tests/test_concepts.py) — direct import
@@ -1859,6 +1862,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reject_accepted_concept_create_blocks_when_referenced`
   - `test_reject_accepted_concept_create_removes_concept`
   - `test_reject_proposal_item_does_not_mutate_yaml`
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
 - [tests/test_persistence_open.py](../../../../../../tests/test_persistence_open.py) — direct import
   - `test_repository_attach_can_open_a_writable_scratch_copy`
   - `test_repository_attach_skips_migrations_and_can_be_physically_read_only`

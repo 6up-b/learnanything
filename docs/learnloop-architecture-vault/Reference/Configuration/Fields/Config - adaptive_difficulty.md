@@ -33,8 +33,8 @@ source_paths:
   - "tests/causal_factor_deferral_helpers.py"
   - "tests/causal_p2_acceptance_helpers.py"
   - "tests/check_credit_helpers.py"
+  - "tests/compare_contract_helpers.py"
   - "tests/contamination_report_helpers.py"
-  - "tests/curriculum_c1_plan_follows_path_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/adaptive-difficulty"
@@ -101,8 +101,8 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/causal_factor_deferral_helpers.py`
 - `tests/causal_p2_acceptance_helpers.py`
 - `tests/check_credit_helpers.py`
+- `tests/compare_contract_helpers.py`
 - `tests/contamination_report_helpers.py`
-- `tests/curriculum_c1_plan_follows_path_helpers.py`
 
 ## Extension and modification guidance
 

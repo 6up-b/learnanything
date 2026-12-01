@@ -116,11 +116,11 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_retrieval_interventions_write_points.py](../../../../../../tests/test_retrieval_interventions_write_points.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
 - [tests/test_sources_outcomes_report.py](../../../../../../tests/test_sources_outcomes_report.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
 - [tests/test_valuation_calibration_fields.py](../../../../../../tests/test_valuation_calibration_fields.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
+- [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/reader_ca3_codex_review_helpers.py](../../../../../../tests/reader_ca3_codex_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/source_service_fakes.py](../../../../../../tests/source_service_fakes.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
-- [tests/test_compare_sources.py](../../../../../../tests/test_compare_sources.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
-- [tests/test_compare_sources_keep.py](../../../../../../tests/test_compare_sources_keep.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 
 ## Modification guidance
 

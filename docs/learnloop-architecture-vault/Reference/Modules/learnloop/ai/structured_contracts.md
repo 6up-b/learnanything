@@ -126,10 +126,21 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/ai/providers/chatgpt_plan|learnloop.ai.providers.chatgpt_plan]] — imports `claim_schema_repair`, `recovery_remaining_seconds`; statically calls `claim_schema_repair`, `recovery_remaining_seconds`
 - [[Reference/Modules/learnloop/ai/providers/openai_chat|learnloop.ai.providers.openai_chat]] — imports `claim_schema_repair`; statically calls `claim_schema_repair`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `correction_in_flight`; statically calls `correction_in_flight`
+- [[Reference/Modules/learnloop/content/authoring/exercise_authoring|learnloop.content.authoring.exercise_authoring]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`; statically calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]] — imports `correction_in_flight`; statically calls `correction_in_flight`
 - [[Reference/Modules/learnloop/content/synthesis/source_set_synthesis|learnloop.content.synthesis.source_set_synthesis]] — imports `Predicate`; statically calls `Predicate`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/judges|learnloop.diagnosis.text_gaps.judges]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`; statically calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `first_failure`; statically calls `first_failure`
 - [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `Predicate`, `contract_of`, `correction_prompt`; statically calls `Predicate`, `contract_of`, `correction_prompt`
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `ContractFailure`, `RecoveryAllowance`, `RecoveryState`, `checked_structured_call`, `recover_from_receipts`, `recovery_note`; statically calls `RecoveryAllowance`, `RecoveryState`, `checked_structured_call`, `recover_from_receipts`, `recovery_note`
+- [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `Attempt`, `Contract`, `RecoveryAllowance`, `checked_structured_call`, `recover_from_receipts`; statically calls `Attempt`, `RecoveryAllowance`, `checked_structured_call`, `recover_from_receipts`
+- [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] — imports `Contract`, `ContractFailure`, `first_failure`; statically calls `first_failure`
+- [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`; statically calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/source_retrieval/compare_contracts|learnloop.source_retrieval.compare_contracts]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
+- [[Reference/Modules/learnloop/source_retrieval/path_contracts|learnloop.source_retrieval.path_contracts]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ContractFailure`, `ContractRejected`, `Predicate`, `RecoveryAllowance`, `checked_structured_call`; statically calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/workbench/answer_contracts|learnloop.workbench.answer_contracts]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
+- [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `Contract`
 
 ## Dependencies
 
@@ -150,7 +161,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/ai/providers/chatgpt_plan|learnloop.ai.providers.chatgpt_plan]], [[Reference/Modules/learnloop/ai/providers/openai_chat|learnloop.ai.providers.openai_chat]], [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]], [[Reference/Modules/learnloop/content/synthesis/source_set_synthesis|learnloop.content.synthesis.source_set_synthesis]], [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/providers/chatgpt_plan|learnloop.ai.providers.chatgpt_plan]], [[Reference/Modules/learnloop/ai/providers/openai_chat|learnloop.ai.providers.openai_chat]], [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]], [[Reference/Modules/learnloop/content/authoring/exercise_authoring|learnloop.content.authoring.exercise_authoring]], [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]] and 13 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -165,13 +176,26 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_malformed_then_repaired_then_contract_failing_gets_one_correction`
 - [tests/test_chatgpt_plan_runaway.py](../../../../../../tests/test_chatgpt_plan_runaway.py) — direct import
   - `test_a_cut_stream_never_reaches_the_semantic_predicate`
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_a_requested_point_no_book_addresses_is_an_honest_first_answer`
+  - `test_coverage_checks_preserve_honest_negative_answers_and_local_filtering`
+  - `test_explicit_unchecked_first_answer_keeps_prompt_and_receipt`
+  - `test_method_comparison_has_no_invented_difference_obligation`
+  - `test_source_correction_receipt_identity_and_no_recharged_candidates`
+  - `test_workbench_accounting_identity_and_receipt_recovery`
 - [tests/test_followup_contract_baseline.py](../../../../../../tests/test_followup_contract_baseline.py) — direct import
   - `test_every_schema_or_contract_recovery_needs_admission_time_and_no_cancellation`
   - `test_separate_credits_preserve_the_unadopted_success`
   - `test_two_attempts_each_allow_only_one_schema_repair`
 - [tests/test_followup_contract_recovery.py](../../../../../../tests/test_followup_contract_recovery.py) — direct import
   - `test_named_predicates_preserve_the_interleaved_pipeline`
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_recovery_has_exact_safe_suffix_and_separate_persisted_receipts`
 - [tests/test_model_work_checkpoints.py](../../../../../../tests/test_model_work_checkpoints.py) — direct import
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_no_primary_is_owed_for_a_topic_without_eligible_sections`
+  - `test_valid_first_and_correction_are_charged_under_original_key`
+  - `test_valid_first_has_no_recovery_provenance`
 - [tests/test_practice_index_paid.py](../../../../../../tests/test_practice_index_paid.py) — direct import
   - `test_a_metered_contract_correction_is_admitted_and_charged_as_a_retry`
   - `test_a_rejected_answer_stays_on_a_failed_receipt_and_only_the_correction_is_recoverable`

@@ -46,79 +46,81 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py) |
-| Source lines | 1272 |
+| Source lines | 1329 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReaderQuickCheckError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 121) — Domain error for the reader quick-check producer.
-- `class PassageCheckRefused(ReaderQuickCheckError)` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 125) — The spend framework refused the passage check before anything was sent.
-  - `__init__(self, reason: str, message: str, *, refusal: str | None=None) -> None` (line 133; internal)
-- `class InquiryCheckHeld(ReaderQuickCheckError)` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 139) — Another worker holds this inquiry's claim: no call was made.
-- `class PassageCheckSpend` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 144) — Admission settings of one passage check (``[reader_inquiry]``, W10).
-  - `caps(self) -> SpendCaps` (line 167; public)
-- `passage_check_spend(config: Any, *, provider: str | None=None, cancelled: Callable[[], bool] | None=None) -> PassageCheckSpend` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 176) — The vault's passage-check admission settings (``[reader_inquiry]``, and the shared output-budget policy for the check's route: its budget and its reasoning effort).
-- `inquiry_claim_key(inquiry_root_event_id: str, prompt_version: str | None=None) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 194)
-- `request_reading_quick_check(client: StructuredTransport, context: ReadingQuickCheckContext) -> ReadingQuickCheck` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 202) — Author one section quick check through the shared transport.
-- `request_passage_check(client: StructuredTransport, context: ReadingQuickCheckContext) -> ReadingQuickCheck` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 215) — Author one passage-scoped quick check (RW1a) through the shared transport.
-- `section_view(repository: Repository, *, extraction_id: str, section_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 409) — The bounded, readable view of ONE guide section: {section_id, label, blocks:[{span_id, kind, text}]}.
-- `author_quick_check(repository: Repository, client: Any, *, extraction_id: str, section_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 438) — Author + persist one quick check for a section (idempotent).
-- `passage_view(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 501) — The bounded view of one inquiry's root passage (RW1a): its anchor spans and up to ``PASSAGE_BLOCKS_BEFORE``/``AFTER`` neighbours, inside the anchor's guide section (the same section derivation as the guide plan).
-- `author_inquiry_quick_check(repository: Repository, client: Any, *, extraction_id: str, inquiry_root_event_id: str, anchor_span_ids: list[str] | tuple[str, ...], clock: Clock | None=None, spend: PassageCheckSpend | None=None, owner: str | None=None, owner_ended: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 545) — Author + persist the reconnect line's quick check for one inquiry (RW1a).
-- `record_inquiry_action(repository: Repository, *, question_id: str, action: str, response_md: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 701) — Record the learner's act on an inquiry-scoped quick check (RW1a).
-- `record_action(repository: Repository, *, question_id: str, action: str, response_md: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 804) — Record the learner's self-check outcome on the row (salience-only): ``answered`` stamps their response; ``dismissed`` is the durable "don't bring this back".
-- `escalate(root: Path, repository: Repository, *, question_id: str, learning_object_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 834) — Escalate an authored quick check into a real PracticeItem.
-- `selection_item_id(question_id: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 953) — The practice item an active-reading question escalates into, named by the question (RW1b review F5): the item file is written before the question is linked to it, so a retry after a crash between the two rewrites the same item instead of leaving a second one outside the question…
-- `selection_claim_key(extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 967)
-- `selection_view(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 972) — The bounded view of one selection (RW1b): the selected blocks in reading order inside the first one's guide section, one block of context before them and the book's next ``FOLD_BLOCKS`` blocks after them (the ones the Reader folds for the next step).
-- `folded_span_ids(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str]) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1033) — The book's next blocks after a selection, the ones that fold (G4's fold).
-- `request_active_question(client: StructuredTransport, context: ReadingActiveContext) -> ReadingActiveCheck` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1044) — Author one selection-scoped question (RW1b) as an isolated turn (the passage is untrusted source text, as for RW1a's passage check).
-- `selection_question(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1096) — The selection's question in ``style`` under its reuse key, any status.
-- `author_selection_question(repository: Repository, client: Any, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str, clock: Clock | None=None, spend: PassageCheckSpend | None=None, owner: str | None=None, owner_ended: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1107) — Author + persist one active-reading question on a selection (RW1b).
-- `is_missed(row: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1216) — A missed formative answer: partly or no on a next step, why step or assumption.
-- `record_selection_action(repository: Repository, *, question_id: str, action: str, response_md: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1223) — The learner's act on an active-reading question (RW1b).
+- `class ReaderQuickCheckError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 123) — Domain error for the reader quick-check producer.
+- `class PassageCheckRefused(ReaderQuickCheckError)` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 127) — The spend framework refused the passage check before anything was sent.
+  - `__init__(self, reason: str, message: str, *, refusal: str | None=None) -> None` (line 135; internal)
+- `class InquiryCheckHeld(ReaderQuickCheckError)` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 141) — Another worker holds this inquiry's claim: no call was made.
+- `class PassageCheckSpend` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 146) — Admission settings of one passage check (``[reader_inquiry]``, W10).
+  - `caps(self) -> SpendCaps` (line 169; public)
+- `passage_check_spend(config: Any, *, provider: str | None=None, cancelled: Callable[[], bool] | None=None) -> PassageCheckSpend` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 178) — The vault's passage-check admission settings (``[reader_inquiry]``, and the shared output-budget policy for the check's route: its budget and its reasoning effort).
+- `inquiry_claim_key(inquiry_root_event_id: str, prompt_version: str | None=None) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 196)
+- `request_reading_quick_check(client: StructuredTransport, context: ReadingQuickCheckContext) -> ReadingQuickCheck` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 204) — Author one section quick check through the shared transport.
+- `request_passage_check(client: StructuredTransport, context: ReadingQuickCheckContext, *, prompt_override: str | None=None, check: Callable | None=None, timeout_seconds: float | None=None) -> ReadingQuickCheck` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 217) — Author one passage-scoped quick check (RW1a) through the shared transport.
+- `section_view(repository: Repository, *, extraction_id: str, section_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 464) — The bounded, readable view of ONE guide section: {section_id, label, blocks:[{span_id, kind, text}]}.
+- `author_quick_check(repository: Repository, client: Any, *, extraction_id: str, section_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 493) — Author + persist one quick check for a section (idempotent).
+- `passage_view(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 556) — The bounded view of one inquiry's root passage (RW1a): its anchor spans and up to ``PASSAGE_BLOCKS_BEFORE``/``AFTER`` neighbours, inside the anchor's guide section (the same section derivation as the guide plan).
+- `author_inquiry_quick_check(repository: Repository, client: Any, *, extraction_id: str, inquiry_root_event_id: str, anchor_span_ids: list[str] | tuple[str, ...], clock: Clock | None=None, spend: PassageCheckSpend | None=None, owner: str | None=None, owner_ended: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 600) — Author + persist the reconnect line's quick check for one inquiry (RW1a).
+- `record_inquiry_action(repository: Repository, *, question_id: str, action: str, response_md: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 756) — Record the learner's act on an inquiry-scoped quick check (RW1a).
+- `record_action(repository: Repository, *, question_id: str, action: str, response_md: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 859) — Record the learner's self-check outcome on the row (salience-only): ``answered`` stamps their response; ``dismissed`` is the durable "don't bring this back".
+- `escalate(root: Path, repository: Repository, *, question_id: str, learning_object_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 889) — Escalate an authored quick check into a real PracticeItem.
+- `selection_item_id(question_id: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1008) — The practice item an active-reading question escalates into, named by the question (RW1b review F5): the item file is written before the question is linked to it, so a retry after a crash between the two rewrites the same item instead of leaving a second one outside the question…
+- `selection_claim_key(extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1022)
+- `selection_view(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1027) — The bounded view of one selection (RW1b): the selected blocks in reading order inside the first one's guide section, one block of context before them and the book's next ``FOLD_BLOCKS`` blocks after them (the ones the Reader folds for the next step).
+- `folded_span_ids(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str]) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1088) — The book's next blocks after a selection, the ones that fold (G4's fold).
+- `request_active_question(client: StructuredTransport, context: ReadingActiveContext, *, prompt_override: str | None=None, check: Callable | None=None, timeout_seconds: float | None=None) -> ReadingActiveCheck` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1099) — Author one selection-scoped question (RW1b) as an isolated turn (the passage is untrusted source text, as for RW1a's passage check).
+- `selection_question(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1153) — The selection's question in ``style`` under its reuse key, any status.
+- `author_selection_question(repository: Repository, client: Any, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str, clock: Clock | None=None, spend: PassageCheckSpend | None=None, owner: str | None=None, owner_ended: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1164) — Author + persist one active-reading question on a selection (RW1b).
+- `is_missed(row: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1273) — A missed formative answer: partly or no on a next step, why step or assumption.
+- `record_selection_action(repository: Repository, *, question_id: str, action: str, response_md: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1280) — The learner's act on an active-reading question (RW1b).
 
 ### Module constants
 
-- `MAX_SECTION_BLOCKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 81)
-- `MAX_SECTION_CHARS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 82)
-- `QUESTION_ACTIONS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 84)
-- `INQUIRY_PROMPT_VERSION` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 89)
-- `PASSAGE_BLOCKS_BEFORE` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 90)
-- `PASSAGE_BLOCKS_AFTER` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 91)
-- `MAX_PASSAGE_CHARS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 92)
-- `INQUIRY_ACTIONS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 93)
-- `SELF_CHECKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 94)
-- `PASSAGE_CHECK_RECEIPT_OWNER` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 100)
-- `INQUIRY_CLAIM_TASK` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 101)
-- `INQUIRY_CLAIM_PRODUCER` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 102)
-- `INQUIRY_CLAIM_LEASE_SECONDS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 106)
-- `PASSAGE_CHECK_PROMPT_TOKENS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 109)
-- `PASSAGE_CHECK_ROUTE` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 112)
-- `PASSAGE_CHECK_PRICE_SETTING` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 114)
-- `PASSAGE_CHECK_PURPOSE` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 115)
-- `SELF_CHECK_TASK` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 118)
-- `SELECTION_PROMPT_VERSION` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 937)
-- `SELECTION_STYLES` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 938)
-- `FORMATIVE_STYLES` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 941)
-- `MISSED_SELF_CHECKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 942)
-- `SELECTION_ACTIONS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 943)
-- `SELECTION_CLAIM_TASK` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 944)
-- `FOLD_BLOCKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 948)
-- `MAX_SELECTED_BLOCKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 949)
-- `MAX_SELECTION_CHARS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 950)
+- `MAX_SECTION_BLOCKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 83)
+- `MAX_SECTION_CHARS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 84)
+- `QUESTION_ACTIONS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 86)
+- `INQUIRY_PROMPT_VERSION` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 91)
+- `PASSAGE_BLOCKS_BEFORE` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 92)
+- `PASSAGE_BLOCKS_AFTER` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 93)
+- `MAX_PASSAGE_CHARS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 94)
+- `INQUIRY_ACTIONS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 95)
+- `SELF_CHECKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 96)
+- `PASSAGE_CHECK_RECEIPT_OWNER` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 102)
+- `INQUIRY_CLAIM_TASK` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 103)
+- `INQUIRY_CLAIM_PRODUCER` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 104)
+- `INQUIRY_CLAIM_LEASE_SECONDS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 108)
+- `PASSAGE_CHECK_PROMPT_TOKENS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 111)
+- `PASSAGE_CHECK_ROUTE` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 114)
+- `PASSAGE_CHECK_PRICE_SETTING` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 116)
+- `PASSAGE_CHECK_PURPOSE` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 117)
+- `SELF_CHECK_TASK` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 120)
+- `SELECTION_PROMPT_VERSION` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 992)
+- `SELECTION_STYLES` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 993)
+- `FORMATIVE_STYLES` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 996)
+- `MISSED_SELF_CHECKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 997)
+- `SELECTION_ACTIONS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 998)
+- `SELECTION_CLAIM_TASK` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 999)
+- `FOLD_BLOCKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1003)
+- `MAX_SELECTED_BLOCKS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1004)
+- `MAX_SELECTION_CHARS` ([src/learnloop/reader/reader_quick_check.py](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1005)
 
 ## Internal implementation anchors
 
-- `_estimate_tokens(text: str) -> int` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 198)
-- `_admitted_passage_check(repository: Repository, client: Any, context: Any, *, spend: PassageCheckSpend, owner_id: str, clock: Clock | None, prompt: Callable[[Any], str]=reading_passage_check_prompt, request: Callable[[Any, Any], Any]=request_passage_check) -> Any` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 236) — Admit one passage check through the spend framework, then send it.
-- `_send_passage_check(repository: Repository, client: Any, context: ReadingQuickCheckContext, *, budget: SpendBudget, estimate: SpendEstimate, planned: int, price: float | None, subscription: bool, limit: int | None, day: str, capped: Callable[[], PassageCheckRefused], owner_id: str, output_tokens: int, truncation: TruncationRetry, effort: str | None, request: Callable[[Any, Any], Any]=request_passage_check) -> Any` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 322) — One admitted attempt of the passage check: its receipts, its request.
-- `_insert_inquiry_row(repository: Repository, client: Any, *, extraction_id: str, view: dict[str, Any], revision: dict[str, Any], question_md: str, expected_answer_md: str, span_ids: list[str], inquiry_root_event_id: str, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 666)
-- `_append_self_check_verdict(repository: Repository, row: dict[str, Any], verdict: str, *, clock: Clock | None) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 757) — Append the learner's self-check to ``judgment_ledger`` (inside the caller's transaction).
-- `_clean(text: str | None) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 963)
-- `_expected_answer(view: dict[str, Any], result: ReadingActiveCheck) -> tuple[str, str, list[str]]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1057) — ``(expected answer, answer basis, cited spans)``.
+- `_estimate_tokens(text: str) -> int` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 200)
+- `_admitted_passage_check(repository: Repository, client: Any, context: Any, *, spend: PassageCheckSpend, owner_id: str, clock: Clock | None, prompt: Callable[[Any], str]=reading_passage_check_prompt, request: Callable[[Any, Any], Any]=request_passage_check) -> Any` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 239) — Admit one passage check through the spend framework, then send it.
+- `_passage_contract(view: dict[str, Any]) -> tuple[Predicate, ...]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 349)
+- `_active_contract(view: dict[str, Any]) -> tuple[Predicate, ...]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 359)
+- `_send_passage_check(repository: Repository, client: Any, context: ReadingQuickCheckContext, *, budget: SpendBudget, estimate: SpendEstimate, planned: int, price: float | None, subscription: bool, limit: int | None, day: str, capped: Callable[[], PassageCheckRefused], owner_id: str, output_tokens: int, truncation: TruncationRetry, effort: str | None, request: Callable[[Any, Any], Any]=request_passage_check) -> Any` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 377) — One admitted attempt of the passage check: its receipts, its request.
+- `_insert_inquiry_row(repository: Repository, client: Any, *, extraction_id: str, view: dict[str, Any], revision: dict[str, Any], question_md: str, expected_answer_md: str, span_ids: list[str], inquiry_root_event_id: str, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 721)
+- `_append_self_check_verdict(repository: Repository, row: dict[str, Any], verdict: str, *, clock: Clock | None) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 812) — Append the learner's self-check to ``judgment_ledger`` (inside the caller's transaction).
+- `_clean(text: str | None) -> str` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1018)
+- `_expected_answer(view: dict[str, Any], result: ReadingActiveCheck) -> tuple[str, str, list[str]]` ([source](../../../../../../src/learnloop/reader/reader_quick_check.py), line 1114) — ``(expected answer, answer basis, cited spans)``.
 
 ## Who imports or calls it
 
@@ -135,10 +137,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIOutputTruncated`
+- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`, `AIOutputTruncated`; calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `content_key`, `generation_limit`, `observe_model_calls`, `requested_reasoning_effort`, `single_request`; calls `content_key`, `generation_limit`, `observe_model_calls`, `requested_reasoning_effort`, `single_request`
 - [[Reference/Modules/learnloop/ai/output_budget|learnloop.ai.output_budget]] — imports `TruncationRetry`, `output_budget`, `output_ceiling`, `reasoning_effort`; calls `TruncationRetry`, `output_budget`, `output_ceiling`, `reasoning_effort`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`, `is_subscription_transport`, `subscription_usage_estimate`; calls `SpendBudget`, `SpendCaps`, `SpendEstimate`, `is_subscription_transport`, `subscription_usage_estimate`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`; calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `StructuredTransport`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/config/schema|learnloop.config.schema]] — imports `DEFAULT_OUTPUT_TOKENS`
@@ -154,7 +157,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `contextlib`, `dataclasses`, `json`, `pathlib`, `sqlite3`, `typing`
+- Standard library: `__future__`, `contextlib`, `dataclasses`, `json`, `pathlib`, `sqlite3`, `time`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -180,6 +183,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_taken_extra_becomes_a_reading_opportunity_with_the_offer_id`
 - [tests/test_ad3_reading.py](../../../../../../tests/test_ad3_reading.py) — direct import
   - `test_a_question_counts_once_and_no_verdict_reaches_evidence`
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_active_why_step_corrects_missing_answer`
+  - `test_actual_usage_exhausts_original_budget_before_correction`
+  - `test_passage_daily_limit_counts_rejected_answers`
+  - `test_passage_truncation_and_contract_share_existing_two_call_cap`
+  - `test_selection_corrects_blank_question_but_keeps_source_owned_key`
 - [tests/test_protection_surface_matrix.py](../../../../../../tests/test_protection_surface_matrix.py) — direct import
   - `test_the_readers_inquiry_and_selection_checks_answer_as_its_section_check`
 - [tests/test_reader_active_reading.py](../../../../../../tests/test_reader_active_reading.py) — direct import

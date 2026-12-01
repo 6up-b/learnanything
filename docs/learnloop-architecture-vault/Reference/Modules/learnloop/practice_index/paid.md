@@ -47,51 +47,51 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py) |
-| Source lines | 687 |
+| Source lines | 736 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class UnboundedTransport(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 100) — A metered transport that cannot bound its physical requests.
-- `transport_problem(route: PaidRoute, client: Any) -> str | None` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 104) — Why ``client`` cannot run this route's paid calls, or None.
-- `billing_for(profile_type: str | None) -> Billing` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 120)
-- `class PaidRoute` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 125) — The planned route of one paid role; resolved without any network call.
-  - `available(self) -> bool` (line 140; public)
-  - `as_dict(self) -> dict[str, Any]` (line 143; public)
-- `plan_route(vault: LoadedVault, task: AITask, client: Any | None=None) -> PaidRoute` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 147) — The route a paid role will use: an injected client, or ai.routing.<task>.
-- `resolve_client(vault: LoadedVault, route: PaidRoute) -> tuple[Any | None, str | None]` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 205) — Build the planned route's client, pinned: no silent fallback to another model.
-- `planning_repository(paths: VaultPaths, *, dry_run: bool) -> Repository` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 240) — The repository a paid batch command plans with.
-- `estimated_call_tokens(prompt: str, result_model: type[BaseModel], output_tokens: int) -> int` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 256) — UTF-8 bytes upper-bound ordinary tokenizer input; output is bounded.
-- `class UsageTotals` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 263)
-  - `as_dict(self) -> dict[str, Any]` (line 285; public)
-- `checkpoint_key(route: PaidRoute, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> str` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 295) — A paid answer's request identity: purpose, prompt, schema, output budget, provider and model (the identity its destination rows are keyed by).
-- `receipt_answer(connection: sqlite3.Connection, route: PaidRoute, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None=None) -> tuple[Any, BaseModel, dict[str, Any]] | None` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 313) — A paid answer left only on its completed receipt, or None.
-- `receipt_answers(connection: sqlite3.Connection, *, purpose: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 347) — Every completed root receipt of one paid role that declared a request key (newest first): for roles whose rerun cannot rebuild the request, such as query-writer batches, which a rerun plans differently.
-- `class PaidCalls` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 355) — Serial paid calls for one command, under one ``SpendBudget``.
-  - `__init__(self, *, route: PaidRoute, budget: SpendBudget, price_per_million: float | None, repository: Repository | None, owner_kind: str, owner_id: str, admit: Callable[[SpendEstimate], None] | None=None)` (line 358; internal)
-  - `subscription(self) -> bool` (line 376; public)
-  - `estimate(self, tokens: int, *, candidates: int=0, pairs: int=0, calls: int=1, retries: int=0) -> SpendEstimate` (line 379; public) — What the budget is charged before sending ``calls`` calls of ``tokens`` total.
-  - `plan(self, token_counts: list[int], *, candidates: int=0, pairs: int=0) -> dict[str, Any]` (line 390; public) — The dry-run view of a whole plan: the budget charge and the estimate.
-  - `report(self) -> dict[str, Any]` (line 409; public)
-  - `checkpoint_key(self, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> str` (line 419; public) — The full request identity a paid answer is checkpointed under.
-  - `call(self, client: Any, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, metadata: Mapping[str, Any], candidates: int=0, pairs: int=0, validate: Callable[[Any], Any] | None=None, context: Mapping[str, Any] | None=None, deadline: float | None=None, request_timeout_seconds: float | None=None, images: tuple[tuple[str, bytes], ...]=(), isolated: bool=False) -> Any` (line 425; public) — One logical call, retried on provider failure within the retry cap.
-  - `_retry_allowed(self) -> bool` (line 531; internal) — Whether one more attempt fits the retry caps (this budget's and the caller's).
-  - `_recover(self, key: str, result_model: type[BaseModel], validate: Callable[[Any], Any] | None) -> Any` (line 543; internal)
-  - `_recover_receipt(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None) -> Any` (line 564; internal) — A paid answer whose receipt committed but whose checkpoint did not.
-  - `_checkpoint(self, key: str, purpose: str, result: BaseModel, context: Mapping[str, Any] | None) -> None` (line 589; internal)
-  - `_observer(self, metadata: Mapping[str, Any], events: list[dict[str, Any]], request_key: str, context: Mapping[str, Any] | None=None)` (line 600; internal)
-  - `_reconcile(self, charge, tokens_estimate: int, events: list[dict[str, Any]]) -> None` (line 640; internal)
+- `class UnboundedTransport(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 104) — A metered transport that cannot bound its physical requests.
+- `transport_problem(route: PaidRoute, client: Any) -> str | None` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 108) — Why ``client`` cannot run this route's paid calls, or None.
+- `billing_for(profile_type: str | None) -> Billing` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 124)
+- `class PaidRoute` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 129) — The planned route of one paid role; resolved without any network call.
+  - `available(self) -> bool` (line 144; public)
+  - `as_dict(self) -> dict[str, Any]` (line 147; public)
+- `plan_route(vault: LoadedVault, task: AITask, client: Any | None=None) -> PaidRoute` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 151) — The route a paid role will use: an injected client, or ai.routing.<task>.
+- `resolve_client(vault: LoadedVault, route: PaidRoute) -> tuple[Any | None, str | None]` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 209) — Build the planned route's client, pinned: no silent fallback to another model.
+- `planning_repository(paths: VaultPaths, *, dry_run: bool) -> Repository` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 244) — The repository a paid batch command plans with.
+- `estimated_call_tokens(prompt: str, result_model: type[BaseModel], output_tokens: int) -> int` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 260) — UTF-8 bytes upper-bound ordinary tokenizer input; output is bounded.
+- `class UsageTotals` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 267)
+  - `as_dict(self) -> dict[str, Any]` (line 289; public)
+- `checkpoint_key(route: PaidRoute, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> str` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 299) — A paid answer's request identity: purpose, prompt, schema, output budget, provider and model (the identity its destination rows are keyed by).
+- `receipt_answer(connection: sqlite3.Connection, route: PaidRoute, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None=None, contract: Contract | None=None) -> tuple[Any, BaseModel, dict[str, Any]] | None` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 317) — A paid answer left only on its completed receipt, or None.
+- `receipt_answers(connection: sqlite3.Connection, *, purpose: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 358) — Every completed root receipt of one paid role that declared a request key (newest first): for roles whose rerun cannot rebuild the request, such as query-writer batches, which a rerun plans differently.
+- `class PaidCalls` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 366) — Serial paid calls for one command, under one ``SpendBudget``.
+  - `__init__(self, *, route: PaidRoute, budget: SpendBudget, price_per_million: float | None, repository: Repository | None, owner_kind: str, owner_id: str, admit: Callable[[SpendEstimate], None] | None=None)` (line 369; internal)
+  - `subscription(self) -> bool` (line 387; public)
+  - `estimate(self, tokens: int, *, candidates: int=0, pairs: int=0, calls: int=1, retries: int=0) -> SpendEstimate` (line 390; public) — What the budget is charged before sending ``calls`` calls of ``tokens`` total.
+  - `plan(self, token_counts: list[int], *, candidates: int=0, pairs: int=0) -> dict[str, Any]` (line 401; public) — The dry-run view of a whole plan: the budget charge and the estimate.
+  - `report(self) -> dict[str, Any]` (line 420; public)
+  - `checkpoint_key(self, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> str` (line 430; public) — The full request identity a paid answer is checkpointed under.
+  - `call(self, client: Any, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, metadata: Mapping[str, Any], candidates: int=0, pairs: int=0, validate: Callable[[Any], Any] | None=None, contract: Contract | None=None, context: Mapping[str, Any] | None=None, deadline: float | None=None, request_timeout_seconds: float | None=None, images: tuple[tuple[str, bytes], ...]=(), isolated: bool=False) -> Any` (line 436; public) — One logical call, retried on provider failure within the retry cap.
+  - `_retry_allowed(self) -> bool` (line 580; internal) — Whether one more attempt fits the retry caps (this budget's and the caller's).
+  - `_recover(self, key: str, result_model: type[BaseModel], validate: Callable[[Any], Any] | None) -> Any` (line 592; internal)
+  - `_recover_receipt(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None, contract: Contract | None=None) -> Any` (line 613; internal) — A paid answer whose receipt committed but whose checkpoint did not.
+  - `_checkpoint(self, key: str, purpose: str, result: BaseModel, context: Mapping[str, Any] | None) -> None` (line 638; internal)
+  - `_observer(self, metadata: Mapping[str, Any], events: list[dict[str, Any]], request_key: str, context: Mapping[str, Any] | None=None)` (line 649; internal)
+  - `_reconcile(self, charge, tokens_estimate: int, events: list[dict[str, Any]]) -> None` (line 689; internal)
 
 ### Module constants
 
-- `SUBSCRIPTION_PROFILE_TYPES` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 93)
-- `FRAMING_TOKENS` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 95)
-- `METERED_REQUESTS_PER_CALL` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 97)
-- `_MISSING` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 291)
-- `CHECKPOINT_PREFIX` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 292)
-- `_UNUSABLE` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 310)
+- `SUBSCRIPTION_PROFILE_TYPES` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 97)
+- `FRAMING_TOKENS` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 99)
+- `METERED_REQUESTS_PER_CALL` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 101)
+- `_MISSING` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 295)
+- `CHECKPOINT_PREFIX` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 296)
+- `_UNUSABLE` ([src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py), line 314)
 
 ### Explicit exports
 
@@ -116,8 +116,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_routed_plan(vault: LoadedVault, task: AITask, selection: AIProviderSelection) -> bool` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 169) — Whether ``selection`` is a routed (not pinned) ChatGPT-plan route.
-- `_granted_provider(vault: LoadedVault, task: AITask, selection: AIProviderSelection) -> str | None` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 175) — The OpenRouter profile when the learner chose it for ``task`` and the plan cannot serve, else None.
+- `_routed_plan(vault: LoadedVault, task: AITask, selection: AIProviderSelection) -> bool` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 173) — Whether ``selection`` is a routed (not pinned) ChatGPT-plan route.
+- `_granted_provider(vault: LoadedVault, task: AITask, selection: AIProviderSelection) -> str | None` ([source](../../../../../../src/learnloop/practice_index/paid.py), line 179) — The OpenRouter profile when the learner chose it for ``task`` and the plan cannot serve, else None.
 
 ## Who imports or calls it
 
@@ -185,10 +185,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/plan_fallback|learnloop.ai.plan_fallback]] — imports `module`; calls `is_granted`, `offer_blocker`, `offer_profile`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `AIProviderSelection`, `AITask`, `MANUAL_PROVIDER`, `fallback_provider_for`, `is_plan_profile`, `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`; calls `fallback_provider_for`, `is_plan_profile`, `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendEstimate`, `SpendLimitExceeded`; calls `SpendEstimate`, `SpendLimitExceeded`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Attempt`, `Contract`, `RecoveryAllowance`, `checked_structured_call`, `recover_from_receipts`; calls `Attempt`, `RecoveryAllowance`, `checked_structured_call`, `recover_from_receipts`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `BOUNDED_STRUCTURED_COMPLETION`, `STRUCTURED_COMPLETION`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `completed_root_receipts`; calls `completed_root_receipts`
+- [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] — imports `module`; calls `validated`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 - [[Reference/Modules/learnloop/vault/paths|learnloop.vault.paths]] — imports `VaultPaths`
 - [[Reference/Modules/learnloop/vault/repository|learnloop.vault.repository]] — imports `vault_repository`; calls `vault_repository`
@@ -213,6 +215,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — direct import
+- [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/test_ad1_codex_rereview_fixes.py](../../../../../../tests/test_ad1_codex_rereview_fixes.py) — direct import
   - `test_the_worst_case_plans_the_permitted_truncation_retry`
 - [tests/test_ad1_fix_round5.py](../../../../../../tests/test_ad1_fix_round5.py) — direct import
@@ -225,6 +228,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_route_falls_back_to_the_active_provider_and_an_override_keeps_the_cap`
 - [tests/test_chatgpt_plan_provider.py](../../../../../../tests/test_chatgpt_plan_provider.py) — direct import
   - `test_billing_class_is_subscription`
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_workbench_accounting_identity_and_receipt_recovery`
 - [tests/test_curriculum_c1_round5_followups.py](../../../../../../tests/test_curriculum_c1_round5_followups.py) — direct import
   - `test_c1_r5_followup_a_the_refresh_resolves_its_route_once_and_judge_sends_on_it`
 - [tests/test_e0_review_round5.py](../../../../../../tests/test_e0_review_round5.py) — direct import
@@ -239,6 +244,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_output_budget.py](../../../../../../tests/test_output_budget.py) — direct import
   - `test_paid_calls_fail_on_a_second_truncation`
   - `test_paid_calls_retry_a_truncation_once_at_double_the_admitted_budget`
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_valid_first_and_correction_are_charged_under_original_key`
 - [tests/test_plan_first_transport_grant_scope.py](../../../../../../tests/test_plan_first_transport_grant_scope.py) — direct import
   - `test_a_grant_counts_only_in_the_learners_request_or_a_job_carrying_it`
   - `test_the_background_build_launcher_never_uses_the_grant`

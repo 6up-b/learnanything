@@ -131,6 +131,7 @@ None found by exact static reference scan.
 - `tests/test_deliverable_path.py`
 - `tests/test_deliverable_scope.py`
 - `tests/test_deliverable_work_claim.py`
+- `tests/test_path_contracts.py`
 - `tests/test_reader_rd0_reads.py`
 - `tests/test_reader_rd6a_goal_lens.py`
 - `tests/test_wb3_path_and_km.py`

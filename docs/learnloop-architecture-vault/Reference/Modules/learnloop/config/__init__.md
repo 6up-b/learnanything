@@ -230,6 +230,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_channel_doubt_never_inverts_direction_on_easy_items`
   - `test_interpretation_variance_broadens_not_blocks`
   - `test_soft_score_replaces_raw_fraction`
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
 - [tests/test_config_refactor.py](../../../../../../tests/test_config_refactor.py) — direct import
   - `test_canonical_transcription_route_wins_over_legacy_audio_input`
   - `test_config_responsibilities_have_canonical_module_owners`
@@ -282,6 +284,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_label_assembly`
   - `test_label_assembly_excludes_old_feature_semantics`
 - [tests/test_gate_score.py](../../../../../../tests/test_gate_score.py) — direct import
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_provider_schema_repairs_keep_their_own_rule_and_original_budget`
 - [tests/test_glm_ocr.py](../../../../../../tests/test_glm_ocr.py) — direct import
   - `test_r2_f3_the_z_ai_ok_names_only_z_ai`
   - `test_r2_f9_a_scan_offers_text_recognition_or_where_to_set_it_up`
@@ -358,6 +362,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_template_keeps_ai_comments_on_ai_and_no_project_jargon`
 - [tests/test_openrouter_client.py](../../../../../../tests/test_openrouter_client.py) — direct import
 - [tests/test_output_budget.py](../../../../../../tests/test_output_budget.py) — direct import
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_provider_schema_repairs_remain_separate_on_subscription`
 - [tests/test_pdf_extraction.py](../../../../../../tests/test_pdf_extraction.py) — direct import
   - `test_cache_key_excludes_api_key`
   - `test_explicit_marker_engine_requires_marker`

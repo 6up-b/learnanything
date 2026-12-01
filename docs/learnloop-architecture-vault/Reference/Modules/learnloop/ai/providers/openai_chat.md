@@ -163,6 +163,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_transport_retries_are_admitted_too`
 - [tests/test_figure_region.py](../../../../../../../tests/test_figure_region.py) — direct import
   - `test_the_openai_chat_transport_sends_image_parts_only_for_an_image_profile`
+- [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_provider_schema_repairs_keep_their_own_rule_and_original_budget`
 - [tests/test_ingestion_checkpoints.py](../../../../../../../tests/test_ingestion_checkpoints.py) — direct import
   - `test_retry_policy_records_each_failed_request_with_unknown_usage`
   - `test_truncation_or_exhausted_repair_budget_records_usage_without_repaying`

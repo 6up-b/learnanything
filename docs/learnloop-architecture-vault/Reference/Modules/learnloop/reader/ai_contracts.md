@@ -119,6 +119,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/reader_requests_helpers.py](../../../../../../tests/reader_requests_helpers.py) — direct import
 - [tests/structured_ai.py](../../../../../../tests/structured_ai.py) — direct import
 - [tests/test_codex_output_schema.py](../../../../../../tests/test_codex_output_schema.py) — direct import
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_active_why_step_corrects_missing_answer`
+  - `test_cancellation_before_reask_sends_nothing_more`
+  - `test_passage_check_corrects_bad_content_before_save`
+  - `test_passage_daily_limit_counts_rejected_answers`
+  - `test_passage_truncation_and_contract_share_existing_two_call_cap`
+  - `test_selection_corrects_blank_question_but_keeps_source_owned_key`
 - [tests/test_openai_chat_client.py](../../../../../../tests/test_openai_chat_client.py) — direct import
 - [tests/test_reader_active_reading.py](../../../../../../tests/test_reader_active_reading.py) — direct import
   - `test_a_reconstruction_expects_the_selected_derivation`

@@ -47,50 +47,50 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py) |
-| Source lines | 570 |
+| Source lines | 572 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MethodDifference(WireModel)` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 117)
-- `class CompareMethodsOutputV1(WireModel)` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 123)
-- `compare_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 129)
-- `book_solution(vault: Any, repository: Repository, item: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 143) — The book's solution passage for an imported exercise whose key status is ``book_solution``, by the span ids its key check recorded; None otherwise, or when any of it is exam material.
-- `reference_for(vault: Any, repository: Repository, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 182)
-- `reference_hash(reference: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 189) — The identity of a reference as shown: its kind, text and span ids (F9).
-- `offer(vault: Any, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 222) — Whether "Compare with the book's method" is offered for this attempt: only after a correct Submit of a workbench problem (not a held grade, not an exam item).
-- `class CompareRefused(Exception)` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 270)
-  - `__init__(self, reason: str) -> None` (line 271; internal)
-- `open_comparison(vault: Any, repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 276) — Write the row and the reveal in one transaction, then return what the screen shows (the reference, the learner's steps).
-- `view(row: Mapping[str, Any], *, reference: Mapping[str, Any], steps: Sequence[Mapping[str, Any]], reveal_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 337)
-- `build_prompt(item: Any, reference: Mapping[str, Any], steps: Sequence[Mapping[str, Any]], *, request_id: str) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 354)
-- `validate(output: CompareMethodsOutputV1, steps: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 367) — Lines that name an existing step (or none), of a known kind, one line each, bounded; the verdict line in plain words.
-- `compare_lines(vault: Any, repository: Repository, assist_id: str, *, client: Any | None=None, clock: Clock | None=None, cancelled: Any | None=None, still_enabled: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 441) — Ask for the lines and keep them on the row.
+- `class MethodDifference(WireModel)` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 118)
+- `class CompareMethodsOutputV1(WireModel)` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 124)
+- `compare_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 130)
+- `book_solution(vault: Any, repository: Repository, item: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 144) — The book's solution passage for an imported exercise whose key status is ``book_solution``, by the span ids its key check recorded; None otherwise, or when any of it is exam material.
+- `reference_for(vault: Any, repository: Repository, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 183)
+- `reference_hash(reference: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 190) — The identity of a reference as shown: its kind, text and span ids (F9).
+- `offer(vault: Any, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 223) — Whether "Compare with the book's method" is offered for this attempt: only after a correct Submit of a workbench problem (not a held grade, not an exam item).
+- `class CompareRefused(Exception)` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 271)
+  - `__init__(self, reason: str) -> None` (line 272; internal)
+- `open_comparison(vault: Any, repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 277) — Write the row and the reveal in one transaction, then return what the screen shows (the reference, the learner's steps).
+- `view(row: Mapping[str, Any], *, reference: Mapping[str, Any], steps: Sequence[Mapping[str, Any]], reveal_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 338)
+- `build_prompt(item: Any, reference: Mapping[str, Any], steps: Sequence[Mapping[str, Any]], *, request_id: str) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 355)
+- `validate(output: CompareMethodsOutputV1, steps: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 368) — Lines that name an existing step (or none), of a known kind, one line each, bounded; the verdict line in plain words.
+- `compare_lines(vault: Any, repository: Repository, assist_id: str, *, client: Any | None=None, clock: Clock | None=None, cancelled: Any | None=None, still_enabled: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 442) — Ask for the lines and keep them on the row.
 
 ### Module constants
 
-- `KIND` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 83)
-- `PROMPT_VERSION` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 84)
-- `BASIS_PREFIX` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 85)
-- `CORRECT` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 87)
-- `LINE_CHARS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 88)
-- `MAX_DIFFERENCES` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 89)
-- `DIFFERENCE_KINDS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 90)
-- `REFERENCE_CHARS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 91)
-- `STEP_CHARS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 92)
-- `OFFER_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 93)
-- `LINES_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 94)
-- `LEARNER_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 95)
-- `BOOK_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 96)
-- `KEY_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 97)
-- `VALID_ROUTE_LINE` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 98)
-- `SAME_ROUTE_LINE` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 99)
-- `LEDGER_TASK` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 101)
-- `CLAIM_SECONDS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 104)
-- `IN_PROGRESS_MESSAGE` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 105)
-- `_INSTRUCTIONS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 107)
+- `KIND` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 84)
+- `PROMPT_VERSION` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 85)
+- `BASIS_PREFIX` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 86)
+- `CORRECT` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 88)
+- `LINE_CHARS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 89)
+- `MAX_DIFFERENCES` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 90)
+- `DIFFERENCE_KINDS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 91)
+- `REFERENCE_CHARS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 92)
+- `STEP_CHARS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 93)
+- `OFFER_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 94)
+- `LINES_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 95)
+- `LEARNER_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 96)
+- `BOOK_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 97)
+- `KEY_LABEL` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 98)
+- `VALID_ROUTE_LINE` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 99)
+- `SAME_ROUTE_LINE` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 100)
+- `LEDGER_TASK` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 102)
+- `CLAIM_SECONDS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 105)
+- `IN_PROGRESS_MESSAGE` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 106)
+- `_INSTRUCTIONS` ([src/learnloop/workbench/compare_methods.py](../../../../../../src/learnloop/workbench/compare_methods.py), line 108)
 
 ### Explicit exports
 
@@ -116,16 +116,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_key_text(item: Any) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 138)
-- `_exam_item(vault: Any, repository: Repository, item: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 197)
-- `_attempt(repository: Repository, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 208)
-- `_steps(repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 254)
-- `_stamp(attempt_created_at: str, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 263)
-- `_placement_of(connection: Any, assist_id: str) -> tuple[dict[str, Any] | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 389)
-- `_claim_live(claim: Any, now: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 394)
-- `_claim(repository: Repository, assist_id: str, *, clock: Clock | None) -> tuple[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 401) — Claim the lines (F7): ``("claimed", token)``, ``("ready", lines)``, ``("in_progress", None)`` or ``("not_found", None)``, decided in one write transaction (``BEGIN IMMEDIATE``) so two workers never both claim.
-- `_release(repository: Repository, assist_id: str, token: str) -> None` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 422) — Give a claim back (the call did not produce lines), only if still ours.
-- `_verdict(lines: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 435)
+- `_key_text(item: Any) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 139)
+- `_exam_item(vault: Any, repository: Repository, item: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 198)
+- `_attempt(repository: Repository, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 209)
+- `_steps(repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 255)
+- `_stamp(attempt_created_at: str, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 264)
+- `_placement_of(connection: Any, assist_id: str) -> tuple[dict[str, Any] | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 390)
+- `_claim_live(claim: Any, now: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 395)
+- `_claim(repository: Repository, assist_id: str, *, clock: Clock | None) -> tuple[str, Any]` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 402) — Claim the lines (F7): ``("claimed", token)``, ``("ready", lines)``, ``("in_progress", None)`` or ``("not_found", None)``, decided in one write transaction (``BEGIN IMMEDIATE``) so two workers never both claim.
+- `_release(repository: Repository, assist_id: str, token: str) -> None` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 423) — Give a claim back (the call did not produce lines), only if still ours.
+- `_verdict(lines: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/compare_methods.py), line 436)
 
 ## Who imports or calls it
 
@@ -159,6 +159,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/reader/workbench|learnloop.reader.workbench]] — imports `module`; calls `live_steps`, `statement_cleared`
 - [[Reference/Modules/learnloop/source_retrieval/corpus|learnloop.source_retrieval.corpus]] — imports `exam_withheld`; calls `exam_withheld`
 - [[Reference/Modules/learnloop/vault/hashes|learnloop.vault.hashes]] — imports `practice_item_hash`; calls `practice_item_hash`
+- [[Reference/Modules/learnloop/workbench/answer_contracts|learnloop.workbench.answer_contracts]] — imports `METHOD_COMPARISON_CONTRACT`
 - [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `CheckRoute`, `CheckUnavailable`, `daily_envelope`; calls `CheckRoute`, `daily_envelope`
 
 ### Platform and third-party dependencies
@@ -179,6 +180,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_method_comparison_has_no_invented_difference_obligation`
 - [tests/test_compare_methods.py](../../../../../../tests/test_compare_methods.py) — direct import
   - `test_an_imported_exercise_with_a_book_solution_shows_the_books_passage_as_a_source_review`
   - `test_book_solution_reads_the_checked_span_ids_and_never_exam_material`

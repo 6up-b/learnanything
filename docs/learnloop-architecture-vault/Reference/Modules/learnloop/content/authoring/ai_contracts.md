@@ -146,6 +146,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_selection_level_edited_text_overrides_combined_surface`
   - `test_single_item_paraphrase_falls_back_to_full_selection`
   - `test_unknown_facets_fall_back_and_unknown_lo_uses_hint`
+- [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_empty_exercise_batch_is_corrected_with_import_admission`
+  - `test_exercises_keep_partial_batches_but_correct_all_blank_keys`
+  - `test_ungated_reader_exercise_import_remains_unadopted`
 - [tests/test_openai_chat_client.py](../../../../../../../tests/test_openai_chat_client.py) — direct import
 - [tests/test_openrouter_client.py](../../../../../../../tests/test_openrouter_client.py) — direct import
   - `test_openrouter_supports_exercise_authoring`

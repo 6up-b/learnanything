@@ -19,6 +19,7 @@ source_paths:
   - "src/learnloop/ai/plan_fallback.py"
   - "src/learnloop/source_retrieval/kept_comparisons.py"
   - "src/learnloop_sidecar/handlers/library_ask.py"
+  - "tests/compare_contract_helpers.py"
   - "tests/curriculum_c1_plan_follows_path_helpers.py"
   - "tests/diagnosis_identity_helpers.py"
   - "tests/due_queue_helpers.py"
@@ -30,7 +31,6 @@ source_paths:
   - "tests/mobile_host_auth_helpers.py"
   - "tests/mobile_host_helpers.py"
   - "tests/notes_fixtures.py"
-  - "tests/pf_fakes.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/reader-compare"
@@ -66,6 +66,7 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 
 Every row cites the exact Pydantic field declaration (or typed dynamic-key container). Additional anchors appear only when static analysis resolves the complete dotted path, a typed submodel parameter, or an alias derived from one of those paths; a declaration-only row means no direct runtime read was resolved, not that a same-named token was accepted as evidence. The broad tests most directly mentioning this section include:
 
+- `tests/compare_contract_helpers.py`
 - `tests/curriculum_c1_plan_follows_path_helpers.py`
 - `tests/diagnosis_identity_helpers.py`
 - `tests/due_queue_helpers.py`
@@ -77,7 +78,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/mobile_host_auth_helpers.py`
 - `tests/mobile_host_helpers.py`
 - `tests/notes_fixtures.py`
-- `tests/pf_fakes.py`
 
 ## Extension and modification guidance
 

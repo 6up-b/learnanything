@@ -101,6 +101,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/followup_contract_baseline_helpers.py](../../../../../../../tests/followup_contract_baseline_helpers.py) — direct import
+- [tests/test_compare_contracts.py](../../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
 - [tests/test_first_questions_arrive.py](../../../../../../../tests/test_first_questions_arrive.py) — direct import
 - [tests/test_multimodal_client.py](../../../../../../../tests/test_multimodal_client.py) — direct import
   - `test_openrouter_inherits_media_methods_with_headers`
@@ -114,6 +116,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_openrouter_supports_exercise_authoring`
   - `test_openrouter_thinking_disabled_sends_no_reasoning`
 - [tests/test_output_budget.py](../../../../../../../tests/test_output_budget.py) — direct import
+- [tests/test_path_contracts.py](../../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_provider_schema_repairs_remain_separate_on_subscription`
 - [tests/test_practice_index_paid.py](../../../../../../../tests/test_practice_index_paid.py) — direct import
 - [tests/test_structured_contracts.py](../../../../../../../tests/test_structured_contracts.py) — direct import
 - [tests/test_t6_followup_composition.py](../../../../../../../tests/test_t6_followup_composition.py) — direct import

@@ -326,6 +326,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/normalize_helpers.py](../../../../../../tests/normalize_helpers.py) — direct import
 - [tests/notes_linked_helpers.py](../../../../../../tests/notes_linked_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../../tests/passage_cue_fakes.py) — direct import
+- [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/pf_fakes.py](../../../../../../tests/pf_fakes.py) — direct import
 - [tests/pf_generation_helpers.py](../../../../../../tests/pf_generation_helpers.py) — direct import
 - [tests/pfc_unverified_unassessed_helpers.py](../../../../../../tests/pfc_unverified_unassessed_helpers.py) — direct import
@@ -1753,6 +1754,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_shadow_rebuild_compares_the_gates_records`
   - `test_what_history_shows_reads_the_same_after_a_rebuild`
 - [tests/test_gate_score.py](../../../../../../tests/test_gate_score.py) — direct import
+- [tests/test_generated_content_checkpoint.py](../../../../../../tests/test_generated_content_checkpoint.py) — direct import
+  - `test_blank_saved_draft_is_not_reused_to_create_content`
 - [tests/test_generated_item_gate.py](../../../../../../tests/test_generated_item_gate.py) — direct import
   - `test_registered_facet_accepted`
   - `test_unregistered_facet_rejected`
@@ -2834,6 +2837,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_section_roles_combine_role_hint_and_visible_rw4e_proposals`
   - `test_the_goal_it_serves_is_named_and_otherwise_the_path_says_it_follows_the_depth`
   - `test_the_state_key_hashes_depth_section_list_and_statuses_only`
+  - `test_unknown_labels_stay_core_and_incomplete_coverage_is_corrected`
 - [tests/test_reading_step_switch.py](../../../../../../tests/test_reading_step_switch.py) — direct import
   - `test_new_vaults_read_on_from_the_furthest_section`
   - `test_replay_never_reads_the_switch`

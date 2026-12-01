@@ -300,6 +300,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/figure_offers_helpers.py](../../../../../../tests/figure_offers_helpers.py) — direct import
 - [tests/figures_scope_redesign_helpers.py](../../../../../../tests/figures_scope_redesign_helpers.py) — direct import
 - [tests/followups_batch5_lesson_helpers.py](../../../../../../tests/followups_batch5_lesson_helpers.py) — direct import
+- [tests/generated_content_helpers.py](../../../../../../tests/generated_content_helpers.py) — direct import
 - [tests/hint_fakes.py](../../../../../../tests/hint_fakes.py) — direct import
 - [tests/hint_outcome_helpers.py](../../../../../../tests/hint_outcome_helpers.py) — direct import
 - [tests/http_provider_double.py](../../../../../../tests/http_provider_double.py) — direct import
@@ -372,6 +373,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_workspace_turn_never_runs_under_a_single_request_budget`
   - `test_inline_mode_sends_every_file_and_records_every_file`
   - `test_tool_rounds_serve_files_and_record_each_served_entry`
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_source_correction_receipt_identity_and_no_recharged_candidates`
 - [tests/test_contamination_report.py](../../../../../../tests/test_contamination_report.py) — direct import
 - [tests/test_decider_client.py](../../../../../../tests/test_decider_client.py) — direct import
   - `test_a_malformed_paid_answer_keeps_its_usage_on_the_receipt`
@@ -418,6 +421,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_plan_route_states_the_working_size_and_a_chat_route_is_capped_at_the_ceiling`
 - [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — direct import
   - `test_f1_an_in_flight_generation_reserves_against_the_next`
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_enclosing_physical_gate_still_refuses_cancelled_correction`
 - [tests/test_glm_ocr.py](../../../../../../tests/test_glm_ocr.py) — direct import
   - `test_429_and_5xx_retry_with_their_own_admission_and_receipt`
   - `test_missing_usage_is_charged_at_the_labelled_estimate`
@@ -473,6 +478,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_inside_a_caller_budget_the_transport_leaves_the_retry_to_the_caller`
   - `test_the_route_effort_wins_over_a_profile_that_disables_thinking`
 - [tests/test_part_read_first_set.py](../../../../../../tests/test_part_read_first_set.py) — direct import
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_valid_first_and_correction_are_charged_under_original_key`
 - [tests/test_pf_verify_extraction_parity.py](../../../../../../tests/test_pf_verify_extraction_parity.py) — direct import
 - [tests/test_plan_first_transport.py](../../../../../../tests/test_plan_first_transport.py) — direct import
   - `test_admission_equals_wire_and_every_body_keeps_the_grammar`
