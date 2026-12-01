@@ -1233,3 +1233,16 @@ Found while extracting the scoped source and deleting the standalone screen (rec
 
 - **G2-R38 (fixed).** `tests/test_lo_general.py` built its cases from the predictor registry at collection but imported only the memory arms, so it collected 249 cases alone and 309 when another test module had imported the answer-signal arms first. The landing gate's two halves then ran 60 fewer tests than the partition check counted (all that ran passed). The file now imports both registrations itself; the four sibling files that read the registry collect the same count either way.
 
+
+## From teacher TE6 (2026-12-01)
+
+- **TE6-1 (open; deadline: the next vault-reference landing).** Two of the architecture vault's validators fail at the
+  TE6 base (`a3831d1d48`) on drift no TE6 commit touches: `db_validate_reference.py` ("Configuration.md" and
+  "Database.md" state 1,151 configuration leaves; the effective config has 1,150) and `desktop_validate.py` (437
+  TypeScript files recorded, 438 found; one more entry-reachable module; the lifecycle classification asks for review).
+  `generate_all.py` does not rewrite either prose number. Fix: correct the two prose counts and re-run the desktop
+  catalog's inventory with the change that added the file.
+- **TE6-2 (open; owner's call).** `tests/test_cli_help_snapshot.py --write` writes the optional `notebook` commands
+  into `tests/cli_surface.json` when the environment has `--extra notebook` installed (as the implementer setup now
+  does), so the snapshot's writer depends on the extras installed. TE6 edited only the `upgrade --to` default by hand.
+  Fix: the snapshot leaves optional-extra commands out (or the setup line fixes which extras the snapshot assumes).
