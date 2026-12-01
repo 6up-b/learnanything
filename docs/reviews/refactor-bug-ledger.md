@@ -6,6 +6,12 @@ Every bug a refactor step finds gets a row here: where it was found, the step th
 
 Status: **open**, **queued** (a step owns it), **fixed** (commit), **owner** (waiting on a decision).
 
+## Due at ADM's close
+
+| Id | Found in | Bug | Fail-first test | Fix | Status |
+|---|---|---|---|---|---|
+| ADM1-1 | Predecessor eligibility extraction | An otherwise admitted grade with no resolved correctness, no forced failure and no pre-exposure is labelled `primed_unbound` even if it is not primed. The exclusion is correct; its diagnostic reason is misleading. | `test_ad_eligibility.py::test_categories_and_reasons_at_predecessor_values` characterizes the current value for `AttemptFacts(None)`; no corrected-value test in this structure step. | Give missing outcomes their own reason with the eligibility successor; changing the stored exclusion reason is outside ADM1. | open; ADM2a, due at ADM close |
+
 ## Due at arc D's close
 
 | Id | Found in | Bug | Fail-first test | Fix | Status |
