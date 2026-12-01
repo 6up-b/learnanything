@@ -462,5 +462,6 @@ The owner decided on 2026-11-20 that every structured model call gets one shared
 | Step 12 | Compare/workbench | implemented in working tree | uncommitted | [structured-contracts-step-12.md](structured-contracts-step-12.md) | Source comparisons and workbench checks adopt completeness contracts; method comparisons explicitly allow an empty difference list |
 | Step 13 | Project candidates, closed-book answers and grades | implemented in working tree | uncommitted | [structured-contracts-step-13.md](structured-contracts-step-13.md) | One correction inside the existing command budget, before stage completion; SC-12 |
 | Step 14 | Curriculum authoring | skipped before adoption | — | [structured-contracts-step-14.md](structured-contracts-step-14.md) | Rung backfill and depth-edge authoring have no second-request admission (SC-13) |
-| Steps 15 to 22 | Remaining families in design order | not adopted | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 14; feature-audit admissibility still needs an owner decision |
+| Step 15 | Feature audits and teach-back summaries | summary implemented in working tree; feature audit stopped | uncommitted | [structured-contracts-step-15.md](structured-contracts-step-15.md) | SC-14 fixes empty summary recovery/reuse; SC-15 needs the owner's audit admissibility decision |
+| Steps 16 to 22 | Remaining families in design order | not adopted | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 15; no partial implementation of later families |
 
