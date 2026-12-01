@@ -122,7 +122,7 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
     tag (FR3-15) the item is the one the commitment's allocation (``delayed.retention_picks``) gives this node after
     them, and the reference carries its pick receipt (the logged propensity); below it the node's pick alone."""
 
-    from learnloop.algorithm_versions import retention_forecast_shares_allocation
+    from learnloop.algorithm_versions import delayed_generated_on, retention_forecast_shares_allocation
     from learnloop.learner.mastery import resolve_item_irt_params
     from learnloop.learner_protection import withheld_items
     from learnloop.teacher import delayed as D
@@ -144,11 +144,21 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
             vault, repository, learning_object_id, exclude=exclude, withheld=withheld, attempted=attempted,
             revealed=revealed, excluded_lineage=lineage),
             seed_key=D.retention_seed_key(lesson_id, learning_object_id, D.node_seed(vault, node_id)))
+    draw = None
+    if node_id is not None and delayed_generated_on(vault.config.algorithms.algorithm_version):
+        # TE6: the node's check is the vault item or a generated question by the logged draw; a generated one is
+        # unknown until written, so the reference is the LO's own item parameters (an uncalibrated single use).
+        from learnloop.teacher.delayed_draw import GENERATED, source_draw
+
+        draw = source_draw(lesson_id, str(node_id), vault_item_id=found.id if found is not None else None)
+        if draw["source"] == GENERATED:
+            found, pick = None, None
     a, b = resolve_item_irt_params(found, vault.learning_objects.get(learning_object_id), vault.config.mastery,
                                    algorithm_version=vault.config.algorithms.algorithm_version)
     days, basis = D.due_days(vault, repository, purpose="retention", lesson_item_ids=list(lesson_item_ids))
     return {"item_id": found.id if found is not None else None, "a": float(a), "b": float(b),
-            "days": float(days), "dated_by": basis, **({"pick": pick} if pick is not None and found is not None else {})}
+            "days": float(days), "dated_by": basis, **({"pick": pick} if pick is not None and found is not None else {}),
+            **({"draw": draw} if draw is not None else {})}
 
 
 def check_mass(vault: Any, repository: Any, *, learning_object_id: str, tap: int | None, hedge: str | None,

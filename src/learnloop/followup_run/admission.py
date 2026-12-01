@@ -249,8 +249,13 @@ def persist_item(
     source: str = "workflow",
     client: Any = None,
     clock: Clock | None = None,
+    practice_mode: str = "diagnostic_probe",
+    attempt_types: Sequence[str] = ("diagnostic_probe", "dont_know"),
 ) -> str:
-    """The mint's persistence and single-use handling, reused (§4.1). Inactive until admitted."""
+    """The mint's persistence and single-use handling, reused (§4.1). Inactive until admitted.
+
+    ``practice_mode`` and ``attempt_types``: a probe's by default. Teacher TE6's delayed check is answered as a
+    Check once (an ordinary cold attempt on your own), so it is an ordinary mode; its single use is the identity's."""
 
     from learnloop.diagnosis.probe_episodes import administered_surface_exclusions
     from learnloop.diagnosis.probe_instance_generation import (
@@ -275,8 +280,8 @@ def persist_item(
         **payload,
         # The mode is what carries the freshness rules downstream; the identity below is
         # what makes it single use at every door.
-        "practice_mode": "diagnostic_probe",
-        "attempt_types_allowed": ["diagnostic_probe", "dont_know"],
+        "practice_mode": practice_mode,
+        "attempt_types_allowed": list(attempt_types),
         "grading_rubric": {
             **payload["grading_rubric"],
             "max_points": total,

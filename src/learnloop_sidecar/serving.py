@@ -172,7 +172,17 @@ def refuse_generated_probe_door(ctx_origin: RequestOrigin | None, repository: An
     if not identity.is_generated_probe(repository, item.id):
         return
     refusal = None
-    if not serve:
+    delayed = identity.source_of(repository, item.id) == identity.LESSON_DELAYED_SOURCE
+    if delayed and serve and (ctx_origin is None or phone_probes):
+        # Teacher TE6: a lesson's generated delayed check opens only as its own Check once, on or after its date and
+        # not exposed since it became ready; then FG1's claim burns it on this device as any generated probe.
+        from learnloop.scheduling.lesson_delayed import serve_refusal
+
+        refusal = serve_refusal(repository, item.id)
+        if refusal is None:
+            refusal = _claim_refusal(repository, item.id, None,
+                                     surface=SERVING_SURFACE if ctx_origin is None else PHONE_SURFACE, owned=owned)
+    elif not serve:
         if identity.door_refusal(repository, item.id) == identity.GENERATED_PROBE_RESERVED:
             refusal = identity.GENERATED_PROBE_RESERVED
     elif ctx_origin is not None and not phone_probes:

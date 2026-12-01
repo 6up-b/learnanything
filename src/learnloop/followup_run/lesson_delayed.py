@@ -1,0 +1,200 @@
+"""Teacher v2 TE6: a lesson's generated delayed check, written in FG1's worker slot (spec_teacher_v2 §7.2 step 2).
+
+A ``followup_generation_jobs`` row of kind ``lesson_delayed`` (key ``lesson_delayed:<lesson>:<node>:retention``) runs
+here, queued when the node landed (``teacher.delayed_generated.commit_at_landing``). It authors one question through
+FG1's operation (``followup_probe_author``) under FG1's envelope: every call is recorded as ``followup_generation``,
+on the plan route only (a metered client is sent nothing), with at most :data:`jobs.MAX_GENERATION_ATTEMPTS` physical
+runs. The author's target is the LO and its taught facets, never the lesson's transcript. An answer that parses but
+breaks a retryable rule is corrected once through the shared contract step, the correction spending the job's second
+run. FG1's output checks and ``persist_item`` admit it (``source = 'lesson_delayed'``, an ordinary mode answered as a
+Check once); when the lesson has closed, the teacher's screen runs at once.
+
+While the plan route is down (no ready client, or only a metered one) or protection cannot be read, nothing is sent:
+the job is parked (:class:`Parked`) and tried again later, until the check's date, without spending a run.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from datetime import timedelta
+from typing import Any
+
+from learnloop.clock import Clock, parse_utc, utc_now_iso
+from learnloop.db.stores import lessons as store
+from learnloop.teacher import delayed_generated as DG
+
+#: Why a job waits: the plan route is down (or only a metered client is ready).
+WAIT_REASON = "route_unavailable"
+
+
+class Parked(RuntimeError):
+    """The plan route is not ready: nothing was sent, and the job waits (``not_before``) without spending a run."""
+
+    def __init__(self, reason: str, not_before: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.not_before = not_before
+
+
+def _iso_after(clock: Clock | None, seconds: float) -> str:
+    now = parse_utc(utc_now_iso(clock))
+    assert now is not None
+    return (now + timedelta(seconds=seconds)).isoformat().replace("+00:00", "Z")
+
+
+def _context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]:
+    """FG1's context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
+    Never the lesson's transcript, its checks or its examples (§7.2: the teacher and the author would reach for the
+    same canonical example); the existing questions it must not repeat are the vault's admissible, unreserved ones."""
+
+    from learnloop.content.authoring.practice_leakage import reserved_findings
+    from learnloop.diagnosis.ai_contracts import FollowupProbeContext
+    from learnloop.diagnosis.probe_instance_generation import family_measurement_intent
+    from learnloop.followup_run.authoring import admissible_item, protection_view, reserved_view
+    from learnloop.teacher.delayed import taught_facets
+
+    withheld = protection_view(vault, repository)
+    reserved = reserved_view(vault, repository)
+    learning_object = vault.learning_objects[learning_object_id]
+
+    def lesson_minted(item: Any) -> bool:
+        extra = getattr(item.provenance, "model_extra", None) or {}
+        return extra.get("mechanism") == "teacher_lesson_v1"
+
+    existing = sorted(
+        item.prompt.strip() for item in vault.practice_items.values()
+        if item.learning_object_id == learning_object_id and item.prompt and admissible_item(withheld, item)
+        and not lesson_minted(item) and not reserved_findings(item.prompt, reserved))
+    summary = learning_object.summary
+    if summary and reserved_findings(str(summary), reserved):
+        summary = ""
+    facets = sorted(taught_facets(vault, [learning_object_id])) or [str(value) for value in card.target_facets]
+    rows = [{"hypothesis_ref": "H1", "statement": f"no longer holds what was taught on {learning_object.title}",
+             "cause_scope": "lesson_retention", "target_ref": None}]
+    context = FollowupProbeContext(
+        learning_object_title=learning_object.title, learning_object_concept=learning_object.concept,
+        learning_object_summary=summary, target_facets=facets, hypotheses=rows, router_decision=dict(DG.DECISION),
+        measurement_pattern=family_measurement_intent(template.id), source_question_md=None,
+        existing_prompts=existing, avoid_phrases=[])
+    return context, {"H1": "retained"}
+
+
+def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str]) -> Any:
+    """One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule
+    (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend
+    (the correction spends it); otherwise the rejection is the call's."""
+
+    from learnloop.ai.structured_contracts import ContractFailure, RecoveryAllowance, checked_structured_call
+    from learnloop.ai.transport import execute_structured_operation
+    from learnloop.db.stores import followup_serve as jobs_store
+    from learnloop.diagnosis.ai_contracts import FollowupProbeAuthored
+    from learnloop.followup_run import authoring
+    from learnloop.followup_run.jobs import MAX_GENERATION_ATTEMPTS
+
+    def admit() -> bool:
+        with repository.atomic(), repository.connection() as connection:
+            return jobs_store.spend_generation_attempt(connection, job, limit=MAX_GENERATION_ATTEMPTS)
+
+    def failure(info: ContractFailure) -> BaseException:
+        return authoring.AuthoringRejected(str(info.predicate or info.reason))
+
+    def send(attempt: Any, check: Any) -> Any:
+        return execute_structured_operation(client, purpose=authoring.AUTHORING_PURPOSE, prompt=attempt.prompt,
+                                            result_model=FollowupProbeAuthored, check=check)
+
+    return checked_structured_call(first_prompt=authoring.followup_probe_prompt(context),
+                                   contract=authoring.authoring_contract(refs), send=send,
+                                   recovery=RecoveryAllowance(admit=admit), checkpoint=None, failure=failure)
+
+
+def run(vault: Any, repository: Any, job: Mapping[str, Any], *, clients: Any, clock: Clock | None) -> None:
+    """One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed
+    ``missing``, or :class:`Parked` while the plan route is down (before the check's date). A transport failure
+    raises (the worker's bounded retry, then :func:`refuse`)."""
+
+    from learnloop.ai.spend import is_subscription_transport
+    from learnloop.followup_run import admission, authoring
+    from learnloop.followup_run.jobs import NEED_RETRY_DELAY_SECONDS, _author_client
+
+    key = DG.parse_key(str(job.get("dedupe_key") or ""))
+    if key is None:
+        return
+    lesson_id, node_id, _purpose = key
+    check = DG.check_of(repository, lesson_id, node_id)
+    if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN:
+        return
+    with repository.connection() as connection:
+        lesson = store.lesson(connection, lesson_id)
+    entry = DG.receipt_entry(repository, lesson_id, node_id) if lesson and lesson.get("closed_at") else None
+    due = str(entry["due"]) if entry and entry.get("due") else None
+    now = utc_now_iso(clock)
+    if due is not None and DG.past(due, now):
+        DG.refuse(vault, repository, job, str(job.get("last_error") or "not_written_by_its_date"), clock=clock)
+        return
+    if check.item_id:
+        # Admitted before the close; the close screens it, or (closed since) it is screened here.
+        if entry is not None:
+            DG.screen_and_commit(vault, repository, check, exposure=DG.lesson_exposure(vault, repository, lesson_id),
+                                 due=due or "", dated_by=entry.get("dated_by"), clock=clock)
+        return
+
+    def wait(reason: str) -> None:
+        later = _iso_after(clock, NEED_RETRY_DELAY_SECONDS)
+        if due is not None:
+            later = min(later, f"{due[:10]}T23:59:59Z")
+        raise Parked(reason, later)
+
+    lo = check.learning_object_id
+    if lo not in vault.learning_objects:
+        DG.refuse(vault, repository, job, "not_admitted", clock=clock)
+        return
+    try:
+        authoring.reserved_view(vault, repository)
+    except authoring.AuthoringRejected:
+        wait("protection_unavailable")
+    try:
+        template, card = admission._template_and_card(vault, repository, lo, clock)
+        context, refs = _context(vault, repository, learning_object_id=lo, card=card, template=template)
+    except admission.AdmissionFailed:
+        DG.refuse(vault, repository, job, "not_admitted", clock=clock)
+        return
+    except authoring.AuthoringRejected:
+        wait("protection_unavailable")
+    client = _author_client(vault, clients)
+    if client is None or not is_subscription_transport(client=client):
+        # The plan route only (spec_teacher_v2 §12): a metered client is sent nothing. The check waits for the plan.
+        wait(WAIT_REASON)
+    try:
+        authored = _author(repository, job, client, context, refs)
+        checked = authoring.check_output(vault, repository, authored, refs=refs, learning_object_id=lo)
+    except authoring.AuthoringRejected as rejected:
+        DG.refuse(vault, repository, job, "protection_unavailable" if str(rejected) == "protection_unavailable"
+                  else f"not_admitted:{rejected}", clock=clock)
+        return
+    check = DG.check_of(repository, lesson_id, node_id)
+    if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN or check.item_id:
+        return
+    try:
+        item_id = admission.persist_item(vault, repository, checked, template=template, card=card, workflow_id=None,
+                                         episode_id=None, source="lesson_delayed", client=client, clock=clock,
+                                         practice_mode=DG.CHECK_MODE, attempt_types=DG.CHECK_ATTEMPT_TYPES)
+    except admission.AdmissionFailed as failed:
+        DG.refuse(vault, repository, job, "reserved_match" if failed.reason in authoring.RESERVED_MATCHES
+                  else "protection_unavailable" if failed.reason == "protection_unavailable"
+                  else f"not_admitted:{failed.reason}", clock=clock)
+        return
+    DG.write_event(repository, algorithm_version=vault.config.algorithms.algorithm_version, lesson_id=lesson_id,
+                   node_id=node_id, learning_object_id=lo, event=DG.ADMITTED, source=DG.GENERATED, item_id=item_id,
+                   job_id=str(job["id"]),
+                   detail={"version": DG.ADMISSION_VERSION, "model": getattr(client, "model", None),
+                           "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
+                           "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed"},
+                   clock=clock)
+    if entry is not None:
+        check = DG.check_of(repository, lesson_id, node_id)
+        assert check is not None
+        DG.screen_and_commit(vault, repository, check, exposure=DG.lesson_exposure(vault, repository, lesson_id),
+                          due=due or "", dated_by=entry.get("dated_by"), clock=clock)
+
+
+__all__ = ["Parked", "WAIT_REASON", "run"]

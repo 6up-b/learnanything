@@ -18,6 +18,7 @@ from tests.teacher_fakes import (
     plan_turn,
 )
 from tests.teacher_te1_lesson_helpers import _open
+from tests.teacher_te6_helpers import force_arm
 
 
 def _rows(repository, sql, params=()):
@@ -25,7 +26,10 @@ def _rows(repository, sql, params=()):
         return [tuple(row) for row in connection.execute(sql, params).fetchall()]
 
 
-def test_a_whole_lesson_opens_teaches_checks_and_closes_with_delayed_checks(tmp_path):
+def test_a_whole_lesson_opens_teaches_checks_and_closes_with_delayed_checks(tmp_path, monkeypatch):
+    # The vault picker's lesson: from mvp-0.80 a landed node's retention check is drawn between it and a generated
+    # question (tests/test_teacher_te6_delayed_generated.py has the generated arm).
+    force_arm(monkeypatch, "vault")
     paths, repository, fake, view = _open(tmp_path, [plan_turn, check_turn()])
     lesson_id = view["lesson_id"]
     assert [entry["kind"] for entry in view["feed"]][:1] == ["message"]
