@@ -101,6 +101,14 @@ it (metered PaidCalls routes admit one physical request per operation).
 | 20, retrieval questions | filtered; covered questions and progress | the same | free | per attempt (`admit`) | 2 per batch, inside 2N |
 | 21, offline drafts | drafted; verifier or exclusion | the same, under its probe id | saved draft as before | n/a (offline review reads no protection) | 2 |
 
+## Found by the gate
+
+SC-27: step 18's predicate parsed with the schema's default parser, which reads the request's options; the
+follow-up gate's request carries none, so every LLM answer there failed the component
+(`test_ro5_landing::test_r5_1_at_the_tag_fg1s_gate_is_the_two_policy_mix_with_its_trace` failed on the branch since
+step 18, and passes with the K9.17 sources). Fixed: `call_llm(parse=...)` takes the caller's own parser as the
+predicate (`test_the_contract_is_the_callers_own_parser`).
+
 ## Judgment calls and what is left
 
 - A failed correction hands back the first answer (provider and budget failures only). This reads "after that the

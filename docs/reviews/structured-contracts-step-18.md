@@ -82,7 +82,10 @@ shown attempts) before the first request and again before a correction; a change
 with nothing resent. A spent, refused or failed correction returns the last answer, which the caller parses into
 `INVALID` as before. Decision-level tests over five options (`test_router_contract_decisions.py`): late
 correction, exhaustion, failed correction and protection change, each asserting the served block, the logged LLM
-distribution and the replay of block and propensity from the log. Replaced: `test_router_answer_contracts`' refused
+distribution and the replay of block and propensity from the log. Also found by this round's gate (ledger SC-27):
+the predicate parsed with the schema's default parser, which reads the request's options; the follow-up gate's
+request has none, so every LLM answer there failed the component (`test_ro5_landing` R5.1 failed since step 18).
+`call_llm(parse=...)` now takes the caller's own parser as the predicate. Replaced: `test_router_answer_contracts`' refused
 or spent correction case, which expected no answer and `SPEND`.
 
 Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).
