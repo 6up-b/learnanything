@@ -121,6 +121,7 @@ Indexes and uniqueness:
 - `src/learnloop/scheduling/staged_policy.py`
 - `src/learnloop/source_retrieval/deliverable_path.py`
 - `src/learnloop/teacher/delayed.py`
+- `src/learnloop/teacher/delayed_generated.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

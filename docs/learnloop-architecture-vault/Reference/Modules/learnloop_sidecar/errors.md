@@ -709,6 +709,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_start_opens_a_lesson_whose_origin_is_the_decision`
 - [tests/test_teacher_te2log_activity.py](../../../../../tests/test_teacher_te2log_activity.py) — direct import
   - `test_lesson_activity_is_a_desktop_only_rpc_that_records_intervals`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_before_its_date_every_door_refuses_it`
+  - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`
 - [tests/test_tutor_goal_in_view.py](../../../../../tests/test_tutor_goal_in_view.py) — direct import
   - `test_an_unknown_goal_is_refused_before_anything_is_asked`
 - [tests/test_ux_phase1_add_source.py](../../../../../tests/test_ux_phase1_add_source.py) — direct import

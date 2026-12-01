@@ -18,6 +18,7 @@ source_paths:
   - "migrations/241_followup_generate_serve.sql"
   - "src/learnloop/db/stores/followup_serve.py"
   - "src/learnloop/followup_serve/identity.py"
+  - "src/learnloop/learner/lesson_weight.py"
   - "src/learnloop/why/reconstructed.py"
 tags:
   - "learnloop/database/table"
@@ -42,7 +43,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/241_followup_generate_serve.sql`.
-- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`.
+- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`, `278_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -84,6 +85,7 @@ None found by exact static reference scan.
 
 - `src/learnloop/db/stores/followup_serve.py`
 - `src/learnloop/followup_serve/identity.py`
+- `src/learnloop/learner/lesson_weight.py`
 - `src/learnloop/why/reconstructed.py`
 
 ### Direct SQL writers
@@ -101,12 +103,14 @@ None found by exact static reference scan.
 
 - `tests/followup_migration_helpers.py`
 - `tests/teacher_te2_migration_helpers.py`
+- `tests/teacher_te6_migration_helpers.py`
 - `tests/test_followup_authoring_retry.py`
 - `tests/test_goal_series.py`
 - `tests/test_teacher_te2_lessons.py`
 - `tests/test_teacher_te2_migration.py`
 - `tests/test_teacher_te2_probes.py`
 - `tests/test_teacher_te2_review_fixes.py`
+- `tests/test_teacher_te6_delayed_generated.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -126,7 +130,7 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 CREATE TABLE "generated_probe_items" (
   practice_item_id TEXT PRIMARY KEY,
   item_revision TEXT NOT NULL,
-  source TEXT NOT NULL CHECK (source IN ('workflow', 'entry', 'mint', 'batch', 'manual', 'lesson')),
+  source TEXT NOT NULL CHECK (source IN ('workflow', 'entry', 'mint', 'batch', 'manual', 'lesson', 'lesson_delayed')),
   workflow_id TEXT REFERENCES followup_workflows(id),
   probe_episode_id TEXT,
   created_at TEXT NOT NULL

@@ -120,6 +120,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_shared_rules_exclude_exactly_what_the_scheduler_drops`
 - [tests/test_quick_check.py](../../../../../../tests/test_quick_check.py) — direct import
   - `test_quick_check_skips_what_find_practice_skips_outside_the_schedulers_timing`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_the_practice_index_remint_and_the_lesson_never_show_it`
 
 ## Modification guidance
 

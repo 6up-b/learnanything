@@ -47,76 +47,81 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py) |
-| Source lines | 1549 |
+| Source lines | 1638 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class WeightState` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 207) — The three posteriors as of some instant, with the per-update trace.
-  - `_ensure_lo(self, learning_object_id: str) -> int` (line 223; internal)
-  - `_h(self, learning_object_id: str, z_c: float, z_p: float) -> list[np.ndarray]` (line 239; internal)
-  - `tau_weights(self) -> np.ndarray` (line 250; public)
-  - `eta_moments(self, learning_object_id: str, z_c: float, z_p: float) -> list[tuple[float, float]]` (line 253; public) — ``(m, v)`` of η per τ point (an LO never seen has its offset at the prior, variance τ²).
-  - `learned_mass(self, learning_object_id: str, z_c: float, z_p: float) -> float` (line 266; public) — §12.1's mass as of now: the posterior mean of σ(η) (in (0, 1) by the link).
-  - `pool_lambda(self, family: str) -> float` (line 273; public) — λ̂, the pool weight's posterior mean for ``family`` (the seeded prior's mean before any update).
-  - `tap_probability(self, tap: int) -> float` (line 282; public)
-  - `hedge_probability(self, hedge: str) -> float` (line 286; public)
-- `confidence_term(state: WeightState, tap: int | None, hedge: str | None) -> tuple[float, str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 290) — ``(z_c, source)``: the tap's recalibrated probability on the logit scale (else the hedge read's, else 0, "neither"), centred on chance (``logit 0.5 = 0``: no confidence information).
-- `prediction_term(p: float | None, band: tuple[float, float]) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 301) — ``z_p``: the predicted success on the logit scale, centred at the band's middle (§12.1).
-- `class CheckSensitivity` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 313) — What the check left in the mastery model, recorded at the check, as a function of its mass.
-  - `as_dict(self) -> dict[str, Any]` (line 324; public)
-  - `from_dict(cls, value: Mapping[str, Any]) -> 'CheckSensitivity'` (line 330; public)
-- `posterior_after(sensitivity: CheckSensitivity, mass: float, mastery_config: Any, *, frozen: bool=False) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 346) — ``(μ, P)`` after the check entered at ``mass`` (the mastery model's own update).
-- `predicted_success(mu: float, variance: float, *, a: float, b: float, drift: float=0.0, days: float=0.0) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 368) — The mastery model's success probability with its uncertainty (the moderated logistic, the probit approximation ``σ(a(μ − b) / √(1 + π a² V / 8))``), ``V`` grown by ``drift`` per day.
-- `class RecordedUpdate` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 387) — One mastery update on the check's LO as the attempt step made it: its grade, its item, and the observation factors it entered with (the observation weight the attempt step recorded, which carries coverage, grading reliability, hints, the error sharpening and the familiarity disc…
-- `class MasteryApplication` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 417) — What mastery did with one attempt's current grade, as it recorded it (``mastery.mastery_application_facts``, from the facts' tag): every application, live or replayed, rewrites it, so it describes mastery's current projection.
-- `mastery_applications(connection: Any, attempt_ids: Iterable[str]) -> dict[str, MasteryApplication | None]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 476) — The one reader of mastery's application facts: each attempt's record, None where it has none (no payload, a payload written below the facts' tag or by a writer that did not record them, or a malformed one).
-- `outcome_order(algorithm_version: str | None, *, fit: bool) -> AttemptOrder` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 506) — The one order a lesson outcome is defined in (an item's first use, which answer of a second resolves): the order mastery applied the ledger in.
-- `recorded_trajectory(connection: Any, vault: Any, mastery_config: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], *, inputs_trace: list[dict] | None=None) -> list[RecordedUpdate] | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 536) — The check's own update and every update on its LO after it and before the outcome, in order, each with its recorded factors; None when one of them left no record to recompute it from.
-- `check_application(connection: Any, check: Mapping[str, Any]) -> 'CheckSensitivity'` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 735) — From the facts' tag, the first-order form's inputs for a check: the state its own update replayed from and the instant, as mastery recorded them, the current grade of its current epoch, and its epoch's frozen curve (else the curve mastery applied); the check's stored sensitivity…
-- `trajectory_state(sensitivity: 'CheckSensitivity', updates: Sequence[RecordedUpdate], *, mass: float, recorded_mass: float, mastery_config: Any, frozen: bool=False) -> Any` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 796) — The LO's mastery state just before the outcome, recomputed from the check's recorded prior with the check entered at ``mass`` and every other update as recorded.
-- `trajectory_success(state: Any, *, a: float, b: float, at: str, mastery_config: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 852) — The mastery model's predicted success at ``at`` from ``state`` (its drift since the last evidence, held to ``p_max`` as the model holds it).
-- `pool_implied_mass(sensitivity: CheckSensitivity, target: float, mastery_config: Any, *, a: float | None=None, b: float | None=None, days: float=0.0, frozen: bool=False) -> float | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 862) — The mass at which the mastery update makes the predicted success equal ``target`` (§12.2): the success on the committed cold item (``a``, ``b``; the check's own item when not given) at the forecast's horizon (``days`` of drift), the same item and horizon ``target``'s ``p_A`` was…
-- `forecast_p_a(forecast: Mapping[str, Any], outcome: Mapping[str, Any], mastery_config: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 982) — ``p_A`` for the outcome that resolves a forecast: the mastery prediction from the state the forecast was made at, for the resolving item at the outcome's horizon (both predictors of the same cold outcome, §12.2; review F5).
-- `read_hedges(connection: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1046) — Each attempt's hedge read from its current grading evidence (``confidence_events.read_hedges``'s rule, read here so the evidence side imports no context module; a test pins the two equal).
-- `qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], after: str | None, *, order: AttemptOrder, algorithm_version: str | None, until: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1107) — Graded attempts that can resolve a lesson check (§12.1), in order: on one of the LOs, after ``after``, of a cold type (:data:`COLD_ATTEMPT_TYPES`), unprimed, with no hint, the item's first attempt, with no reveal row on the item before it, and not a lesson probe answered after i…
-- `replay_state(vault: Any, repository: Any, *, as_of: str | None=None, through: str | None=None, prior_shift: Mapping[str, float] | None=None) -> WeightState` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1197) — The three posteriors from the ledgers, in order, with every event strictly before ``as_of`` (all of them when None): the prequential filter both the live check and the replayer run.
-- `lesson_check_mass(repository: Any, attempt_id: str, attempt_type: str) -> float | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1346) — The mass a lesson check's attempt enters mastery at, as recorded when it was graded; None for every other attempt (the type's configured mass applies).
-- `write_state(repository: Any, state: WeightState) -> dict[str, int]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1402) — Replace the three DERIVED tables with ``state`` (in the caller's transaction).
-- `any_lessons(repository: Any) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1422)
-- `tables_through(repository: Any) -> str | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1429) — The instant the DERIVED tables describe: the latest answered lesson check (the live path writes them right after each check, so the replayer bounds its replay at the same instant and the two agree row for row whatever happened since; review claim on rebuild equivalence).
-- `rebuild_lesson_weight_state(vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1441) — The replayer (``substrate.rebuild_orchestrator``): clear the three DERIVED tables and recompute them through the latest answered lesson check (:func:`tables_through`), exactly as the live path wrote them then.
-- `mass_mismatches(state: WeightState) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1462) — Checks whose recorded mass a replay would not reproduce (the equivalence guard): the mass applied under its rule must equal the learned mass recomputed as of the check.
-- `pool_trajectory(trace: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1485) — The pool weight's trajectory per forecaster (teacher TE2-log, spec_teacher_v1 §11.10): λ̂ and its posterior sd from the seeded prior (``at`` None), then after each ``pool_update`` of the trace (what ``lesson_weight_trace`` holds), re-applied in order exactly as :func:`_resolve_f…
+- `class WeightState` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 227) — The three posteriors as of some instant, with the per-update trace.
+  - `source_offset_mean(self) -> float` (line 246; public) — δ̂_gen: the posterior mean of the generated checks' difficulty offset (the prior's 0 before any update).
+  - `_ensure_lo(self, learning_object_id: str) -> int` (line 252; internal)
+  - `_h(self, learning_object_id: str, z_c: float, z_p: float) -> list[np.ndarray]` (line 268; internal)
+  - `tau_weights(self) -> np.ndarray` (line 279; public)
+  - `eta_moments(self, learning_object_id: str, z_c: float, z_p: float) -> list[tuple[float, float]]` (line 282; public) — ``(m, v)`` of η per τ point (an LO never seen has its offset at the prior, variance τ²).
+  - `learned_mass(self, learning_object_id: str, z_c: float, z_p: float) -> float` (line 295; public) — §12.1's mass as of now: the posterior mean of σ(η) (in (0, 1) by the link).
+  - `pool_lambda(self, family: str) -> float` (line 302; public) — λ̂, the pool weight's posterior mean for ``family`` (the seeded prior's mean before any update).
+  - `tap_probability(self, tap: int) -> float` (line 311; public)
+  - `hedge_probability(self, hedge: str) -> float` (line 315; public)
+- `confidence_term(state: WeightState, tap: int | None, hedge: str | None) -> tuple[float, str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 319) — ``(z_c, source)``: the tap's recalibrated probability on the logit scale (else the hedge read's, else 0, "neither"), centred on chance (``logit 0.5 = 0``: no confidence information).
+- `prediction_term(p: float | None, band: tuple[float, float]) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 330) — ``z_p``: the predicted success on the logit scale, centred at the band's middle (§12.1).
+- `class CheckSensitivity` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 342) — What the check left in the mastery model, recorded at the check, as a function of its mass.
+  - `as_dict(self) -> dict[str, Any]` (line 353; public)
+  - `from_dict(cls, value: Mapping[str, Any]) -> 'CheckSensitivity'` (line 359; public)
+- `posterior_after(sensitivity: CheckSensitivity, mass: float, mastery_config: Any, *, frozen: bool=False) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 375) — ``(μ, P)`` after the check entered at ``mass`` (the mastery model's own update).
+- `predicted_success(mu: float, variance: float, *, a: float, b: float, drift: float=0.0, days: float=0.0) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 397) — The mastery model's success probability with its uncertainty (the moderated logistic, the probit approximation ``σ(a(μ − b) / √(1 + π a² V / 8))``), ``V`` grown by ``drift`` per day.
+- `class RecordedUpdate` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 416) — One mastery update on the check's LO as the attempt step made it: its grade, its item, and the observation factors it entered with (the observation weight the attempt step recorded, which carries coverage, grading reliability, hints, the error sharpening and the familiarity disc…
+- `class MasteryApplication` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 446) — What mastery did with one attempt's current grade, as it recorded it (``mastery.mastery_application_facts``, from the facts' tag): every application, live or replayed, rewrites it, so it describes mastery's current projection.
+- `mastery_applications(connection: Any, attempt_ids: Iterable[str]) -> dict[str, MasteryApplication | None]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 505) — The one reader of mastery's application facts: each attempt's record, None where it has none (no payload, a payload written below the facts' tag or by a writer that did not record them, or a malformed one).
+- `outcome_order(algorithm_version: str | None, *, fit: bool) -> AttemptOrder` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 535) — The one order a lesson outcome is defined in (an item's first use, which answer of a second resolves): the order mastery applied the ledger in.
+- `recorded_trajectory(connection: Any, vault: Any, mastery_config: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], *, inputs_trace: list[dict] | None=None) -> list[RecordedUpdate] | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 565) — The check's own update and every update on its LO after it and before the outcome, in order, each with its recorded factors; None when one of them left no record to recompute it from.
+- `check_application(connection: Any, check: Mapping[str, Any]) -> 'CheckSensitivity'` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 764) — From the facts' tag, the first-order form's inputs for a check: the state its own update replayed from and the instant, as mastery recorded them, the current grade of its current epoch, and its epoch's frozen curve (else the curve mastery applied); the check's stored sensitivity…
+- `trajectory_state(sensitivity: 'CheckSensitivity', updates: Sequence[RecordedUpdate], *, mass: float, recorded_mass: float, mastery_config: Any, frozen: bool=False) -> Any` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 825) — The LO's mastery state just before the outcome, recomputed from the check's recorded prior with the check entered at ``mass`` and every other update as recorded.
+- `trajectory_success(state: Any, *, a: float, b: float, at: str, mastery_config: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 881) — The mastery model's predicted success at ``at`` from ``state`` (its drift since the last evidence, held to ``p_max`` as the model holds it).
+- `pool_implied_mass(sensitivity: CheckSensitivity, target: float, mastery_config: Any, *, a: float | None=None, b: float | None=None, days: float=0.0, frozen: bool=False) -> float | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 891) — The mass at which the mastery update makes the predicted success equal ``target`` (§12.2): the success on the committed cold item (``a``, ``b``; the check's own item when not given) at the forecast's horizon (``days`` of drift), the same item and horizon ``target``'s ``p_A`` was…
+- `forecast_p_a(forecast: Mapping[str, Any], outcome: Mapping[str, Any], mastery_config: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1011) — ``p_A`` for the outcome that resolves a forecast: the mastery prediction from the state the forecast was made at, for the resolving item at the outcome's horizon (both predictors of the same cold outcome, §12.2; review F5).
+- `read_hedges(connection: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1108) — Each attempt's hedge read from its current grading evidence (``confidence_events.read_hedges``'s rule, read here so the evidence side imports no context module; a test pins the two equal).
+- `qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], after: str | None, *, order: AttemptOrder, algorithm_version: str | None, until: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1169) — Graded attempts that can resolve a lesson check (§12.1), in order: on one of the LOs, after ``after``, of a cold type (:data:`COLD_ATTEMPT_TYPES`), unprimed, with no hint, the item's first attempt, with no reveal row on the item before it, and not a lesson probe answered after i…
+- `replay_state(vault: Any, repository: Any, *, as_of: str | None=None, through: str | None=None, prior_shift: Mapping[str, float] | None=None) -> WeightState` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1259) — The three posteriors from the ledgers, in order, with every event strictly before ``as_of`` (all of them when None): the prequential filter both the live check and the replayer run.
+- `lesson_check_mass(repository: Any, attempt_id: str, attempt_type: str) -> float | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1427) — The mass a lesson check's attempt enters mastery at, as recorded when it was graded; None for every other attempt (the type's configured mass applies).
+- `write_state(repository: Any, state: WeightState) -> dict[str, int]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1491) — Replace the three DERIVED tables with ``state`` (in the caller's transaction).
+- `any_lessons(repository: Any) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1511)
+- `tables_through(repository: Any) -> str | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1518) — The instant the DERIVED tables describe: the latest answered lesson check (the live path writes them right after each check, so the replayer bounds its replay at the same instant and the two agree row for row whatever happened since; review claim on rebuild equivalence).
+- `rebuild_lesson_weight_state(vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1530) — The replayer (``substrate.rebuild_orchestrator``): clear the three DERIVED tables and recompute them through the latest answered lesson check (:func:`tables_through`), exactly as the live path wrote them then.
+- `mass_mismatches(state: WeightState) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1551) — Checks whose recorded mass a replay would not reproduce (the equivalence guard): the mass applied under its rule must equal the learned mass recomputed as of the check.
+- `pool_trajectory(trace: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1574) — The pool weight's trajectory per forecaster (teacher TE2-log, spec_teacher_v1 §11.10): λ̂ and its posterior sd from the seeded prior (``at`` None), then after each ``pool_update`` of the trace (what ``lesson_weight_trace`` holds), re-applied in order exactly as :func:`_resolve_f…
 
 ### Module constants
 
-- `PRIORS_VERSION` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 98)
-- `STATE_VERSION` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 100)
-- `ETA0_PRIOR_MEAN` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 104)
-- `ETA0_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 106)
-- `BETA_C_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 109)
-- `BETA_P_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 110)
-- `TAU_GRID` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 113)
-- `POOL_GRID_POINTS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 117)
-- `POOL_PRIOR_ALPHA` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 119)
-- `POOL_PRIOR_BETA` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 120)
-- `TAP_PRIOR_MAP` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 125)
-- `TAP_INTERCEPT_PRIOR` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 127)
-- `TAP_SLOPE_PRIOR` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 128)
-- `HEDGE_INTERCEPT_PRIOR` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 130)
-- `HEDGE_VALUES` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 131)
-- `COLD_ATTEMPT_TYPES` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 135)
-- `LESSON_CHECK_ATTEMPT_TYPE` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 136)
-- `_IMPLIED_ETA_BOUND` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 139)
-- `_BISECTION_STEPS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 140)
-- `_REPRODUCTION_TOLERANCE` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 143)
-- `RULE_LEARNED` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 147)
-- `RULE_POOL` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 148)
-- `PRIOR_TERMS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 1194)
-- `DERIVED_TABLES` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 1399)
+- `PRIORS_VERSION` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 99)
+- `STATE_VERSION` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 101)
+- `ETA0_PRIOR_MEAN` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 105)
+- `ETA0_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 107)
+- `BETA_C_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 110)
+- `BETA_P_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 111)
+- `TAU_GRID` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 114)
+- `POOL_GRID_POINTS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 118)
+- `POOL_PRIOR_ALPHA` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 120)
+- `POOL_PRIOR_BETA` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 121)
+- `TAP_PRIOR_MAP` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 126)
+- `TAP_INTERCEPT_PRIOR` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 128)
+- `TAP_SLOPE_PRIOR` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 129)
+- `HEDGE_INTERCEPT_PRIOR` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 131)
+- `HEDGE_VALUES` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 132)
+- `SOURCE_OFFSET_PRIOR_SD` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 137)
+- `SOURCE_OFFSET_GRID_POINTS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 139)
+- `SOURCE_OFFSET_GRID_HALF_WIDTH` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 140)
+- `SOURCE_OFFSET_FAMILY` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 142)
+- `COLD_ATTEMPT_TYPES` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 146)
+- `LESSON_CHECK_ATTEMPT_TYPE` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 147)
+- `_IMPLIED_ETA_BOUND` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 150)
+- `_BISECTION_STEPS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 151)
+- `_REPRODUCTION_TOLERANCE` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 154)
+- `RULE_LEARNED` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 158)
+- `RULE_POOL` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 159)
+- `PRIOR_TERMS` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 1256)
+- `DERIVED_TABLES` ([src/learnloop/learner/lesson_weight.py](../../../../../../src/learnloop/learner/lesson_weight.py), line 1488)
 
 ### Explicit exports
 
@@ -163,38 +168,42 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `class _Bank` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 157) — One τ grid point's Gaussian over (η₀, β_c, β_p, u_L...).
-- `_prior_bank(tau: float) -> _Bank` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 166)
-- `_pool_grid() -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 172)
-- `_pool_prior_log_w() -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 176) — Beta(1, 4) discretized on the grid (the endpoint λ = 1 has density 0: a tiny floor keeps it a point).
-- `class _Calibration` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 187) — A Gaussian over a recalibration's coefficients and how many answers moved it.
-- `_tap_prior() -> _Calibration` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 196)
-- `_hedge_prior() -> _Calibration` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 201)
-- `_scored(y: float, frozen: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 337) — The observation's score fields.
-- `_days(start: str, end: str) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 376)
-- `_finite(value: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 436) — A recorded number: a real, finite JSON number (a bool, a string, a non-finite value or an integer beyond a float is malformed).
-- `_instant(value: Any) -> str` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 451) — A recorded instant: a string ``parse_utc`` reads (a null or missing instant is malformed).
-- `_flag(value: Any) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 460)
-- `_state_fact(value: Any) -> tuple[float, float, str | None]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 466) — A recorded state: its mean, variance and evidence clock.
-- `_interpretation_variance(mu: float, variance: float, last: str | None, at: str, *, a: float, b: float, weight: float, variance_after: float, config: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 517) — The extra observation noise an update carried, recovered from its recorded variance step (``P_after = (1 − K·H)·P_pred``, ``K·H = H²P/(H²P + R)``), less the weight's own part of ``R``.
-- `_window_ids(connection: Any, vault: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], anchor_at: str) -> list[str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 646) — The LO's attempts from the check's own (inclusive) to the outcome (exclusive), in the order mastery applied them.
-- `_trajectory_from_facts(connection: Any, vault: Any, mastery_config: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], anchor_at: str, *, inputs_trace: list[dict] | None) -> list[RecordedUpdate] | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 662) — From the facts' tag: the window's updates as mastery recorded them (:func:`mastery_applications`), each with the epoch's frozen curve.
-- `_close(value: float, recorded: float) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 758)
-- `_unreproduced(connection: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], updates: Sequence[RecordedUpdate], recorded: Sequence[tuple[float, float, float, float]], mastery_config: Any) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 762) — Where the recomputation at the recorded mass leaves what mastery recorded, as ``(update index, reason)``; None when every update and the outcome's prior are reproduced.
-- `_trajectory_states(sensitivity: 'CheckSensitivity', updates: Sequence[RecordedUpdate], *, mass: float, recorded_mass: float, mastery_config: Any, frozen: bool) -> Iterable[tuple[Any, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 814) — Each update's ``(state before, state after)`` in order (unchanged across an update that applied nothing).
-- `_soft_log_lik(p: np.ndarray, y: float) -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 905)
-- `_resolve_check(state: WeightState, check: Mapping[str, Any], outcome: Mapping[str, Any], share: float, mastery_config: Any, trajectory: Sequence[RecordedUpdate] | None=None, frozen: bool=False, first_order: 'CheckSensitivity | None'=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 910) — One check's factor from its resolving outcome, at power ``share``.
-- `_resolve_forecast(state: WeightState, forecast: Mapping[str, Any], outcome: Mapping[str, Any], share: float, mastery_config: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 997)
-- `_calibrate(state: WeightState, attempt: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1016)
-- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1041)
-- `_checks(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1067)
-- `_forecasts(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1091)
-- `_calibration_attempts(connection: Any, hedges: Mapping[str, str], until: str | None, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1160)
-- `_outcome_item_params(vault: Any, mastery_config: Any, outcome: Mapping[str, Any]) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1181)
-- `_replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery_config: Any, frozen: bool, *, as_of: str | None, through: str | None) -> None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1220)
-- `_mass_detail(state: WeightState, check: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1327) — The check's recorded mass beside what the posterior as of the check gives (the equivalence guard: :func:`mass_mismatches`), with the recalibrated confidence term recomputed too.
-- `_state_rows(state: WeightState) -> tuple[list[tuple[Any, ...]], list[tuple[Any, ...]], list[tuple[Any, ...]]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1364)
-- `_pool_moments(log_w: np.ndarray) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1478)
+- `class _Bank` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 168) — One τ grid point's Gaussian over (η₀, β_c, β_p, u_L...).
+- `_prior_bank(tau: float) -> _Bank` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 177)
+- `_pool_grid() -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 183)
+- `_pool_prior_log_w() -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 187) — Beta(1, 4) discretized on the grid (the endpoint λ = 1 has density 0: a tiny floor keeps it a point).
+- `_offset_grid() -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 197)
+- `_offset_prior_log_w() -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 201)
+- `class _Calibration` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 207) — A Gaussian over a recalibration's coefficients and how many answers moved it.
+- `_tap_prior() -> _Calibration` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 216)
+- `_hedge_prior() -> _Calibration` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 221)
+- `_scored(y: float, frozen: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 366) — The observation's score fields.
+- `_days(start: str, end: str) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 405)
+- `_finite(value: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 465) — A recorded number: a real, finite JSON number (a bool, a string, a non-finite value or an integer beyond a float is malformed).
+- `_instant(value: Any) -> str` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 480) — A recorded instant: a string ``parse_utc`` reads (a null or missing instant is malformed).
+- `_flag(value: Any) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 489)
+- `_state_fact(value: Any) -> tuple[float, float, str | None]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 495) — A recorded state: its mean, variance and evidence clock.
+- `_interpretation_variance(mu: float, variance: float, last: str | None, at: str, *, a: float, b: float, weight: float, variance_after: float, config: Any) -> float` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 546) — The extra observation noise an update carried, recovered from its recorded variance step (``P_after = (1 − K·H)·P_pred``, ``K·H = H²P/(H²P + R)``), less the weight's own part of ``R``.
+- `_window_ids(connection: Any, vault: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], anchor_at: str) -> list[str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 675) — The LO's attempts from the check's own (inclusive) to the outcome (exclusive), in the order mastery applied them.
+- `_trajectory_from_facts(connection: Any, vault: Any, mastery_config: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], anchor_at: str, *, inputs_trace: list[dict] | None) -> list[RecordedUpdate] | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 691) — From the facts' tag: the window's updates as mastery recorded them (:func:`mastery_applications`), each with the epoch's frozen curve.
+- `_close(value: float, recorded: float) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 787)
+- `_unreproduced(connection: Any, check: Mapping[str, Any], outcome: Mapping[str, Any], updates: Sequence[RecordedUpdate], recorded: Sequence[tuple[float, float, float, float]], mastery_config: Any) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 791) — Where the recomputation at the recorded mass leaves what mastery recorded, as ``(update index, reason)``; None when every update and the outcome's prior are reproduced.
+- `_trajectory_states(sensitivity: 'CheckSensitivity', updates: Sequence[RecordedUpdate], *, mass: float, recorded_mass: float, mastery_config: Any, frozen: bool) -> Iterable[tuple[Any, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 843) — Each update's ``(state before, state after)`` in order (unchanged across an update that applied nothing).
+- `_soft_log_lik(p: np.ndarray, y: float) -> np.ndarray` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 934)
+- `_resolve_check(state: WeightState, check: Mapping[str, Any], outcome: Mapping[str, Any], share: float, mastery_config: Any, trajectory: Sequence[RecordedUpdate] | None=None, frozen: bool=False, first_order: 'CheckSensitivity | None'=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 939) — One check's factor from its resolving outcome, at power ``share``.
+- `_resolve_forecast(state: WeightState, forecast: Mapping[str, Any], outcome: Mapping[str, Any], share: float, mastery_config: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1026)
+- `_update_source_offset(state: WeightState, connection: Any, outcome: Mapping[str, Any], mastery_config: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1045) — Teacher TE6: δ_gen learned from one generated check's cold answer.
+- `_generated_check_items(connection: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1069) — Teacher TE6's generated delayed checks (``generated_probe_items`` source ``lesson_delayed``).
+- `_calibrate(state: WeightState, attempt: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1078)
+- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1103)
+- `_checks(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1129)
+- `_forecasts(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1153)
+- `_calibration_attempts(connection: Any, hedges: Mapping[str, str], until: str | None, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1222)
+- `_outcome_item_params(vault: Any, mastery_config: Any, outcome: Mapping[str, Any]) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1243)
+- `_replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery_config: Any, frozen: bool, *, as_of: str | None, through: str | None) -> None` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1282)
+- `_mass_detail(state: WeightState, check: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1408) — The check's recorded mass beside what the posterior as of the check gives (the equivalence guard: :func:`mass_mismatches`), with the recalibrated confidence term recomputed too.
+- `_state_rows(state: WeightState) -> tuple[list[tuple[Any, ...]], list[tuple[Any, ...]], list[tuple[Any, ...]]]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1445)
+- `_pool_moments(log_w: np.ndarray) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/lesson_weight.py), line 1567)
 
 ## Who imports or calls it
 
@@ -220,7 +229,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/adf_numeric|learnloop.adf_numeric]] — imports `NODES`, `WEIGHTS`, `adf_update`, `gaussian_sigmoid_mean`, `logit`, `normalized_log_weights`, `sigmoid`; calls `adf_update`, `gaussian_sigmoid_mean`, `logit`, `normalized_log_weights`, `sigmoid`
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `LESSON_WEIGHT_CURVE_VERSIONS`, `mastery_facts_recorded`, `unapplied_answers_resolve_nothing`; calls `mastery_facts_recorded`, `unapplied_answers_resolve_nothing`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `LESSON_WEIGHT_CURVE_VERSIONS`, `delayed_generated_on`, `mastery_facts_recorded`, `unapplied_answers_resolve_nothing`; calls `delayed_generated_on`, `mastery_facts_recorded`, `unapplied_answers_resolve_nothing`
 - [[Reference/Modules/learnloop/causal_activity_policy|learnloop.causal_activity_policy]] — imports `LESSON_PROBE_EXPOSED_SOURCE`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`; calls `parse_utc`
 - [[Reference/Modules/learnloop/db/attempt_order|learnloop.db.attempt_order]] — imports `AttemptOrder`, `LEGACY_ORDER`, `attempt_order_for`, `attempt_order_for_version`; calls `attempt_order_for`, `attempt_order_for_version`
@@ -306,6 +315,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_upgrade_freezes_once_then_refits_and_rebuilds_twice`
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_the_live_weight_refresh_commits_with_the_answer`
+- [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
+  - `test_a_generated_answer_moves_the_difficulty_offset_the_way_it_points`
+  - `test_a_vault_without_a_generated_answer_writes_no_offset_row`
+  - `test_below_the_tag_a_generated_answer_moves_nothing`
 
 ## Modification guidance
 

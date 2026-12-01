@@ -308,6 +308,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_held_review_grade_reads_held_for_review_in_a_later_targets_history`
 - [tests/test_teacher_te0_review_fixes.py](../../../../../tests/test_teacher_te0_review_fixes.py) — direct import
   - `test_a_held_current_attempt_reads_held_for_review_never_wrong`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_before_its_date_every_door_refuses_it`
 
 ## Modification guidance
 

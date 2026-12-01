@@ -47,30 +47,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py) |
-| Source lines | 324 |
+| Source lines | 350 |
 | Owning package | [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `item_revision(payload: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 47) — The content revision a claim is keyed to: the question as authored.
-- `register(repository: Repository, *, practice_item_id: str, revision: str, source: str, workflow_id: str | None=None, probe_episode_id: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 61) — Give an item the identity, once, committed before its file exists (no crash publishes a question without it).
-- `is_generated_probe(repository: Repository, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 81)
-- `generated_probe_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 88)
-- `closed_probe_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 93) — Every generated probe with a burn or a retirement.
-- `retired_probe_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 100)
-- `class Claim` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 111) — A first-serve claim's verdict.
-- `claim_serve(repository: Repository, practice_item_id: str, *, surface: str, presentation_id: str | None, workflow_id: str | None=None, reason: str='first_serve', clock: Clock | None=None) -> Claim` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 121) — The atomic first-serve burn; an item with no identity needs no claim.
-- `retire(repository: Repository, practice_item_id: str, *, reason: str, workflow_id: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 170) — Close a generated probe for any further administration, and keep it for history.
-- `withdraw(repository: Repository, practice_item_id: str, *, reason: str, workflow_id: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 198) — Everything that could still serve a generated probe, closed in one commit: it retires, its open presentations end, and its candidate stops being one, since serving accepts any ``active`` candidate and a live one blocks its factor's next question (``duplicate_instrument_class``).
-- `retire_unbound(repository: Repository, workflow_id: str, *, reason: str='publication_interrupted', keep: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 227) — What an interrupted run of this workflow published and never bound is withdrawn, unused, before the retry writes its own question or the workflow ends.
-- `door_refusal(repository: Repository, practice_item_id: str, *, workflow_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 242) — Why a door may not open this generated probe now, or None.
-- `served_surface(repository: Repository, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 267) — The surface whose door burned this generated probe at its first serve, or None (unserved, or no identity).
-- `served_elsewhere(repository: Repository, practice_item_id: str, surface: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 279) — Burned at its first serve by another surface's door: its one administration is that device's.
-- `door_sets(repository: Repository) -> tuple[frozenset[str], frozenset[str]]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 286) — (closed, reserved): what every selector leaves out, read once.
-- `exclude_ids(repository: Repository, item_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 305) — The ones in ``item_ids`` that carry the identity.
-- `replay_inactive_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 312) — Rebuild replay: an item the ledger closed stays closed, attempt or no attempt.
+- `item_revision(payload: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 53) — The content revision a claim is keyed to: the question as authored.
+- `register(repository: Repository, *, practice_item_id: str, revision: str, source: str, workflow_id: str | None=None, probe_episode_id: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 67) — Give an item the identity, once, committed before its file exists (no crash publishes a question without it).
+- `is_generated_probe(repository: Repository, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 87)
+- `source_of(repository: Repository, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 94) — The identity's source (``workflow``, ``lesson``, ``lesson_delayed``...), or None for an item with none.
+- `ids_of_source(repository: Repository, source: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 104)
+- `generated_probe_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 112)
+- `closed_probe_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 117) — Every generated probe with a burn or a retirement.
+- `retired_probe_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 124)
+- `class Claim` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 135) — A first-serve claim's verdict.
+- `claim_serve(repository: Repository, practice_item_id: str, *, surface: str, presentation_id: str | None, workflow_id: str | None=None, reason: str='first_serve', clock: Clock | None=None) -> Claim` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 145) — The atomic first-serve burn; an item with no identity needs no claim.
+- `retire(repository: Repository, practice_item_id: str, *, reason: str, workflow_id: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 194) — Close a generated probe for any further administration, and keep it for history.
+- `withdraw(repository: Repository, practice_item_id: str, *, reason: str, workflow_id: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 222) — Everything that could still serve a generated probe, closed in one commit: it retires, its open presentations end, and its candidate stops being one, since serving accepts any ``active`` candidate and a live one blocks its factor's next question (``duplicate_instrument_class``).
+- `retire_unbound(repository: Repository, workflow_id: str, *, reason: str='publication_interrupted', keep: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 251) — What an interrupted run of this workflow published and never bound is withdrawn, unused, before the retry writes its own question or the workflow ends.
+- `door_refusal(repository: Repository, practice_item_id: str, *, workflow_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 266) — Why a door may not open this generated probe now, or None.
+- `served_surface(repository: Repository, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 292) — The surface whose door burned this generated probe at its first serve, or None (unserved, or no identity).
+- `served_elsewhere(repository: Repository, practice_item_id: str, surface: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 304) — Burned at its first serve by another surface's door: its one administration is that device's.
+- `door_sets(repository: Repository) -> tuple[frozenset[str], frozenset[str]]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 311) — (closed, reserved): what every selector leaves out, read once.
+- `exclude_ids(repository: Repository, item_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 330) — The ones in ``item_ids`` that carry the identity.
+- `replay_inactive_ids(repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 337) — Rebuild replay: an item the ledger closed stays closed, attempt or no attempt.
 
 ### Module constants
 
@@ -79,7 +81,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SERVED` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 38)
 - `RETIRED` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 39)
 - `LESSON_SOURCE` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 41)
-- `MACHINE_REVIEWER` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 44)
+- `LESSON_DELAYED_SOURCE` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 45)
+- `LESSON_OWNED_SOURCES` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 47)
+- `MACHINE_REVIEWER` ([src/learnloop/followup_serve/identity.py](../../../../../../src/learnloop/followup_serve/identity.py), line 50)
 
 ### Explicit exports
 
@@ -88,6 +92,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `Claim`
 - `GENERATED_PROBE_CLOSED`
 - `GENERATED_PROBE_RESERVED`
+- `LESSON_DELAYED_SOURCE`
+- `LESSON_OWNED_SOURCES`
 - `LESSON_SOURCE`
 - `MACHINE_REVIEWER`
 - `RETIRED`
@@ -100,8 +106,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `generated_probe_ids`
 - `is_generated_probe`
 - `item_revision`
+- `ids_of_source`
 - `register`
 - `replay_inactive_ids`
+- `source_of`
 - `retire`
 - `retire_unbound`
 - `retired_probe_ids`
@@ -111,7 +119,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_present(connection: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 57)
+- `_present(connection: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/identity.py), line 63)
 
 ## Who imports or calls it
 
@@ -128,14 +136,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/followup_run/serving|learnloop.followup_run.serving]] — imports `module`; statically calls `closed_probe_ids`, `is_generated_probe`, `served_elsewhere`, `withdraw`
 - [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] — imports `module`; statically calls `is_generated_probe`, `retire_unbound`, `withdraw`
 - [[Reference/Modules/learnloop/goals/exam_pool|learnloop.goals.exam_pool]] — imports `generated_probe_ids`; statically calls `generated_probe_ids`
+- [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]] — imports `LESSON_DELAYED_SOURCE`, `ids_of_source`; statically calls `ids_of_source`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; statically calls `closed_probe_ids`, `withdraw`
 - [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `generated_probe_ids`; statically calls `generated_probe_ids`
-- [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `door_sets`, `generated_probe_ids`; statically calls `door_sets`, `generated_probe_ids`
+- [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `LESSON_DELAYED_SOURCE`, `door_sets`, `generated_probe_ids`, `ids_of_source`; statically calls `door_sets`, `generated_probe_ids`, `ids_of_source`
 - [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]] — imports `closed_probe_ids`; statically calls `closed_probe_ids`
 - [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]] — imports `closed_probe_ids`; statically calls `closed_probe_ids`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `withdraw`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `claim_serve`, `retire`
 - [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `GENERATED_PROBE_RESERVED`, `module`, `served_elsewhere`; statically calls `is_generated_probe`, `served_elsewhere`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `module`; statically calls `served_elsewhere`
-- [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `module`; statically calls `claim_serve`, `closed_probe_ids`, `door_refusal`, `is_generated_probe`
+- [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `module`; statically calls `claim_serve`, `closed_probe_ids`, `door_refusal`, `is_generated_probe`, `source_of`
 
 ## Dependencies
 
@@ -157,7 +168,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]], [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] and 13 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]], [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] and 16 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -257,6 +268,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te2_review_fixes.py](../../../../../../tests/test_teacher_te2_review_fixes.py) — direct import
   - `test_f3_a_fault_after_the_attempt_rolls_everything_back_and_the_answer_can_be_sent_again`
   - `test_f3_a_view_after_a_half_recorded_answer_delivers_its_result_instead_of_dropping_the_probe`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
+  - `test_an_exposure_since_it_was_ready_withdraws_it_unserved`
+  - `test_before_its_date_every_door_refuses_it`
+  - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`
+- [tests/test_teacher_te6_delayed_generated.py](../../../../../../tests/test_teacher_te6_delayed_generated.py) — direct import
+  - `test_a_generated_check_is_committed_at_landing_written_screened_at_close_and_ready`
+  - `test_a_question_the_lesson_gave_away_is_refused_and_the_check_is_missing`
 
 ## Modification guidance
 

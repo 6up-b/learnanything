@@ -25,13 +25,13 @@ source_paths:
   - "tests/http_provider_double.py"
   - "tests/pf_fakes.py"
   - "tests/teacher_te2_probes_helpers.py"
+  - "tests/teacher_te6_helpers.py"
   - "tests/test_agent_run_tokens.py"
   - "tests/test_cli_attempt.py"
   - "tests/test_contract_frontier_coverage.py"
   - "tests/test_contract_reachability.py"
   - "tests/test_coverage_denominator_boundary.py"
   - "tests/test_daily_loop_reader_authored_practice.py"
-  - "tests/test_daily_plan_build.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/pf"
@@ -79,13 +79,13 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/http_provider_double.py`
 - `tests/pf_fakes.py`
 - `tests/teacher_te2_probes_helpers.py`
+- `tests/teacher_te6_helpers.py`
 - `tests/test_agent_run_tokens.py`
 - `tests/test_cli_attempt.py`
 - `tests/test_contract_frontier_coverage.py`
 - `tests/test_contract_reachability.py`
 - `tests/test_coverage_denominator_boundary.py`
 - `tests/test_daily_loop_reader_authored_practice.py`
-- `tests/test_daily_plan_build.py`
 
 ## Extension and modification guidance
 

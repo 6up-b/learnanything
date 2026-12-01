@@ -17,8 +17,10 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/241_followup_generate_serve.sql"
   - "src/learnloop/db/stores/followup_serve.py"
+  - "src/learnloop/followup_run/lesson_delayed.py"
   - "src/learnloop/followup_run/lesson_probe.py"
   - "src/learnloop/followup_serve/queue.py"
+  - "src/learnloop/teacher/delayed_generated.py"
   - "src/learnloop/why/reconstructed.py"
   - "src/learnloop_sidecar/post_attempt_worker.py"
 tags:
@@ -44,7 +46,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/241_followup_generate_serve.sql`.
-- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`.
+- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`, `278_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -106,6 +108,7 @@ None found by exact static reference scan.
 
 - `tests/followup_migration_helpers.py`
 - `tests/teacher_te2_migration_helpers.py`
+- `tests/teacher_te6_migration_helpers.py`
 - `tests/test_followup_authoring_retry.py`
 - `tests/test_followup_codex_review.py`
 - `tests/test_followup_generate_e2e.py`
@@ -114,6 +117,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_exam_question_guard.py`
 - `tests/test_teacher_te2_migration.py`
 - `tests/test_teacher_te2_probes.py`
+- `tests/test_teacher_te6_delayed_generated.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -132,7 +136,7 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 ```sql
 CREATE TABLE "followup_generation_jobs" (
   id TEXT PRIMARY KEY,
-  kind TEXT NOT NULL CHECK (kind IN ('workflow', 'entry_episode', 'need', 'lesson')),
+  kind TEXT NOT NULL CHECK (kind IN ('workflow', 'entry_episode', 'need', 'lesson', 'lesson_delayed')),
   dedupe_key TEXT NOT NULL UNIQUE,
   workflow_id TEXT REFERENCES followup_workflows(id),
   probe_episode_id TEXT,

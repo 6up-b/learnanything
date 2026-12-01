@@ -245,7 +245,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/scheduling/intent/serving|learnloop.scheduling.intent.serving]] — imports `intent_serving`; calls `intent_serving`
 - [[Reference/Modules/learnloop/scheduling/intent_planner|learnloop.scheduling.intent_planner]] — imports `shadow_intent_plan`; calls `shadow_intent_plan`
 - [[Reference/Modules/learnloop/scheduling/selection_rewards|learnloop.scheduling.selection_rewards]] — imports `SchedulerIntent`, `ability_vector`, `item_demand_vector`, `score_selection_reward`; calls `ability_vector`, `item_demand_vector`, `score_selection_reward`
-- [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `DEVICE_INELIGIBLE`, `PROBE_RESERVED_GATES`, `admission_reason`, `out_of_timing_serving_exclusions`, `routine_serving_exclusions`, `routine_withhold_reason`; calls `admission_reason`, `out_of_timing_serving_exclusions`, `routine_serving_exclusions`, `routine_withhold_reason`
+- [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `DEVICE_INELIGIBLE`, `PROBE_RESERVED_GATES`, `admission_reason`, `out_of_timing_serving_exclusions`, `reachable_withhold_reason`, `routine_serving_exclusions`; calls `admission_reason`, `out_of_timing_serving_exclusions`, `reachable_withhold_reason`, `routine_serving_exclusions`
 - [[Reference/Modules/learnloop/scheduling/slate_record|learnloop.scheduling.slate_record]] — imports `TEACH_BACK_SESSION_CAP`, `TEACH_BACK_VALUE`, `merged_exclusions`, `module`, `record_slate`; calls `merged_exclusions`, `record_slate`, `slate_decision`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `decide`, `gather`, `log_decision`, `retime`
 - [[Reference/Modules/learnloop/substrate/canonical_projection|learnloop.substrate.canonical_projection]] — imports `surface_group_id`; calls `surface_group_id`
@@ -553,6 +553,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teach_back.py](../../../../../../tests/test_teach_back.py) — direct import
   - `test_scheduler_caps_teach_back_items_per_queue`
   - `test_teach_back_stays_weakly_schedulable_on_solid_knowledge`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_before_its_date_every_door_refuses_it`
+  - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`
 - [tests/test_tui_today.py](../../../../../../tests/test_tui_today.py) — direct import
   - `test_today_queue_matches_scheduler_and_opens_practice`
 - [tests/test_untaken_repair_episode.py](../../../../../../tests/test_untaken_repair_episode.py) — direct import

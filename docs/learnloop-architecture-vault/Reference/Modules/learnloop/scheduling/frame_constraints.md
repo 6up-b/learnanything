@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/frame_constraints.py](../../../../../../src/learnloop/scheduling/frame_constraints.py) |
-| Source lines | 301 |
+| Source lines | 320 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,7 +63,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `frame_candidate(vault: Any, item: Any, role: str, states: Mapping[str, Any], surfaces: Mapping[str, Any], reserved_surface_ids: frozenset[str]) -> Any` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 129)
 - `attention_block(action: str, subtype: str | None, *, budget_minutes: float, source: str, lane: Any) -> Any` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 167)
 - `fallback_snapshot(candidates: Mapping[str, Any], reserved_surface_ids: frozenset[str]) -> Any` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 177) — A snapshot without the exposure ledger, for when the controller snapshot cannot be built.
-- `evaluate_mandatory(vault: Any, repository: Any, items: Sequence[Any], *, clock: Any=None, block_for: Callable[[Any, str], Any], log_prefix: str='router R2a: the staged frame', item_states: Callable[[], Any] | None=None) -> FrameEvaluation` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 196) — The mandatory verdicts of ``items`` (those the vault knows), fail closed.
+- `evaluate_mandatory(vault: Any, repository: Any, items: Sequence[Any], *, clock: Any=None, block_for: Callable[[Any, str], Any], log_prefix: str='router R2a: the staged frame', item_states: Callable[[], Any] | None=None) -> FrameEvaluation` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 207) — The mandatory verdicts of ``items`` (those the vault knows), fail closed.
 
 ### Module constants
 
@@ -96,7 +96,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_lesson_delayed_due(repository: Any, clock: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 196)
 
 ## Who imports or calls it
 
@@ -110,16 +110,19 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `LESSON_DELAYED_SOURCE`, `ids_of_source`; calls `ids_of_source`
 - [[Reference/Modules/learnloop/learner/assessment_contracts|learnloop.learner.assessment_contracts]] — imports `compile_assessment_contract`; calls `compile_assessment_contract`
 - [[Reference/Modules/learnloop/scheduling/constraint_engine|learnloop.scheduling.constraint_engine]] — imports `module`; calls `evaluate`, `manifest`
 - [[Reference/Modules/learnloop/scheduling/controller_snapshot|learnloop.scheduling.controller_snapshot]] — imports `module`; calls `Candidate`, `ControllerSnapshot`, `build_snapshot`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `due_items`; calls `due_items`
 - [[Reference/Modules/learnloop/scheduling/staged_policy|learnloop.scheduling.staged_policy]] — imports `module`; calls `AttentionBlock`
 - [[Reference/Modules/learnloop/substrate/activities|learnloop.substrate.activities]] — imports `fingerprint_of`, `surface_hash`; calls `fingerprint_of`, `surface_hash`
 - [[Reference/Modules/learnloop/substrate/instrument_serving|learnloop.substrate.instrument_serving]] — imports `unservable_reason`; calls `unservable_reason`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `logging`, `typing`
+- Standard library: `__future__`, `collections`, `dataclasses`, `logging`, `types`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

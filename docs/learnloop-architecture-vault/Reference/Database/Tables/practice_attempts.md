@@ -303,6 +303,7 @@ Database triggers:
 - `src/learnloop/router_objective/scores.py`
 - `src/learnloop/router_objective/trajectory.py`
 - `src/learnloop/scheduling/intent/followup_gate.py`
+- `src/learnloop/scheduling/lesson_delayed.py`
 - `src/learnloop/scheduling/unresolved_cost.py`
 - `src/learnloop/source_retrieval/deliverable_path.py`
 - `src/learnloop/substrate/data_quality.py`
