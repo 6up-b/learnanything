@@ -97,7 +97,7 @@ def test_the_successor_is_one_constant_after_rebuild_equivalence():
     # The kept replaced claims' mvp-0.36, mobile PR-4's mvp-0.37 and the cold-retry reschedule's mvp-0.38 (the
     # latest) follow it (and keep it).
     assert SUCCESSOR_CHAIN[-44] == TAG == "mvp-0.35" and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.78"
-    assert SUCCESSOR_CHAIN[-44] == REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34"
+    assert SUCCESSOR_CHAIN[-45] == REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34"
     assert AskConfig().panel_enabled is True
     assert classify_config_path("ask.panel_enabled") is not None
 
