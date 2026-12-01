@@ -267,16 +267,6 @@ def test_a_revision_persists_the_episodes_misconception_marginals_again(tmp_path
 # -- the upgrade, and a rebuild, on a vault with a released hold and a regrade ----------------------------------------
 
 
-@pytest.fixture
-def _cli_process(monkeypatch):
-    """This process as the CLI is: the upgrade table's completion is installed."""
-
-    from learnloop import activation_journal
-    from learnloop.ops import upgrades
-
-    monkeypatch.setattr(activation_journal, "_COMPLETER", upgrades.complete_interrupted_activation)
-
-
 #: The ledgers and receipts the revisions are read from: neither the upgrade nor a rebuild writes them.
 RAW = ("probe_observations", "probe_presentations", "probe_episodes", "grading_evidence", "raw_grade_events",
        "grade_interpretations", "error_events", "blind_grade_records", "grade_adjudications", "hypothesis_sets")
@@ -318,7 +308,7 @@ def _rebuild(vault, repository):
     rebuild_all_derived_state(load_vault(vault.root), repository, clock=FrozenClock(NOW + timedelta(days=1)))
 
 
-def test_the_upgrade_reads_the_revisions_already_on_record(tmp_path, _cli_process):
+def test_the_upgrade_reads_the_revisions_already_on_record(tmp_path):
     from learnloop.ops.upgrades import upgrade
 
     vault, repository, episode = _seeded(tmp_path, BEFORE, "upgraded")
@@ -362,7 +352,7 @@ def test_a_rebuild_reproduces_the_live_rows(tmp_path, tag):
     assert _reading(load_vault(vault.root), repository, episode) == reading
 
 
-def test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals(tmp_path, _cli_process):
+def test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals(tmp_path):
     from learnloop.db import writer_fence
     from learnloop.db.repositories import Repository
     from learnloop.ops.upgrades import upgrade
