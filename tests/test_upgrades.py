@@ -37,6 +37,7 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
     LESSON_WEIGHT_CURVES_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
@@ -63,6 +64,7 @@ from learnloop.ops.upgrades import (
     idempotent_projection,
     legacy_lifecycle_inputs_then_rebuild,
     legacy_mastery_seeds_then_rebuild,
+    revised_probe_beliefs_then_rebuild,
     legacy_order_then_rebuild,
     targets,
     upgrade,
@@ -98,6 +100,7 @@ EXPECTED_ACTIVATIONS = {
     OUTCOME_FIXES_ALGORITHM_VERSION: whole_vault_rebuild,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION: idempotent_projection,
     WB3_ALGORITHM_VERSION: idempotent_projection,
+    REVISED_PROBE_READING_ALGORITHM_VERSION: revised_probe_beliefs_then_rebuild,
 }
 
 LINKS = pytest.mark.parametrize("link", UPGRADES, ids=lambda link: link.tag)
