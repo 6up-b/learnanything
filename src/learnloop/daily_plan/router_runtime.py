@@ -716,8 +716,8 @@ def call_llm(
     )
     from learnloop.ai.errors import AITurnTimeout
     from learnloop.ai.execution import active_request_gate
-    from learnloop.ai.structured_contracts import Attempt, RecoveryAllowance, checked_structured_call
-    from learnloop.daily_plan.router_answer_contracts import answer_contract, answer_failure
+    from learnloop.ai.structured_contracts import Attempt, LastAnswer, RecoveryAllowance, checked_structured_call
+    from learnloop.daily_plan.router_answer_contracts import answer_contract, answer_failure, readmission
 
     total_usd = 0.0
 
@@ -750,12 +750,17 @@ def call_llm(
             # A direct unadmitted call has no authority for another request.
             answer = send(Attempt(0, prompt, None), None)
         else:
-            answer = checked_structured_call(
-                first_prompt=prompt, contract=answer_contract(request), send=send, checkpoint=None,
-                recovery=RecoveryAllowance(admit=lambda: active_request_gate() is not None,
-                                           remaining_seconds=remaining),
-                failure=answer_failure,
-            )
+            try:
+                answer = checked_structured_call(
+                    first_prompt=prompt, contract=answer_contract(request), send=send, checkpoint=None,
+                    recovery=RecoveryAllowance(admit=lambda: active_request_gate() is not None,
+                                               remaining_seconds=remaining,
+                                               readmit=readmission(vault, repository, request)),
+                    failure=answer_failure,
+                )
+            except LastAnswer as last:
+                # The caller parses it and records INVALID, as for every unusable answer before the correction.
+                answer = last.answer
     except SpendRefused as exc:
         result.status, result.error = SPEND, str(exc)
         result.latency_ms = _ms(started)

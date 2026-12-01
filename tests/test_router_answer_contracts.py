@@ -20,15 +20,20 @@ def test_incomplete_router_answer_is_corrected_inside_daily_guard(tmp_path):
 
 
 @pytest.mark.parametrize("second", ["bad", "good"])
-def test_router_budget_refuses_correction_or_exhaustion_falls_back(tmp_path, second):
+def test_a_refused_or_spent_correction_leaves_the_last_answer_to_the_parser(tmp_path, second):
+    # As before the correction existed: the caller parses the answer and records the component INVALID.
+    from learnloop.router import requests as rq
+
     repo, request, bad, good, run = router_case(tmp_path / "vault")
     client = AnswerSequence(bad, bad, good)
     if second == "good":
         # Settled usage from the first answer exhausts the daily guard.
         client.input_tokens = 10**12
     result, answer = run(client)
-    assert answer is None
-    assert result.status == (RR.SPEND if second == "good" else RR.INVALID)
+    assert answer == bad and result.status == RR.ANSWERED
+    assert result.response_payload["json"] == bad.model_dump()
+    with pytest.raises(rq.RouterResponseInvalid):
+        rq.parse_llm_choice(answer, request)
     assert len(client.requests) == (1 if second == "good" else 2)
 
 

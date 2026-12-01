@@ -1,6 +1,6 @@
 """The router's existing answer parsers as request-local completeness checks."""
 from learnloop.ai.errors import AIInvalidOutput, AITurnTimeout
-from learnloop.ai.structured_contracts import Predicate, contract_of
+from learnloop.ai.structured_contracts import Predicate, contract_of, last_answer_or
 from learnloop.router import requests as rq
 
 
@@ -27,9 +27,24 @@ def answer_contract(request):
     ))
 
 
-def answer_failure(info):
+def _failure(info):
     if info.reason == "deadline":
         return AITurnTimeout("no time left in the budget")
     if info.reason == "schema_failed":
         return AIInvalidOutput("The corrected router answer did not parse")
     return rq.RouterResponseInvalid("The router answer is unusable")
+
+
+#: An unusable answer still in hand (the correction spent or not sent) goes back to the caller's parser, which records
+#: the component INVALID with the parser's own reason, as before the correction existed.
+answer_failure = last_answer_or(_failure)
+
+
+def readmission(vault, repository, request):
+    """The correction's protection check (``learner_protection.readmission``) over the past work the card shows:
+    read only on an admitted call, the one kind that may send a correction."""
+
+    from learnloop import learner_protection as protection
+
+    return protection.readmission(vault, repository,
+                                  [getattr(ref, "attempt_id", ref) for ref in getattr(request, "evidence", ()) or ()])
