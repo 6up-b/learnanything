@@ -36,7 +36,9 @@ from typing import Any, Mapping
 
 from learnloop.ai.errors import AIInvalidOutput, AIOutputTruncated
 from learnloop.ai.transport import StructuredTransport, execute_structured_operation
-from learnloop.ai.structured_contracts import Predicate, RecoveryAllowance, checked_structured_call
+from learnloop.ai.structured_contracts import (
+    LastAnswer, Predicate, RecoveryAllowance, checked_structured_call, last_answer_or,
+)
 from learnloop.content.authoring.ai_contracts import (
     FIGURE_ROLE_INSTRUCTIONS,
     ExerciseAuthoredItem,
@@ -114,6 +116,7 @@ class ExerciseAuthoringError(ValueError):
 def request_exercise_authoring(
     client: StructuredTransport, context: ExerciseAuthoringContext, *,
     admit: Callable[[str, type[ExerciseAuthoring]], AbstractContextManager[Any]] | None = None,
+    readmit: Callable[[], None] | None = None,
 ) -> ExerciseAuthoring:
     """Author selected exercises through the shared transport.
 
@@ -121,6 +124,8 @@ def request_exercise_authoring(
     caller's spend caps before it is sent (canonical sources' imports), and
     its ``after_truncation()`` (when present) decides the one truncation retry
     at double the budget; None keeps the Reader's import unchanged.
+    ``readmit`` reads the selection's protection again before a correction
+    (``RecoveryAllowance.readmit``).
     """
 
     prompt = exercise_authoring_prompt(context)
@@ -150,18 +155,22 @@ def request_exercise_authoring(
                 if retry is None or not retry():
                     raise
 
-    return checked_structured_call(
-        first_prompt=prompt, contract=EXERCISE_AUTHORING_CONTRACT, send=send, checkpoint=None,
-        # send re-enters the import's admission with the corrected prompt;
-        # putting both sends inside one admission would undercount spend.
-        recovery=RecoveryAllowance(admit=lambda: True,
-                                   remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
-        failure=lambda failure: AIInvalidOutput("the model returned an invalid exercise response")
-        if failure.reason == "schema_failed" else ExerciseAuthoringError(
-            "the provider returned no authored exercises" if failure.predicate == "empty_exercises"
-            else "no exercise could be authored: no expected answer authored"
-        ),
-    )
+    try:
+        return checked_structured_call(
+            first_prompt=prompt, contract=EXERCISE_AUTHORING_CONTRACT, send=send, checkpoint=None,
+            # send re-enters the import's admission with the corrected prompt;
+            # putting both sends inside one admission would undercount spend.
+            recovery=RecoveryAllowance(admit=lambda: True, readmit=readmit,
+                                       remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+            failure=last_answer_or(lambda failure: AIInvalidOutput("the model returned an invalid exercise response")
+                                   if failure.reason == "schema_failed" else ExerciseAuthoringError(
+                                       "the provider returned no authored exercises"
+                                       if failure.predicate == "empty_exercises"
+                                       else "no exercise could be authored: no expected answer authored")),
+        )
+    except LastAnswer as last:
+        # Still empty: the import's own per-item checks refuse it with their own error, as before the correction.
+        return last.answer
 
 
 EXERCISE_AUTHORING_CONTRACT = (
@@ -666,7 +675,14 @@ def author_exercises(
         figures={"blocks": [{"span_id": span, "text": _normalize(text or "")} for span, text in figures.items()],
                  "instructions": FIGURE_ROLE_INSTRUCTIONS} if figures else {},
     )
-    result = request_exercise_authoring(client, context, admit=admit)
+    def readmit() -> None:
+        # The check above, read again before a correction resends the selection and its context blocks.
+        now = surface_material(load_vault(root), repository, "reader_import")
+        shown = [*span_ids, *(block.get("span_id") for block in context.context_blocks)]
+        if any(now.covers(extraction_id, str(span)) for span in shown if span):
+            raise ExerciseAuthoringError("this exercise is exam or held-out material now, so it never becomes practice")
+
+    result = request_exercise_authoring(client, context, admit=admit, readmit=readmit)
 
     warnings = [str(warning) for warning in result.warnings if str(warning).strip()]
     if transliterated:

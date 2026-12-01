@@ -44,7 +44,9 @@ from learnloop.ai.spend import (
     subscription_usage_estimate,
 )
 from learnloop.ai.transport import StructuredTransport, execute_structured_operation
-from learnloop.ai.structured_contracts import Predicate, RecoveryAllowance, checked_structured_call
+from learnloop.ai.structured_contracts import (
+    LastAnswer, Predicate, RecoveryAllowance, checked_structured_call, last_answer_or,
+)
 from learnloop.config.schema import DEFAULT_OUTPUT_TOKENS
 from learnloop.reader.ai_contracts import (
     ACTIVE_QUESTION_STYLES,
@@ -296,6 +298,16 @@ def _admitted_passage_check(
         ceiling=output_ceiling(client),
     )
     def send(attempt, check):
+        try:
+            return send_once(attempt, check)
+        except PassageCheckRefused as refused:
+            if not attempt.ordinal:
+                raise
+            # The cap or today's count refused the correction: a refused correction, like a spent one, leaves the
+            # first answer to the caller's own checks (structured_contracts hands it back on a refusal).
+            raise SpendLimitExceeded(str(refused), rule=refused.reason) from refused
+
+    def send_once(attempt, check):
         while True:
             retry = bool(budget.used.calls)
             planned = _estimate_tokens(attempt.prompt) + truncation.budget
@@ -329,21 +341,26 @@ def _admitted_passage_check(
                     raise
 
     active = isinstance(context, ReadingActiveContext)
-    return checked_structured_call(
-        first_prompt=first_prompt, contract=_active_contract(context.passage) if active else _passage_contract(context.section),
-        send=send, checkpoint=None, request_key=owner_id,
-        # send reserves each attempt against the same budget and daily count;
-        # the shared allowance does not supply another call or more money.
-        recovery=RecoveryAllowance(admit=lambda: True,
-                                   remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
-        failure=lambda failure: AIInvalidOutput("the model returned an invalid reading check response")
-        if failure.reason == "schema_failed" else ReaderQuickCheckError({
-            "empty_question": "the model returned an empty question",
-            "empty_question_or_answer": "the model returned an empty question or answer",
-            "empty_expected_answer": "the model returned no expected answer",
-            "missing_passage_citation": "the model cited no valid passage spans",
-        }.get(failure.predicate, "the model returned an empty question or answer")),
-    )
+    try:
+        return checked_structured_call(
+            first_prompt=first_prompt,
+            contract=_active_contract(context.passage) if active else _passage_contract(context.section),
+            send=send, checkpoint=None, request_key=owner_id,
+            # send reserves each attempt against the same budget and daily count;
+            # the shared allowance does not supply another call or more money.
+            recovery=RecoveryAllowance(admit=lambda: True,
+                                       remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+            failure=last_answer_or(lambda failure: AIInvalidOutput("the model returned an invalid reading check response")
+                                   if failure.reason == "schema_failed" else ReaderQuickCheckError({
+                                       "empty_question": "the model returned an empty question",
+                                       "empty_question_or_answer": "the model returned an empty question or answer",
+                                       "empty_expected_answer": "the model returned no expected answer",
+                                       "missing_passage_citation": "the model cited no valid passage spans",
+                                   }.get(failure.predicate, "the model returned an empty question or answer"))),
+        )
+    except LastAnswer as last:
+        # Still incomplete: the caller's own checks refuse it with their own error, as before the correction.
+        return last.answer
 
 
 def _passage_contract(view: dict[str, Any]) -> tuple[Predicate, ...]:
