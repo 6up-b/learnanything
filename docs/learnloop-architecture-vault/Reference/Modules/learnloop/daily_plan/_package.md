@@ -130,6 +130,10 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/daily_plan/types|learnloop.daily_plan.types]] | [[Reference/Modules/learnloop/daily_plan/types#^module-purpose|purpose]] | `ACTIVE` | 17 | 35 |
 | [[Reference/Modules/learnloop/daily_plan/view|learnloop.daily_plan.view]] | [[Reference/Modules/learnloop/daily_plan/view#^module-purpose|purpose]] | `ACTIVE` | 2 | 11 |
 
+## Child package maps
+
+- [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] — Daily adherence around the plan: the Today launch card and its Ignition step, calm rings, pause days and the streak, cliffhangers, "not right now" deferrals and the wrap-up; display and learner records, never evidence.
+
 ## Cross-package dependencies
 
 ### This package imports

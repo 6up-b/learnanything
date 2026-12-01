@@ -16,6 +16,7 @@ import type { Rect, Stage } from "../geometry";
 import type { Timers } from "../keys/router";
 import type { CompanionExchange } from "./asks";
 import { DiffProposal, type ProposedDiff } from "./DiffProposal";
+import { PreRevealHunchBox } from "./PreRevealHunchBox";
 import { TUTOR_COPY } from "../../reader/TutorAnswer";
 import { dockRect, nearestDock, pillRect, type CompanionState } from "./model";
 
@@ -58,7 +59,7 @@ export interface CompanionProps {
   loadHistory: (query: string, cursor?: string) => Promise<CompanionHistoryDto>;
   deskTitle: (deskId: string | null) => string;
   proposals?: (exchange: CompanionExchange) => ProposedDiff[];
-  onAsk: (question: string) => void;
+  onAsk: (question: string, extras?: { learnerHunch?: string | null }) => void;
   onCancel: (requestId: string) => void;
   onRetry: (requestId: string) => void;
   onClearChip: () => void;
@@ -76,6 +77,15 @@ export interface CompanionProps {
   tutor?: CompanionTutor | null;
   /** Show me's live figures (spec §13.1), shown above the thread; absent (or null) when there are none. */
   figures?: ReactNode;
+  /** WB3 DA2: optional pre-reveal hunch box settings (per-desk toggle). */
+  hunch?: { enabled: boolean; onToggleEnabled?: (next: boolean) => void } | null;
+}
+
+/** Pure factual/definition lookups skip the pre-reveal hunch box automatically (WB3 DA2). */
+function isFactualLookupQuestion(question: string): boolean {
+  const q = question.trim();
+  if (!q) return false;
+  return /^(define\b|what\s+does\b.*\bstand\s+for|what\s+is\s+the\s+symbol\b|what\s+symbol\s+is\b|notation\s+for\b)/i.test(q);
 }
 
 export interface CompanionTutor {
@@ -107,6 +117,9 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
   const { state, dock, stage, overview, reducedMotion, timers } = props;
   const [tab, setTab] = useState<"tutor" | "history">("tutor");
   const [draft, setDraft] = useState("");
+  const [pendingHunch, setPendingHunch] = useState<string | null>(null);
+  const [hunchSkipped, setHunchSkipped] = useState(false);
+  const [localHunchEnabled, setLocalHunchEnabled] = useState(true);
   const [history, setHistory] = useState<CompanionHistoryDto | null>(null);
   const [historyFailed, setHistoryFailed] = useState<string | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
@@ -114,6 +127,27 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
   const pillRef = useRef<HTMLButtonElement | null>(null);
   const tabRef = useRef<HTMLButtonElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const hunchEnabled = props.hunch ? props.hunch.enabled : localHunchEnabled;
+  const setHunchEnabled = (next: boolean) => {
+    setLocalHunchEnabled(next);
+    props.hunch?.onToggleEnabled?.(next);
+  };
+  const submitAsk = (question: string, hunchOverride?: string | null) => {
+    const cleaned = question.trim();
+    if (!cleaned || props.cannotAsk) return;
+    const finalHunch = hunchOverride !== undefined ? hunchOverride : pendingHunch;
+    if (finalHunch) {
+      props.onAsk(cleaned, { learnerHunch: finalHunch });
+    } else {
+      props.onAsk(cleaned);
+    }
+    setDraft("");
+    setPendingHunch(null);
+    setHunchSkipped(false);
+    setTab("tutor");
+  };
 
   // What the panel shows: it stays mounted while it animates out (a dissolve or a hide), then goes.
   const showing = state.mode !== "hidden";
@@ -426,6 +460,37 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
               <button type="button" aria-label="stop asking about the selection" title="Clear selection" onClick={props.onClearChip}>✕</button>
             </div>
           ) : null}
+          {tab === "tutor" && !props.cannotAsk && !hunchSkipped && !pendingHunch ? (
+            <div className="wb3-hunch-wrap" style={{ padding: "0 10px 6px" }}>
+              <PreRevealHunchBox
+                isFactualLookup={isFactualLookupQuestion(draft)}
+                enabled={hunchEnabled}
+                onToggleEnabled={setHunchEnabled}
+                onSubmitHunch={(hunch) => {
+                  if (draft.trim()) {
+                    submitAsk(draft, hunch);
+                  } else {
+                    setPendingHunch(hunch);
+                    inputRef.current?.focus();
+                  }
+                }}
+                onSkip={() => {
+                  setHunchSkipped(true);
+                  if (draft.trim()) {
+                    submitAsk(draft, null);
+                  } else {
+                    inputRef.current?.focus();
+                  }
+                }}
+              />
+            </div>
+          ) : null}
+          {pendingHunch ? (
+            <div className="chip" data-testid="pending-hunch-chip">
+              <span className="lab">hunch</span> <span className="q">“{pendingHunch.length > 90 ? `${pendingHunch.slice(0, 89)}…` : pendingHunch}”</span>
+              <button type="button" aria-label="clear hunch" onClick={() => setPendingHunch(null)}>✕</button>
+            </div>
+          ) : null}
           <div className="cin">
             {/* Why the ask waits says nothing of the content: it stays readable while a check holds the page. */}
             {props.cannotAsk ? <div className="cannot" data-check-safe="">{props.cannotAsk}</div> : null}
@@ -443,6 +508,7 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
               </button>
             ) : null}
             <input
+              ref={inputRef}
               className="input"
               value={draft}
               placeholder="› ask about this…"
@@ -455,11 +521,7 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
-                  const question = draft.trim();
-                  if (!question || props.cannotAsk) return;
-                  props.onAsk(question);
-                  setDraft("");
-                  setTab("tutor");
+                  submitAsk(draft);
                 } else if (event.key === "Escape") {
                   event.preventDefault();
                   (event.currentTarget as HTMLInputElement).blur();

@@ -9,7 +9,7 @@
   height: 100%;
   box-sizing: border-box;
   padding: 10px 12px 12px 12px;
-  background: var(--desk-pad-paper, #fdfdfc);
+  background: var(--desk-pad-paper, #f7f5f0);
 }
 .ll-nb-frame {
   flex: 1 1 auto;

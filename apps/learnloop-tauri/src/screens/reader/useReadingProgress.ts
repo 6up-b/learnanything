@@ -233,7 +233,7 @@ export interface ReadingProgress {
   pdfOfferSection: ReaderGuideSectionDto | null;
   readingProgress: number;
   retryQuickCheck: (sectionId: string) => void;
-  openQuickCheck: (sectionId: string) => void;
+  openQuickCheck: (sectionId: string, showGuide?: boolean) => void;
   revealSection: (sectionId: string) => void;
   /** Finish a section: the learner's "I've read this section" (no `by`), or pass on a quick check's close or its
    *  idea's choice, which finish it only where the backend says so (below algorithm tag mvp-0.63). The section shows
@@ -914,9 +914,9 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   // "quick check →" at a section break opens that check: the Guide, the check
   // at the top of it, scrolled to and started (usability round 1, U5: the
   // button did nothing and the check sat below the whole Contents list).
-  const openQuickCheck = useCallback((sectionId: string) => {
+  const openQuickCheck = useCallback((sectionId: string, showGuide = true) => {
     // A rail the learner collapsed (RW1a's backslash key) opens for the check they asked for.
-    showGuideRail();
+    if (showGuide) showGuideRail();
     setStickyQuestionSections((ids) => (ids.includes(sectionId) ? ids : [...ids, sectionId]));
     setHiddenPdfOffers((ids) => (ids.includes(sectionId) ? ids : [...ids, sectionId]));
     setFocusQuickCheck(sectionId);

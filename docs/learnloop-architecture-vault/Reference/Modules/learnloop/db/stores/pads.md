@@ -86,9 +86,14 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/desks/posture|learnloop.desks.posture]] — imports `module`; statically calls `insert_pad`
 - [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]] — imports `module`; statically calls `insert_pad`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `module`; statically calls `insert_anchor_event`, `insert_pad`, `insert_version`, `touch_pad`, `update_pad`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `module`; statically calls `insert_anchor_event`, `insert_version`, `touch_pad`
 - [[Reference/Modules/learnloop/pads/ink_transcribe|learnloop.pads.ink_transcribe]] — imports `module`; statically calls `insert_version`, `touch_pad`
+- [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]] — imports `module`; statically calls `insert_anchor_event`, `insert_version`, `touch_pad`
+- [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] — imports `module`; statically calls `insert_anchor_event`, `insert_version`, `touch_pad`
+- [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] — imports `module`; statically calls `insert_version`, `touch_pad`
 
 ## Dependencies
 
@@ -108,12 +113,13 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]], [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/ink_transcribe|learnloop.pads.ink_transcribe]].
+Static participation evidence comes from [[Reference/Modules/learnloop/desks/posture|learnloop.desks.posture]], [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]], [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]], [[Reference/Modules/learnloop/pads/ink_transcribe|learnloop.pads.ink_transcribe]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/test_mobile_phone_contract.py](../../../../../../../tests/test_mobile_phone_contract.py) — direct import
 - [tests/test_reader_rd9a_fix.py](../../../../../../../tests/test_reader_rd9a_fix.py) — direct import
   - `test_a_lesson_has_one_additions_pad_and_older_duplicates_are_all_named`
 - [tests/test_reader_rd9a_lesson_windows.py](../../../../../../../tests/test_reader_rd9a_lesson_windows.py) — direct import

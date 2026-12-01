@@ -34,12 +34,17 @@ No nested ownership area.
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
+| [[Reference/Desktop/TypeScript/screens/desks/pads/ClipAccumulatorRail|ClipAccumulatorRail.tsx]] | `ACTIVE` | Implements the `ClipAccumulatorRail` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/CompareTableBlock|CompareTableBlock.tsx]] | `ACTIVE` | Implements the `CompareTableBlock` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/DrainPanel|DrainPanel.tsx]] | `ACTIVE` | Implements the `DrainPanel` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/EphemeralSandboxPopover|EphemeralSandboxPopover.tsx]] | `ACTIVE` | Implements the `EphemeralSandboxPopover` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/LensPalette|LensPalette.tsx]] | `ACTIVE` | Implements the `LensPalette` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 0 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/PadOverlays|PadOverlays.tsx]] | `ACTIVE` | Implements the `PadOverlays` routed desktop screen and coordinates its learner-facing workflow state. | 8 | 1 |
-| [[Reference/Desktop/TypeScript/screens/desks/pads/PadStackWindow|PadStackWindow.tsx]] | `ACTIVE` | Implements the `PadStackWindow` routed desktop screen and coordinates its learner-facing workflow state. | 17 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/PadStackWindow|PadStackWindow.tsx]] | `ACTIVE` | Implements the `PadStackWindow` routed desktop screen and coordinates its learner-facing workflow state. | 19 | 2 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/PassageMarks|PassageMarks.tsx]] | `ACTIVE` | Implements the `PassageMarks` routed desktop screen and coordinates its learner-facing workflow state. | 2 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/SketchCanvas|SketchCanvas.tsx]] | `ACTIVE` | Implements the `SketchCanvas` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 1 |
-| [[Reference/Desktop/TypeScript/screens/desks/pads/host|host.ts]] | `ACTIVE` | Provides `PadsApi`, `SourcePiece`, `PadsHost`, `PadStackHandle` and related exports within the desktop's TypeScript/screens/desks/pads ownership area. | 8 | 5 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/SpokenBlock|SpokenBlock.tsx]] | `ACTIVE` | Implements the `SpokenBlock` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/host|host.ts]] | `ACTIVE` | Provides `PadsApi`, `SourcePiece`, `PadsHost`, `PadStackHandle` and related exports within the desktop's TypeScript/screens/desks/pads ownership area. | 8 | 6 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/model|model.ts]] | `ACTIVE` | Provides `EDITABLE_KINDS`, `PadState`, `Pads`, `PadOpRefusal` and related exports within the desktop's TypeScript/screens/desks/pads ownership area. | 1 | 6 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/stickyTabs|stickyTabs.ts]] | `ACTIVE` | Provides `TAB_SIZES`, `TabGrade`, `PadGeometry`, `stuckTop` and related exports within the desktop's TypeScript/screens/desks/pads ownership area. | 0 | 1 |
 

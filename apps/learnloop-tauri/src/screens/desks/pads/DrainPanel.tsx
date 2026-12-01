@@ -13,13 +13,32 @@ export interface DrainActions {
   carry: (text: string, padId: string) => Promise<void>;
 }
 
-export function DrainPanel({ deskTitle, load, actions, onClose, wrapUpHost }: {
+/** An unprocessed `*` salience mark dropped during this session (WB3 WC4, spec §4.4). */
+export interface SalienceMarkRow {
+  annotationId: string;
+  sourceId: string;
+  extractionId: string;
+  spanId: string;
+  quote: string;
+  createdAt?: string;
+}
+
+export interface SalienceDrainActions {
+  carry: (annotationId: string, text?: string) => Promise<void>;
+  liftToPad: (annotationId: string) => Promise<void>;
+  leave: (annotationId: string) => Promise<void>;
+}
+
+export function DrainPanel({ deskTitle, load, actions, onClose, wrapUpHost, salienceMarks, salienceActions }: {
   deskTitle: string;
   load: () => Promise<PadDrainDto>;
   actions: DrainActions;
   onClose: () => void;
   /** Where the desk's readings put their Wrap up, after the pads (the drain gives before it asks). */
   wrapUpHost?: (node: HTMLDivElement | null) => void;
+  /** Unprocessed `*` salience marks from this session (zero debt: ignored marks decay silently). */
+  salienceMarks?: SalienceMarkRow[];
+  salienceActions?: SalienceDrainActions;
 }) {
   const [drain, setDrain] = useState<PadDrainDto | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -27,6 +46,9 @@ export function DrainPanel({ deskTitle, load, actions, onClose, wrapUpHost }: {
   // A choice on its way (said as such, its row's keys waiting) and the last one that failed (its controls kept).
   const [pendingPad, setPendingPad] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
+  const [salienceDone, setSalienceDone] = useState<Record<string, string>>({});
+  const [saliencePending, setSaliencePending] = useState<Record<string, string>>({});
+  const [salienceFailed, setSalienceFailed] = useState<Record<string, string>>({});
   // The pad a number key named, waiting for its k, l or c.
   const pending = useRef<number | null>(null);
   useEffect(() => {
@@ -36,6 +58,25 @@ export function DrainPanel({ deskTitle, load, actions, onClose, wrapUpHost }: {
       live = false;
     };
   }, [load]);
+
+  const actSalience = (annotationId: string, said: string, run: () => Promise<void>) => {
+    if (salienceDone[annotationId] || saliencePending[annotationId]) return;
+    setSaliencePending((now) => ({ ...now, [annotationId]: said }));
+    setSalienceFailed((now) => {
+      const next = { ...now };
+      delete next[annotationId];
+      return next;
+    });
+    void run().then(
+      () => setSalienceDone((now) => ({ ...now, [annotationId]: said })),
+      (error: unknown) => setSalienceFailed((now) => ({ ...now, [annotationId]: error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : String(error) })),
+    ).finally(() => setSaliencePending((now) => {
+      const next = { ...now };
+      delete next[annotationId];
+      return next;
+    }));
+  };
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       // A modal panel: it owns the keyboard while it is open. Its keys are bare letters and digits: a chord
@@ -54,13 +95,28 @@ export function DrainPanel({ deskTitle, load, actions, onClose, wrapUpHost }: {
       }
       const index = pending.current;
       const pad = index !== null ? drain?.pads[index] : drain?.pads.length === 1 ? drain.pads[0] : undefined;
-      if (!pad) return;
-      if (event.key === "k") act(pad.padId, "kept", () => actions.keep(pad.padId, pad.version));
-      else if (event.key === "l") act(pad.padId, "left in the library", () => actions.leave(pad.padId, pad.version));
-      else if (event.key === "c" && pad.carryCandidate) act(pad.padId, "saved for later", () => actions.carry(pad.carryCandidate as string, pad.padId));
-      else return;
-      pending.current = null;
-      event.preventDefault();
+      if (pad && (event.key === "k" || event.key === "l" || (event.key === "c" && pad.carryCandidate))) {
+        if (event.key === "k") act(pad.padId, "kept", () => actions.keep(pad.padId, pad.version));
+        else if (event.key === "l") act(pad.padId, "left in the library", () => actions.leave(pad.padId, pad.version));
+        else if (event.key === "c" && pad.carryCandidate) act(pad.padId, "saved for later", () => actions.carry(pad.carryCandidate as string, pad.padId));
+        pending.current = null;
+        event.preventDefault();
+        return;
+      }
+      // 1-key promotion for unprocessed `*` salience marks ([c] carry, [p] lift, [space] leave).
+      const nextMark = (salienceMarks ?? []).find((m) => !salienceDone[m.annotationId] && !saliencePending[m.annotationId]);
+      if (index === null && nextMark && salienceActions) {
+        if (event.key === "c") {
+          actSalience(nextMark.annotationId, "carried", () => salienceActions.carry(nextMark.annotationId));
+          event.preventDefault();
+        } else if (event.key === "p") {
+          actSalience(nextMark.annotationId, "lifted to pad", () => salienceActions.liftToPad(nextMark.annotationId));
+          event.preventDefault();
+        } else if (event.key === " ") {
+          actSalience(nextMark.annotationId, "left quiet", () => salienceActions.leave(nextMark.annotationId));
+          event.preventDefault();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -103,6 +159,34 @@ export function DrainPanel({ deskTitle, load, actions, onClose, wrapUpHost }: {
           )}
         </div>
       ))}
+      {salienceMarks && salienceMarks.length > 0 && salienceActions ? (
+        <div className="wb3-salience-section" data-drain-salience="">
+          <div className="wb3-salience-head">✦ Session salience marks · ignored marks decay quietly</div>
+          {salienceMarks.map((mark) => (
+            <div key={mark.annotationId} className="wb3-salience-row" data-salience-mark={mark.annotationId}>
+              <div className="wb3-salience-quote">✦ {mark.quote || mark.spanId}</div>
+              {salienceFailed[mark.annotationId] ? <div className="note err">{salienceFailed[mark.annotationId]}</div> : null}
+              {salienceDone[mark.annotationId] ? (
+                <div className="done">{salienceDone[mark.annotationId]}</div>
+              ) : saliencePending[mark.annotationId] ? (
+                <div className="note">◐ Saving…</div>
+              ) : (
+                <div className="acts">
+                  <button type="button" onClick={() => actSalience(mark.annotationId, "saved for later", () => salienceActions.carry(mark.annotationId))}>
+                    <kbd>c</kbd> save for later
+                  </button>
+                  <button type="button" onClick={() => actSalience(mark.annotationId, "lifted to pad", () => salienceActions.liftToPad(mark.annotationId))}>
+                    <kbd>p</kbd> lift
+                  </button>
+                  <button type="button" onClick={() => actSalience(mark.annotationId, "left quiet", () => salienceActions.leave(mark.annotationId))}>
+                    <kbd>space</kbd> leave
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : null}
       {wrapUpHost ? <div className="wrapups" data-drain-wrap-ups="" ref={wrapUpHost} /> : null}
       <div className="acts"><button type="button" onClick={onClose}>esc · done</button></div>
     </div>

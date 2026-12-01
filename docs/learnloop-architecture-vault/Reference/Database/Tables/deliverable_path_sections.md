@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/curriculum/goal_lens.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
+  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/db/stores/deliverables.py"
-  - "src/learnloop/intent/inline_administration.py"
-  - "src/learnloop/intent/inline_checks.py"
-  - "src/learnloop/source_retrieval/deliverable_path.py"
+  - "src/learnloop/desks/posture.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -99,7 +99,10 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
+- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/db/stores/deliverables.py`
+- `src/learnloop/desks/posture.py`
 - `src/learnloop/intent/inline_administration.py`
 - `src/learnloop/intent/inline_checks.py`
 - `src/learnloop/source_retrieval/goal_lens_reads.py`
@@ -127,8 +130,10 @@ None found by exact static reference scan.
 - `tests/test_deliverable_curriculum_migration.py`
 - `tests/test_deliverable_path.py`
 - `tests/test_deliverable_scope.py`
+- `tests/test_deliverable_work_claim.py`
 - `tests/test_reader_rd0_reads.py`
 - `tests/test_reader_rd6a_goal_lens.py`
+- `tests/test_wb3_path_and_km.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

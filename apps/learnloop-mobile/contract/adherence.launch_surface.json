@@ -1,0 +1,39 @@
+{
+  "method": "adherence.launch_surface",
+  "requests": [
+    {
+      "wrapper": "launchSurface",
+      "envelope": {
+        "method": "adherence.launch_surface",
+        "params": {}
+      }
+    },
+    {
+      "wrapper": "launchSurface",
+      "envelope": {
+        "method": "adherence.launch_surface",
+        "params": {
+          "today": "2026-11-25",
+          "plannedRecallTarget": 3
+        }
+      }
+    }
+  ],
+  "reads": [
+    "enabled",
+    "today",
+    "headline",
+    "ignitionStep.kind",
+    "ignitionStep.title",
+    "ignitionStep.ctaLabel",
+    "ignitionStep.estimatedSeconds",
+    "ignitionStep.penFree",
+    "rings.rings.showUp.progress",
+    "rings.rings.activeRecall.progress",
+    "rings.rings.readingSynthesis.progress",
+    "streak.today",
+    "streak.todayPaused",
+    "streak.label",
+    "freshStart.needed"
+  ]
+}

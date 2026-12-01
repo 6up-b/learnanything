@@ -89,7 +89,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/instructional/exercises|learnloop.instructional.exercises]] — imports `parse_block_span`; statically calls `parse_block_span`
-- [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]] — imports `format_block_span`; statically calls `format_block_span`
 - [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/reader/as_printed|learnloop.reader.as_printed]] — imports `parse_block_span`; statically calls `parse_block_span`
@@ -101,6 +100,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/reading_sources|learnloop.reading_sources]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/remote/sources|learnloop.remote.sources]] — imports `format_block_span`; statically calls `format_block_span`
 - [[Reference/Modules/learnloop/source_retrieval/corpus|learnloop.source_retrieval.corpus]] — imports `parse_block_span`; statically calls `parse_block_span`
+- [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] — imports `format_block_span`; statically calls `format_block_span`
 - [[Reference/Modules/learnloop/source_retrieval/find_sources|learnloop.source_retrieval.find_sources]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/source_retrieval/passage_cues|learnloop.source_retrieval.passage_cues]] — imports `parse_block_span`; statically calls `parse_block_span`
 - [[Reference/Modules/learnloop/source_retrieval/reader_tutor|learnloop.source_retrieval.reader_tutor]] — imports `format_block_span`; statically calls `format_block_span`

@@ -97,7 +97,10 @@ source_text_assertions = 23
 # 308712: review round 3 (FR3-23, option i): the diagnosis journey golden's answers gave points without evidence rows;
 # the door records them as rows, so the journey takes production's evidence path (grade evidence and contract
 # snapshots, the grade channel, facet evidence and the probe state that reads it).
-golden_json_lines = 308712
+# 308748: the display accounting extraction's before/after snapshot (tests/goldens/display_accounting.json, 36 lines),
+# the proof that one writer produces the payloads the five callers wrote.
+# 308830: workbench v3's goldens (the CLI surface's new commands, the phone contract and journey rows; 82 lines).
+golden_json_lines = 308830
 
 [members]
 import_component = [

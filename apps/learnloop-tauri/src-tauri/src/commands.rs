@@ -1510,6 +1510,49 @@ sidecar_passthrough!(reader_coach_lint, "reader.coach_lint");
 sidecar_passthrough!(reader_arc, "reader.arc");
 sidecar_passthrough!(reader_set_depth_policy, "reader.set_depth_policy");
 sidecar_passthrough!(reader_pause_arc, "reader.pause_arc");
+// WB3: Reading Path v3, Quest posture, Knowledge Map transparency, FormulaDAG & In-Text Flow,
+// Accumulating Pads & Craft, and Daily Adherence & Practice Craft.
+sidecar_passthrough!(desk_set_posture, "desk.set_posture");
+sidecar_passthrough!(goal_set_posture, "goal.set_posture");
+sidecar_passthrough!(desk_assemble_for_intent, "desk.assemble_for_intent");
+sidecar_passthrough!(path_dependency_trace, "path.dependency_trace");
+sidecar_passthrough!(path_pass_state, "path.pass_state");
+sidecar_passthrough!(path_complete_pass1, "path.complete_pass1");
+sidecar_passthrough!(knowledge_map_progress_summary, "knowledge_map.progress_summary");
+sidecar_passthrough!(knowledge_map_delta_snapshot, "knowledge_map.delta_snapshot");
+sidecar_passthrough!(knowledge_map_capability_receipts, "knowledge_map.capability_receipts");
+sidecar_passthrough!(knowledge_map_dependency_cone, "knowledge_map.dependency_cone");
+sidecar_passthrough!(source_flow_ensure_symbols, "source.flow.ensure_symbols");
+sidecar_passthrough!(source_flow_symbol_job, "source.flow.symbol_job");
+sidecar_passthrough!(source_flow_get_symbols, "source.flow.get_symbols");
+sidecar_passthrough!(source_flow_section_bridge, "source.flow.section_bridge");
+sidecar_passthrough!(source_flow_skim_facets, "source.flow.skim_facets");
+sidecar_passthrough!(source_flow_fluid_peek, "source.flow.fluid_peek");
+sidecar_passthrough!(source_flow_citesee_badges, "source.flow.citesee_badges");
+sidecar_passthrough!(pad_compare_table_create_from_compare, "pad.compare_table.create_from_compare");
+sidecar_passthrough!(pad_compare_table_add_source, "pad.compare_table.add_source");
+sidecar_passthrough!(pad_compare_table_add_row, "pad.compare_table.add_row");
+sidecar_passthrough!(pad_compare_table_refresh_cell, "pad.compare_table.refresh_cell");
+sidecar_passthrough!(pad_spoken_transcribe, "pad.spoken.transcribe");
+sidecar_passthrough!(pad_export_markdown, "pad.export_markdown");
+sidecar_passthrough!(pad_sync_create, "pad.sync.create");
+sidecar_passthrough!(pad_sync_unlink, "pad.sync.unlink");
+sidecar_passthrough!(pad_lens_list, "pad.lens.list");
+sidecar_passthrough!(pad_lens_save, "pad.lens.save");
+sidecar_passthrough!(pad_lens_detect_patterns, "pad.lens.detect_patterns");
+sidecar_passthrough!(pad_salience_drop, "pad.salience.drop");
+sidecar_passthrough!(pad_salience_list, "pad.salience.list");
+sidecar_passthrough!(pad_salience_promote, "pad.salience.promote");
+sidecar_passthrough!(notebook_sandbox_eval, "notebook.sandbox.eval");
+sidecar_passthrough!(adherence_launch_surface, "adherence.launch_surface");
+sidecar_passthrough!(adherence_set_pause_day, "adherence.set_pause_day");
+sidecar_passthrough!(adherence_set_cliffhanger, "adherence.set_cliffhanger");
+sidecar_passthrough!(adherence_ambient_thread, "adherence.ambient_thread");
+sidecar_passthrough!(adherence_wrap_up_summary, "adherence.wrap_up_summary");
+sidecar_passthrough!(practice_defer_not_now, "practice.defer_not_now");
+sidecar_passthrough!(practice_record_reaction, "practice.record_reaction");
+sidecar_passthrough!(practice_motivation_anchor, "practice.motivation_anchor");
+sidecar_passthrough!(figure_overlay_learner_step, "figure.overlay_learner_step");
 
 #[cfg(test)]
 mod tests {

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/goal/GoalBand.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/GoalBand.tsx) |
-| Source lines | 137 |
+| Source lines | 209 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/goal/_area|TypeScript/screens/desks/goal]] |
 | Refactor status | `ACTIVE` |
@@ -54,25 +54,34 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface HereView` — interface, line 8
-- `export function GoalBand(` — function, line 21
-- `export function GoalTopChip(` — function, line 122
+- `export type DeskPosture = "syllabus" | "quest"` — type, line 8
+- `export interface HereView` — interface, line 10
+- `export function GoalBand(` — function, line 31
+- `export function GoalTopChip(` — function, line 194
 
 ## Internal implementation anchors
 
-- `function choiceLabel(labels: Record<string, string> | null, goal: GoalsListSnapshot["goals"][number], index: number): string` — function, line 17
-- `const mapped = band.status !== "no_scope" && band.status !== "not_a_deliverable"` — const, line 36
-- `const dots = band.learningObjects ?? []` — const, line 37
-- `const next = nextLine(band)` — const, line 38
-- `const active = (goals ?? []).filter((goal)` — const, line 39
-- `const active = (goals ?? []).filter((goal)` — const, line 124
+- `function choiceLabel(labels: Record<string, string> | null, goal: GoalsListSnapshot["goals"][number], index: number): string` — function, line 19
+- `function questReadinessLine(band: GoalBandDto): string` — function, line 23
+- `const dots = band.learningObjects ?? []` — const, line 24
+- `const demonstrated = dots.filter((dot)` — const, line 25
+- `const inProgress = dots.filter((dot)` — const, line 26
+- `const untested = dots.filter((dot)` — const, line 27
+- `const mapped = band.status !== "no_scope" && band.status !== "not_a_deliverable"` — const, line 65
+- `const dots = band.learningObjects ?? []` — const, line 66
+- `const next = nextLine(band)` — const, line 67
+- `const active = (goals ?? []).filter((goal)` — const, line 68
+- `const activePosture: DeskPosture = posture ?? "syllabus"` — const, line 69
+- `const showPostureToggle = posture !== undefined || onPostureChange !== undefined` — const, line 70
+- `const active = (goals ?? []).filter((goal)` — const, line 196
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/desks/goal/GoalLayer|src/screens/desks/goal/GoalLayer.tsx]] — import-or-re-export: `GoalBand`, `GoalTopChip`, `HereView`; references `GoalBand`, `GoalTopChip`, `HereView`
+- [[Reference/Desktop/TypeScript/screens/desks/goal/GoalLayer|src/screens/desks/goal/GoalLayer.tsx]] — import-or-re-export: `DeskPosture`, `GoalBand`, `GoalTopChip`, `HereView`; references `DeskPosture`, `GoalBand`, `GoalTopChip`, `HereView`
+- [[Reference/Desktop/TypeScript/screens/desks/useWb3Desk|src/screens/desks/useWb3Desk.ts]] — import-or-re-export: `DeskPosture`; references `DeskPosture`
 
 ## Dependencies
 
@@ -97,6 +106,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 - [apps/learnloop-tauri/src/screens/desks/goal/protection.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/protection.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/goal/components.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/components.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/desks/goal/PathView.v3.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/PathView.v3.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_goals.py](../../../../../../../../tests/test_sidecar_goals.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_exams.py](../../../../../../../../tests/test_sidecar_exams.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_goal_projection.py](../../../../../../../../tests/test_goal_projection.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

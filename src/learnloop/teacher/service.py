@@ -2193,7 +2193,7 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
     them on the displayed record, which it appends after this call in the same transaction, so a revision replaced
     before the close is still judged by the one the learner saw."""
 
-    from learnloop.attempts.reveal_ledger import record_reveal_strict as record_reveal
+    from learnloop.source_retrieval.display_accounting import record_lesson_display
     from learnloop.teacher import delayed as D
     from learnloop.tutor.tutor_qa import answer_leak_overlap, span_answer_overlap
 
@@ -2202,21 +2202,11 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
     los = set(state.los)
     minted = set(state.minted.values())
     passages = [state.book.passages[alias]["text"] for alias in G.cited_aliases(message) if alias in state.book.passages]
-    basis = f"lesson:{state.lesson_id}"
-    exposed_items: set[str] = set()
-    with repository.atomic():
-        for item in sorted(vault.practice_items.values(), key=lambda value: value.id):
-            if item.learning_object_id not in los or item.id in minted or CK.lesson_item(item):
-                continue
-            amount = answer_leak_overlap(message, item.expected_answer)
-            record_reveal(repository, practice_item_id=item.id, source_kind="tutor_answer", amount=amount,
-                          learning_object_id=item.learning_object_id, basis=basis, clock=clock)
-            exposed = max(span_answer_overlap(text, item.expected_answer) for text in passages) if passages else 0.0
-            if passages:
-                record_reveal(repository, practice_item_id=item.id, source_kind="source_review", amount=exposed,
-                              learning_object_id=item.learning_object_id, basis=basis, clock=clock)
-            if amount > 0 or exposed > 0:
-                exposed_items.add(item.id)
+    items = [item for item in sorted(vault.practice_items.values(), key=lambda value: value.id)
+             if item.learning_object_id in los and item.id not in minted and not CK.lesson_item(item)]
+    exposed_items = record_lesson_display(repository, items, message, passages, basis=f"lesson:{state.lesson_id}",
+                                          measure_answer=answer_leak_overlap, measure_span=span_answer_overlap,
+                                          clock=clock)
     exposed_items.update(D.shown_vault_items(vault, displayed_texts(state, extra=[message])))
     return _exposed_identities(vault, sorted(exposed_items))
 

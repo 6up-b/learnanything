@@ -129,8 +129,10 @@ None found by exact static reference scan.
 - `tests/test_ad_guard.py`
 - `tests/test_ad_protected_tables.py`
 - `tests/test_architecture.py`
+- `tests/test_mobile_dose_protection.py`
 - `tests/test_mobile_v4_codex_review.py`
 - `tests/test_mobile_v4_reader.py`
+- `tests/test_phone_dose_protection.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

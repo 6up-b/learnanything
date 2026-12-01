@@ -30,10 +30,13 @@ from learnloop.pads import ink as ink_core
 from learnloop.pads.submission import tags as submission_tags
 
 BlockKind = Literal["text", "note", "source_quote", "source_piece", "tutor_quote", "figure", "sketch", "cell", "ink",
-                    "lifted", "check_cell"]
-Provenance = Literal["learner", "source", "tutor", "learnloop", "ink_transcription", "learner_correction"]
+                    "lifted", "check_cell", "compare_table", "spoken", "synced_ref"]
+Provenance = Literal["learner", "source", "tutor", "learnloop", "ink_transcription", "learner_correction",
+                     "spoken_transcription"]
 #: The kinds the learner edits in place (spec §10.4's "editable" column); the rest quote someone else.
-EDITABLE_KINDS = frozenset({"text", "note", "sketch", "cell", "ink", "check_cell"})
+#: ``synced_ref`` edits route onto the canonical block chain (WB3 WC5).
+EDITABLE_KINDS = frozenset({"text", "note", "sketch", "cell", "ink", "check_cell", "compare_table", "spoken",
+                            "synced_ref"})
 #: A pad listing's page (a paging size, not a cap: the cursor reaches every pad).
 PAGE_SIZE = 50
 
@@ -162,15 +165,29 @@ class EraseInk(_Op):
     version_id: str | None = Field(default=None, min_length=1)
 
 
+class TransformBlock(_Op):
+    """Atomic ``Turn Into`` (WB3 WC5): transform an editable block's kind in place while preserving ``block_id``,
+    ``supersedes_id`` lineage, and every ``pad_block_anchors`` link."""
+
+    op: Literal["transform_block"]
+    block_id: str = Field(min_length=1)
+    expected_head: str = Field(min_length=1)
+    target_kind: BlockKind
+    version_id: str | None = None
+    body_md: str | None = None
+    payload: dict[str, Any] | None = None
+    provenance: Provenance | None = None
+
+
 PadOp = Annotated[
     Union[CreatePad, SetTitle, Keep, Unkeep, InsertBlock, EditBlock, RemoveBlock, MoveBlock, LiftOut, LinkAnchor,
-          UnlinkAnchor, EraseInk],
+          UnlinkAnchor, EraseInk, TransformBlock],
     Field(discriminator="op"),
 ]
 
 PAD_OPS: tuple[str, ...] = (
     "create_pad", "set_title", "keep", "unkeep", "insert_block", "edit_block", "remove_block", "move_block",
-    "lift_out", "link_anchor", "unlink_anchor", "erase_ink",
+    "lift_out", "link_anchor", "unlink_anchor", "erase_ink", "transform_block",
 )
 
 
@@ -240,6 +257,80 @@ def _inherited_anchors(connection: Any, heads: list[dict[str, Any]]) -> list[dic
     return out
 
 
+def compute_stale_upstream(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]:
+    """Deterministic Marimo-style stale-upstream detection (WB3 WC2, zero model calls).
+
+    Any block with ``payload.depends_on_block_ids`` whose head ``created_at`` precedes a referenced
+    block's current head ``created_at`` (and whose referenced head version is not acknowledged in
+    ``payload.acknowledged_upstream_versions``) receives ``[{block_id, updated_at}]``.
+    """
+
+    local_heads = {str(h["block_id"]): h for h in heads}
+    remote_cache: dict[str, dict[str, Any] | None] = {}
+    stale_by_block: dict[str, list[dict[str, str]]] = {}
+    for head in heads:
+        payload = head.get("payload") or {}
+        deps = payload.get("depends_on_block_ids")
+        if not isinstance(deps, list) or not deps:
+            continue
+        acked = payload.get("acknowledged_upstream_versions")
+        head_ts = str(head["created_at"])
+        stale_items: list[dict[str, str]] = []
+        seen_deps: set[str] = set()
+        for raw_dep in deps:
+            dep_id = str(raw_dep or "")
+            if not dep_id or dep_id == str(head["block_id"]) or dep_id in seen_deps:
+                continue
+            seen_deps.add(dep_id)
+            dep_head = local_heads.get(dep_id)
+            if dep_head is None:
+                if dep_id not in remote_cache:
+                    remote_cache[dep_id] = reads.head(connection, dep_id)
+                dep_head = remote_cache[dep_id]
+            if dep_head is None or dep_head["tombstone"]:
+                continue
+            dep_version = str(dep_head["version_id"])
+            if isinstance(acked, dict) and acked.get(dep_id) == dep_version:
+                continue
+            if isinstance(acked, list) and dep_version in acked:
+                continue
+            dep_ts = str(dep_head["created_at"])
+            if head_ts < dep_ts:
+                stale_items.append({"block_id": dep_id, "updated_at": dep_ts})
+        if stale_items:
+            stale_by_block[str(head["block_id"])] = stale_items
+    return stale_by_block
+
+
+def _active_sync_canonical(connection: Any, block_id: str) -> str | None:
+    """Resolve an active ``pad_block_syncs`` row for ``ref_block_id`` -> ``canonical_block_id``."""
+
+    present = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pad_block_syncs'"
+    ).fetchone()
+    if present is None:
+        return None
+    row = connection.execute(
+        "SELECT canonical_block_id FROM pad_block_syncs WHERE ref_block_id = ? AND unlinked_at IS NULL "
+        "ORDER BY created_at DESC LIMIT 1",
+        (block_id,),
+    ).fetchone()
+    return str(row[0]) if row is not None and row[0] else None
+
+
+def _sync_peer_count(connection: Any, canonical_block_id: str) -> int:
+    present = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pad_block_syncs'"
+    ).fetchone()
+    if present is None:
+        return 0
+    row = connection.execute(
+        "SELECT COUNT(*) FROM pad_block_syncs WHERE canonical_block_id = ? AND unlinked_at IS NULL",
+        (canonical_block_id,),
+    ).fetchone()
+    return int(row[0]) if row is not None else 0
+
+
 def pad_view(repository: Any, pad_id: str) -> dict[str, Any]:
     """``pad.get``: the pad, its standing blocks in order (removed blocks left out) and their links."""
 
@@ -253,6 +344,29 @@ def pad_view(repository: Any, pad_id: str) -> dict[str, Any]:
                    for anchor in reads.standing_anchors_for_blocks(connection, [head["block_id"] for head in heads])]
         anchors += _inherited_anchors(connection, heads)
         submitted = submission_tags(connection, heads)
+        stale_map = compute_stale_upstream(connection, heads)
+        resolved_blocks: list[dict[str, Any]] = []
+        for head in heads:
+            out_block = {
+                **_block_out(head, created.get(head["block_id"])),
+                "submissions": submitted.get(str(head["block_id"]), []),
+                "stale_upstream": stale_map.get(str(head["block_id"]), []),
+            }
+            if head["kind"] == "synced_ref":
+                canonical_id = _active_sync_canonical(connection, str(head["block_id"])) or (
+                    (head.get("payload") or {}).get("canonical_block_id")
+                )
+                if canonical_id:
+                    canonical_head = reads.head(connection, str(canonical_id))
+                    if canonical_head is not None and not canonical_head["tombstone"]:
+                        out_block["body_md"] = canonical_head["body_md"]
+                        out_block["payload"] = {
+                            **out_block["payload"],
+                            "canonical_block_id": str(canonical_id),
+                            "canonical_head_version_id": str(canonical_head["version_id"]),
+                            "sync_peer_count": _sync_peer_count(connection, str(canonical_id)) + 1,
+                        }
+            resolved_blocks.append(out_block)
     for tags in submitted.values():
         for tag in tags:
             if tag["as"] == "teach_back" and tag["attempt_id"] is None and tag["teach_back_id"]:
@@ -263,8 +377,7 @@ def pad_view(repository: Any, pad_id: str) -> dict[str, Any]:
     places = _Places(repository)
     return {
         "pad": _pad_out(row),
-        "blocks": [{**_block_out(head, created.get(head["block_id"])),
-                    "submissions": submitted.get(str(head["block_id"]), [])} for head in heads],
+        "blocks": resolved_blocks,
         "anchors": [{"event_id": a["event_id"], "block_id": a["block_id"], "extraction_id": a["extraction_id"],
                      "span_id": a["span_id"], "anchor": a["anchor"], "annotation_id": a["annotation_id"],
                      "created_at": a["created_at"], "inherited_from_block_id": a["inherited_from_block_id"],
@@ -357,8 +470,8 @@ def _keep_both(connection: Any, pad_id: str, client_id: str, op: EditBlock, head
         "version_id": version_id, "block_id": keep.block_id, "supersedes_id": None, "pad_id": pad_id,
         "position_key": _key_after(connection, pad_id, head), "day": head["day"], "kind": base["kind"],
         "body_md": op.body_md if op.body_md is not None else base["body_md"], "payload": payload,
-        # An ink block's words typed over are the learner's correction, as an edit of it would be.
-        "provenance": "learner_correction" if base["kind"] == "ink" else base["provenance"],
+        # An ink or spoken block's words typed over are the learner's correction, as an edit of it would be.
+        "provenance": "learner_correction" if base["kind"] in ("ink", "spoken") else base["provenance"],
         "tombstone": False, "client_id": client_id, "created_at": now,
     })
     heads[keep.block_id] = version_id
@@ -393,6 +506,42 @@ def _successor(head: dict[str, Any], version_id: str, client_id: str, now: str, 
     row.update(changes)
     row.update(version_id=version_id, supersedes_id=head["version_id"], client_id=client_id, created_at=now)
     return row
+
+
+def _apply_anchor_or_ink_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str,
+                            heads: dict[str, str]) -> dict[str, Any]:
+    if isinstance(op, (LinkAnchor, UnlinkAnchor)):
+        _current_head(connection, pad_id, op.block_id, None)
+        latest = reads.latest_anchor_event(connection, op.block_id, op.extraction_id, op.span_id)
+        current = latest["event_id"] if latest is not None else None
+        if current != op.expected_anchor_head:
+            raise OpConflict({"block_id": op.block_id, "extraction_id": op.extraction_id, "span_id": op.span_id,
+                              "anchor_head": current})
+        if isinstance(op, UnlinkAnchor) and (latest is None or latest["action"] != "link"):
+            raise OpRefused("not_linked", "This line has no link to that passage. Choose another line.")
+        if op.event_id is not None and reads.anchor_event_exists(connection, op.event_id):
+            raise OpRefused("event_exists", "This link already changed. Reopen the pad and check it before trying again.")
+        event_id = op.event_id or new_ulid()
+        store.insert_anchor_event(
+            connection, event_id=event_id, block_id=op.block_id, extraction_id=op.extraction_id, span_id=op.span_id,
+            anchor=op.anchor if isinstance(op, LinkAnchor) else {},
+            annotation_id=op.annotation_id if isinstance(op, LinkAnchor) else None,
+            action="link" if isinstance(op, LinkAnchor) else "unlink", now=now)
+        store.touch_pad(connection, pad_id, now)
+        return {"event_id": event_id}
+    result = ink_core.erase_in_batch(connection, pad_id=pad_id, block_id=op.block_id, erase_id=op.erase_id,
+                                     stroke_ids=list(op.stroke_ids), client_id=client_id, now=now)
+    head = reads.head(connection, op.block_id)
+    if result["standing"] == 0 and head is not None and head["provenance"] == "ink_transcription" and (
+            str(head["body_md"] or "").strip() or "ink_transcription" in (head["payload"] or {})):
+        payload = {key: value for key, value in (head["payload"] or {}).items() if key != "ink_transcription"}
+        version_id = _version_id(connection, op.version_id)
+        store.insert_version(connection, _successor(head, version_id, client_id, now, body_md="", payload=payload))
+        heads[op.block_id] = version_id
+        result = {**result, "head_version_id": version_id}
+    result.pop("standing")
+    store.touch_pad(connection, pad_id, now)
+    return result
 
 
 def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str,
@@ -436,6 +585,45 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
         heads[op.block_id] = version_id
         store.touch_pad(connection, pad_id, now)
         return {"head_version_id": version_id}
+    if isinstance(op, EditBlock):
+        target_head = _current_head(connection, pad_id, op.block_id, None)
+        if not target_head["tombstone"] and target_head["kind"] == "synced_ref":
+            canonical_id = _active_sync_canonical(connection, op.block_id) or (
+                (target_head.get("payload") or {}).get("canonical_block_id")
+            )
+            if not canonical_id:
+                raise OpRefused("sync_broken", "This synced block is no longer linked to a source block.")
+            canonical = reads.head(connection, str(canonical_id))
+            if canonical is None or canonical["tombstone"]:
+                raise OpRefused("block_removed", "That synced block was removed.")
+            canonical_pad_id = str(canonical["pad_id"])
+            if canonical["version_id"] != op.expected_head:
+                if op.keep_both is not None:
+                    seen = reads.version(connection, op.expected_head)
+                    base = seen if seen is not None and seen["block_id"] == str(canonical_id) else canonical
+                    if base["kind"] not in EDITABLE_KINDS:
+                        raise OpRefused("not_editable", "Add your own note below this line.")
+                    routed_op = op.model_copy(update={"block_id": str(canonical_id)})
+                    res = _keep_both(connection, canonical_pad_id, client_id, routed_op, canonical, base, now, heads)
+                    store.touch_pad(connection, pad_id, now)
+                    return {**res, "canonical_block_id": str(canonical_id), "canonical_pad_id": canonical_pad_id}
+                raise OpConflict({"block_id": str(canonical_id), "head_version_id": canonical["version_id"]})
+            if canonical["kind"] not in EDITABLE_KINDS:
+                raise OpRefused("not_editable", "Add your own note below this line.")
+            version_id = _version_id(connection, op.version_id)
+            changes: dict[str, Any] = {}
+            if op.body_md is not None:
+                changes["body_md"] = op.body_md
+            if op.payload is not None:
+                changes["payload"] = op.payload
+            if canonical["kind"] in ("ink", "spoken"):
+                changes["provenance"] = "learner_correction"
+            store.insert_version(connection, _successor(canonical, version_id, client_id, now, **changes))
+            heads[str(canonical_id)] = version_id
+            store.touch_pad(connection, canonical_pad_id, now)
+            store.touch_pad(connection, pad_id, now)
+            return {"head_version_id": version_id, "canonical_block_id": str(canonical_id),
+                    "canonical_pad_id": canonical_pad_id}
     if isinstance(op, EditBlock) and op.keep_both is not None:
         current = _current_head(connection, pad_id, op.block_id, None)
         if current["version_id"] != op.expected_head:
@@ -446,6 +634,26 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
             if base["kind"] not in EDITABLE_KINDS:
                 raise OpRefused("not_editable", "Add your own note below this line.")
             return _keep_both(connection, pad_id, client_id, op, current, base, now, heads)
+    if isinstance(op, TransformBlock):
+        head = _current_head(connection, pad_id, op.block_id, op.expected_head)
+        if head["tombstone"]:
+            raise OpRefused("block_removed", "That block was removed.")
+        if head["kind"] not in EDITABLE_KINDS:
+            raise OpRefused("not_editable", "Only learner blocks can be transformed in place.")
+        version_id = _version_id(connection, op.version_id)
+        next_payload = dict(op.payload if op.payload is not None else (head["payload"] or {}))
+        history = list(next_payload.get("transform_history") or [])
+        history.append({"from_kind": head["kind"], "from_version_id": head["version_id"], "at": now})
+        next_payload["transform_history"] = history
+        changes_t: dict[str, Any] = {"kind": op.target_kind, "payload": next_payload}
+        if op.body_md is not None:
+            changes_t["body_md"] = op.body_md
+        if op.provenance is not None:
+            changes_t["provenance"] = op.provenance
+        store.insert_version(connection, _successor(head, version_id, client_id, now, **changes_t))
+        heads[op.block_id] = version_id
+        store.touch_pad(connection, pad_id, now)
+        return {"head_version_id": version_id, "kind": op.target_kind}
     if isinstance(op, (EditBlock, RemoveBlock, MoveBlock, LiftOut)):
         head = _current_head(connection, pad_id, op.block_id, op.expected_head)
         if head["tombstone"]:
@@ -454,12 +662,12 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
         if isinstance(op, EditBlock):
             if head["kind"] not in EDITABLE_KINDS:
                 raise OpRefused("not_editable", "Add your own note below this line.")
-            changes: dict[str, Any] = {}
+            changes = {}
             if op.body_md is not None:
                 changes["body_md"] = op.body_md
             if op.payload is not None:
                 changes["payload"] = op.payload
-            if head["kind"] == "ink":
+            if head["kind"] in ("ink", "spoken"):
                 changes["provenance"] = "learner_correction"
             store.insert_version(connection, _successor(head, version_id, client_id, now, **changes))
         elif isinstance(op, RemoveBlock):
@@ -504,42 +712,8 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
         heads[op.block_id] = version_id
         store.touch_pad(connection, pad_id, now)
         return {"head_version_id": version_id}
-    if isinstance(op, (LinkAnchor, UnlinkAnchor)):
-        _current_head(connection, pad_id, op.block_id, None)
-        latest = reads.latest_anchor_event(connection, op.block_id, op.extraction_id, op.span_id)
-        current = latest["event_id"] if latest is not None else None
-        if current != op.expected_anchor_head:
-            raise OpConflict({"block_id": op.block_id, "extraction_id": op.extraction_id, "span_id": op.span_id,
-                              "anchor_head": current})
-        if isinstance(op, UnlinkAnchor) and (latest is None or latest["action"] != "link"):
-            raise OpRefused("not_linked", "This line has no link to that passage. Choose another line.")
-        if op.event_id is not None and reads.anchor_event_exists(connection, op.event_id):
-            raise OpRefused("event_exists", "This link already changed. Reopen the pad and check it before trying again.")
-        event_id = op.event_id or new_ulid()
-        store.insert_anchor_event(
-            connection, event_id=event_id, block_id=op.block_id, extraction_id=op.extraction_id, span_id=op.span_id,
-            anchor=op.anchor if isinstance(op, LinkAnchor) else {},
-            annotation_id=op.annotation_id if isinstance(op, LinkAnchor) else None,
-            action="link" if isinstance(op, LinkAnchor) else "unlink", now=now)
-        store.touch_pad(connection, pad_id, now)
-        return {"event_id": event_id}
-    if isinstance(op, EraseInk):
-        result = ink_core.erase_in_batch(connection, pad_id=pad_id, block_id=op.block_id, erase_id=op.erase_id,
-                                         stroke_ids=list(op.stroke_ids), client_id=client_id, now=now)
-        head = reads.head(connection, op.block_id)
-        if result["standing"] == 0 and head is not None and head["provenance"] == "ink_transcription" and (
-                str(head["body_md"] or "").strip() or "ink_transcription" in (head["payload"] or {})):
-            # Every stroke erased: LearnLoop's reading of them goes with them (a blank version, so what was read from
-            # its words is set aside by the emission). The learner's own words are never touched; after a partial
-            # erase the words stay until the line is read again (its reading names the strokes it read).
-            payload = {key: value for key, value in (head["payload"] or {}).items() if key != "ink_transcription"}
-            version_id = _version_id(connection, op.version_id)
-            store.insert_version(connection, _successor(head, version_id, client_id, now, body_md="", payload=payload))
-            heads[op.block_id] = version_id
-            result = {**result, "head_version_id": version_id}
-        result.pop("standing")
-        store.touch_pad(connection, pad_id, now)
-        return result
+    if isinstance(op, (LinkAnchor, UnlinkAnchor, EraseInk)):
+        return _apply_anchor_or_ink_op(connection, pad_id, client_id, op, now, heads)
     raise OpRefused("unknown_op", f"Unknown pad op {getattr(op, 'op', None)!r}.")  # pragma: no cover
 
 
@@ -566,4 +740,7 @@ def apply_pad_ops(repository: Any, *, client_id: str, seq: int, pad_id: str, ops
                        pad_id=pad_id, clock=clock)
 
 
-__all__ = ["EDITABLE_KINDS", "PAD_OPS", "PAGE_SIZE", "PadNotFound", "PadOp", "apply_pad_ops", "pad_list", "pad_view"]
+__all__ = [
+    "BlockKind", "EDITABLE_KINDS", "PAD_OPS", "PAGE_SIZE", "PadNotFound", "PadOp", "Provenance", "TransformBlock",
+    "apply_pad_ops", "compute_stale_upstream", "key_between", "pad_list", "pad_view",
+]

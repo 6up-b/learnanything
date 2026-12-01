@@ -90,7 +90,6 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/companion/search|learnloop.companion.search]] — imports `companion_history`; statically calls `companion_history`
 - [[Reference/Modules/learnloop_sidecar/handlers/companion|learnloop_sidecar.handlers.companion]] — imports `companion_history`; statically calls `companion_history`
-- [[Reference/Modules/learnloop_sidecar/handlers/companion_ask|learnloop_sidecar.handlers.companion_ask]] — imports `record_exchange_context`; statically calls `record_exchange_context`
 
 ## Dependencies
 
@@ -114,7 +113,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/companion/search|learnloop.companion.search]], [[Reference/Modules/learnloop_sidecar/handlers/companion|learnloop_sidecar.handlers.companion]], [[Reference/Modules/learnloop_sidecar/handlers/companion_ask|learnloop_sidecar.handlers.companion_ask]].
+Static participation evidence comes from [[Reference/Modules/learnloop/companion/search|learnloop.companion.search]], [[Reference/Modules/learnloop_sidecar/handlers/companion|learnloop_sidecar.handlers.companion]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

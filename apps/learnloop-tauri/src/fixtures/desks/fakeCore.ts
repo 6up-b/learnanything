@@ -303,8 +303,27 @@ function answer(command: string, input: Record<string, unknown>): unknown {
     case "reader_note_reading_progress":
     case "reader_mark_section_progress":
       return null;
-    case "reader_reading_path":
-      return { extractionId: String(input.extractionId), status: "ask_depth", depth: null, depths: [], goal: null, sections: [], next: null };
+    case "reader_reading_path": {
+      const extractionId = String(input.extractionId);
+      const depths = [
+        { id: "get_the_idea", label: "Get the idea", means: "Definitions and examples" },
+        { id: "learn_to_use_it", label: "Learn to use it", means: "Worked examples and practice" },
+        { id: "fluency", label: "Fluency", means: "New problems and variations" },
+      ];
+      const guide = FIXTURE_GUIDES[extractionId];
+      if (guide && new URLSearchParams(window.location.search).get("path") === "ready") {
+        const sections = guide.sections.map((section, index) => ({
+          sectionId: section.id, startSpanId: section.startSpanId, title: section.label,
+          effectiveLabel: index < 3 ? "core" : "enrichment", chip: index < 3 ? "core" : "enrichment",
+          label: index < 3 ? "core" : "enrichment", reason: index === 1 ? "See how a score difference becomes a ratio of weights." : "Read the section for the source’s explanation.",
+          reasonBy: "code", override: null, exercise: null, words: 0, learningObjectIds: [],
+        }));
+        const next = sections[1];
+        return { extractionId, status: "ready", depth: "learn_to_use_it", depths, goal: null, sections,
+          next: next ? { sectionId: next.sectionId, spanId: next.startSpanId, text: next.title, exercise: null, minutes: 1 } : null };
+      }
+      return { extractionId, status: "ask_depth", depth: null, depths, goal: null, sections: [], next: null };
+    }
     case "curriculum_guide_slice":
       // The fixture vault has curriculum off: the Guide shows its reading-path card, as a vault without it does.
       throw { code: "curriculum_disabled", message: "curriculum is off in the fixture", retryable: false };

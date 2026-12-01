@@ -34,7 +34,14 @@ No nested ownership area.
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
-| [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|ScopedSource.tsx]] | `ACTIVE` | Implements the `ScopedSource` routed desktop screen and coordinates its learner-facing workflow state. | 82 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/CheckpointSynthesis|CheckpointSynthesis.tsx]] | `ACTIVE` | Implements the `CheckpointSynthesis` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/FluidPeekCard|FluidPeekCard.tsx]] | `ACTIVE` | Implements the `FluidPeekCard` routed desktop screen and coordinates its learner-facing workflow state. | 4 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/FormulaDagCard|FormulaDagCard.tsx]] | `ACTIVE` | Implements the `FormulaDagCard` routed desktop screen and coordinates its learner-facing workflow state. | 4 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/PaperWeaverBridge|PaperWeaverBridge.tsx]] | `ACTIVE` | Implements the `PaperWeaverBridge` routed desktop screen and coordinates its learner-facing workflow state. | 2 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/PinStrip|PinStrip.tsx]] | `ACTIVE` | Implements the `PinStrip` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/ScimSkimBar|ScimSkimBar.tsx]] | `ACTIVE` | Implements the `ScimSkimBar` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|ScopedSource.tsx]] | `ACTIVE` | Implements the `ScopedSource` routed desktop screen and coordinates its learner-facing workflow state. | 90 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/source/SymbolGlossPopover|SymbolGlossPopover.tsx]] | `ACTIVE` | Implements the `SymbolGlossPopover` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 4 |
 | [[Reference/Desktop/TypeScript/screens/desks/source/types|types.ts]] | `ACTIVE` | Provides `ReaderOpenSource`, `ReaderWindowing`, `WindowInquiry`, `ReaderLens` and related exports within the desktop's TypeScript/screens/desks/source ownership area. | 11 | 9 |
 
 ## Modification guidance

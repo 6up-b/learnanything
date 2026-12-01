@@ -1322,7 +1322,7 @@ SURFACE_SETS: Mapping[str, str] = MappingProxyType({
     "ad_forecast": HELD_OUT,             # adaptive_difficulty.protection.protection
     # What may leave the desktop?
     "phone": ALL_EXAM,                   # phone_media.phone_withheld, phone_reader.destination_material
-    "phone_dose_offer": HELD_OUT,        # the phone's dose offer: adaptive difficulty's view
+    "phone_dose_offer": ALL_EXAM,        # destination admission; AD forecasting still reads H
     "mcp_library": ALL_EXAM,             # remote.views.library: titles stay; the set only labels each card
     # The learner's own reading: no model, nothing leaves the desktop.
     "library_search": NO_EXAM_SET,       # library.search_library

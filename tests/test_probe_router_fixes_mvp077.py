@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from learnloop.algorithm_versions import (
+    LATEST_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     SUCCESSOR_CHAIN,
@@ -20,7 +21,8 @@ AT = PROBE_ROUTER_FIXES_ALGORITHM_VERSION
 
 
 def test_the_tag():
-    assert AT == "mvp-0.77" == SUCCESSOR_CHAIN[-2] and SUCCESSOR_CHAIN[-3] == BEFORE
+    assert AT == "mvp-0.77" == SUCCESSOR_CHAIN[-3] and SUCCESSOR_CHAIN[-4] == BEFORE
+    assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
     assert probe_router_fixes_on(AT) and not probe_router_fixes_on(BEFORE) and not probe_router_fixes_on(None)
 
 

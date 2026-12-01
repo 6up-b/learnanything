@@ -179,7 +179,8 @@ describe("a pad stack window", () => {
     const running = server.pads.fx_pad_running as PadViewDto;
     server.pads.fx_pad_quotes = { ...running, pad: { ...running.pad, padId: "fx_pad_quotes", kind: "named", title: "quotes" }, blocks: running.blocks.filter((each) => each.kind === "source_quote"), anchors: [] };
     mount({ server, padIds: ["fx_pad_quotes"] });
-    await screen.findAllByText(/quotes/);
+    await screen.findByText("write here");
+    expect(document.querySelector("[data-pad-tab]")).toBeNull();
     for (const element of document.querySelectorAll("[data-block]")) expect(element.getAttribute("data-emits")).toBe("no");
     fireEvent.click(screen.getByRole("button", { name: "where your words go" }));
     expect(screen.getByText(/These pads have no writing that counts as your own words yet/)).toBeTruthy();

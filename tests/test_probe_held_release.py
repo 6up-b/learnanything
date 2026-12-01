@@ -10,9 +10,9 @@ from datetime import timedelta
 import pytest
 
 from learnloop.algorithm_versions import (
-    PROBE_ROUTER_FIXES_ALGORITHM_VERSION as BEFORE,
     REVISED_PROBE_READING_ALGORITHM_VERSION as AT,
     SUCCESSOR_CHAIN,
+    WB3_ALGORITHM_VERSION as BEFORE,
     revised_probe_readings_on,
 )
 from learnloop.attempts.grade_resolution import append_adjudication_evidence_revision
@@ -81,7 +81,7 @@ def _release(vault, repository, attempt_id, *, fraction=1.0, when=LATER, adjudic
 
 
 def test_the_tag():
-    assert AT == "mvp-0.79" == SUCCESSOR_CHAIN[-1] and SUCCESSOR_CHAIN[-2] == BEFORE == "mvp-0.77"
+    assert AT == "mvp-0.79" == SUCCESSOR_CHAIN[-1] and SUCCESSOR_CHAIN[-2] == BEFORE == "mvp-0.78"
 
 
     assert revised_probe_readings_on(_config(AT)) and not revised_probe_readings_on(_config(BEFORE))

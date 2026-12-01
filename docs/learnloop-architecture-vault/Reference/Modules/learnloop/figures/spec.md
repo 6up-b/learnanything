@@ -218,6 +218,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]] — imports `module`; statically calls `derived_bounds`
 - [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]] — imports `SPEC_VERSIONS`, `module`; statically calls `evaluate_figure`, `parse_spec`
 - [[Reference/Modules/learnloop/figures/listing|learnloop.figures.listing]] — imports `ALL_SPEC_VERSIONS`, `RICH_SPEC_VERSIONS`, `SPEC_VERSIONS`, `module`; statically calls `parse_spec`
+- [[Reference/Modules/learnloop/figures/overlay_step|learnloop.figures.overlay_step]] — imports `module`; statically calls `bar_ks`, `expanded_free`, `parse_spec`, `plot_xs`
 - [[Reference/Modules/learnloop/figures/predictions|learnloop.figures.predictions]] — imports `module`; statically calls `prediction_outcome`
 - [[Reference/Modules/learnloop/figures/prefetch_ledger|learnloop.figures.prefetch_ledger]] — imports `ALL_SPEC_VERSIONS`
 - [[Reference/Modules/learnloop/figures/rich|learnloop.figures.rich]] — imports `MANIM_FIG_VERSION`
@@ -245,7 +246,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/figures/author_answer|learnloop.figures.author_answer]], [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]], [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]], [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]], [[Reference/Modules/learnloop/figures/listing|learnloop.figures.listing]] and 8 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/figures/author_answer|learnloop.figures.author_answer]], [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]], [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]], [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]], [[Reference/Modules/learnloop/figures/listing|learnloop.figures.listing]] and 9 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

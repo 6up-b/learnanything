@@ -28,13 +28,13 @@ source_paths:
   - "tests/ad23_fakes.py"
   - "tests/ad3_subject_view_helpers.py"
   - "tests/ad_fakes.py"
+  - "tests/ad_interface_helpers.py"
   - "tests/capability_residual_helpers.py"
   - "tests/causal_factor_deferral_helpers.py"
   - "tests/causal_p2_acceptance_helpers.py"
   - "tests/check_credit_helpers.py"
   - "tests/contamination_report_helpers.py"
   - "tests/curriculum_c1_plan_follows_path_helpers.py"
-  - "tests/desk_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/adaptive-difficulty"
@@ -96,13 +96,13 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/ad23_fakes.py`
 - `tests/ad3_subject_view_helpers.py`
 - `tests/ad_fakes.py`
+- `tests/ad_interface_helpers.py`
 - `tests/capability_residual_helpers.py`
 - `tests/causal_factor_deferral_helpers.py`
 - `tests/causal_p2_acceptance_helpers.py`
 - `tests/check_credit_helpers.py`
 - `tests/contamination_report_helpers.py`
 - `tests/curriculum_c1_plan_follows_path_helpers.py`
-- `tests/desk_helpers.py`
 
 ## Extension and modification guidance
 

@@ -197,6 +197,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ad23_contract_helpers.py](../../../../../../../tests/ad23_contract_helpers.py) — direct import
 - [tests/ad23_fakes.py](../../../../../../../tests/ad23_fakes.py) — direct import
 - [tests/ad3_dose_arm_helpers.py](../../../../../../../tests/ad3_dose_arm_helpers.py) — direct import
+- [tests/protection_remaining_helpers.py](../../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/test_ad23_contract.py](../../../../../../../tests/test_ad23_contract.py) — direct import
   - `test_a_late_uptake_callback_writes_nothing_when_ad_cannot_record_it`
   - `test_a_stale_run_never_answers_for_a_re_proposal`

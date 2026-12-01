@@ -97,6 +97,7 @@ PACKAGE_DESCRIPTIONS = {
     "learnloop.notebook_authoring": "The owner-side notebook harness, imported by no serving package: a parser adapter over marimo's non-executing loader and the structural check behind `learnloop notebook check`.",
     "learnloop.data_capture": "What later evaluation needs, recorded now: its switches, prefilter receipts, and the one read of Reader exposures with the sweep that freezes them.",
     "learnloop.daily_plan": "The finite daily plan: remembered minutes split across repair, maintain, new and push, chosen block by block, and the router card.",
+    "learnloop.daily_plan.adherence": "Daily adherence around the plan: the Today launch card and its Ignition step, calm rings, pause days and the streak, cliffhangers, \"not right now\" deferrals and the wrap-up; display and learner records, never evidence.",
     "learnloop.diagnosis.offline_review": "The offline review of blind grading and history-aware diagnosis, run on backup copies with synthetic learners; never changes a live vault.",
     "learnloop.diagnosis.recurrence": "Recurrence with authority: the same_cause match kind over causal hypotheses, its shortlist and judge, the live step and the backlog.",
     "learnloop.diagnosis.split": "History-aware diagnosis split from the learner-blind grader: history modes, the diagnoser's inputs, jobs and traces.",

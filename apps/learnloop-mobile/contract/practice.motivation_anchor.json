@@ -1,0 +1,19 @@
+{
+  "method": "practice.motivation_anchor",
+  "requests": [
+    {
+      "wrapper": "motivationAnchor",
+      "envelope": {
+        "method": "practice.motivation_anchor",
+        "params": {
+          "practiceItemId": "i1",
+          "answered": true
+        }
+      }
+    }
+  ],
+  "reads": [
+    "anchor",
+    "visible"
+  ]
+}

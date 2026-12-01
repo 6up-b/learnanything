@@ -50,28 +50,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py) |
-| Source lines | 307 |
+| Source lines | 348 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CompanionAskInput(ReaderAskInput)` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 74)
-- `class CompanionAskJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 86)
-- `goal_in_view(vault: Any, repository: Any, goal_id: str) -> tuple[dict[str, Any] | None, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 131) — The goal in view as the tutor sees it, and whether it is ``given`` or ``withheld``.
-- `companion_ask(ctx: SidecarContext, params: CompanionAskInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 227) — Ask the companion; answers at once with the job (see the module docstring).
-- `companion_ask_job(ctx: SidecarContext, params: CompanionAskJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 291) — The job's state, at once (never a wait on the request path).
-- `companion_ask_cancel(ctx: SidecarContext, params: CompanionAskJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 298) — Cancel the job: its next model request is refused; a finished job keeps its outcome.
+- `class CompanionAskInput(ReaderAskInput)` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 81)
+- `class CompanionAskJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 99)
+- `goal_in_view(vault: Any, repository: Any, goal_id: str) -> tuple[dict[str, Any] | None, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 162) — The goal in view as the tutor sees it, and whether it is ``given`` or ``withheld``.
+- `companion_ask(ctx: SidecarContext, params: CompanionAskInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 262) — Ask the companion; answers at once with the job (see the module docstring).
+- `companion_ask_job(ctx: SidecarContext, params: CompanionAskJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 332) — The job's state, at once (never a wait on the request path).
+- `companion_ask_cancel(ctx: SidecarContext, params: CompanionAskJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 339) — Cancel the job: its next model request is refused; a finished job keeps its outcome.
 
 ### Module constants
 
-- `LOG` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 62)
-- `COMPANION_ASK_RPCS` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 65)
-- `KIND` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 66)
-- `_REGISTRY` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 67)
-- `MAX_RUNNING_ASKS` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 69)
-- `NOT_FOUND_MESSAGE` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 70)
+- `LOG` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 69)
+- `COMPANION_ASK_RPCS` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 72)
+- `KIND` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 73)
+- `_REGISTRY` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 74)
+- `MAX_RUNNING_ASKS` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 76)
+- `NOT_FOUND_MESSAGE` ([src/learnloop_sidecar/handlers/companion_ask.py](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 77)
 
 ### Explicit exports
 
@@ -82,15 +82,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _ContextWriter` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 90) — Records where one question was asked, once, as soon as the question exists; a failed write is kept for a retry (at the job's end, then on each poll) and said, never swallowed.
-- `_jobs(ctx: SidecarContext) -> PJ.PolledJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 157)
-- `_request_key(params: CompanionAskInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 161) — What a repeat of the request id must ask again to be the same request (compared in memory only).
-- `_reader_params(params: CompanionAskInput) -> ReaderAskInput` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 167)
-- `_payload(request_id: str, state: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 171)
-- `_job_payload(job: PJ.PolledJob) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 200)
-- `_receipt_payload(receipt: PJ.Receipt) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 215)
-- `_known_payload(known: PJ.PolledJob | PJ.Receipt) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 222)
-- `_require_known(ctx: SidecarContext, request_id: str) -> PJ.PolledJob | PJ.Receipt` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 282)
+- `class _ContextWriter` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 103) — Records where one question was asked, once, as soon as the question exists; a failed write is kept for a retry (at the job's end, then on each poll) and said, never swallowed.
+- `_jobs(ctx: SidecarContext) -> PJ.PolledJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 188)
+- `_request_key(params: CompanionAskInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 192) — What a repeat of the request id must ask again to be the same request (compared in memory only).
+- `_reader_params(params: CompanionAskInput) -> ReaderAskInput` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 198)
+- `_payload(request_id: str, state: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 206)
+- `_job_payload(job: PJ.PolledJob) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 235)
+- `_receipt_payload(receipt: PJ.Receipt) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 250)
+- `_known_payload(known: PJ.PolledJob | PJ.Receipt) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 257)
+- `_require_known(ctx: SidecarContext, request_id: str) -> PJ.PolledJob | PJ.Receipt` ([source](../../../../../../src/learnloop_sidecar/handlers/companion_ask.py), line 323)
 
 ## Who imports or calls it
 
@@ -105,7 +105,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/ai/plan_fallback|learnloop.ai.plan_fallback]] — imports `module`; calls `relay_job_offer`
 - [[Reference/Modules/learnloop/companion/asks|learnloop.companion.asks]] — imports `AskContext`, `CompanionAskError`, `MAX_PAD_BLOCKS`, `ask_context`; calls `ask_context`
-- [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]] — imports `record_exchange_context`; calls `record_exchange_context`
+- [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] — imports `MAX_HUNCH_CHARS`, `MAX_PINNED_SPANS`, `MAX_RECENT_SYMBOLS`, `format_question_with_hunch`, `record_exchange_context`, `validate_learner_hunch`; calls `format_question_with_hunch`, `record_exchange_context`, `validate_learner_hunch`
 - [[Reference/Modules/learnloop/source_retrieval/deliverables|learnloop.source_retrieval.deliverables]] — imports `module`; calls `depth_of`
 - [[Reference/Modules/learnloop/source_retrieval/reading_paths|learnloop.source_retrieval.reading_paths]] — imports `DEPTH_LABELS`, `DEPTH_MEANS`
 - [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]] — imports `refuse_while_check_open`; calls `refuse_while_check_open`

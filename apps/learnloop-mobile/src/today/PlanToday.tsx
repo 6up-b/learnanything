@@ -2,20 +2,96 @@
 // the step by the host. One sentence, the router's line, the one count that explains an absence,
 // and one primary action in the thumb zone: Begin, Next, or (the plan done) Keep going. Everything
 // shown is the plan DTO's; nothing here decides what comes next.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CommandError, SessionEndSummary, SessionSnapshot } from "@desktop/api/dto";
 import { setQueryData } from "@desktop/api/queryCache";
 import { TAG } from "@desktop/api/queryTags";
 import { useCachedQuery } from "@desktop/api/useCachedQuery";
-import { phone, type PhonePlanDto, type PhoneSomethingElseDto } from "../api/phone";
+import { phone, type LaunchSurfaceDto, type PhonePlanDto, type PhoneSomethingElseDto } from "../api/phone";
 import { SomethingElse } from "../practice/SomethingElse";
 import { WAITING_COPY } from "@desktop/copy/waiting";
 import { Waiting } from "../components/Waiting";
 import { RouterLine, WhyLink } from "../practice/RouterLine";
+import { CalmRingsStrip } from "./CalmRingsStrip";
+import { MAX_WAITING_ROOM_SECONDS, WaitingRoom, type WaitingRoomCandidate, type WaitingRoomItemKind } from "./WaitingRoom";
 import { currentWhy, doneLine, planSentence, stepOf, waitingForDesktop } from "./planWords";
 import { NO_QUESTIONS_YET, causeSentence, causeUnderway, heldLine, readingItemIds, todayCause } from "@desktop/app/todayCause";
 import { nextPracticeLines, useLatestNextPractice, useNextDayRefresh } from "@desktop/app/nextPractice";
 import { WAIT_DETAILS_LABEL, useWaitWords, waitDetailOf } from "@desktop/app/waitDetail";
+
+function isReadyLaunchSurface(data: LaunchSurfaceDto | null | undefined): data is LaunchSurfaceDto {
+  return Boolean(
+    data?.enabled &&
+    data.rings?.rings?.showUp &&
+    data.rings?.rings?.activeRecall &&
+    data.rings?.rings?.readingSynthesis &&
+    data.streak &&
+    data.ignitionStep
+  );
+}
+
+function waitingRoomKindOf(practiceMode: string | null | undefined): WaitingRoomItemKind {
+  switch (practiceMode) {
+    case "spoken_explain_back":
+      return "spoken_explain_back";
+    case "re3_spot_it":
+    case "spot_it":
+      return "re3_spot_it";
+    case "pass2_contrast":
+    case "contrast":
+      return "pass2_contrast";
+    case "long_derivation":
+      return "long_derivation";
+    case "full_proof":
+      return "full_proof";
+    default:
+      return "re3_setup_only";
+  }
+}
+
+function buildWaitingRoomCandidates(
+  launchSurface: LaunchSurfaceDto | null,
+  plan: PhonePlanDto["plan"] | null | undefined,
+  deferredIds: ReadonlySet<string>
+): WaitingRoomCandidate[] {
+  const candidates: WaitingRoomCandidate[] = [];
+  const seen = new Set<string>();
+  const ignition = launchSurface?.ignitionStep;
+  if (
+    ignition &&
+    ignition.kind === "re3_setup_only" &&
+    ignition.practiceItemId &&
+    !deferredIds.has(ignition.practiceItemId)
+  ) {
+    seen.add(ignition.practiceItemId);
+    candidates.push({
+      id: ignition.practiceItemId,
+      title: ignition.title,
+      prompt: ignition.prompt ?? ignition.title,
+      kind: "re3_setup_only",
+      estimatedSeconds: ignition.estimatedSeconds,
+      penFree: ignition.penFree
+    });
+  }
+  for (const block of plan?.blocks ?? []) {
+    for (const item of block.items ?? []) {
+      const id = item.practiceItemId;
+      if (!id || seen.has(id) || deferredIds.has(id) || item.state === "done" || item.doneAt) continue;
+      const estimatedSeconds = Math.round((item.estMinutes ?? 0) * 60);
+      if (estimatedSeconds <= 0 || estimatedSeconds > MAX_WAITING_ROOM_SECONDS) continue;
+      seen.add(id);
+      candidates.push({
+        id,
+        title: item.learningObjectTitle || "Quick check",
+        prompt: item.promptPreview || item.learningObjectTitle || "Quick pen-free check",
+        kind: waitingRoomKindOf(item.practiceMode),
+        estimatedSeconds,
+        penFree: true
+      });
+    }
+  }
+  return candidates;
+}
 
 /** A day whose plan has nothing in it: no question and no reading planned (the desktop's `planWasEmpty`). */
 function emptyDay(data: PhonePlanDto | undefined): boolean {
@@ -43,6 +119,7 @@ export function PlanToday({
   onEnd,
   onMode,
   onSomethingElse,
+  onStartIgnition,
   onResume,
   onError
 }: {
@@ -60,6 +137,8 @@ export function PlanToday({
   onMode: (mode: "plan" | "queue") => void;
   /** IH3: "Something else would help" was chosen and served (the plan's reply: an item opens, or Today shows it). */
   onSomethingElse?: (reply: PhoneSomethingElseDto) => void;
+  /** WB3 DA1/DA3: 1-tap 60s Ignition or Waiting Room micro-drill launch (optional item id). */
+  onStartIgnition?: (practiceItemId: string | null) => void;
   /** UX fix stage 4 (F19): a question left for Today has a draft; this reopens it as it was. */
   onResume?: (() => void) | null;
   onError: (error: unknown) => void;
@@ -71,6 +150,31 @@ export function PlanToday({
   const nextPractice = useLatestNextPractice(query.data?.nextPractice);
   useNextDayRefresh(nextPractice?.calendar.nextDayStartsAt, () => void query.refetch().catch(() => undefined));
   const [minutesBusy, setMinutesBusy] = useState(false);
+  // WB3 DA1/DA3/DA4: soft fetch of adherence launch surface (calm rings, 60s ignition, pause day, waiting room).
+  // Degrades silently when offline or unsupported so Today's plan never blocks or shows an error.
+  const [launchSurface, setLaunchSurface] = useState<LaunchSurfaceDto | null>(null);
+  const [pauseBusy, setPauseBusy] = useState(false);
+  const [waitingRoomOpen, setWaitingRoomOpen] = useState(false);
+  const [deferredIds, setDeferredIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [waitingNotice, setWaitingNotice] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void phone
+      .launchSurface()
+      .then((reply) => {
+        if (!cancelled) setLaunchSurface(isReadyLaunchSurface(reply) ? reply : null);
+      })
+      .catch(() => {
+        if (!cancelled) setLaunchSurface(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+  const waitingRoomItems = useMemo(
+    () => buildWaitingRoomCandidates(launchSurface, query.data?.plan, deferredIds),
+    [launchSurface, query.data?.plan, deferredIds]
+  );
   // First questions arrive (P11): an empty day says why, in the desktop's words for the same states (the shared
   // `todayCause`), read from the books' lines as the Read tab gets them. Today's list is not read here, so a book's
   // questions are named by how many were written, and the primary action stays the plan's. A failed read says nothing.
@@ -126,10 +230,116 @@ export function PlanToday({
 
   const data = query.data;
   const plan = data?.plan ?? null;
+
+  async function handleTogglePauseDay() {
+    if (!launchSurface) return;
+    setPauseBusy(true);
+    try {
+      const action = launchSurface.streak.todayPaused ? "cancel" : "pause";
+      const updated = await phone.setPauseDay({ day: launchSurface.streak.today, action, reason: "rest" });
+      setLaunchSurface((current) => (current ? { ...current, streak: updated.streak } : current));
+    } catch {
+      // Soft adherence action: never block Today if offline or unavailable.
+    } finally {
+      setPauseBusy(false);
+    }
+  }
+
+  function handleStartIgnition() {
+    const itemId = launchSurface?.ignitionStep.practiceItemId ?? null;
+    if (onStartIgnition) {
+      onStartIgnition(itemId);
+      return;
+    }
+    if (session) onNext();
+    else onBegin(Math.max(1, Math.round(plan?.minutesBudget ?? 10)));
+  }
+
+  function handleStartWaitingItem(item: WaitingRoomCandidate) {
+    setWaitingRoomOpen(false);
+    if (onStartIgnition) {
+      onStartIgnition(item.id);
+      return;
+    }
+    if (session) onNext();
+    else onBegin(Math.max(1, Math.round(plan?.minutesBudget ?? 10)));
+  }
+
+  async function handleDeferNotNow(item: WaitingRoomCandidate) {
+    try {
+      const res = await phone.deferNotNow({ practiceItemId: item.id, sessionId });
+      setDeferredIds((current) => new Set([...current, item.id]));
+      setWaitingNotice(
+        res.triagePrompt ?? `Deferred for ${res.backoffDays} ${res.backoffDays === 1 ? "day" : "days"} — no penalty.`
+      );
+    } catch (error) {
+      onError(error);
+    }
+  }
+
+  if (waitingRoomOpen) {
+    return (
+      <>
+        {waitingNotice ? (
+          <p className="dim" role="status" data-testid="waiting-room-notice" style={{ maxWidth: "45rem", margin: "0.5rem auto 0" }}>
+            {waitingNotice}
+          </p>
+        ) : null}
+        <WaitingRoom
+          items={waitingRoomItems}
+          onStartItem={handleStartWaitingItem}
+          onDeferNotNow={(item) => void handleDeferNotNow(item)}
+          onExit={() => setWaitingRoomOpen(false)}
+        />
+      </>
+    );
+  }
+
+  const adherenceStrip = launchSurface ? (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+      <CalmRingsStrip
+        rings={{
+          showUp: launchSurface.rings.rings.showUp.progress,
+          activeRecall: launchSurface.rings.rings.activeRecall.progress,
+          readingSynthesis: launchSurface.rings.rings.readingSynthesis.progress
+        }}
+        streakLabel={launchSurface.streak.label}
+        ignitionLabel={launchSurface.ignitionStep.ctaLabel || "Start 60s Ignition"}
+        onStartIgnition={handleStartIgnition}
+        onOpenWaitingRoom={() => {
+          setWaitingNotice(null);
+          setWaitingRoomOpen(true);
+        }}
+        busy={busy || choosing || pauseBusy}
+      />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+        {launchSurface.freshStart?.needed && launchSurface.freshStart.message ? (
+          <span className="dim" role="status" data-testid="mobile-fresh-start">
+            {launchSurface.freshStart.message}
+          </span>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          className="plain"
+          data-testid="mobile-pause-day-toggle"
+          aria-pressed={launchSurface.streak.todayPaused}
+          disabled={busy || pauseBusy}
+          onClick={() => void handleTogglePauseDay()}
+          style={{ fontSize: 12, padding: "4px 10px", minHeight: "2rem" }}
+        >
+          {launchSurface.streak.todayPaused ? "Cancel rest day" : "Pause / Rest Day"}
+        </button>
+      </div>
+    </div>
+  ) : null;
+
   if (!data || !plan) {
     return (
       <div className="screen">
         <h1>Today</h1>
+        {adherenceStrip}
         {query.error
           ? <p className="dim" role="status">Today's plan couldn't be read.</p>
           : <Waiting testId="plan-wait" line={WAITING_COPY.readingPlan} />}
@@ -194,6 +404,7 @@ export function PlanToday({
       <div className="screen">
         <h1>Today</h1>
         {finishedLine}
+        {adherenceStrip}
         {offersQuestions ? null : <p data-testid="today-sentence">{causeLine ? nothingPlanned : doneLine(data)}</p>}
         {causeLine}
         {heldNote}
@@ -216,6 +427,7 @@ export function PlanToday({
     <div className="screen">
       <h1>Today</h1>
       {finishedLine}
+      {adherenceStrip}
       <p data-testid="today-sentence">
         {held && !sentence ? "Nothing here for the phone right now." : sentence ?? (offersQuestions ? "" : nothingPlanned)}{" "}
         <WhyLink why={why.why} details={why.details} explainId={why.decisionId} />

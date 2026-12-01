@@ -38,6 +38,7 @@ SUBMITTABLE: dict[str, frozenset[str] | None] = {
     "text": frozenset({"learner"}),
     "note": frozenset({"learner"}),
     "ink": frozenset({"ink_transcription", "learner_correction"}),
+    "spoken": frozenset({"spoken_transcription", "learner_correction"}),
     "check_cell": None,
 }
 #: The attempt's surface (``practice_attempts.entry_surface``): a scratchpad block, graded as every other answer.
@@ -109,7 +110,7 @@ def prepare(repository: Any, *, submission_id: str, block_id: str, version_id: s
         head = reads.head(connection, block_id)
         if head is None or head["tombstone"]:
             raise SubmissionRefused("block_removed", "This line was removed. Choose another line.")
-        words = words_version(lineage(connection, block_id)) if head["kind"] != "check_cell" else None
+        words = words_version(lineage(connection, block_id), wb3=True) if head["kind"] != "check_cell" else None
         current = {str(words["version_id"]), str(head["version_id"])} if words is not None else {str(head["version_id"])}
         same_words = head["kind"] == version["kind"] and head["body_md"] == version["body_md"]
         if version_id not in current and not same_words:
@@ -157,7 +158,7 @@ def tags(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[st
 
     current = {str(head["block_id"]): {str(head["version_id"])} for head in heads}
     for head in heads:
-        words = words_version(lineage(connection, str(head["block_id"])))
+        words = words_version(lineage(connection, str(head["block_id"])), wb3=True)
         if words is not None:
             current[str(head["block_id"])].add(str(words["version_id"]))
     out: dict[str, list[dict[str, Any]]] = {}

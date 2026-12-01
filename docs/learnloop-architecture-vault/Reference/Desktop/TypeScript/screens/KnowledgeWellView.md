@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/KnowledgeWellView.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeWellView.tsx) |
-| Source lines | 765 |
+| Source lines | 850 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -146,56 +146,71 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let start = 0` — let, line 270
 - `let bucket = points.length > 1 ? bucketOf((points[0].depth + points[1].depth) / 2) : 0` — let, line 271
 - `const b = i + 1 < points.length ? bucketOf((points[i].depth + points[i + 1].depth) / 2) : bucket` — const, line 273
-- `const W = width && width > 0 ? width : DEFAULT_W` — const, line 305
-- `const H = height && height > 0 ? height : DEFAULT_H` — const, line 306
-- `const CX = W / 2` — const, line 307
-- `const CY = H / 2 - H * CENTER_LIFT` — const, line 308
-- `const SCALE = Math.min(W * SCALE_W, H * SCALE_H)` — const, line 309
-- `const zoom = useScrollZoom(` — const, line 315
-- `const states = useMemo(()` — const, line 316
-- `const geometry = useMemo(()` — const, line 317
-- `const view =` — const, line 319
-- `const proj = (p: V3)` — const, line 320
-- `const beadOrder = useMemo(()` — const, line 325
-- `const summary = useMemo(()` — const, line 334
-- `let deep = 0` — let, line 335
-- `let anchored = 0` — let, line 336
-- `let shallow = 0` — let, line 337
-- `let flat = 0` — let, line 338
-- `let held = 0` — let, line 339
-- `let debt = 0` — let, line 340
-- `let instructed = 0` — let, line 341
-- `const ariaLabel = `Knowledge well, $` — const, line 357
-- `const sortedIds = states.map((s)` — const, line 369
-- `const pin = onPin ?? onSelect` — const, line 375
-- `const onKeyDown = (event: React.KeyboardEvent<SVGSVGElement>)` — const, line 379
-- `const idx = selected ? sortedIds.indexOf(selected) : -1` — const, line 381
-- `const lo = states[idx].point.learningObjectIds[0]` — const, line 399
-- `const isRim = RING_RS[ri] === 1` — const, line 468
-- `const s = states[i]` — const, line 485
-- `const isActive = s.point.id === selected` — const, line 486
-- `const point = states[i].point` — const, line 518
-- `const s = states[i]` — const, line 543
-- `const p = proj(geometry.beads[i])` — const, line 544
-- `const isActive = s.point.id === selected` — const, line 545
-- `const fade = depthFade(p.depth, 0.6, 1)` — const, line 546
-- `const size = (isActive ? 5 : 3.8) * p.k * zoom.markerScale` — const, line 547
-- `const hit = 11 * zoom.markerScale` — const, line 548
-- `const tooltip = `$` — const, line 549
-- `const onEnter = ()` — const, line 564
-- `const onClick = (event: React.MouseEvent)` — const, line 568
-- `const lo = s.point.learningObjectIds[0]` — const, line 573
-- `const d = size + 1.2` — const, line 609
-- `const s = states[i]` — const, line 682
-- `const p = proj(pos)` — const, line 683
-- `const isActive = s.point.id === selected` — const, line 684
-- `const anchor = Math.abs(p.x - CX) < 14 ? "middle" : p.x > CX ? "start" : "end"` — const, line 685
-- `const lines = labelLines(s.point.id)` — const, line 686
-- `const LINE_H = 12` — const, line 687
-- `const blockShift = p.y > CY + 10 ? 4 : -((lines.length - 1) * LINE_H) / 2` — const, line 688
-- `const fade = depthFade(p.depth, 0.55, 1)` — const, line 689
-- `const x = sx > 0 ? W - 10 : 10` — const, line 744
-- `const y = sy > 0 ? H - 10 : 10` — const, line 745
+- `const W = width && width > 0 ? width : DEFAULT_W` — const, line 314
+- `const H = height && height > 0 ? height : DEFAULT_H` — const, line 315
+- `const CX = W / 2` — const, line 316
+- `const CY = H / 2 - H * CENTER_LIFT` — const, line 317
+- `const SCALE = Math.min(W * SCALE_W, H * SCALE_H)` — const, line 318
+- `const zoom = useScrollZoom(` — const, line 324
+- `const states = useMemo(()` — const, line 325
+- `const geometry = useMemo(()` — const, line 326
+- `const highlightSet = useMemo<ReadonlySet<string> | null>(()` — const, line 327
+- `const newlyDemoSet = useMemo<ReadonlySet<string>>(()` — const, line 331
+- `const beforeDepthOf = (facetId: string): number | null` — const, line 335
+- `const v = deltaBeforeDepths.get(facetId)` — const, line 338
+- `const v = (deltaBeforeDepths as Record<string, number>)[facetId]` — const, line 341
+- `const meanEffectiveDepth = useMemo( ()` — const, line 344
+- `const view =` — const, line 349
+- `const proj = (p: V3)` — const, line 350
+- `const beadOrder = useMemo(()` — const, line 355
+- `const summary = useMemo(()` — const, line 364
+- `let deep = 0` — let, line 365
+- `let anchored = 0` — let, line 366
+- `let shallow = 0` — let, line 367
+- `let flat = 0` — let, line 368
+- `let held = 0` — let, line 369
+- `let debt = 0` — let, line 370
+- `let instructed = 0` — let, line 371
+- `const ariaLabel = `Knowledge well, $` — const, line 387
+- `const sortedIds = states.map((s)` — const, line 399
+- `const pin = onPin ?? onSelect` — const, line 405
+- `const onKeyDown = (event: React.KeyboardEvent<SVGSVGElement>)` — const, line 409
+- `const idx = selected ? sortedIds.indexOf(selected) : -1` — const, line 411
+- `const lo = states[idx].point.learningObjectIds[0]` — const, line 429
+- `const isRim = RING_RS[ri] === 1` — const, line 498
+- `const s = states[i]` — const, line 515
+- `const isActive = s.point.id === selected` — const, line 516
+- `const dimmed = highlightSet !== null && !highlightSet.has(s.point.id)` — const, line 517
+- `const point = states[i].point` — const, line 549
+- `const dimmed = highlightSet !== null && !highlightSet.has(point.id)` — const, line 550
+- `const before = beforeDepthOf(s.point.id)` — const, line 572
+- `const dimmed = highlightSet !== null && !highlightSet.has(s.point.id)` — const, line 574
+- `const ghostPos: V3 =` — const, line 575
+- `const gp = proj(ghostPos)` — const, line 584
+- `const s = states[i]` — const, line 611
+- `const p = proj(geometry.beads[i])` — const, line 612
+- `const isActive = s.point.id === selected` — const, line 613
+- `const dimmed = highlightSet !== null && !highlightSet.has(s.point.id)` — const, line 614
+- `const fade = dimmed ? 0.22 : depthFade(p.depth, 0.6, 1)` — const, line 615
+- `const isNewlyDemonstrated = newlyDemoSet.has(s.point.id)` — const, line 616
+- `const size = (isActive ? 5 : 3.8) * p.k * zoom.markerScale` — const, line 617
+- `const hit = 11 * zoom.markerScale` — const, line 618
+- `const tooltip = `$` — const, line 619
+- `const onEnter = ()` — const, line 634
+- `const onClick = (event: React.MouseEvent)` — const, line 638
+- `const lo = s.point.learningObjectIds[0]` — const, line 643
+- `const d = size + 1.2` — const, line 679
+- `const s = states[i]` — const, line 766
+- `const p = proj(pos)` — const, line 767
+- `const isActive = s.point.id === selected` — const, line 768
+- `const dimmed = highlightSet !== null && !highlightSet.has(s.point.id)` — const, line 769
+- `const anchor = Math.abs(p.x - CX) < 14 ? "middle" : p.x > CX ? "start" : "end"` — const, line 770
+- `const lines = labelLines(s.point.id)` — const, line 771
+- `const LINE_H = 12` — const, line 772
+- `const blockShift = p.y > CY + 10 ? 4 : -((lines.length - 1) * LINE_H) / 2` — const, line 773
+- `const fade = dimmed ? 0.24 : depthFade(p.depth, 0.55, 1)` — const, line 774
+- `const x = sx > 0 ? W - 10 : 10` — const, line 829
+- `const y = sy > 0 ? H - 10 : 10` — const, line 830
 
 ## Who imports or calls it
 
@@ -228,6 +243,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/knowledgeMap/TransparencyStrip.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/knowledgeMap/TransparencyStrip.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/KnowledgeWellView.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeWellView.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_knowledge_model.py](../../../../../../tests/test_sidecar_knowledge_model.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_graph_editor_reads.py](../../../../../../tests/test_graph_editor_reads.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

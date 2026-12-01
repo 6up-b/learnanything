@@ -1,0 +1,98 @@
+{
+  "calls": [
+    {
+      "amount": 1.0,
+      "basis": "compare_sources:post_attempt",
+      "learning_object_id": "lo_matrices",
+      "practice_item_id": "pi_g6_grade",
+      "source_kind": "source_review"
+    },
+    {
+      "amount": 1.0,
+      "basis": "find_sources:post_attempt",
+      "learning_object_id": "lo_matrices",
+      "practice_item_id": "pi_g6_grade",
+      "source_kind": "source_review"
+    },
+    {
+      "context": "library",
+      "entity_id": "ask-fixed",
+      "entity_type": "library_ask",
+      "extraction_id": "ext_g6clean",
+      "locator": "span:ext_g6clean/s23",
+      "page": 8,
+      "revision_id": "rev_g6clean",
+      "section_path": [],
+      "source_id": "src_g6clean",
+      "span_id": "s23"
+    },
+    {
+      "amount": 1.0,
+      "basis": "lesson:lesson-fixed",
+      "learning_object_id": "lo_matrices",
+      "practice_item_id": "pi_g6_grade",
+      "source_kind": "tutor_answer"
+    },
+    {
+      "amount": 1.0,
+      "basis": "lesson:lesson-fixed",
+      "learning_object_id": "lo_matrices",
+      "practice_item_id": "pi_g6_grade",
+      "source_kind": "source_review"
+    },
+    {
+      "amount": 0.0,
+      "attempt_id": null,
+      "basis": "tutor_qa:practice",
+      "learning_object_id": "lo_matrices",
+      "practice_item_id": "pi_g6_grade",
+      "question_event_id": "question-fixed",
+      "remediation_episode_id": null,
+      "source_kind": "tutor_answer"
+    },
+    {
+      "amount": 0.0,
+      "attempt_id": null,
+      "basis": "tutor_qa:practice:cited_source_span",
+      "learning_object_id": "lo_matrices",
+      "practice_item_id": "pi_g6_grade",
+      "question_event_id": "question-fixed",
+      "remediation_episode_id": null,
+      "source_kind": "source_review"
+    }
+  ],
+  "results": {
+    "comparison": {
+      "reveal_id": "reveal-1"
+    },
+    "empty_retrieval": null,
+    "library": [
+      "exposure-3"
+    ],
+    "retrieval": "reveal-2",
+    "teacher": [
+      {
+        "keys": [
+          [
+            "ext_g6clean",
+            "s23"
+          ]
+        ],
+        "practice_item_id": "pi_g6_grade",
+        "whole": []
+      }
+    ],
+    "tutor": {
+      "answer_md": "Think about the definition.",
+      "citations": [
+        {
+          "excerpt": "GSIXCLEANCTRL gsixcleanctrlalpha gsixcleanctrlbravo gsixcleanctrlcharlie gsixcleanctrldelta gsixcleanctrlecho gsixcleanctrlfoxtrot gsixcleanctrlgolf gsixcleanctrlhotel gsixcleanctrlindia gsixcleanctrljuliet gsixcleanctrlkilo gsixcleanctrllima.",
+          "extraction_id": "ext_g6clean",
+          "label": "x",
+          "span_id": "s2"
+        }
+      ],
+      "event_id": "question-fixed"
+    }
+  }
+}

@@ -789,3 +789,23 @@ owner = "learnloop_sidecar.handlers.serializers"
 status = "not_adapted"
 evidence = "the desktop's cold-check result: the receipt's claim true, its window passing and no downgrade"
 why = "reads the receipt's stored claim for display"
+
+[[reader]]
+caller = "src/learnloop/adaptive_difficulty/outcomes.py::eligibility"
+reads = "pre_exposed"
+purpose = "cold"
+predicate = ""
+owner = "learnloop.adaptive_difficulty.outcomes"
+status = "not_adapted"
+evidence = "adaptive difficulty's three eligibility answers (score, measure, learn) at the predecessor's values"
+why = "takes AD's own AttemptFacts as plain values; the adaptive-difficulty guard keeps it from importing the shared attempt facts"
+
+[[reader]]
+caller = "src/learnloop/curriculum/knowledge_map_transparency.py::_is_cold_pass"
+reads = "is_assisted"
+purpose = "cold"
+predicate = ""
+owner = "learnloop.curriculum.knowledge_map_transparency"
+status = "not_adapted"
+evidence = "the knowledge map's 'demonstrated cold' label on a topic"
+why = "a display label over stored attempt rows; uses substrate.intervention_outcomes.is_assisted, not yet the typed attempt facts"

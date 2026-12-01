@@ -92,7 +92,7 @@ it("a stored reading-path panel restores as the book's own path, in the book's w
   await settleDesk(0, 30);
   // The panel is gone; the book's window shows its path (the depth asked first).
   expect(windowIds()).toEqual(["w_book"]);
-  await waitFor(() => expect(document.querySelector('[data-desk-window="w_book"]')?.textContent).toContain("How deep"));
+  await waitFor(() => expect(document.querySelector("[data-window-path]")?.textContent).toContain("How deep"));
   await waitFor(() => expect(storedWindows(desk.server).map((slot) => slot.map((each) => each.windowId))).toEqual([["w_book"]]), { timeout: 4000 });
   expect(desk.errors).toEqual([]);
 });
@@ -107,7 +107,8 @@ it("a stored reading-path panel with no window of its book on the desk restores 
   // The book's source was asked of its reading (a panel named the reading alone).
   expect(inputsOf("reader_render_view").some((input) => input.extractionId === book.extractionId)).toBe(true);
   const restored = windowIds().find((id) => id !== "w_paper")!;
-  await waitFor(() => expect(document.querySelector(`[data-desk-window="${restored}"]`)?.textContent).toContain("How deep"));
+  expect(document.querySelector(`[data-desk-window="${restored}"]`)).not.toBeNull();
+  await waitFor(() => expect(document.querySelector("[data-window-path]")?.textContent).toContain("How deep"));
 });
 
 it("a window of a kind this version does not know is kept: the book's window when it names one, else shown inert and named", async () => {
@@ -159,7 +160,7 @@ it("a stored reading-path panel restored while the guide is still loading opens 
   await settleDesk(0, 30);
   release();
   await settleDesk(0, 30);
-  await waitFor(() => expect(document.querySelector('[data-desk-window="w_book"]')?.textContent).toContain("How deep"));
+  await waitFor(() => expect(document.querySelector("[data-window-path]")?.textContent).toContain("How deep"));
 });
 
 // Review fix round (major 17, ledger RDX-20): a book whose hand-over from its preparing window failed (its reading could

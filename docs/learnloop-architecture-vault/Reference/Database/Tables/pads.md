@@ -18,11 +18,11 @@ source_paths:
   - "migrations/262_reader_workbench_foundations.sql"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/algorithm_versions.py"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
   - "src/learnloop/db/stores/learner_gaps.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/db/stores/pads.py"
-  - "src/learnloop/desks/content_ref.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -49,7 +49,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/262_reader_workbench_foundations.sql`.
-- **Schema touched by:** `262_reader_workbench_foundations.sql`, `266_reader_workbench_pads.sql`.
+- **Schema touched by:** `262_reader_workbench_foundations.sql`, `266_reader_workbench_pads.sql`, `277_wb3_reader_workbench_v3_and_adherence.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -87,9 +87,11 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
 - `src/learnloop/db/stores/pad_reads.py`
 - `src/learnloop/db/stores/pads.py`
+- `src/learnloop/pads/lenses.py`
 
 ### Direct SQL writers
 
@@ -114,6 +116,7 @@ None found by exact static reference scan.
 - `tests/test_menu_elsewhere_and_proposals.py`
 - `tests/test_menu_protected_material.py`
 - `tests/test_mobile_allowlist.py`
+- `tests/test_mobile_phone_contract.py`
 - `tests/test_notebook_pad_cells.py`
 - `tests/test_pad_stale_edits_stacks_and_passage_reads.py`
 - `tests/test_reader_ink_glm_ocr.py`
@@ -123,7 +126,6 @@ None found by exact static reference scan.
 - `tests/test_reader_rd0_protocol.py`
 - `tests/test_reader_rd0_rpcs.py`
 - `tests/test_reader_rd3_fix_backend.py`
-- `tests/test_reader_rd3a_search.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

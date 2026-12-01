@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from learnloop_sidecar.handlers import (  # noqa: F401
     adaptive_difficulty,
+    adherence,
     adjudication,
     ai_providers,
     animation,
@@ -41,6 +42,7 @@ from learnloop_sidecar.handlers import (  # noqa: F401
     item_authoring,
     kept_comparisons,
     knowledge_map,
+    knowledge_map_v3,
     knowledge_model,
     learner_gaps,
     lesson,
@@ -51,7 +53,9 @@ from learnloop_sidecar.handlers import (  # noqa: F401
     notebooks,
     notes,
     pads,
+    pads_v3,
     passage_union,
+    path_v3,
     placement,
     practice,
     practice_index,
@@ -72,6 +76,7 @@ from learnloop_sidecar.handlers import (  # noqa: F401
     sessions,
     settings,
     side_by_side,
+    source_flow,
     source_service,
     sqlite_admin,
     teach_back,

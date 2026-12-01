@@ -16,6 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/266_reader_workbench_pads.sql"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/db/stores/pad_ledgers.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/pads/submission.py"
@@ -92,6 +93,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/stores/pad_reads.py`
 
 ### Direct SQL writers
@@ -110,6 +112,7 @@ None found by exact static reference scan.
 - `tests/reader_rd4_migration_helpers.py`
 - `tests/test_reader_rd4_migration.py`
 - `tests/test_reader_rd4_submission.py`
+- `tests/test_wb3_path_and_km.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

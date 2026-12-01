@@ -290,7 +290,25 @@ _V4 = (
     _v4_short("get_source_library", retry_safe=True),
 )
 
-ALLOWLIST: Mapping[str, MobileMethod] = MappingProxyType({entry.name: entry for entry in (*_M2, *_V2, *_V3, *_V4, *_IH0, *_IH3)})
+# WB3 (spec_reader_workbench_v3_and_daily_adherence.md §9): phone Waiting Room, Calm Rings, Pause/Rest Days,
+# Cliffhangers, Zero-Sigh wrap-up, exponential-backoff deferral, friction reaction chips, post-answer motivation
+# anchors, and 1-tap spoken Explain-Back blocks.
+def _wb3_short(name: str, *, retry_safe: bool, constraints=_no_constraint) -> MobileMethod:
+    return MobileMethod(name, "WB3", "short", retry_safe, constraints)
+
+
+_WB3 = (
+    _wb3_short("adherence.launch_surface", retry_safe=True),
+    _wb3_short("adherence.set_pause_day", retry_safe=True),
+    _wb3_short("adherence.set_cliffhanger", retry_safe=False),
+    _wb3_short("adherence.wrap_up_summary", retry_safe=True),
+    _wb3_short("practice.defer_not_now", retry_safe=False),
+    _wb3_short("practice.record_reaction", retry_safe=False),
+    _wb3_short("practice.motivation_anchor", retry_safe=True),
+    _wb3_short("pad.spoken.transcribe", retry_safe=False),
+)
+
+ALLOWLIST: Mapping[str, MobileMethod] = MappingProxyType({entry.name: entry for entry in (*_M2, *_V2, *_V3, *_V4, *_IH0, *_IH3, *_WB3)})
 
 #: Mobile v2 V4: what ``phone_reader`` off refuses (``phone_reader_off``): the phone is V3's.
 READER_METHODS = frozenset(entry.name for entry in _V4)

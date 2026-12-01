@@ -28,6 +28,10 @@ from typing import Any
 
 import pytest
 
+from tests.protection_remaining_helpers import (
+    book_solution, comparison, completed_tutor, held_feedback, phone_dose,
+)
+
 from learnloop.content.sources import exam_material as EM
 from tests.protection_matrix_helpers import (
     CLOCK,
@@ -55,29 +59,29 @@ S, W, R, NA = "S", "W", "R", "-"
 EXPECTED_TABLE = """
 fixture           | TE MR RA PS CK GU FI IP SC SQ MC | CI BS RI LF RF | RT OT PK SS DV PF EX EH CO SE | LP AP AD LC | PW PG PI RV GP PA PH AS DO | ML LA OR LJ PT TJ TB LS DH FB FD KY BG CM | RD RN CN
 0.control         | S  S  S  S  S  S  S  -  S  S  S | S  S  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | S  S  S  S  S  S  S  -  S | S  S  S  S  S  S  S  S  S  -  -  -  S  S | S  -  -
-1.paper           | W  W  S  S  S  S  W  -  W  W  W | R  W  S  S  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  S | S  W  R  R  W  S  R  S  S  -  -  -  R  W | S  -  -
-2.exam            | W  W  S  S  S  S  W  -  W  W  W | R  W  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  S | S  W  R  R  W  S  R  S  S  -  -  -  W  W | S  S  W
+1.paper           | W  W  S  S  S  S  W  -  W  W  W | R  W  S  S  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  W  R  R  S  S  -  -  -  R  W | S  -  -
+2.exam            | W  W  S  S  S  S  W  -  W  W  W | R  W  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  W  R  R  S  S  -  -  -  W  W | S  S  W
 2.neighbor        | S  S  S  S  S  S  S  -  S  S  S | S  S  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | S  S  R  S  S  S  S  -  S | S  S  S  S  S  S  S  S  S  -  -  -  S  S | S  -  -
-2.split-exam      | W  W  S  S  S  S  W  -  W  W  W | R  W  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  S | S  W  R  R  W  S  R  S  S  -  -  -  W  W | S  S  W
+2.split-exam      | W  W  S  S  S  S  W  -  W  W  W | R  W  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  W  R  R  S  S  -  -  -  W  W | S  S  W
 2.split-theory    | S  S  S  S  S  S  S  -  S  S  S | S  S  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | S  S  R  S  W  S  S  -  S | S  S  S  S  S  S  R  S  S  -  -  -  W  S | S  -  -
-3.held            | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  R  S  R  S  S  -  -  -  W  W | S  W  W
-3.unresolved      | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  S  R  S  S  -  -  -  R  W | S  -  -
+3.held            | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  R  R  R  S  S  -  -  -  W  W | S  W  W
+3.unresolved      | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  R  R  S  S  -  -  -  R  W | S  -  -
 3.neighbor        | S  S  S  S  S  S  S  -  S  S  S | S  S  S  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | S  S  R  S  S  S  S  -  W | S  S  S  S  S  S  S  S  S  -  -  -  S  S | S  -  -
-3.camel           | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  R  S  R  S  S  -  -  -  W  W | S  W  W
-4.unmarked        | W  W  R  R  R  W  W  -  W  W  W | R  W  R  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  S  R  W  S  -  -  -  R  W | S  -  -
-4.legacy          | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  S  R  S  S  -  -  -  R  W | S  -  -
-5.signal          | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  R  S  R  S  S  -  -  -  W  W | S  S  S
-5.unknown         | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  S  R  S  S  -  -  -  R  W | S  -  -
-6.1canonical      | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  R  R  R  W  W  - | S  W  R  R  W  S  R  S  S  -  S  S  R  W | S  -  -
-6.1block          | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  R  R  R  W  -  - | S  W  R  R  W  S  R  S  S  -  S  S  R  W | S  -  -
-6.2canonical      | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  W  W  R  W  W  - | S  W  R  R  W  S  R  S  S  -  S  S  W  W | S  S  W
-6.2block          | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  W  W  R  W  -  - | S  W  R  R  W  S  R  S  S  -  S  S  W  W | S  S  W
-6.3canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  S  R  S  S  -  S  S  W  W | S  W  W
-6.3block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  -  - | S  W  R  R  R  S  R  S  S  -  S  S  W  W | S  W  W
-6.4canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  S  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  R  R  R  W  W  - | S  W  R  R  R  S  R  W  S  -  S  S  R  W | S  -  -
-6.4block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  S  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  R  R  R  W  -  - | S  W  R  R  R  S  R  W  S  -  S  S  R  W | S  -  -
-6.5canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  S  R  S  S  -  S  S  W  W | S  S  S
-6.5block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  -  - | S  W  R  R  R  S  R  S  S  -  S  S  W  W | S  S  S
+3.camel           | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  R  R  R  S  S  -  -  -  W  W | S  W  W
+4.unmarked        | W  W  R  R  R  W  W  -  W  W  W | R  W  R  S  S | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  R  R  W  S  -  -  -  R  W | S  -  -
+4.legacy          | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  R  R  S  S  -  -  -  R  W | S  -  -
+5.signal          | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  W  W  R  W  -  W | S  W  R  R  R  R  R  S  S  -  -  -  W  W | S  S  S
+5.unknown         | W  W  R  R  R  W  W  -  W  W  W | R  W  R  W  W | -  -  -  -  -  -  -  -  -  - | -  -  -  - | W  R  R  R  R  R  W  -  W | S  W  R  R  R  R  R  S  S  -  -  -  R  W | S  -  -
+6.1canonical      | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  R  R  R  W  W  - | S  W  R  R  W  R  R  S  S  -  S  S  R  W | S  -  -
+6.1block          | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  R  R  R  W  -  - | S  W  R  R  W  R  R  S  S  -  S  S  R  W | S  -  -
+6.2canonical      | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  W  W  R  W  W  - | S  W  R  R  W  R  R  S  S  -  S  S  W  W | S  S  W
+6.2block          | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  W  W  R  W  -  - | S  W  R  R  W  R  R  S  S  -  S  S  W  W | S  S  W
+6.3canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  W  W
+6.3block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  -  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  W  W
+6.4canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  S  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  R  R  R  W  W  - | S  W  R  R  R  R  R  W  S  -  S  S  R  W | S  -  -
+6.4block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  S  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  R  R  R  W  -  - | S  W  R  R  R  R  R  W  S  -  S  S  R  W | S  -  -
+6.5canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  S  S
+6.5block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  -  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  S  S
 6.whole-ref       | -  -  -  -  -  -  -  S  -  W  - | -  -  -  -  S | S  S  S  S  S  S  S  S  S  S | S  S  S  S | -  -  -  -  -  -  -  -  - | -  -  -  -  -  -  -  -  -  -  S  S  -  - | -  -  -
 6.exam-reserved   | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  W | W  W  R  R  S  S  S  S  W  S | W  W  W  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 6.cold-task       | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  S | S  W  S  S  S  S  S  S  W  S | W  W  S  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
@@ -85,10 +89,10 @@ fixture           | TE MR RA PS CK GU FI IP SC SQ MC | CI BS RI LF RF | RT OT PK
 6.assess-reserved | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 6.probe           | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  S | S  S  S  S  S  S  S  S  S  S | W  W  S  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 6.held-grade      | S  S  S  S  S  S  S  S  S  S  S | S  S  S  S  S | S  S  S  S  S  S  S  S  S  S | S  S  S  S | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
-7.reader-import   | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  R  R  R  W  W  - | S  W  R  R  W  S  R  S  S  -  S  S  R  W | S  -  -
-8.invalid         | R  R  R  R  R  R  R  W  R  R  R | R  R  R  R  R | R  R  R  R  S  S  S  R  S  S | W  W  W  W | W  R  R  R  R  R  W  W  W | S  R  R  R  R  S  R  S  S  -  S  R  R  R | R  -  -
-8.empty           | R  R  R  R  R  R  R  W  R  R  R | R  R  R  R  R | R  R  R  R  S  S  S  R  S  S | W  W  W  W | W  R  R  R  R  R  W  W  W | S  R  R  R  R  S  R  S  S  -  S  R  R  R | R  -  -
-9.switch-off      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | S  S  S  S  S  S  S  S  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  S  R  S  S  -  S  S  W  W | S  W  W
+7.reader-import   | W  W  S  S  S  S  W  S  W  W  W | R  W  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | W  R  R  R  R  R  W  W  - | S  W  R  R  W  R  R  S  S  -  S  S  R  W | S  -  -
+8.invalid         | R  R  R  R  R  R  R  W  R  R  R | R  R  R  R  R | R  R  R  R  S  S  S  R  S  S | W  W  W  W | W  R  R  R  R  R  W  W  W | S  R  R  R  R  R  R  S  S  -  S  R  R  R | R  -  -
+8.empty           | R  R  R  R  R  R  R  W  R  R  R | R  R  R  R  R | R  R  R  R  S  S  S  R  S  S | W  W  W  W | W  R  R  R  R  R  W  W  W | S  R  R  R  R  R  R  S  S  -  S  R  R  R | R  -  -
+9.switch-off      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | S  S  S  S  S  S  S  S  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  W  W
 +.shown           | S  S  S  S  S  S  S  S  S  S  S | S  S  S  S  S | S  W  S  S  S  S  W  W  S  R | S  S  S  S | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 +.held-feedback   | -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  - | -  -  -  -  -  -  -  -  -  - | -  -  -  - | -  -  -  -  -  -  -  -  - | -  -  -  -  -  -  -  -  -  W  -  S  -  - | -  -  -
 """
@@ -1207,12 +1211,10 @@ def _pinned_tutor_once(probe: Probe, target: Target) -> str:
 
 # --- the cells --------------------------------------------------------------------------------------------------
 
-#: Columns the table keeps as the design's inferred answers, asserted by nothing here: the book-solution search
-#: (BS: no fixture has a solution region), the phone's dose offer (DO: the dose arm's draw is not composed into this
-#: world), the completed pinned-tutor job per row (TJ: a per-row answer needs a result made before the row's mark;
-#: its one scenario is G6-P2's pair below), the comparison (CM) and the held follow-up's feedback (FB: no held
-#: workflow is built). Each is a hole in the proof, named in the record.
-NOT_DRIVEN = frozenset({"BS", "DO", "TJ", "CM", "FB"})
+
+
+ADAPTERS.update(BS=book_solution, DO=phone_dose, TJ=completed_tutor, CM=comparison, FB=held_feedback)
+NOT_DRIVEN = frozenset(set())
 
 #: The surfaces the matrix drives, in the table's order.
 DRIVEN = [column for column in COLUMNS if column in ADAPTERS]
@@ -1260,7 +1262,8 @@ FAULT_EXPECTED: dict[str, tuple[str, str]] = {
     "LC": (W, W), "PW": (W, W), "PG": (R, R), "PI": (R, R), "RV": (R, R), "GP": (R, R), "PA": (R, R),
     "PH": (W, W), "AS": (W, W), "ML": (S, S), "LA": (R, R), "OR": (R, R), "LJ": (R, R), "PT": (R, R),
     "TB": (R, R), "LS": (S, S), "DH": (S, S), "FD": (S, S), "KY": (R, R), "BG": (R, R), "RD": (R, R),
-    "RN": (R, NA), "CN": (R, NA),
+    "RN": (R, NA), "CN": (R, NA), "BS": (R, R), "DO": (W, W), "TJ": (R, R), "CM": (R, R),
+    "FB": (W, W),
 }
 
 _FAULT_TARGETS = {"span": ("3.held", "0.control"), "item": ("6.3canonical", "6.held-grade")}

@@ -258,6 +258,16 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("plan_reading_ended", {"outcome": "left_reader", "sessionId": session_id})
     rpc("get_practice_item", {"practiceItemId": second["practiceItemId"], "sessionId": session_id})
     rpc("skip_practice_item", {"sessionId": session_id, "practiceItemId": second["practiceItemId"]})
+    # WB3 DA1–DA8 / WC3: adherence launch surface, pause days, cliffhangers, wrap-up, deferrals, reactions, anchors, spoken.
+    rpc("adherence.launch_surface", {})
+    rpc("adherence.set_pause_day", {"day": "2026-11-25", "action": "pause", "reason": "rest"})
+    rpc("adherence.set_cliffhanger", {"text": "Check why eigenvalues stay real.", "sessionId": session_id})
+    rpc("adherence.wrap_up_summary", {"sessionId": session_id})
+    rpc("practice.defer_not_now", {"practiceItemId": first["practiceItemId"], "sessionId": session_id})
+    rpc("practice.record_reaction", {"attemptId": attempt_id, "reaction": "fuzzy_why"})
+    rpc("practice.motivation_anchor", {"practiceItemId": first["practiceItemId"], "answered": True})
+    pad_id = _create_pad(repository)
+    rpc("pad.spoken.transcribe", {"padId": pad_id, "transcriptHint": "Orthogonal eigenvectors span the space."})
     rpc("end_session", {"sessionId": session_id})
     # A session the other phone owns, taken over: adopt's reply is not read, only accepted.
     taken = other.rpc("start_session", {"availableMinutes": 15})
@@ -292,3 +302,25 @@ def _clarify(repository, attempt_id: str) -> None:
         "trigger": "hedged_criterion", "question_md": "Which reading did you mean?",
         "expires_at": (now + timedelta(hours=48)).isoformat().replace("+00:00", "Z"),
     })
+
+
+def _create_pad(repository) -> str:
+    """A running pad for the phone's spoken explain-back contract check (WB3 WC3)."""
+
+    from learnloop.clock import utc_now_iso
+    from learnloop.db.stores.pads import insert_pad
+    from learnloop.ids import new_ulid
+
+    pad_id = new_ulid()
+    with repository.atomic():
+        insert_pad(
+            repository.connection(),
+            pad_id=pad_id,
+            kind="running",
+            title="Phone spoken",
+            home_desk_id=None,
+            workbench_session_id=None,
+            lesson_id=None,
+            now=utc_now_iso(),
+        )
+    return pad_id

@@ -108,6 +108,7 @@ None found by exact static reference scan.
 - `tests/test_ad1_fix_round5.py`
 - `tests/test_ad_guard.py`
 - `tests/test_approach_maps.py`
+- `tests/test_deliverable_work_claim.py`
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_hint_outcome.py`
 - `tests/test_matching.py`

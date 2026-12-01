@@ -68,6 +68,7 @@ AREA_RESPONSIBILITIES = {
     "TypeScript/screens/desks/sideBySide": "Side by side on the desks as paired windows: the pair a book opens in, which window leads, follow along between the two, and the way back.",
     "TypeScript/screens/desks/problem": "RW2 problems on the desks: one problem pad per workbench session (its id derived from the session's), found from any view of the desks, with the workbench's steps, help ladder, checks and submit.",
     "TypeScript/screens/desks/search": "Search in context: the groups of search.everything with the client's open-on-this-desk group, the meaning job, insert mode and the panel.",
+    "TypeScript/screens/knowledgeMap": "Knowledge Map transparency overlays: the Recently Moved to ● top strip, Goal/Quest and 7d/30d ghost-ring delta filters, Capability Receipts, and asymmetric dependency cones.",
     "TypeScript/screens/reader": "Reader request-state coordination extracted from the main reader screen.",
     "TypeScript/screens/reader/figures": "Reader \"show me\" figures: the figure grammar and spec, inline figures, panels, predictions, and their state.",
     "TypeScript/screens/reader/figures/sketch": "The sandboxed sketch tier: the pinned engine host, its Worker protocol and runner, and the scene renderer.",

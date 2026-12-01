@@ -123,7 +123,19 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   ],
   doseOfferEvent: [() => phone.doseOfferEvent("draw_1", "delivered", "dose_1")],
   // Codex review F9: a taken extra question, answered as the desktop's quick-check card answers it.
-  authoredQuestionAction: [() => phone.authoredQuestionAction("aq_1", "All the linear combinations.")]
+  authoredQuestionAction: [() => phone.authoredQuestionAction("aq_1", "All the linear combinations.")],
+  // WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back.
+  launchSurface: [() => phone.launchSurface(), () => phone.launchSurface({ today: "2026-11-25", plannedRecallTarget: 3 })],
+  setPauseDay: [
+    () => phone.setPauseDay({ day: "2026-11-25", action: "pause", reason: "rest" }),
+    () => phone.setPauseDay({ day: "2026-11-25", action: "cancel", reason: "rest" })
+  ],
+  setCliffhanger: [() => phone.setCliffhanger({ text: "Check why eigenvalues stay real.", sessionId: "s1" })],
+  wrapUpSummary: [() => phone.wrapUpSummary(), () => phone.wrapUpSummary({ sessionId: "s1" })],
+  deferNotNow: [() => phone.deferNotNow({ practiceItemId: "i1", sessionId: "s1" })],
+  recordReaction: [() => phone.recordReaction({ attemptId: "a1", reaction: "fuzzy_why" })],
+  motivationAnchor: [() => phone.motivationAnchor({ practiceItemId: "i1", answered: true })],
+  spokenTranscribe: [() => phone.spokenTranscribe({ padId: "pad_1", transcriptHint: "Orthogonal eigenvectors span the space." })]
 };
 
 /**
@@ -191,7 +203,32 @@ const READS: Record<string, readonly string[]> = {
   "reader.mark_section_progress": [],
   "reader.log_activity": [],
   "reader.dose_offer_event": [],
-  "reader.authored_question_action": ["question"]
+  "reader.authored_question_action": ["question"],
+  // WB3 DA1–DA8 / WC3.
+  "adherence.launch_surface": [
+    "enabled",
+    "today",
+    "headline",
+    "ignitionStep.kind",
+    "ignitionStep.title",
+    "ignitionStep.ctaLabel",
+    "ignitionStep.estimatedSeconds",
+    "ignitionStep.penFree",
+    "rings.rings.showUp.progress",
+    "rings.rings.activeRecall.progress",
+    "rings.rings.readingSynthesis.progress",
+    "streak.today",
+    "streak.todayPaused",
+    "streak.label",
+    "freshStart.needed"
+  ],
+  "adherence.set_pause_day": ["event.paused", "streak.today", "streak.todayPaused", "streak.label"],
+  "adherence.set_cliffhanger": ["cliffhanger.cliffhangerId", "cliffhanger.text"],
+  "adherence.wrap_up_summary": ["contextLine", "peakReceipts", "cliffhangerPrompt", "displayOnly"],
+  "practice.defer_not_now": ["deferralId", "practiceItemId", "deferCountInRun", "backoffDays", "backoffUntil", "needsTriage", "fsrsPenalty"],
+  "practice.record_reaction": ["reactionId", "attemptId", "reaction", "label", "affectsFsrs", "affectsBlindGrader"],
+  "practice.motivation_anchor": ["anchor", "visible"],
+  "pad.spoken.transcribe": ["padId", "blockId", "versionId", "kind", "bodyMd", "provenance"]
 };
 
 /** A reply the host journey cannot reach without a diagnosis model, pinned by these tests instead. */

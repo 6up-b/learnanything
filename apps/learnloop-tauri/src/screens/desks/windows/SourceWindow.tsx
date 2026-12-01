@@ -5,7 +5,7 @@
 // logs reading activity only while it is active or visible (desks/lifecycle.tsx).
 import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import type { ContentRefDto, SourceLibraryCard } from "../../../api/dto";
-import { ScopedSource } from "../source/ScopedSource";
+import { ScopedSource, type SourceFlowProps } from "../source/ScopedSource";
 import type { PenSurface, ReaderLens, ReaderWindowing, WindowInquiry } from "../source/types";
 import type { WindowAsk } from "../../reader/useReaderInquiry";
 import { PenLayer } from "../pen/PenLayer";
@@ -50,6 +50,7 @@ export function SourceWindow({
   onWorkOnPad,
   onSkimming,
   handoff = null,
+  flow = null,
 }: {
   content: Extract<ContentRefDto, { kind: "source" | "video" }>;
   card: SourceLibraryCard | null;
@@ -91,6 +92,8 @@ export function SourceWindow({
   onSkimming?: (muted: boolean) => void;
   /** The place in the original the learner was at while the book was prepared in this window's place. */
   handoff?: ReadingPosition | null;
+  /** WB3 In-Text Flow Instruments & FormulaDAG optional hooks. */
+  flow?: SourceFlowProps | null;
 }) {
   const onTitle = useCallback((title: string) => onStatus({ title }), [onStatus]);
   const onReaderStatus = useCallback(
@@ -123,6 +126,7 @@ export function SourceWindow({
         onError={onError}
         initialSource={initialSource}
         windowed={windowing}
+        flow={flow}
         {...(reader ?? {})}
         {...(onSkimming ? { onSkimmingChange: onSkimming } : {})}
       />

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/KnowledgeStrataView.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeStrataView.tsx) |
-| Source lines | 579 |
+| Source lines | 632 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function KnowledgeStrataView(` — function, line 204
+- `export interface StrataGraduationMarker` — interface, line 204
+- `export function KnowledgeStrataView(` — function, line 209
 
 ## Internal implementation anchors
 
@@ -106,58 +107,65 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function masteryAt(series: LoRow["series"], tMs: number): number | null` — function, line 190
 - `let value = series[0].mastery` — let, line 192
 - `function shortenId(id: string, max: number): string` — function, line 200
-- `const W = width && width > 0 ? width : DEFAULT_W` — const, line 222
-- `const PLOT_W = W - LABEL_W - STAT_W` — const, line 223
-- `const nowMs = useMemo(()` — const, line 224
-- `const data = useMemo(()` — const, line 225
-- `const svgRef = useRef<SVGSVGElement | null>(null)` — const, line 226
-- `const tx = (tMs: number)` — const, line 229
-- `const layout = useMemo(()` — const, line 232
-- `let y = AGG_H + 12 + AXIS_H` — let, line 233
-- `const headers: Array<` — const, line 234
-- `const rowY = new Map<string, number>()` — const, line 235
-- `const aggregate = useMemo(()` — const, line 251
-- `const total = data.rows.length` — const, line 252
-- `const stacks: number[][] = []` — const, line 254
-- `const t = data.startMs + (i / AGG_SAMPLES) * data.spanMs` — const, line 256
-- `let strong = 0` — let, line 257
-- `let developing = 0` — let, line 258
-- `let weak = 0` — let, line 259
-- `const m = masteryAt(row.series, t)` — const, line 261
-- `const yTop = 8` — const, line 269
-- `const yOf = (count: number)` — const, line 270
-- `const bands = ["strong", "developing", "weak", "untried"] as const` — const, line 271
-- `const paths: Record<(typeof bands)[number], string> =` — const, line 272
-- `const lower: string[] = []` — const, line 274
-- `const upper: string[] = []` — const, line 275
-- `const x = PLOT_X + (i / AGG_SAMPLES) * PLOT_W` — const, line 277
-- `const below = stacks[i].slice(0, bi).reduce((s, v)` — const, line 278
-- `const gridTimes = useMemo(()` — const, line 287
-- `const ticks: number[] = []` — const, line 288
-- `const n = 5` — const, line 289
-- `const selectedLo = selected ? points.find((p)` — const, line 294
-- `const onMove = (event: React.MouseEvent<SVGSVGElement>)` — const, line 296
-- `const rect = svgRef.current?.getBoundingClientRect()` — const, line 297
-- `const x = ((event.clientX - rect.left) / rect.width) * W` — const, line 299
-- `const height = layout.height` — const, line 307
-- `const axisY = AGG_H + 12 + AXIS_H - 6` — const, line 308
-- `const x = tx(t)` — const, line 341
-- `const y = layout.rowY.get(row.loId)` — const, line 377
-- `const baseY = y + ROW_H - 4` — const, line 379
-- `const topPad = 3` — const, line 380
-- `const mY = (m: number)` — const, line 381
-- `const isSelectedRow = selectedLo === row.loId` — const, line 382
-- `const untried = row.series.length === 0` — const, line 383
-- `const stepSegs: Array<` — const, line 387
-- `const s = row.series[i]` — const, line 389
-- `const next = row.series[i + 1]` — const, line 390
-- `const crossings: number[] = []` — const, line 395
-- `const prev = i === 0 ? 0 : row.series[i - 1].mastery` — const, line 397
-- `const tone = row.currentMastery != null ? masteryTone(row.currentMastery, COLOR) : COLOR.textFaint` — const, line 401
-- `const hoverM = hoverT != null ? masteryAt(row.series, hoverT) : null` — const, line 402
-- `const segTone = masteryTone(seg.m, COLOR)` — const, line 458
-- `const x = tx(attempt.tMs)` — const, line 501
-- `const c = correctnessTone(attempt.correctness)` — const, line 502
+- `const W = width && width > 0 ? width : DEFAULT_W` — const, line 233
+- `const PLOT_W = W - LABEL_W - STAT_W` — const, line 234
+- `const nowMs = useMemo(()` — const, line 235
+- `const data = useMemo(()` — const, line 236
+- `const highlightSet = useMemo<ReadonlySet<string> | null>(()` — const, line 237
+- `const svgRef = useRef<SVGSVGElement | null>(null)` — const, line 241
+- `const tx = (tMs: number)` — const, line 244
+- `const layout = useMemo(()` — const, line 247
+- `let y = AGG_H + 12 + AXIS_H` — let, line 248
+- `const headers: Array<` — const, line 249
+- `const rowY = new Map<string, number>()` — const, line 250
+- `const aggregate = useMemo(()` — const, line 266
+- `const total = data.rows.length` — const, line 267
+- `const stacks: number[][] = []` — const, line 269
+- `const t = data.startMs + (i / AGG_SAMPLES) * data.spanMs` — const, line 271
+- `let strong = 0` — let, line 272
+- `let developing = 0` — let, line 273
+- `let weak = 0` — let, line 274
+- `const m = masteryAt(row.series, t)` — const, line 276
+- `const yTop = 8` — const, line 284
+- `const yOf = (count: number)` — const, line 285
+- `const bands = ["strong", "developing", "weak", "untried"] as const` — const, line 286
+- `const paths: Record<(typeof bands)[number], string> =` — const, line 287
+- `const lower: string[] = []` — const, line 289
+- `const upper: string[] = []` — const, line 290
+- `const x = PLOT_X + (i / AGG_SAMPLES) * PLOT_W` — const, line 292
+- `const below = stacks[i].slice(0, bi).reduce((s, v)` — const, line 293
+- `const gridTimes = useMemo(()` — const, line 302
+- `const ticks: number[] = []` — const, line 303
+- `const n = 5` — const, line 304
+- `const selectedLo = selected ? points.find((p)` — const, line 309
+- `const onMove = (event: React.MouseEvent<SVGSVGElement>)` — const, line 311
+- `const rect = svgRef.current?.getBoundingClientRect()` — const, line 312
+- `const x = ((event.clientX - rect.left) / rect.width) * W` — const, line 314
+- `const height = layout.height` — const, line 322
+- `const axisY = AGG_H + 12 + AXIS_H - 6` — const, line 323
+- `const x = tx(t)` — const, line 356
+- `const y = layout.rowY.get(row.loId)` — const, line 392
+- `const baseY = y + ROW_H - 4` — const, line 394
+- `const topPad = 3` — const, line 395
+- `const mY = (m: number)` — const, line 396
+- `const isSelectedRow = selectedLo === row.loId` — const, line 397
+- `const untried = row.series.length === 0` — const, line 398
+- `const stepSegs: Array<` — const, line 402
+- `const s = row.series[i]` — const, line 404
+- `const next = row.series[i + 1]` — const, line 405
+- `const crossings: number[] = []` — const, line 410
+- `const prev = i === 0 ? 0 : row.series[i - 1].mastery` — const, line 412
+- `const tone = row.currentMastery != null ? masteryTone(row.currentMastery, COLOR) : COLOR.textFaint` — const, line 416
+- `const hoverM = hoverT != null ? masteryAt(row.series, hoverT) : null` — const, line 417
+- `const isDimmedByCone = highlightSet !== null && !highlightSet.has(row.loId)` — const, line 418
+- `const derivedTicks: StrataGraduationMarker[] = []` — const, line 421
+- `let firstColdAdded = false` — let, line 422
+- `const rowGradTicks = graduationMarkers?.get(row.loId) ?? derivedTicks` — const, line 431
+- `const segTone = masteryTone(seg.m, COLOR)` — const, line 490
+- `const mxPos = tx(marker.tMs)` — const, line 533
+- `const myPos = y + 5` — const, line 534
+- `const x = tx(attempt.tMs)` — const, line 554
+- `const c = correctnessTone(attempt.correctness)` — const, line 555
 
 ## Who imports or calls it
 
@@ -188,6 +196,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/knowledgeMap/TransparencyStrip.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/knowledgeMap/TransparencyStrip.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_knowledge_model.py](../../../../../../tests/test_sidecar_knowledge_model.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_graph_editor_reads.py](../../../../../../tests/test_graph_editor_reads.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_graph_edit_proposals.py](../../../../../../tests/test_graph_edit_proposals.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

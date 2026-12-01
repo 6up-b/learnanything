@@ -18,11 +18,11 @@ source_paths:
   - "migrations/001_initial.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
+  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/daily_plan/objective_inputs.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/practice_state.py"
-  - "src/learnloop/db/writer_fence.py"
-  - "src/learnloop/ops/debug_time.py"
   - "src/learnloop/adaptive_difficulty/forecasters.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/cli/app.py"
@@ -95,6 +95,8 @@ Database triggers:
 
 ### Direct SQL readers
 
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
+- `src/learnloop/curriculum/path_v3.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`

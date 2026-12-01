@@ -50,21 +50,21 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/adaptive_difficulty.py](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py) |
-| Source lines | 202 |
+| Source lines | 237 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReaderDoseOfferInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 34)
-- `reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 48) — The dose arm's draw at a section boundary (§5.12): ``offer`` is the extra to show, or null.
-- `class ReaderDoseOfferEventInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 114)
-- `reader_dose_offer_event(ctx: SidecarContext, params: ReaderDoseOfferEventInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 120) — Record that the offer was delivered, not delivered, taken or dismissed.
-- `class AdaptiveDifficultyReadinessInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 147)
-- `adaptive_difficulty_readiness(ctx: SidecarContext, params: AdaptiveDifficultyReadinessInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 152) — An LO's readiness lines (predictions; "untested" where it has no answer of its own).
-- `class AdaptiveDifficultyWhyItemInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 172)
-- `adaptive_difficulty_why_item(ctx: SidecarContext, params: AdaptiveDifficultyWhyItemInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 177) — "Why this item" (§12): ``{"why": null}`` when no AD draw chose the served item.
+- `class ReaderDoseOfferInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 38)
+- `reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 52) — The dose arm's draw at a section boundary (§5.12): ``offer`` is the extra to show, or null.
+- `class ReaderDoseOfferEventInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 149)
+- `reader_dose_offer_event(ctx: SidecarContext, params: ReaderDoseOfferEventInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 155) — Record that the offer was delivered, not delivered, taken or dismissed.
+- `class AdaptiveDifficultyReadinessInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 182)
+- `adaptive_difficulty_readiness(ctx: SidecarContext, params: AdaptiveDifficultyReadinessInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 187) — An LO's readiness lines (predictions; "untested" where it has no answer of its own).
+- `class AdaptiveDifficultyWhyItemInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 207)
+- `adaptive_difficulty_why_item(ctx: SidecarContext, params: AdaptiveDifficultyWhyItemInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 212) — "Why this item" (§12): ``{"why": null}`` when no AD draw chose the served item.
 
 ### Module constants
 
@@ -78,8 +78,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 65)
-- `_offered_question(repository: Any, view: Any, question_id: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 92)
+- `class _PhoneDoseWithheld(Exception)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 34) — Abort the response and roll back a new draw before it consumes the offer budget.
+- `_dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput, *, phone: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 71)
+- `_offered_question(repository: Any, view: Any, question_id: Any, *, phone_vault: Any=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 99)
+- `_admit_phone_question(vault: Any, repository: Any, row: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 123)
 
 ## Who imports or calls it
 
@@ -93,9 +95,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]] — imports `Boundary`, `UPTAKE`, `decide`, `record_uptake`; calls `Boundary`, `decide`, `record_uptake`
-- [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]] — imports `is_denial`, `optional_operation`; calls `is_denial`, `optional_operation`
+- [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]] — imports `is_denial`, `optional_operation`, `suspended`; calls `is_denial`, `optional_operation`, `suspended`
 - [[Reference/Modules/learnloop/adaptive_difficulty/readiness|learnloop.adaptive_difficulty.readiness]] — imports `NOT_PREDICTED`, `READINESS_VERSION`, `lo_readiness`; calls `lo_readiness`
 - [[Reference/Modules/learnloop/adaptive_difficulty/serving|learnloop.adaptive_difficulty.serving]] — imports `why_for_presentation`; calls `why_for_presentation`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `reference_keys`, `surface_material`; calls `reference_keys`, `surface_material`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `versioned`; calls `versioned`
@@ -124,6 +127,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/test_ad_guard.py](../../../../../../tests/test_ad_guard.py) — direct import
   - `test_a_denied_dose_response_rolls_the_draw_back`
 - [tests/test_mobile_allowlist.py](../../../../../../tests/test_mobile_allowlist.py) — direct import

@@ -45,7 +45,14 @@ export type DeskAction =
   | { kind: "docZoom"; direction: -1 | 0 | 1 }
   | { kind: "leaveFocusMode" }
   | { kind: "drain" }
-  | { kind: "closeStrip" };
+  | { kind: "closeStrip" }
+  | { kind: "pathExpand" }
+  | { kind: "skimMode" }
+  | { kind: "clipAccumulate" }
+  | { kind: "salienceMark" }
+  | { kind: "spokenExplainBack" }
+  | { kind: "ephemeralSandbox" }
+  | { kind: "foldBlock" };
 
 export interface Chord {
   /** `KeyboardEvent.code` for Alt chords (Alt+H types other characters on some layouts and on a Mac);
@@ -119,6 +126,13 @@ export const DESK_BINDINGS: readonly DeskBinding[] = [
   { id: "reading.next-pad", keys: "ctrl+tab", label: "next pad", chord: { key: "Tab", ctrl: true, shift: false }, action: { kind: "nextPad", direction: 1 }, scopes: READING },
   { id: "reading.prev-pad", keys: "ctrl+shift+tab", label: "previous pad", chord: { key: "Tab", ctrl: true, shift: true }, action: { kind: "nextPad", direction: -1 }, scopes: READING },
   bare("reading.path", "p", "your path", "p", { kind: "path" }, READING),
+  { id: "reading.path-expand", keys: "shift+p", label: "expand reading path", chord: { key: "P", shift: true }, action: { kind: "pathExpand" }, scopes: READING },
+  bare("reading.skim", "s", "toggle faceted skim mode", "s", { kind: "skimMode" }, READING),
+  bare("reading.clip", "a", "add selection to clip accumulator", "a", { kind: "clipAccumulate" }, READING),
+  bare("reading.salience", "*", "drop salience mark", "*", { kind: "salienceMark" }, READING),
+  bare("reading.spoken", "v", "record spoken explain-back", "v", { kind: "spokenExplainBack" }, READING),
+  { id: "pads.sandbox", keys: "alt+shift+x", label: "ephemeral Marimo sandbox", chord: { code: "KeyX", alt: true, shift: true }, action: { kind: "ephemeralSandbox" }, scopes: ALT_TYPING, group: "pads" },
+  alt("pads.fold", "alt+f", "fold or unfold derivation/cell", "KeyF", { kind: "foldBlock" }, ["typing", "reading"], { group: "pads" }),
   bare("reading.note", "n", "Add a margin note to the passage you’re pointing at", "n", { kind: "marginNote" }, READING),
   bare("reading.promoted", "b", "Open the first suggestion", "b", { kind: "promoted" }, READING),
   bare("reading.follow", "u", "follow along", "u", { kind: "follow" }, READING),
