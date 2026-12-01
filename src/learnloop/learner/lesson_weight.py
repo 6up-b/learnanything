@@ -85,6 +85,7 @@ from learnloop.adf_numeric import (
 )
 from learnloop.algorithm_versions import (
     LESSON_WEIGHT_CURVE_VERSIONS,
+    delayed_generated_on,
     mastery_facts_recorded,
     unapplied_answers_resolve_nothing,
 )
@@ -129,6 +130,16 @@ TAP_SLOPE_PRIOR = (1.0, 1.0)
 #: Each hedge value's intercept N(0, 1) (centre: chance, no information; ≥ 1 logit wide).
 HEDGE_INTERCEPT_PRIOR = (0.0, 1.0)
 HEDGE_VALUES: tuple[str, ...] = ("confident", "hedged")
+
+# --- teacher TE6 (mvp-0.80), the generated checks' difficulty offset ------------
+#: δ_gen's prior: N(0, 0.5²) on the logit difficulty scale (spec_teacher_v2 §7.2; basis simulation, centred on "no
+#: difference" between a generated delayed check and the LO's own item parameters it falls back to).
+SOURCE_OFFSET_PRIOR_SD = 0.5
+#: Its grid: numerical resolution, four prior sds either side in 0.05-logit steps.
+SOURCE_OFFSET_GRID_POINTS = 81
+SOURCE_OFFSET_GRID_HALF_WIDTH = 4.0 * SOURCE_OFFSET_PRIOR_SD
+#: The state row's family name.
+SOURCE_OFFSET_FAMILY = "source_offset:generated"
 
 #: The attempt types whose answers can resolve a check (AD's eligible set, wt:503-512): an
 #: unassisted production the learner gave cold. A lesson check itself is never among them.
@@ -183,6 +194,15 @@ def _pool_prior_log_w() -> np.ndarray:
     return np.log(density / density.sum())
 
 
+def _offset_grid() -> np.ndarray:
+    return np.linspace(-SOURCE_OFFSET_GRID_HALF_WIDTH, SOURCE_OFFSET_GRID_HALF_WIDTH, SOURCE_OFFSET_GRID_POINTS)
+
+
+def _offset_prior_log_w() -> np.ndarray:
+    grid = _offset_grid()
+    return np.log(normalized_log_weights(-0.5 * (grid / SOURCE_OFFSET_PRIOR_SD) ** 2))
+
+
 @dataclass
 class _Calibration:
     """A Gaussian over a recalibration's coefficients and how many answers moved it."""
@@ -218,6 +238,15 @@ class WeightState:
     trace: list[dict[str, Any]] = field(default_factory=list)
     #: (prequential) per resolved factor: log-likelihood under the learned mass and under the fixed 0.5.
     prequential: list[tuple[float, float]] = field(default_factory=list)
+    #: Teacher TE6: δ_gen's log weights on :func:`_offset_grid`, and how many generated-check answers moved it.
+    source_offset: np.ndarray = field(default_factory=_offset_prior_log_w)
+    source_offset_updates: int = 0
+    source_offset_trace: list[dict[str, Any]] = field(default_factory=list)
+
+    def source_offset_mean(self) -> float:
+        """δ̂_gen: the posterior mean of the generated checks' difficulty offset (the prior's 0 before any update)."""
+
+        return float((normalized_log_weights(self.source_offset) * _offset_grid()).sum())
 
     # -- the per-LO offsets ----------------------------------------------------
     def _ensure_lo(self, learning_object_id: str) -> int:
@@ -1013,6 +1042,39 @@ def _resolve_forecast(state: WeightState, forecast: Mapping[str, Any], outcome: 
             "lambda_before": round(before, 10), "lambda_after": round(float((normalized_log_weights(log_w) * grid).sum()), 10)}
 
 
+def _update_source_offset(state: WeightState, connection: Any, outcome: Mapping[str, Any],
+                          mastery_config: Any) -> dict[str, Any]:
+    """Teacher TE6: δ_gen learned from one generated check's cold answer. Its likelihood is the mastery model's
+    predicted success on the question as mastery applied it (the recorded prior state, item parameters and instant),
+    with the question's difficulty moved by δ: an uncalibrated single use falls back to the LO's own parameters, and
+    the draws between vault and generated questions (``teacher.delayed_draw``) let a systematic gap show here instead
+    of in the lesson weight's η₀. An answer mastery recorded no application for moves nothing (and says so)."""
+
+    applied = mastery_applications(connection, [str(outcome["id"])]).get(str(outcome["id"]))
+    before = state.source_offset_mean()
+    if applied is None or not applied.applied:
+        return {"attempt_id": str(outcome["id"]), "moved": False, "reason": "no_application_record"}
+    mu, variance, last = applied.prior
+    days = _days(last, applied.observed_at) if last else 0.0
+    drift = float(getattr(mastery_config, "sigma2_drift", 0.0))
+    y = float(outcome["correctness"])
+    p = np.asarray([predicted_success(mu, variance, a=applied.item_a, b=applied.item_b + float(delta), drift=drift,
+                                      days=days) for delta in _offset_grid()])
+    state.source_offset = state.source_offset + _soft_log_lik(p, y)
+    state.source_offset_updates += 1
+    return {"attempt_id": str(outcome["id"]), "moved": True, "y": y, "offset_before": round(before, 10),
+            "offset_after": round(state.source_offset_mean(), 10)}
+
+
+def _generated_check_items(connection: Any) -> frozenset[str]:
+    """Teacher TE6's generated delayed checks (``generated_probe_items`` source ``lesson_delayed``)."""
+
+    if not _table(connection, "generated_probe_items"):
+        return frozenset()
+    return frozenset(str(row[0]) for row in connection.execute(
+        "SELECT practice_item_id FROM generated_probe_items WHERE source = 'lesson_delayed'"))
+
+
 def _calibrate(state: WeightState, attempt: Mapping[str, Any]) -> None:
     y = float(attempt["correctness"])
     tap, hedge = attempt.get("tap"), attempt.get("hedge")
@@ -1227,6 +1289,10 @@ def _replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery
     # At mvp-0.72 the ledger folds in the order mastery applied it; below, as the predecessor did.
     order = outcome_order(vault.config.algorithms.algorithm_version, fit=True)
     facts = mastery_facts_recorded(vault.config.algorithms.algorithm_version)
+    # Teacher TE6: a generated check's answer is read with δ̂_gen added to its difficulty, and then moves δ_gen.
+    generated = (_generated_check_items(connection) if delayed_generated_on(vault.config.algorithms.algorithm_version)
+                 else frozenset())
+    offset_trace: list[dict[str, Any]] = []
     calibration = _calibration_attempts(connection, hedges, as_of, order)
     los = {str(c["learning_object_id"]) for c in checks} | {f["learning_object_id"] for f in forecasts}
     first = min([str(c["created_at"]) for c in checks] + [str(f["created_at"]) for f in forecasts], default=None)
@@ -1290,6 +1356,16 @@ def _replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery
                         resolving_pair = {"resolving_application_record": "missing"}
             else:
                 enriched = {**payload, **_outcome_item_params(vault, mastery_config, payload)}
+            offset: dict[str, Any] = {}
+            is_generated = str(payload["practice_item_id"]) in generated
+            if is_generated:
+                # Prequential: the offset as of before this answer; a resolution with no item pair of its own (the
+                # check's sensitivity stands in) has no difficulty to move, and says so.
+                delta = state.source_offset_mean()
+                if "item_b" in enriched:
+                    enriched["item_b"] = float(enriched["item_b"]) + delta
+                offset = {"question_source": "generated",
+                          "difficulty_offset": round(delta, 10) if "item_b" in enriched else None}
             for check in pending:
                 inputs_trace = [] if frozen else None
                 trajectory = recorded_trajectory(connection, vault, mastery_config, check, payload,
@@ -1302,6 +1378,7 @@ def _replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery
                                   **resolving_pair)
                     if resolving_curve.item_a is None:
                         detail["resolving_fallback"] = "check_sensitivity"
+                detail.update(offset)
                 state.updates += 1
                 state.through_at = at
                 state.trace.append({"kind": "weight_update", "lesson_check_id": check["id"],
@@ -1321,7 +1398,11 @@ def _replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery
                 state.through_at = at
                 state.trace.append({"kind": "pool_update", "lesson_check_id": None,
                                     "resolving_attempt_id": payload["id"], "learning_object_id": lo, "at": at,
-                                    "detail": {**detail, "forecast_key": forecast["key"]}})
+                                    "detail": {**detail, **offset, "forecast_key": forecast["key"]}})
+            if is_generated:
+                offset_trace.append({**_update_source_offset(state, connection, payload, mastery_config), "at": at})
+                state.through_at = at
+    state.source_offset_trace = offset_trace
 
 
 def _mass_detail(state: WeightState, check: Mapping[str, Any]) -> dict[str, Any]:
@@ -1380,6 +1461,14 @@ def _state_rows(state: WeightState) -> tuple[list[tuple[Any, ...]], list[tuple[A
             "weights": [round(float(w), 12) for w in normalized_log_weights(state.pools[family])],
             "lambda": round(state.pool_lambda(family), 12)}, sort_keys=True),
             state.pool_updates.get(family, 0), state.through_at, PRIORS_VERSION))
+    if state.source_offset_trace:
+        # Teacher TE6: δ_gen, only once a generated check's answer was read (a vault without one keeps its rows).
+        states.append((SOURCE_OFFSET_FAMILY, json.dumps({
+            "version": STATE_VERSION, "prior_sd": SOURCE_OFFSET_PRIOR_SD, "grid_points": SOURCE_OFFSET_GRID_POINTS,
+            "grid_half_width": SOURCE_OFFSET_GRID_HALF_WIDTH,
+            "weights": [round(float(w), 12) for w in normalized_log_weights(state.source_offset)],
+            "mean": round(state.source_offset_mean(), 12), "answers": state.source_offset_trace},
+            sort_keys=True, default=float), state.source_offset_updates, state.through_at, PRIORS_VERSION))
     calibration = [
         ("tap", json.dumps({"version": STATE_VERSION, "mean": [round(float(x), 12) for x in state.tap.mean],
                             "cov": [[round(float(x), 12) for x in row] for row in state.tap.cov],

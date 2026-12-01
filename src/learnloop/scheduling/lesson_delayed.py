@@ -76,12 +76,13 @@ class DelayedCheck:
         return BEING_WRITTEN, None
 
 
-def checks(repository: Any, lesson_id: str | None = None, *,
-           item_id: str | None = None) -> dict[tuple[str, str, str], DelayedCheck]:
-    """Every check's events folded, by ``(lesson, node, purpose)``; {} before migration 278."""
+def checks(repository: Any, lesson_id: str | None = None, *, item_id: str | None = None,
+           until: str | None = None) -> dict[tuple[str, str, str], DelayedCheck]:
+    """Every check's events folded, by ``(lesson, node, purpose)``, as recorded by ``until`` (all when None); {} before
+    migration 278."""
 
     with repository.connection() as connection:
-        rows = store.delayed_events(connection, lesson_id=lesson_id, item_id=item_id)
+        rows = store.delayed_events(connection, lesson_id=lesson_id, item_id=item_id, until=until)
     out: dict[tuple[str, str, str], DelayedCheck] = {}
     for row in rows:
         key = (str(row["lesson_id"]), str(row["node_id"]), str(row["purpose"]))

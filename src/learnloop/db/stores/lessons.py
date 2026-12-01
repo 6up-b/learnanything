@@ -189,6 +189,10 @@ def pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: A
             "JOIN lessons l ON l.id = r.lesson_id WHERE r.created_at <= ? ORDER BY r.created_at, r.lesson_id", (at,)):
         after = str(closed or written)
         for entry in (json.loads(raw or "{}").get("delayed_checks") or ()):
+            if entry.get("source") == "generated":
+                # Teacher TE6: its question was written after the receipt; it is pending once the ledger says ready
+                # (by ``at``), and never while it is still being written, missing or exposed.
+                entry = {**entry, **_generated_ready(connection, str(lesson_id), entry, at)}
             item = entry.get("item_id")
             lo = entry.get("learning_object_id")
             if not entry.get("commitment_id") or not item or not lo:
@@ -200,6 +204,23 @@ def pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: A
                 out.append({"lesson_id": str(lesson_id), "learning_object_id": str(lo), "item_id": str(item),
                             "purpose": entry.get("purpose"), "due": entry.get("due")})
     return out
+
+
+def _generated_ready(connection: sqlite3.Connection, lesson_id: str, entry: Mapping[str, Any],
+                     at: str) -> dict[str, Any]:
+    """A generated check's question, commitment and date when it is ready by ``at`` and not missing or exposed by
+    then; else no question (so it is not pending)."""
+
+    none = {"item_id": None, "commitment_id": None}
+    if not delayed_present(connection):
+        return none
+    rows = {str(row[0]): row for row in connection.execute(
+        "SELECT event, item_id, commitment_id, due FROM lesson_delayed_checks WHERE lesson_id = ? AND node_id = ? "
+        "AND purpose = ? AND created_at <= ?", (lesson_id, str(entry.get("node_id")), str(entry.get("purpose")), at))}
+    if "ready" not in rows or "missing" in rows or "exposed" in rows:
+        return none
+    ready = rows["ready"]
+    return {"item_id": ready[1], "commitment_id": ready[2], "due": ready[3]}
 
 
 # --- Teacher TE2-log (migration 247): the episode log and the lesson screen's intervals -------------------
