@@ -20,8 +20,8 @@ from tests.teacher_fakes import close_turn, landed_turn, plan_turn
 from tests.teacher_te6_helpers import DelayedLesson, force_arm
 
 
-def _ready(tmp_path, monkeypatch, **kwargs):
-    force_arm(monkeypatch, "generated")
+def _ready(tmp_path, monkeypatch, arm="generated", **kwargs):
+    force_arm(monkeypatch, arm)
     lesson = DelayedLesson(tmp_path, [plan_turn], **kwargs)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     lesson.run_jobs()
@@ -64,9 +64,63 @@ def test_a_generated_answer_moves_the_difficulty_offset_the_way_it_points(tmp_pa
     assert (after.source_offset_mean() < 0) if right else (after.source_offset_mean() > 0)
     states, _trace, _calibration = LW._state_rows(after)
     assert LW.SOURCE_OFFSET_FAMILY in {row[0] for row in states}
-    # Replayed twice, the same bytes (the rebuild reproduces the live projection).
-    again = LW._state_rows(LW.replay_state(lesson.vault(), lesson.repository))
-    assert again == LW._state_rows(after)
+
+
+#: Written only by a rebuild (``field.outcomes``: "Only ``rebuild_outcome_view`` writes"), never by a live answer.
+REBUILD_ONLY = frozenset({"facet_outcome_observations"})
+
+
+def _live_then_rebuilt(tmp_path, monkeypatch, arm: str):
+    """A lesson's check answered live (``arm``: its question generated, or the vault's), then a full rebuild: the
+    derived tables the rebuild rewrote, the raw ledger and receipt rows before and after, and the lesson."""
+
+    from learnloop.db.table_roles import TableRole, tables_for_role
+    from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
+
+    lesson, check = _ready(tmp_path / arm, monkeypatch, arm=arm)
+    _answer(lesson, check, right=True)
+
+    def rows(tables):
+        out = {}
+        with lesson.repository.connection() as connection:
+            present = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for table in sorted(set(tables) & present):
+                out[table] = sorted((tuple(row) for row in connection.execute(f'SELECT * FROM "{table}"')), key=repr)
+        return out
+
+    derived = tables_for_role(TableRole.DERIVED)
+    raw = tables_for_role(TableRole.RAW_LEDGER) | tables_for_role(TableRole.RECEIPT)
+    live_derived, live_raw = rows(derived), rows(raw)
+    rebuild_all_derived_state(lesson.vault(), lesson.repository)
+    rebuilt = rows(derived)
+    moved = frozenset(table for table, values in rebuilt.items() if values != live_derived.get(table))
+    raw_after = rows(raw)
+    written = frozenset(table for table, values in raw_after.items() if values != live_raw.get(table))
+    return moved, written, live_derived, rebuilt, lesson
+
+
+def test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_row(tmp_path, monkeypatch):
+    """The rows the live path persisted after a generated check's answer against a full rebuild of the derived
+    state: the lesson-weight tables (where the difficulty offset lands) are the same rows; the replay writes none of
+    the ledger rows the check's evidence rests on and no ledger row it would not write for a vault item's check; and
+    it rewrites no derived table for a generated question that it does not rewrite for a vault item's check, but the
+    field outcome view, which only a rebuild ever writes (what a rebuild rewrites after either answer is ledger row
+    TE6-R11b's)."""
+
+    from learnloop.learner import lesson_weight as LW_
+
+    moved, written, live, rebuilt, lesson = _live_then_rebuilt(tmp_path, monkeypatch, "generated")
+    for table in LW_.DERIVED_TABLES:
+        assert rebuilt.get(table) == live.get(table), table
+    control, control_written, *_ = _live_then_rebuilt(tmp_path, monkeypatch, "vault")
+    # The replay writes none of the rows this check's evidence rests on, and no ledger row a vault item's check
+    # would not see written too (the rebuild's own receipt and the catalogue rows it ensures are the same in both).
+    assert not written & {"lesson_delayed_checks", "generated_probe_items", "generated_probe_burns",
+                          "practice_attempts", "lesson_checks", "lesson_receipts", "followup_generation_jobs"}
+    assert written == control_written
+    assert moved - REBUILD_ONLY == control - REBUILD_ONLY
+    # The offset the answer moved is read by replay from the ledger the rebuild left as it was.
+    assert LW.replay_state(lesson.vault(), lesson.repository).source_offset_updates == 1
 
 
 def test_a_vault_without_a_generated_answer_writes_no_offset_row(tmp_path, monkeypatch):
