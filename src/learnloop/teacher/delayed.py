@@ -56,6 +56,8 @@ from learnloop.teacher.brief import downstream_learning_objects
 PURPOSES = ("retention", "transfer")
 #: A plan slot whose check is generated (TE6): no vault item is committed for it.
 GENERATED_SLOT = object()
+#: The fallback policy when a node drawn to the vault has no vault item left by the close (TE6).
+VAULT_ITEM_GONE = "vault_item_gone"  # scheduling.lesson_delayed.VAULT_ITEM_GONE
 DEPTH_PRESET = "keep_in_touch"
 VIA = "lesson"
 
@@ -192,10 +194,12 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     check's retention forecast (``checks.cold_reference``) named; when the allocation commits another (the item was
     answered meanwhile), the entry records the forecast's item and the mismatch (the check's mass stands).
 
-    ``draw_for(node id, vault pick or None)`` (TE6, from mvp-0.80): the node's vault-or-generated draw. A node drawn
-    generated, or drawn vault with no vault item left by the close, commits no vault item: its entry says
-    ``source: generated`` with its date, and ``teacher.delayed_generated.at_close`` gives it its question. Its would-be
-    pick is not given to another node, so the allocation stays the one each node's forecast read."""
+    ``draw_for(node id, vault pick or None)`` (TE6, from mvp-0.80): the node's vault-or-generated draw, or None for a
+    node whose allocation is its predecessor's (landed before the tag). A node drawn generated, or drawn vault with no
+    vault item left by the close, commits no vault item: its entry says ``source: generated`` with its date and its
+    draw as it was made, plus ``realized`` (the source, its propensity and the fallback policy) when the fallback
+    decided, and ``teacher.delayed_generated.at_close`` gives it its question. Its would-be pick is not given to
+    another node, so the allocation stays the one each node's forecast read."""
 
     from learnloop.curriculum import commitments as C
     from learnloop.learner_protection import withheld_items
@@ -228,12 +232,16 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
                                                    withheld=withheld, attempted=attempted, revealed=revealed,
                                                    excluded_lineage=shown_lineage):
         landed_los.append(lo)
-        if draw_for is not None:
-            draw = dict(draw_for(str(node.get("id")), item))
+        assigned = draw_for(str(node.get("id")), item) if draw_for is not None else None
+        if assigned is not None:
+            draw = dict(assigned)
             if draw.get("source") != "vault" or item is None:
+                realized = None
                 if item is None and draw.get("source") == "vault":
-                    draw["fallback"] = "vault_item_gone"
-                generated[str(node.get("id"))] = draw
+                    # The assignment stays as it was drawn; what was served is the fallback's, which made a
+                    # generated question certain for this node (both arms now give one).
+                    realized = {"source": "generated", "propensity": 1.0, "policy": VAULT_ITEM_GONE}
+                generated[str(node.get("id"))] = {"draw": draw, **({"realized": realized} if realized else {})}
                 plan.append(("retention", str(node.get("id")), lo, GENERATED_SLOT))
                 continue
             drawn[str(node.get("id"))] = draw
@@ -280,7 +288,7 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
             out.append({"purpose": purpose, "node_id": node_id, "learning_object_id": lo, "item_id": None,
                         "commitment_id": None, "due": (now + timedelta(days=days)).strftime("%Y-%m-%d"),
                         "dated_by": basis, "days": round(days, 3), "source": "generated",
-                        "draw": generated[str(node_id)]})
+                        **generated[str(node_id)]})
             continue
         if item is None:
             out.append({"purpose": purpose, "node_id": node_id, "learning_object_id": lo, "item_id": None,

@@ -2770,13 +2770,20 @@ def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence
 
 def _draw_for(vault: Any, repository: Any, state: LessonState) -> Any:
     """TE6: each landed node's vault-or-generated draw for the close: the one its landing committed, else (a node
-    landed at the close, by a right check) the draw on the close's vault pick. None below the tag."""
+    landed at the close, by a right check) the draw on the close's vault pick. None below the tag.
+
+    A node whose landing forecast was written with no commitment landed below the tag (the vault was upgraded while
+    the lesson was open): its allocation is its predecessor's, the one its forecast read, so it draws nothing (None)."""
 
     if not DG.on(vault):
         return None
     committed = {key[1]: check.draw for key, check in DG.checks(repository, state.lesson_id).items() if check.draw}
+    landed_before = {str(data.get("node")) for data in state.forecasts.values()
+                     if data.get("kind") == "lesson_step_retained"} - set(committed)
 
-    def draw_for(node_id: str, item: Any | None) -> dict[str, Any]:
+    def draw_for(node_id: str, item: Any | None) -> dict[str, Any] | None:
+        if node_id in landed_before:
+            return None
         return dict(committed.get(node_id) or DG.source_draw(state.lesson_id, node_id,
                                                              vault_item_id=item.id if item is not None else None))
 

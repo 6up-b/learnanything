@@ -114,6 +114,15 @@ def _exposure(vault: Any, receipt: Any) -> Any:
     return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or ())
 
 
+def _closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
+    """The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open."""
+
+    with repository.connection() as connection:
+        lesson = store.lesson(connection, lesson_id)
+    receipt = DG.lesson_receipt(repository, lesson_id) if lesson and lesson.get("closed_at") else None
+    return receipt, (DG.receipt_entry(repository, lesson_id, node_id) if receipt is not None else None)
+
+
 def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int,
         wait_seconds: float, clock: Clock | None) -> None:
     """One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed
@@ -130,10 +139,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     check = DG.check_of(repository, lesson_id, node_id)
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN:
         return
-    with repository.connection() as connection:
-        lesson = store.lesson(connection, lesson_id)
-    entry_receipt = DG.lesson_receipt(repository, lesson_id) if lesson and lesson.get("closed_at") else None
-    entry = DG.receipt_entry(repository, lesson_id, node_id) if entry_receipt is not None else None
+    entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
     due = str(entry["due"]) if entry and entry.get("due") else None
     now = utc_now_iso(clock)
     if due is not None and DG.past(due, now):
@@ -191,18 +197,24 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
                   else "protection_unavailable" if failed.reason == "protection_unavailable"
                   else f"not_admitted:{failed.reason}", clock=clock)
         return
-    DG.write_event(repository, algorithm_version=vault.config.algorithms.algorithm_version, lesson_id=lesson_id,
-                   node_id=node_id, learning_object_id=lo, event=DG.ADMITTED, source=DG.GENERATED, item_id=item_id,
-                   job_id=str(job["id"]),
-                   detail={"version": DG.ADMISSION_VERSION, "model": getattr(client, "model", None),
-                           "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
-                           "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed"},
-                   clock=clock)
+    # The hand-off with the close: the admission and the read of the lesson's close are one transaction, so either
+    # the close committed first (its receipt is read here and this run screens the question) or it commits after
+    # and finds the question admitted (and screens it itself). The close read before the model call is stale: the
+    # learner may have closed while the author was writing.
+    with repository.atomic():
+        DG.write_event(repository, algorithm_version=vault.config.algorithms.algorithm_version, lesson_id=lesson_id,
+                       node_id=node_id, learning_object_id=lo, event=DG.ADMITTED, source=DG.GENERATED,
+                       item_id=item_id, job_id=str(job["id"]),
+                       detail={"version": DG.ADMISSION_VERSION, "model": getattr(client, "model", None),
+                               "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
+                               "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed"},
+                       clock=clock)
+        entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
     if entry is not None:
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
         DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                          due=due or "", dated_by=entry.get("dated_by"), clock=clock)
+                             due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
 
 
 __all__ = ["Parked", "WAIT_REASON", "run"]

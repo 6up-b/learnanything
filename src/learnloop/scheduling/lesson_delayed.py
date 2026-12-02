@@ -28,6 +28,8 @@ PURPOSE = "retention"
 COMMITTED, ADMITTED, READY, MISSING, EXPOSED = "committed", "admitted", "ready", "missing", "exposed"
 BEING_WRITTEN, ANSWERED = "being_written", "answered"
 STATES = (BEING_WRITTEN, READY, MISSING, EXPOSED, ANSWERED)
+#: The close's fallback when a vault draw has no vault item left (``teacher.delayed.VAULT_ITEM_GONE``).
+VAULT_ITEM_GONE = "vault_item_gone"
 #: A question still not written when its day has passed.
 NOT_WRITTEN_BY_ITS_DATE = "not_written_by_its_date"
 
@@ -65,6 +67,22 @@ class DelayedCheck:
     def ready_at(self) -> str | None:
         ready = self.events.get(READY)
         return str(ready["created_at"]) if ready else None
+
+    @property
+    def assigned(self) -> dict[str, Any]:
+        """The draw's assignment as it was made (immutable): the arm and its propensity."""
+
+        return {"source": self.draw.get("source"), "propensity": self.draw.get("propensity")}
+
+    def realized(self, entry: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """What was served and its distribution: the assignment, unless the close's fallback decided (a vault draw
+        with no vault item left: generated with certainty, ``entry['realized']`` or a generated event's source)."""
+
+        if entry is not None and entry.get("realized"):
+            return dict(entry["realized"])
+        if self.draw.get("source") == VAULT and any(row.get("source") == GENERATED for row in self.events.values()):
+            return {"source": GENERATED, "propensity": 1.0, "policy": VAULT_ITEM_GONE}
+        return {"source": self.draw.get("source") or self.source, "propensity": self.draw.get("propensity")}
 
     def recorded_state(self) -> tuple[str, str | None]:
         """The state the events alone say, with its reason (``answered`` needs the attempt ledger: :func:`state`)."""
@@ -137,14 +155,21 @@ def past(due: str, now: str) -> bool:
     return end is not None and current is not None and current >= end + timedelta(days=1)
 
 
-def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: str | None = None) -> dict[str, Any]:
+def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: str | None = None,
+          entry: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """What a reader shows: the state and its reason, the question, the commitment, the date and the answer. A question
-    still being written past its date (``due``: the receipt's, before the question exists) reads ``missing``."""
+    still being written past its date (``due``: the receipt's, before the question exists) reads ``missing``.
+    ``source`` and ``propensity`` are the realized ones (``policy`` when the close's fallback decided), ``assigned``
+    the draw's; ``entry`` is the lesson receipt's entry for the check, when the reader has it."""
 
     recorded, reason = check.recorded_state()
-    out: dict[str, Any] = {"state": recorded, "reason": reason, "source": check.source, "item_id": check.item_id,
-                           "commitment_id": check.commitment_id, "due": check.due or due,
-                           "propensity": check.draw.get("propensity")}
+    if entry is not None and due is None:
+        due = entry.get("due")
+    realized = check.realized(entry)
+    out: dict[str, Any] = {"state": recorded, "reason": reason, "source": realized.get("source") or check.source,
+                           "item_id": check.item_id, "commitment_id": check.commitment_id, "due": check.due or due,
+                           "propensity": realized.get("propensity"), "assigned": check.assigned,
+                           **({"policy": realized["policy"]} if realized.get("policy") else {})}
     if recorded == READY and check.item_id:
         answer = answer_after(repository, check.item_id, check.ready_at)
         if answer is not None:
