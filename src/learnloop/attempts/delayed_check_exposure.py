@@ -24,12 +24,31 @@ RETAUGHT_SINCE = "retaught_since"
 
 def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str,
                    now: str) -> str | None:
-    """Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None."""
+    """Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
 
-    verdict = production_admissibility(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
-                                       produced_at=now, since=since)
-    if not verdict.admissible:
+    While the committing lesson is open its own displays (reveals with basis ``lesson:<id>``) are the screen's to
+    judge, so they are left out of that window; every other reveal on the item or the LO counts. From its close on, the
+    reveal ledger's own admissibility reads the rest."""
+
+    from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
+
+    with repository.connection() as connection:
+        row = connection.execute("SELECT closed_at FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+        closed = str(row[0]) if row and row[0] else None
+        lesson_end = min(closed, now) if closed else now
+        other = connection.execute(
+            "SELECT 1 FROM reveal_events WHERE (practice_item_id = ? OR learning_object_id = ?) AND created_at > ? "
+            "AND created_at <= ? AND COALESCE(basis, '') != ? AND amount >= ? LIMIT 1",
+            (item_id, learning_object_id, since, lesson_end, f"lesson:{lesson_id}",
+             AUTO_PRIME_REVEAL_THRESHOLD)).fetchone()
+    if other is not None:
         return ANSWER_SHOWN_SINCE
+    if closed is not None and closed < now:
+        verdict = production_admissibility(repository, practice_item_id=item_id,
+                                           learning_object_id=learning_object_id, produced_at=now,
+                                           since=max(closed, since))
+        if not verdict.admissible:
+            return ANSWER_SHOWN_SINCE
     with repository.connection() as connection:
         retaught = connection.execute(
             "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "

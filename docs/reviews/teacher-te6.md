@@ -220,8 +220,12 @@ written at an answer (`detail.at = "answer"`) or by the worker (`"worker"`).
    protection set is exam and held-out; its slot pool reads the routine exclusions, `RT = W`), PK/SS/SE/CO/KY/DV/PF/EX/EH
    (`S`: each asks another question than this reservation; the item door and the inspector refuse it). An answered
    check reads `S` on LP/AP/LC/RF (feedback allowed).
-4. **Exposure from the commitment counts reveals recorded during the committing lesson** on the LO (the reveal ledger
-   has no lesson reference); only its lesson checks are left to the screen.
+4. **While the committing lesson is open, its own displays are the screen's**: reveals with basis `lesson:<id>` (the
+   teacher's display accounting) and its own checks are left out of the exposure window; any other reveal on the item
+   or the LO counts at the house exposure threshold (`AUTO_PRIME_REVEAL_THRESHOLD`, the auto-prime rule's, not a new
+   number), and from the close on the reveal ledger's admissibility reads the rest
+   (`test_the_committing_lessons_own_display_is_the_screens_not_an_exposure`: failed first against the window opened
+   at the commitment with no such exception, which exposed every lesson whose teaching overlapped a vault key).
 5. **The worker records exposures** on every pass (an authorized writer of this lifecycle); the plan and queue reads
    stay read-only.
 

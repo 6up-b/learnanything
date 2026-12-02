@@ -91,3 +91,24 @@ def test_an_exposure_between_opening_and_submitting_makes_the_answer_primed_and_
     from learnloop.learner import lesson_weight as LW
 
     assert LW.replay_state(lesson.vault(), lesson.repository).source_offset_updates == 0
+
+
+def test_the_committing_lessons_own_display_is_the_screens_not_an_exposure(tmp_path, monkeypatch):
+    """A reveal the lesson itself recorded on the LO after the commitment (its teaching text, basis ``lesson:<id>``)
+    was judged by the screen; the same reveal from any other surface during the lesson exposes the check."""
+
+    from learnloop.attempts.reveal_ledger import record_reveal_strict
+
+    def run(basis_of):
+        force_arm(monkeypatch, "generated")
+        lesson = DelayedLesson(tmp_path / basis_of("x"), [plan_turn])
+        lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+        record_reveal_strict(lesson.repository, practice_item_id="pi_eig_1", source_kind="tutor_answer", amount=1.0,
+                             learning_object_id="lo_eigen", basis=basis_of(lesson.lesson_id), clock=lesson.clock())
+        lesson.run_jobs()
+        lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
+        check = lesson.check()
+        return LD.serve_refusal(lesson.repository, check.item_id, clock=_due(check))
+
+    assert run(lambda lesson_id: f"lesson:{lesson_id}") is None
+    assert run(lambda lesson_id: "tutor") == identity.GENERATED_PROBE_CLOSED
