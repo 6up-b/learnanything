@@ -172,16 +172,13 @@ def refuse_generated_probe_door(ctx_origin: RequestOrigin | None, repository: An
     if not identity.is_generated_probe(repository, item.id):
         return
     refusal = None
-    delayed = identity.source_of(repository, item.id) == identity.LESSON_DELAYED_SOURCE
-    if delayed and serve and (ctx_origin is None or phone_probes):
-        # Teacher TE6: a lesson's generated delayed check opens only as its own Check once, on or after its date and
-        # not exposed since it became ready; then FG1's claim burns it on this device as any generated probe.
-        from learnloop.scheduling.lesson_delayed import serve_refusal
+    from learnloop.followup_serve import delayed_access
 
-        refusal = serve_refusal(repository, item.id)
-        if refusal is None:
-            refusal = _claim_refusal(repository, item.id, None,
-                                     surface=SERVING_SURFACE if ctx_origin is None else PHONE_SURFACE, owned=owned)
+    delayed = delayed_access.access(repository, item.id)
+    if delayed is not None:
+        refusal = _delayed_check_refusal(repository, item.id, delayed, serve=serve,
+                                         surface=SERVING_SURFACE if ctx_origin is None else PHONE_SURFACE,
+                                         owned=owned)
     elif not serve:
         if identity.door_refusal(repository, item.id) == identity.GENERATED_PROBE_RESERVED:
             refusal = identity.GENERATED_PROBE_RESERVED
@@ -217,6 +214,31 @@ def refuse_generated_probe_door(ctx_origin: RequestOrigin | None, repository: An
             f"{item.id} is a single-use question and can't be opened here.",
             details={"practice_item_id": item.id},
         )
+
+
+def _delayed_check_refusal(repository: Any, practice_item_id: str, access: str, *, serve: bool, surface: str,
+                           owned: Callable[[], None] | None) -> str | None:
+    """A lesson's generated delayed check at the item door, by the one decision (``followup_serve.delayed_access``).
+
+    A read without a session shows it only once answered (its feedback). A serve opens it only as its own Check once:
+    on or after its date and not exposed since it became ready (``serve_refusal``), then FG1's first-serve claim on
+    this device; an open check re-opens on the device that took it, and an answered one never opens again (the
+    claim alone reads probe presentations, which a Check once never has). Neither depends on ``mobile.phone_probes``:
+    that switch is the diagnostic probes'; this check's own reservation and the phone's ordinary eligibility decide."""
+
+    from learnloop.followup_serve import delayed_access, identity
+
+    if not serve:
+        if access == delayed_access.ANSWERED:
+            return None
+        return identity.GENERATED_PROBE_CLOSED if access == delayed_access.WITHDRAWN else identity.GENERATED_PROBE_RESERVED
+    if access in (delayed_access.ANSWERED, delayed_access.WITHDRAWN):
+        return identity.GENERATED_PROBE_CLOSED
+    from learnloop.scheduling.lesson_delayed import serve_refusal
+
+    refusal = serve_refusal(repository, practice_item_id)
+    return refusal if refusal is not None else _claim_refusal(repository, practice_item_id, None, surface=surface,
+                                                                owned=owned)
 
 
 def _claim_refusal(repository: Any, practice_item_id: str, row: Any, *, surface: str,

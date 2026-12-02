@@ -25,6 +25,12 @@ class InspectInput(ParamsModel):
 def inspect_entity(ctx: SidecarContext, params: InspectInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
     if params.id in vault.practice_items:
+        # The inspector is a read without a session: a single-use question (a lesson's delayed check, a workflow's
+        # probe) is shown only where that door shows it, never before its administration.
+        from learnloop_sidecar.serving import refuse_generated_probe_door
+
+        refuse_generated_probe_door(getattr(ctx, "request_origin", None), repository, vault.practice_items[params.id],
+                                    serve=False)
         return versioned({"kind": "practice_item", "id": params.id, "detail": practice_item_detail(vault, repository, params.id)})
     if params.id in vault.learning_objects:
         return versioned(
@@ -76,7 +82,8 @@ def inspect_entity(ctx: SidecarContext, params: InspectInput) -> dict[str, Any]:
         if kind == "error_event":
             _causes_on_screen(ctx, vault, repository, str(payload.get("attempt_id") or ""))
             return versioned({"kind": "error_event", "id": params.id, "detail": error_event_dto(vault, payload)})
-    return versioned({"kind": "not_found", "id": params.id, "suggestions": _search_suggestions(vault, params.id)})
+    return versioned({"kind": "not_found", "id": params.id,
+                      "suggestions": _search_suggestions(vault, params.id, hidden=_unshown_items(repository))})
 
 
 def _causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None:
@@ -128,13 +135,25 @@ def _note_title(body: str) -> str | None:
     return None
 
 
-def _search_suggestions(vault: Any, query: str) -> list[dict[str, Any]]:
+def _unshown_items(repository: Any) -> frozenset[str]:
+    """Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a
+    workflow's probe, a lesson's), and a lesson's delayed check until it is answered (``delayed_access``). A
+    suggestion matches on the question's words, so listing one would answer "is this in the question?"."""
+
+    from learnloop.followup_serve import delayed_access, identity
+
+    return identity.door_sets(repository)[1] | delayed_access.content_withheld_ids(repository)
+
+
+def _search_suggestions(vault: Any, query: str, *, hidden: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     normalized_query = _normalize(query)
     if not normalized_query:
         return []
 
     suggestions: list[dict[str, Any]] = []
     for item in vault.practice_items.values():
+        if item.id in hidden:
+            continue
         learning_object = vault.learning_object_for_item(item)
         title = learning_object.title if learning_object is not None else item.learning_object_id
         score = max(

@@ -28,6 +28,7 @@ import json
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.followup_serve import delayed_access
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import followup_serve as store
 
@@ -42,7 +43,7 @@ LESSON_SOURCE = "lesson"
 #: Teacher TE6 (migration 278): a lesson's generated delayed retention check, reserved for its check from admission to
 #: its serve or expiry. No door opens it but its own Check once, on or after its date
 #: (``teacher.delayed_generated.serve_refusal``), which burns it at first serve.
-LESSON_DELAYED_SOURCE = "lesson_delayed"
+LESSON_DELAYED_SOURCE = delayed_access.SOURCE
 #: The sources no workflow owns that a door never opens: each is served only by its own lesson's path.
 LESSON_OWNED_SOURCES = (LESSON_SOURCE, LESSON_DELAYED_SOURCE)
 

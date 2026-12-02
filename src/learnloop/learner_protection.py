@@ -166,7 +166,8 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
     them, by ``item_exam_status``: the canonical exercise and every
     provenance form, block locators and namespaced span ids included), live
     assessment reservations, items an open cold check or a repair's cold
-    retry holds, and diagnostic probes. Any predicate that fails, or
+    retry holds, a lesson's delayed check until it is answered
+    (``followup_serve.delayed_access``), and diagnostic probes. Any predicate that fails, or
     protection metadata that cannot be trusted (:func:`protection_issues`),
     makes the whole set unavailable (fail closed)."""
 
@@ -197,6 +198,12 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
                     reasons.setdefault(str(task["selected_item_id"]), WITHHELD_COLD)
         for cold_item in sorted(repository.open_remediation_cold_item_ids()):
             reasons.setdefault(cold_item, WITHHELD_COLD)
+        # A lesson's generated delayed check, whatever its mode (an ordinary short answer) and whether or not it was
+        # served: until it is answered its question is a cold check waiting, and once withdrawn it is never shown.
+        from learnloop.followup_serve.delayed_access import content_withheld_ids
+
+        for delayed_item in sorted(content_withheld_ids(repository)):
+            reasons.setdefault(delayed_item, WITHHELD_COLD)
         with repository.connection() as connection:
             if _table(connection, "probe_presentations"):
                 for row in connection.execute(

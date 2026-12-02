@@ -357,9 +357,11 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         raise SidecarError("not_found", f"Practice item {params.practice_item_id} not found.")
     refuse_device_ineligible_item(ctx.request_origin, vault, item)
     phone_probes = phone_probes_on(ctx.request_origin)
+    # A lesson's delayed check burns on a phone whatever ``phone_probes`` says, so every phone's door takes the
+    # session pin (it runs only inside a claim; an ordinary item is refused nothing by it).
     refuse_generated_probe_door(ctx.request_origin, repository, item, serve=params.session_id is not None,
                                 phone_probes=phone_probes,
-                                owned=phone_claim_owner(ctx, repository, params.session_id, phone_probes=phone_probes))
+                                owned=phone_claim_owner(ctx, repository, params.session_id, phone_probes=True))
     if params.session_id is not None:
         item = _require_active_item(vault, params.practice_item_id)
         # A session serve of a dormant/resolved LO's item, or of one made from

@@ -399,9 +399,10 @@ def open_queue_item(ctx: SidecarContext, params: PracticeItemInput) -> dict[str,
         from learnloop_sidecar.handlers.sessions import phone_claim_owner
 
         phone_probes = phone_probes_on(ctx.request_origin)
-        # Sessionless: the phone's burn pins the open session (Codex review of V3, F1).
+        # Sessionless: the phone's burn pins the open session. A lesson's delayed check burns on a phone whatever
+        # ``phone_probes`` says, so the pin is taken for every phone (it runs only inside a claim).
         refuse_generated_probe_door(ctx.request_origin, repository, item, serve=True, phone_probes=phone_probes,
-                                    owned=phone_claim_owner(ctx, repository, None, phone_probes=phone_probes))
+                                    owned=phone_claim_owner(ctx, repository, None, phone_probes=True))
         eligibility = revalidate_cold_check(vault, repository, item.id)
     else:
         eligibility = None
