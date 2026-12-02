@@ -93,3 +93,37 @@ def test_a_vault_draw_whose_item_is_gone_keeps_its_assignment_and_records_the_re
     shown = LD.state(lesson.repository, check, entry=entry)
     assert shown["assigned"] == {"source": "vault", "propensity": pytest.approx(0.5)}
     assert shown["source"] == "generated" and shown["propensity"] == 1.0 and shown["policy"] == "vault_item_gone"
+
+
+class FlakyPlanTransport(DelayedAuthor):
+    """The plan transport's retry policy, as a double: a transient failure is retried inside one ``complete()``
+    unless the caller bounded it with ``single_request()``, where it raises instead. Counts physical requests."""
+
+    def __init__(self, *answers, transient_failures: int = 1):
+        super().__init__(*answers)
+        self.physical = 0
+        self.transient_failures = transient_failures
+
+    def complete(self, request):
+        from learnloop.ai.execution import single_request_active
+        from learnloop.ai.providers.chatgpt_plan import ChatGPTPlanTransient
+
+        while True:
+            self.physical += 1
+            if self.transient_failures > 0:
+                self.transient_failures -= 1
+                if single_request_active():
+                    raise ChatGPTPlanTransient("upstream 503")
+                continue
+            return super().complete(request)
+
+
+def test_every_physical_request_of_the_author_job_is_debited_against_its_allowance(tmp_path, monkeypatch):
+    author = FlakyPlanTransport(transient_failures=1)
+    lesson = _landed(tmp_path, monkeypatch, author=author)
+    for _ in range(3):
+        lesson.run_jobs()
+        lesson.days += 1
+    [(attempts,)] = lesson.rows("SELECT attempt_count FROM followup_generation_jobs WHERE kind = 'lesson_delayed'")
+    assert author.physical <= attempts, (author.physical, attempts)
+    assert lesson.check().item_id is not None

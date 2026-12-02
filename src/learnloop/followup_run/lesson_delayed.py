@@ -4,7 +4,8 @@ A ``followup_generation_jobs`` row of kind ``lesson_delayed`` (key ``lesson_dela
 here, queued when the node landed (``teacher.delayed_generated.commit_at_landing``). It authors one question through
 FG1's operation (``followup_probe_author``) under FG1's envelope: every call is recorded as ``followup_generation``,
 on the plan route only (a metered client is sent nothing), with at most :data:`jobs.MAX_GENERATION_ATTEMPTS` physical
-runs. The author's target is the LO and its taught facets, never the lesson's transcript. An answer that parses but
+requests: each is sent under ``single_request()``, so no transport retry, token-refresh retry or JSON repair is a
+request the job did not debit. The author's target is the LO and its taught facets, never the lesson's transcript. An answer that parses but
 breaks a retryable rule is corrected once through the shared contract step, the correction spending the job's second
 run. FG1's output checks and ``persist_item`` admit it (``source = 'lesson_delayed'``, an ordinary mode answered as a
 Check once); when the lesson has closed, the teacher's screen runs at once.
@@ -85,6 +86,7 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
     (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend
     (the correction spends it); otherwise the rejection is the call's."""
 
+    from learnloop.ai.execution import single_request
     from learnloop.ai.structured_contracts import ContractFailure, RecoveryAllowance, checked_structured_call
     from learnloop.ai.transport import execute_structured_operation
     from learnloop.db.stores import followup_serve as jobs_store
@@ -99,8 +101,12 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
         return authoring.AuthoringRejected(str(info.predicate or info.reason))
 
     def send(attempt: Any, check: Any) -> Any:
-        return execute_structured_operation(client, purpose=authoring.AUTHORING_PURPOSE, prompt=attempt.prompt,
-                                            result_model=FollowupProbeAuthored, check=check)
+        # One physical request per authorized run: the plan transport otherwise retries a transient failure, refreshes
+        # a token and repairs JSON inside one complete(), requests this job never debited. A failure raises instead,
+        # and the worker's bounded retry (one more leased run) or the correction's spend pays for the next request.
+        with single_request():
+            return execute_structured_operation(client, purpose=authoring.AUTHORING_PURPOSE, prompt=attempt.prompt,
+                                                result_model=FollowupProbeAuthored, check=check)
 
     return checked_structured_call(first_prompt=authoring.followup_probe_prompt(context),
                                    contract=authoring.authoring_contract(refs), send=send,
