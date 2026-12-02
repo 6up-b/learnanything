@@ -20,7 +20,9 @@ visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answere
    as the comparator (a question whose answer one of the lesson's checks already gave is the same check); and whether
    the answer appears in what the lesson showed. That last is the Decider's shared reveal judgment in the spec; that
    judgment is not built yet, so its lexical stand-in decides (``span_answer_overlap`` at the tutor's leak threshold,
-   recorded as :data:`REVEAL_JUDGE`). A question that fails is withdrawn and the check is ``missing`` with the gate.
+   recorded as :data:`REVEAL_JUDGE`). Where that stand-in cannot establish independence (an answer it cannot
+   measure, an object the lesson displayed) the verdict is ``uncertain``, never ``passed``. A question that fails or
+   is uncertain is withdrawn and the check is ``missing`` with the gate.
 4. **Ready:** a Check once commitment (``test_me_later``) on the question, dated by retrievability as the vault path
    is. It is served only as that check, on or after its date (:func:`due_items`, :func:`serve_refusal`), cold,
    burned at first serve; an LO re-taught or an answer shown since it became ready makes it ``exposed`` instead
@@ -34,6 +36,7 @@ Transfer checks stay the vault picker's (TE6b generates them).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -62,7 +65,7 @@ from learnloop.scheduling.lesson_delayed import (
 from learnloop.teacher.delayed_draw import DRAW_VERSION, VAULT_SHARE, source_draw
 
 #: The screen's gates and their order.
-SCREEN_VERSION = "lesson_delayed_screen_v1"
+SCREEN_VERSION = "lesson_delayed_screen_v2"
 #: What an admitted question's event records.
 ADMISSION_VERSION = "lesson_delayed_admission_v1"
 #: The reveal judgment that decided gate 3: the Decider's shared judgment is not built, so its lexical stand-in.
@@ -182,19 +185,40 @@ def _answer_text(value: Any) -> str:
     return value if isinstance(value, str) else json.dumps(value, sort_keys=True)
 
 
+#: The screen's verdict when its lexical stand-in cannot establish independence (never a cold measurement).
+UNCERTAIN = "uncertain"
+UNCERTAIN_GATE = "screen_uncertain"
+#: A bracketed numeric object (a matrix ``[[2,0],[0,5]]``, a vector ``(1, 0)``): the thing a worked example is about.
+_LITERAL_OBJECT = re.compile(r"\[\s*\[[^\[\]]*\](?:\s*,\s*\[[^\[\]]*\])*\s*\]|\(\s*-?[\d.]+(?:\s*,\s*-?[\d.]+)+\s*\)")
+
+
+def literal_objects(text: str) -> frozenset[str]:
+    """The bracketed numeric objects a text names, without spaces."""
+
+    return frozenset(re.sub(r"\s+", "", match) for match in _LITERAL_OBJECT.findall(str(text or "")))
+
+
 def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
-    """The three gates, in order; ``(None, receipt)`` when the question passes, else the first refusing gate.
+    """The three gates, in order, then the stand-in's limits; ``(None, receipt)`` when the question passes, else the
+    first refusing gate.
 
     1. ``restates_lesson``: its word pairs are in the lesson's displayed text at the house exposure threshold (the
        auto-prime rule ``teacher.delayed.shown_vault_items`` uses), or it shares lineage with an item the lesson showed.
     2. ``same_as_lesson_check``: the comparator audit with the lesson's own checks: one of their questions reproduces
        it at that threshold, or one of their solutions gives its answer away.
-    3. ``answer_shown``: its answer is in what the lesson showed (:data:`REVEAL_JUDGE`)."""
+    3. ``answer_shown``: its answer is in what the lesson showed (:data:`REVEAL_JUDGE`).
+    4. :data:`UNCERTAIN_GATE`: none of the three refused it, but the lexical stand-in cannot establish that it is
+       independent of the lesson: its answer is one the stand-in cannot measure (``tutor_qa.span_answer_measurable``:
+       ``0``, ``No``), or it asks about a numeric object the lesson displayed (a worked example restated in other
+       words keeps its matrix; word pairs miss it). The receipt says ``uncertain``, never ``passed``, and the check
+       is not a cold measurement. Neither test is a tuned number: the first is the stand-in's own domain, the second
+       a shared object; both only make the screen stricter (an owner's call until the Decider's reveal judgment
+       replaces the stand-in)."""
 
     from learnloop.delayed_checks import lineage
     from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
     from learnloop.teacher.delayed import question_overlap
-    from learnloop.tutor.tutor_qa import span_answer_overlap, span_leaks_expected
+    from learnloop.tutor.tutor_qa import span_answer_measurable, span_answer_overlap, span_leaks_expected
 
     prompt = str(item.prompt or "")
     answer = _answer_text(item.expected_answer)
@@ -211,6 +235,9 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
         "reveal": {"judge": REVEAL_JUDGE, "overlap": round(reveal, 6),
                    "leaks": any(span_leaks_expected(text, answer) for text in (*exposure.texts, joined) if text)},
     }
+    measurable = span_answer_measurable(answer)
+    shared = sorted(literal_objects(prompt) & literal_objects("\n".join((joined, *exposure.check_prompts))))
+    receipt["independence"] = {"key_measurable": measurable, "shared_objects": shared}
     gate = None
     if overlap >= AUTO_PRIME_REVEAL_THRESHOLD or kin:
         gate = "restates_lesson"
@@ -218,7 +245,9 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
         gate = "same_as_lesson_check"
     elif receipt["reveal"]["leaks"]:
         gate = "answer_shown"
-    receipt["verdict"] = gate or "passed"
+    elif not measurable or shared:
+        gate = UNCERTAIN_GATE
+    receipt["verdict"] = UNCERTAIN if gate == UNCERTAIN_GATE else gate or "passed"
     return gate, receipt
 
 

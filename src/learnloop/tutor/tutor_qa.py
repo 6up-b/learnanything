@@ -1722,6 +1722,23 @@ def span_answer_overlap(text: str, expected_answer: str | dict[str, Any]) -> flo
     return overlap
 
 
+def span_answer_measurable(expected_answer: str | dict[str, Any]) -> bool:
+    """Whether :func:`span_answer_overlap` can measure this answer at all: False for an empty answer and for a
+    one-token answer it deliberately leaves to ``answer_leak_overlap`` (a single character, or a word with no digit:
+    ``0``, ``No``), whose presence in a span says nothing about whether the span gave it away."""
+
+    expected_text = (
+        expected_answer if isinstance(expected_answer, str) else json.dumps(expected_answer, sort_keys=True)
+    )
+    tokens = _normalize(expected_text).split()
+    if not tokens:
+        return False
+    content = [token for token in tokens if len(token) > 2]
+    if len(tokens) > _SHORT_ANSWER_MAX_TOKENS or len(content) >= _LEAK_MIN_TOKENS or len(tokens) > 1:
+        return True
+    return len(tokens[0]) >= 2 and any(character.isdigit() for character in tokens[0])
+
+
 def span_leaks_expected(text: str, expected_answer: str | dict[str, Any]) -> bool:
     """A source span that gives the expected answer away (withheld from the tutor)."""
 
