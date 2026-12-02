@@ -2851,6 +2851,31 @@ def _dual_write_grade_channel(
         )
 
 
+def _delayed_check_exposure(vault: LoadedVault, repository: Repository, attempt: ApplyAttemptInput, *,
+                            clock: Clock | None) -> Any:
+    """Teacher TE6: ``(check, why)`` when this live answer is to a generated delayed check whose topic was shown since
+    its commitment, else None. Replay reads the recorded attempt (``primed``) instead."""
+
+    from learnloop.algorithm_versions import delayed_generated_on
+
+    if attempt.replace_existing or not delayed_generated_on(vault.config.algorithms.algorithm_version):
+        return None
+    from learnloop.scheduling.lesson_delayed import answer_exposure
+
+    return answer_exposure(repository, attempt.draft.practice_item_id, at=utc_now_iso(clock))
+
+
+def _record_delayed_check_exposure(vault: LoadedVault, repository: Repository, exposure: Any, attempt_id: str, *,
+                                   clock: Clock | None) -> None:
+    from learnloop.scheduling.lesson_delayed import EXPOSED, GENERATED, write_event
+
+    check, why = exposure
+    write_event(repository, algorithm_version=vault.config.algorithms.algorithm_version, lesson_id=check.lesson_id,
+                node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED,
+                item_id=check.item_id, commitment_id=check.commitment_id, due=check.due, reason=why,
+                detail={"attempt_id": attempt_id, "at": "answer"}, clock=clock)
+
+
 def _record_lesson_probe(
     vault: LoadedVault,
     repository: Repository,
@@ -3150,6 +3175,13 @@ def _apply_attempt_in_transaction(
         )
         if normalized_draft is not attempt.draft:
             attempt = replace(attempt, draft=normalized_draft)
+    # Teacher TE6: a lesson's generated delayed check is cold only if nothing on its topic was shown from its
+    # commitment through this submission (another lesson's re-teaching included, which the reveal ledger alone does
+    # not see). Rechecked here, in the answer's transaction; an exposed answer is recorded primed (what mastery, the
+    # lesson weight, delivery and replay read as help) and the exposure goes on the check's ledger below.
+    delayed_exposure = _delayed_check_exposure(vault, repository, attempt, clock=clock)
+    if delayed_exposure is not None and not attempt.draft.primed:
+        attempt = replace(attempt, draft=replace(attempt.draft, primed=True))
 
     # Rebuild equivalence (2026-10-25): replay recomputes this attempt with the
     # whole ledger on disk, so the canonical belief cache is first brought to
@@ -3185,6 +3217,9 @@ def _apply_attempt_in_transaction(
     _dual_write_grade_channel(vault, repository, attempt, application, clock=clock)
     # Teacher TE2: a lesson probe's class and interpretation, before the projection below reads them.
     _record_lesson_probe(vault, repository, attempt, application, clock=clock)
+    if delayed_exposure is not None:
+        _record_delayed_check_exposure(vault, repository, delayed_exposure, application.result.attempt_id,
+                                       clock=clock)
     # Meas §3.A6: append the grader's trace observations. After persistence
     # because the FK needs the attempt row, and before `_project_canonical_belief`
     # below because A1 guard 1 reads them to decide which supporting targets earn
