@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/host.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/host.ts) |
-| Source lines | 177 |
+| Source lines | 179 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -58,19 +58,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface SourcePiece` — interface, line 47
 - `export interface PadsHost` — interface, line 56
 - `export interface PadStackHandle` — interface, line 101
-- `export interface PendingFigure` — interface, line 123
-- `export class PendingFigures` — class, line 133
-- `export const PadsHostContext = createContext<PadsHost | null>(null)` — const, line 159
-- `export function usePadsHost(): PadsHost | null` — function, line 161
-- `export function localDay(date: Date = new Date()): string` — function, line 166
-- `export function dayHeading(day: string, today: string): string` — function, line 172
+- `export interface PendingFigure` — interface, line 125
+- `export class PendingFigures` — class, line 135
+- `export const PadsHostContext = createContext<PadsHost | null>(null)` — const, line 161
+- `export function usePadsHost(): PadsHost | null` — function, line 163
+- `export function localDay(date: Date = new Date()): string` — function, line 168
+- `export function dayHeading(day: string, today: string): string` — function, line 174
 
 ## Internal implementation anchors
 
-- `const waiting = this.byWindow.get(windowId) ?? []` — const, line 153
-- `const pad = (n: number)` — const, line 167
-- `const date = new Date(`$` — const, line 173
-- `const label = date.toLocaleDateString("en-GB",` — const, line 175
+- `const waiting = this.byWindow.get(windowId) ?? []` — const, line 155
+- `const pad = (n: number)` — const, line 169
+- `const date = new Date(`$` — const, line 175
+- `const label = date.toLocaleDateString("en-GB",` — const, line 177
 
 ## Who imports or calls it
 
@@ -82,6 +82,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/notebook/PadCell|src/screens/desks/notebook/PadCell.tsx]] — import-or-re-export: `usePadsHost`; references `usePadsHost`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/PadOverlays|src/screens/desks/pads/PadOverlays.tsx]] — import-or-re-export: `PadsHost`; references `PadsHost`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/PadStackWindow|src/screens/desks/pads/PadStackWindow.tsx]] — import-or-re-export: `PadStackHandle`, `PadsHost`, `dayHeading`, `usePadsHost`; references `PadStackHandle`, `PadsHost`, `dayHeading`, `usePadsHost`
+- [[Reference/Desktop/TypeScript/screens/desks/useWb3Desk|src/screens/desks/useWb3Desk.ts]] — import-or-re-export: `localDay`; references `localDay`
 
 ## Dependencies
 

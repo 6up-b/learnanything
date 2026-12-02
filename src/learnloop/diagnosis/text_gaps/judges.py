@@ -19,12 +19,17 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 import json
+import time
 from typing import Any
 
 import numpy as np
 
 from learnloop.ai.execution import content_key
+from learnloop.ai.errors import AIInvalidOutput
 from learnloop.ai.spend import SpendCaps
+from learnloop.ai.structured_contracts import (
+    LastAnswer, Predicate, RecoveryAllowance, checked_structured_call, last_answer_or,
+)
 from learnloop.ai.transport import execute_structured_operation, render_structured_prompt
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
@@ -141,9 +146,11 @@ class TextBudget:
         register_retrieval_route(self.spend, client)
 
     @contextmanager
-    def request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None = None) -> Iterator[Any]:
+    def request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None = None,
+                retry: bool = False) -> Iterator[Any]:
         with self.spend.collector.observing():
-            with self.spend.request(route, purpose, input_tokens=input_tokens, output_tokens=output_tokens) as call:
+            with self.spend.request(route, purpose, input_tokens=input_tokens, output_tokens=output_tokens,
+                                    retry=retry) as call:
                 yield call
 
     @contextmanager
@@ -474,14 +481,52 @@ def draft_prompt(context: Mapping[str, Any]) -> str:
 
 
 def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, Any]) -> PrerequisiteDraft:
-    """One authoring-route call; raises on refusal or failure (the caller logs it)."""
+    """Draft inside the text's budget; failed drafts never reach creation."""
 
     budget.register_llm(DRAFT_ROUTE, client)
     prompt = draft_prompt(context)
-    with budget.request(DRAFT_ROUTE, DRAFT_PURPOSE, input_tokens=estimate_tokens(prompt)):
-        return execute_structured_operation(
-            client, purpose=DRAFT_PURPOSE, prompt=prompt, result_model=PrerequisiteDraft, isolated=True,
+    seconds = getattr(getattr(client, "profile", None), "timeout_seconds", None)
+    deadline = time.monotonic() + float(seconds) if seconds is not None else None
+
+    def send(attempt, check):
+        with budget.request(DRAFT_ROUTE, DRAFT_PURPOSE, input_tokens=estimate_tokens(attempt.prompt),
+                            retry=bool(attempt.ordinal)):
+            return execute_structured_operation(
+                client, purpose=DRAFT_PURPOSE, prompt=attempt.prompt, result_model=PrerequisiteDraft,
+                isolated=True, check=check, timeout_seconds=attempt.timeout_seconds if attempt.ordinal else None,
+            )
+
+    try:
+        return checked_structured_call(
+            first_prompt=prompt, contract=prerequisite_draft_contract(owes_edge=bool(context.get("asking_learning_objective"))),
+            send=send, checkpoint=None,
+            # Each attempt enters TextBudget again; its physical-request collector
+            # also admits schema repairs before they can be sent.
+            recovery=RecoveryAllowance(admit=lambda: True,
+                                       remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+            failure=last_answer_or(lambda _: AIInvalidOutput("the model returned an empty prerequisite draft")),
         )
+    except LastAnswer as last:
+        # Owner rule: after the one correction the call ends where it ended before the contract, which accepted the
+        # draft as returned (refactor bug ledger SC-2 records that as its own defect).
+        return last.answer
+
+
+PREREQUISITE_DRAFT_CONTRACT = tuple(
+    Predicate(f"blank_{field}", lambda answer, field=field: bool(getattr(answer, field).strip()),
+              f"Provide non-blank text in {field}.")
+    for field in ("concept_title", "concept_description", "learning_object_title",
+                  "learning_object_statement")
+)
+
+
+def prerequisite_draft_contract(*, owes_edge: bool) -> tuple[Predicate, ...]:
+    # Without an asking objective no edge is written, so its rationale can
+    # be empty without making the concept or objective unusable.
+    return PREREQUISITE_DRAFT_CONTRACT + ((Predicate(
+        "blank_edge_rationale", lambda answer: bool(answer.edge_rationale.strip()),
+        "Provide non-blank text in edge_rationale.",
+    ),) if owes_edge else ())
 
 
 # -- the query embedding -------------------------------------------------------------------

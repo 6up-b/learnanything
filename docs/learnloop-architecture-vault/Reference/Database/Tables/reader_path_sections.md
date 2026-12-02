@@ -112,6 +112,7 @@ None found by exact static reference scan.
 
 - `tests/reader_rw7a_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_path_contracts.py`
 - `tests/test_reader_rw7a_migration.py`
 - `tests/test_reading_paths.py`
 - `tests/test_rw7b_codex_review_fixes.py`

@@ -119,6 +119,7 @@ Database triggers:
 ## Tests that define behavior
 
 - `tests/test_grade_resolution_pipeline.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_rebuild_history_appends.py`
 - `tests/test_writer_fence_scopes.py`
 

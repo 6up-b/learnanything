@@ -121,7 +121,7 @@ def table_counts(repository: Repository) -> dict[str, int]:
 
 def prompt_context(prompt: str) -> dict[str, Any]:
     start = prompt.index("{", prompt.index("prompt_version"))
-    payload = json.loads(prompt[start:])
+    payload, _end = json.JSONDecoder().raw_decode(prompt[start:])
     return payload["context"]
 
 

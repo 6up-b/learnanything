@@ -8,6 +8,7 @@ source_paths:
   - "src/learnloop/projects/__init__.py"
   - "src/learnloop/projects/ai_contracts.py"
   - "src/learnloop/projects/ai_runtime.py"
+  - "src/learnloop/projects/answer_contracts.py"
   - "src/learnloop/projects/capture.py"
   - "src/learnloop/projects/experiment_store.py"
   - "src/learnloop/projects/git.py"
@@ -52,13 +53,14 @@ For system intent, use [[Architecture Overview]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/projects/__init__|learnloop.projects]] | [[Reference/Modules/learnloop/projects/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
-| [[Reference/Modules/learnloop/projects/ai_contracts|learnloop.projects.ai_contracts]] | [[Reference/Modules/learnloop/projects/ai_contracts#^module-purpose|purpose]] | `ACTIVE` | 2 | 6 |
-| [[Reference/Modules/learnloop/projects/ai_runtime|learnloop.projects.ai_runtime]] | [[Reference/Modules/learnloop/projects/ai_runtime#^module-purpose|purpose]] | `ACTIVE` | 2 | 9 |
-| [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]] | [[Reference/Modules/learnloop/projects/capture#^module-purpose|purpose]] | `ACTIVE` | 5 | 9 |
-| [[Reference/Modules/learnloop/projects/experiment_store|learnloop.projects.experiment_store]] | [[Reference/Modules/learnloop/projects/experiment_store#^module-purpose|purpose]] | `ACTIVE` | 6 | 11 |
+| [[Reference/Modules/learnloop/projects/ai_contracts|learnloop.projects.ai_contracts]] | [[Reference/Modules/learnloop/projects/ai_contracts#^module-purpose|purpose]] | `ACTIVE` | 2 | 8 |
+| [[Reference/Modules/learnloop/projects/ai_runtime|learnloop.projects.ai_runtime]] | [[Reference/Modules/learnloop/projects/ai_runtime#^module-purpose|purpose]] | `ACTIVE` | 2 | 10 |
+| [[Reference/Modules/learnloop/projects/answer_contracts|learnloop.projects.answer_contracts]] | [[Reference/Modules/learnloop/projects/answer_contracts#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/projects/capture|learnloop.projects.capture]] | [[Reference/Modules/learnloop/projects/capture#^module-purpose|purpose]] | `ACTIVE` | 5 | 11 |
+| [[Reference/Modules/learnloop/projects/experiment_store|learnloop.projects.experiment_store]] | [[Reference/Modules/learnloop/projects/experiment_store#^module-purpose|purpose]] | `ACTIVE` | 6 | 12 |
 | [[Reference/Modules/learnloop/projects/git|learnloop.projects.git]] | [[Reference/Modules/learnloop/projects/git#^module-purpose|purpose]] | `ACTIVE` | 3 | 0 |
 | [[Reference/Modules/learnloop/projects/hooks|learnloop.projects.hooks]] | [[Reference/Modules/learnloop/projects/hooks#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/projects/probes|learnloop.projects.probes]] | [[Reference/Modules/learnloop/projects/probes#^module-purpose|purpose]] | `ACTIVE` | 1 | 5 |
+| [[Reference/Modules/learnloop/projects/probes|learnloop.projects.probes]] | [[Reference/Modules/learnloop/projects/probes#^module-purpose|purpose]] | `ACTIVE` | 1 | 7 |
 | [[Reference/Modules/learnloop/projects/redaction|learnloop.projects.redaction]] | [[Reference/Modules/learnloop/projects/redaction#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/projects/report|learnloop.projects.report]] | [[Reference/Modules/learnloop/projects/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 
@@ -66,7 +68,7 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 12 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 15 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 6 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 4 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 2 static module edges
@@ -93,7 +95,7 @@ flowchart LR
     n_learnloop_ingest["learnloop.ingest"]
     n_learnloop_ops["learnloop.ops"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
-    center -->|12| n_learnloop_ai
+    center -->|15| n_learnloop_ai
     n_learnloop_cli -->|7| center
     center -->|6| n_learnloop
     center -->|4| n_learnloop_config

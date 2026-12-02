@@ -1,0 +1,27 @@
+{
+  "method": "adherence.wrap_up_summary",
+  "requests": [
+    {
+      "wrapper": "wrapUpSummary",
+      "envelope": {
+        "method": "adherence.wrap_up_summary",
+        "params": {}
+      }
+    },
+    {
+      "wrapper": "wrapUpSummary",
+      "envelope": {
+        "method": "adherence.wrap_up_summary",
+        "params": {
+          "sessionId": "s1"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "contextLine",
+    "peakReceipts",
+    "cliffhangerPrompt",
+    "displayOnly"
+  ]
+}

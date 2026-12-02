@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/notebook.py](../../../../../../src/learnloop/cli/notebook.py) |
-| Source lines | 38 |
+| Source lines | 65 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -57,11 +57,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class Scope(str, Enum)` ([source](../../../../../../src/learnloop/cli/notebook.py), line 11)
-- `check(path: Annotated[Path, typer.Argument(help='Marimo Python notebook to inspect.')], scope: Annotated[Scope, typer.Option('--scope', help='Checks to perform; structure does not imply acceptance.')], out: Annotated[Path, typer.Option('--out', help='Explicit report directory outside the checkout; no symlinks.')]) -> None` ([source](../../../../../../src/learnloop/cli/notebook.py), line 17) — Write static findings and a summary.
+- `check(path: Annotated[Path, typer.Argument(help='Marimo Python notebook to inspect.')], scope: Annotated[Scope, typer.Option('--scope', help='Checks to perform; structure does not imply acceptance.')], out: Annotated[Path, typer.Option('--out', help='Explicit report directory outside the checkout; no symlinks.')]) -> None` ([source](../../../../../../src/learnloop/cli/notebook.py), line 18) — Write static findings and a summary.
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_check_run(path: Path, out: Path)` ([source](../../../../../../src/learnloop/cli/notebook.py), line 44) — The one place the harness meets the runtime: the run check gets the runtime's headless runner, with the session caps every notebook gets (the notebooks settings' defaults; no vault is read).
 
 ## Who imports or calls it
 
@@ -74,12 +74,16 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] — imports `STATE_SECONDS`, `run_headless`; calls `run_headless`
+- [[Reference/Modules/learnloop/config/schema|learnloop.config.schema]] — imports `NotebooksConfig`; calls `NotebooksConfig`
 - [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]] — imports `OutputPathError`, `check_structure`; calls `check_structure`
 - [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]] — imports `check_contract`; calls `check_contract`
+- [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `check_run`; calls `check_run`
+- [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]] — imports `Limits`, `RuntimeUnavailable`
 
 ### Platform and third-party dependencies
 
-- Standard library: `enum`, `pathlib`, `typing`
+- Standard library: `dataclasses`, `enum`, `pathlib`, `typing`
 - Third party: `typer`
 
 ## Larger workflow participation

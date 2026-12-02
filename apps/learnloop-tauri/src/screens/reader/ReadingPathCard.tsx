@@ -23,6 +23,7 @@ import { MeaningLabel } from "./voices";
 import { sectionWords } from "./readerShared";
 import { scrollIntoViewWithin } from "../../components/scrollWithin";
 import { askForAiOk, useAiOkAsked } from "../../app/aiOk";
+import { ReadingPathMap, type ReadingPathMapContext } from "./ReadingPathMap";
 
 const LINK = {
   background: "none", border: "none", padding: 0, color: COLOR.amberLink, cursor: "pointer",
@@ -45,33 +46,44 @@ export interface ReadingPathCardProps {
   /** What the path depends on, as the Reader sees it (readingPathRefreshKey):
    *  when it changes the mounted card reads the path again (Codex review F3). */
   refreshKey?: string;
+  map?: ReadingPathMapContext & { onOpenPassage: (spanId: string, continueReading: boolean) => void };
 }
 
 /** A book opened straight into the Reader asks for the one OK once per app run when its path waits for it. */
 let askedOnReaderEntry = false;
 
-export function ReadingPathCard({ extractionId, onJump: jumpTo, onJumpSection, onTryExercise, onError, focusToken = 0, refreshKey = "" }: ReadingPathCardProps) {
+export function ReadingPathCard({ extractionId, onJump: jumpTo, onJumpSection, onTryExercise, onError, focusToken = 0, refreshKey = "", map }: ReadingPathCardProps) {
   const jump = (spanId: string, sectionId: string) => (onJumpSection ? onJumpSection(spanId, sectionId) : jumpTo(spanId));
   const [path, setPath] = useState<ReadingPathDto | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
   const shown = useRef(extractionId);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const enabled = map?.enabled !== false;
 
   const read = useCallback(async (params: { retry?: boolean } = {}) => {
+    if (!enabled) return;
     const asked = extractionId;
     try {
       const result = await api.readerReadingPath({ extractionId: asked, ...params });
-      if (shown.current === asked) setPath(result);
+      if (shown.current === asked) {
+        setPath(result);
+        setReadFailed(false);
+      }
     } catch (error) {
-      if (shown.current === asked) onError(errorMessage(error, "Couldn't load your reading path."));
+      if (shown.current === asked) {
+        setReadFailed(true);
+        onError(errorMessage(error, "Couldn't load your reading path."));
+      }
     }
-  }, [extractionId, onError]);
+  }, [enabled, extractionId, onError]);
 
   useEffect(() => {
     shown.current = extractionId;
     setPath(null);
+    setReadFailed(false);
     setChoosing(false);
     setOpen(null);
     void read();
@@ -153,6 +165,35 @@ export function ReadingPathCard({ extractionId, onJump: jumpTo, onJumpSection, o
     }
   };
 
+  const status = path?.status === "judging" || path?.status === "pending" ? (
+    <Faint style={{ fontSize: 10 }}>{path.sections.length ? COPY.updating : COPY.judging}</Faint>
+  ) : path?.status === "failed" ? (
+    <Faint style={{ fontSize: 10 }}>
+      {path.message}{" "}
+      {waitingForOk ? (
+        <button type="button" style={LINK} onClick={() => askForAiOk()}>{COPY.giveOk}</button>
+      ) : path.reason === "capped" || path.reason === "models_off" || path.reason === "unrouted" || path.reason === "unpriced" ? null : (
+        <button type="button" style={LINK} onClick={() => void read({ retry: true })}>{COPY.tryAgain}</button>
+      )}
+    </Faint>
+  ) : null;
+  if (map) {
+    return <ReadingPathMap context={map} path={path} busy={busy} onDepth={(depth) => void chooseDepth(depth)}
+      onJump={(spanId, continuing = false) => map.onOpenPassage(spanId, continuing)}
+      onOverride={(section, choice) => void choose(section, choice)}
+      onExercise={(exercise, sectionId) => {
+        if (onTryExercise) {
+          map.onClose();
+          onTryExercise(exercise);
+        } else {
+          const spanId = exercise.spanIds[0] ?? map.sections.find((section) => section.id === sectionId)?.startSpanId;
+          if (spanId) map.onOpenPassage(spanId, false);
+        }
+      }}
+      status={path?.status === "withheld" ? path.message : readFailed ? (
+        <button type="button" className="act" onClick={() => void read()}>Retry reading recommendations</button>
+      ) : !path ? "Loading reading recommendations…" : status} />;
+  }
   if (path === null || path.status === "no_sections") return null;
   if (path.status === "withheld") {
     return (
@@ -204,19 +245,7 @@ export function ReadingPathCard({ extractionId, onJump: jumpTo, onJumpSection, o
                 {nextLine(path.next.text, path.sections.find((section) => section.sectionId === path.next?.sectionId)?.title)}
               </span>
             ) : null}
-            {path.status === "judging" || path.status === "pending" ? (
-              <Faint style={{ fontSize: 10 }}>{path.sections.length ? COPY.updating : COPY.judging}</Faint>
-            ) : null}
-            {path.status === "failed" ? (
-              <Faint style={{ fontSize: 10 }}>
-                {path.message}{" "}
-                {waitingForOk ? (
-                  <button type="button" style={LINK} onClick={() => askForAiOk()}>{COPY.giveOk}</button>
-                ) : path.reason === "capped" || path.reason === "models_off" || path.reason === "unrouted" || path.reason === "unpriced" ? null : (
-                  <button type="button" style={LINK} onClick={() => void read({ retry: true })}>{COPY.tryAgain}</button>
-                )}
-              </Faint>
-            ) : null}
+            {status}
             {path.sections.map((section) => (
               <SectionRow
                 key={section.sectionId}

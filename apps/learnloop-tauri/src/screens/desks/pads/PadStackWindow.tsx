@@ -1,6 +1,6 @@
 // A pad stack window (spec §10.1–§10.9): one window, one scroller, each pad's sticky tab and paper siblings.
 // Tabs of pads passed pile at the top and tabs of pads ahead wait at the bottom; the open tab merges with its
-// paper, and under the `distance` grade curved fillets flare it into the paper as it is revealed. The running
+// paper, and under the `distance` grade the face widens to meet the paper as it is revealed. The running
 // pad is a dated notebook ending in "jot · it lands here by default". Every editable block opens in place;
 // each write goes through the vault's store (applied at once, sent by `pad.apply`). LearnLoop speaks only
 // through gutter marks and their hover cards.
@@ -22,6 +22,49 @@ import { problemOf, problemsVersion, subscribeProblems } from "../problem/proble
 import { activePad, fractionalOpen, mergeAmount, paperMinHeight, scrollTargetFor, tabMargin, type PadGeometry, type TabGrade } from "./stickyTabs";
 import { isLessonItem, lessonOfKey, lessonTabMeta, lessonTabTitle, stackItemKeys } from "../lesson/model";
 import { LessonPaper } from "../lesson/LessonPaper";
+import { CompareTableBlock, type CompareTablePayload } from "./CompareTableBlock";
+import { SpokenBlock } from "./SpokenBlock";
+
+interface StaleUpstreamEntry {
+  blockId?: string;
+  block_id?: string;
+  updatedAt?: string;
+  updated_at?: string;
+}
+
+function blockStaleUpstream(block: PadBlockDto): Array<{ blockId: string; updatedAt: string }> {
+  const fromBlock = (block as PadBlockDto & { staleUpstream?: StaleUpstreamEntry[]; stale_upstream?: StaleUpstreamEntry[] }).staleUpstream
+    ?? (block as PadBlockDto & { stale_upstream?: StaleUpstreamEntry[] }).stale_upstream;
+  const fromPayload = (block.payload as { stale_upstream?: StaleUpstreamEntry[] } | undefined)?.stale_upstream;
+  const raw = Array.isArray(fromBlock) ? fromBlock : Array.isArray(fromPayload) ? fromPayload : [];
+  return raw
+    .map((entry) => ({
+      blockId: String(entry.blockId ?? entry.block_id ?? ""),
+      updatedAt: String(entry.updatedAt ?? entry.updated_at ?? ""),
+    }))
+    .filter((entry) => Boolean(entry.blockId));
+}
+
+function isDistilledVisible(block: PadBlockDto): boolean {
+  if (block.kind === "lifted") return false;
+  const p = (block.payload ?? {}) as Record<string, unknown>;
+  if (p.scratch === true || p.status === "scratch" || p.unresolved_proposal === true || p.ephemeral === true) return false;
+  return true;
+}
+
+function hasCompareTableLearnerText(payload: Record<string, unknown> | undefined): boolean {
+  if (!payload || !Array.isArray(payload.rows)) return false;
+  const cols = Array.isArray(payload.columns) ? (payload.columns as Array<{ col_id?: string; kind?: string }>) : [];
+  const learnerCols = cols.filter((c) => c.kind === "learner" && c.col_id).map((c) => String(c.col_id));
+  const targetCols = learnerCols.length > 0 ? learnerCols : ["you"];
+  for (const row of payload.rows as Array<{ prompt?: string; prompt_provenance?: string; cells?: Record<string, { body_md?: string }> }>) {
+    if (row.prompt_provenance === "learner" && String(row.prompt ?? "").trim()) return true;
+    for (const cid of targetCols) {
+      if (String(row.cells?.[cid]?.body_md ?? "").trim()) return true;
+    }
+  }
+  return false;
+}
 
 const NO_OPENINGS: string[] = [];
 const noSubscribe = () => () => undefined;
@@ -102,15 +145,17 @@ export interface PadStackProps {
    * its own ⓘ above the pads. */
   info?: boolean;
   onInfo?: (open: boolean) => void;
+  /** Optional WB3 atomic Turn Into handler (commits `transform_block` when wired by host). */
+  onTransformBlock?: (padId: string, blockId: string, expectedHead: string, targetKind: string) => void;
 }
 
-export const PadStackWindow = forwardRef<PadStackHandle, PadStackProps>(function PadStackWindow({ windowId, stack, view, info, onInfo }, ref) {
+export const PadStackWindow = forwardRef<PadStackHandle, PadStackProps>(function PadStackWindow({ windowId, stack, view, info, onInfo, onTransformBlock }, ref) {
   const host = usePadsHost();
   if (!host) return <div className="desk-panel desk-quiet">Open this pad from a desk.</div>;
-  return <PadStackBody ref={ref} host={host} windowId={windowId} stack={stack} view={view} info={info} onInfo={onInfo} />;
+  return <PadStackBody ref={ref} host={host} windowId={windowId} stack={stack} view={view} info={info} onInfo={onInfo} onTransformBlock={onTransformBlock} />;
 });
 
-const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost }>(function PadStackBody({ host, windowId, stack, view, info: infoProp, onInfo }, ref) {
+const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost }>(function PadStackBody({ host, windowId, stack, view, info: infoProp, onInfo, onTransformBlock }, ref) {
   const { store } = host;
   useSyncExternalStore(store.subscribe, store.getPadVersion);
   const paused = useWindowPaused();
@@ -124,6 +169,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   const openingsKey = openings.join("|");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const padIds = useMemo(() => stackItemKeys(stack, view, openings), [stack, view, openingsKey]);
+  const showTabs = padIds.length > 1;
   useEffect(() => {
     if (paused) return;
     for (const padId of padIds) {
@@ -213,6 +259,16 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   const split = readSplit(view, padIds);
   const [paneFocus, setPaneFocus] = useState(0);
   const muted = Array.isArray(view.mutedPads) ? (view.mutedPads as string[]) : [];
+  const [padViewMode, setPadViewMode] = useState<"working" | "distilled">(
+    view.pad_view_mode === "distilled" ? "distilled" : "working",
+  );
+  const [staleOpenBlockId, setStaleOpenBlockId] = useState<string | null>(null);
+  const [turnIntoBlockId, setTurnIntoBlockId] = useState<string | null>(null);
+
+  const changeViewMode = (mode: "working" | "distilled") => {
+    setPadViewMode(mode);
+    host.setView(windowId, { ...view, pad_view_mode: mode });
+  };
 
   // The editor takes typed keys while it is open (the desk's bare keys must not act first).
   useScopeClaim("typing", editing !== null);
@@ -229,7 +285,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       // Sticky tabs move, so their flow position is read from the paper (the tab sits right above it).
       const paperTop = paper ? paper.getBoundingClientRect().top - base : 0;
       const height = paper?.offsetHeight ?? 0;
-      return { tabTop: paperTop - (tab?.offsetHeight ?? 30), paperTop, paperBottom: paperTop + height };
+      return { tabTop: paperTop - (tab?.offsetHeight ?? 0), paperTop, paperBottom: paperTop + height };
     });
   }, [padIds]);
 
@@ -247,14 +303,14 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       const m = mergeAmount(i, geo, top, h);
       const margin = tabMargin(grade, i, open);
       if (tab) {
-        tab.style.marginLeft = `${margin}px`;
-        tab.style.marginRight = `${margin}px`;
-        tab.style.setProperty("--fillet", grade === "distance" ? m.toFixed(3) : "0");
+        const merge = m.toFixed(3);
+        tab.style.setProperty("--tab-inset", `${grade === "distance" ? margin * (1 - m) : margin}px`);
+        tab.style.setProperty("--merge", merge);
         tab.dataset.merge = m.toFixed(2);
       }
+      // Only the order grade narrows the paper along with its tab.
       if (paper) {
-        paper.style.marginLeft = `${margin}px`;
-        paper.style.marginRight = `${margin}px`;
+        paper.style.marginInline = grade === "order" ? `${margin}px` : "";
       }
     });
     if (now >= 0) setActive(now);
@@ -365,14 +421,81 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   }, [editing, host, proposalsFor, store, write]);
 
   const openEditor = (padId: string, block: PadBlockDto) => {
-    // A sketch, an ink line and a marimo cell edit in their own surface (an ink line's transcription in its own field).
-    if (!EDITABLE_KINDS.has(block.kind) || block.kind === "sketch" || block.kind === "ink" || block.kind === "cell") return;
+    // A sketch, an ink line, a marimo cell, compare_table, spoken and synced_ref edit in their own surface.
+    const kind = block.kind as string;
+    if (!EDITABLE_KINDS.has(block.kind) || kind === "sketch" || kind === "ink" || kind === "cell"
+        || kind === "compare_table" || kind === "spoken" || kind === "synced_ref") return;
     // The block being edited is never reopened: that would reset the draft to the words it had when opened.
     if (editing?.blockId === block.blockId) return;
     if (window.getSelection?.()?.toString()) return;
     if (editing) commitEdit();
     setEditing({ padId, blockId: block.blockId, draft: block.bodyMd, original: block.bodyMd, focus: Date.now() });
   };
+
+  const toggleFoldBlock = useCallback((padId: string, block: PadBlockDto) => {
+    const p = (block.payload ?? {}) as Record<string, unknown>;
+    const nextFolded = !Boolean(p.folded);
+    const summary = typeof p.fold_summary === "string" && p.fold_summary.trim()
+      ? p.fold_summary
+      : (firstLine(block.bodyMd).slice(0, 80) || (block.kind === "cell" ? "Code cell" : "Folded note"));
+    write(padId, [{
+      op: "edit_block",
+      blockId: block.blockId,
+      expectedHead: block.headVersionId,
+      versionId: host.mintId("ver"),
+      payload: { ...p, folded: nextFolded, fold_summary: summary },
+    }]);
+  }, [host, write]);
+
+  const acknowledgeUpstream = useCallback((padId: string, block: PadBlockDto, staleItems: Array<{ blockId: string; updatedAt: string }>) => {
+    const p = (block.payload ?? {}) as Record<string, unknown>;
+    const acked: Record<string, string> = { ...((p.acknowledged_upstream_versions as Record<string, string> | undefined) ?? {}) };
+    const state = store.pads[padId];
+    for (const item of staleItems) {
+      const upstream = state?.blocks.find((b) => b.blockId === item.blockId);
+      acked[item.blockId] = upstream?.headVersionId ?? item.updatedAt;
+    }
+    write(padId, [{
+      op: "edit_block",
+      blockId: block.blockId,
+      expectedHead: block.headVersionId,
+      versionId: host.mintId("ver"),
+      payload: { ...p, acknowledged_upstream_versions: acked, stale_upstream: [] },
+    }]);
+    setStaleOpenBlockId(null);
+  }, [host, store, write]);
+
+  const runTurnInto = useCallback((padId: string, block: PadBlockDto, targetKind: string) => {
+    setTurnIntoBlockId(null);
+    if (onTransformBlock) {
+      onTransformBlock(padId, block.blockId, block.headVersionId, targetKind);
+      return;
+    }
+    const p = (block.payload ?? {}) as Record<string, unknown>;
+    write(padId, [{
+      op: "edit_block",
+      blockId: block.blockId,
+      expectedHead: block.headVersionId,
+      versionId: host.mintId("ver"),
+      payload: { ...p, transformed_to_kind: targetKind },
+    }]);
+  }, [host, onTransformBlock, write]);
+
+  // `alt+f` toggles derivation/code folding on the currently edited or hovered foldable block.
+  useHubListener<KeyboardEvent>("window", "keydown", (event) => {
+    if (!event.altKey || (event.key !== "f" && event.key !== "F")) return;
+    const targetPadId = editing?.padId ?? hovered.current?.padId;
+    const targetBlockId = editing?.blockId ?? hovered.current?.blockId;
+    if (!targetPadId || !targetBlockId) return;
+    const target = store.pads[targetPadId]?.blocks.find((b) => b.blockId === targetBlockId);
+    if (!target || (target.kind !== "cell" && target.kind !== "text" && target.kind !== "note")) return;
+    event.preventDefault();
+    if (editing) {
+      commitEdit();
+      setEditing(null);
+    }
+    toggleFoldBlock(targetPadId, target);
+  });
 
   const editableNeighbour = (padId: string, blockId: string, direction: -1 | 1): PadBlockDto | null => {
     const blocks = store.pads[padId]?.blocks ?? [];
@@ -506,6 +629,22 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       const index = padIds.indexOf(padId);
       if (index >= 0) scrollToPad(index);
     },
+    foldBlock() {
+      const targetPadId = editing?.padId ?? hovered.current?.padId ?? padIds[active];
+      const targetBlockId = editing?.blockId ?? hovered.current?.blockId;
+      if (!targetPadId) return false;
+      const blocks = store.pads[targetPadId]?.blocks ?? [];
+      const target = targetBlockId
+        ? blocks.find((b) => b.blockId === targetBlockId)
+        : [...blocks].reverse().find((b) => b.kind === "cell" || b.kind === "text" || b.kind === "note");
+      if (!target || (target.kind !== "cell" && target.kind !== "text" && target.kind !== "note")) return false;
+      if (editing) {
+        commitEdit();
+        setEditing(null);
+      }
+      toggleFoldBlock(targetPadId, target);
+      return true;
+    },
     openFrameMenu(request) {
       // A right-click inside a notebook frame (spec §11.3), labelled for the notebook's owner; its text is the
       // frame's selection (untrusted notebook text, shown only quoted).
@@ -563,10 +702,20 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   // -- rendering -------------------------------------------------------------------------------------
   const renderBlock = (state: PadState, block: PadBlockDto): ReactNode => {
     const padId = state.pad.padId;
+    const blockKind = block.kind as string;
+    const payload = (block.payload ?? {}) as Record<string, unknown>;
     const isEditing = editing?.blockId === block.blockId;
     const proposal = muted.includes(padId) ? null : (proposals[padId] ?? []).find((each) => each.blockId === block.blockId && each.shown && each.current) ?? null;
-    const editable = EDITABLE_KINDS.has(block.kind) && block.kind !== "sketch" && block.kind !== "cell";
+    const editable = EDITABLE_KINDS.has(block.kind) && blockKind !== "sketch" && blockKind !== "cell" && blockKind !== "compare_table" && blockKind !== "spoken" && blockKind !== "synced_ref";
     const submission = block.submissions.find((each) => each.current) ?? block.submissions[0] ?? null;
+    const staleItems = blockStaleUpstream(block);
+    const isFoldable = (blockKind === "cell" || blockKind === "text" || blockKind === "note") && !isEditing;
+    const isFolded = isFoldable && Boolean(payload.folded);
+    const foldSummary = typeof payload.fold_summary === "string" && payload.fold_summary.trim()
+      ? payload.fold_summary
+      : firstLine(block.bodyMd);
+    const syncPeerCount = typeof payload.sync_peer_count === "number" ? payload.sync_peer_count : 0;
+    const isSynced = blockKind === "synced_ref" || syncPeerCount > 1;
     let gutter: ReactNode = null;
     let body: ReactNode;
     const markEnter = (kind: Card["kind"]) => (event: React.MouseEvent<HTMLElement>) => scheduleCard(cardFor(padId, block.blockId, kind, event.currentTarget));
@@ -582,7 +731,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
     const mark = (kind: Card["kind"], glyph: string, className: string) => (
       <button type="button" className={`mark ${className}`} data-mark={kind} aria-label={{ source: "Show source details", tutor: "Show reply details", figure: "Show diagram details", proposal: "Show suggestion" }[kind]} title={{ source: "Show source details", tutor: "Show reply details", figure: "Show diagram details", proposal: "Show suggestion" }[kind]} onMouseEnter={markEnter(kind)} onMouseLeave={markLeave} onClick={markTap(kind)}>{glyph}</button>
     );
-    switch (block.kind) {
+    switch (blockKind) {
       case "source_quote":
       case "source_piece": {
         const link = backLink(block, state.anchors);
@@ -614,7 +763,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           <SketchCanvas
             payload={block.payload as Record<string, unknown>}
             editable={!paused}
-            onCommit={(payload) => write(padId, [{ op: "edit_block", blockId: block.blockId, expectedHead: block.headVersionId, versionId: host.mintId("ver"), payload: payload as unknown as Record<string, unknown> }])}
+            onCommit={(nextPayload) => write(padId, [{ op: "edit_block", blockId: block.blockId, expectedHead: block.headVersionId, versionId: host.mintId("ver"), payload: nextPayload as unknown as Record<string, unknown> }])}
           />
         );
         break;
@@ -635,6 +784,58 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           />
         );
         break;
+      case "compare_table": {
+        const ctPayload = payload as unknown as CompareTablePayload;
+        gutter = <span className="mark wb3-ct-mark" title="Compare table">⇄</span>;
+        body = (
+          <CompareTableBlock
+            blockId={block.blockId}
+            payload={ctPayload}
+            editable={!paused}
+            onEditYouCell={(rowId, colId, bodyMd) => {
+              const nextRows = (ctPayload.rows ?? []).map((row) =>
+                row.row_id === rowId
+                  ? { ...row, cells: { ...row.cells, [colId]: { ...(row.cells?.[colId] ?? {}), body_md: bodyMd } } }
+                  : row,
+              );
+              write(padId, [{
+                op: "edit_block",
+                blockId: block.blockId,
+                expectedHead: block.headVersionId,
+                versionId: host.mintId("ver"),
+                payload: { ...payload, rows: nextRows },
+              }]);
+            }}
+            onOpenPassage={(extId, spanId, srcId) => host.openPassage(extId, spanId, undefined, srcId ?? null)}
+          />
+        );
+        break;
+      }
+      case "spoken":
+        gutter = <span className="mark wb3-spoken-mark" title="Spoken explain-back">🎙</span>;
+        body = (
+          <SpokenBlock
+            blockId={block.blockId}
+            bodyMd={block.bodyMd}
+            provenance={block.provenance}
+            durationSeconds={typeof payload.duration_seconds === "number" ? payload.duration_seconds : null}
+            submittedAsTeachBack={submission?.as === "teach_back"}
+            editable={!paused}
+            onCommitTranscript={(nextText) => write(padId, [{
+              op: "edit_block",
+              blockId: block.blockId,
+              expectedHead: block.headVersionId,
+              versionId: host.mintId("ver"),
+              bodyMd: nextText,
+            }])}
+            onSubmitTeachBack={() => setSubmitting({ padId, blockId: block.blockId })}
+          />
+        );
+        break;
+      case "synced_ref":
+        gutter = <span className="mark wb3-sync-mark" title="Synced across desks">☍</span>;
+        body = <FitMath><MarkdownMath value={block.bodyMd || " "} /></FitMath>;
+        break;
       case "lifted": {
         const to = String((block.payload as Record<string, unknown>).lifted_to_pad_id ?? "");
         const title = store.pads[to] ? padName(store.pads[to]?.pad) : "its own pad";
@@ -653,6 +854,21 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
         break;
       default:
         body = isEditing ? null : <FitMath><MarkdownMath value={block.bodyMd || " "} /></FitMath>;
+    }
+    if (isFolded) {
+      body = (
+        <button
+          type="button"
+          className="wb3-folded-line"
+          data-folded="yes"
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleFoldBlock(padId, block);
+          }}
+        >
+          ▸ {foldSummary || "Folded block"}
+        </button>
+      );
     }
     if (isEditing && editing) {
       body = (
@@ -676,6 +892,10 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
     }
     if (proposal && !gutter) gutter = mark("proposal", "◇", "ll proposal");
     const question = block.kind === "text" && block.provenance === "learner" && block.bodyMd.trim().endsWith("?");
+    const emits = isLearnersWords(block)
+      || blockKind === "spoken"
+      || (blockKind === "compare_table" && hasCompareTableLearnerText(payload));
+    const canTurnInto = !isEditing && (blockKind === "text" || blockKind === "note" || blockKind === "cell" || blockKind === "spoken");
     return (
       <div
         key={block.blockId}
@@ -683,10 +903,10 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           if (node) blockEls.current.set(block.blockId, node);
           else blockEls.current.delete(block.blockId);
         }}
-        className={`pb k-${block.kind}${editable ? " editable" : ""}${isEditing ? " editing" : ""}${flash === block.blockId ? " flash" : ""}${block.kind === "source_quote" || block.kind === "source_piece" ? " srcrow" : ""}`}
+        className={`pb k-${block.kind}${editable ? " editable" : ""}${isEditing ? " editing" : ""}${flash === block.blockId ? " flash" : ""}${block.kind === "source_quote" || block.kind === "source_piece" ? " srcrow" : ""}${isFolded ? " folded" : ""}`}
         data-block={block.blockId}
-        data-emits={isLearnersWords(block) ? "yes" : "no"}
-        title={isLearnersWords(block) || isEditing ? undefined : block.kind === "sketch" ? "Drawing" : block.provenance === "source" ? "From a source" : block.provenance === "tutor" || block.provenance === "learnloop" ? "From LearnLoop" : undefined}
+        data-emits={emits ? "yes" : "no"}
+        title={emits || isEditing ? undefined : block.kind === "sketch" ? "Drawing" : block.provenance === "source" ? "From a source" : block.provenance === "tutor" || block.provenance === "learnloop" ? "From LearnLoop" : undefined}
         onMouseEnter={(event) => {
           hovered.current = { padId, blockId: block.blockId, text: firstLine(block.bodyMd), x: event.clientX, y: event.clientY };
         }}
@@ -696,13 +916,82 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
         }}
         onClick={(event) => {
           // A click inside the editor (moving the caret) is the editor's, not a request to open the block.
-          if ((event.target as Element).closest("button, a, svg, textarea, .desk-sketch, .desk-ink, [data-pad-editor]")) return;
+          if ((event.target as Element).closest("button, a, svg, textarea, input, .desk-sketch, .desk-ink, .wb3-compare-table, .wb3-spoken-block, [data-pad-editor]")) return;
           openEditor(padId, block);
         }}
       >
-        <div className="gut">{gutter}{proposal && gutter && block.kind !== "text" ? null : null}</div>
+        <div className="gut">
+          {gutter}
+          {proposal && gutter && block.kind !== "text" ? null : null}
+          {staleItems.length > 0 ? (
+            <button
+              type="button"
+              className="wb3-stale-pill"
+              data-stale-upstream="yes"
+              title="Upstream block changed"
+              onClick={(event) => {
+                event.stopPropagation();
+                setStaleOpenBlockId((now) => (now === block.blockId ? null : block.blockId));
+                window.dispatchEvent(new CustomEvent("learnloop:pad-flash", { detail: { blockId: staleItems[0].blockId } }));
+              }}
+            >
+              ↻ upstream changed
+            </button>
+          ) : null}
+          {canTurnInto ? (
+            <button
+              type="button"
+              className="wb3-turn-into-btn"
+              aria-label="Turn Into"
+              title="Turn Into another block kind"
+              onClick={(event) => {
+                event.stopPropagation();
+                setTurnIntoBlockId((now) => (now === block.blockId ? null : block.blockId));
+              }}
+            >
+              ⇄
+            </button>
+          ) : null}
+        </div>
         <div className="bx">
           {body}
+          {isSynced ? (
+            <span className="wb3-synced-badge" data-synced-badge="">
+              ☍ synced{syncPeerCount > 1 ? ` · ${syncPeerCount} desks` : ""}
+            </span>
+          ) : null}
+          {staleOpenBlockId === block.blockId && staleItems.length > 0 ? (
+            <div className="wb3-stale-popover" data-stale-popover="">
+              <span>Upstream changed ({staleItems.map((s) => s.blockId).join(", ")})</span>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  acknowledgeUpstream(padId, block, staleItems);
+                }}
+              >
+                Mark still valid
+              </button>
+            </div>
+          ) : null}
+          {turnIntoBlockId === block.blockId ? (
+            <div className="wb3-turn-into-menu" role="group" aria-label="Turn into options">
+              {(["text", "note", "cell", "compare_table"] as const)
+                .filter((kind) => kind !== blockKind)
+                .map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      runTurnInto(padId, block, kind);
+                    }}
+                  >
+                    Turn into {kind}
+                  </button>
+                ))}
+            </div>
+          ) : null}
           {(block.payload as { conflict?: { label?: string } }).conflict ? <span className="conflict" data-conflict="">⇄ {(block.payload as { conflict: { label?: string } }).conflict.label || "written over an older version"}</span> : null}
           {submission ? <span className="submitted">{submission.current ? `submitted · ${submission.as === "teach_back" ? "teach-back" : `attempt, ${shortDate(submission.createdAt)}`}` : "submitted (an earlier version)"}</span> : null}
           {question && !isEditing ? <button type="button" className="carry" onClick={() => host.carry(block.bodyMd.trim(), { kind: "block", ref: block.blockId })}>? save for later</button> : null}
@@ -790,6 +1079,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
     }
     const days: Array<{ day: string | null; blocks: PadBlockDto[] }> = [];
     for (const block of state.blocks) {
+      if (padViewMode === "distilled" && !isDistilledVisible(block)) continue;
       const day = state.pad.kind === "running" ? block.day ?? block.createdAt.slice(0, 10) : null;
       const last = days[days.length - 1];
       if (last && last.day === day) last.blocks.push(block);
@@ -861,8 +1151,6 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             <span className="tl" />
             <span className="tm">{lessonId ? lessonTabMeta(summary) : "opening…"}</span>
           </span>
-          <span className="fl l" />
-          <span className="fl r" />
         </button>
       );
     }
@@ -884,20 +1172,38 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           <span className="tl">{first}</span>
           <span className="tm">{state ? tabMeta(state, today) : ""}</span>
         </span>
-        <span className="fl l" />
-        <span className="fl r" />
       </button>
     );
   };
 
-  const minHeight = paperMinHeight(viewport, padIds.length);
+  const minHeight = paperMinHeight(viewport, showTabs ? padIds.length : 0);
   const learnerWords = pads.some((state) => state?.blocks.some(isLearnersWords));
   const cardBlock = card ? store.pads[card.padId]?.blocks.find((block) => block.blockId === card.blockId) ?? null : null;
   const cardProposal = card ? (proposals[card.padId] ?? []).find((each) => each.blockId === card.blockId && each.shown) ?? null : null;
 
   return (
-    <div className="desk-pads" data-pad-stack={windowId} ref={rootRef}>
-      {infoProp === undefined ? <div className="pbar"><button type="button" className="pinfo" aria-label="where your words go" aria-expanded={info} onClick={() => setInfo((now) => !now)}><span className="ic">ⓘ</span>yours</button></div> : null}
+    <div className="desk-pads" data-pad-stack={windowId} data-pad-view-mode={padViewMode} ref={rootRef}>
+      <div className="pbar">
+        <div className="wb3-view-toggle" role="group" aria-label="Pad view mode">
+          <button
+            type="button"
+            aria-pressed={padViewMode === "working"}
+            className={padViewMode === "working" ? "active" : undefined}
+            onClick={() => changeViewMode("working")}
+          >
+            Working
+          </button>
+          <button
+            type="button"
+            aria-pressed={padViewMode === "distilled"}
+            className={padViewMode === "distilled" ? "active" : undefined}
+            onClick={() => changeViewMode("distilled")}
+          >
+            Distilled
+          </button>
+        </div>
+        {infoProp === undefined ? <button type="button" className="pinfo" aria-label="where your words go" aria-expanded={info} onClick={() => setInfo((now) => !now)}><span className="ic">ⓘ</span>yours</button> : null}
+      </div>
       {info ? (
         <div className="pinfo-pop" role="dialog" aria-label="where your words go">
           <b>where your words go.</b> LearnLoop can use text you type or text converted from your handwriting in pads to suggest help. Quotes can help LearnLoop identify your own words. Your writing counts as an attempt or a teach-back when you submit it, as shown by <span className="submitted">submitted</span>.
@@ -918,11 +1224,11 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           })}
         </div>
       ) : (
-        <div className="pscroller" ref={scrollerRef}>
+        <div className={`pscroller${showTabs ? "" : " no-tabs"}`} ref={scrollerRef}>
           {padIds.map((padId, index) => (
             // An opened lesson keeps its opening's key, so the window that opened it is not remounted.
             <div key={lessons ? lessons.desk.reactKey(padId) : padId} style={{ display: "contents" }}>
-              {tabLabel(pads[index], padId, index)}
+              {showTabs ? tabLabel(pads[index], padId, index) : null}
               {renderPaper(pads[index], padId, index, minHeight)}
             </div>
           ))}

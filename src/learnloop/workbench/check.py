@@ -49,6 +49,7 @@ from pydantic import Field
 from learnloop.ai.execution import call_labels, content_key
 from learnloop.ai.schemas import WireModel
 from learnloop.ai.spend import SpendBudget, SpendCaps, SpendLimitExceeded, spend_envelopes
+from learnloop.ai.structured_contracts import Contract
 from learnloop.ai.transport import render_structured_prompt
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.connection import connect
@@ -64,6 +65,7 @@ from learnloop.practice_index.paid import (
     resolve_client,
 )
 from learnloop.workbench import symbolic
+from learnloop.workbench.answer_contracts import check_contract
 from learnloop.source_retrieval.service_spend import SharedDailyEnvelope, midnight
 from learnloop.vault.hashes import practice_item_hash
 
@@ -275,7 +277,8 @@ class CheckRoute:
         return None
 
     def ask(self, prompt: str, *, assist_id: str, result_model: type[WireModel] | None = None,
-            prompt_version: str = PROMPT_VERSION) -> Any:
+            prompt_version: str = PROMPT_VERSION, contract: Contract | None = None,
+            cancelled: Callable[[], bool] | None = None) -> Any:
         """One call on the route. ``result_model`` / ``prompt_version``: RW2c's
         comparison uses the same route, caps and receipts with its own output
         (default: the check's)."""
@@ -289,16 +292,37 @@ class CheckRoute:
             self.client, message = resolve_client(self.vault, self.route)
             if self.client is None:
                 raise CheckUnavailable("unavailable", message or "the check model is not ready")
-        budget = SpendBudget(SpendCaps(max_estimated_usd=None, **_CAPS), subscription=self.subscription)
+        caps = dict(_CAPS)
+        if contract is not None:
+            # Recovery must fit the session's remaining operation slots; a provider's
+            # schema repair belongs to its current operation and needs no extra slot.
+            room = int(self.vault.config.workbench.max_calls_per_session) - session_calls(
+                self.repository, self.workbench_session_id)
+            caps["max_calls"] = min(caps["max_calls"], max(0, room))
+        budget = SpendBudget(SpendCaps(max_estimated_usd=None, **caps), subscription=self.subscription)
+
+        def admit(_estimate):
+            if cancelled is not None and cancelled():
+                raise CheckUnavailable("cancelled", "")
+
         self.calls = PaidCalls(route=self.route, budget=budget,
                                price_per_million=self.vault.config.workbench.price_per_million,
                                repository=self.repository, owner_kind=OWNER_KIND,
-                               owner_id=f"{self.workbench_session_id}:{assist_id}")
-        with spend_envelopes(self.envelope):
-            return self.calls.call(self.client, purpose=ROUTE_TASK, prompt=prompt,
-                                   result_model=result_model or WorkbenchCheckOutputV1,
-                                   output_tokens=self.route.output_tokens,
-                                   metadata={"assist_id": assist_id, "prompt_version": prompt_version})
+                               owner_id=f"{self.workbench_session_id}:{assist_id}",
+                               admit=admit if contract is not None else None)
+        try:
+            with spend_envelopes(self.envelope):
+                return self.calls.call(self.client, purpose=ROUTE_TASK, prompt=prompt,
+                                       result_model=result_model or WorkbenchCheckOutputV1,
+                                       output_tokens=self.route.output_tokens,
+                                       metadata={"assist_id": assist_id, "prompt_version": prompt_version},
+                                       # After the one correction the last answer is published as before the contract.
+                                       contract=contract, incomplete="default")
+        except SpendLimitExceeded:
+            problem = self.problem() if contract is not None else None
+            if problem is not None:
+                raise problem
+            raise
 
     @property
     def model(self) -> str | None:
@@ -693,7 +717,7 @@ def run_check(
     started = time.monotonic()
     try:
         with call_labels(judge="llm", question_set_version=PROMPT_VERSION):
-            output = route.ask(prompt, assist_id=assist_id)
+            output = route.ask(prompt, assist_id=assist_id, contract=check_contract(live), cancelled=cancelled)
     except CheckUnavailable as exc:
         return CheckResult("unavailable", reason=exc.reason, message=exc.message)
     except SpendLimitExceeded:

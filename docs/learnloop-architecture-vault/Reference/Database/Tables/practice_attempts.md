@@ -200,10 +200,17 @@ Database triggers:
 - `src/learnloop/adaptive_difficulty/data_check.py`
 - `src/learnloop/adaptive_difficulty/material_view.py`
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
+- `src/learnloop/attempts/reactions.py`
 - `src/learnloop/attempts/stuck.py`
 - `src/learnloop/capture/report.py`
 - `src/learnloop/confidence_events.py`
 - `src/learnloop/content/proposals/method_phrasing.py`
+- `src/learnloop/curriculum/knowledge_map_transparency.py`
+- `src/learnloop/curriculum/path_v3.py`
+- `src/learnloop/daily_plan/adherence/deferrals.py`
+- `src/learnloop/daily_plan/adherence/pause_days.py`
+- `src/learnloop/daily_plan/adherence/rings.py`
+- `src/learnloop/daily_plan/adherence/wrap_up.py`
 - `src/learnloop/daily_plan/check_delivery.py`
 - `src/learnloop/daily_plan/check_inputs.py`
 - `src/learnloop/daily_plan/engine.py`

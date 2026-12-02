@@ -39,6 +39,10 @@
     "practice.as_printed",
     "get_source_library",
     "plan_something_else_options",
-    "plan_something_else"
+    "plan_something_else",
+    "adherence.launch_surface",
+    "adherence.set_pause_day",
+    "adherence.wrap_up_summary",
+    "practice.motivation_anchor"
   ]
 }

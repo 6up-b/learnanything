@@ -689,7 +689,7 @@ class JudgeRoute:
             return JudgeUnavailable("capped", capped_message(self.vault))
         return None
 
-    def ask(self, prompt: str, *, owner_id: str) -> ReadingPathOutputV1:
+    def ask(self, prompt: str, *, owner_id: str, contract=None) -> ReadingPathOutputV1:
         problem = self.problem()
         if problem is not None:
             raise problem
@@ -706,7 +706,8 @@ class JudgeRoute:
         with spend_envelopes(self.envelope):
             return self.calls.call(self.client, purpose=ROUTE_TASK, prompt=prompt, result_model=ReadingPathOutputV1,
                                    output_tokens=self.route.output_tokens,
-                                   metadata={"prompt_version": PROMPT_VERSION})
+                                   metadata={"prompt_version": PROMPT_VERSION}, contract=contract,
+                                   incomplete="default")
 
     @property
     def model(self) -> str:
@@ -873,7 +874,9 @@ def _judge_claimed(vault: Any, repository: Repository, extraction_id: str, depth
             claim_heartbeat(repository, claim, lease_seconds=CLAIM_LEASE_SECONDS, interval=CLAIM_HEARTBEAT_SECONDS),
             call_labels(judge="llm", question_set_version=PROMPT_VERSION),
         ):
-            output = route.ask(prompt, owner_id=owner_id)
+            from learnloop.source_retrieval.path_contracts import reading_contract
+
+            output = route.ask(prompt, owner_id=owner_id, contract=reading_contract(inputs))
     except JudgeUnavailable as exc:
         return JudgeResult("unavailable", state_key=key, reason=exc.reason, message=exc.message)
     except SpendLimitExceeded:

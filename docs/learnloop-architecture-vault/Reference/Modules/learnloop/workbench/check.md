@@ -47,59 +47,59 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py) |
-| Source lines | 851 |
+| Source lines | 875 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `models_off() -> bool` ([source](../../../../../../src/learnloop/workbench/check.py), line 95)
-- `class Transformation(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 103)
-- `class MapClaim(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 120)
-- `class StepCheck(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 125)
-- `class ErrorReading(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 138)
-- `class WorkbenchCheckOutputV1(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 143)
-- `build_prompt(item: Any, rubric: Any, steps: Sequence[hint_workbench.WorkbenchStep], map_record: Mapping[str, Any] | None, *, request_id: str) -> str` ([source](../../../../../../src/learnloop/workbench/check.py), line 178)
-- `class CheckUnavailable(Exception)` ([source](../../../../../../src/learnloop/workbench/check.py), line 198) — The check cannot run (``reason``: ``unrouted`` | ``unpriced`` | ``capped`` | ``session_capped`` | ``unavailable`` | ``models_off``); ``message`` is the learner's line.
-  - `__init__(self, reason: str, message: str) -> None` (line 203; internal)
-- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/workbench/check.py), line 209)
-- `session_calls_on(connection: Any, workbench_session_id: str) -> int` ([source](../../../../../../src/learnloop/workbench/check.py), line 216) — The workbench's own calls for this problem so far, read on ``connection``: its checks' (and RW2c's comparisons') receipts and its bridge and worked-example searches (one row per search, written before it runs, found or not: fix round 1, F9).
-- `session_calls(repository: Repository, workbench_session_id: str) -> int` ([source](../../../../../../src/learnloop/workbench/check.py), line 233) — The workbench's own calls for this problem so far (:func:`session_calls_on`).
-- `class CheckRoute` ([source](../../../../../../src/learnloop/workbench/check.py), line 240) — The check's pinned route for one request.
-  - `__init__(self, vault: Any, repository: Repository, *, client: Any | None, envelope: Any, workbench_session_id: str) -> None` (line 243; internal)
-  - `subscription(self) -> bool` (line 255; public)
-  - `problem(self) -> CheckUnavailable | None` (line 258; public)
-  - `ask(self, prompt: str, *, assist_id: str, result_model: type[WireModel] | None=None, prompt_version: str=PROMPT_VERSION) -> Any` (line 277; public) — One call on the route.
-  - `model(self) -> str | None` (line 304; public)
-- `class CheckedSteps` ([source](../../../../../../src/learnloop/workbench/check.py), line 319) — A validated check: the verdicts by chain id, the first questionable step, the error-kind guess and its readings, what was dropped and why.
-- `validate(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.WorkbenchStep], item: Any, *, map_record: Mapping[str, Any] | None, error_kind_enabled: bool, outcomes: Mapping[int, symbolic.SymbolicOutcome] | None=None, unbound: frozenset[int] | set[int]=frozenset()) -> CheckedSteps` ([source](../../../../../../src/learnloop/workbench/check.py), line 338) — The check as shown: every claim checked in code (module docstring).
-- `claims_from(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.WorkbenchStep], *, problem_text: str='') -> list[symbolic.SymbolicClaim]` ([source](../../../../../../src/learnloop/workbench/check.py), line 479) — The declared transformations, indexed by step number, each carrying the step's own text to be parsed and checked (:func:`_claim`).
-- `hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any] | None=None, symbolic_now: Callable[[], bool] | None=None) -> Callable[[Sequence[Any], Any], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/workbench/check.py), line 509) — The check path for a hint's own claims (Reader §5.3 "hints are verified separately"; fix round 1, F14), handed to the hint service.
-- `ledger_rows(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.WorkbenchStep], checked: CheckedSteps, claims: Sequence[symbolic.SymbolicClaim], outcomes: Mapping[int, symbolic.SymbolicOutcome], *, sandbox_ran: bool) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/check.py), line 575) — What the check appends to ``judgment_ledger`` (pure): one ``llm`` verdict per step the model judged, with what validation did to it and the verdict shown; one ``verifier`` verdict per declared transformation the sandbox ran (whether it was bound to the learner's step, F3).
-- `steps_hash(steps: Sequence[hint_workbench.WorkbenchStep]) -> str` ([source](../../../../../../src/learnloop/workbench/check.py), line 634)
-- `class CheckResult` ([source](../../../../../../src/learnloop/workbench/check.py), line 639)
-- `last_check(repository: Repository, workbench_session_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/check.py), line 647) — The problem's last SHOWN check row, or None.
-- `run_check(vault: Any, repository: Repository, *, workbench_session_id: str, submission_id: str, item: Any, steps: Sequence[hint_workbench.WorkbenchStep], client: Any | None=None, sandbox_run: Callable[..., Any] | None=None, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None, symbolic_now: Callable[[], bool] | None=None) -> CheckResult` ([source](../../../../../../src/learnloop/workbench/check.py), line 656) — Check the steps; the row is written prepared (``shown = 0``) and shown when the workbench receives it.
-- `check_view(row: Mapping[str, Any], steps: Sequence[hint_workbench.WorkbenchStep], *, symbolic_enabled: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/check.py), line 766) — What the workbench shows of a check (no map node or route: the map contains the solution and reaches the learner only through hints).
+- `models_off() -> bool` ([source](../../../../../../src/learnloop/workbench/check.py), line 97)
+- `class Transformation(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 105)
+- `class MapClaim(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 122)
+- `class StepCheck(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 127)
+- `class ErrorReading(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 140)
+- `class WorkbenchCheckOutputV1(WireModel)` ([source](../../../../../../src/learnloop/workbench/check.py), line 145)
+- `build_prompt(item: Any, rubric: Any, steps: Sequence[hint_workbench.WorkbenchStep], map_record: Mapping[str, Any] | None, *, request_id: str) -> str` ([source](../../../../../../src/learnloop/workbench/check.py), line 180)
+- `class CheckUnavailable(Exception)` ([source](../../../../../../src/learnloop/workbench/check.py), line 200) — The check cannot run (``reason``: ``unrouted`` | ``unpriced`` | ``capped`` | ``session_capped`` | ``unavailable`` | ``models_off``); ``message`` is the learner's line.
+  - `__init__(self, reason: str, message: str) -> None` (line 205; internal)
+- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/workbench/check.py), line 211)
+- `session_calls_on(connection: Any, workbench_session_id: str) -> int` ([source](../../../../../../src/learnloop/workbench/check.py), line 218) — The workbench's own calls for this problem so far, read on ``connection``: its checks' (and RW2c's comparisons') receipts and its bridge and worked-example searches (one row per search, written before it runs, found or not: fix round 1, F9).
+- `session_calls(repository: Repository, workbench_session_id: str) -> int` ([source](../../../../../../src/learnloop/workbench/check.py), line 235) — The workbench's own calls for this problem so far (:func:`session_calls_on`).
+- `class CheckRoute` ([source](../../../../../../src/learnloop/workbench/check.py), line 242) — The check's pinned route for one request.
+  - `__init__(self, vault: Any, repository: Repository, *, client: Any | None, envelope: Any, workbench_session_id: str) -> None` (line 245; internal)
+  - `subscription(self) -> bool` (line 257; public)
+  - `problem(self) -> CheckUnavailable | None` (line 260; public)
+  - `ask(self, prompt: str, *, assist_id: str, result_model: type[WireModel] | None=None, prompt_version: str=PROMPT_VERSION, contract: Contract | None=None, cancelled: Callable[[], bool] | None=None) -> Any` (line 279; public) — One call on the route.
+  - `model(self) -> str | None` (line 328; public)
+- `class CheckedSteps` ([source](../../../../../../src/learnloop/workbench/check.py), line 343) — A validated check: the verdicts by chain id, the first questionable step, the error-kind guess and its readings, what was dropped and why.
+- `validate(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.WorkbenchStep], item: Any, *, map_record: Mapping[str, Any] | None, error_kind_enabled: bool, outcomes: Mapping[int, symbolic.SymbolicOutcome] | None=None, unbound: frozenset[int] | set[int]=frozenset()) -> CheckedSteps` ([source](../../../../../../src/learnloop/workbench/check.py), line 362) — The check as shown: every claim checked in code (module docstring).
+- `claims_from(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.WorkbenchStep], *, problem_text: str='') -> list[symbolic.SymbolicClaim]` ([source](../../../../../../src/learnloop/workbench/check.py), line 503) — The declared transformations, indexed by step number, each carrying the step's own text to be parsed and checked (:func:`_claim`).
+- `hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any] | None=None, symbolic_now: Callable[[], bool] | None=None) -> Callable[[Sequence[Any], Any], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/workbench/check.py), line 533) — The check path for a hint's own claims (Reader §5.3 "hints are verified separately"; fix round 1, F14), handed to the hint service.
+- `ledger_rows(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.WorkbenchStep], checked: CheckedSteps, claims: Sequence[symbolic.SymbolicClaim], outcomes: Mapping[int, symbolic.SymbolicOutcome], *, sandbox_ran: bool) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/check.py), line 599) — What the check appends to ``judgment_ledger`` (pure): one ``llm`` verdict per step the model judged, with what validation did to it and the verdict shown; one ``verifier`` verdict per declared transformation the sandbox ran (whether it was bound to the learner's step, F3).
+- `steps_hash(steps: Sequence[hint_workbench.WorkbenchStep]) -> str` ([source](../../../../../../src/learnloop/workbench/check.py), line 658)
+- `class CheckResult` ([source](../../../../../../src/learnloop/workbench/check.py), line 663)
+- `last_check(repository: Repository, workbench_session_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/check.py), line 671) — The problem's last SHOWN check row, or None.
+- `run_check(vault: Any, repository: Repository, *, workbench_session_id: str, submission_id: str, item: Any, steps: Sequence[hint_workbench.WorkbenchStep], client: Any | None=None, sandbox_run: Callable[..., Any] | None=None, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None, symbolic_now: Callable[[], bool] | None=None) -> CheckResult` ([source](../../../../../../src/learnloop/workbench/check.py), line 680) — Check the steps; the row is written prepared (``shown = 0``) and shown when the workbench receives it.
+- `check_view(row: Mapping[str, Any], steps: Sequence[hint_workbench.WorkbenchStep], *, symbolic_enabled: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/check.py), line 790) — What the workbench shows of a check (no map node or route: the map contains the solution and reaches the learner only through hints).
 
 ### Module constants
 
-- `ROUTE_TASK` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 70)
-- `OWNER_KIND` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 71)
-- `PROMPT_VERSION` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 72)
-- `ENVELOPE` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 73)
-- `ENVELOPE_OWNER_KINDS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 75)
-- `MODELS_ENV` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 78)
-- `VERDICTS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 79)
-- `_CAPS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 81)
-- `STEP_CHARS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 82)
-- `MARKS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 87)
-- `METHOD_LABELS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 90)
-- `NEUTRAL_REASON` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 92)
-- `_INSTRUCTIONS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 155)
-- `LEDGER_TASK` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 564)
-- `LEDGER_TASK_SYMBOLIC` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 565)
+- `ROUTE_TASK` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 72)
+- `OWNER_KIND` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 73)
+- `PROMPT_VERSION` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 74)
+- `ENVELOPE` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 75)
+- `ENVELOPE_OWNER_KINDS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 77)
+- `MODELS_ENV` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 80)
+- `VERDICTS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 81)
+- `_CAPS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 83)
+- `STEP_CHARS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 84)
+- `MARKS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 89)
+- `METHOD_LABELS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 92)
+- `NEUTRAL_REASON` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 94)
+- `_INSTRUCTIONS` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 157)
+- `LEDGER_TASK` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 588)
+- `LEDGER_TASK_SYMBOLIC` ([src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py), line 589)
 
 ### Explicit exports
 
@@ -134,12 +134,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_squash(text: str) -> str` ([source](../../../../../../src/learnloop/workbench/check.py), line 314)
-- `_leaks(text: str, item: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/check.py), line 334)
-- `_claim(index: int, transformation: Any, text: str, earlier: Sequence[hint_workbench.WorkbenchStep], problem_text: str, names_context: Sequence[str]=()) -> symbolic.SymbolicClaim` ([source](../../../../../../src/learnloop/workbench/check.py), line 459) — Fix round 3 (the orchestrator's ruling on F3): what is checked is ``text``, the learner's own writing, parsed from its LaTeX in the sandbox (:mod:`learnloop.workbench.symbolic`).
-- `_switch_now(vault: Any, symbolic_now: Callable[[], bool] | None) -> bool` ([source](../../../../../../src/learnloop/workbench/check.py), line 496) — Fix round 13: ``workbench.symbolic_checks_enabled`` NOW: the caller's live reader (the sidecar's current vault, after any reload), else this vault's; an unreadable switch is off.
-- `_step_of(entry: str) -> str | None` ([source](../../../../../../src/learnloop/workbench/check.py), line 568) — The step number a ``dropped`` entry names (``kind:3``, ``kind:3->1``).
-- `_append_ledger(connection: Any, assist_id: str, rows: Sequence[Mapping[str, Any]], *, model: str | None, input_hash: str, created_at: str) -> None` ([source](../../../../../../src/learnloop/workbench/check.py), line 618)
+- `_squash(text: str) -> str` ([source](../../../../../../src/learnloop/workbench/check.py), line 338)
+- `_leaks(text: str, item: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/check.py), line 358)
+- `_claim(index: int, transformation: Any, text: str, earlier: Sequence[hint_workbench.WorkbenchStep], problem_text: str, names_context: Sequence[str]=()) -> symbolic.SymbolicClaim` ([source](../../../../../../src/learnloop/workbench/check.py), line 483) — Fix round 3 (the orchestrator's ruling on F3): what is checked is ``text``, the learner's own writing, parsed from its LaTeX in the sandbox (:mod:`learnloop.workbench.symbolic`).
+- `_switch_now(vault: Any, symbolic_now: Callable[[], bool] | None) -> bool` ([source](../../../../../../src/learnloop/workbench/check.py), line 520) — Fix round 13: ``workbench.symbolic_checks_enabled`` NOW: the caller's live reader (the sidecar's current vault, after any reload), else this vault's; an unreadable switch is off.
+- `_step_of(entry: str) -> str | None` ([source](../../../../../../src/learnloop/workbench/check.py), line 592) — The step number a ``dropped`` entry names (``kind:3``, ``kind:3->1``).
+- `_append_ledger(connection: Any, assist_id: str, rows: Sequence[Mapping[str, Any]], *, model: str | None, input_hash: str, created_at: str) -> None` ([source](../../../../../../src/learnloop/workbench/check.py), line 642)
 
 ## Who imports or calls it
 
@@ -160,6 +160,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `call_labels`, `content_key`; calls `call_labels`, `content_key`
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`, `spend_envelopes`; calls `SpendBudget`, `SpendCaps`, `spend_envelopes`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `render_structured_prompt`; calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
@@ -172,6 +173,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/source_retrieval/service_spend|learnloop.source_retrieval.service_spend]] — imports `SharedDailyEnvelope`, `midnight`; calls `SharedDailyEnvelope`, `midnight`
 - [[Reference/Modules/learnloop/symbolic_view|learnloop.symbolic_view]] — imports `verdict_records`; calls `verdict_records`
 - [[Reference/Modules/learnloop/vault/hashes|learnloop.vault.hashes]] — imports `practice_item_hash`; calls `practice_item_hash`
+- [[Reference/Modules/learnloop/workbench/answer_contracts|learnloop.workbench.answer_contracts]] — imports `check_contract`; calls `check_contract`
 - [[Reference/Modules/learnloop/workbench/symbolic|learnloop.workbench.symbolic]] — imports `module`; calls `SymbolicClaim`, `run_checks`
 
 ### Platform and third-party dependencies
@@ -192,6 +194,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_a_workbench_check_at_its_session_cap_sends_nothing`
+  - `test_explicit_unchecked_first_answer_keeps_prompt_and_receipt`
+  - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
+  - `test_workbench_accounting_identity_and_receipt_recovery`
+  - `test_workbench_correction_cannot_exceed_session_cap`
+  - `test_workbench_saved_answer_is_reused_free_without_the_contract`
 - [tests/test_reader_rw2b_fix5.py](../../../../../../tests/test_reader_rw2b_fix5.py) — direct import
   - `test_item3_the_snapshot_and_the_check_view_carry_a_full_text_fingerprint`
 - [tests/test_reader_rw2b_review.py](../../../../../../tests/test_reader_rw2b_review.py) — direct import

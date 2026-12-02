@@ -73,10 +73,10 @@ def test_a_vault_draw_commits_the_vault_item_and_records_it(tmp_path, monkeypatc
 
 
 def test_below_the_tag_nothing_is_drawn_and_the_receipt_is_the_predecessors(tmp_path, monkeypatch):
-    from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION
+    from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
 
     force_arm(monkeypatch, "generated")
-    lesson = DelayedLesson(tmp_path, [plan_turn], version=PROBE_ROUTER_FIXES_ALGORITHM_VERSION)
+    lesson = DelayedLesson(tmp_path, [plan_turn], version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
     assert lesson.rows("SELECT COUNT(*) FROM lesson_delayed_checks") == [(0,)]

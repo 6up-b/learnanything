@@ -132,6 +132,7 @@ Database triggers:
 - `tests/test_ingest_instrument_gates.py`
 - `tests/test_migrations.py`
 - `tests/test_p0_projection_cutover.py`
+- `tests/test_probe_held_release.py`
 - `tests/test_probe_router_continuation.py`
 - `tests/test_probe_router_replay.py`
 - `tests/test_rebuild_orchestrator.py`
@@ -141,7 +142,6 @@ Database triggers:
 - `tests/test_upgrades.py`
 - `tests/test_writer_fence.py`
 - `tests/test_canonical_projection_fold_skip.py`
-- `tests/test_contract_frontier_coverage.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

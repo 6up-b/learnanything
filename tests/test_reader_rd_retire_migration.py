@@ -42,7 +42,9 @@ def _downgraded(database: Path) -> None:
     with closing(sqlite3.connect(database)) as connection:
         connection.execute("PRAGMA foreign_keys = OFF")
         sql = _sql(connection)["desk_windows"]
-        old = sql.replace(f"{_KINDS}, 'preparing'", _KINDS)
+        old = sql.replace(f"{_KINDS}, 'preparing',\n    'reading_path'", _KINDS).replace(
+            f"{_KINDS}, 'preparing', 'reading_path'", _KINDS
+        ).replace(f"{_KINDS}, 'preparing'", _KINDS)
         assert old != sql
         connection.execute(old.replace('CREATE TABLE "desk_windows"', "CREATE TABLE desk_windows__undo", 1))
         connection.execute("INSERT INTO desk_windows__undo SELECT * FROM desk_windows")
@@ -80,7 +82,10 @@ def test_it_rebuilds_desk_windows_alone_and_keeps_every_row(tmp_path):
     assert set(after) == set(before)
     assert {name for name in before if before[name] != after[name]} == {"desk_windows"}
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as head:
-        assert after == _sql(head)
+        head_sql = _sql(head)
+        # Migration 277 (WB3) subsequently widened desk_windows.kind with 'reading_path'.
+        head_sql["desk_windows"] = head_sql["desk_windows"].replace(",\n    'reading_path'", "").replace(", 'reading_path'", "")
+        assert after == head_sql
 
 
 def test_a_preparing_window_names_its_source_alone(tmp_path):

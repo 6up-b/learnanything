@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.tsx) |
-| Source lines | 132 |
+| Source lines | 136 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/windows/_area|TypeScript/screens/desks/windows]] |
 | Refactor status | `ACTIVE` |
@@ -60,10 +60,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Internal implementation anchors
 
-- `const onTitle = useCallback((title: string)` — const, line 95
-- `const onReaderStatus = useCallback( (status:` — const, line 96
-- `const windowing = useMemo<ReaderWindowing>( ()` — const, line 102
-- `const initialSource = useMemo( ()` — const, line 107
+- `const onTitle = useCallback((title: string)` — const, line 98
+- `const onReaderStatus = useCallback( (status:` — const, line 99
+- `const windowing = useMemo<ReaderWindowing>( ()` — const, line 105
+- `const initialSource = useMemo( ()` — const, line 110
 
 ## Who imports or calls it
 
@@ -81,7 +81,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `ContentRefDto`, `SourceLibraryCard`
 - [[Reference/Desktop/TypeScript/screens/desks/pen/PenLayer|src/screens/desks/pen/PenLayer.tsx]] — import-or-re-export; imports `PenLayer`
-- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export; imports `ScopedSource`
+- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export; imports `ScopedSource`, `SourceFlowProps`
 - [[Reference/Desktop/TypeScript/screens/desks/source/types|src/screens/desks/source/types.ts]] — import-or-re-export; imports `PenSurface`, `ReaderLens`, `ReaderWindowing`, `WindowInquiry`
 - [[Reference/Desktop/TypeScript/screens/reader/YouTubeWatchPanel|src/screens/reader/YouTubeWatchPanel.tsx]] — import-or-re-export; imports `VideoExtras`
 - [[Reference/Desktop/TypeScript/screens/reader/readingPosition|src/screens/reader/readingPosition.ts]] — import-or-re-export; imports `ReadingPosition`

@@ -116,20 +116,20 @@ Indexes and uniqueness:
 - `tests/test_empty_first_build.py`
 - `tests/test_first_questions_arrive.py`
 - `tests/test_followup_contract_recovery.py`
+- `tests/test_generated_content_contracts.py`
 - `tests/test_glm_ocr.py`
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_hint_outcome.py`
 - `tests/test_ingestion_checkpoints.py`
 - `tests/test_model_work_checkpoints.py`
 - `tests/test_notes_linked.py`
+- `tests/test_path_contracts.py`
 - `tests/test_practice_index_dossiers.py`
 - `tests/test_practice_index_find.py`
 - `tests/test_reader_rw3b_protection.py`
 - `tests/test_recurrence_benchmarks.py`
 - `tests/test_source_append.py`
 - `tests/test_source_ingestion_v2lite.py`
-- `tests/test_source_set_synthesis.py`
-- `tests/test_synthesis_answer_reuse.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -349,6 +349,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_practice_information.py](../../../../../../tests/test_practice_information.py) — direct import
 - [tests/test_primed_sibling_clock.py](../../../../../../tests/test_primed_sibling_clock.py) — direct import
   - `test_a_sibling_answered_minutes_ago_by_the_given_clock_ranks_last`
+- [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
+  - `test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals`
 - [tests/test_probe_orchestration_remainder.py](../../../../../../tests/test_probe_orchestration_remainder.py) — direct import
 - [tests/test_probe_policy.py](../../../../../../tests/test_probe_policy.py) — direct import
   - `test_family_redundancy_penalty_after_observation_below_mvp_077`

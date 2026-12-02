@@ -76,12 +76,12 @@ def test_a_vault_without_a_generated_answer_writes_no_offset_row(tmp_path, monke
 
 
 def test_below_the_tag_a_generated_answer_moves_nothing(tmp_path, monkeypatch):
-    from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION
+    from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
     from tests.helpers import set_algorithm_version
 
     lesson, check = _ready(tmp_path, monkeypatch)
     _answer(lesson, check, right=True)
-    set_algorithm_version(lesson.paths, PROBE_ROUTER_FIXES_ALGORITHM_VERSION)
+    set_algorithm_version(lesson.paths, REVISED_PROBE_READING_ALGORITHM_VERSION)
     state = LW.replay_state(lesson.vault(), lesson.repository)
     assert state.source_offset_updates == 0 and state.source_offset_trace == []
 

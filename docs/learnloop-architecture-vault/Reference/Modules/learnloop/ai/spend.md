@@ -281,8 +281,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/diagnose_review_helpers.py](../../../../../../tests/diagnose_review_helpers.py) — direct import
 - [tests/graph_nomination_ingest_helpers.py](../../../../../../tests/graph_nomination_ingest_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/pf_generation_helpers.py](../../../../../../tests/pf_generation_helpers.py) — direct import
 - [tests/practice_index_find_helpers.py](../../../../../../tests/practice_index_find_helpers.py) — direct import
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/recurrence_benchmarks_helpers.py](../../../../../../tests/recurrence_benchmarks_helpers.py) — direct import
 - [tests/recurrence_commands_helpers.py](../../../../../../tests/recurrence_commands_helpers.py) — direct import
 - [tests/source_retrieval_tutor_helpers.py](../../../../../../tests/source_retrieval_tutor_helpers.py) — direct import
@@ -357,6 +359,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_followups_batch5_lesson.py](../../../../../../tests/test_followups_batch5_lesson.py) — direct import
   - `test_e_the_figures_daily_budget_refusing_a_visual_leaves_the_lesson_open`
   - `test_e_the_visual_builder_decides_by_the_lesson_gate_alone`
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract`
+  - `test_actual_usage_exhausts_original_budget_before_correction`
+  - `test_blank_prerequisite_is_corrected_before_creation`
+  - `test_cancellation_before_reask_sends_nothing_more`
+  - `test_enclosing_physical_gate_still_refuses_cancelled_correction`
+  - `test_prerequisite_retry_cap_refuses_second_request`
+  - `test_prerequisite_without_asking_objective_does_not_owe_edge_prose`
+  - `test_provider_schema_repairs_keep_their_own_rule_and_original_budget`
 - [tests/test_glm_ocr.py](../../../../../../tests/test_glm_ocr.py) — direct import
   - `test_429_and_5xx_retry_with_their_own_admission_and_receipt`
   - `test_auto_falls_back_on_a_glm_failure_but_never_past_a_refusal`
@@ -394,6 +405,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_output_budget.py](../../../../../../tests/test_output_budget.py) — direct import
   - `test_paid_calls_fail_on_a_second_truncation`
   - `test_paid_calls_retry_a_truncation_once_at_double_the_admitted_budget`
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_failed_correction_preserves_failure_and_existing_retry_cap`
+  - `test_refused_correction_uses_no_new_budget`
 - [tests/test_pf_generation.py](../../../../../../tests/test_pf_generation.py) — direct import
   - `test_codex_routes_run_on_the_subscription_with_estimated_only_cost`
   - `test_metered_unknown_price_and_caps_fail_closed_before_any_call`
@@ -433,6 +447,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_metered_calls_carry_their_admitted_output_limit`
   - `test_metered_output_limit_reaches_the_provider_request_and_its_repair`
   - `test_metered_routes_fail_closed_without_a_price`
+- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_schema_repair_remains_independent_and_receipted`
 - [tests/test_project_probes.py](../../../../../../tests/test_project_probes.py) — direct import
 - [tests/test_project_report.py](../../../../../../tests/test_project_report.py) — direct import
 - [tests/test_query_student.py](../../../../../../tests/test_query_student.py) — direct import

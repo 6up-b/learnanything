@@ -50,7 +50,7 @@ svg.desk-pen-ink .stroke.strike { stroke: #a83a2b; opacity: .6; }
 /* Each ink line sits on its own rule (the mockup's 52 px rules, one under each line with its reading); the dot grid
  * covers the paper instead. */
 .desk-pads .handpad .pb.k-ink { border-bottom: 1px solid #dfe6f2; border-radius: 0; }
-.desk-pads .handpad.dotted { background: radial-gradient(#cfd6e2 1px, transparent 1.4px) 0 0 / 18px 18px, #fdfdfc; }
+.desk-pads .handpad.dotted { background: radial-gradient(#cfd6e2 1px, transparent 1.4px) 0 0 / 18px 18px, var(--desk-pad-paper); }
 .desk-pads .handpad.dotted .pb.k-ink { border-bottom-color: transparent; }
 .desk-shell.pen-mode .desk-pads .desk-ink-surface { cursor: crosshair; }
 .desk-pads .desk-ink-strokes { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }

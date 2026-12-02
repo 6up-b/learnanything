@@ -97,6 +97,7 @@ from learnloop.diagnosis.text_gaps.judges import (
     ask_needed,
     decider_kind,
     draft_prerequisite,
+    prerequisite_draft_contract,
     log_reading,
     needed_context,
     query_vector,
@@ -630,6 +631,15 @@ def _create(
 ) -> actions.ActionOutcome:
     config = vault.config.learner_text_gaps
     created = dict(progress.get("created") or {})
+    if created.get("draft"):
+        from learnloop.ai.structured_contracts import first_failure
+
+        saved = PrerequisiteDraft.model_validate(created["draft"])
+        if first_failure(prerequisite_draft_contract(owes_edge=text.anchor in vault.learning_objects), saved):
+            # A creation may already have written some entities under these
+            # IDs; replacing its saved draft could leave inconsistent content.
+            detail["reason"] = "draft_failed: AIInvalidOutput"
+            return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
     if not created.get("draft"):
         if reading is None:
             raise ValueError("a creation without a recorded draft needs its reading")

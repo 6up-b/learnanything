@@ -166,3 +166,22 @@ names in the job module. Golden regenerated with its writer by the tag alone: `t
 the vault's tag). Assertions changed: `test_teacher_te2_migration.py::test_the_head_fixture_holds_248_in_rollback_mode`
 expects 278's widened CHECK text (`'lesson', 'lesson_delayed'`); every other edited assertion only moved by the tag
 or the new objects.
+
+## The merge with origin/main (`a7810f08a6`: mvp-0.79, migration 277), 2026-12-02
+
+- **The tag** follows mvp-0.79 in its three places (`SUCCESSOR_CHAIN`, `UPGRADES`, `tests/test_upgrades.py`'s
+  `EXPECTED_ACTIVATIONS`, whose mvp-0.80 row is kept). The "below the tag" tests now run at mvp-0.79
+  (`REVISED_PROBE_READING_ALGORITHM_VERSION`), the immediate predecessor.
+- **Chain-pin tests:** main's side taken, then shifted for mvp-0.80 by a script (each `SUCCESSOR_CHAIN[-n…]` the
+  branch had shifted moves one further; a latest-tag literal `"mvp-0.79"` becomes `"mvp-0.80"`; a version set or tail
+  tuple ending at mvp-0.79 gains `"mvp-0.80"`; `TE6_ADDED_OBJECTS` joins main's `WB3_ADDED_OBJECTS` in the 13 earlier
+  migrations' "nothing else" diffs, `TE6_ALTERED_TABLES` in `test_ad23_migration.py`). By hand:
+  `test_probe_router_fixes_mvp077.py` and main's `test_probe_held_release.py` (the mvp-0.79 tag is no longer last),
+  `test_teacher_te1_successor.py`'s tail tuple. Each still pins the same tags.
+- **Migration 278** re-applied on origin/main's tracked 277 file (README section; the branch's 276-based binary
+  discarded); `test_migrations.py`'s contiguity test passes now.
+- **Goldens and pins that carry the tag**, regenerated with their writers: the same nine identity pins as before
+  (`--write`), `placement_stored_misses.json` (`LEARNLOOP_WRITE_GOLDEN=1`), `tests/fixtures/diagnosis_journey_golden.json`
+  (`DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`; the first TE6 commit left it at mvp-0.77: it is a `slow` test and was not in the
+  targeted run), and by hand the `upgrade --to` default in `tests/cli_surface.json` and the `algorithm_version` line of
+  `tests/goldens/effective_defaults.toml` (TE6-2: the snapshot's writer depends on the extras installed).

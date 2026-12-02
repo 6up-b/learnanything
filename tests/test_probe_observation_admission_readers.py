@@ -32,7 +32,9 @@ READERS: dict[str, tuple[int, str]] = {
         8, "storage, and the stored qualifying counts and attempt ids that effective_qualifying_total reads below and "
            "re-reads at the tag"),
     "src/learnloop/held_grades.py": (3, "the held-grade overlay beneath the effective view (a held grade updates nothing)"),
-    "src/learnloop/diagnosis/probe_episodes.py": (9, "defines the effective view, its posterior and its counts"),
+    # 13 from mvp-0.79: the effective view's revised reading (revised_observation_row: a held-at-writing or updating
+    # row is read again, and the revised row updates belief) and the as-of reader's comparison of stored and effective.
+    "src/learnloop/diagnosis/probe_episodes.py": (13, "defines the effective view, its posterior and its counts"),
     "src/learnloop/diagnosis/probe_evidence.py": (4, "the live writer: sets the flags it records (the receipt)"),
     "src/learnloop/diagnosis/probe_completion.py": (3, _EFFECTIVE),
     "src/learnloop/diagnosis/probe_blocks.py": (2, _EFFECTIVE),

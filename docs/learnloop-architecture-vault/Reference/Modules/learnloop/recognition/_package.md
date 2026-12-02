@@ -9,6 +9,7 @@ source_paths:
   - "src/learnloop/recognition/cue.py"
   - "src/learnloop/recognition/ledger.py"
   - "src/learnloop/recognition/report.py"
+  - "src/learnloop/recognition/setup_only.py"
 generated: true
 generated_at: "2026-11-02"
 package: "learnloop.recognition"
@@ -49,6 +50,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/recognition/cue|learnloop.recognition.cue]] | [[Reference/Modules/learnloop/recognition/cue#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/recognition/ledger|learnloop.recognition.ledger]] | [[Reference/Modules/learnloop/recognition/ledger#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/recognition/report|learnloop.recognition.report]] | [[Reference/Modules/learnloop/recognition/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/recognition/setup_only|learnloop.recognition.setup_only]] | [[Reference/Modules/learnloop/recognition/setup_only#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 
 ## Cross-package dependencies
 
@@ -62,6 +64,7 @@ For system intent, use [[Architecture Overview]].
 
 ### Packages that import this package
 
+- [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] — 1 static module edge
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 1 static module edge
 
 ### Dependency neighborhood
@@ -72,12 +75,14 @@ This diagram compresses package-level static imports; edge labels are distinct m
 flowchart LR
     center["learnloop.recognition"]
     n_learnloop["learnloop"]
+    n_learnloop_daily_plan_adherence["learnloop.daily_plan.adherence"]
     n_learnloop_data_capture["learnloop.data_capture"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_learner["learnloop.learner"]
     n_learnloop_ops["learnloop.ops"]
     n_learnloop_router_objective["learnloop.router_objective"]
     center -->|1| n_learnloop
+    n_learnloop_daily_plan_adherence -->|1| center
     center -->|1| n_learnloop_data_capture
     center -->|1| n_learnloop_db_stores
     center -->|1| n_learnloop_learner

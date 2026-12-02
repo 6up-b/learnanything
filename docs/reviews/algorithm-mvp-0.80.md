@@ -1,12 +1,11 @@
 # mvp-0.80: generated delayed retention checks (teacher v2 TE6)
 
-The successor of mvp-0.77 for teacher v2 TE6 (spec `docs/specs/spec_teacher_v2.md` §7.2-§7.3; record
-`docs/reviews/teacher-te6.md`). The tag was reserved for this branch while mvp-0.78 and mvp-0.79 land first on other
-branches: one constant (`DELAYED_GENERATED_ALGORITHM_VERSION` in `algorithm_versions.py`, read through
-`delayed_generated_on`), one upgrade row (`ops/upgrades.py`: an idempotent projection) and one test row
-(`tests/test_upgrades.py`), each marked as the merge point where the two earlier tags go above it. Migration 278
-(`278_teacher_te6_delayed_generated.sql`; 277 is the other branch's). Below the tag every answer and every stored byte
-is mvp-0.77's.
+The successor of mvp-0.79 for teacher v2 TE6 (spec `docs/specs/spec_teacher_v2.md` §7.2-§7.3; record
+`docs/reviews/teacher-te6.md`). Built on mvp-0.77 under its reserved name while mvp-0.78 (WB3) and mvp-0.79 (K9.17)
+landed first; merged onto them with one constant (`DELAYED_GENERATED_ALGORITHM_VERSION` in `algorithm_versions.py`,
+read through `delayed_generated_on`) last in `SUCCESSOR_CHAIN`, one upgrade row (`ops/upgrades.py`: an idempotent
+projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migration 278
+(`278_teacher_te6_delayed_generated.sql`) on 277. Below the tag every answer and every stored byte is mvp-0.79's.
 
 ## What changes at the tag
 
@@ -52,7 +51,7 @@ applied by the vault's normal migration step before the activation.
 ## Both sides, tested
 
 - `tests/test_teacher_te6_delayed_generated.py::test_below_the_tag_nothing_is_drawn_and_the_receipt_is_the_predecessors`:
-  at mvp-0.77 a lesson that lands and closes writes no ledger row and no job, and its receipt entries carry none of
+  at mvp-0.79 a lesson that lands and closes writes no ledger row and no job, and its receipt entries carry none of
   `source`, `draw`, `state`.
 - `tests/test_teacher_te6_delayed_evidence.py::test_below_the_tag_a_generated_answer_moves_nothing` and
   `::test_a_vault_without_a_generated_answer_writes_no_offset_row`.

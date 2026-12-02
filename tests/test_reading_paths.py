@@ -313,21 +313,32 @@ def test_assumed_stands_only_with_an_open_assumption_row(path_vault):
     assert fake.calls == 2 and _labels(view)["sec_spectral"] == "core"
 
 
-def test_unknown_labels_and_sections_the_model_left_out_are_core_and_unknown_ids_are_dropped(path_vault):
+def test_unknown_labels_stay_core_and_incomplete_coverage_is_corrected(path_vault):
     paths, repository, _spans, _clock = path_vault
 
     class Odd(PathJudgeFake):
         def complete(self, request):
             answer = super().complete(request)
+            if self.calls > 1:
+                return answer
             sections = [entry for entry in answer.sections if entry.section_id != "sec_diag"]
             sections[0] = type(sections[0])(section_id=sections[0].section_id, label="essential", reason="x")
             sections.append(type(sections[0])(section_id="sec_nowhere", label="core", reason="y"))
             return type(answer)(sections=sections)
 
-    view = _depth(_ctx(paths, Odd()))
+    fake = Odd()
+    view = _depth(_ctx(paths, fake))
+    assert fake.calls == 2
     assert _labels(view) == {"sec_eigen": "core", "sec_spectral": "core", "sec_diag": "core", "sec_history": "core"}
     assert {row[0] for row in _rows(repository, "SELECT section_id FROM reader_path_sections")} == {
         "sec_eigen", "sec_spectral", "sec_diag", "sec_history"}
+    inputs = RP.path_inputs(load_vault(paths.root), repository, EXT)
+    raw = RP.ReadingPathOutputV1(sections=[
+        RP.SectionVerdict(section_id="sec_eigen", label="essential", reason="x"),
+        RP.SectionVerdict(section_id="sec_nowhere", label="core", reason="y"),
+    ])
+    assert {v.section_id: v.label for v in RP.validate(raw, inputs)} == {
+        "sec_eigen": "core", "sec_spectral": "core", "sec_diag": "core", "sec_history": "core"}
 
 
 def test_honest_label_is_pure_and_total():

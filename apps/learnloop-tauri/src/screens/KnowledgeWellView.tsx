@@ -288,7 +288,10 @@ export function KnowledgeWellView({
   onPin,
   onInspect,
   width,
-  height
+  height,
+  deltaBeforeDepths,
+  newlyDemonstratedIds,
+  highlightedFacetIds
 }: {
   field: KnowledgeFacetField;
   decay?: DecayPressureDto | null;
@@ -301,6 +304,12 @@ export function KnowledgeWellView({
   /** Pane size in CSS pixels; omitted falls back to the design framing. */
   width?: number;
   height?: number;
+  /** Optional 7d/30d before-depth map per facet id for Delta ghost rings (WB3 KM). */
+  deltaBeforeDepths?: ReadonlyMap<string, number> | Record<string, number> | null;
+  /** Optional set/list of facet ids newly flipped ◌ -> ● in the delta window (double ring). */
+  newlyDemonstratedIds?: ReadonlySet<string> | readonly string[] | null;
+  /** Optional highlight filter (Active Goal/Quest scope or ↑ Prereqs / ↓ Unlocks cone). */
+  highlightedFacetIds?: ReadonlySet<string> | readonly string[] | null;
 }) {
   const W = width && width > 0 ? width : DEFAULT_W;
   const H = height && height > 0 ? height : DEFAULT_H;
@@ -315,6 +324,27 @@ export function KnowledgeWellView({
   const zoom = useScrollZoom({ viewWidth: W, centerX: CX, centerY: CY, contentRadius: SCALE, onInteract: pauseDrift });
   const states = useMemo(() => buildStates(field, decay), [field, decay]);
   const geometry = useMemo(() => buildGeometry(states), [states]);
+  const highlightSet = useMemo<ReadonlySet<string> | null>(() => {
+    if (!highlightedFacetIds) return null;
+    return highlightedFacetIds instanceof Set ? highlightedFacetIds : new Set(highlightedFacetIds);
+  }, [highlightedFacetIds]);
+  const newlyDemoSet = useMemo<ReadonlySet<string>>(() => {
+    if (!newlyDemonstratedIds) return new Set();
+    return newlyDemonstratedIds instanceof Set ? newlyDemonstratedIds : new Set(newlyDemonstratedIds);
+  }, [newlyDemonstratedIds]);
+  const beforeDepthOf = (facetId: string): number | null => {
+    if (!deltaBeforeDepths) return null;
+    if (deltaBeforeDepths instanceof Map) {
+      const v = deltaBeforeDepths.get(facetId);
+      return typeof v === "number" ? v : null;
+    }
+    const v = (deltaBeforeDepths as Record<string, number>)[facetId];
+    return typeof v === "number" ? v : null;
+  };
+  const meanEffectiveDepth = useMemo(
+    () => (states.length ? states.reduce((sum, s) => sum + s.effectiveDepth, 0) / states.length : 0),
+    [states]
+  );
 
   const view = { cx: CX + zoom.panX, cy: CY + zoom.panY, scale: SCALE * zoom.k, persp: 5.4 };
   const proj = (p: V3) => project(p.x, p.y, p.z, cam, view);
@@ -484,15 +514,16 @@ export function KnowledgeWellView({
       {geometry.spokes.map((spoke, i) => {
         const s = states[i];
         const isActive = s.point.id === selected;
+        const dimmed = highlightSet !== null && !highlightSet.has(s.point.id);
         return (
-          <g key={`spoke-${s.point.id}`}>
+          <g key={`spoke-${s.point.id}`} data-cone-dimmed={dimmed ? "true" : undefined}>
             <path
               d={polyPath(spoke.map(proj))}
               fill="none"
               stroke={isActive ? COLOR.amber : COLOR.borderStrong}
               strokeWidth={isActive ? 1.4 : 0.85}
               strokeDasharray={s.noHistory ? "3 4" : undefined}
-              opacity={isActive ? 0.95 : s.noHistory ? 0.5 : 0.68}
+              opacity={dimmed ? 0.18 : isActive ? 0.95 : s.noHistory ? 0.5 : 0.68}
               style={{ transition: EASE }}
             />
             {/* Wide invisible hit path so the whole wire selects the facet. */}
@@ -516,6 +547,7 @@ export function KnowledgeWellView({
           before decay pulled it toward flat. Cyan = the Ready channel. */}
       {geometry.ghosts.map((ghost, i) => {
         const point = states[i].point;
+        const dimmed = highlightSet !== null && !highlightSet.has(point.id);
         return ghost && !point.untested ? (
           <circle
             key={`ghost-${states[i].point.id}`}
@@ -526,12 +558,48 @@ export function KnowledgeWellView({
             stroke={COLOR.cyan}
             strokeWidth={0.9}
             strokeDasharray="4 3"
-            opacity={0.5}
+            opacity={dimmed ? 0.14 : 0.5}
           >
             <title>{`${point.title}\nrelaxing toward flat — was ${Math.round(point.readyGhost * 100)}%, now Ready ${Math.round(point.ready * 100)}%`}</title>
           </circle>
         ) : null;
       })}
+
+      {/* Delta (7d / 30d) before-depth ghost rings (WB3 KM): shows where basins sat
+          at the start of the selected delta window vs. today. */}
+      {deltaBeforeDepths
+        ? states.map((s) => {
+            const before = beforeDepthOf(s.point.id);
+            if (before == null || Math.abs(s.effectiveDepth - before) < 0.01) return null;
+            const dimmed = highlightSet !== null && !highlightSet.has(s.point.id);
+            const ghostPos: V3 = {
+              x: BEAD_R * Math.cos(s.angle),
+              y: BEAD_R * Math.sin(s.angle),
+              z:
+                -DEPTH *
+                  (meanEffectiveDepth + (clamp01(before) - meanEffectiveDepth) * smooth(clamp01(BEAD_R / CENTER_BLEND))) *
+                  Math.pow(1 - BEAD_R, PROFILE_POW) +
+                0.012
+            };
+            const gp = proj(ghostPos);
+            return (
+              <circle
+                key={`delta-ghost-${s.point.id}`}
+                data-delta-ghost={s.point.id}
+                cx={gp.x}
+                cy={gp.y}
+                r={5.2 * gp.k}
+                fill="none"
+                stroke={COLOR.amber}
+                strokeWidth={0.9}
+                strokeDasharray="2 2"
+                opacity={dimmed ? 0.14 : 0.55}
+              >
+                <title>{`${s.point.title}\nbefore-depth ${Math.round(before * 100)}% → now ${Math.round(s.effectiveDepth * 100)}%`}</title>
+              </circle>
+            );
+          })
+        : null}
 
       {/* Anchor beads at the well bottoms — the DISCRETE Demonstrated channel.
           Filled green bead = demonstrated; hollow cyan ring = predicted but not
@@ -543,7 +611,9 @@ export function KnowledgeWellView({
         const s = states[i];
         const p = proj(geometry.beads[i]);
         const isActive = s.point.id === selected;
-        const fade = depthFade(p.depth, 0.6, 1);
+        const dimmed = highlightSet !== null && !highlightSet.has(s.point.id);
+        const fade = dimmed ? 0.22 : depthFade(p.depth, 0.6, 1);
+        const isNewlyDemonstrated = newlyDemoSet.has(s.point.id);
         const size = (isActive ? 5 : 3.8) * p.k * zoom.markerScale;
         const hit = 11 * zoom.markerScale;
         const tooltip =
@@ -629,14 +699,28 @@ export function KnowledgeWellView({
               <circle cx={p.x} cy={p.y} r={size + 5.5} fill="none" stroke={COLOR.purpleText} strokeWidth={0.9} strokeDasharray={ASSUMED_DASH} />
             ) : null}
             {s.demonstrated ? (
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={size}
-                fill={COLOR.green}
-                stroke={isActive ? COLOR.text : COLOR.bg}
-                strokeWidth={1}
-              />
+              <>
+                {isNewlyDemonstrated ? (
+                  <circle
+                    data-newly-demonstrated={s.point.id}
+                    cx={p.x}
+                    cy={p.y}
+                    r={size + 3.2}
+                    fill="none"
+                    stroke={COLOR.green}
+                    strokeWidth={1.1}
+                    opacity={0.9}
+                  />
+                ) : null}
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={size}
+                  fill={COLOR.green}
+                  stroke={isActive ? COLOR.text : COLOR.bg}
+                  strokeWidth={1}
+                />
+              </>
             ) : s.instructed ? (
               // Hollow (nothing demonstrated) inside a SEGMENTED ring: the
               // broken ring is the pending measurement, and the bead stays
@@ -682,11 +766,12 @@ export function KnowledgeWellView({
         const s = states[i];
         const p = proj(pos);
         const isActive = s.point.id === selected;
+        const dimmed = highlightSet !== null && !highlightSet.has(s.point.id);
         const anchor = Math.abs(p.x - CX) < 14 ? "middle" : p.x > CX ? "start" : "end";
         const lines = labelLines(s.point.id);
         const LINE_H = 12;
         const blockShift = p.y > CY + 10 ? 4 : -((lines.length - 1) * LINE_H) / 2;
-        const fade = depthFade(p.depth, 0.55, 1);
+        const fade = dimmed ? 0.24 : depthFade(p.depth, 0.55, 1);
         return (
           <g
             key={`label-${s.point.id}`}

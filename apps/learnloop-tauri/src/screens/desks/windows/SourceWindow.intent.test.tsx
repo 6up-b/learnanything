@@ -2,7 +2,7 @@
 // active reading: inside source windows"): every routed action has a destination the learner sees without a Guide or
 // Notes panel. An ask goes to the desk's companion, asked at once in the routed answer mode; an active-reading
 // question shows under the passages it is about, in the window; "what matters here?" opens the reading's guide.
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { answers, inputsOf, memoryStorage, mountRealDesk, oneDesk, resetSidecar, settleDesk } from "../../../fixtures/desks/realDesk";
 import { FIXTURE_SOURCES } from "../../../fixtures/desks/sources";
@@ -97,12 +97,12 @@ it("an active-reading question shows in the window, under the passages it is abo
   expect(within(winEl()).queryByRole("region", { name: "let me try the next step" })).toBeNull();
 });
 
-it("“what matters here?” opens the reading's own path in the window, on a desk with no goal", async () => {
+it("“what matters here?” opens the reading's path map on a desk with no goal", async () => {
   answers.set("reader_reading_path", () => ({ extractionId: book.extractionId, status: "ask_depth", depth: null, depths: [], goal: null, sections: [], next: null }));
   const { desk, box } = await openAndSelect();
   await choose(box, "what matters here?");
   await settleDesk(0, 6);
-  expect(within(winEl()).getByRole("region", { name: "the reading's guide" })).toBeTruthy();
+  expect(screen.getByRole("dialog", { name: "Reading path" })).toBeTruthy();
   expect(inputsOf("reader_reading_path")[0]).toMatchObject({ extractionId: book.extractionId });
   void desk;
 });

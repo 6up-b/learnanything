@@ -38,6 +38,8 @@ from learnloop.algorithm_versions import (
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     DELAYED_GENERATED_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
+    WB3_ALGORITHM_VERSION,
     LESSON_WEIGHT_CURVES_ALGORITHM_VERSION,
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
@@ -63,6 +65,7 @@ from learnloop.ops.upgrades import (
     idempotent_projection,
     legacy_lifecycle_inputs_then_rebuild,
     legacy_mastery_seeds_then_rebuild,
+    revised_probe_beliefs_then_rebuild,
     legacy_order_then_rebuild,
     targets,
     upgrade,
@@ -97,7 +100,8 @@ EXPECTED_ACTIVATIONS = {
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION: whole_vault_rebuild,
     OUTCOME_FIXES_ALGORITHM_VERSION: whole_vault_rebuild,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION: idempotent_projection,
-    # Merge point: the mvp-0.78 and mvp-0.79 rows go above this one.
+    WB3_ALGORITHM_VERSION: idempotent_projection,
+    REVISED_PROBE_READING_ALGORITHM_VERSION: revised_probe_beliefs_then_rebuild,
     DELAYED_GENERATED_ALGORITHM_VERSION: idempotent_projection,
 }
 

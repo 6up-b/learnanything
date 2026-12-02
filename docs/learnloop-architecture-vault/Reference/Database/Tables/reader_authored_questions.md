@@ -148,7 +148,9 @@ Indexes and uniqueness:
 - `tests/test_data_capture_codex_rereview.py`
 - `tests/test_f1_schema_facts.py`
 - `tests/test_figure_predictions.py`
+- `tests/test_generated_content_contracts.py`
 - `tests/test_learner_text_source_widening.py`
+- `tests/test_phone_dose_protection.py`
 - `tests/test_reader_active_reading.py`
 - `tests/test_reader_passage_check.py`
 - `tests/test_reader_reconnect.py`
@@ -157,10 +159,8 @@ Indexes and uniqueness:
 - `tests/test_salience_firewall.py`
 - `tests/ad1_reading_opportunities_helpers.py`
 - `tests/ad23_contract_helpers.py`
+- `tests/protection_remaining_helpers.py`
 - `tests/test_ad1_reading_opportunities.py`
-- `tests/test_mobile_phone_contract.py`
-- `tests/test_mobile_v4_codex_review.py`
-- `tests/test_reader_quick_check.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

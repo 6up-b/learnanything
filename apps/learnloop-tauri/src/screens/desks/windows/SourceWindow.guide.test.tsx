@@ -2,7 +2,7 @@
 // path, callouts"): what has no margin or band home (the section's card with how far through it the learner is and
 // what to do near its break, finding the section in other books, the contents, a deliverable's slice for the book)
 // is the reading's guide, opened in the window with p on a desk with no goal, the Guide's own component.
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { answers, inputsOf, memoryStorage, mountRealDesk, oneDesk, resetSidecar, settleDesk } from "../../../fixtures/desks/realDesk";
 import { FIXTURE_SOURCES } from "../../../fixtures/desks/sources";
@@ -54,6 +54,8 @@ async function openGuide() {
   await settleDesk(0, 20);
   await waitFor(() => expect(winEl().querySelector(`[data-span-id="${book.extractionId}_s1_1"]`)).toBeTruthy());
   fireEvent.keyDown(window, { key: "p" });
+  const map = await screen.findByRole("dialog", { name: "Reading path" });
+  fireEvent.click(within(map).getByRole("button", { name: "Reading guide" }));
   return within(winEl()).findByRole("region", { name: "the reading's guide" });
 }
 

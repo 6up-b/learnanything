@@ -46,32 +46,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py) |
-| Source lines | 304 |
+| Source lines | 365 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class TeachBackSummary(WireModel)` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 62)
-- `summary_prompt(topic: str, result: str, transcript: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 69)
-- `grading_revision(connection: Any, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 102) — A fingerprint of the attempt's grade as it stands: its score, its latest blind grade record and its live (non-superseded) grading evidence.
-- `summarize(vault: Any, repository: Any, attempt_id: str, *, runtime: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 128) — Summarize one graded teach-back attempt and store it; returns the stored summary.
-- `summaries_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 208)
-- `schedule(vault: Any, sqlite_path: Any, attempt_id: str, *, runtime: Any=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 214) — Summarize a just-graded teach-back off the hot path (a daemon thread; inline in an inline runtime).
-- `summaries_for(connection: Any, learning_object_ids: Sequence[str], *, before: str, withheld: protection.Withheld, titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 243) — The card's typed evidence: summaries of teach-backs on these topics, made before ``before``.
+- `class TeachBackSummary(WireModel)` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 66)
+- `summary_prompt(topic: str, result: str, transcript: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 73)
+- `grading_revision(connection: Any, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 148) — A fingerprint of the attempt's grade as it stands: its score, its latest blind grade record and its live (non-superseded) grading evidence.
+- `summarize(vault: Any, repository: Any, attempt_id: str, *, runtime: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 174) — Summarize one graded teach-back attempt and store it; returns the stored summary.
+- `summaries_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 267)
+- `schedule(vault: Any, sqlite_path: Any, attempt_id: str, *, runtime: Any=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 273) — Summarize a just-graded teach-back off the hot path (a daemon thread; inline in an inline runtime).
+- `summaries_for(connection: Any, learning_object_ids: Sequence[str], *, before: str, withheld: protection.Withheld, titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 302) — The card's typed evidence: summaries of teach-backs on these topics, made before ``before``.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 48)
-- `PURPOSE` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 50)
-- `VERSION` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 51)
-- `CACHE_PREFIX` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 52)
-- `SECTION` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 53)
-- `MAX_POINTS` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 55)
-- `POINT_LIMIT` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 56)
-- `CARD_LIMIT` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 58)
-- `TIMEOUT_SECONDS` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 59)
+- `LOG` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 52)
+- `PURPOSE` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 54)
+- `VERSION` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 55)
+- `CACHE_PREFIX` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 56)
+- `SECTION` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 57)
+- `MAX_POINTS` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 59)
+- `POINT_LIMIT` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 60)
+- `CARD_LIMIT` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 62)
+- `TIMEOUT_SECONDS` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 63)
+- `SUMMARY_CONTRACT` ([src/learnloop/daily_plan/router_teach_back.py](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 99)
 
 ### Explicit exports
 
@@ -90,8 +91,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_clip(points: Sequence[str], limit: int) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 87)
-- `_result_word(correctness: Any) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 95)
+- `_clip(points: Sequence[str], limit: int) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 91)
+- `_usable_summary(summary: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 109)
+- `_request_summary(client: Any, prompt: str, key: str, *, started: float, admit: Callable[[], bool]) -> TeachBackSummary` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 117)
+- `_result_word(correctness: Any) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_teach_back.py), line 141)
 
 ## Who imports or calls it
 
@@ -105,8 +108,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`, `AITurnTimeout`; calls `AIInvalidOutput`, `AITurnTimeout`
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `is_subscription_transport`; calls `is_subscription_transport`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`, `first_failure`; calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`, `first_failure`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/daily_plan/policy|learnloop.daily_plan.policy]] — imports `mixture_active`; calls `mixture_active`
 - [[Reference/Modules/learnloop/daily_plan/router_runtime|learnloop.daily_plan.router_runtime]] — imports `LLM`, `SUMMARY_RECEIPT_OWNER`, `SpendRefused`, `_supports_isolation`, `default_runtime`; calls `_supports_isolation`, `default_runtime`
@@ -131,6 +136,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/summary_contract_helpers.py](../../../../../../tests/summary_contract_helpers.py) — direct import
 - [tests/test_mcp_c1a_landing.py](../../../../../../tests/test_mcp_c1a_landing.py) — direct import
   - `test_a_teach_back_on_an_item_a_cold_check_holds_is_never_summarized`
   - `test_no_reader_keeps_a_protection_of_its_own`
@@ -145,6 +151,21 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_exam_or_reserved_work_is_never_summarized`
   - `test_summaries_run_only_where_the_mixture_serves`
   - `test_the_summarizer_never_sees_the_rubric_or_a_reference_answer`
+- [tests/test_summary_contracts.py](../../../../../../tests/test_summary_contracts.py) — direct import
+  - `test_blank_transcript_owes_no_summary`
+  - `test_correction_reservation_includes_the_suffix`
+  - `test_correction_uses_one_deadline`
+  - `test_daily_budget_refuses_correction_before_physical_send`
+  - `test_empty_summary_is_corrected_before_saving`
+  - `test_failed_correction_uses_existing_no_summary_path`
+  - `test_old_empty_summary_never_enters_the_card`
+  - `test_one_nonempty_list_is_valid_and_first_request_keeps_its_identity`
+  - `test_points_outside_the_display_limits_do_not_make_an_empty_summary_usable`
+  - `test_protection_is_reread_before_correction`
+  - `test_regrade_between_requests_refuses_recovery`
+  - `test_saved_empty_summary_is_not_reused`
+  - `test_schema_repairs_have_their_own_rule_inside_the_same_guard`
+  - `test_two_empty_answers_do_not_save_or_send_a_third`
 
 ## Modification guidance
 

@@ -29,6 +29,7 @@
 from __future__ import annotations
 
 import tempfile
+import time
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass, replace
@@ -41,6 +42,9 @@ from learnloop.ai.output_budget import output_budget
 from learnloop.ai.isolation import ToolIsolation, isolation_mode, tool_isolation
 from learnloop.ai.routing import ready_client_for_task
 from learnloop.ai.spend import SpendBudget, SpendCaps, SpendEstimate
+from learnloop.ai.structured_contracts import (
+    Contract, ContractFailure, LastAnswer, RecoveryAllowance, checked_structured_call,
+)
 from learnloop.ai.transport import execute_structured_operation
 from learnloop.config import LearnLoopConfig
 from learnloop.projects.experiment_store import ProjectStore
@@ -353,6 +357,55 @@ class PaidCalls:
         candidates: int = 0,
         diff_id: str | None = None,
         disclosure: dict[str, Any] | None = None,
+        contract: Contract | None = None,
+        failure: Callable[[ContractFailure], BaseException] | None = None,
+    ) -> Any:
+        kwargs = dict(purpose=purpose, result_model=result_model, output_tokens=output_tokens,
+                      diff_id=diff_id, disclosure=disclosure)
+        if contract is None:
+            return self._send(route, prompt=prompt, candidates=candidates, **kwargs)
+        if failure is None:
+            raise ValueError("a project contract needs its stage's failure mapping")
+        seconds = getattr(getattr(route.client, "profile", None), "timeout_seconds", None)
+        deadline = time.monotonic() + float(seconds) if seconds is not None else None
+
+        def send(attempt, check):
+            sent_disclosure = disclosure
+            if attempt.ordinal and disclosure is not None:
+                sent_disclosure = {**disclosure, "bytes_sent": len(attempt.prompt.encode("utf-8"))}
+            return self._send(
+                route, **{**kwargs, "disclosure": sent_disclosure}, prompt=attempt.prompt,
+                candidates=candidates if not attempt.ordinal else 0, retry=bool(attempt.ordinal),
+                check=check, timeout_seconds=attempt.timeout_seconds if attempt.ordinal else None,
+            )
+
+        # Each send reserves against these same budgets; provider repairs keep
+        # their existing physical-request admission in the observer below.
+        try:
+            return checked_structured_call(
+                first_prompt=prompt, contract=contract, send=send,
+                recovery=RecoveryAllowance(admit=lambda: True,
+                                           remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+                checkpoint=None, failure=failure,
+            )
+        except LastAnswer as last:
+            # A stage whose failure hands back the last answer (last_answer_or) validates it itself, as before contracts.
+            return last.answer
+
+    def _send(
+        self,
+        route: ProjectRoute,
+        *,
+        purpose: str,
+        prompt: str,
+        result_model: type,
+        output_tokens: int,
+        candidates: int = 0,
+        diff_id: str | None = None,
+        disclosure: dict[str, Any] | None = None,
+        retry: bool = False,
+        check: Callable[[Any], Any] | None = None,
+        timeout_seconds: float | None = None,
     ) -> Any:
         from learnloop.projects.capture import estimate_tokens
 
@@ -374,11 +427,12 @@ class PaidCalls:
 
         with ExitStack() as stack:
             count_charge = stack.enter_context(
-                self.counts.request(SpendEstimate(calls=1, candidates=candidates, total_tokens=estimated_tokens, estimated_usd=0.0))
+                self.counts.request(SpendEstimate(calls=1, retries=int(retry), candidates=candidates,
+                                                 total_tokens=estimated_tokens, estimated_usd=0.0))
             )
             metered_charge = stack.enter_context(
                 nullcontext() if route.subscription else
-                self.metered.request(SpendEstimate(calls=1, total_tokens=estimated_tokens, estimated_usd=usd))
+                self.metered.request(SpendEstimate(calls=1, retries=int(retry), total_tokens=estimated_tokens, estimated_usd=usd))
             )
             retries = stack.enter_context(ExitStack())
             stack.enter_context(
@@ -431,7 +485,8 @@ class PaidCalls:
             try:
                 with observe_model_calls(observe):
                     result = execute_structured_operation(
-                        route.client, purpose=purpose, prompt=prompt, result_model=result_model
+                        route.client, purpose=purpose, prompt=prompt, result_model=result_model,
+                        check=check, timeout_seconds=timeout_seconds,
                     )
             finally:
                 usage = state["usage"] or state["root_usage"]

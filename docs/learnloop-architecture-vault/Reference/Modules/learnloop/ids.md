@@ -214,9 +214,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ops/pf_reports|learnloop.ops.pf_reports]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/pads/carried|learnloop.pads.carried]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/pads/ink|learnloop.pads.ink]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/pads/ink_transcribe|learnloop.pads.ink_transcribe]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/pads/lenses|learnloop.pads.lenses]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/pads/proposals|learnloop.pads.proposals]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/pads/salience|learnloop.pads.salience]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/placement/decisions|learnloop.placement.decisions]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/placement/field_receipts|learnloop.placement.field_receipts]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]] — imports `new_ulid`; statically calls `new_ulid`
@@ -226,6 +231,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/projects/experiment_store|learnloop.projects.experiment_store]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/projects/probes|learnloop.projects.probes]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/provenance|learnloop.provenance]] — imports `module`; statically calls `UlidStream`
+- [[Reference/Modules/learnloop/reader/flow_scaffolds|learnloop.reader.flow_scaffolds]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/reader/formula_dag|learnloop.reader.formula_dag]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/reader/reader_intent|learnloop.reader.reader_intent]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/reader/workbench|learnloop.reader.workbench]] — imports `new_ulid`; statically calls `new_ulid`
@@ -282,6 +289,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/handlers/passage_union|learnloop_sidecar.handlers.passage_union]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop_sidecar/handlers/reader_cue_discovery|learnloop_sidecar.handlers.reader_cue_discovery]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop_sidecar/handlers/search|learnloop_sidecar.handlers.search]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop_sidecar/handlers/source_flow|learnloop_sidecar.handlers.source_flow]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop_sidecar/handlers/source_service|learnloop_sidecar.handlers.source_service]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop_sidecar/handlers/video|learnloop_sidecar.handlers.video]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]] — imports `new_ulid`; statically calls `new_ulid`
@@ -306,7 +314,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]], [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] and 199 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]], [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] and 207 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

@@ -172,6 +172,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/helpers.py](../../../../../../tests/helpers.py) — direct import
 - [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — direct import
 - [tests/plan_first_transport_offer_grants_helpers.py](../../../../../../tests/plan_first_transport_offer_grants_helpers.py) — direct import
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/test_ad23_successor.py](../../../../../../tests/test_ad23_successor.py) — direct import
   - `test_every_new_key_is_a_classified_config_leaf`
   - `test_the_switches_compose`
@@ -230,6 +231,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_channel_doubt_never_inverts_direction_on_easy_items`
   - `test_interpretation_variance_broadens_not_blocks`
   - `test_soft_score_replaces_raw_fraction`
+- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
 - [tests/test_config_refactor.py](../../../../../../tests/test_config_refactor.py) — direct import
   - `test_canonical_transcription_route_wins_over_legacy_audio_input`
   - `test_config_responsibilities_have_canonical_module_owners`
@@ -282,6 +285,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_label_assembly`
   - `test_label_assembly_excludes_old_feature_semantics`
 - [tests/test_gate_score.py](../../../../../../tests/test_gate_score.py) — direct import
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_provider_schema_repairs_keep_their_own_rule_and_original_budget`
 - [tests/test_glm_ocr.py](../../../../../../tests/test_glm_ocr.py) — direct import
   - `test_r2_f3_the_z_ai_ok_names_only_z_ai`
   - `test_r2_f9_a_scan_offers_text_recognition_or_where_to_set_it_up`
@@ -358,6 +363,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_template_keeps_ai_comments_on_ai_and_no_project_jargon`
 - [tests/test_openrouter_client.py](../../../../../../tests/test_openrouter_client.py) — direct import
 - [tests/test_output_budget.py](../../../../../../tests/test_output_budget.py) — direct import
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_provider_schema_repairs_remain_separate_on_subscription`
 - [tests/test_pdf_extraction.py](../../../../../../tests/test_pdf_extraction.py) — direct import
   - `test_cache_key_excludes_api_key`
   - `test_explicit_marker_engine_requires_marker`
@@ -414,6 +421,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_metered_output_limit_reaches_the_provider_request_and_its_repair`
   - `test_project_grading_runs_at_high_effort_by_default`
   - `test_project_route_defaults_to_grading_then_active`
+- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_schema_repair_remains_independent_and_receipted`
 - [tests/test_project_hooks.py](../../../../../../tests/test_project_hooks.py) — direct import
   - `test_auto_sweep_is_throttled_at_plan_build`
   - `test_auto_sweep_never_raises`
@@ -492,6 +501,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_structured_contracts.py](../../../../../../tests/test_structured_contracts.py) — direct import
 - [tests/test_structured_transport_parity.py](../../../../../../tests/test_structured_transport_parity.py) — direct import
   - `test_chat_transport_executes_every_feature_operation`
+- [tests/test_summary_contracts.py](../../../../../../tests/test_summary_contracts.py) — direct import
+  - `test_schema_repairs_have_their_own_rule_inside_the_same_guard`
 - [tests/test_surprise.py](../../../../../../tests/test_surprise.py) — direct import
   - `test_fsrs_interval_factor_within_bounds`
 - [tests/test_surprise_forecast_scoring.py](../../../../../../tests/test_surprise_forecast_scoring.py) — direct import

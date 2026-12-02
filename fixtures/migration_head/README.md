@@ -7,19 +7,33 @@ through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.p
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
 
-## Teacher TE6's generated delayed checks (migration 278), `teacher/te6-generated-delayed-checks`, 2026-12-01
+## Teacher TE6's generated delayed checks (migration 278), `teacher/te6-generated-delayed-checks`, 2026-12-02
 
-Upgraded in place (no rename; base: the writer fence's further writes, head 276; 277 is claimed by a branch landing
-before this one and is absent here, which the runner allows) by the B1 procedure below:
+Upgraded in place (no rename; base: origin/main's tracked 277 file, blob `d301ffa66f`) by the B1 procedure below:
 `278_teacher_te6_delayed_generated.sql` (`followup_generation_jobs.kind` and `generated_probe_items.source` gain
 `lesson_delayed`, each table rebuilt with its index and append-only triggers recreated; the new append-only RECEIPT
 table `lesson_delayed_checks` with its index, its no-update and no-delete triggers and its writer-fence insert trigger)
-applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 276 file, outside the
+applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 277 file, outside the
 checkout, under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[278]` only; `wal_checkpoint(TRUNCATE)`
 (0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file
 removed and the copy written into its place with `backup_database`, no companion files. Both rebuilt tables were empty
-here; the only table whose rows changed is `schema_migrations` (gains 278). The file is 7,954,432 bytes. When 277
-lands first, this file is rebuilt from that branch's head the same way (apply `[278]` to its 277 file).
+here; the only table whose rows changed is `schema_migrations` (gains 278). The file is 8,105,984 bytes. (The branch's
+first build of 278 sat on 276 while 277 was another branch's; this one replaces it, rebuilt from main's 277 file when
+the branch merged origin/main.)
+
+## Reader Workbench v3, FormulaDAG & Daily Adherence (migration 277), `feat/workbench-v3-adherence`, 2026-12-01
+
+Upgraded in place (base: origin/main's tracked 276 file, blob `eb81ad34f3`, the same blob as the branch's base) by the
+B1 procedure below: `277_wb3_reader_workbench_v3_and_adherence.sql` (ten new tables: `source_symbol_defs`,
+`source_formula_dags`, `source_section_scaffolds`, `reading_path_section_passes`, `pad_block_syncs`, `pad_lenses`,
+`adherence_pause_days`, `session_cliffhangers`, `item_deferrals`, `attempt_reactions` with append-only guards and
+indexes; columns on `desks` and `companion_exchange_context`; widened CHECK constraints on `desk_windows`,
+`pad_block_versions` and `source_annotation_versions`) applied through `learnloop.db.migrate.apply_migrations` on a
+backup-API copy outside the checkout under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[277]` only;
+`wal_checkpoint(TRUNCATE)` (0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok,
+`foreign_key_check` empty; the tracked file removed and the copy written into its place with `backup_database`, no
+companion files. Rebuilt when the branch merged origin/main (the tag became mvp-0.78; the schema is unchanged): its
+`sqlite_master` is identical to the branch's first build of this file. The file is 8,097,792 bytes.
 
 ## The writer fence's further writes (migration 276), `refactor/writer-fence-round-2` (ledger WF-R2, WF-R6, WF-R8, WF-R9), 2026-11-25
 

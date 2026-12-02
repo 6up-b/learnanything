@@ -30,11 +30,13 @@ from dataclasses import dataclass, field
 import json
 import re
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any, Mapping
 
-from learnloop.ai.errors import AIOutputTruncated
+from learnloop.ai.errors import AIInvalidOutput, AIOutputTruncated
 from learnloop.ai.transport import StructuredTransport, execute_structured_operation
+from learnloop.ai.structured_contracts import Predicate, RecoveryAllowance, checked_structured_call
 from learnloop.content.authoring.ai_contracts import (
     FIGURE_ROLE_INSTRUCTIONS,
     ExerciseAuthoredItem,
@@ -129,22 +131,45 @@ def request_exercise_authoring(
             prompt=prompt,
             result_model=ExerciseAuthoring,
         )
-    while True:
-        try:
-            with admit(prompt, ExerciseAuthoring):
-                return execute_structured_operation(
-                    client,
-                    purpose="exercise_authoring",
-                    prompt=prompt,
-                    result_model=ExerciseAuthoring,
-                )
-        except AIOutputTruncated:
-            # Main's shared output-budget policy: a truncated draft is never
-            # accepted; the admission logs it and allows one retry at double
-            # the budget (admitted and reserved again), else it fails.
-            retry = getattr(admit, "after_truncation", None)
-            if retry is None or not retry():
-                raise
+    seconds = getattr(getattr(client, "profile", None), "timeout_seconds", None)
+    deadline = time.monotonic() + float(seconds) if seconds is not None else None
+
+    def send(attempt, check):
+        while True:
+            try:
+                with admit(attempt.prompt, ExerciseAuthoring):
+                    return execute_structured_operation(
+                        client, purpose="exercise_authoring", prompt=attempt.prompt,
+                        result_model=ExerciseAuthoring, check=check,
+                        timeout_seconds=attempt.timeout_seconds if attempt.ordinal else None,
+                    )
+            except AIOutputTruncated:
+                # The admission owns one truncation retry across both contract
+                # attempts; a correction must not reset its output allowance.
+                retry = getattr(admit, "after_truncation", None)
+                if retry is None or not retry():
+                    raise
+
+    return checked_structured_call(
+        first_prompt=prompt, contract=EXERCISE_AUTHORING_CONTRACT, send=send, checkpoint=None,
+        # send re-enters the import's admission with the corrected prompt;
+        # putting both sends inside one admission would undercount spend.
+        recovery=RecoveryAllowance(admit=lambda: True,
+                                   remaining_seconds=lambda: None if deadline is None else deadline - time.monotonic()),
+        failure=lambda failure: AIInvalidOutput("the model returned an invalid exercise response")
+        if failure.reason == "schema_failed" else ExerciseAuthoringError(
+            "the provider returned no authored exercises" if failure.predicate == "empty_exercises"
+            else "no exercise could be authored: no expected answer authored"
+        ),
+    )
+
+
+EXERCISE_AUTHORING_CONTRACT = (
+    Predicate("empty_exercises", lambda answer: bool(answer.items),
+              "Provide at least one authored exercise in items."),
+    Predicate("empty_exercise_keys", lambda answer: any(item.expected_answer_md.strip() for item in answer.items),
+              "Provide a non-blank expected_answer_md for an authored exercise."),
+)
 
 
 def _normalize(text: str) -> str:

@@ -865,6 +865,14 @@ class ProbeStoreMixin:
             ).fetchone()
         return _probe_observation_record(row) if row is not None else None
 
+    def probe_observation_attempt_ids(self) -> list[str]:
+        """Every attempt with an observation, oldest observation first (the upgrade to mvp-0.79 asks each whether a
+        later grading revision replaced its grade)."""
+
+        with self.connection() as connection:
+            rows = connection.execute("SELECT attempt_id FROM probe_observations ORDER BY created_at, id").fetchall()
+        return [str(row["attempt_id"]) for row in rows]
+
     def list_probe_episodes(self, *, statuses: tuple[str, ...] | None = None) -> list[ProbeEpisodeRecord]:
         """All episodes, oldest first, optionally filtered by status."""
 

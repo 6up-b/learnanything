@@ -12,7 +12,7 @@
 // reviewed TaskBlueprint placements appear as optional real-source quick checks;
 // the hard-coded demo question remains confined to the offline fixture.
 
-import { Fragment, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { api } from "../../../api/client";
@@ -56,6 +56,7 @@ import { AskRail } from "../../reader/AskRail";
 import { createTutorOfferStore } from "../../reader/TutorOffers";
 import { GuideRail, QuickChecks, SectionBoundaryOffer } from "../../reader/GuideRail";
 import { ReadingPathCard } from "../../reader/ReadingPathCard";
+import { useCheckHeld } from "../checks/holdContext";
 import { GuidePathSlot } from "../../reader/DeliverableSliceCard";
 import { readingPathRefreshKey } from "../../reader/readingPath";
 import { useReaderRecap } from "../../reader/useReaderRecap";
@@ -93,6 +94,13 @@ import { type PaneCaptureTarget, type SidePane, inSidePane, useSidePane } from "
 import { ALSO_COPY, AlsoInBooks, type AlsoPeekCrumb } from "../../reader/AlsoInBooks";
 import { WORKBENCH_COPY, problemTitle } from "../../workbench/stepModel";
 import { screenLeavesKey } from "../../../app/keymap";
+import { SymbolGlossPopover, type SymbolGlossEntry } from "./SymbolGlossPopover";
+import { FormulaDagCard, type FormulaDagNodeSpec, type FormulaDagPayload } from "./FormulaDagCard";
+import { FluidPeekCard, type FluidPeekData } from "./FluidPeekCard";
+import { PaperWeaverBridge, type BridgeConceptRef, type PaperWeaverBridgeData } from "./PaperWeaverBridge";
+import { PinStrip, type PinnedExcerpt } from "./PinStrip";
+import { ScimSkimBar, skimStyleForSpan, type SkimFacetKind, type SkimFacetTag } from "./ScimSkimBar";
+import { CheckpointSynthesis } from "./CheckpointSynthesis";
 import { selectionQuote } from "../../../render/mathSnippet";
 import { scrollIntoViewWithin } from "../../../components/scrollWithin";
 import { type AnnotationSegment, type MarginAnnotation, type ReaderSelection, askGroundingSpans, clip, groundingProtected, passageKeys, placedSpanIds, sectionWords, selectionNodes, selectionProtected } from "../../reader/readerShared";
@@ -207,6 +215,36 @@ interface IntentPane {
   region: { spanId: string; bbox: number[] } | null;
 }
 
+/** WB3 In-Text Flow Instruments & FormulaDAG optional props (FI1–FI6). */
+export interface SourceFlowProps {
+  pins?: PinnedExcerpt[];
+  onUnpin?: (spanId: string) => void;
+  bridge?: PaperWeaverBridgeData | null;
+  onBridgeConceptClick?: (concept: BridgeConceptRef) => void;
+  skimEnabled?: boolean;
+  skimFacets?: SkimFacetTag[];
+  skimCounts?: Partial<Record<SkimFacetKind, number>>;
+  activeSkimFacets?: ReadonlySet<SkimFacetKind>;
+  onToggleSkimFacet?: (facet: SkimFacetKind) => void;
+  onExitSkim?: () => void;
+  activeSymbolGloss?: { spanId: string; entry: SymbolGlossEntry } | null;
+  onOpenDag?: (entry: SymbolGlossEntry) => void;
+  onCloseSymbolGloss?: () => void;
+  openFormulaDags?: Record<string, FormulaDagPayload>;
+  liveDagValues?: Record<string, number | string>;
+  onPeekDagNode?: (nodeId: string, node: FormulaDagNodeSpec) => void;
+  onAskDagNode?: (nodeId: string, node: FormulaDagNodeSpec) => void;
+  onCloseFormulaDag?: (spanId: string) => void;
+  activeFluidPeek?: { anchorSpanId: string; peek: FluidPeekData } | null;
+  onCloseFluidPeek?: () => void;
+  onOpenPeekBeside?: (peek: FluidPeekData) => void;
+  onAskPeekCompanion?: (peek: FluidPeekData) => void;
+  checkpointSection?: { sectionId: string; sectionTitle?: string | null; endSpanId: string } | null;
+  onSaveCheckpoint?: (payload: { sectionId: string; text: string }) => void;
+  onCheckpointMic?: (sectionId: string) => void;
+  onSkipCheckpoint?: (sectionId: string) => void;
+}
+
 export function ScopedSource({
   onError,
   initialSource = null,
@@ -216,9 +254,12 @@ export function ScopedSource({
   workbench,
   onSkimmingChange,
   windowed = null,
+  flow = null,
 }: {
   /** Reader workbench v2: a source window on a desk (absent: a scoped source alone, as its tests mount it). */
   windowed?: ReaderWindowing | null;
+  /** WB3 In-Text Flow Instruments & FormulaDAG optional hooks (absent: source renders unchanged). */
+  flow?: SourceFlowProps | null;
   onError: (message: string) => void;
   /** The book (and passage) the source opens with, once, on mount: a window opens one book for its life. */
   initialSource?: ReaderOpenSource | null;
@@ -325,6 +366,8 @@ export function ScopedSource({
   const [pdfViewPending, setPdfViewPending] = useState(false);
   const pdfViewRequestRef = useRef(0);
   const [surface, setSurface] = useState<"pdf" | "text">("pdf");
+  const [expandedPdfCheck, setExpandedPdfCheck] = useState<string | null>(null);
+  const pdfCheckPanelId = useId();
   // Right-click tag menu (selection or whole-block), on either surface.
   const [tagMenu, setTagMenu] = useState<TagMenuRequest | null>(null);
   const [coach, setCoach] = useState<ReaderCoachLintDto | null>(null);
@@ -2094,19 +2137,28 @@ export function ScopedSource({
   // The reading's guide (RW7a's path for this reading with the Guide's section lines), shown in the window on a desk
   // with no goal and no Guide panel on screen (the goal's path view needs a goal).
   const [windowPathOpen, setWindowPathOpen] = useState(false);
+  const [windowGuideOpen, setWindowGuideOpen] = useState(false);
+  const checkHeld = useCheckHeld();
   // The guide needs a plan to show (its sections) or the reading's path.
   const readingPathsOn = (Boolean(contract?.readingPaths) || Boolean(guidePlan?.sections.length)) && !offline;
-  useScopeClaim("menu", Boolean(windowed) && windowPathOpen);
+  useScopeClaim("menu", Boolean(windowed) && (windowPathOpen || windowGuideOpen));
   useEffect(() => {
-    if (!windowPathOpen) return;
+    if (checkHeld || isPaused(sourceLifecycleState)) {
+      setWindowPathOpen(false);
+      setWindowGuideOpen(false);
+    }
+  }, [checkHeld, sourceLifecycleState]);
+  useEffect(() => {
+    if ((!windowPathOpen && !windowGuideOpen) || checkHeld) return;
     const onKey = (event: KeyboardEvent) => {
       if (screenLeavesKey(event, { ownChords: true })) return;
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       setWindowPathOpen(false);
+      setWindowGuideOpen(false);
     };
     return hub.listen("window", "keydown", onKey);
-  }, [windowPathOpen, hub]);
+  }, [windowPathOpen, windowGuideOpen, checkHeld, hub]);
   const onWindowInquiryReady = windowed?.onInquiryReady;
   useEffect(() => {
     if (!onWindowInquiryReady) return;
@@ -2123,14 +2175,13 @@ export function ScopedSource({
         jumpToSpan(spanId, "start");
       },
       showPath: (how) => {
-        if (!readingPathsOn) return false;
+        if (!readingPathsOn || checkHeld || working) return false;
         setWindowPathOpen((open) => (how === "open" ? true : !open));
-        setPathFocus((value) => value + 1);
         return true;
       },
     } : null);
     return () => onWindowInquiryReady(null);
-  }, [onWindowInquiryReady, render, peekPassage, noteCompanionAnswer, refreshAnnotations, readingPathsOn, blocks, jumpToSpan]);
+  }, [onWindowInquiryReady, render, peekPassage, noteCompanionAnswer, refreshAnnotations, readingPathsOn, checkHeld, working, blocks, jumpToSpan]);
   const onWindowPenSurface = windowed?.onPenSurface;
   const penTextShown = Boolean(render) && !(pdfView && surface === "pdf");
   useEffect(() => {
@@ -3577,8 +3628,12 @@ export function ScopedSource({
   // The Guide shows its open quick checks first; a desk shows no Guide unless a panel is opened for the book, so a
   // window without one shows each section's check under that section (its opening for a check placed before it,
   // else its end), kept mounted so what a closed check showed stays there.
-  // (While the reading's guide is open in the window, its checks are there, at its top.)
-  const windowChecksOn = Boolean(windowed) && !guideOnScreen && boundaryChecksAvailable && !working && !windowPathOpen;
+  // While the reading's guide is open in the window, its checks are there at the top.
+  const windowChecksOn = Boolean(windowed) && !guideOnScreen && !windowGuideOpen && boundaryChecksAvailable && !working;
+  const pdfChecksInWindow = windowChecksOn && Boolean(pdfView) && surface === "pdf" && !offline;
+  const focusedPdfCheck = openQuestionSections.find((section) => section.id === focusQuickCheck);
+  const pdfCheck = pdfChecksInWindow ? focusedPdfCheck ?? pdfOfferSection : null;
+  const pdfCheckExpanded = pdfCheck !== null && focusedPdfCheck?.id === pdfCheck.id && expandedPdfCheck === pdfCheck.id;
   const openCheckIds = new Set(openQuestionSections.map((section) => section.id));
   const windowCheckAt = new Map<string, ReaderGuideSectionDto>();
   if (windowChecksOn) {
@@ -3630,18 +3685,68 @@ export function ScopedSource({
     </div>
   ) : null;
   // The window's own top holds the reading's path and the recap card (and a Wrap up opened with w).
-  const windowPathShown = Boolean(windowed && windowPathOpen && readingPathsOn && render && !working && !guideOnScreen);
-  const windowTopShown = windowPathShown || Boolean(recapInWindow && !working && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)));
+  const windowPathShown = Boolean(windowed && windowPathOpen && readingPathsOn && render && !working && !checkHeld && !isPaused(sourceLifecycleState));
+  const windowGuideShown = windowGuideOpen && !guideOnScreen && !checkHeld && !working;
+  const windowTopShown = windowGuideShown || Boolean(recapInWindow && !working && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)));
   const windowInlineNotes = [
     ...(windowActiveCard && windowActiveSpan ? [{ spanId: windowActiveSpan, node: windowActiveCard }] : []),
     ...(windowNotesCard && windowNotesSpan ? [{ spanId: windowNotesSpan, node: windowNotesCard }] : []),
     ...(windowAuthoringCard && authoringSpanId ? [{ spanId: authoringSpanId, node: windowAuthoringCard }] : []),
-    // On the original PDF, an open check sits under its passage as an inline note.
-    ...[...windowCheckAt.entries()].filter(([, section]) => openCheckIds.has(section.id)).map(([spanId]) => ({ spanId, node: windowChecks(spanId) })),
   ];
 
-  // The Guide: in its rail when a panel shows it, and, on a desk with none on screen, as the reading's guide opened in
-  // the window with p (its section, its progress and what to do near the break, finding the section in other books,
+  const windowPath = windowPathShown && render ? (
+    <ReadingPathCard
+      extractionId={render.extractionId}
+      onJump={(spanId) => jumpToSpan(spanId, "start")}
+      onTryExercise={wbCtl.enabled ? tryPathExercise : null}
+      onError={onError}
+      refreshKey={pathRefreshKey}
+      map={{
+        title: sourceTitle ?? "This source",
+        sections: guidePlan?.sections ?? [],
+        currentId: currentGuideSection?.id ?? null,
+        readIds: new Set(guidePlan?.sections.filter((section) => completedSections.includes(section.id) ||
+          (sectionSeen[section.id] ?? 0) >= section.spanIds.length).map((section) => section.id)),
+        enabled: Boolean(contract?.readingPaths),
+        location: (section) => {
+          const pages = pdfView?.pageSpans ?? pdfView?.blocks;
+          const first = pages?.find((entry) => entry.spanId === section.startSpanId)?.page;
+          const last = pages?.find((entry) => entry.spanId === section.endSpanId)?.page;
+          if (first != null) return last != null && last > first ? `pp. ${first + 1}–${last + 1}` : `p. ${first + 1}`;
+          const cue = blocks.find((block) => block.spanId === section.startSpanId)?.extractorBlockId;
+          const start = cue?.match(/^t=(\d+(?:\.\d+)?)-/)?.[1];
+          if (!start) return null;
+          const seconds = Math.floor(Number(start));
+          return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        },
+        onClose: () => setWindowPathOpen(false),
+        onGuide: () => {
+          setWindowPathOpen(false);
+          if (railOnScreen && windowed?.railHost?.tab === "guide") setRailTab("guide");
+          else setWindowGuideOpen(true);
+        },
+        onOpenPassage: (spanId, continuing) => {
+          setWindowPathOpen(false);
+          if (continuing) jumpToSpan(spanId, "start");
+          else peekPassage(spanId);
+        },
+        alternatives: contract?.correspondence?.findSection && currentGuideSection ? (
+          <details className="desk-book-path-alternatives">
+            <summary>Find another explanation</summary>
+            <FindSection extractionId={render.extractionId}
+              section={{ id: currentGuideSection.id, label: currentGuideSection.label, startSpanId: currentGuideSection.startSpanId }}
+              onGoThere={(target) => { setWindowPathOpen(false); void openLibraryHit(target); }}
+              onCompare={null}
+              onError={onError} refreshKey={coverageRefresh} />
+          </details>
+        ) : null,
+      }}
+    />
+  ) : null;
+  const windowPathHost = windowPath ? bodyRef.current?.closest(".desk-shell") : null;
+
+  // The Guide: in its rail when a panel shows it, or opened from the path map in the reading window
+  // (its section, its progress and what to do near the break, finding the section in other books,
   // the path and contents); the recap card and the marks' controls are the window's own there.
   const guideHeader = (!windowed || guideOnScreen) && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)) ? (
         <>
@@ -3775,6 +3880,7 @@ export function ScopedSource({
     <NotesContext.Provider value={notesCtl.context}>
     <CompareKeepContext.Provider value={keptCtl.context}>
     <div data-rendered-extraction={render?.extractionId ?? undefined} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      {windowPathHost ? createPortal(windowPath, windowPathHost) : windowPath}
       {render && !offline ? (
         // A source window's frame carries the title; the view switch, how the learner reads this book (skim, read
         // closely, mark for later), whether quick checks come up while reading closely, and the line that says the
@@ -3882,6 +3988,7 @@ export function ScopedSource({
             flexDirection: "column",
             gap: 12,
             position: "relative",
+            ...(pdfChecksInWindow ? { containerType: "size" as const } : {}),
             cursor: domArmed && !pdfSurfaceActive ? "crosshair" : undefined,
             ...(wbStacked ? { order: 1, flex: wbSourceShown ? "0 0 50%" : undefined, display: wbSourceShown ? "flex" : "none", borderTop: `1px solid ${COLOR.border}` } : {}),
             // Reader CA4: the comparing posture stacked, the book below the comparison.
@@ -3901,21 +4008,12 @@ export function ScopedSource({
           ) : null}
           <IntentBox box={intentBox} />
           {windowed && !windowed.railHost && !working && doseOfferNode ? <div data-window-dose="" style={{ display: "contents" }}>{doseOfferNode}</div> : null}
-          {/* The window's own top: the reading's path and the recap card, held at the top of the window while either
-              is open (the learner sees them wherever the window opened in the book; the shadow covers the sheet's top
-              padding, so no line shows above them); a folded recap stays at the top of the reading. */}
           {windowTopShown ? (
           <div data-window-top="" style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0,
-            ...(windowPathShown || (recapInWindow && !working && recapCtl.recap && !recapCtl.collapsed && !muted) ? { position: "sticky" as const, top: 0, zIndex: 8, background: COLOR.bg, paddingBottom: 6, boxShadow: `0 -48px 0 0 ${COLOR.bg}`, maxHeight: "60%", overflowY: "auto" as const } : {}) }}>
-            {windowPathShown && render ? (
-              <section role="region" aria-label="the reading's guide" data-window-path=""
-                style={{ border: `1px solid ${COLOR.border}`, padding: "8px 10px", display: "flex", flexDirection: "column", gap: 6 }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                  <Faint style={{ fontSize: 10, letterSpacing: "0.12em" }}>THE READING'S GUIDE</Faint>
-                  <button type="button" onClick={() => setWindowPathOpen(false)} style={{ marginLeft: "auto", border: 0, background: "transparent", padding: 0, cursor: "pointer", fontFamily: FONT_MONO, fontSize: 10, color: COLOR.amberLink }}>
-                    close · esc
-                  </button>
-                </div>
+            ...(windowGuideShown || (recapCtl.recap && !recapCtl.collapsed && !muted) ? { position: "sticky" as const, top: 0, zIndex: 8, background: COLOR.bg, paddingBottom: 6, boxShadow: `0 -48px 0 0 ${COLOR.bg}`, maxHeight: "60%", overflowY: "auto" as const } : {}) }}>
+            {windowGuideShown ? (
+              <section aria-label="the reading's guide" style={{ border: `1px solid ${COLOR.border}`, padding: "8px 10px", display: "flex", flexDirection: "column", gap: 6 }}>
+                <button type="button" onClick={() => setWindowGuideOpen(false)} style={{ alignSelf: "flex-end", border: 0, background: "transparent", padding: 0, cursor: "pointer", fontFamily: FONT_MONO, fontSize: 10, color: COLOR.amberLink }}>close · esc</button>
                 {guideRail(true, true)}
               </section>
             ) : null}
@@ -4046,7 +4144,45 @@ export function ScopedSource({
               <Faint style={{ fontSize: 10 }}>ctrl+z</Faint>
             </div>
           ) : null}
-          {pdfOfferSection ? (
+          {pdfCheck && render ? (
+            <div className="desk-pdf-quick-check" data-pdf-quick-check="" key={`${render.extractionId}:${pdfCheck.id}`}>
+              <section aria-label="Quick check" data-pdf-ui="">
+                <button
+                  type="button"
+                  aria-controls={pdfCheckPanelId}
+                  aria-expanded={pdfCheckExpanded}
+                  onClick={() => {
+                    if (pdfCheckExpanded) {
+                      setExpandedPdfCheck(null);
+                    } else {
+                      setExpandedPdfCheck(pdfCheck.id);
+                      openQuickCheck(pdfCheck.id, false);
+                    }
+                  }}
+                >
+                  <span aria-hidden="true">{pdfCheckExpanded ? "−" : "+"}</span>
+                  {pdfCheckExpanded ? "minimize quick check" : "quick check"}
+                </button>
+                <div id={pdfCheckPanelId} className="desk-pdf-quick-check-body" hidden={!pdfCheckExpanded}>
+                  {focusedPdfCheck?.id === pdfCheck.id ? (
+                    <QuickChecks
+                      extractionId={render.extractionId}
+                      available
+                      sections={[pdfCheck]}
+                      focusQuickCheck={focusQuickCheck}
+                      onJump={peekPassage}
+                      setDismissedSections={setDismissedSections}
+                      setAnsweredSections={setAnsweredSections}
+                      completeSection={completeSection}
+                      revealSection={revealSection}
+                      onError={onError}
+                    />
+                  ) : null}
+                </div>
+              </section>
+            </div>
+          ) : null}
+          {pdfOfferSection && (!windowed || guideOnScreen) ? (
             // The original PDF's own section break (usability round 1, U5): the
             // same quiet offer the text view puts between sections, held at
             // the foot of the page while the check is open.
@@ -4064,12 +4200,41 @@ export function ScopedSource({
               />
             </div>
           ) : null}
+          {flow?.pins && flow.pins.length > 0 && render?.extractionId ? (
+            <PinStrip
+              extractionId={render.extractionId}
+              pins={flow.pins}
+              onUnpin={(spanId) => flow.onUnpin?.(spanId)}
+              onJump={(spanId) => jumpToSpan(spanId, "start")}
+            />
+          ) : null}
+          {flow?.bridge ? (
+            <PaperWeaverBridge
+              bridge={flow.bridge}
+              onConceptClick={flow.onBridgeConceptClick}
+            />
+          ) : null}
+          {flow?.skimEnabled && flow.activeSkimFacets && flow.onToggleSkimFacet ? (
+            <ScimSkimBar
+              activeFacets={flow.activeSkimFacets}
+              counts={flow.skimCounts}
+              onToggleFacet={flow.onToggleSkimFacet}
+              onExit={flow.onExitSkim}
+            />
+          ) : null}
           {(pdfView && surface === "pdf" && !offline) || watch || watchLoading ? null : blocks.map((block, i) => {
             const isSection = (block.blockType ?? "") === "Section";
             const active = activeSpan === block.spanId;
             const guidePassage = block.spanId ? revealedPassages.get(block.spanId) : undefined;
             const cueMark = block.spanId ? cueCtl.markOn(block.spanId) : null;
             const endSection = block.spanId ? guideSectionByEnd.get(block.spanId) : undefined;
+            const skimStyle = flow?.skimEnabled && flow.skimFacets && flow.activeSkimFacets
+              ? skimStyleForSpan(block.spanId, flow.skimFacets, flow.activeSkimFacets, true)
+              : undefined;
+            const spanFormulaDag = block.spanId && flow?.openFormulaDags ? flow.openFormulaDags[block.spanId] : undefined;
+            const spanSymbolGloss = block.spanId && flow?.activeSymbolGloss?.spanId === block.spanId ? flow.activeSymbolGloss.entry : null;
+            const spanFluidPeek = block.spanId && flow?.activeFluidPeek?.anchorSpanId === block.spanId ? flow.activeFluidPeek.peek : null;
+            const spanCheckpoint = block.spanId && flow?.checkpointSection?.endSpanId === block.spanId ? flow.checkpointSection : null;
             // The section-break button asks the one check-offer rule too.
             const endQuestionAvailable = Boolean(endSection
               && endSection.question?.readingPhase === "after_section"
@@ -4116,6 +4281,7 @@ export function ScopedSource({
                   paddingLeft: 12,
                   // RW3a: a margin mark sits in the column's gutter, beside its passage.
                   position: cueMark || (block.spanId && (wbResumeBySpan.has(block.spanId) || keptCtl.marks.has(block.spanId) || notesCtl.marks.has(block.spanId) || annotationsBySpan.has(block.spanId)) && !working) || windowed?.lens?.mark ? "relative" : undefined,
+                  ...skimStyle,
                 }}
               >
                 {folded ? null : (<>
@@ -4168,6 +4334,44 @@ export function ScopedSource({
               {windowChecks(block.spanId)}
               {windowAuthoringCard && block.spanId === authoringSpanId ? windowAuthoringCard : null}
               {figuresCtl.enabled ? <FiguresUnder ctl={figuresCtl} spanId={block.spanId} /> : null}
+              {spanSymbolGloss ? (
+                <div style={{ margin: "4px 0 8px 12px" }}>
+                  <SymbolGlossPopover
+                    entry={spanSymbolGloss}
+                    extractionId={render?.extractionId ?? null}
+                    onOpenDag={flow?.onOpenDag}
+                    onJump={(sid) => jumpToSpan(sid, "start")}
+                    onClose={flow?.onCloseSymbolGloss}
+                  />
+                </div>
+              ) : null}
+              {spanFormulaDag && block.spanId ? (
+                <FormulaDagCard
+                  dag={spanFormulaDag}
+                  extractionId={render?.extractionId ?? null}
+                  liveValues={flow?.liveDagValues}
+                  onPeek={flow?.onPeekDagNode}
+                  onAskCompanion={flow?.onAskDagNode}
+                  onClose={flow?.onCloseFormulaDag ? () => flow.onCloseFormulaDag?.(block.spanId!) : undefined}
+                />
+              ) : null}
+              {spanFluidPeek && flow?.onCloseFluidPeek ? (
+                <FluidPeekCard
+                  peek={spanFluidPeek}
+                  onOpenBeside={flow.onOpenPeekBeside}
+                  onAskCompanion={flow.onAskPeekCompanion}
+                  onClose={flow.onCloseFluidPeek}
+                />
+              ) : null}
+              {spanCheckpoint && flow?.onSaveCheckpoint ? (
+                <CheckpointSynthesis
+                  sectionId={spanCheckpoint.sectionId}
+                  sectionTitle={spanCheckpoint.sectionTitle}
+                  onSaveToPad={flow.onSaveCheckpoint}
+                  onStartMic={flow.onCheckpointMic}
+                  onSkip={flow.onSkipCheckpoint}
+                />
+              ) : null}
               {offerSection ? (
                 <SectionBoundaryOffer
                   section={endSection}

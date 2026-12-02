@@ -6,6 +6,7 @@ refactor_status: "ACTIVE"
 version: "1.0.0"
 source_paths:
   - "src/learnloop/workbench/__init__.py"
+  - "src/learnloop/workbench/answer_contracts.py"
   - "src/learnloop/workbench/bridge.py"
   - "src/learnloop/workbench/check.py"
   - "src/learnloop/workbench/compare_methods.py"
@@ -51,9 +52,10 @@ For system intent, use [[Architecture Overview]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/workbench/__init__|learnloop.workbench]] | [[Reference/Modules/learnloop/workbench/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
+| [[Reference/Modules/learnloop/workbench/answer_contracts|learnloop.workbench.answer_contracts]] | [[Reference/Modules/learnloop/workbench/answer_contracts#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/workbench/bridge|learnloop.workbench.bridge]] | [[Reference/Modules/learnloop/workbench/bridge#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
-| [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] | [[Reference/Modules/learnloop/workbench/check#^module-purpose|purpose]] | `ACTIVE` | 5 | 5 |
-| [[Reference/Modules/learnloop/workbench/compare_methods|learnloop.workbench.compare_methods]] | [[Reference/Modules/learnloop/workbench/compare_methods#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
+| [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] | [[Reference/Modules/learnloop/workbench/check#^module-purpose|purpose]] | `ACTIVE` | 5 | 7 |
+| [[Reference/Modules/learnloop/workbench/compare_methods|learnloop.workbench.compare_methods]] | [[Reference/Modules/learnloop/workbench/compare_methods#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
 | [[Reference/Modules/learnloop/workbench/help_outcomes|learnloop.workbench.help_outcomes]] | [[Reference/Modules/learnloop/workbench/help_outcomes#^module-purpose|purpose]] | `ACTIVE` | 1 | 5 |
 | [[Reference/Modules/learnloop/workbench/ladder|learnloop.workbench.ladder]] | [[Reference/Modules/learnloop/workbench/ladder#^module-purpose|purpose]] | `ACTIVE` | 4 | 0 |
 | [[Reference/Modules/learnloop/workbench/passage_draw|learnloop.workbench.passage_draw]] | [[Reference/Modules/learnloop/workbench/passage_draw#^module-purpose|purpose]] | `ACTIVE` | 4 | 3 |
@@ -65,7 +67,7 @@ For system intent, use [[Architecture Overview]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 18 static module edges
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 12 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 14 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 12 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 11 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 8 static module edges
@@ -95,8 +97,8 @@ This diagram compresses package-level static imports; edge labels are distinct m
 flowchart LR
     center["learnloop.workbench"]
     n_learnloop["learnloop"]
-    n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_ai["learnloop.ai"]
+    n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
@@ -105,8 +107,8 @@ flowchart LR
     n_learnloop_practice_index["learnloop.practice_index"]
     n_learnloop_tutor["learnloop.tutor"]
     center -->|18| n_learnloop
+    center -->|14| n_learnloop_ai
     n_learnloop_sidecar_handlers -->|13| center
-    center -->|12| n_learnloop_ai
     center -->|12| n_learnloop_db_stores
     center -->|11| n_learnloop_db
     center -->|8| n_learnloop_source_retrieval

@@ -51,14 +51,18 @@ The Reader workbench's desks: the shell, the window lifecycle contract, the shel
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
-| [[Reference/Desktop/TypeScript/screens/desks/DeskShell|DeskShell.tsx]] | `ACTIVE` | Implements the `DeskShell` routed desktop screen and coordinates its learner-facing workflow state. | 79 | 4 |
+| [[Reference/Desktop/TypeScript/screens/desks/DeskShell|DeskShell.tsx]] | `ACTIVE` | Implements the `DeskShell` routed desktop screen and coordinates its learner-facing workflow state. | 83 | 4 |
 | [[Reference/Desktop/TypeScript/screens/desks/Shelf|Shelf.tsx]] | `ACTIVE` | Implements the `Shelf` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/StackedSpines|StackedSpines.tsx]] | `ACTIVE` | Implements the `StackedSpines` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
+| [[Reference/Desktop/TypeScript/screens/desks/deskEventBus|deskEventBus.ts]] | `ACTIVE` | Provides `ElasticHighlightPayload`, `ElasticClearPayload`, `FlowSymbolLookupPayload`, `FlowPinChangePayload` and related exports within the desktop's TypeScript/screens/desks ownership area. | 0 | 4 |
 | [[Reference/Desktop/TypeScript/screens/desks/fitMath|fitMath.tsx]] | `ACTIVE` | Implements the `fitMath` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 6 |
 | [[Reference/Desktop/TypeScript/screens/desks/geometry|geometry.ts]] | `ACTIVE` | Provides `DESK_SIZES`, `Rect`, `Stage`, `slotWidth` and related exports within the desktop's TypeScript/screens/desks ownership area. | 0 | 8 |
 | [[Reference/Desktop/TypeScript/screens/desks/lifecycle|lifecycle.tsx]] | `ACTIVE` | Implements the `lifecycle` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 47 |
 | [[Reference/Desktop/TypeScript/screens/desks/outbox|outbox.ts]] | `ACTIVE` | Provides `InkSaveBody`, `InkEraseBody`, `Batch`, `BatchBody` and related exports within the desktop's TypeScript/screens/desks ownership area. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/desks/selection|selection.ts]] | `ACTIVE` | Provides `WindowSelection`, `quoteOf`, `clipQuote`, `readWindowSelection` within the desktop's TypeScript/screens/desks ownership area. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/store|store.ts]] | `ACTIVE` | Provides `DeskStoreTransport`, `DeskNotice`, `FLUSH_IDLE_MS`, `DeskStore` and related exports within the desktop's TypeScript/screens/desks ownership area. | 5 | 3 |
+| [[Reference/Desktop/TypeScript/screens/desks/useWb3Desk|useWb3Desk.ts]] | `ACTIVE` | Provides `Wb3DeskApi`, `ActiveSourceSnapshot`, `UseWb3DeskOptions`, `useWb3Desk` within the desktop's TypeScript/screens/desks ownership area. | 18 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/whispers|whispers.ts]] | `ACTIVE` | Provides `WhisperId`, `MechanicWhisper`, `WhisperStorage`, `WhisperTelemetryEvent` and related exports within the desktop's TypeScript/screens/desks ownership area. | 0 | 1 |
 
 ## Modification guidance
 

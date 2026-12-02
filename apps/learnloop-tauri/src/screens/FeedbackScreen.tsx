@@ -85,6 +85,13 @@ import { PrintedAfterFeedback, printedPageInReader } from "../components/AsPrint
 import type { IntentRestorationDto, SomethingElseChosenDto } from "../api/dto";
 import { SomethingElse, lessonEntryFor } from "./today/SomethingElse";
 import type { LessonEntry } from "./LessonScreen";
+import {
+  FrictionReactionChips,
+  type AttemptReactionCode,
+  type ReturnBridgeInfo
+} from "./practice/FrictionReactionChips";
+import { MotivationAnchorToggle, type MotivationAnchorData } from "./practice/MotivationAnchorToggle";
+import { parseMotivationAnchor, parseReturnBridge } from "./today/useAdherenceSurface";
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 const C = {
@@ -1588,6 +1595,82 @@ export function FeedbackScreen({
   // trigger, the persisted `feedback.regrade` marker supplies the receipt
   // instead (see the render below), so out-of-session regrades still surface.
   const [regradeReceipt, setRegradeReceipt] = useState<RegradeReceipt | null>(null);
+  // WB3 DA8: Strictly post-answer Motivation Anchor ("why I saved this ▸"),
+  // shown only for user-authored or goal/Quest-linked items.
+  const [motivationAnchor, setMotivationAnchor] = useState<MotivationAnchorData | null>(null);
+  const reactionAvailable = typeof api.practiceRecordReaction === "function";
+  useEffect(() => {
+    setMotivationAnchor(null);
+    const itemId = feedback?.practiceItemId;
+    if (!itemId || typeof api.practiceMotivationAnchor !== "function") return;
+    let cancelled = false;
+    api
+      .practiceMotivationAnchor({ practiceItemId: itemId, answered: true })
+      .then((raw) => {
+        if (!cancelled) setMotivationAnchor(parseMotivationAnchor(raw));
+      })
+      .catch(() => {
+        if (!cancelled) setMotivationAnchor(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [feedback?.practiceItemId]);
+
+  const handleRecordReaction = useCallback(
+    async (id: string, reaction: AttemptReactionCode): Promise<ReturnBridgeInfo | null> => {
+      if (typeof api.practiceRecordReaction !== "function") return null;
+      const raw = await api.practiceRecordReaction({ attemptId: id, reaction }).catch(() => null);
+      const parsed = parseReturnBridge(raw);
+      if (parsed) return parsed;
+      if (reaction === "parroting" || reaction === "fuzzy_why") {
+        const ref = feedback?.sourceRefs?.find((entry) => entry.sourceId || entry.extractionId);
+        if (ref) {
+          return {
+            available: true,
+            label: "Return to passage + c",
+            extractionId: ref.extractionId,
+            spanId: ref.spanId
+          };
+        }
+      }
+      return null;
+    },
+    [feedback?.sourceRefs]
+  );
+
+  const handleOpenReturnBridge = useCallback(
+    (bridge: ReturnBridgeInfo) => {
+      const matchedRef =
+        feedback?.sourceRefs?.find(
+          (ref) => ref.sourceId && (!bridge.extractionId || ref.extractionId === bridge.extractionId)
+        ) ?? feedback?.sourceRefs?.find((ref) => ref.sourceId);
+      const sourceId = matchedRef?.sourceId ?? null;
+      if (sourceId && onOpenPassage) {
+        onOpenPassage(sourceId, bridge.spanId ?? matchedRef?.spanId ?? null, bridge.extractionId ?? matchedRef?.extractionId ?? null);
+        return;
+      }
+      if (bridge.extractionId && onOpenStudied) {
+        onOpenStudied({
+          label: bridge.label || "Return to passage + c",
+          detail: null,
+          inquiryRootEventIds: [],
+          anchorSpanIds: bridge.spanId ? [bridge.spanId] : [],
+          extractionId: bridge.extractionId,
+          sourceId
+        });
+        return;
+      }
+      if (bridge.extractionId && onOpenPassage) {
+        onOpenPassage(bridge.extractionId, bridge.spanId ?? null, bridge.extractionId);
+        return;
+      }
+      if (bridge.deskId) {
+        onInspect(bridge.deskId);
+      }
+    },
+    [feedback?.sourceRefs, onInspect, onOpenPassage, onOpenStudied]
+  );
   // Stable per-mount visit id so claim exposure is attributable even when no
   // session id is threaded into this screen (present_claims needs one of them).
   const visitId = useRef(mintVisitId()).current;
@@ -2588,6 +2671,18 @@ export function FeedbackScreen({
             // FG1 §6.0: held means off screen, with no display row.
             answerCovered={answerCovered || followup?.held === true}
           />
+          {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}
+          {!followup?.held && reactionAvailable ? (
+            <div style={{ marginTop: 12 }}>
+              <FrictionReactionChips
+                key={f.attemptId}
+                attemptId={f.attemptId}
+                onSelect={handleRecordReaction}
+                onOpenReturnBridge={handleOpenReturnBridge}
+              />
+            </div>
+          ) : null}
+          <MotivationAnchorToggle answered={true} anchor={motivationAnchor} />
           {/* IH3: one quiet link under the feedback, only while the plan serves; never a modal. */}
           {planMode && nextPlan ? (
             <div style={{ marginTop: 14 }}>
@@ -3198,6 +3293,19 @@ export function FeedbackScreen({
           </div>
 
           <ScoreBlock f={f} />
+
+          {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}
+          {!followup?.held && reactionAvailable ? (
+            <div style={{ marginTop: 12 }}>
+              <FrictionReactionChips
+                key={f.attemptId}
+                attemptId={f.attemptId}
+                onSelect={handleRecordReaction}
+                onOpenReturnBridge={handleOpenReturnBridge}
+              />
+            </div>
+          ) : null}
+          <MotivationAnchorToggle answered={true} anchor={motivationAnchor} />
 
           {/* AFTER the grade, never before: this is the first place the surface
               is allowed to say which repair the check was verifying. */}

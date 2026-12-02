@@ -22,13 +22,24 @@ export function fitDisplayMath(root: HTMLElement): Array<"fits" | "scaled" | "sc
       out.push("fits");
       continue;
     }
-    const scale = column / natural;
-    if (scale >= MIN_MATH_SCALE) {
+    let scale = column / natural;
+    let fitted = false;
+    for (let attempt = 0; attempt < 2 && scale >= MIN_MATH_SCALE; attempt += 1) {
       // KaTeX sizes everything in em from `.katex`'s font size (1.21em by default): scaling it scales the
       // whole equation and its line box, so the height follows (a transform would leave the old height).
       math.style.fontSize = `${(1.21 * scale).toFixed(4)}em`;
+      const scaledWidth = math.scrollWidth;
+      if (scaledWidth <= column) {
+        fitted = true;
+        break;
+      }
+      // Glyph widths can round differently at the new font size. Correct the measured overflow.
+      scale *= (column - 1) / scaledWidth;
+    }
+    if (fitted) {
       out.push("scaled");
     } else {
+      math.style.fontSize = "";
       display.classList.add("desk-math-scroll");
       out.push("scrolls");
     }

@@ -170,6 +170,13 @@ class AttemptEvent:
     correctness: float | None = None
     first_surface: bool = False
 
+    @property
+    def eligibility(self) -> O.Eligibility:
+        """Three named answers over the existing, fingerprinted predecessor fields."""
+
+        return O.Eligibility.resolved(self.eligible, self.reason, self.category,
+                                      bound_presentation=bool(self.plan_presentation_id))
+
 
 @dataclass
 class ClaimEvent:
@@ -496,24 +503,16 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
         if served_at is None:
             served_at = str(frozen["served_at"]) if frozen is not None else str(attempt["created_at"])
         served = days(served_at)
-        reason: str | None = None
-        if attempt_type not in O.ELIGIBLE_TYPES:
-            reason = "attempt_type"
-        elif not first_surface:
-            reason = "repeat_surface"
-        elif attempt_id in held:
-            reason = "held_for_review"
-        elif _current_grade_unassessed(source["evidence"], wholly_unassessed):
-            # PF-c: every criterion of the current grade unverified. It may schedule as correct;
-            # it measures nothing (owner decision 2026-10-12), so it trains nothing and tests no cell.
-            reason = "unassessed"
-        elif (source.get("quarantine_state") == "quarantined" or attempt_type == "unassessable"
-              or _type_mass(vault, attempt_type) <= 0 or masses.get(attempt_id, 0.0) <= 0):
-            reason = "zero_mass"
-        elif status == "excluded" or item is None or not weights:
-            reason = "inputs_excluded"
-        category = None
-        if reason is None:
+        # Resolve later inputs only after the earlier gates; an excluded grade must not
+        # force assessment, configuration or outcome reads it previously skipped.
+        admitted = attempt_type in O.ELIGIBLE_TYPES and first_surface and attempt_id not in held
+        unassessed = admitted and _current_grade_unassessed(source["evidence"], wholly_unassessed)
+        zero_mass = admitted and not unassessed and (
+            source.get("quarantine_state") == "quarantined" or attempt_type == "unassessable"
+            or _type_mass(vault, attempt_type) <= 0 or masses.get(attempt_id, 0.0) <= 0)
+        inputs_excluded = status == "excluded" or item is None or not weights
+        facts = None
+        if admitted and not unassessed and not zero_mass and not inputs_excluded:
             facts = O.AttemptFacts(
                 correctness=(float(attempt["correctness"]) if attempt.get("correctness") is not None
                              else (float(row.outcome) if row is not None else None)),
@@ -525,9 +524,11 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
                 bound_presentation=bool(presentation_id),
                 stuck=forced_failure(attempt),
             )
-            category = O.category(facts)
-            if category is None:
-                reason = "pre_exposed" if facts.pre_exposed else "primed_unbound"
+        eligibility = O.eligibility(
+            attempt_type=attempt_type, first_surface=first_surface, held=attempt_id in held,
+            unassessed=unassessed, zero_mass=zero_mass, inputs_excluded=inputs_excluded,
+            facts=facts, bound_presentation=bool(presentation_id))
+        reason, category = eligibility.measure.reason, eligibility.category
         spec = None
         if item is not None and weights:
             if frozen is not None:
@@ -752,6 +753,59 @@ class Context:
     after_lesson: bool = False
 
 
+@dataclass(frozen=True)
+class AttemptUpdate:
+    """The updated in-memory view, numerical observation and existing trace row."""
+
+    view: View
+    observation: M.UpdateRecord | None
+    record: dict[str, Any] | None
+
+
+def update_attempt(view: View, attempt: AttemptEvent, settings: ReplaySettings = ReplaySettings(), *,
+                   trace: bool = True) -> AttemptUpdate:
+    """Update one view from plain values and return the row the replayer writes.
+
+    Mutates only the supplied view, like ``View.observe``; no reads or writes outside it.
+    Claim application, event ordering and window closure stay with the caller. A subject
+    view uses loadings and in-passage learning; an LO view excludes both, as before.
+    """
+
+    if not attempt.eligibility.measure.eligible or attempt.spec is None or attempt.category is None:
+        row = ({"attempt_id": attempt.attempt_id, "view": VIEW_SUBJECT,
+                "input_status": attempt.input_status, "category": attempt.category,
+                "points": None, "detail": {"excluded": attempt.reason}}
+               if trace and view.subject_view and attempt.reason is not None else None)
+        return AttemptUpdate(view, None, row)
+    if not settings.updates:
+        return AttemptUpdate(view, None, None)
+    subject = view.subject_view
+    spec = attempt.spec if subject else replace(attempt.spec, loadings={})
+    observation = view.observe(spec, attempt.category, attempt.at, warmth=attempt.warmth,
+                               in_passage_kind=attempt.in_passage_kind if subject else None,
+                               rating=attempt.rating, log_latency_ratio=attempt.log_latency_ratio,
+                               learn=attempt.eligibility.learn.eligible and settings.updates)
+    row = None
+    if trace:
+        points = None
+        if subject:
+            weights = view.bank.weights()[0]
+            points = [{"point": p.key(), "log_z": round(float(observation.log_z[i]), 12),
+                       "weight": round(float(weights[i]), 12),
+                       "prior_mean": round(float(observation.prior_mean[i]), 12),
+                       "prior_var": round(float(observation.prior_var[i]), 12)}
+                      for i, p in enumerate(view.bank.points)]
+        row = {"attempt_id": attempt.attempt_id,
+               "view": VIEW_SUBJECT if subject else lo_view_name(attempt.learning_object_id),
+               "input_status": attempt.input_status, "category": attempt.category,
+               **_mixture(view, observation), "points": points,
+               "detail": {"warmth": round(attempt.warmth, 12), "cell": list(spec.cell()),
+                          **({"served_at": attempt.served_at,
+                              **({"kl_observation": observation_kl(view, observation)}
+                                 if settings.kl_measure else {})} if subject else {})}}
+    return AttemptUpdate(view, observation, row)
+
+
 def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: bool = True,
         observer: Any = None) -> Snapshot:
     """Replay the events into both views (§5.6), in fixed order, float64.
@@ -801,7 +855,7 @@ def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: b
                 subject.reading(event.subject, event.kind, event.facet_doses, event.at)
             continue
         attempt: AttemptEvent = event
-        if attempt.eligible and attempt.spec is not None and attempt.category is not None:
+        if attempt.eligibility.measure.eligible and attempt.spec is not None and attempt.category is not None:
             spec = attempt.spec
             if observer is not None:
                 lo_now = los.get(attempt.learning_object_id) or snap.lo_view(attempt.learning_object_id)
@@ -813,48 +867,24 @@ def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: b
                     verdict_class=verdict_since.get(attempt.learning_object_id),
                     doses=dict(dose_since.get(attempt.learning_object_id, {})),
                     after_lesson=bool(lesson_since.get(attempt.learning_object_id))))
-            record = subject.observe(spec, attempt.category, attempt.at, warmth=attempt.warmth,
-                                     in_passage_kind=attempt.in_passage_kind, rating=attempt.rating,
-                                     log_latency_ratio=attempt.log_latency_ratio, learn=settings.updates) \
-                if settings.updates else None
+            subject_update = update_attempt(subject, attempt, settings, trace=trace)
             lo_view = los.get(attempt.learning_object_id)
             if lo_view is None:
                 lo_view = _new_lo_view(settings)
                 _apply_claims_for_lo(lo_view, events, attempt.learning_object_id, upto=attempt.at)
                 los[attempt.learning_object_id] = lo_view
-            lo_spec = replace(spec, loadings={})
-            lo_record = lo_view.observe(lo_spec, attempt.category, attempt.at, warmth=attempt.warmth,
-                                        rating=attempt.rating, log_latency_ratio=attempt.log_latency_ratio,
-                                        learn=settings.updates) if settings.updates else None
+            lo_update = update_attempt(lo_view, attempt, settings, trace=trace)
             snap.observed_subjects.add(spec.subject)
             snap.observed_los.add(attempt.learning_object_id)
             for facet in spec.facet_weights:
                 snap.observed_facets.add(facet)
                 snap.observed_cells.add((facet, spec.capability))
                 lo_observed_facets.setdefault(attempt.learning_object_id, set()).add(facet)
-            if trace and record is not None:
-                weights = subject.bank.weights()[0]
-                points = [{"point": p.key(), "log_z": round(float(record.log_z[i]), 12),
-                           "weight": round(float(weights[i]), 12),
-                           "prior_mean": round(float(record.prior_mean[i]), 12),
-                           "prior_var": round(float(record.prior_var[i]), 12)}
-                          for i, p in enumerate(subject.bank.points)]
-                rows.append({"attempt_id": attempt.attempt_id, "view": VIEW_SUBJECT,
-                             "input_status": attempt.input_status, "category": attempt.category,
-                             **_mixture(subject, record), "points": points,
-                             "detail": {"warmth": round(attempt.warmth, 12), "cell": list(spec.cell()),
-                                        "served_at": attempt.served_at,
-                                        **({"kl_observation": observation_kl(subject, record)}
-                                           if settings.kl_measure else {})}})
-            if trace and lo_record is not None:
-                rows.append({"attempt_id": attempt.attempt_id, "view": lo_view_name(attempt.learning_object_id),
-                             "input_status": attempt.input_status, "category": attempt.category,
-                             **_mixture(lo_view, lo_record), "points": None,
-                             "detail": {"warmth": round(attempt.warmth, 12), "cell": list(spec.cell())}})
+            for update in (subject_update, lo_update):
+                if update.record is not None:
+                    rows.append(update.record)
         elif trace and attempt.reason is not None:
-            rows.append({"attempt_id": attempt.attempt_id, "view": VIEW_SUBJECT,
-                         "input_status": attempt.input_status, "category": attempt.category,
-                         "points": None, "detail": {"excluded": attempt.reason}})
+            rows.append(update_attempt(subject, attempt, settings, trace=trace).record)
         if attempt.closes:
             subject.close_windows(attempt.closes)
             read_since.pop(attempt.learning_object_id, None)
@@ -1018,6 +1048,7 @@ def rebuild(vault: Any, repository: Any) -> dict[str, Any]:
 
 __all__ = [
     "AttemptEvent",
+    "AttemptUpdate",
     "ClaimEvent",
     "Events",
     "OpportunityEvent",
@@ -1035,4 +1066,5 @@ __all__ = [
     "run",
     "snapshot",
     "state_rows",
+    "update_attempt",
 ]

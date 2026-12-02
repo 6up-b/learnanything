@@ -118,6 +118,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/desk_helpers.py](../../../../../../tests/desk_helpers.py) — direct import
 - [tests/exam_scope_fixtures.py](../../../../../../tests/exam_scope_fixtures.py) — direct import
 - [tests/helpers.py](../../../../../../tests/helpers.py) — direct import
+- [tests/project_contract_helpers.py](../../../../../../tests/project_contract_helpers.py) — direct import
 - [tests/reread_safety_helpers.py](../../../../../../tests/reread_safety_helpers.py) — direct import
 - [tests/sidecar_quick_add_helpers.py](../../../../../../tests/sidecar_quick_add_helpers.py) — direct import
 - [tests/source_inventory_helpers.py](../../../../../../tests/source_inventory_helpers.py) — direct import

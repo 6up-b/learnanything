@@ -23,6 +23,7 @@ source_paths:
   - "src/learnloop/diagnosis/text_gaps/jobs.py"
   - "src/learnloop/hints/service.py"
   - "src/learnloop/hints/state.py"
+  - "tests/compare_contract_helpers.py"
   - "tests/conftest.py"
   - "tests/contamination_report_helpers.py"
   - "tests/curriculum_c1_plan_follows_path_helpers.py"
@@ -34,7 +35,6 @@ source_paths:
   - "tests/followups_batch6_prefetch_plan_wait_helpers.py"
   - "tests/identity_pins_helpers.py"
   - "tests/local_embeddings_fakes.py"
-  - "tests/mobile_host_auth_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/hints"
@@ -76,6 +76,7 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 
 Every row cites the exact Pydantic field declaration (or typed dynamic-key container). Additional anchors appear only when static analysis resolves the complete dotted path, a typed submodel parameter, or an alias derived from one of those paths; a declaration-only row means no direct runtime read was resolved, not that a same-named token was accepted as evidence. The broad tests most directly mentioning this section include:
 
+- `tests/compare_contract_helpers.py`
 - `tests/conftest.py`
 - `tests/contamination_report_helpers.py`
 - `tests/curriculum_c1_plan_follows_path_helpers.py`
@@ -87,7 +88,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/followups_batch6_prefetch_plan_wait_helpers.py`
 - `tests/identity_pins_helpers.py`
 - `tests/local_embeddings_fakes.py`
-- `tests/mobile_host_auth_helpers.py`
 
 ## Extension and modification guidance
 

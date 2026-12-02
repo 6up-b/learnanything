@@ -79,6 +79,7 @@ from learnloop.db.stores import help_assists as assists_store
 from learnloop.db.stores import workbench as wb_store
 from learnloop.ids import new_ulid
 from learnloop.vault.hashes import practice_item_hash
+from learnloop.workbench.answer_contracts import METHOD_COMPARISON_CONTRACT
 
 KIND = "compare_methods"
 PROMPT_VERSION = "workbench_compare_methods.v1"
@@ -494,7 +495,8 @@ def compare_lines(vault: Any, repository: Repository, assist_id: str, *, client:
     try:
         with call_labels(judge="llm", question_set_version=PROMPT_VERSION):
             output = route.ask(prompt, assist_id=assist_id, result_model=CompareMethodsOutputV1,
-                               prompt_version=PROMPT_VERSION)
+                               prompt_version=PROMPT_VERSION, contract=METHOD_COMPARISON_CONTRACT,
+                               cancelled=cancelled)
     except CheckUnavailable as exc:
         _release(repository, assist_id, token)
         return {"status": "unavailable", "assist_id": assist_id, "reason": exc.reason, "message": exc.message}

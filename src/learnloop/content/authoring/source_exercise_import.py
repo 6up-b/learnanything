@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from learnloop.ai.errors import AIInterrupted, AIInvalidOutput, AIProviderUnavailable
+from learnloop.ai.structured_contracts import correction_in_flight
 from learnloop.ai.execution import (
     content_key,
     generation_limit,
@@ -457,7 +458,7 @@ def authoring_admission(vault: LoadedVault, repository: Repository, client: Any,
                 events.append(event)
             repository.record_model_event(action, event, owner_kind=OWNER_KIND, owner_id=owner_id)
 
-        with budget.request(SpendEstimate(calls=1, retries=int(truncation.retried), total_tokens=tokens,
+        with budget.request(SpendEstimate(calls=1, retries=int(truncation.retried or correction_in_flight()), total_tokens=tokens,
                                           estimated_usd=usd)) as charge:
             bound = nullcontext() if subscription else single_request()
             try:

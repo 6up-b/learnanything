@@ -56,6 +56,7 @@ from learnloop.source_retrieval.corpus import (
     exam_withheld,
     teaching_scope,
 )
+from learnloop.source_retrieval.display_accounting import record_retrieval
 from learnloop.source_retrieval.policy import POLICIES, CallerContext, PolicyRefused, derive_policy
 from learnloop.source_retrieval.queries import query_id
 from learnloop.source_retrieval.search import POOL_HYBRID_RRF, SpanHit, SpanKey, role_filter, search_spans
@@ -895,18 +896,7 @@ def _delegate_compare(vault: LoadedVault, repository: Repository, query: str, re
 
 def _record_post_attempt_reveal(repository: Repository, item: PracticeItem, hits: Sequence[Mapping[str, Any]], *,
                                 clock: Clock | None) -> str | None:
-    """A ``post_attempt`` display of the item's own passages or solutions is a
-    reveal: the family is treated as revealed afterwards (§5.1, §5.4 rule 2)."""
-
-    from learnloop.attempts.reveal_ledger import record_reveal
-
-    own = item_exclusions(repository, item).spans
-    shown = [hit for hit in hits if (hit["extraction_id"], hit["span_id"]) in own
-             or str(hit.get("block_type") or "").lower() == "solution" or hit.get("role") == "solution"]
-    if not shown and not any(span_leaks_expected(str(hit["text"]), item.expected_answer) for hit in hits):
-        return None
-    return record_reveal(repository, practice_item_id=item.id, learning_object_id=item.learning_object_id,
-                         source_kind="source_review", amount=1.0, basis="find_sources:post_attempt", clock=clock)
+    return record_retrieval(repository, item, hits, leaks_expected=span_leaks_expected, clock=clock)
 
 
 def find_sources_for_caller(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext,

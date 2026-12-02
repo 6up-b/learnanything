@@ -107,7 +107,7 @@ from learnloop.ai.execution import report_call_usage as _report_usage
 from learnloop.ingest.block_roles import classify_block_role as _classify
 from learnloop.ingest.ir import DocumentBlock as _Block, DocumentIR as _IR, DocumentUnit as _Unit, ExtractionHealth as _Health
 from learnloop.vault.writer import upsert_source_set as _upsert_source_set
-from tests.pf_fakes import SYMPY_CHECK, prompt_context, solve_linear
+from tests.pf_fakes import SYMPY_CHECK, solve_linear
 from tests.source_inventory_helpers import _persist as _persist_ir
 
 TEXTBOOK = {
@@ -258,7 +258,8 @@ class FakeServiceLLM:
         handler = getattr(self, "_" + name, None)
         if handler is None:
             raise AssertionError(f"unexpected result model {name}")
-        return handler(request, prompt_context(request.prompt))
+        payload, _end = json.JSONDecoder().raw_decode(request.prompt[request.prompt.index("{"):])
+        return handler(request, payload["context"])
 
     # practice_rerank (items) and the mixed pool
     @staticmethod
@@ -492,11 +493,15 @@ class FakeServiceLLM:
                                           relations=[]))
         if self.bad_comparison_quote and sources:
             points.append(ComparisonPoint(label="an invented point", perspective="", relations=[], cells=[
-                cell(sources[0], text="words that are nowhere in the passage", line="invented")]))
+                cell(sources[0], text="words that are nowhere in the passage", line="invented"),
+                *[cell(src, quoted=False) for src in sources[1:]]]))
         for index, perspective in enumerate(requested):
             if index == 0 and sources:
                 points.append(ComparisonPoint(label="(model's own words)", perspective=perspective, relations=[],
                                               cells=[cell(src, quoted=src is sources[-1]) for src in sources]))
+            else:
+                points.append(ComparisonPoint(label=perspective, perspective=perspective, relations=[],
+                                              cells=[cell(src, quoted=False) for src in sources]))
         return SourceComparisonV2(points=points)
 
     # S2a: the exercise screen and the worked-example equivalence judge

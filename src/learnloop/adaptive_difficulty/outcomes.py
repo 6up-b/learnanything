@@ -71,6 +71,63 @@ class AttemptFacts:
     stuck: bool = False
 
 
+@dataclass(frozen=True)
+class EligibilityAnswer:
+    eligible: bool
+    reason: str | None
+
+
+@dataclass(frozen=True)
+class Eligibility:
+    score: EligibilityAnswer
+    measure: EligibilityAnswer
+    learn: EligibilityAnswer
+    category: int | None
+
+    @classmethod
+    def resolved(cls, eligible: bool, reason: str | None, category: int | None, *,
+                 bound_presentation: bool) -> Eligibility:
+        """The predecessor's resolved event, without adding fields to its fingerprint."""
+
+        answer = EligibilityAnswer(eligible, reason)
+        score = answer if bound_presentation else EligibilityAnswer(False, "no_bound_presentation")
+        return cls(score, answer, answer, category)
+
+
+def eligibility(*, attempt_type: str, first_surface: bool, held: bool, unassessed: bool,
+                zero_mass: bool, inputs_excluded: bool, facts: AttemptFacts | None,
+                bound_presentation: bool) -> Eligibility:
+    """The predecessor's three answers, with its exclusion precedence and D10 intact.
+
+    The loader supplies current corrections through its material view. It takes the surface
+    before calling this function, even for an ineligible grade. ``facts`` may be absent only
+    when an earlier gate excludes the attempt. Receipt validity remains the scorer's gate;
+    historical inputs can still score, and repeats still neither score, measure nor learn.
+    """
+
+    reason = None
+    value = None
+    if attempt_type not in ELIGIBLE_TYPES:
+        reason = "attempt_type"
+    elif not first_surface:
+        reason = "repeat_surface"
+    elif held:
+        reason = "held_for_review"
+    elif unassessed:
+        reason = "unassessed"
+    elif zero_mass:
+        reason = "zero_mass"
+    elif inputs_excluded:
+        reason = "inputs_excluded"
+    else:
+        if facts is None:
+            raise ValueError("an admitted attempt needs outcome facts")
+        value = category(facts)
+        if value is None:
+            reason = "pre_exposed" if facts.pre_exposed else "primed_unbound"
+    return Eligibility.resolved(reason is None, reason, value, bound_presentation=bound_presentation)
+
+
 def help_timing(facts: AttemptFacts) -> str:
     hints = int(facts.hints_used or 0) > 0
     questions = tuple(facts.help_questions)
@@ -133,12 +190,15 @@ __all__ = [
     "BEFORE_WORK",
     "DRAFT_STARTED",
     "ELIGIBLE_TYPES",
+    "Eligibility",
+    "EligibilityAnswer",
     "HELP_TYPES",
     "HelpQuestion",
     "NONE",
     "NO_DRAFT",
     "UNKNOWN",
     "category",
+    "eligibility",
     "help_questions_from_rows",
     "help_timing",
     "unassisted_success",

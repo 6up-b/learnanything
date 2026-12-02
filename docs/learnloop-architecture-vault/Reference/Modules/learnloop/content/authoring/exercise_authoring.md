@@ -48,52 +48,53 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py) |
-| Source lines | 995 |
+| Source lines | 1020 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ExerciseAuthoringError(ValueError)` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 108) — Domain error for the reader exercise-import producer.
-- `request_exercise_authoring(client: StructuredTransport, context: ExerciseAuthoringContext, *, admit: Callable[[str, type[ExerciseAuthoring]], AbstractContextManager[Any]] | None=None) -> ExerciseAuthoring` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 112) — Author selected exercises through the shared transport.
-- `selected_span_ids(repository: Repository, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 361) — The blocks :func:`author_exercises` will read for ``raw_selection``, in order, each once: what a caller checks before sending it (a check of the raw nodes' keys would miss ``spanId`` or a display node).
-- `class AuthoredDraft` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 473) — One authored exercise, validated and ready to write (nothing written yet).
-- `class AuthoredBatch` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 487) — ``author_exercises``' result: drafts plus today's skipped/warnings report.
-- `author_exercises(root: Path, repository: Repository, client: Any, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None=None, source_id: str | None=None, revision_id: str | None=None, learning_object_hint: str | None=None, clock: Clock | None=None, book_solution: Mapping[str, Any] | None=None, admit: Callable[[str, type[ExerciseAuthoring]], AbstractContextManager[Any]] | None=None, method_judge: Any=None, method_judge_owner: tuple[str, str] | None=None, context_withheld: Material | None=None) -> AuthoredBatch` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 499) — Author the selected exercise(s) into validated drafts.
-- `write_draft(root: Path, repository: Repository, draft: AuthoredDraft, *, extraction_id: str, clock: Clock | None=None, mechanism: str='reader_exercise_import', extra_payload: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 904) — Write one draft as a vault item and mark it with ``learner_item_authored``.
-- `write_exercises(root: Path, repository: Repository, batch: AuthoredBatch, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 943) — Write every draft of ``batch`` (the Reader import's write step).
-- `import_exercises(root: Path, repository: Repository, client: Any, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None=None, source_id: str | None=None, revision_id: str | None=None, learning_object_hint: str | None=None, clock: Clock | None=None, method_judge: Any=None, context_withheld: Material | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 963) — Author the learner's selected exercise(s) into schedulable PracticeItems.
+- `class ExerciseAuthoringError(ValueError)` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 110) — Domain error for the reader exercise-import producer.
+- `request_exercise_authoring(client: StructuredTransport, context: ExerciseAuthoringContext, *, admit: Callable[[str, type[ExerciseAuthoring]], AbstractContextManager[Any]] | None=None) -> ExerciseAuthoring` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 114) — Author selected exercises through the shared transport.
+- `selected_span_ids(repository: Repository, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 386) — The blocks :func:`author_exercises` will read for ``raw_selection``, in order, each once: what a caller checks before sending it (a check of the raw nodes' keys would miss ``spanId`` or a display node).
+- `class AuthoredDraft` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 498) — One authored exercise, validated and ready to write (nothing written yet).
+- `class AuthoredBatch` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 512) — ``author_exercises``' result: drafts plus today's skipped/warnings report.
+- `author_exercises(root: Path, repository: Repository, client: Any, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None=None, source_id: str | None=None, revision_id: str | None=None, learning_object_hint: str | None=None, clock: Clock | None=None, book_solution: Mapping[str, Any] | None=None, admit: Callable[[str, type[ExerciseAuthoring]], AbstractContextManager[Any]] | None=None, method_judge: Any=None, method_judge_owner: tuple[str, str] | None=None, context_withheld: Material | None=None) -> AuthoredBatch` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 524) — Author the selected exercise(s) into validated drafts.
+- `write_draft(root: Path, repository: Repository, draft: AuthoredDraft, *, extraction_id: str, clock: Clock | None=None, mechanism: str='reader_exercise_import', extra_payload: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 929) — Write one draft as a vault item and mark it with ``learner_item_authored``.
+- `write_exercises(root: Path, repository: Repository, batch: AuthoredBatch, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 968) — Write every draft of ``batch`` (the Reader import's write step).
+- `import_exercises(root: Path, repository: Repository, client: Any, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None=None, source_id: str | None=None, revision_id: str | None=None, learning_object_hint: str | None=None, clock: Clock | None=None, method_judge: Any=None, context_withheld: Material | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 988) — Author the learner's selected exercise(s) into schedulable PracticeItems.
 
 ### Module constants
 
-- `MAX_CONTEXT_BLOCKS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 78)
-- `MAX_CONTEXT_CHARS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 79)
-- `MAX_CATALOG_OBJECTS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 80)
-- `MAX_HINTS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 81)
-- `_DEFAULT_RUBRIC` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 83)
-- `READER_IMPORT_OWNER_KIND` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 96)
-- `STIMULUS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 244)
-- `_SOLUTION_FIGURE_ROLES` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 247)
-- `_CLAIM_STRENGTH` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 253)
+- `MAX_CONTEXT_BLOCKS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 80)
+- `MAX_CONTEXT_CHARS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 81)
+- `MAX_CATALOG_OBJECTS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 82)
+- `MAX_HINTS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 83)
+- `_DEFAULT_RUBRIC` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 85)
+- `READER_IMPORT_OWNER_KIND` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 98)
+- `EXERCISE_AUTHORING_CONTRACT` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 167)
+- `STIMULUS` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 269)
+- `_SOLUTION_FIGURE_ROLES` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 272)
+- `_CLAIM_STRENGTH` ([src/learnloop/content/authoring/exercise_authoring.py](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 278)
 
 ## Internal implementation anchors
 
-- `_configured_method_judge(vault: LoadedVault) -> Any` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 99) — The one-time statement judge from configuration, resolved on first use.
-- `_normalize(text: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 150)
-- `_clamp01(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 154)
-- `_anchor_range(selection_text: str, statement: str) -> tuple[int, int] | None` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 160) — Where the model's echoed statement sits in the learner's selection, as a verbatim slice (whitespace-tolerant, same idea as annotation quote relocation); None for a paraphrase.
-- `_owned_spans(part_ranges: Sequence[tuple[str, int, int]] | None, ranges: Sequence[tuple[int, int] | None], index: int, *, span_ids: Sequence[str]=(), text_length: int | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 175) — Reader CA1 (Codex re-review F9, final verify F9; Astra batch review, owner 2026-10-26): the blocks one item is printed from, when they are its alone.
-- `_item_refs(source_refs: Sequence[Mapping[str, Any]], span_ids: Sequence[str], *, owned: set[str], figures: Mapping[str, tuple[str, str | None]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 217) — One item's copy of the selection's refs.
-- `_claimed_roles(entry: ExerciseAuthoredItem) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 256) — The author's role per figure span for one item.
-- `_answer_figures(entries: Sequence[ExerciseAuthoredItem]) -> set[str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 269) — Every figure some claim of some item calls an ``answer`` or ``worked`` (Sol verify 1: read from every claim, never from one resolved role per item), so it is no item's stimulus.
-- `_figure_roles(claimed: Mapping[str, str], figures: Mapping[str, str | None], statement: str, *, claimed_elsewhere: set[str]) -> dict[str, tuple[str, str | None]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 278) — Reader CA1 (the Astra redesign): each selected figure's role for one item, (role, why a stimulus claim was refused).
-- `_context_blocks(ir: Any, span_ids: list[str], withheld: Callable[[str], bool]) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 310) — The covered blocks plus one neighbor on each side, in document order.
-- `_anchored_segments(repository: Repository, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None) -> tuple[dict[str, Any], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 343) — The selection as the author reads it: the translation (each node's block, by either key spelling, a render view's display node or a quote re-anchored) and its segments with text.
-- `_catalog(vault: LoadedVault, hint: str | None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 371) — The bounded LO catalog the model maps into: id, title, summary, and the canonical facet vocabulary each object exposes.
-- `_validated_rubric(payload: Any) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 402) — Admit the model rubric only when the arithmetic holds (points sum to a positive integer, unique non-empty criteria); otherwise the caller falls back to the plain correctness rubric.
-- `_normalized_weights(raw: Mapping[str, float], facets: list[str], canonical: Any) -> dict[str, float]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 434) — Normalize only facet links the author actually asserted.
-- `_uniform_criterion_smear(criterion_weights: Mapping[str, Mapping[str, float]]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 455) — Whether multiple criteria received the same multi-facet distribution.
+- `_configured_method_judge(vault: LoadedVault) -> Any` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 101) — The one-time statement judge from configuration, resolved on first use.
+- `_normalize(text: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 175)
+- `_clamp01(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 179)
+- `_anchor_range(selection_text: str, statement: str) -> tuple[int, int] | None` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 185) — Where the model's echoed statement sits in the learner's selection, as a verbatim slice (whitespace-tolerant, same idea as annotation quote relocation); None for a paraphrase.
+- `_owned_spans(part_ranges: Sequence[tuple[str, int, int]] | None, ranges: Sequence[tuple[int, int] | None], index: int, *, span_ids: Sequence[str]=(), text_length: int | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 200) — Reader CA1 (Codex re-review F9, final verify F9; Astra batch review, owner 2026-10-26): the blocks one item is printed from, when they are its alone.
+- `_item_refs(source_refs: Sequence[Mapping[str, Any]], span_ids: Sequence[str], *, owned: set[str], figures: Mapping[str, tuple[str, str | None]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 242) — One item's copy of the selection's refs.
+- `_claimed_roles(entry: ExerciseAuthoredItem) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 281) — The author's role per figure span for one item.
+- `_answer_figures(entries: Sequence[ExerciseAuthoredItem]) -> set[str]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 294) — Every figure some claim of some item calls an ``answer`` or ``worked`` (Sol verify 1: read from every claim, never from one resolved role per item), so it is no item's stimulus.
+- `_figure_roles(claimed: Mapping[str, str], figures: Mapping[str, str | None], statement: str, *, claimed_elsewhere: set[str]) -> dict[str, tuple[str, str | None]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 303) — Reader CA1 (the Astra redesign): each selected figure's role for one item, (role, why a stimulus claim was refused).
+- `_context_blocks(ir: Any, span_ids: list[str], withheld: Callable[[str], bool]) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 335) — The covered blocks plus one neighbor on each side, in document order.
+- `_anchored_segments(repository: Repository, *, extraction_id: str, raw_selection: Mapping[str, Any], render_view_id: str | None) -> tuple[dict[str, Any], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 368) — The selection as the author reads it: the translation (each node's block, by either key spelling, a render view's display node or a quote re-anchored) and its segments with text.
+- `_catalog(vault: LoadedVault, hint: str | None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 396) — The bounded LO catalog the model maps into: id, title, summary, and the canonical facet vocabulary each object exposes.
+- `_validated_rubric(payload: Any) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 427) — Admit the model rubric only when the arithmetic holds (points sum to a positive integer, unique non-empty criteria); otherwise the caller falls back to the plain correctness rubric.
+- `_normalized_weights(raw: Mapping[str, float], facets: list[str], canonical: Any) -> dict[str, float]` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 459) — Normalize only facet links the author actually asserted.
+- `_uniform_criterion_smear(criterion_weights: Mapping[str, Mapping[str, float]]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/exercise_authoring.py), line 480) — Whether multiple criteria received the same multi-facet distribution.
 
 ## Who imports or calls it
 
@@ -107,7 +108,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIOutputTruncated`
+- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`, `AIOutputTruncated`; calls `AIInvalidOutput`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`; calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `StructuredTransport`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/content/authoring/ai_contracts|learnloop.content.authoring.ai_contracts]] — imports `ExerciseAuthoredItem`, `ExerciseAuthoring`, `ExerciseAuthoringContext`, `FIGURE_ROLE_INSTRUCTIONS`, `exercise_authoring_prompt`; calls `ExerciseAuthoringContext`, `exercise_authoring_prompt`
@@ -129,7 +131,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `dataclasses`, `json`, `pathlib`, `re`, `sqlite3`, `typing`
+- Standard library: `__future__`, `collections`, `contextlib`, `dataclasses`, `json`, `pathlib`, `re`, `sqlite3`, `time`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -153,6 +155,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_import_dedupes_identical_prompt_on_second_run`
   - `test_selection_level_edited_text_overrides_combined_surface`
   - `test_unresolvable_selection_raises`
+- [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_empty_exercise_batch_is_corrected_with_import_admission`
+  - `test_exercises_keep_partial_batches_but_correct_all_blank_keys`
+  - `test_ungated_reader_exercise_import_remains_unadopted`
 - [tests/test_import_split_parity.py](../../../../../../../tests/test_import_split_parity.py) — direct import
   - `test_author_then_write_writes_what_import_exercises_writes`
 - [tests/test_openrouter_client.py](../../../../../../../tests/test_openrouter_client.py) — direct import

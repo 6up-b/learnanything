@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/companion/Companion.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/Companion.tsx) |
-| Source lines | 732 |
+| Source lines | 794 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/companion/_area|TypeScript/screens/desks/companion]] |
 | Refactor status | `ACTIVE` |
@@ -54,88 +54,95 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const COMPANION_MS =` — const, line 23
-- `export interface CompanionContext` — interface, line 25
-- `export interface CompanionChip` — interface, line 31
-- `export interface CompanionHandle` — interface, line 35
-- `export interface CompanionProps` — interface, line 42
-- `export interface CompanionTutor` — interface, line 81
-- `export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Companion(props, ref)` — const, line 106
-- `export function appendHistory(now: CompanionHistoryDto, page: CompanionHistoryDto): CompanionHistoryDto` — function, line 664
+- `export const COMPANION_MS =` — const, line 24
+- `export interface CompanionContext` — interface, line 26
+- `export interface CompanionChip` — interface, line 32
+- `export interface CompanionHandle` — interface, line 36
+- `export interface CompanionProps` — interface, line 43
+- `export interface CompanionTutor` — interface, line 91
+- `export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Companion(props, ref)` — const, line 116
+- `export function appendHistory(now: CompanionHistoryDto, page: CompanionHistoryDto): CompanionHistoryDto` — function, line 726
 
 ## Internal implementation anchors
 
-- `function timeOf(ms: number): string` — function, line 91
-- `function dayLabel(date: string): string` — function, line 95
-- `const day = new Date(`$` — const, line 96
-- `const today = new Date()` — const, line 97
-- `function rectStyle(rect: Rect): CSSProperties` — function, line 102
-- `const panelRef = useRef<HTMLDivElement | null>(null)` — const, line 113
-- `const pillRef = useRef<HTMLButtonElement | null>(null)` — const, line 114
-- `const tabRef = useRef<HTMLButtonElement | null>(null)` — const, line 115
-- `const bodyRef = useRef<HTMLDivElement | null>(null)` — const, line 116
-- `const showing = state.mode !== "hidden"` — const, line 119
-- `const restRect = state.mode === "anchored" && state.anchored ? state.anchored : dockRect(dock, stage)` — const, line 122
-- `const lastShown = useRef<Rect | null>(null)` — const, line 124
-- `const kind = state.last === "dissolve" ? "dissolve" : "hide"` — const, line 135
-- `const handle = timers.set(()` — const, line 137
-- `const panel = panelRef.current` — const, line 148
-- `const previous = lastShown.current` — const, line 149
-- `const dx = previous.x - shownRect.x` — const, line 154
-- `const dy = previous.y - shownRect.y` — const, line 155
-- `const sx = previous.w / Math.max(1, shownRect.w)` — const, line 156
-- `const sy = previous.h / Math.max(1, shownRect.h)` — const, line 157
-- `const panel = panelRef.current` — const, line 168
-- `const pill = pillRef.current` — const, line 169
-- `const tabEl = tabRef.current` — const, line 170
-- `const target = pillRect(stage)` — const, line 191
-- `const from = shownRect` — const, line 192
-- `const k = q` — const, line 193
-- `const tx = (target.x + target.w - (from.x + from.w)) * k` — const, line 196
-- `const ty = (target.y + target.h - (from.y + from.h)) * k` — const, line 197
-- `const s = 1 - (1 - target.w / Math.max(1, from.w)) * k` — const, line 198
-- `const historyGeneration = useRef(0)` — const, line 214
-- `const loadOlder = ()` — const, line 216
-- `const cursor = history?.cursor` — const, line 217
-- `const generation = historyGeneration.current` — const, line 219
-- `let live = true` — let, line 236
-- `const generation = ++historyGeneration.current` — const, line 237
-- `const handle = timers.set(()` — const, line 239
-- `const lastStatus = props.thread.length ? `$` — const, line 263
-- `const body = bodyRef.current` — const, line 265
-- `let live = true` — let, line 273
-- `const drag = useRef<` — const, line 284
-- `const onGrabDown = (event: React.PointerEvent<HTMLDivElement>)` — const, line 285
-- `const onGrabMove = (event: React.PointerEvent<HTMLDivElement>)` — const, line 290
-- `const d = drag.current` — const, line 291
-- `const panel = panelRef.current` — const, line 292
-- `const onGrabUp = (event: React.PointerEvent<HTMLDivElement>)` — const, line 297
-- `const d = drag.current` — const, line 298
-- `const panel = panelRef.current` — const, line 300
-- `const dx = event.clientX - d.x` — const, line 302
-- `const dy = event.clientY - d.y` — const, line 303
-- `const dropped =` — const, line 304
-- `const returnFocus = useRef<HTMLElement | null>(null)` — const, line 315
-- `const panel = panelRef.current` — const, line 317
-- `const active = document.activeElement` — const, line 329
-- `const back = returnFocus.current` — const, line 336
-- `const motionClass = reducedMotion ? " still" : ""` — const, line 342
-- `const enter = state.last === "summon" ? " summon" : state.last === "show" ? " show" : ""` — const, line 343
-- `const anchorOrigin = state.mode === "anchored" && state.anchored ? `$` — const, line 344
-- `const tabRect = dockRect(dock, stage)` — const, line 346
-- `const tabLabel = `◇ companion · $` — const, line 347
-- `const question = draft.trim()` — const, line 458
-- `function LookedUp(` — function, line 506
-- `const view = exchange.answer?.tutor ?? null` — const, line 507
-- `const excerpt = view.excerpt` — const, line 514
-- `const send = ()` — const, line 515
-- `function ExchangeView(` — function, line 567
-- `let answer: ReactNode` — let, line 576
-- `const days = now.days.map((day)` — const, line 665
-- `const seen = new Set(days.flatMap((day)` — const, line 666
-- `let into = days.find((each)` — let, line 668
-- `let deskInto = into.desks.find((each)` — let, line 674
-- `function HistoryView(` — function, line 689
+- `function isFactualLookupQuestion(question: string): boolean` — function, line 85
+- `const q = question.trim()` — const, line 86
+- `function timeOf(ms: number): string` — function, line 101
+- `function dayLabel(date: string): string` — function, line 105
+- `const day = new Date(`$` — const, line 106
+- `const today = new Date()` — const, line 107
+- `function rectStyle(rect: Rect): CSSProperties` — function, line 112
+- `const panelRef = useRef<HTMLDivElement | null>(null)` — const, line 126
+- `const pillRef = useRef<HTMLButtonElement | null>(null)` — const, line 127
+- `const tabRef = useRef<HTMLButtonElement | null>(null)` — const, line 128
+- `const bodyRef = useRef<HTMLDivElement | null>(null)` — const, line 129
+- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 130
+- `const hunchEnabled = props.hunch ? props.hunch.enabled : localHunchEnabled` — const, line 132
+- `const setHunchEnabled = (next: boolean)` — const, line 133
+- `const submitAsk = (question: string, hunchOverride?: string | null)` — const, line 137
+- `const cleaned = question.trim()` — const, line 138
+- `const finalHunch = hunchOverride !== undefined ? hunchOverride : pendingHunch` — const, line 140
+- `const showing = state.mode !== "hidden"` — const, line 153
+- `const restRect = state.mode === "anchored" && state.anchored ? state.anchored : dockRect(dock, stage)` — const, line 156
+- `const lastShown = useRef<Rect | null>(null)` — const, line 158
+- `const kind = state.last === "dissolve" ? "dissolve" : "hide"` — const, line 169
+- `const handle = timers.set(()` — const, line 171
+- `const panel = panelRef.current` — const, line 182
+- `const previous = lastShown.current` — const, line 183
+- `const dx = previous.x - shownRect.x` — const, line 188
+- `const dy = previous.y - shownRect.y` — const, line 189
+- `const sx = previous.w / Math.max(1, shownRect.w)` — const, line 190
+- `const sy = previous.h / Math.max(1, shownRect.h)` — const, line 191
+- `const panel = panelRef.current` — const, line 202
+- `const pill = pillRef.current` — const, line 203
+- `const tabEl = tabRef.current` — const, line 204
+- `const target = pillRect(stage)` — const, line 225
+- `const from = shownRect` — const, line 226
+- `const k = q` — const, line 227
+- `const tx = (target.x + target.w - (from.x + from.w)) * k` — const, line 230
+- `const ty = (target.y + target.h - (from.y + from.h)) * k` — const, line 231
+- `const s = 1 - (1 - target.w / Math.max(1, from.w)) * k` — const, line 232
+- `const historyGeneration = useRef(0)` — const, line 248
+- `const loadOlder = ()` — const, line 250
+- `const cursor = history?.cursor` — const, line 251
+- `const generation = historyGeneration.current` — const, line 253
+- `let live = true` — let, line 270
+- `const generation = ++historyGeneration.current` — const, line 271
+- `const handle = timers.set(()` — const, line 273
+- `const lastStatus = props.thread.length ? `$` — const, line 297
+- `const body = bodyRef.current` — const, line 299
+- `let live = true` — let, line 307
+- `const drag = useRef<` — const, line 318
+- `const onGrabDown = (event: React.PointerEvent<HTMLDivElement>)` — const, line 319
+- `const onGrabMove = (event: React.PointerEvent<HTMLDivElement>)` — const, line 324
+- `const d = drag.current` — const, line 325
+- `const panel = panelRef.current` — const, line 326
+- `const onGrabUp = (event: React.PointerEvent<HTMLDivElement>)` — const, line 331
+- `const d = drag.current` — const, line 332
+- `const panel = panelRef.current` — const, line 334
+- `const dx = event.clientX - d.x` — const, line 336
+- `const dy = event.clientY - d.y` — const, line 337
+- `const dropped =` — const, line 338
+- `const returnFocus = useRef<HTMLElement | null>(null)` — const, line 349
+- `const panel = panelRef.current` — const, line 351
+- `const active = document.activeElement` — const, line 363
+- `const back = returnFocus.current` — const, line 370
+- `const motionClass = reducedMotion ? " still" : ""` — const, line 376
+- `const enter = state.last === "summon" ? " summon" : state.last === "show" ? " show" : ""` — const, line 377
+- `const anchorOrigin = state.mode === "anchored" && state.anchored ? `$` — const, line 378
+- `const tabRect = dockRect(dock, stage)` — const, line 380
+- `const tabLabel = `◇ companion · $` — const, line 381
+- `function LookedUp(` — function, line 568
+- `const view = exchange.answer?.tutor ?? null` — const, line 569
+- `const excerpt = view.excerpt` — const, line 576
+- `const send = ()` — const, line 577
+- `function ExchangeView(` — function, line 629
+- `let answer: ReactNode` — let, line 638
+- `const days = now.days.map((day)` — const, line 727
+- `const seen = new Set(days.flatMap((day)` — const, line 728
+- `let into = days.find((each)` — let, line 730
+- `let deskInto = into.desks.find((each)` — let, line 736
+- `function HistoryView(` — function, line 751
 
 ## Who imports or calls it
 
@@ -151,6 +158,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CompanionDock`, `CompanionExchangeDto`, `CompanionHistoryDto`, `TutorCitationDto`
 - [[Reference/Desktop/TypeScript/render/MarkdownMath|src/render/MarkdownMath.tsx]] — import-or-re-export; imports `MarkdownMath`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/DiffProposal|src/screens/desks/companion/DiffProposal.tsx]] — import-or-re-export; imports `DiffProposal`, `ProposedDiff`
+- [[Reference/Desktop/TypeScript/screens/desks/companion/PreRevealHunchBox|src/screens/desks/companion/PreRevealHunchBox.tsx]] — import-or-re-export; imports `PreRevealHunchBox`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/asks|src/screens/desks/companion/asks.ts]] — import-or-re-export; imports `CompanionExchange`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/model|src/screens/desks/companion/model.ts]] — import-or-re-export; imports `CompanionState`, `dockRect`, `nearestDock`, `pillRect`
 - [[Reference/Desktop/TypeScript/screens/desks/fitMath|src/screens/desks/fitMath.tsx]] — import-or-re-export; imports `FitMath`
@@ -171,6 +179,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/desks/companion/Companion.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/Companion.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [tests/test_wb3_adherence_and_practice.py](../../../../../../../../tests/test_wb3_adherence_and_practice.py) — cross-boundary name contract: references uniquely owned exported name `Companion`; it does **not** directly execute this source module.
 
 ## Modification guidance
 

@@ -24,6 +24,8 @@ source_paths:
   - "src/learnloop/curriculum/golden_path_run.py"
   - "src/learnloop/curriculum/graph_edit_proposals.py"
   - "src/learnloop/curriculum/integration_backfill.py"
+  - "src/learnloop/curriculum/knowledge_map_transparency.py"
+  - "src/learnloop/curriculum/path_v3.py"
   - "src/learnloop/curriculum/rung_backfill.py"
   - "src/learnloop/curriculum/subject_registry.py"
   - "src/learnloop/curriculum/task_blueprints.py"
@@ -82,6 +84,8 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/curriculum/golden_path_run|learnloop.curriculum.golden_path_run]] | [[Reference/Modules/learnloop/curriculum/golden_path_run#^module-purpose|purpose]] | `ACTIVE` | 2 | 7 |
 | [[Reference/Modules/learnloop/curriculum/graph_edit_proposals|learnloop.curriculum.graph_edit_proposals]] | [[Reference/Modules/learnloop/curriculum/graph_edit_proposals#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/curriculum/integration_backfill|learnloop.curriculum.integration_backfill]] | [[Reference/Modules/learnloop/curriculum/integration_backfill#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
+| [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] | [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/curriculum/path_v3|learnloop.curriculum.path_v3]] | [[Reference/Modules/learnloop/curriculum/path_v3#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/curriculum/rung_backfill|learnloop.curriculum.rung_backfill]] | [[Reference/Modules/learnloop/curriculum/rung_backfill#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/curriculum/subject_registry|learnloop.curriculum.subject_registry]] | [[Reference/Modules/learnloop/curriculum/subject_registry#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/curriculum/task_blueprints|learnloop.curriculum.task_blueprints]] | [[Reference/Modules/learnloop/curriculum/task_blueprints#^module-purpose|purpose]] | `ACTIVE` | 1 | 6 |
@@ -90,10 +94,10 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
+- [[Reference/Modules/learnloop/_package|learnloop]] — 23 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 22 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 21 static module edges
+- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 19 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 17 static module edges
-- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 17 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 5 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 5 static module edges
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 4 static module edges
@@ -106,7 +110,7 @@ For system intent, use [[Learning System]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 10 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 12 static module edges
 - [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] — 8 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 5 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 4 static module edges
@@ -130,21 +134,21 @@ This diagram compresses package-level static imports; edge labels are distinct m
 ```mermaid
 flowchart LR
     center["learnloop.curriculum"]
-    n_learnloop_vault["learnloop.vault"]
     n_learnloop["learnloop"]
-    n_learnloop_db["learnloop.db"]
+    n_learnloop_vault["learnloop.vault"]
     n_learnloop_substrate["learnloop.substrate"]
+    n_learnloop_db["learnloop.db"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_reader["learnloop.reader"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_ai["learnloop.ai"]
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_content_proposals["learnloop.content.proposals"]
+    center -->|23| n_learnloop
     center -->|22| n_learnloop_vault
-    center -->|21| n_learnloop
+    center -->|19| n_learnloop_substrate
     center -->|17| n_learnloop_db
-    center -->|17| n_learnloop_substrate
-    n_learnloop_sidecar_handlers -->|10| center
+    n_learnloop_sidecar_handlers -->|12| center
     n_learnloop_reader -->|8| center
     n_learnloop_diagnosis -->|1| center
     center -->|5| n_learnloop_diagnosis

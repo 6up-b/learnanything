@@ -702,6 +702,12 @@ def _publish_regrade(
     )
     # What this regrade's grader read (a regrade is never C4-augmented).
     record_grading(connection, attempt_id=attempt["id"], writer="regrade", clock=clock)
+    # mvp-0.79: a probe answer's episode reads the new grade at the answer's place, so its stored misconception
+    # marginals are persisted again here, in the regrade's transaction, after the replay re-minted the error events
+    # the new reading classifies with.
+    from learnloop.attempts.attempts import reproject_revised_probe_beliefs
+
+    reproject_revised_probe_beliefs(vault, repository, attempt_id=attempt["id"], clock=clock)
     # Refactor B7: the regrade's decision record, and its hold's when the new grade is held (THE predicate over the
     # ledger, now that the replay above re-applied the attempt). Never raises.
     from learnloop.attempts import grade_records

@@ -148,6 +148,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_decider_landing.py](../../../../../../tests/test_decider_landing.py) — direct import
   - `test_nothing_in_tier1_reads_the_deleted_route_check`
   - `test_the_decider_requests_no_output_budget_and_a_fallback_route_keeps_the_shared_policy`
+- [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract`
+  - `test_blank_prerequisite_is_corrected_before_creation`
+  - `test_cancellation_before_reask_sends_nothing_more`
+  - `test_prerequisite_retry_cap_refuses_second_request`
+  - `test_prerequisite_without_asking_objective_does_not_owe_edge_prose`
+  - `test_provider_schema_repairs_keep_their_own_rule_and_original_budget`
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import
   - `test_decider_receipt_and_spend_ignore_llm_output_budget`
   - `test_link_judgments`

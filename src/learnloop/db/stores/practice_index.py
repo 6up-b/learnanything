@@ -292,7 +292,7 @@ def completed_root_receipts(connection: sqlite3.Connection, *, purpose: str,
             declared = {}
         found.append({"id": str(row[0]), "prompt_hash": row[1], "schema_hash": row[2],
                       "output_budget_tokens": row[3], "declared": declared,
-                      "output_text": row[5], "resolved_model": row[6]})
+                      "output_text": row[5], "resolved_model": row[6], "budget_json": row[4]})
     return found
 
 

@@ -7,6 +7,7 @@ version: "1.0.0"
 source_paths:
   - "src/learnloop/desks/__init__.py"
   - "src/learnloop/desks/content_ref.py"
+  - "src/learnloop/desks/posture.py"
   - "src/learnloop/desks/protocol.py"
   - "src/learnloop/desks/workspace.py"
 generated: true
@@ -47,20 +48,22 @@ For system intent, use [[Architecture Overview]].
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/desks/__init__|learnloop.desks]] | [[Reference/Modules/learnloop/desks/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/desks/content_ref|learnloop.desks.content_ref]] | [[Reference/Modules/learnloop/desks/content_ref#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
-| [[Reference/Modules/learnloop/desks/protocol|learnloop.desks.protocol]] | [[Reference/Modules/learnloop/desks/protocol#^module-purpose|purpose]] | `ACTIVE` | 6 | 2 |
+| [[Reference/Modules/learnloop/desks/posture|learnloop.desks.posture]] | [[Reference/Modules/learnloop/desks/posture#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/desks/protocol|learnloop.desks.protocol]] | [[Reference/Modules/learnloop/desks/protocol#^module-purpose|purpose]] | `ACTIVE` | 12 | 3 |
 | [[Reference/Modules/learnloop/desks/workspace|learnloop.desks.workspace]] | [[Reference/Modules/learnloop/desks/workspace#^module-purpose|purpose]] | `ACTIVE` | 1 | 6 |
 
 ## Cross-package dependencies
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 5 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 1 static module edge
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 8 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 3 static module edges
+- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 1 static module edge
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] — 4 static module edges
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 4 static module edges
+- [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] — 9 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 6 static module edges
 
 ### Dependency neighborhood
 
@@ -69,14 +72,16 @@ This diagram compresses package-level static imports; edge labels are distinct m
 ```mermaid
 flowchart LR
     center["learnloop.desks"]
-    n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_pads["learnloop.pads"]
+    n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop["learnloop"]
-    center -->|5| n_learnloop_db_stores
-    n_learnloop_pads -->|4| center
-    n_learnloop_sidecar_handlers -->|4| center
-    center -->|1| n_learnloop
+    n_learnloop_vault["learnloop.vault"]
+    n_learnloop_pads -->|9| center
+    center -->|8| n_learnloop_db_stores
+    n_learnloop_sidecar_handlers -->|6| center
+    center -->|3| n_learnloop
+    center -->|1| n_learnloop_vault
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

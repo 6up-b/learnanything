@@ -70,6 +70,12 @@ export interface AskRequest {
   personalized?: boolean;
   /** The goal in view on the desk: the tutor is given its sentence and depth. */
   goalId?: string | null;
+  /** WB3 DA2: optional 1-line pre-reveal hunch. */
+  learnerHunch?: string | null;
+  /** WB3 FI5: span IDs pinned in the same-book pin strip. */
+  pinnedSpanIds?: string[];
+  /** WB3 FI1: symbols/FormulaDAG nodes looked up within the last 120s. */
+  recentSymbolLookups?: string[];
 }
 
 function errorOf(error: unknown): { code: string; message: string; retryable: boolean } {
@@ -173,6 +179,9 @@ export class CompanionAsks {
       ...(request.retrievalIntent ? { retrievalIntent: request.retrievalIntent } : {}),
       ...(request.personalized !== undefined ? { personalized: request.personalized } : {}),
       ...(request.goalId ? { goalId: request.goalId } : {}),
+      ...(request.learnerHunch ? { learnerHunch: request.learnerHunch } : {}),
+      ...(request.pinnedSpanIds?.length ? { pinnedSpanIds: request.pinnedSpanIds } : {}),
+      ...(request.recentSymbolLookups?.length ? { recentSymbolLookups: request.recentSymbolLookups } : {}),
     };
     return this.send(input, request.windowId, request.quote ?? null, ready);
   }

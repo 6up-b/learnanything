@@ -58,7 +58,9 @@ source_text_assertions = 23
 # 5963: review round 4 (doctor's repair of a missing grade record): the live grade channel's inputs read back from
 # durable facts (recover_grade_channel, its dataclass and refusal) next to replay_grader_identity, which it extends,
 # and replay's keyword applying them to an explicitly repaired answer.
-"src/learnloop/attempts/attempts.py" = 5963
+# 5977: mvp-0.79 (K9.17): the attempts package's one door to the diagnosis reprojection of a revised probe answer's
+# episode beliefs, for the regrade, the CLI's adjudication and the upgrade (ops may not import diagnosis: a cycle).
+"src/learnloop/attempts/attempts.py" = 5977
 # 3034: the writer fence's review fix round (WF-R1): a repository keeps the binding it was made with (the field, the
 # connection helper and its three call sites, the import).
 "src/learnloop/db/repositories.py" = 3034
@@ -95,7 +97,10 @@ source_text_assertions = 23
 # 308712: review round 3 (FR3-23, option i): the diagnosis journey golden's answers gave points without evidence rows;
 # the door records them as rows, so the journey takes production's evidence path (grade evidence and contract
 # snapshots, the grade channel, facet evidence and the probe state that reads it).
-golden_json_lines = 308712
+# 308748: the display accounting extraction's before/after snapshot (tests/goldens/display_accounting.json, 36 lines),
+# the proof that one writer produces the payloads the five callers wrote.
+# 308830: workbench v3's goldens (the CLI surface's new commands, the phone contract and journey rows; 82 lines).
+golden_json_lines = 308830
 
 [members]
 import_component = [

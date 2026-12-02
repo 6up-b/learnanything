@@ -3,11 +3,15 @@
 // file under LEARNLOOP_UPDATE_PHONE_CONTRACT=1.
 
 /** What `GET /api/v1/meta` answers when this build and the host agree (spec §5.2). */
-export const ALLOWLIST_DIGEST = "8c72de0e5c05c655a187b77ec4ee63f36db7d3b8eae72a3db4dfed81da498fc7";
+export const ALLOWLIST_DIGEST = "bfe85b5595a83ba5f56f244286e5488c3e4951a199d6c3548e5798613f614fa3";
 
 /** Every method the host lets the phone call. Anything else is a 403. */
 export const PHONE_METHODS = [
   "acknowledge_practice_submission",
+  "adherence.launch_surface",
+  "adherence.set_cliffhanger",
+  "adherence.set_pause_day",
+  "adherence.wrap_up_summary",
   "adopt_session",
   "answer_grading_clarification",
   "clear_session_checkpoint",
@@ -30,6 +34,7 @@ export const PHONE_METHODS = [
   "get_today_queue",
   "next_plan_item",
   "open_queue_item",
+  "pad.spoken.transcribe",
   "plan_keep_going",
   "plan_learner_pick",
   "plan_more_new",
@@ -38,7 +43,10 @@ export const PHONE_METHODS = [
   "plan_something_else",
   "plan_something_else_options",
   "practice.as_printed",
+  "practice.defer_not_now",
+  "practice.motivation_anchor",
   "practice.record_hint_reveal",
+  "practice.record_reaction",
   "rate_followup",
   "reader.ask",
   "reader.ask_history",

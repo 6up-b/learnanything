@@ -47,112 +47,112 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py) |
-| Source lines | 2064 |
+| Source lines | 2119 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Treatment` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 133) — One standing coverage row as the path reads it.
-  - `ref(self) -> str` (line 151; public)
-  - `primary_eligible(self) -> bool` (line 155; public)
-- `class PathLo` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 160)
-  - `treatment(self, ref: str) -> Treatment | None` (line 171; public)
-- `class PathInputs` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 176)
-  - `lo(self, learning_object_id: str) -> PathLo | None` (line 189; public)
-  - `choosable(self) -> bool` (line 193; public) — Some LO has a primary-eligible section: only then is there a path to judge.
-  - `statuses(self) -> dict[str, RP.LoStatus]` (line 199; public)
-  - `state_key(self) -> str` (line 202; public) — The cache key (§7.2): the depth, the resolved scope, the coverage rows, the LO statuses, the learner-context digest and the prompt version (the prompt itself).
-- `reading_pace(vault: Any) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 216) — DL1's reading pace (``plan.read_words_per_minute``, spec_daily_loop_v1 §6.4): the path's minutes, the minutes available and the report's estimates are all DL1's, so they are comparable (Codex review F11, F14).
-- `section_words(reading: Any, section: Any) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 225)
-- `prerequisite_closure(vault: Any, needed: Sequence[str], depth: str) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 261) — Prerequisite LO -> the needed LOs it is background for, through ``LearningObject.prerequisites`` (concepts) to the depth's reach; needed LOs excluded.
-- `daily_minutes(vault: Any, repository: Repository) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 349) — DL1's daily reading-and-practice budget (spec_daily_loop_v1 §6.6's remembered minutes): the latest plan's, else the last session's, else ``plan.default_minutes``.
-- `learner_context(vault: Any, repository: Repository, library: SC.Library, goal_id: str, depth: str, due_at: str | None, *, refs: Iterable[str]=(), lo_ids: Sequence[str]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 369) — What the judge reads of the learner, as text (§7.2): the books they have been reading, the path's passages they said didn't help (RW1c), their kept comparisons and takes on these LOs (RW4d), their earlier choices on this deliverable, the days left and the minutes available befor…
-- `path_inputs(vault: Any, repository: Repository, goal_id: str, *, library: SC.Library | None=None, clock: Clock | None=None) -> PathInputs | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 419) — Everything one path is judged and shown from, read now (None: no resolution yet, or no depth).
-- `class AlternateChoice(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 471)
-- `class PathEntry(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 477)
-- `class DeliverablePathOutputV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 486)
-- `build_prompt(inputs: PathInputs, level: str='full') -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 516)
-- `bounded_prompt(vault: Any, inputs: PathInputs) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 549) — The prompt within ``curriculum.max_prompt_tokens`` (Codex review F12), made smaller by :data:`PROMPT_LEVELS` in order; None when even the smallest is over (not sent).
-- `honest_label(lo: PathLo, status: RP.LoStatus | None=None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 566) — ``(label, changed)`` for an LO's primary (§7.1): a prerequisite LO is a prerequisite; a needed LO is already shown only while demonstrated, assumed only with an open assumption row, otherwise core.
-- `class Line` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 582)
-- `validate(output: DeliverablePathOutputV1, inputs: PathInputs) -> list[Line]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 597) — The model's choices made honest: one primary per LO that is primary-eligible (else the first eligible row in C0a's order, code's line), alternates only from the LO's own coverage, every LO with an eligible section on the path, prerequisites before what they are background for.
-- `exercise_for(vault: Any, repository: Repository, library: SC.Library, extraction_id: str, section_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 663) — The lead span of the section's first exercise region the one statement reader still reads (exam and held-out material never; fail closed).
-- `exercise_view(vault: Any, repository: Repository, extraction_id: str, lead_span_id: str | None, pages: Mapping[str, Any] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 686) — The stored exercise read again now (None when gone or protected now).
-- `class JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 714)
-- `judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | None=None, clock: Clock | None=None, inputs: PathInputs | None=None, live_vault: Callable[[], Any] | None=None, still_wanted: Callable[[Any], bool] | None=None, route: DL.ChatRoute | None=None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 731) — Choose the deliverable's path at its depth: no call when the current state was judged; otherwise one call, the honest-label rules, the exercises, then the ledger verdicts and the rows in one transaction.
-- `path_route(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None, plan_only: bool=False) -> DL.ChatRoute` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 838) — The path judge's pinned route for one judgment (``plan_only``: C1's automatic refresh, which asks the subscription plan only, on the route and on the client).
-- `check_due(vault: Any, repository: Repository, learning_object_id: str, *, due_at: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 852) — The day a check on the LO is due (``YYYY-MM-DD``; §8.5, TE §13): the first day its predicted retrievability falls to DL2's recall target for the check's preset (FSRS on the LO's most recently answered item), else DL2's Check once delay from now; never before tomorrow, never more…
-- `ready_parameters(vault: Any) -> tuple[float, int]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 884) — ``(retrievability target, fallback days)`` for a readiness check: DL2's ``intent.recall_targets[READY_DEPTH_PRESET]`` and ``capture.test_me_later_days``, as the vault's configuration has them now (Codex review F13).
-- `pending_checks(repository: Repository) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 899) — LO -> its pending Check once commitments (an LO target, or an item of it, is read by the caller), from DL2's own snapshots; read only.
-- `commitment_state(repository: Repository, commitment_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 931)
-- `check_item(vault: Any, repository: Repository, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 942) — An item for a readiness check by TE §13's candidate rule, chosen by code: active, of the LO, never attempted, no reveal row, and never protected (``learner_protection.withheld_items``: exam, held-out, reservations, open cold checks, probes; fail closed: unreadable protection pic…
-- `create_check(vault: Any, repository: Repository, goal: Any, learning_object_id: str, *, via: str, key: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 973) — One Check once commitment on the LO (DL2's ``test_me_later``; its serving rule is unchanged).
-- `override(vault: Any, repository: Repository, goal_id: str, learning_object_id: str, choice: str, *, section_ref: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1007) — *use this one instead* (``section_ref`` names the alternate), *read it anyway*, *skip it*, *check me later* or ``none``: one ``learner_card`` verdict and one row.
-- `class EffectiveLine` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1097)
-- `effective_lines(vault: Any, repository: Repository, inputs: PathInputs, rows: Sequence[Mapping[str, Any]]) -> list[EffectiveLine]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1114) — The path's lines as the learner sees them now: the judge's rows for the LOs still on the path whose sections are still readable, the honest label at today's statuses, the learner's newest choice per LO on top (one rule the Guide shows and C1 will read).
-- `path_view(vault: Any, repository: Repository, goal_id: str, *, judging: Mapping[str, Any] | None=None, covering: bool=False, coverage_failure: Mapping[str, Any] | None=None, clock: Clock | None=None, inputs: PathInputs | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1270) — What the deliverable's path shows.
-- `coverage_owed(vault: Any, repository: Repository, goal_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1325) — The deliverable's LOs (needed, and prerequisites not demonstrated or assumed) with no coverage judgment of their current statement: the background coverage judges them.
-- `owed_among(vault: Any, repository: Repository, ids: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1341) — Those of these LOs with no coverage judgment of their current statement.
-- `attempt_keys(vault: Any, repository: Repository, ids: Sequence[str]) -> dict[str, str | None]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1357) — What a coverage attempt is remembered by, per LO: its statement (``coverage_key``) and the library it was tried against (``SC.scope_signature``).
-- `coverage_key(vault: Any, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1367) — What C0a's judge read of the LO (its ``lo_hash``): the key an attempt is remembered by, so a statement changed since is tried again (Codex review F5).
-- `guide_goal(vault: Any, repository: Repository, extraction_id: str) -> Any | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1379) — The deliverable the Guide shows for this reading: the goal RW7a's ``goal_for_source`` picks over the reading's linked LOs (so RW7a's goal line and the slice never disagree), when it is a deliverable; else, the highest ``(priority, id)`` deliverable whose path names a section of…
-- `guide_slice(vault: Any, repository: Repository, extraction_id: str, *, judging: Mapping[str, Any] | None=None, covering: bool=False, coverage_failure: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1400) — What the Guide's path card shows for this reading when a deliverable's path names it: its lines here (core, prerequisite, alternate), its other-book lines ("on your path in Strang §6.1"), and this book's sections of no needed LO ("not needed for <deliverable>").
-- `readiness(vault: Any, repository: Repository, goal_id: str, *, likely: LikelyReader | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1467) — The answer to "am I ready?" (§8.5): per needed LO, demonstrated, likely (AD's labelled prediction, through ``likely``) or untested, and the dated checks still to come.
-- `ready_checks(vault: Any, repository: Repository, goal_id: str, *, likely: LikelyReader | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1504) — The pressed "Am I ready?": one Check once per needed LO not demonstrated and without a pending check (``provenance = {via: "deliverable_ready", goal_id}``).
-- `report(vault: Any, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1523) — ``learnloop curriculum report``: aggregates only.
-- `time_row(vault: Any, repository: Repository, goal: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1563) — §11's time row for one deliverable (Codex review F14): the minutes the learner read (recorded) against DL1's estimate for book order.
-- `class PlanStep` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1651) — One line of a fresh deliverable path as the plan read it, with the rows it came from (RW7b's F3 rule): the judge's row and the learner's newest override row.
-  - `planned(self) -> bool` (line 1667; public)
-  - `receipt(self) -> dict[str, Any]` (line 1670; public)
-- `class DeliverablePlanPath` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1678) — What C1's plan reads of one deliverable's path (RW7b's :class:`RP.PlanPath`'s sibling).
-  - `follows(self) -> bool` (line 1700; public)
-  - `in_play(self) -> bool` (line 1704; public)
-  - `steps(self) -> tuple[PlanStep, ...]` (line 1708; public) — The lines the reading block may open, in the path's order (none when withheld).
-  - `receipt(self) -> dict[str, Any]` (line 1713; public) — The receipt's entry: the inputs' key and the consumed judgment's key apart, and every judge and override row the labels came from, so neither a later judgment nor a later override changes what the receipt says was read.
-- `deliverable_plan_path(vault: Any, repository: Repository, goal: Any, *, clock: Clock | None=None) -> DeliverablePlanPath` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1731) — The deliverable path C1's plan follows for one goal, read now and never judged here (the plan calls no model).
-- `nearest_deliverables(vault: Any, repository: Repository) -> list[Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1796) — The active deliverables (:func:`DL.deliverable_goals`), nearest first (§7.6, Q11).
-- `plan_deliverable(vault: Any, repository: Repository, *, clock: Clock | None=None) -> tuple[DeliverablePlanPath | None, list[DeliverablePlanPath]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1802) — Which deliverable the plan follows (§7.6): the nearest active goal among goals with a fresh deliverable path (or a withheld one, which is followed and plans nothing).
-- `plan_refresh_reason(vault: Any) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1837) — Why C1's daily re-judgment does not run (None: it does).
-- `plan_refresh_route_problem(vault: Any, client: Any | None=None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1847) — Why C1's automatic refresh may not send its judgment on the route the path judge resolves to (None: it may).
-- `refresh_record(result: Mapping[str, Any] | None, *, error: BaseException | None=None) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1870) — The daily re-judgment's outcome as a decision record (pure): ids and codes only; a reason that is prose (the switch's sentence) is left out, the status says it.
-- `refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None, in_flight: Callable[[str, str, str], AbstractContextManager[bool]] | None=None, still_wanted: Callable[[Any], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1908) — C1's daily re-judgment (:func:`_refresh_for_plan`), with its outcome kept as a ``curriculum_path_refresh`` record when it decided something (never ``none`` or ``fresh``).
+- `class Treatment` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 134) — One standing coverage row as the path reads it.
+  - `ref(self) -> str` (line 152; public)
+  - `primary_eligible(self) -> bool` (line 156; public)
+- `class PathLo` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 161)
+  - `treatment(self, ref: str) -> Treatment | None` (line 172; public)
+- `class PathInputs` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 177)
+  - `lo(self, learning_object_id: str) -> PathLo | None` (line 190; public)
+  - `choosable(self) -> bool` (line 194; public) — Some LO has a primary-eligible section: only then is there a path to judge.
+  - `statuses(self) -> dict[str, RP.LoStatus]` (line 200; public)
+  - `state_key(self) -> str` (line 203; public) — The cache key (§7.2): the depth, the resolved scope, the coverage rows, the LO statuses, the learner-context digest and the prompt version (the prompt itself).
+- `reading_pace(vault: Any) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 217) — DL1's reading pace (``plan.read_words_per_minute``, spec_daily_loop_v1 §6.4): the path's minutes, the minutes available and the report's estimates are all DL1's, so they are comparable (Codex review F11, F14).
+- `section_words(reading: Any, section: Any) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 226)
+- `prerequisite_closure(vault: Any, needed: Sequence[str], depth: str) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 262) — Prerequisite LO -> the needed LOs it is background for, through ``LearningObject.prerequisites`` (concepts) to the depth's reach; needed LOs excluded.
+- `daily_minutes(vault: Any, repository: Repository) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 350) — DL1's daily reading-and-practice budget (spec_daily_loop_v1 §6.6's remembered minutes): the latest plan's, else the last session's, else ``plan.default_minutes``.
+- `learner_context(vault: Any, repository: Repository, library: SC.Library, goal_id: str, depth: str, due_at: str | None, *, refs: Iterable[str]=(), lo_ids: Sequence[str]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 370) — What the judge reads of the learner, as text (§7.2): the books they have been reading, the path's passages they said didn't help (RW1c), their kept comparisons and takes on these LOs (RW4d), their earlier choices on this deliverable, the days left and the minutes available befor…
+- `path_inputs(vault: Any, repository: Repository, goal_id: str, *, library: SC.Library | None=None, clock: Clock | None=None) -> PathInputs | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 420) — Everything one path is judged and shown from, read now (None: no resolution yet, or no depth).
+- `class AlternateChoice(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 472)
+- `class PathEntry(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 478)
+- `class DeliverablePathOutputV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 487)
+- `build_prompt(inputs: PathInputs, level: str='full') -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 517)
+- `bounded_prompt(vault: Any, inputs: PathInputs) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 550) — The prompt within ``curriculum.max_prompt_tokens`` (Codex review F12), made smaller by :data:`PROMPT_LEVELS` in order; None when even the smallest is over (not sent).
+- `honest_label(lo: PathLo, status: RP.LoStatus | None=None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 567) — ``(label, changed)`` for an LO's primary (§7.1): a prerequisite LO is a prerequisite; a needed LO is already shown only while demonstrated, assumed only with an open assumption row, otherwise core.
+- `class Line` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 583)
+- `validate(output: DeliverablePathOutputV1, inputs: PathInputs) -> list[Line]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 598) — The model's choices made honest: one primary per LO that is primary-eligible (else the first eligible row in C0a's order, code's line), alternates only from the LO's own coverage, every LO with an eligible section on the path, prerequisites before what they are background for.
+- `exercise_for(vault: Any, repository: Repository, library: SC.Library, extraction_id: str, section_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 664) — The lead span of the section's first exercise region the one statement reader still reads (exam and held-out material never; fail closed).
+- `exercise_view(vault: Any, repository: Repository, extraction_id: str, lead_span_id: str | None, pages: Mapping[str, Any] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 687) — The stored exercise read again now (None when gone or protected now).
+- `class JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 715)
+- `judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | None=None, clock: Clock | None=None, inputs: PathInputs | None=None, live_vault: Callable[[], Any] | None=None, still_wanted: Callable[[Any], bool] | None=None, route: DL.ChatRoute | None=None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 755) — Choose the deliverable's path at its depth: no call when the current state was judged; otherwise one call, the honest-label rules, the exercises, then the ledger verdicts and the rows in one transaction.
+- `path_route(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None, plan_only: bool=False) -> DL.ChatRoute` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 893) — The path judge's pinned route for one judgment (``plan_only``: C1's automatic refresh, which asks the subscription plan only, on the route and on the client).
+- `check_due(vault: Any, repository: Repository, learning_object_id: str, *, due_at: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 907) — The day a check on the LO is due (``YYYY-MM-DD``; §8.5, TE §13): the first day its predicted retrievability falls to DL2's recall target for the check's preset (FSRS on the LO's most recently answered item), else DL2's Check once delay from now; never before tomorrow, never more…
+- `ready_parameters(vault: Any) -> tuple[float, int]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 939) — ``(retrievability target, fallback days)`` for a readiness check: DL2's ``intent.recall_targets[READY_DEPTH_PRESET]`` and ``capture.test_me_later_days``, as the vault's configuration has them now (Codex review F13).
+- `pending_checks(repository: Repository) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 954) — LO -> its pending Check once commitments (an LO target, or an item of it, is read by the caller), from DL2's own snapshots; read only.
+- `commitment_state(repository: Repository, commitment_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 986)
+- `check_item(vault: Any, repository: Repository, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 997) — An item for a readiness check by TE §13's candidate rule, chosen by code: active, of the LO, never attempted, no reveal row, and never protected (``learner_protection.withheld_items``: exam, held-out, reservations, open cold checks, probes; fail closed: unreadable protection pic…
+- `create_check(vault: Any, repository: Repository, goal: Any, learning_object_id: str, *, via: str, key: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1028) — One Check once commitment on the LO (DL2's ``test_me_later``; its serving rule is unchanged).
+- `override(vault: Any, repository: Repository, goal_id: str, learning_object_id: str, choice: str, *, section_ref: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1062) — *use this one instead* (``section_ref`` names the alternate), *read it anyway*, *skip it*, *check me later* or ``none``: one ``learner_card`` verdict and one row.
+- `class EffectiveLine` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1152)
+- `effective_lines(vault: Any, repository: Repository, inputs: PathInputs, rows: Sequence[Mapping[str, Any]]) -> list[EffectiveLine]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1169) — The path's lines as the learner sees them now: the judge's rows for the LOs still on the path whose sections are still readable, the honest label at today's statuses, the learner's newest choice per LO on top (one rule the Guide shows and C1 will read).
+- `path_view(vault: Any, repository: Repository, goal_id: str, *, judging: Mapping[str, Any] | None=None, covering: bool=False, coverage_failure: Mapping[str, Any] | None=None, clock: Clock | None=None, inputs: PathInputs | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1325) — What the deliverable's path shows.
+- `coverage_owed(vault: Any, repository: Repository, goal_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1380) — The deliverable's LOs (needed, and prerequisites not demonstrated or assumed) with no coverage judgment of their current statement: the background coverage judges them.
+- `owed_among(vault: Any, repository: Repository, ids: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1396) — Those of these LOs with no coverage judgment of their current statement.
+- `attempt_keys(vault: Any, repository: Repository, ids: Sequence[str]) -> dict[str, str | None]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1412) — What a coverage attempt is remembered by, per LO: its statement (``coverage_key``) and the library it was tried against (``SC.scope_signature``).
+- `coverage_key(vault: Any, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1422) — What C0a's judge read of the LO (its ``lo_hash``): the key an attempt is remembered by, so a statement changed since is tried again (Codex review F5).
+- `guide_goal(vault: Any, repository: Repository, extraction_id: str) -> Any | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1434) — The deliverable the Guide shows for this reading: the goal RW7a's ``goal_for_source`` picks over the reading's linked LOs (so RW7a's goal line and the slice never disagree), when it is a deliverable; else, the highest ``(priority, id)`` deliverable whose path names a section of…
+- `guide_slice(vault: Any, repository: Repository, extraction_id: str, *, judging: Mapping[str, Any] | None=None, covering: bool=False, coverage_failure: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1455) — What the Guide's path card shows for this reading when a deliverable's path names it: its lines here (core, prerequisite, alternate), its other-book lines ("on your path in Strang §6.1"), and this book's sections of no needed LO ("not needed for <deliverable>").
+- `readiness(vault: Any, repository: Repository, goal_id: str, *, likely: LikelyReader | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1522) — The answer to "am I ready?" (§8.5): per needed LO, demonstrated, likely (AD's labelled prediction, through ``likely``) or untested, and the dated checks still to come.
+- `ready_checks(vault: Any, repository: Repository, goal_id: str, *, likely: LikelyReader | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1559) — The pressed "Am I ready?": one Check once per needed LO not demonstrated and without a pending check (``provenance = {via: "deliverable_ready", goal_id}``).
+- `report(vault: Any, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1578) — ``learnloop curriculum report``: aggregates only.
+- `time_row(vault: Any, repository: Repository, goal: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1618) — §11's time row for one deliverable (Codex review F14): the minutes the learner read (recorded) against DL1's estimate for book order.
+- `class PlanStep` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1706) — One line of a fresh deliverable path as the plan read it, with the rows it came from (RW7b's F3 rule): the judge's row and the learner's newest override row.
+  - `planned(self) -> bool` (line 1722; public)
+  - `receipt(self) -> dict[str, Any]` (line 1725; public)
+- `class DeliverablePlanPath` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1733) — What C1's plan reads of one deliverable's path (RW7b's :class:`RP.PlanPath`'s sibling).
+  - `follows(self) -> bool` (line 1755; public)
+  - `in_play(self) -> bool` (line 1759; public)
+  - `steps(self) -> tuple[PlanStep, ...]` (line 1763; public) — The lines the reading block may open, in the path's order (none when withheld).
+  - `receipt(self) -> dict[str, Any]` (line 1768; public) — The receipt's entry: the inputs' key and the consumed judgment's key apart, and every judge and override row the labels came from, so neither a later judgment nor a later override changes what the receipt says was read.
+- `deliverable_plan_path(vault: Any, repository: Repository, goal: Any, *, clock: Clock | None=None) -> DeliverablePlanPath` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1786) — The deliverable path C1's plan follows for one goal, read now and never judged here (the plan calls no model).
+- `nearest_deliverables(vault: Any, repository: Repository) -> list[Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1851) — The active deliverables (:func:`DL.deliverable_goals`), nearest first (§7.6, Q11).
+- `plan_deliverable(vault: Any, repository: Repository, *, clock: Clock | None=None) -> tuple[DeliverablePlanPath | None, list[DeliverablePlanPath]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1857) — Which deliverable the plan follows (§7.6): the nearest active goal among goals with a fresh deliverable path (or a withheld one, which is followed and plans nothing).
+- `plan_refresh_reason(vault: Any) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1892) — Why C1's daily re-judgment does not run (None: it does).
+- `plan_refresh_route_problem(vault: Any, client: Any | None=None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1902) — Why C1's automatic refresh may not send its judgment on the route the path judge resolves to (None: it may).
+- `refresh_record(result: Mapping[str, Any] | None, *, error: BaseException | None=None) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1925) — The daily re-judgment's outcome as a decision record (pure): ids and codes only; a reason that is prose (the switch's sentence) is left out, the status says it.
+- `refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None, in_flight: Callable[[str, str, str], AbstractContextManager[bool]] | None=None, still_wanted: Callable[[Any], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1963) — C1's daily re-judgment (:func:`_refresh_for_plan`), with its outcome kept as a ``curriculum_path_refresh`` record when it decided something (never ``none`` or ``fresh``).
 
 ### Module constants
 
-- `PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 83)
-- `OVERRIDE_VERSION` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 84)
-- `LEDGER_TASK` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 85)
-- `LEDGER_LEFT` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 86)
-- `LEDGER_RIGHT` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 87)
-- `LABELS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 89)
-- `CHIPS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 90)
-- `OVERRIDES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 95)
-- `PRIMARY_TREATMENTS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 97)
-- `CLOSURE_DEPTH` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 102)
-- `WORDS_PER_MINUTE` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 103)
-- `REASON_CHARS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 104)
-- `DEFAULT_REASON` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 106)
-- `PREREQUISITE_REASON` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 107)
-- `NOT_SHOWN_REASON` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 108)
-- `CODE_REASONS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 110)
-- `READY_DEPTH_PRESET` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 119)
-- `READY_MAX_WAIT_DAYS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 122)
-- `READY_VIA` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 124)
-- `PATH_VIA` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 125)
-- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 490)
-- `PROMPT_LEVELS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 513)
-- `TOO_LARGE_MESSAGE` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 727)
-- `PATH_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1266)
-- `TIME_LABEL` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1557)
-- `PLANNED_LABELS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1634)
-- `PLAN_PATH_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1643)
-- `IN_PLAY_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1647)
-- `REFRESH_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1833)
-- `REFRESH_RECORD` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1862)
-- `_UNRECORDED_REFRESH` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1864)
-- `_REFRESH_RECORD_STATUS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1865)
+- `PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 84)
+- `OVERRIDE_VERSION` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 85)
+- `LEDGER_TASK` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 86)
+- `LEDGER_LEFT` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 87)
+- `LEDGER_RIGHT` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 88)
+- `LABELS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 90)
+- `CHIPS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 91)
+- `OVERRIDES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 96)
+- `PRIMARY_TREATMENTS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 98)
+- `CLOSURE_DEPTH` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 103)
+- `WORDS_PER_MINUTE` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 104)
+- `REASON_CHARS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 105)
+- `DEFAULT_REASON` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 107)
+- `PREREQUISITE_REASON` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 108)
+- `NOT_SHOWN_REASON` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 109)
+- `CODE_REASONS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 111)
+- `READY_DEPTH_PRESET` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 120)
+- `READY_MAX_WAIT_DAYS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 123)
+- `READY_VIA` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 125)
+- `PATH_VIA` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 126)
+- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 491)
+- `PROMPT_LEVELS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 514)
+- `TOO_LARGE_MESSAGE` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 728)
+- `PATH_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1321)
+- `TIME_LABEL` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1612)
+- `PLANNED_LABELS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1689)
+- `PLAN_PATH_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1698)
+- `IN_PLAY_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1702)
+- `REFRESH_STATUSES` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1888)
+- `REFRESH_RECORD` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1917)
+- `_UNRECORDED_REFRESH` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1919)
+- `_REFRESH_RECORD_STATUS` ([src/learnloop/source_retrieval/deliverable_path.py](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1920)
 
 ### Explicit exports
 
@@ -209,23 +209,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_minutes(reading: Any, section: Any, pace: int=WORDS_PER_MINUTE) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 229)
-- `_treatments(library: SC.Library, entries: Mapping[tuple[str, str], SC.Standing]) -> tuple[Treatment, ...]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 233)
-- `_concept_los(vault: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 252)
-- `_didnt_help(repository: Repository, library: SC.Library, refs: set[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 290) — RW1c's "that didn't help" (a ``remediate`` follow-on): the path's sections among the passages the answer it followed had shown.
-- `_kept(vault: Any, repository: Repository, library: SC.Library, lo_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 322) — RW4d's kept comparisons on these LOs (protection-filtered by their reader): the books they compared, the relations kept and how many takes the learner wrote.
-- `_one_line(text: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 561)
-- `_fallback_primary(lo: PathLo) -> Treatment | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 593)
-- `_ledger_question(goal_id: str, depth: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 723)
-- `_pending_for(vault: Any, checks: Mapping[str, list[dict[str, Any]]], learning_object_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 922)
-- `_current_rows(repository: Repository, inputs: PathInputs) -> tuple[list[dict[str, Any]], bool]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 998)
-- `_section_view(treatment: Treatment, *, read: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1072)
-- `_read(repository: Repository) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1081)
-- `_unjudged_lines(repository: Repository, inputs: PathInputs, chosen: Mapping[str, Mapping[str, Any]], *, placed: set[str], start: int) -> list[EffectiveLine]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1207) — The scope's LOs that have an eligible section but no line in the judgment shown (a topic added since: Codex review F9), each on code's first eligible section with code's line, until the next judgment places it.
-- `_line_view(vault: Any, repository: Repository, line: EffectiveLine, inputs: PathInputs, done: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1249)
-- `_nearest_key(goal: Any) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1785) — The existing nearest-goal rule (``learnloop_sidecar.handlers.goals._nearest_active_goal``): the nearest due date first (no date last), ties to the higher priority; the id last, so the order is total.
-- `_write_refresh_record(write: Callable[[Any, Any], Any], repository: Any, result: Mapping[str, Any] | None, error: BaseException | None) -> None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1929)
-- `_refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None, in_flight: Callable[[str, str, str], AbstractContextManager[bool]] | None=None, still_wanted: Callable[[Any], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1945) — C1's daily job (§7.6): the deliverable path's key includes learner state (the days left among it), so a path the plan would follow goes stale; once a day, before the plan is built, the nearest deliverable whose path is in play is judged again, **quietly** (``plan_fallback.quiet`…
+- `_minutes(reading: Any, section: Any, pace: int=WORDS_PER_MINUTE) -> int` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 230)
+- `_treatments(library: SC.Library, entries: Mapping[tuple[str, str], SC.Standing]) -> tuple[Treatment, ...]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 234)
+- `_concept_los(vault: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 253)
+- `_didnt_help(repository: Repository, library: SC.Library, refs: set[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 291) — RW1c's "that didn't help" (a ``remediate`` follow-on): the path's sections among the passages the answer it followed had shown.
+- `_kept(vault: Any, repository: Repository, library: SC.Library, lo_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 323) — RW4d's kept comparisons on these LOs (protection-filtered by their reader): the books they compared, the relations kept and how many takes the learner wrote.
+- `_one_line(text: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 562)
+- `_fallback_primary(lo: PathLo) -> Treatment | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 594)
+- `_ledger_question(goal_id: str, depth: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 724)
+- `class _PathClaim` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 733)
+- `_acquire_path(repository: Repository, goal_id: str, depth: str, key: str, prompt: str) -> tuple[str, _PathClaim | None]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 739)
+- `_judge_claimed(vault: Any, repository: Repository, goal_id: str, *, inputs: PathInputs, key: str, prompt: str, route: DL.ChatRoute, live_vault: Callable[[], Any] | None, still_wanted: Callable[[Any], bool] | None, clock: Clock | None, claim: _PathClaim) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 819) — Judge outside the write transaction, then publish only while this claim still holds.
+- `_pending_for(vault: Any, checks: Mapping[str, list[dict[str, Any]]], learning_object_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 977)
+- `_current_rows(repository: Repository, inputs: PathInputs) -> tuple[list[dict[str, Any]], bool]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1053)
+- `_section_view(treatment: Treatment, *, read: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1127)
+- `_read(repository: Repository) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1136)
+- `_unjudged_lines(repository: Repository, inputs: PathInputs, chosen: Mapping[str, Mapping[str, Any]], *, placed: set[str], start: int) -> list[EffectiveLine]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1262) — The scope's LOs that have an eligible section but no line in the judgment shown (a topic added since: Codex review F9), each on code's first eligible section with code's line, until the next judgment places it.
+- `_line_view(vault: Any, repository: Repository, line: EffectiveLine, inputs: PathInputs, done: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1304)
+- `_nearest_key(goal: Any) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1840) — The existing nearest-goal rule (``learnloop_sidecar.handlers.goals._nearest_active_goal``): the nearest due date first (no date last), ties to the higher priority; the id last, so the order is total.
+- `_write_refresh_record(write: Callable[[Any, Any], Any], repository: Any, result: Mapping[str, Any] | None, error: BaseException | None) -> None` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 1984)
+- `_refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None, in_flight: Callable[[str, str, str], AbstractContextManager[bool]] | None=None, still_wanted: Callable[[Any], bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverable_path.py), line 2000) — C1's daily job (§7.6): the deliverable path's key includes learner state (the days left among it), so a path the plan would follow goes stale; once a day, before the plan is built, the nearest deliverable whose path is in play is judged again, **quietly** (``plan_fallback.quiet`…
 
 ## Who imports or calls it
 
@@ -256,6 +259,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/daily_plans|learnloop.db.stores.daily_plans]] — imports `module`; calls `daily_plan_tables_present`, `latest_plan`
 - [[Reference/Modules/learnloop/db/stores/deliverables|learnloop.db.stores.deliverables]] — imports `module`; calls `all_path_rows`, `insert_path_row`, `judged`, `latest_judged`, `overrides`, `rows_naming`, `tables_present`
+- [[Reference/Modules/learnloop/db/stores/judgment_claims|learnloop.db.stores.judgment_claims]] — imports `CLAIMED`, `claim_heartbeat`, `claim_work`, `holds_claim`, `release_claim`; calls `claim_heartbeat`, `claim_work`, `holds_claim`, `release_claim`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
 - [[Reference/Modules/learnloop/db/stores/provenance|learnloop.db.stores.provenance]] — imports `write_decision`
 - [[Reference/Modules/learnloop/db/stores/section_coverage|learnloop.db.stores.section_coverage]] — imports `module`; calls `judged_states`, `table_present`
@@ -269,6 +273,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/scheduling/intent/resolution|learnloop.scheduling.intent.resolution]] — imports `load_snapshots`; calls `load_snapshots`
 - [[Reference/Modules/learnloop/source_retrieval/deliverables|learnloop.source_retrieval.deliverables]] — imports `module`; calls `ChatRoute`, `DeliverableError`, `_is_plan_type`, `daily_envelope`, `deliverable_goals`, `depth_of`, `goal_of`, `kind_of`, `latest_resolution`, `needed_learning_objects`
 - [[Reference/Modules/learnloop/source_retrieval/kept_comparisons|learnloop.source_retrieval.kept_comparisons]] — imports `kept_comparisons_for_card`; calls `kept_comparisons_for_card`
+- [[Reference/Modules/learnloop/source_retrieval/path_contracts|learnloop.source_retrieval.path_contracts]] — imports `deliverable_contract`; calls `deliverable_contract`
 - [[Reference/Modules/learnloop/source_retrieval/reader_tutor|learnloop.source_retrieval.reader_tutor]] — imports `shown_span_keys`; calls `shown_span_keys`
 - [[Reference/Modules/learnloop/source_retrieval/reading_paths|learnloop.source_retrieval.reading_paths]] — imports `module`; calls `_done`, `exercise_label`, `goal_for_source`, `lo_statuses`
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `module`; calls `CoverageGuard`, `Library`, `_active`, `library_scope`, `lo_hash`, `scope_signature`, `standing`
@@ -293,6 +298,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/curriculum_c1_plan_follows_path_helpers.py](../../../../../../tests/curriculum_c1_plan_follows_path_helpers.py) — direct import
 - [tests/goal_lens_helpers.py](../../../../../../tests/goal_lens_helpers.py) — direct import
+- [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/test_curriculum_c0b_landing.py](../../../../../../tests/test_curriculum_c0b_landing.py) — direct import
   - `test_i_a_dismissal_and_an_also_about_on_one_section_coexist_through_path_rejudgments`
 - [tests/test_curriculum_c1_codex_review_fixes.py](../../../../../../tests/test_curriculum_c1_codex_review_fixes.py) — direct import
@@ -352,7 +358,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_section_withheld_since_judging_is_never_shown_and_reasons_are_codes`
   - `test_already_shown_only_while_demonstrated`
   - `test_am_i_ready_creates_one_check_per_untested_lo_never_an_exam_reserved_item`
-  - `test_an_unknown_section_falls_back_to_codes_choice_and_an_omitted_lo_is_still_placed`
+  - `test_an_unknown_section_falls_back_and_an_omitted_lo_is_corrected`
   - `test_ask_depth_and_no_scope_states`
   - `test_check_due_is_bounded_by_tomorrow_fourteen_days_and_the_deadline`
   - `test_g_c3_held_out_items_are_never_picked`
@@ -365,8 +371,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_closure_reach_follows_the_depth`
   - `test_the_guide_slice_shows_this_books_lines_other_books_and_not_needed`
   - `test_the_report_rows_are_aggregates_only`
+- [tests/test_deliverable_work_claim.py](../../../../../../tests/test_deliverable_work_claim.py) — direct import
+  - `test_cancelled_judgment_releases_work_for_retry`
+  - `test_expired_worker_cannot_publish`
+  - `test_failed_judgment_releases_work_for_retry`
+  - `test_two_connections_admit_one_paid_judgment`
 - [tests/test_notes_as_learner_text.py](../../../../../../tests/test_notes_as_learner_text.py) — direct import
   - `test_gc1_exam_sentinels_never_reach_the_gap_model_via_a_notes_context`
+- [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
+  - `test_no_primary_is_owed_for_a_topic_without_eligible_sections`
 - [tests/test_provenance.py](../../../../../../tests/test_provenance.py) — direct import
   - `test_a_rebuild_never_calls_the_record_and_keeps_its_rows`
 - [tests/test_reader_rd10_fix_protection.py](../../../../../../tests/test_reader_rd10_fix_protection.py) — direct import
