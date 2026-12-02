@@ -2760,6 +2760,28 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
 
 
+def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data: Mapping[str, Any], *,
+                          clock: Clock | None = None) -> list[dict[str, Any]]:
+    """The close's delayed checks as the lesson view lists them. From TE6 each is read now from the one current
+    lifecycle reader (a question written after the close appears, one still being written or missing says so, an
+    exposure shows at once), never its question; below the tag, the committed checks as the close recorded them."""
+
+    def title(lo: Any) -> str | None:
+        learning_object = vault.learning_objects.get(str(lo or ""))
+        return learning_object.title if learning_object is not None else None
+
+    entries = data.get("delayed_checks") or []
+    if not DG.on(vault):
+        return [{"learning_object_id": c.get("learning_object_id"), "title": title(c.get("learning_object_id")),
+                 "purpose": c.get("purpose"), "due": c.get("due")} for c in entries if c.get("commitment_id")]
+    from learnloop.clock import utc_now_iso
+    from learnloop.scheduling import lesson_delayed as LD
+
+    return [{"learning_object_id": c["learning_object_id"], "title": title(c["learning_object_id"]),
+             "purpose": c["purpose"], "due": c["due"], "state": c["state"], "reason": c["reason"]}
+            for c in LD.lifecycle(repository, state.lesson_id, entries, now=utc_now_iso(clock))]
+
+
 def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
     """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
     passages and recap, its own check items and the vault items it showed."""
@@ -3224,12 +3246,7 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
             feed.append(_figure_entry(vault, repository, data))
         elif action == "close":
             feed.append({"kind": "close", "reason": data.get("reason"), "recap": data.get("recap"),
-                         "delayed_checks": [{"learning_object_id": c.get("learning_object_id"),
-                                             "title": (vault.learning_objects.get(c.get("learning_object_id") or "")
-                                                       .title if vault.learning_objects.get(
-                                                           c.get("learning_object_id") or "") else None),
-                                             "purpose": c.get("purpose"), "due": c.get("due")}
-                                            for c in data.get("delayed_checks") or [] if c.get("commitment_id")]})
+                         "delayed_checks": _close_delayed_checks(vault, repository, state, data, clock=clock)})
     screen = _DisplayScreen(vault, repository, state)
     feed = [screen.entry(entry) for entry in feed]
     for entry in feed:

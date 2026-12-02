@@ -87,6 +87,7 @@ def process_next_job(
 
     if cancelled is not None and cancelled():
         return None
+    _record_delayed_exposures(vault, repository, clock)
     now = utc_now_iso(clock)
     with repository.atomic(), repository.connection() as connection:
         job = store.lease_next_generation_job(
@@ -143,6 +144,19 @@ def process_next_job(
     except Exception as exc:  # noqa: BLE001 - a job's failure is a typed outcome, never the worker's
         LOG.warning("follow-up generation job %s failed", job["id"], exc_info=True)
         return _retry_or_fail(vault, repository, job, outcome, type(exc).__name__, clock)
+
+
+def _record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None:
+    """Teacher TE6: this worker writes the delayed checks' lifecycle, so each pass records the exposures of ready
+    questions no door has reached (every queue leaves an exposed one out, so no door would)."""
+
+    from learnloop.teacher import delayed_generated
+
+    if not delayed_generated.on(vault):
+        return
+    from learnloop.scheduling.lesson_delayed import record_exposures
+
+    record_exposures(repository, algorithm_version=vault.config.algorithms.algorithm_version, clock=clock)
 
 
 def _finish(repository: Repository, job: Mapping[str, Any], state: str, error: str | None, clock: Clock | None,

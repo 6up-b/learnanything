@@ -13,7 +13,7 @@ its LO was re-taught in a lesson check since. The door that finds it records ``e
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
@@ -219,6 +219,71 @@ def answer_exposure(repository: Any, item_id: str, *, at: str) -> tuple[DelayedC
     return (check, why) if why is not None else None
 
 
+def current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None = None
+                  ) -> dict[str, Any]:
+    """The one current reading of a check: :func:`state` as recorded, and ``exposed`` (reason, ``recorded: False``)
+    when a ready, unanswered question's topic was shown since its commitment and no door or worker has recorded it
+    yet. Read-only: the worker records it (:func:`record_exposures`)."""
+
+    shown = state(repository, check, now=now, entry=entry)
+    if shown["state"] == READY and check.source == GENERATED:
+        why = exposure_since(repository, check, now=now)
+        if why is not None:
+            shown.update(state=EXPOSED, reason=why, recorded=False)
+    return shown
+
+
+def lifecycle(repository: Any, lesson_id: str, entries: Sequence[Mapping[str, Any]], *, now: str
+              ) -> list[dict[str, Any]]:
+    """Each of a closed lesson's delayed checks as a reader shows it now: purpose, LO, date, source, state and reason;
+    never its question, key or item. An entry with no draw (a vault check, or a node landed below the tag) is ready
+    when it was committed and missing otherwise, as its receipt says."""
+
+    folded = checks(repository, lesson_id)
+    out = []
+    for entry in entries:
+        base = {"purpose": entry.get("purpose"), "learning_object_id": entry.get("learning_object_id"),
+                "node_id": entry.get("node_id"), "due": entry.get("due")}
+        check = folded.get((lesson_id, str(entry.get("node_id")), str(entry.get("purpose"))))
+        if check is None:
+            state_now = READY if entry.get("commitment_id") else (
+                entry.get("state") or (BEING_WRITTEN if entry.get("source") == GENERATED else MISSING))
+            out.append({**base, "source": entry.get("source") or VAULT, "state": state_now,
+                        "reason": entry.get("reason")})
+            continue
+        shown = current_state(repository, check, now=now, entry=entry)
+        out.append({**base, "due": shown.get("due") or base["due"], "source": shown.get("source"),
+                    "state": shown["state"], "reason": shown.get("reason")})
+    return out
+
+
+def record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | None = None) -> int:
+    """Withdraw every ready, unanswered generated question whose topic was shown since its commitment, recording
+    ``exposed`` (the delayed checks' worker calls this, the authorized writer of their lifecycle, so the readers that
+    leave an exposed question out of every queue never wait for a door that is not reached). Returns how many."""
+
+    from learnloop.followup_serve import identity
+
+    now = utc_now_iso(clock)
+    recorded = 0
+    for check in checks(repository).values():
+        if check.recorded_state()[0] != READY or check.source != GENERATED or not check.item_id:
+            continue
+        if answer_after(repository, check.item_id, check.ready_at) is not None:
+            continue
+        why = exposure_since(repository, check, now=now)
+        if why is None:
+            continue
+        with repository.atomic():
+            identity.withdraw(repository, check.item_id, reason=f"lesson_delayed_{why}", clock=clock)
+            write_event(repository, algorithm_version=algorithm_version, lesson_id=check.lesson_id,
+                        node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
+                        source=GENERATED, item_id=check.item_id, commitment_id=check.commitment_id, due=check.due,
+                        reason=why, detail={"at": "worker"}, clock=clock)
+        recorded += 1
+    return recorded
+
+
 def _due_now(check: DelayedCheck, now: str) -> bool:
     return bool(check.due) and str(check.due)[:10] <= str(now)[:10]
 
@@ -272,6 +337,6 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
 __all__ = [
     "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "DelayedCheck", "EXPOSED", "GENERATED", "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
-    "answer_exposure", "check_of", "checks", "due_items",
+    "answer_exposure", "check_of", "checks", "current_state", "due_items", "lifecycle", "record_exposures",
     "exposure_since", "past", "serve_refusal", "state", "write_event",
 ]

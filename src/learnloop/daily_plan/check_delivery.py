@@ -457,7 +457,7 @@ def _generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, 
                                                                str(entry.get("purpose"))))
     if check is None:
         return dict(entry), (CENSORED, PENDING)
-    shown = LD.state(repository, check, due=entry.get("due"), now=as_of)
+    shown = LD.current_state(repository, check, now=as_of, entry=entry)
     out = {**entry, "item_id": check.item_id, "commitment_id": check.commitment_id, "missing": False}
     if shown["state"] in (LD.MISSING, LD.EXPOSED):
         return out, (FAILURE, MISSING if shown["state"] == LD.MISSING else f"generated_{LD.EXPOSED}")
