@@ -1100,8 +1100,8 @@ WB3_ALGORITHM_VERSION = "mvp-0.78"
 REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
 # Teacher v2 TE6 (docs/reviews/algorithm-mvp-0.80.md): a lesson's delayed retention check may be a generated question,
 # drawn against a vault item where one exists, reserved for its check from admission to serve or expiry; the
-# lesson-weight fit learns a difficulty offset for generated checks. Built on mvp-0.77 under its reserved name while
-# mvp-0.78 and mvp-0.79 landed first; the successor of mvp-0.79. One constant: renumbering the tag is this line.
+# lesson-weight fit learns a difficulty offset for generated checks. The successor of mvp-0.79. One constant:
+# renumbering the tag is this line.
 DELAYED_GENERATED_ALGORITHM_VERSION = "mvp-0.80"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
