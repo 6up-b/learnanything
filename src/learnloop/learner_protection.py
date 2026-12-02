@@ -199,11 +199,13 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
         for cold_item in sorted(repository.open_remediation_cold_item_ids()):
             reasons.setdefault(cold_item, WITHHELD_COLD)
         # A lesson's generated delayed check, whatever its mode (an ordinary short answer) and whether or not it was
-        # served: until it is answered its question is a cold check waiting, and once withdrawn it is never shown.
+        # served: until it is answered it is reserved for its own check, and once withdrawn it is never shown. Reserved,
+        # not merely cold: an author's reserved questions (``practice_leakage.reserved_questions``) then refuse a
+        # question that echoes it, as they refuse one echoing an assessment's.
         from learnloop.followup_serve.delayed_access import content_withheld_ids
 
         for delayed_item in sorted(content_withheld_ids(repository)):
-            reasons.setdefault(delayed_item, WITHHELD_COLD)
+            reasons.setdefault(delayed_item, WITHHELD_RESERVED)
         with repository.connection() as connection:
             if _table(connection, "probe_presentations"):
                 for row in connection.execute(

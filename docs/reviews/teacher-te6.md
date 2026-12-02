@@ -185,3 +185,45 @@ or the new objects.
   (`DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`; the first TE6 commit left it at mvp-0.77: it is a `slow` test and was not in the
   targeted run), and by hand the `upgrade --to` default in `tests/cli_surface.json` and the `algorithm_version` line of
   `tests/goldens/effective_defaults.toml` (TE6-2: the snapshot's writer depends on the extras installed).
+
+## Review fix round (2026-12-02)
+
+The Codex Astra review (1 blocker, 10 majors) was read whole and each finding checked against the code: all eleven
+hold and are fixed by class, each with a fail-first test (run failing before its fix), a ledger row (TE6-R1..R11) and
+the fix. No migration was needed; what changes stored meaning stays inside mvp-0.80 (not landed): the screen's receipt
+(`lesson_delayed_screen_v2`: `independence`, the `uncertain` verdict), the close entry's `realized`, the `exposed` event
+written at an answer (`detail.at = "answer"`) or by the worker (`"worker"`).
+
+| # | Finding | Class fix | Fail-first test |
+|---|---|---|---|
+| 1 | Read doors show a reserved/withdrawn check (blocker) | `followup_serve.delayed_access`: one decision (reserved, served and unanswered, answered, withdrawn), asked by the item door (`serving._delayed_check_refusal`), the inspector (detail through the sessionless door; suggestions skip the reserved and withheld), `learner_protection.withheld_items` (reason `reserved`: every model context, an author's existing prompts and `reserved_questions`, so an author's echo is refused); matrix rows `6.delayed-{reserved,served,answered,withdrawn}` | `test_teacher_te6_content_access.py` (7 failed first); matrix RF was `S` for the three unanswered rows before the reason became `reserved` |
+| 2 | Answered check re-opens on the same device | the door reads the decision: an attempt closes it on every device | `test_an_answered_check_is_feedback_on_every_read_and_never_practice_again` |
+| 3 | Close during authoring strands the question | admission + close read in one transaction (`followup_run.lesson_delayed._closed_entry`); a retry screens an admitted question without an author call | `test_teacher_te6_job_handoffs.py` (2) |
+| 4 | Exposure gaps admit non-cold evidence | `exposure_since` from the commitment (other lessons' checks; the committing lesson's display is the screen's); `answer_exposure` in `apply_attempt`'s transaction: exposed answer recorded `primed`, `exposed` on the ledger with the attempt | `test_teacher_te6_coldness.py` (2) |
+| 5 | Screen passes short keys and paraphrased examples | `uncertain` verdict (`screen_uncertain`): a key `tutor_qa.span_answer_measurable` says the stand-in cannot measure, or a bracketed numeric object the lesson displayed | `test_teacher_te6_screen.py` (3 failed first; a fresh question still passes) |
+| 6 | Fallback propensity | draw immutable; `realized` on the entry; reader shows `assigned` and realized | `test_a_vault_draw_whose_item_is_gone_...` |
+| 7 | Physical calls unbounded | each send under `single_request()` | `test_every_physical_request_...` (2 requests, 1 debited, before) |
+| 8 | Upgrade changes landed nodes' allocation | `_draw_for` returns None for a node whose landing forecast has no commitment; `commit_checks`/`at_close` keep the predecessor's | `test_a_node_landed_before_the_upgrade_...` |
+| 9 | Lifecycle not shown consistently; exposed stays pending | `lesson_delayed.lifecycle`/`current_state` (view, delivery); the worker's `record_exposures` | `test_teacher_te6_lifecycle.py` (2) |
+| 10 | Second switch (`phone_probes`) | delayed branch independent of it; phone doors take the session pin | `test_the_phone_serves_a_due_check_without_the_probe_switch` |
+| 11 | Evidence test compares replay with replay | live persisted rows vs a full rebuild, a vault item's check as control; TE6's ledgers untouched by the replay | `test_the_live_rows_are_what_a_rebuild_writes_...`; its first run surfaced TE6-R11b (pre-existing, both arms) |
+
+**Judgment calls for the owner.**
+
+1. **`uncertain` is terminal** (the check missing, the question withdrawn), not served as practice with a non-cold
+   label: the stricter reading of "not usable as a cold measurement". Its two tests are not tuned numbers: the stand-in's
+   own domain (a one-token key it cannot measure) and a shared bracketed numeric object. A conceptual paraphrase with
+   no shared object still passes on word pairs; only the Decider's reveal judgment closes that.
+2. **The withholding reason is `reserved for an assessment`**, not `a check waiting in the app`: the author-echo
+   refusal (`reserved_questions`) reads only the exam and reserved reasons.
+3. **The matrix's delayed rows pin today's answers** for the item columns: AD (`S`, as for a cold task: AD's
+   protection set is exam and held-out; its slot pool reads the routine exclusions, `RT = W`), PK/SS/SE/CO/KY/DV/PF/EX/EH
+   (`S`: each asks another question than this reservation; the item door and the inspector refuse it). An answered
+   check reads `S` on LP/AP/LC/RF (feedback allowed).
+4. **Exposure from the commitment counts reveals recorded during the committing lesson** on the LO (the reveal ledger
+   has no lesson reference); only its lesson checks are left to the screen.
+5. **The worker records exposures** on every pass (an authorized writer of this lifecycle); the plan and queue reads
+   stay read-only.
+
+**Not verified here:** the desktop's submit handler end to end (the attempts path is), MCP's `today` (no question
+text; `learning_context` reads the shared withholding, matrix LC), a live plan transport (a double of its retry policy).

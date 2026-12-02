@@ -1286,3 +1286,62 @@ owner moves one to a later step.
   into `tests/cli_surface.json` when the environment has `--extra notebook` installed (as the implementer setup now
   does), so the snapshot's writer depends on the extras installed. TE6 edited only the `upgrade --to` default by hand.
   Fix: the snapshot leaves optional-extra commands out (or the setup line fixes which extras the snapshot assumes).
+
+### TE6 adversarial review fix round (2026-12-02)
+
+Found by the Codex Astra review of TE6 (1 blocker, 10 majors) and verified against the code; each fixed in this round
+with a fail-first test (record `docs/reviews/teacher-te6.md`, "Review fix round").
+
+- **TE6-R1 (fixed; blocker).** A reserved, open or withdrawn delayed check's question and key escaped through read
+  doors: the inspector served `practice_item_detail` with no reservation guard and listed the item among suggestions
+  matched on its words; a sessionless `get_practice_item` refused only `RESERVED`, so a withdrawn (closed) one was
+  readable; `learner_protection.withheld_items` knew probe modes, not this origin, so a second author's
+  `existing_prompts` carried the first check's question. Fix: one decision, `followup_serve.delayed_access`
+  (reserved / served and unanswered / answered / withdrawn), asked by the item door, the inspector and its
+  suggestions, and the shared withholding (reason `reserved`, so `reserved_questions` also refuses an author's echo);
+  the protection matrix gains four `6.delayed-*` rows. Tests: `tests/test_teacher_te6_content_access.py`, the matrix.
+- **TE6-R2 (fixed).** An answered check re-opened as practice on the device that served it: the delayed door let a
+  burned item through to FG1's claim, which ends an administration only on a probe presentation. Fix: the door reads
+  the decision (an attempt is `answered`: closed on every device). Test: `test_an_answered_check_is_feedback_...`.
+- **TE6-R3 (fixed).** A close during authoring stranded the question: the worker's close read was taken before the
+  model call, so it admitted the question after the close without screening it. Fix: the admission and the close read
+  are one transaction; a run that dies after admitting is screened by its retry without another author call. Tests:
+  `tests/test_teacher_te6_job_handoffs.py`.
+- **TE6-R4 (fixed).** Exposure was tracked from `ready`, missing another lesson's re-teaching while the question was
+  being written and anything shown between opening and submitting; a non-cold answer could be unassisted evidence.
+  Fix: exposure runs from the commitment (other lessons' checks counted), is asked again in `apply_attempt`'s
+  transaction, and an exposed answer is recorded `primed` with `exposed` on the check's ledger. Tests:
+  `tests/test_teacher_te6_coldness.py`.
+- **TE6-R5 (fixed).** The screen passed a one-token key the lexical stand-in cannot measure (`0`, `No`) and a worked
+  example restated around the same object. Fix: such a question is `uncertain` (never `passed`), the check missing
+  `screen_uncertain`; no tuned number (the stand-in's own domain; a shared bracketed object), stricter only (screen
+  v2). Tests: `tests/test_teacher_te6_screen.py`.
+- **TE6-R6 (fixed).** A vault draw whose item was gone by the close mutated its draw (`fallback`) and kept the
+  assignment's propensity as if it described the served source. Fix: the draw is the immutable assignment; the entry
+  records `realized` (`generated`, propensity 1, policy `vault_item_gone`); the reader shows `assigned` and the
+  realized source. Test: `test_a_vault_draw_whose_item_is_gone_...`.
+- **TE6-R7 (fixed).** The author job's physical requests were not bounded: the plan transport retries a transient
+  failure, refreshes a token and repairs JSON inside one `complete()`. Fix: each send runs under `single_request()`;
+  the worker's retry or the correction's spend pays for the next request. Test:
+  `test_every_physical_request_of_the_author_job_is_debited_against_its_allowance` (a transport double that fails
+  transiently).
+- **TE6-R8 (fixed).** A node landed below mvp-0.80 drew at a close after the upgrade. Fix: a node whose landing
+  forecast carries no commitment keeps its predecessor's allocation (no draw, no ledger row). Test:
+  `test_a_node_landed_before_the_upgrade_keeps_its_predecessors_allocation`.
+- **TE6-R9 (fixed).** The lesson view listed only committed checks from the frozen close event, and an exposed check
+  that every queue leaves out stayed pending for delivery. Fix: `lesson_delayed.lifecycle` / `current_state`, read by
+  the view and the delivery reader; the follow-up worker records each exposure no door reaches. Tests:
+  `tests/test_teacher_te6_lifecycle.py`.
+- **TE6-R10 (fixed).** The phone's delayed check depended on `mobile.phone_probes`. Fix: ordinary phone eligibility
+  plus the check's own reservation; every phone door takes the session pin. Test:
+  `test_the_phone_serves_a_due_check_without_the_probe_switch`.
+- **TE6-R11 (fixed; test).** The evidence test compared one replay with another. Fix: live persisted rows against a
+  full rebuild, with a vault item's check as the control. Test:
+  `test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_row`.
+- **TE6-R11b (open; deadline: before teacher v2's arc closes; not TE6's own).** In the TE6 test harness a full
+  rebuild after one Check once answer rewrites five DERIVED tables (`ad_attempt_trace`, `ad_state`,
+  `hypothesis_recurrence_state`, `learning_object_mastery`, `subject_identifiability_watermarks`) and writes rows into
+  seven raw/receipt tables (the activity catalogue's five, `derived_state_rebuilds`, `mastery_seed_inputs`), for a
+  vault item's check exactly as for a generated one. Not investigated: it may be the harness's direct
+  `apply_attempt` (no submit path) or a real rebuild-equivalence gap. The TE6 test pins that a generated check adds
+  nothing to it.
