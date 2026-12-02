@@ -219,6 +219,18 @@ CLAUDE.md, credential, other checkout or network was changed/accessed. Scratch f
 are removed before handoff. Git add/commit were not attempted as instructed; the
 orchestrator owns the commit and co-author trailer.
 
+## Fix round (Dec 1): where exhaustion ends
+
+Owner rule: after the one re-ask the call ends where it ended before the contract. Of this step's families only the
+prerequisite draft was accepted as returned before (SC-2): after the spent correction `judges.draft_prerequisite` now
+returns the last draft (`last_answer_or` / `LastAnswer`), so the pipeline goes on as it did. Exercise authoring
+(empty batch, no expected answer: the same `ExerciseAuthoringError`s the old code raised) and the reader passage and
+selection checks (downstream errors before) really failed before and keep failing. Test
+`test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract` (fail-first: it failed with the fix
+reverted); `test_twice_bad_never_sends_the_queued_third_answer[prerequisite]` now expects the draft. Not changed: the
+resume check of a saved draft (`pipeline.py`, unmatched_prerequisite for a blank saved draft), which is not an
+exhaustion; a first run can now create from a blank last draft that a resume would refuse.
+
 ## Review fix round (Dec 1)
 
 After the one correction each family ends where its answer did before the adoption (`last_answer_or`): the

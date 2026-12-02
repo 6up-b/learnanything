@@ -47,51 +47,51 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py) |
-| Source lines | 574 |
+| Source lines | 581 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `caps_for(vault: LoadedVault) -> SpendCaps` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 88)
-- `class TextBudget` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 97) — Route registration and admission over one :class:`ReviewSpend`.
-  - `__init__(self, spend: ReviewSpend, *, owner_kind: str=MODEL_CALL_OWNER_KIND) -> None` (line 105; internal)
-  - `for_command(cls, spend: ReviewSpend) -> 'TextBudget'` (line 110; public) — A command's budget shared by every text it reads (``learnloop gaps run``).
-  - `for_text(cls, vault: LoadedVault, *, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None) -> 'TextBudget'` (line 116; public)
-  - `register_llm(self, route: str, client: Any) -> None` (line 124; public)
-  - `register_decider(self, client: Any) -> None` (line 128; public)
-  - `register_embedding(self, client: Any) -> None` (line 139; public)
-  - `request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None=None, retry: bool=False) -> Iterator[Any]` (line 147; public)
-  - `receipts(self, repository: Repository, owner_id: str) -> Iterator[None]` (line 155; public)
-- `class LLMPairExecutor` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 167) — One isolated structured call per pair on ``learner_gap_judge`` (judge ``llm``).
-  - `__init__(self, budget: TextBudget, client: Any) -> None` (line 172; internal)
-  - `__call__(self, prompt: str, result_model: type[SameOrDifferent], purpose: str) -> tuple[SameOrDifferent, str]` (line 179; internal)
-- `decider_rationale(question_set: str, probabilities: Mapping[str, float]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 191)
-- `class DeciderPairExecutor` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 196) — The Decider on the same rendered pair (judge ``decider``).
-  - `__init__(self, budget: TextBudget, client: Any) -> None` (line 201; internal)
-  - `__call__(self, prompt: str, result_model: type[SameOrDifferent], purpose: str) -> tuple[SameOrDifferent, str]` (line 210; internal)
-- `kind_state(text: LearnerText) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 224) — What the Decider reads for the kind: the learner's text and what it was about.
-- `kind_input_hash(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 247)
-- `log_reading(repository: Repository, text: LearnerText, reading: GapReading) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 265) — The context model's reading as a ``learner_gap_kind`` verdict (idempotent).
-- `class DeciderKind` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 287)
-  - `as_dict(self) -> dict[str, Any]` (line 295; public)
-- `decider_kind(repository: Repository, budget: TextBudget, client: Any, text: LearnerText) -> DeciderKind` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 300) — The Decider's typed kind, appended to ``judgment_ledger`` (judge ``decider``).
-- `reader_version(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 341) — The reader's prompt version for this text (RW1b's formative answers have their own task).
-- `reader_prompt(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 351)
-- `read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 362) — One isolated call naming the gap in a stuck answer; ``failed`` on refusal or error.
-- `needed_context(vault: LoadedVault, item: Any, prerequisite_lo: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 387)
-- `needed_prompt(context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 397)
-- `ask_needed(repository: Repository, budget: TextBudget, *, context: Mapping[str, Any], learning_object_id: str, practice_item_id: str, judge_client: Any | None, decider_client: Any | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 403) — Both judges' "needed?" verdicts, each appended to the ledger.
-- `draft_prompt(context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 475)
-- `draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, Any]) -> PrerequisiteDraft` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 481) — Draft inside the text's budget; failed drafts never reach creation.
-- `prerequisite_draft_contract(*, owes_edge: bool) -> tuple[Predicate, ...]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 516)
-- `query_vector(repository: Repository, budget: TextBudget, embedder: Any, subject: Subject, *, field_name: str) -> np.ndarray | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 528) — The named gap's ``retrieval-query`` vector, stored once (a retry reuses it).
+- `caps_for(vault: LoadedVault) -> SpendCaps` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 90)
+- `class TextBudget` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 99) — Route registration and admission over one :class:`ReviewSpend`.
+  - `__init__(self, spend: ReviewSpend, *, owner_kind: str=MODEL_CALL_OWNER_KIND) -> None` (line 107; internal)
+  - `for_command(cls, spend: ReviewSpend) -> 'TextBudget'` (line 112; public) — A command's budget shared by every text it reads (``learnloop gaps run``).
+  - `for_text(cls, vault: LoadedVault, *, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None) -> 'TextBudget'` (line 118; public)
+  - `register_llm(self, route: str, client: Any) -> None` (line 126; public)
+  - `register_decider(self, client: Any) -> None` (line 130; public)
+  - `register_embedding(self, client: Any) -> None` (line 141; public)
+  - `request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None=None, retry: bool=False) -> Iterator[Any]` (line 149; public)
+  - `receipts(self, repository: Repository, owner_id: str) -> Iterator[None]` (line 157; public)
+- `class LLMPairExecutor` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 169) — One isolated structured call per pair on ``learner_gap_judge`` (judge ``llm``).
+  - `__init__(self, budget: TextBudget, client: Any) -> None` (line 174; internal)
+  - `__call__(self, prompt: str, result_model: type[SameOrDifferent], purpose: str) -> tuple[SameOrDifferent, str]` (line 181; internal)
+- `decider_rationale(question_set: str, probabilities: Mapping[str, float]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 193)
+- `class DeciderPairExecutor` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 198) — The Decider on the same rendered pair (judge ``decider``).
+  - `__init__(self, budget: TextBudget, client: Any) -> None` (line 203; internal)
+  - `__call__(self, prompt: str, result_model: type[SameOrDifferent], purpose: str) -> tuple[SameOrDifferent, str]` (line 212; internal)
+- `kind_state(text: LearnerText) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 226) — What the Decider reads for the kind: the learner's text and what it was about.
+- `kind_input_hash(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 249)
+- `log_reading(repository: Repository, text: LearnerText, reading: GapReading) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 267) — The context model's reading as a ``learner_gap_kind`` verdict (idempotent).
+- `class DeciderKind` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 289)
+  - `as_dict(self) -> dict[str, Any]` (line 297; public)
+- `decider_kind(repository: Repository, budget: TextBudget, client: Any, text: LearnerText) -> DeciderKind` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 302) — The Decider's typed kind, appended to ``judgment_ledger`` (judge ``decider``).
+- `reader_version(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 343) — The reader's prompt version for this text (RW1b's formative answers have their own task).
+- `reader_prompt(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 353)
+- `read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 364) — One isolated call naming the gap in a stuck answer; ``failed`` on refusal or error.
+- `needed_context(vault: LoadedVault, item: Any, prerequisite_lo: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 389)
+- `needed_prompt(context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 399)
+- `ask_needed(repository: Repository, budget: TextBudget, *, context: Mapping[str, Any], learning_object_id: str, practice_item_id: str, judge_client: Any | None, decider_client: Any | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 405) — Both judges' "needed?" verdicts, each appended to the ledger.
+- `draft_prompt(context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 477)
+- `draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, Any]) -> PrerequisiteDraft` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 483) — Draft inside the text's budget; failed drafts never reach creation.
+- `prerequisite_draft_contract(*, owes_edge: bool) -> tuple[Predicate, ...]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 523)
+- `query_vector(repository: Repository, budget: TextBudget, embedder: Any, subject: Subject, *, field_name: str) -> np.ndarray | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 535) — The named gap's ``retrieval-query`` vector, stored once (a retry reuses it).
 
 ### Module constants
 
-- `MODEL_CALL_OWNER_KIND` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 83)
-- `PREREQUISITE_DRAFT_CONTRACT` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 508)
+- `MODEL_CALL_OWNER_KIND` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 85)
+- `PREREQUISITE_DRAFT_CONTRACT` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 515)
 
 ### Explicit exports
 
@@ -116,8 +116,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_probabilities(answer: Any) -> dict[str, float]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 187)
-- `_already_logged(connection: Any, *, task: str, left: tuple[str, str], judge: str, judge_model: str, prompt_version: str, input_hash: str, right: tuple[str, str] | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 251)
+- `_probabilities(answer: Any) -> dict[str, float]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 189)
+- `_already_logged(connection: Any, *, task: str, left: tuple[str, str], judge: str, judge_model: str, prompt_version: str, input_hash: str, right: tuple[str, str] | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 253)
 
 ## Who imports or calls it
 
@@ -137,7 +137,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`; calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `content_key`; calls `content_key`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendCaps`, `SpendLimitExceeded`; calls `SpendCaps`
-- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Predicate`, `RecoveryAllowance`, `checked_structured_call`; calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `LastAnswer`, `Predicate`, `RecoveryAllowance`, `checked_structured_call`, `last_answer_or`; calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`, `last_answer_or`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `execute_structured_operation`, `render_structured_prompt`; calls `execute_structured_operation`, `render_structured_prompt`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
@@ -175,6 +175,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/diagnosis_identity_helpers.py](../../../../../../../tests/diagnosis_identity_helpers.py) — direct import
 - [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — direct import
+  - `test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract`
   - `test_blank_prerequisite_is_corrected_before_creation`
   - `test_cancellation_before_reask_sends_nothing_more`
   - `test_prerequisite_retry_cap_refuses_second_request`

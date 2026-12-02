@@ -508,7 +508,8 @@ def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, An
             failure=last_answer_or(lambda _: AIInvalidOutput("the model returned an empty prerequisite draft")),
         )
     except LastAnswer as last:
-        # Still blank: the draft goes on to creation, as every draft did before the correction (ledger SC-25).
+        # After the one correction the call ends where it ended before the contract, which accepted the draft as
+        # returned (ledger SC-25 records the blank concept that makes as its own defect).
         return last.answer
 
 

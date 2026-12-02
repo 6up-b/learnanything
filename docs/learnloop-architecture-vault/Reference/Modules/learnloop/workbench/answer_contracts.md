@@ -101,7 +101,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_method_comparison_has_no_invented_difference_obligation`
   - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
   - `test_workbench_accounting_identity_and_receipt_recovery`
-  - `test_workbench_invalid_checkpoint_and_completed_receipt_are_not_reused`
+  - `test_workbench_saved_answer_is_reused_free_without_the_contract`
 
 ## Modification guidance
 

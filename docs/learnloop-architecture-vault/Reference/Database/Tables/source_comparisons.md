@@ -105,7 +105,6 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
-- `tests/test_compare_contracts.py`
 - `tests/test_compare_sources_keep.py`
 - `tests/test_library_asks_migration.py`
 - `tests/test_reader_ca4_table_by_point.py`

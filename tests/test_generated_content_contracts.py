@@ -271,6 +271,17 @@ def test_passage_daily_limit_counts_rejected_answers(tmp_path, limit):
     assert len(client.requests) == limit
 
 
+def test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract():
+    """After the one correction the draft is returned as the model gave it, as before step 8 (no failure)."""
+
+    blank = draft(concept_title=" \n")
+    client = AnswerSequence(blank, blank, draft())
+    spend = ReviewSpend(SpendCaps(), price_per_million=1)
+    context = {"named": "eigenvectors", "asking_learning_objective": {"title": "SVD", "statement": "Explain SVD."}}
+    assert draft_prerequisite(TextBudget(spend), client, context) == blank
+    assert len(client.requests) == 2 and spend.budget.used.calls == 2
+
+
 def test_prerequisite_retry_cap_refuses_second_request():
     spend = ReviewSpend(SpendCaps(max_retries=0), price_per_million=1)
     client = AnswerSequence(draft(concept_title=""), draft())

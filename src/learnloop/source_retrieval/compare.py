@@ -631,7 +631,8 @@ def _compare_sources(
                 candidates=len(refs), pairs=len(refs), deadline=deadline,
                 contract=comparison_contract(refs, requested_perspectives, by_point=by_point),
                 readmit=readmission(vault, repository),
-                # Still incomplete after the correction: verified and published as every answer was before it.
+                # After the one correction the last answer goes on to quote verification and publication as before
+                # the contract (an answer without lines ranks the compared sources), and a saved answer is reused.
                 incomplete="default",
             )
     except AIInterrupted:
