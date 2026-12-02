@@ -47,38 +47,38 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py) |
-| Source lines | 243 |
+| Source lines | 246 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `query_id(text: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 71)
-- `is_conceptual(text: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 75) — A question worth rewriting: a question word or mark, or five content terms.
-- `class Rewrite` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 86)
-  - `ok(self) -> bool` (line 95; public)
-  - `describe(self) -> dict[str, Any]` (line 98; public)
-- `rewrite_output_tokens(vault: LoadedVault, client: Any | None=None) -> int` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 103) — The rewrite's output budget: the route's under the shared policy.
-- `rewrite_caps(vault: LoadedVault, output_tokens: int | None=None) -> SpendCaps` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 109) — One call and one retry; a truncation retry asks for twice the budget.
-- `route_skip(route: Any, price: float | None, *, injected: bool) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 118) — Why a live paid step is skipped before any client is built, or None (Phase 5b's skip check, naming T6's price setting).
-- `rewrite_prompt(question: str, context: str | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 126)
-- `rewrite_query(vault: LoadedVault, repository: Repository, question: str, *, context: str | None=None, client: Any | None=None, owner_kind: str='source_query_rewrite', owner_id: str='', deadline: float | None=None, budget: SpendBudget | None=None) -> Rewrite` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 142) — The live rewrite of one conceptual question (never raises).
-- `rewritten_text(rewrite: Rewrite) -> str` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 195) — The rewrite as one query text: the passage, then the keywords.
-- `embed_query_texts(vault: LoadedVault, repository: Repository, texts: Mapping[str, str], *, embedder: Any | None=None, owner_id: str='', budget: SpendBudget | None=None, deadline: float | None=None) -> tuple[dict[str, np.ndarray], dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 201) — Query vectors by key (cached by text; one capped request for the rest).
+- `query_id(text: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 72)
+- `is_conceptual(text: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 76) — A question worth rewriting: a question word or mark, or five content terms.
+- `class Rewrite` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 87)
+  - `ok(self) -> bool` (line 96; public)
+  - `describe(self) -> dict[str, Any]` (line 99; public)
+- `rewrite_output_tokens(vault: LoadedVault, client: Any | None=None) -> int` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 104) — The rewrite's output budget: the route's under the shared policy.
+- `rewrite_caps(vault: LoadedVault, output_tokens: int | None=None) -> SpendCaps` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 110) — One call and one retry; a truncation retry asks for twice the budget.
+- `route_skip(route: Any, price: float | None, *, injected: bool) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 119) — Why a live paid step is skipped before any client is built, or None (Phase 5b's skip check, naming T6's price setting).
+- `rewrite_prompt(question: str, context: str | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 127)
+- `rewrite_query(vault: LoadedVault, repository: Repository, question: str, *, context: str | None=None, client: Any | None=None, owner_kind: str='source_query_rewrite', owner_id: str='', deadline: float | None=None, budget: SpendBudget | None=None) -> Rewrite` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 143) — The live rewrite of one conceptual question (never raises).
+- `rewritten_text(rewrite: Rewrite) -> str` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 198) — The rewrite as one query text: the passage, then the keywords.
+- `embed_query_texts(vault: LoadedVault, repository: Repository, texts: Mapping[str, str], *, embedder: Any | None=None, owner_id: str='', budget: SpendBudget | None=None, deadline: float | None=None) -> tuple[dict[str, np.ndarray], dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 204) — Query vectors by key (cached by text; one capped request for the rest).
 
 ### Module constants
 
-- `QUERY_RECORD_KIND` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 40)
-- `REWRITE_PROMPT_VERSION` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 41)
-- `REWRITE_INPUT_TOKENS_BOUND` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 44)
-- `MAX_QUERY_CHARS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 45)
-- `LARGEST_QUERY_TEXT` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 50)
-- `MAX_CONTEXT_CHARS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 51)
-- `MAX_KEYWORDS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 52)
-- `QUERY_EMBEDDING_CAPS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 54)
-- `_QUESTION_WORDS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 56)
-- `_REWRITE_INSTRUCTIONS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 60)
+- `QUERY_RECORD_KIND` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 41)
+- `REWRITE_PROMPT_VERSION` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 42)
+- `REWRITE_INPUT_TOKENS_BOUND` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 45)
+- `MAX_QUERY_CHARS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 46)
+- `LARGEST_QUERY_TEXT` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 51)
+- `MAX_CONTEXT_CHARS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 52)
+- `MAX_KEYWORDS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 53)
+- `QUERY_EMBEDDING_CAPS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 55)
+- `_QUESTION_WORDS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 57)
+- `_REWRITE_INSTRUCTIONS` ([src/learnloop/source_retrieval/queries.py](../../../../../../src/learnloop/source_retrieval/queries.py), line 61)
 
 ### Explicit exports
 
@@ -103,7 +103,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_validate(result: QueryRewrite) -> QueryRewrite` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 136)
+- `_validate(result: QueryRewrite) -> QueryRewrite` ([source](../../../../../../src/learnloop/source_retrieval/queries.py), line 137)
 
 ## Who imports or calls it
 
@@ -136,6 +136,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/source_block_fts|learnloop.db.stores.source_block_fts]] — imports `query_terms`; calls `query_terms`
 - [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]] — imports `route_skip`; calls `route_skip`
 - [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `PaidCalls`, `plan_route`, `resolve_client`, `transport_problem`; calls `PaidCalls`, `plan_route`, `resolve_client`, `transport_problem`
+- [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] — imports `validator_contract`; calls `validator_contract`
 - [[Reference/Modules/learnloop/practice_index/query_vectors|learnloop.practice_index.query_vectors]] — imports `embed_queries`, `normalize_query`; calls `embed_queries`, `normalize_query`
 - [[Reference/Modules/learnloop/source_retrieval/contracts|learnloop.source_retrieval.contracts]] — imports `QueryRewrite`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
@@ -158,6 +159,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/test_chatgpt_plan_provider.py](../../../../../../tests/test_chatgpt_plan_provider.py) — direct import
   - `test_t6_rewrite_runs_on_the_plan_with_receipts`
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import

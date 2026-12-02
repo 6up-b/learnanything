@@ -107,7 +107,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/ai/providers/voyage_contextual|learnloop.ai.providers.voyage_contextual]] — imports `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `AIInterrupted`
-- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `AIInvalidOutput`, `AIOutputTruncated`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIOutputTruncated`, `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `CodexUnavailable`; statically calls `CodexUnavailable`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `CodexUnavailable`
@@ -128,9 +128,11 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/content/pipeline/runner|learnloop.content.pipeline.runner]] — imports `AIInterrupted`, `AIProviderUnavailable`, `AITurnTimeout`
 - [[Reference/Modules/learnloop/content/proposals/patches|learnloop.content.proposals.patches]] — imports `AIInterrupted`
 - [[Reference/Modules/learnloop/content/proposals/proposals|learnloop.content.proposals.proposals]] — imports `AIInvalidOutput`, `CodexInterrupted`, `CodexTurnTimeout`, `CodexUnavailable`; statically calls `AIInvalidOutput`
-- [[Reference/Modules/learnloop/daily_plan/router_runtime|learnloop.daily_plan.router_runtime]] — imports `AIOutputTruncated`
+- [[Reference/Modules/learnloop/daily_plan/router_answer_contracts|learnloop.daily_plan.router_answer_contracts]] — imports `AIInvalidOutput`, `AITurnTimeout`; statically calls `AIInvalidOutput`, `AITurnTimeout`
+- [[Reference/Modules/learnloop/daily_plan/router_runtime|learnloop.daily_plan.router_runtime]] — imports `AIOutputTruncated`, `AITurnTimeout`; statically calls `AITurnTimeout`
 - [[Reference/Modules/learnloop/daily_plan/router_teach_back|learnloop.daily_plan.router_teach_back]] — imports `AIInvalidOutput`, `AITurnTimeout`; statically calls `AIInvalidOutput`, `AITurnTimeout`
 - [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]] — imports `AIInterrupted`, `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/draft_contracts|learnloop.diagnosis.offline_review.draft_contracts]] — imports `AIInvalidOutput`, `AITurnTimeout`; statically calls `AIInvalidOutput`, `AITurnTimeout`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `AIInterrupted`, `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/diagnosis/probe_dialogue|learnloop.diagnosis.probe_dialogue]] — imports `CodexUnavailable`
 - [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]] — imports `CodexUnavailable`
@@ -146,6 +148,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/experiments/contextual_embeddings/boundary|learnloop.experiments.contextual_embeddings.boundary]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIOutputTruncated`, `AITurnTimeout`
 - [[Reference/Modules/learnloop/field/classification|learnloop.field.classification]] — imports `AIInterrupted`
 - [[Reference/Modules/learnloop/field/probability_prep|learnloop.field.probability_prep]] — imports `AIInterrupted`, `AIOutputTruncated`, `AIProviderUnavailable`
+- [[Reference/Modules/learnloop/figures/prefetch|learnloop.figures.prefetch]] — imports `AIInvalidOutput`
 - [[Reference/Modules/learnloop/figures/rich|learnloop.figures.rich]] — imports `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `AIInvalidOutput`; statically calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]] — imports `AIInterrupted`, `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
@@ -155,6 +158,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]] — imports `AIInvalidOutput`; statically calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/instructional/reader_digest|learnloop.instructional.reader_digest]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/instructional/screen|learnloop.instructional.screen]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIProviderUnavailable`; statically calls `AIInvalidOutput`
+- [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/matching/judge|learnloop.matching.judge]] — imports `AIInterrupted`
 - [[Reference/Modules/learnloop/ops/contamination/judge|learnloop.ops.contamination.judge]] — imports `AIInterrupted`, `AIOutputTruncated`, `AIProviderUnavailable`; statically calls `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/ops/contamination/report|learnloop.ops.contamination.report]] — imports `AIInterrupted`, `AIProviderUnavailable`
@@ -189,7 +193,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/source_retrieval/reading_paths|learnloop.source_retrieval.reading_paths]] — imports `AIInterrupted`
 - [[Reference/Modules/learnloop/source_retrieval/role_labeller|learnloop.source_retrieval.role_labeller]] — imports `AIInvalidOutput`; statically calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `AIInterrupted`, `AIInvalidOutput`; statically calls `AIInterrupted`, `AIInvalidOutput`
-- [[Reference/Modules/learnloop/source_retrieval/student_data|learnloop.source_retrieval.student_data]] — imports `AIInvalidOutput`, `AIProviderUnavailable`
+- [[Reference/Modules/learnloop/source_retrieval/student_data|learnloop.source_retrieval.student_data]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIProviderUnavailable`; statically calls `AIInterrupted`
 - [[Reference/Modules/learnloop/source_retrieval/verify|learnloop.source_retrieval.verify]] — imports `AIInvalidOutput`; statically calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/source_retrieval/video_chapters|learnloop.source_retrieval.video_chapters]] — imports `AIInterrupted`, `AIInvalidOutput`; statically calls `AIInterrupted`, `AIInvalidOutput`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIOutputTruncated`, `AIProviderUnavailable`, `AITurnTimeout`; statically calls `AIInterrupted`, `AIInvalidOutput`, `AITurnTimeout`
@@ -224,7 +228,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] and 112 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] and 116 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -292,7 +296,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_deadline_covers_every_round`
   - `test_the_round_budget_asks_for_the_answer_then_fails_closed`
 - [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
-  - `test_source_failed_correction_keeps_existing_failure_category`
+  - `test_a_failed_source_correction_leaves_the_first_answer`
 - [tests/test_decider_client.py](../../../../../../tests/test_decider_client.py) — direct import
   - `test_a_transport_error_echoing_a_key_reaches_neither_receipt_nor_caller`
   - `test_an_unreachable_endpoint_is_recorded_as_network_without_a_status`
@@ -337,8 +341,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f1_the_worker_rechecks_before_the_store`
 - [tests/test_followups_batch6_verify_fixes.py](../../../../../../tests/test_followups_batch6_verify_fixes.py) — direct import
 - [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
-  - `test_failed_second_answer_propagates_without_a_third`
-  - `test_malformed_correction_keeps_provider_failure_category`
+  - `test_a_failed_correction_leaves_the_first_answer`
   - `test_passage_truncation_and_contract_share_existing_two_call_cap`
 - [tests/test_held_grade_composition.py](../../../../../../tests/test_held_grade_composition.py) — direct import
   - `test_the_hardcase_harness_retries_a_truncated_grade_once_at_double`
@@ -397,10 +400,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_interrupted_run_resumes_without_repaying_finished_work`
 - [tests/test_plan_first_transport.py](../../../../../../tests/test_plan_first_transport.py) — direct import
   - `test_f7_an_explicit_inline_never_sends_tools_and_a_tools_turn_caps_its_resent_input`
+- [tests/test_prefetch_contracts.py](../../../../../../tests/test_prefetch_contracts.py) — direct import
+  - `test_a_saved_first_answer_from_before_the_correction_owes_only_the_correction`
+  - `test_prefetch_malformed_correction_retains_provider_failure_category`
+  - `test_prefetch_provider_failure_does_not_gain_an_outer_retry`
 - [tests/test_probe_dialogue.py](../../../../../../tests/test_probe_dialogue.py) — direct import
 - [tests/test_probe_llm_instances.py](../../../../../../tests/test_probe_llm_instances.py) — direct import
 - [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
-  - `test_failed_correction_keeps_failure_category`
+  - `test_a_failed_correction_leaves_the_first_answer`
 - [tests/test_project_probes.py](../../../../../../tests/test_project_probes.py) — direct import
   - `test_errors_never_quote_model_output`
 - [tests/test_proposal_persistence.py](../../../../../../tests/test_proposal_persistence.py) — direct import
@@ -443,6 +450,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f6_a_job_whose_every_verdict_is_recorded_publishes_without_a_judge`
   - `test_f7_a_resume_is_estimated_from_the_persisted_unfinished_stem`
   - `test_f7_a_selection_to_finish_is_estimated_from_its_survivors`
+- [tests/test_router_contract_decisions.py](../../../../../../tests/test_router_contract_decisions.py) — direct import
 - [tests/test_rw1a_composition.py](../../../../../../tests/test_rw1a_composition.py) — direct import
   - `test_a_second_truncation_fails_the_check_and_is_never_accepted`
   - `test_a_truncation_at_the_transports_ceiling_is_not_retried`
@@ -466,7 +474,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_correction_is_refused_over_a_legacy_endpoint_that_cannot_carry_it`
   - `test_other_failures_of_the_send_are_the_callers_own`
 - [tests/test_summary_contracts.py](../../../../../../tests/test_summary_contracts.py) — direct import
-  - `test_failed_correction_uses_existing_no_summary_path`
+  - `test_a_failed_correction_leaves_the_first_answer`
 - [tests/test_t6_followup_composition.py](../../../../../../tests/test_t6_followup_composition.py) — direct import
 - [tests/test_t6_followup_review.py](../../../../../../tests/test_t6_followup_review.py) — direct import
   - `test_paid_calls_fail_a_truncation_at_the_profile_maximum_without_another_request`

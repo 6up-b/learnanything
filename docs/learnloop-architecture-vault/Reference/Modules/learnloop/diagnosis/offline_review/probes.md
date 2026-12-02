@@ -47,31 +47,32 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py) |
-| Source lines | 289 |
+| Source lines | 308 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ValidAlternativeDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 69)
-- `class SyntheticErrorDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 75)
-- `class ParaphraseDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 85)
-- `valid_alternative_prompt(vault: LoadedVault, item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 108)
-- `synthetic_error_prompt(vault: LoadedVault, item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 127)
-- `paraphrase_prompt(vault: LoadedVault, item: PracticeItem, answer: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 147)
-- `request_valid_alternative(client: OperationClient, prompt: str) -> ValidAlternativeDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 163)
-- `request_synthetic_error(client: OperationClient, prompt: str) -> SyntheticErrorDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 167)
-- `request_paraphrase(client: OperationClient, prompt: str) -> ParaphraseDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 171)
-- `verify_alternative(item: PracticeItem, draft: ValidAlternativeDraft) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 179) — A deterministic check of the SUBMITTED derivation; never the model's word.
-- `verify_synthetic_error(vault: LoadedVault, item: PracticeItem, draft: SyntheticErrorDraft) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 218) — Establish a synthetic answer's outcome independently of its generator.
-- `is_reference_bearing(item: PracticeItem) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 263)
+- `class ValidAlternativeDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 70)
+- `class SyntheticErrorDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 76)
+- `class ParaphraseDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 86)
+- `draft_contract(model)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 90)
+- `valid_alternative_prompt(vault: LoadedVault, item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 124)
+- `synthetic_error_prompt(vault: LoadedVault, item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 143)
+- `paraphrase_prompt(vault: LoadedVault, item: PracticeItem, answer: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 163)
+- `request_valid_alternative(client: OperationClient, prompt: str, *, check=None, timeout_seconds=None) -> ValidAlternativeDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 179)
+- `request_synthetic_error(client: OperationClient, prompt: str, *, check=None, timeout_seconds=None) -> SyntheticErrorDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 184)
+- `request_paraphrase(client: OperationClient, prompt: str, *, check=None, timeout_seconds=None) -> ParaphraseDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 189)
+- `verify_alternative(item: PracticeItem, draft: ValidAlternativeDraft) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 198) — A deterministic check of the SUBMITTED derivation; never the model's word.
+- `verify_synthetic_error(vault: LoadedVault, item: PracticeItem, draft: SyntheticErrorDraft) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 237) — Establish a synthetic answer's outcome independently of its generator.
+- `is_reference_bearing(item: PracticeItem) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 282)
 
 ### Module constants
 
-- `PROBE_PROMPT_VERSION` ([src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 65)
-- `PROBES` ([src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 66)
-- `_CHECKABLE_STEPS` ([src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 101)
+- `PROBE_PROMPT_VERSION` ([src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 66)
+- `PROBES` ([src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 67)
+- `_CHECKABLE_STEPS` ([src/learnloop/diagnosis/offline_review/probes.py](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 117)
 
 ### Explicit exports
 
@@ -99,15 +100,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 89)
-- `_expected_text(item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 175)
+- `_item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 105)
+- `_expected_text(item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/probes.py), line 194)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `is_reference_bearing`, `paraphrase_prompt`, `synthetic_error_prompt`, `valid_alternative_prompt`, `verify_alternative`, `verify_synthetic_error`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `draft_contract`, `is_reference_bearing`, `paraphrase_prompt`, `synthetic_error_prompt`, `valid_alternative_prompt`, `verify_alternative`, `verify_synthetic_error`
 - [[Reference/Modules/learnloop/diagnosis/split/pfc_report|learnloop.diagnosis.split.pfc_report]] — imports `is_reference_bearing`, `request_valid_alternative`, `valid_alternative_prompt`, `verify_alternative`; statically calls `is_reference_bearing`, `request_valid_alternative`, `valid_alternative_prompt`, `verify_alternative`
 
 ## Dependencies
@@ -115,6 +116,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Predicate`, `contract_of`; calls `Predicate`, `contract_of`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `OperationClient`, `execute_structured_operation`, `render_structured_prompt`; calls `execute_structured_operation`, `render_structured_prompt`
 - [[Reference/Modules/learnloop/attempts/answer_check|learnloop.attempts.answer_check]] — imports `RelationCheck`, `answers_differ`, `answers_equal`, `asserted_answer`, `asserted_conclusion`, `check_relations`, `final_answer_check`, `reference_answers`, `safe_math_text`; calls `answers_differ`, `answers_equal`, `asserted_answer`, `asserted_conclusion`, `check_relations`, `reference_answers`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolved_rubric`; calls `resolved_rubric`
@@ -140,6 +142,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/diagnosis_fakes.py](../../../../../../../tests/diagnosis_fakes.py) — direct import
+- [tests/offline_draft_contract_helpers.py](../../../../../../../tests/offline_draft_contract_helpers.py) — direct import
 - [tests/test_diagnose_review.py](../../../../../../../tests/test_diagnose_review.py) — direct import
   - `test_a_synthetic_error_is_known_only_when_the_planted_error_is_verified`
   - `test_a_valid_alternative_is_verified_on_its_submitted_derivation`
@@ -147,6 +150,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_numeric_checks_keep_unary_signs_and_whole_expressions`
   - `test_sympy_never_sees_model_text_outside_a_safe_math_alphabet`
   - `test_the_asserted_conclusion_is_parsed_not_found_as_a_token`
+- [tests/test_offline_draft_contracts.py](../../../../../../../tests/test_offline_draft_contracts.py) — direct import
 
 ## Modification guidance
 

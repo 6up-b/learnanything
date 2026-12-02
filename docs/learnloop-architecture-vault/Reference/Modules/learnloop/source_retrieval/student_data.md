@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/student_data.py](../../../../../../src/learnloop/source_retrieval/student_data.py) |
-| Source lines | 621 |
+| Source lines | 647 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -78,12 +78,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class GeneratedQuestionsV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 371)
 - `call_prompt(batch: Sequence[Mapping[str, Any]]) -> tuple[str, dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 386) — The call's prompt and ``{passage ref: {"passage": passage, "blocks": {ref: span_id}}}``.
 - `validated(answer: GeneratedQuestionsV1, refs: Mapping[str, Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 402) — Each passage's valid questions (unknown refs, empty or overlong text dropped; at most the cap).
-- `stored_queries(directory: Path) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 444)
-- `done_passages(directory: Path) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 448)
-- `query_rows(passage: Mapping[str, Any], questions: Sequence[Mapping[str, Any]], *, split: str, vault: str, bank_grams: Sequence[set[tuple[str, ...]]]) -> tuple[list[dict[str, Any]], int]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 452) — Stored rows for one passage's questions; returns ``(rows, dropped by the 5-gram guard)``.
-- `budgets_of(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 473) — How many training questions each nested budget can take today.
-- `nested(rows: Sequence[Mapping[str, Any]], budget: int) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 480) — The first ``budget`` training questions by stable rank (nested across budgets by construction).
-- `generate(vault: LoadedVault, repository: Repository, *, space_id: str, bank_path: Path | None, data_root: Path | None=None, budget: int=max(SP.BUDGETS), dry_run: bool=False, client: Any | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 495) — Generate (or plan) synthetic questions up to ``budget`` training questions for this vault.
+- `generation_contract(refs)` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 428)
+- `stored_queries(directory: Path) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 454)
+- `done_passages(directory: Path) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 458)
+- `query_rows(passage: Mapping[str, Any], questions: Sequence[Mapping[str, Any]], *, split: str, vault: str, bank_grams: Sequence[set[tuple[str, ...]]]) -> tuple[list[dict[str, Any]], int]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 462) — Stored rows for one passage's questions; returns ``(rows, dropped by the 5-gram guard)``.
+- `budgets_of(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 483) — How many training questions each nested budget can take today.
+- `nested(rows: Sequence[Mapping[str, Any]], budget: int) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 490) — The first ``budget`` training questions by stable rank (nested across budgets by construction).
+- `generate(vault: LoadedVault, repository: Repository, *, space_id: str, bank_path: Path | None, data_root: Path | None=None, budget: int=max(SP.BUDGETS), dry_run: bool=False, client: Any | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 505) — Generate (or plan) synthetic questions up to ``budget`` training questions for this vault.
 
 ### Module constants
 
@@ -146,9 +147,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_sha(*parts: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 95)
 - `_title_stem(title: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 225) — The bank's edition rule (``experiments.contextual_embeddings.corpus``, restated: production never imports experiments): lowercased words, edition and ordinal words dropped, the first six.
 - `_family_keys(repository: Repository, extraction_id: str, title: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 234)
-- `_read_jsonl(path: Path) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 429)
-- `_append_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 435)
-- `_caps(calls: int, *, subscription: bool, cap: float, passages: int=0) -> SpendCaps` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 489)
+- `_read_jsonl(path: Path) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 439)
+- `_append_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 445)
+- `_caps(calls: int, *, subscription: bool, cap: float, passages: int=0) -> SpendCaps` ([source](../../../../../../src/learnloop/source_retrieval/student_data.py), line 499)
 
 ## Who imports or calls it
 
@@ -163,10 +164,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`, `AIProviderUnavailable`
+- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIProviderUnavailable`; calls `AIInterrupted`
 - [[Reference/Modules/learnloop/ai/plan_fallback|learnloop.ai.plan_fallback]] — imports `module`; calls `is_granted`, `quiet`
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`; calls `SpendBudget`, `SpendCaps`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Predicate`, `contract_of`; calls `Predicate`, `contract_of`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `render_structured_prompt`; calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/local_embeddings/pins|learnloop.local_embeddings.pins]] — imports `module`; calls `data_root`
@@ -195,6 +197,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/query_student_fakes.py](../../../../../../tests/query_student_fakes.py) — direct import
+- [tests/retrieval_generation_contract_helpers.py](../../../../../../tests/retrieval_generation_contract_helpers.py) — direct import
 - [tests/test_batch3_landing.py](../../../../../../tests/test_batch3_landing.py) — direct import
   - `test_iv_with_the_student_off_rw5ds_grounding_retrieval_is_p1s`
 - [tests/test_query_student.py](../../../../../../tests/test_query_student.py) — direct import
@@ -221,6 +224,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_scheduled_candidate_is_recommended_adopted_and_a_lost_reevaluation_recommends_withdrawal`
   - `test_the_serving_checkpoint_is_reevaluated_on_corrected_labels`
   - `test_training_candidates_hold_training_families_only_and_no_bank_tainted_window`
+- [tests/test_retrieval_generation_contracts.py](../../../../../../tests/test_retrieval_generation_contracts.py) — direct import
+  - `test_a_cancelled_correction_marks_nothing_done`
+  - `test_a_saved_uncovered_answer_is_reused_free`
+  - `test_a_still_uncovered_answer_keeps_its_covered_passages_as_before`
+  - `test_empty_generation_gets_one_correction_before_progress_is_saved`
 
 ## Modification guidance
 

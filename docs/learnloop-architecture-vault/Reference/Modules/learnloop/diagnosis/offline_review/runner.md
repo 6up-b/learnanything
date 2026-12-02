@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py) |
-| Source lines | 1980 |
+| Source lines | 1985 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -85,7 +85,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `open(self, source_sqlite: Path, *, binding: Mapping[str, Any] | None=None) -> None` (line 768; public)
   - `_write(self) -> Iterator[sqlite3.Connection]` (line 836; internal)
   - `_rows(self, table: str, *, order_by: str='rowid', **where: Any) -> list[dict[str, Any]]` (line 840; internal)
-  - `paid(self, route: str, purpose: str, *, stage: str, input_tokens: int, subject_id: str | None=None, arm: str | None=None) -> Iterator[None]` (line 848; public)
+  - `paid(self, route: str, purpose: str, *, stage: str, input_tokens: int, subject_id: str | None=None, arm: str | None=None, retry: bool=False) -> Iterator[None]` (line 848; public)
   - `guard_for(self, route: str, *, stage: str, subject_id: str | None, arm: str | None) -> Callable[[str, int], Any]` (line 886; public)
   - `stage_targets(self, plan: Mapping[str, Any]) -> None` (line 894; public)
   - `_stage_done(self, name: str) -> bool` (line 919; internal)
@@ -115,13 +115,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `stage_probes(self) -> None` (line 1637; public)
   - `_record_probe(self, probe: str, item: PracticeItem, *, status: str, known: float | None, maximum: float | None, blind_score: float | None, detail: Mapping[str, Any]) -> None` (line 1677; internal)
   - `_persisted_draft(previous: Mapping[str, Any] | None, model: type) -> tuple[Any | None, str | None]` (line 1697; internal) — The draft and probe id of a drafted or grading-failed probe, for grading.
-  - `_generate(self, purpose: str, prompt: str, request: Callable[[Any, str], Any], subject: str) -> Any | None` (line 1707; internal)
-  - `_draft(self, probe: str, item: PracticeItem, previous: Mapping[str, Any] | None, model: type, purpose: str, prompt: Callable[[], str], request: Callable[[Any, str], Any], maximum: float, extra: Mapping[str, Any] | None=None) -> tuple[Any, str] | None` (line 1716; internal) — The probe's draft: a persisted one, else a new one checkpointed AT ONCE.
-  - `_probe_valid_alternative(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1749; internal)
-  - `_probe_synthetic(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1772; internal)
-  - `_probe_paraphrase(self, item: PracticeItem, target: Mapping[str, Any], original: Mapping[str, Any], previous: Mapping[str, Any] | None=None) -> None` (line 1798; internal)
-  - `finish(self, status: str) -> dict[str, Any]` (line 1818; public)
-- `run_review(vault: LoadedVault, *, source_sqlite: Path, run_dir: Path, options: ReviewOptions, clients: ReviewClients, caps: SpendCaps, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, progress: Callable[[str], None] | None=None, explicit_options: Iterable[str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 1843) — Run (or resume) every stage; returns the manifest and stage status.
+  - `_generate(self, purpose: str, prompt: str, request: Callable[..., Any], subject: str, model: type) -> Any | None` (line 1707; internal)
+  - `_draft(self, probe: str, item: PracticeItem, previous: Mapping[str, Any] | None, model: type, purpose: str, prompt: Callable[[], str], request: Callable[[Any, str], Any], maximum: float, extra: Mapping[str, Any] | None=None) -> tuple[Any, str] | None` (line 1721; internal) — The probe's draft: a persisted one, else a new one checkpointed AT ONCE.
+  - `_probe_valid_alternative(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1754; internal)
+  - `_probe_synthetic(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1777; internal)
+  - `_probe_paraphrase(self, item: PracticeItem, target: Mapping[str, Any], original: Mapping[str, Any], previous: Mapping[str, Any] | None=None) -> None` (line 1803; internal)
+  - `finish(self, status: str) -> dict[str, Any]` (line 1823; public)
+- `run_review(vault: LoadedVault, *, source_sqlite: Path, run_dir: Path, options: ReviewOptions, clients: ReviewClients, caps: SpendCaps, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, progress: Callable[[str], None] | None=None, explicit_options: Iterable[str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 1848) — Run (or resume) every stage; returns the manifest and stage status.
 
 ### Module constants
 
@@ -175,7 +175,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_placeholder_blind(item: PracticeItem, vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 339)
-- `_isolates(client: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 1838)
+- `_isolates(client: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 1843)
 
 ## Who imports or calls it
 
@@ -213,9 +213,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] — imports `diagnostic_verifier_observations`; calls `diagnostic_verifier_observations`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/decider_links|learnloop.diagnosis.offline_review.decider_links]] — imports `module`; calls `judge_links`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/draft_contracts|learnloop.diagnosis.offline_review.draft_contracts]] — imports `generate_draft`; calls `generate_draft`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/judge|learnloop.diagnosis.offline_review.judge]] — imports `module`; calls `assign_labels`, `canonical_pair`, `cited_links`, `diagnosis_judgment_prompt`, `diagnosis_judgment_revision`, `input_hash`, `judge_view`, `judged_arm_rows`, `link_judgment_prompt`, `link_judgment_revision`, `planted_cause_prompt`, `planted_judgment_revision`, `planted_statements`, `request_diagnosis_judgment`, `request_link_judgment`, `request_planted_cause_judgment`, `stable_json`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/planted|learnloop.diagnosis.offline_review.planted]] — imports `PLANTED_PROMPT_VERSION`, `PlantedCase`, `PlantedCaseInvalid`, `SHAPES`, `case_from_draft`, `cases_from_manifest`, `default_start`, `plantable_learning_objects`, `planted_history_store`, `request_planted_scenario`, `scenario_request`; calls `case_from_draft`, `cases_from_manifest`, `default_start`, `plantable_learning_objects`, `planted_history_store`, `request_planted_scenario`, `scenario_request`
-- [[Reference/Modules/learnloop/diagnosis/offline_review/probes|learnloop.diagnosis.offline_review.probes]] — imports `module`; calls `is_reference_bearing`, `paraphrase_prompt`, `synthetic_error_prompt`, `valid_alternative_prompt`, `verify_alternative`, `verify_synthetic_error`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/probes|learnloop.diagnosis.offline_review.probes]] — imports `module`; calls `draft_contract`, `is_reference_bearing`, `paraphrase_prompt`, `synthetic_error_prompt`, `valid_alternative_prompt`, `verify_alternative`, `verify_synthetic_error`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/spend|learnloop.diagnosis.offline_review.spend]] — imports `OUTPUT_ALLOWANCE`, `ReviewSpend`, `admitted_output_limit`, `is_subscription_client`; calls `ReviewSpend`, `admitted_output_limit`, `is_subscription_client`
 - [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `assemble_diagnosis_context`, `current_attempt_from`, `estimate_tokens`, `history_attempt_tokens`; calls `assemble_diagnosis_context`, `current_attempt_from`, `estimate_tokens`, `history_attempt_tokens`
 - [[Reference/Modules/learnloop/diagnosis/split/contract|learnloop.diagnosis.split.contract]] — imports `diagnosis_prompt`; calls `diagnosis_prompt`
@@ -250,6 +251,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/diagnose_review_helpers.py](../../../../../../../tests/diagnose_review_helpers.py) — direct import
+- [tests/offline_draft_contract_helpers.py](../../../../../../../tests/offline_draft_contract_helpers.py) — direct import
 - [tests/test_coordinated_migrations.py](../../../../../../../tests/test_coordinated_migrations.py) — direct import
   - `test_f8_the_offline_reviews_scratch_copy_is_upgraded_under_its_own_allowance`
 - [tests/test_diagnose_review.py](../../../../../../../tests/test_diagnose_review.py) — direct import
@@ -263,6 +265,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_review_round_trip_under_production_durability`
   - `test_sampling_is_seeded_and_stratified`
   - `test_snapshot_arm_is_skipped_with_a_note_without_the_capability`
+- [tests/test_offline_draft_contracts.py](../../../../../../../tests/test_offline_draft_contracts.py) — direct import
+  - `test_a_still_blank_alternative_settles_unverified`
 - [tests/test_teacher_te0_fix_round2.py](../../../../../../../tests/test_teacher_te0_fix_round2.py) — direct import
   - `test_a_held_review_grade_reads_held_for_review_in_a_later_targets_history`
 - [tests/test_teacher_te0_review_fixes.py](../../../../../../../tests/test_teacher_te0_review_fixes.py) — direct import

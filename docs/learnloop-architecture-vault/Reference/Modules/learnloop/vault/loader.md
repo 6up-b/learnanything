@@ -325,6 +325,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/normalize_helpers.py](../../../../../../tests/normalize_helpers.py) — direct import
 - [tests/notes_linked_helpers.py](../../../../../../tests/notes_linked_helpers.py) — direct import
+- [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../../tests/passage_cue_fakes.py) — direct import
 - [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/pf_fakes.py](../../../../../../tests/pf_fakes.py) — direct import
@@ -369,6 +370,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ro1_interval_factor_helpers.py](../../../../../../tests/ro1_interval_factor_helpers.py) — direct import
 - [tests/ro1_self_report_helpers.py](../../../../../../tests/ro1_self_report_helpers.py) — direct import
 - [tests/ro2_history_protection_helpers.py](../../../../../../tests/ro2_history_protection_helpers.py) — direct import
+- [tests/router_contract_helpers.py](../../../../../../tests/router_contract_helpers.py) — direct import
 - [tests/router_probe_ties_helpers.py](../../../../../../tests/router_probe_ties_helpers.py) — direct import
 - [tests/section_question_parts_helpers.py](../../../../../../tests/section_question_parts_helpers.py) — direct import
 - [tests/serve_eligibility_helpers.py](../../../../../../tests/serve_eligibility_helpers.py) — direct import
@@ -971,6 +973,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_report_is_deterministic`
   - `test_retired_items_are_not_instruments`
   - `test_unrubricked_items_are_counted_not_silently_dropped`
+- [tests/test_contract_readmission.py](../../../../../../tests/test_contract_readmission.py) — direct import
+  - `test_the_snapshot_reads_exam_material_holds_and_fails_closed`
 - [tests/test_contrast_pairs.py](../../../../../../tests/test_contrast_pairs.py) — direct import
   - `test_a_later_topic_can_revoke_an_earlier_parts_pair_gate_verdict`
   - `test_a_member_whose_counterpart_does_not_exist_is_refused`
@@ -1755,7 +1759,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_what_history_shows_reads_the_same_after_a_rebuild`
 - [tests/test_gate_score.py](../../../../../../tests/test_gate_score.py) — direct import
 - [tests/test_generated_content_checkpoint.py](../../../../../../tests/test_generated_content_checkpoint.py) — direct import
-  - `test_blank_saved_draft_is_not_reused_to_create_content`
+  - `test_a_saved_blank_draft_resumes_its_creation_as_before`
 - [tests/test_generated_item_gate.py](../../../../../../tests/test_generated_item_gate.py) — direct import
   - `test_registered_facet_accepted`
   - `test_unregistered_facet_rejected`
@@ -2349,6 +2353,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
   - `test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_it`
 - [tests/test_open_world_gate.py](../../../../../../tests/test_open_world_gate.py) — direct import
+- [tests/test_optional_answer_contracts.py](../../../../../../tests/test_optional_answer_contracts.py) — direct import
+  - `test_relatedness_accepts_no_relations_and_reuses_them`
 - [tests/test_output_budget.py](../../../../../../tests/test_output_budget.py) — direct import
   - `test_the_compare_harness_uses_the_policy_budget_and_retries_a_truncation`
   - `test_the_same_cause_judge_is_no_longer_held_to_600_tokens`

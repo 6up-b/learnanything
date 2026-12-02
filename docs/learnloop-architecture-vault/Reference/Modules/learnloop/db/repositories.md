@@ -698,6 +698,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/notes_fixtures.py](../../../../../../tests/notes_fixtures.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../../tests/p2_acceptance_helpers.py) — direct import
+- [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/part_read_helpers.py](../../../../../../tests/part_read_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../../tests/passage_cue_fakes.py) — direct import
 - [tests/patch_applier_helpers.py](../../../../../../tests/patch_applier_helpers.py) — direct import
@@ -1834,6 +1835,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_open_world_gate.py](../../../../../../tests/test_open_world_gate.py) — direct import
 - [tests/test_openai_embedding_client.py](../../../../../../tests/test_openai_embedding_client.py) — direct import
   - `test_batched_openrouter_request_mrl_order_and_receipt`
+- [tests/test_optional_answer_contracts.py](../../../../../../tests/test_optional_answer_contracts.py) — direct import
+  - `test_relatedness_accepts_no_relations_and_reuses_them`
 - [tests/test_originals_store.py](../../../../../../tests/test_originals_store.py) — direct import
   - `test_register_reuse_backfills_missing_store_copy`
   - `test_register_with_vault_root_retains_bytes`

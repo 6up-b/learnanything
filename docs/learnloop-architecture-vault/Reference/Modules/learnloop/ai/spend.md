@@ -132,6 +132,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] — imports `SpendLimitExceeded`
 - [[Reference/Modules/learnloop/adaptive_difficulty/sending|learnloop.adaptive_difficulty.sending]] — imports `SpendBudget`, `SpendCaps`, `spend_envelopes`; statically calls `SpendBudget`, `SpendCaps`, `spend_envelopes`
 - [[Reference/Modules/learnloop/ai/review_spend|learnloop.ai.review_spend]] — imports `SpendBudget`, `SpendCancelled`, `SpendCaps`, `SpendCharge`, `SpendEstimate`; statically calls `SpendBudget`, `SpendCancelled`, `SpendEstimate`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `SpendLimitExceeded`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `SpendLimitExceeded`
 - [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`, `is_subscription_transport`; statically calls `SpendBudget`, `SpendCaps`, `SpendEstimate`, `is_subscription_transport`
 - [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `ESTIMATED_ONLY`, `SpendBudget`, `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`, `is_subscription_transport`, `subscription_usage_estimate`; statically calls `SpendBudget`, `SpendCaps`, `SpendEstimate`, `is_subscription_transport`, `subscription_usage_estimate`
@@ -219,7 +220,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/projects/ai_runtime|learnloop.projects.ai_runtime]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`; statically calls `SpendBudget`, `SpendCaps`, `SpendEstimate`
 - [[Reference/Modules/learnloop/projects/probes|learnloop.projects.probes]] — imports `SpendLimitExceeded`
 - [[Reference/Modules/learnloop/reader/reader_intent|learnloop.reader.reader_intent]] — imports `SpendLimitExceeded`
-- [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`, `is_subscription_transport`, `subscription_usage_estimate`; statically calls `SpendBudget`, `SpendCaps`, `SpendEstimate`, `is_subscription_transport`, `subscription_usage_estimate`
+- [[Reference/Modules/learnloop/reader/reader_quick_check|learnloop.reader.reader_quick_check]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`, `is_subscription_transport`, `subscription_usage_estimate`; statically calls `SpendBudget`, `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`, `is_subscription_transport`, `subscription_usage_estimate`
 - [[Reference/Modules/learnloop/remote/sources|learnloop.remote.sources]] — imports `SpendBudget`; statically calls `SpendBudget`
 - [[Reference/Modules/learnloop/source_retrieval/b4|learnloop.source_retrieval.b4]] — imports `SpendLimitExceeded`; statically calls `SpendLimitExceeded`
 - [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`; statically calls `SpendBudget`, `SpendCaps`
@@ -270,7 +271,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] and 120 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] and 121 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -280,6 +281,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/diagnose_review_helpers.py](../../../../../../tests/diagnose_review_helpers.py) — direct import
 - [tests/graph_nomination_ingest_helpers.py](../../../../../../tests/graph_nomination_ingest_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/offline_draft_contract_helpers.py](../../../../../../tests/offline_draft_contract_helpers.py) — direct import
+- [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import
 - [tests/pf_generation_helpers.py](../../../../../../tests/pf_generation_helpers.py) — direct import
 - [tests/practice_index_find_helpers.py](../../../../../../tests/practice_index_find_helpers.py) — direct import
@@ -360,7 +363,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_e_the_visual_builder_decides_by_the_lesson_gate_alone`
 - [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
   - `test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract`
-  - `test_actual_usage_exhausts_original_budget_before_correction`
   - `test_blank_prerequisite_is_corrected_before_creation`
   - `test_cancellation_before_reask_sends_nothing_more`
   - `test_enclosing_physical_gate_still_refuses_cancelled_correction`
@@ -446,8 +448,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_metered_calls_carry_their_admitted_output_limit`
   - `test_metered_output_limit_reaches_the_provider_request_and_its_repair`
   - `test_metered_routes_fail_closed_without_a_price`
-- [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
-  - `test_schema_repair_remains_independent_and_receipted`
 - [tests/test_project_probes.py](../../../../../../tests/test_project_probes.py) — direct import
 - [tests/test_project_report.py](../../../../../../tests/test_project_report.py) — direct import
 - [tests/test_query_student.py](../../../../../../tests/test_query_student.py) — direct import

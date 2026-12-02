@@ -125,7 +125,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/learner/facet_evidence_timeline|learnloop.learner.facet_evidence_timeline]] — imports `contract_unrecorded_attempts`; statically calls `contract_unrecorded_attempts`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `held_for_review_attempts`; statically calls `held_for_review_attempts`
 - [[Reference/Modules/learnloop/learner/recall_coverage|learnloop.learner.recall_coverage]] — imports `mark_held_attempts`; statically calls `mark_held_attempts`
-- [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `module`; statically calls `held_for_review_attempts`
+- [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `module`; statically calls `held_attempt_ids`, `held_for_review_attempts`
 - [[Reference/Modules/learnloop/ops/capture_report|learnloop.ops.capture_report]] — imports `held_for_review_attempts`, `pfc_assessments`; statically calls `held_for_review_attempts`, `pfc_assessments`
 - [[Reference/Modules/learnloop/placement/state|learnloop.placement.state]] — imports `held_for_review_attempts`; statically calls `held_for_review_attempts`
 - [[Reference/Modules/learnloop/reader/reader_report|learnloop.reader.reader_report]] — imports `held_for_review_attempts`; statically calls `held_for_review_attempts`

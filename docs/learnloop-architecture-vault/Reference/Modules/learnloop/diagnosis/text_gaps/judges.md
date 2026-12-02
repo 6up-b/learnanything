@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py) |
-| Source lines | 581 |
+| Source lines | 582 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -85,13 +85,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `ask_needed(repository: Repository, budget: TextBudget, *, context: Mapping[str, Any], learning_object_id: str, practice_item_id: str, judge_client: Any | None, decider_client: Any | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 405) — Both judges' "needed?" verdicts, each appended to the ledger.
 - `draft_prompt(context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 477)
 - `draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, Any]) -> PrerequisiteDraft` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 483) — Draft inside the text's budget; failed drafts never reach creation.
-- `prerequisite_draft_contract(*, owes_edge: bool) -> tuple[Predicate, ...]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 523)
-- `query_vector(repository: Repository, budget: TextBudget, embedder: Any, subject: Subject, *, field_name: str) -> np.ndarray | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 535) — The named gap's ``retrieval-query`` vector, stored once (a retry reuses it).
+- `prerequisite_draft_contract(*, owes_edge: bool) -> tuple[Predicate, ...]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 524)
+- `query_vector(repository: Repository, budget: TextBudget, embedder: Any, subject: Subject, *, field_name: str) -> np.ndarray | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 536) — The named gap's ``retrieval-query`` vector, stored once (a retry reuses it).
 
 ### Module constants
 
 - `MODEL_CALL_OWNER_KIND` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 85)
-- `PREREQUISITE_DRAFT_CONTRACT` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 515)
+- `PREREQUISITE_DRAFT_CONTRACT` ([src/learnloop/diagnosis/text_gaps/judges.py](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 516)
 
 ### Explicit exports
 
@@ -126,7 +126,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/cli/gaps|learnloop.cli.gaps]] — imports `TextBudget`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/jobs|learnloop.diagnosis.text_gaps.jobs]] — imports `TextBudget`
-- [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `DeciderKind`, `DeciderPairExecutor`, `LLMPairExecutor`, `TextBudget`, `ask_needed`, `decider_kind`, `draft_prerequisite`, `log_reading`, `needed_context`, `prerequisite_draft_contract`, `query_vector`, `read_text`; statically calls `DeciderKind`, `ask_needed`, `decider_kind`, `draft_prerequisite`, `log_reading`, `needed_context`, `prerequisite_draft_contract`, `query_vector`, `read_text`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `DeciderKind`, `DeciderPairExecutor`, `LLMPairExecutor`, `TextBudget`, `ask_needed`, `decider_kind`, `draft_prerequisite`, `log_reading`, `needed_context`, `query_vector`, `read_text`; statically calls `DeciderKind`, `ask_needed`, `decider_kind`, `draft_prerequisite`, `log_reading`, `needed_context`, `query_vector`, `read_text`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/tier1|learnloop.diagnosis.text_gaps.tier1]] — imports `DeciderKind`, `DeciderPairExecutor`, `LLMPairExecutor`, `TextBudget`, `ask_needed`, `decider_rationale`, `kind_input_hash`, `kind_state`, `log_reading`, `needed_prompt`, `read_text`; statically calls `DeciderKind`, `LLMPairExecutor`, `ask_needed`, `decider_rationale`, `kind_input_hash`, `kind_state`, `log_reading`, `needed_prompt`, `read_text`
 
 ## Dependencies

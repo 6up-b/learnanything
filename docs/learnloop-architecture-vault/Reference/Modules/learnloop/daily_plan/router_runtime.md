@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py) |
-| Source lines | 812 |
+| Source lines | 832 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -85,7 +85,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `seen(entry: Any, *, may_defer: bool, decided_wall: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 587) — What a decision's record needs from its prefetch that no persisted row carries: the trace that started it and the wall time its answers were taken (``BlockChoice.provenance``).
 - `note_failure(exc: BaseException, entry: Any, *, may_defer: bool, waited_ms: int | None, extra: Mapping[str, Mapping[str, Any]] | None=None, as_of: str | None=None) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 595) — Hang each model's result summary on a chooser's exception (``boundary_records.FAILURE_NOTE``): the chooser's own record dies with the exception, and ``engine.decide`` falls back to the rule, so this is how the fallback's record still names what the models answered (and ``as_of``…
 - `call_decider(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 614) — Ask the Decider one decision's typed questions.
-- `call_llm(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 684) — Ask the router LLM one decision's structured question.
+- `call_llm(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE, parse: Any=None) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 684) — Ask the router LLM one decision's structured question.
 
 ### Module constants
 
@@ -160,8 +160,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_finish(entry: Prefetch, result: ComponentResult) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 573)
 - `_ms(started: float) -> int` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 581)
 - `_llm_budget(vault: Any, client: Any) -> int` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 678)
-- `_accepts_timeout(method: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 766)
-- `_supports_isolation(client: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 775)
+- `_accepts_timeout(method: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 786)
+- `_supports_isolation(client: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 795)
 
 ## Who imports or calls it
 
@@ -182,15 +182,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/decisions|learnloop.ai.decisions]] — imports `request_body`; calls `request_body`
-- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIOutputTruncated`
-- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `call_labels`, `gate_model_requests`, `generation_limit`, `observe_model_calls`, `requested_reasoning_effort`; calls `call_labels`, `gate_model_requests`, `generation_limit`, `observe_model_calls`, `requested_reasoning_effort`
+- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIOutputTruncated`, `AITurnTimeout`; calls `AITurnTimeout`
+- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `active_request_gate`, `call_labels`, `gate_model_requests`, `generation_limit`, `observe_model_calls`, `requested_reasoning_effort`; calls `active_request_gate`, `call_labels`, `gate_model_requests`, `generation_limit`, `observe_model_calls`, `requested_reasoning_effort`
 - [[Reference/Modules/learnloop/ai/output_budget|learnloop.ai.output_budget]] — imports `TruncationRetry`, `output_budget`, `output_ceiling`, `reasoning_effort`; calls `TruncationRetry`, `output_budget`, `output_ceiling`, `reasoning_effort`
 - [[Reference/Modules/learnloop/ai/providers/decider|learnloop.ai.providers.decider]] — imports `estimate_input_tokens`, `probe_decider_endpoint`; calls `estimate_input_tokens`, `probe_decider_endpoint`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`; calls `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendLimitExceeded`, `is_subscription_transport`; calls `is_subscription_transport`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Attempt`, `LastAnswer`, `RecoveryAllowance`, `checked_structured_call`; calls `Attempt`, `RecoveryAllowance`, `checked_structured_call`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `ISOLATED_TURN`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/daily_plan/boundary_records|learnloop.daily_plan.boundary_records]] — imports `FAILURE_NOTE`, `wall_now`; calls `wall_now`
+- [[Reference/Modules/learnloop/daily_plan/router_answer_contracts|learnloop.daily_plan.router_answer_contracts]] — imports `answer_contract`, `answer_failure`, `readmission`; calls `answer_contract`, `readmission`
 - [[Reference/Modules/learnloop/daily_plan/types|learnloop.daily_plan.types]] — imports `DecisionPending`
 - [[Reference/Modules/learnloop/db/stores/provenance|learnloop.db.stores.provenance]] — imports `write_decision_without_waiting`; calls `write_decision_without_waiting`
 - [[Reference/Modules/learnloop/provenance|learnloop.provenance]] — imports `current_trace`; calls `current_trace`
@@ -217,6 +219,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/instruct_handoff_ih0_helpers.py](../../../../../../tests/instruct_handoff_ih0_helpers.py) — direct import
+- [tests/router_contract_helpers.py](../../../../../../tests/router_contract_helpers.py) — direct import
 - [tests/router_model_fakes.py](../../../../../../tests/router_model_fakes.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_a_refused_router_request_is_refused_at_once_while_a_reader_holds_a_snapshot`
@@ -247,6 +250,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_rofu_switch_key.py](../../../../../../tests/test_rofu_switch_key.py) — direct import
 - [tests/test_rospeed2_connections.py](../../../../../../tests/test_rospeed2_connections.py) — direct import
   - `test_the_job_opens_a_handful_of_connections`
+- [tests/test_router_answer_contracts.py](../../../../../../tests/test_router_answer_contracts.py) — direct import
+  - `test_a_refused_or_spent_correction_leaves_the_last_answer_to_the_parser`
+  - `test_every_router_selector_retains_its_existing_parser_and_negative_controls`
+  - `test_incomplete_router_answer_is_corrected_inside_daily_guard`
+  - `test_router_missing_optional_sensor_rows_stay_valid`
 - [tests/test_router_failure_records.py](../../../../../../tests/test_router_failure_records.py) — direct import
   - `test_the_store_names_the_routers_receipt_owner`
 - [tests/test_router_r2b_agreement.py](../../../../../../tests/test_router_r2b_agreement.py) — direct import

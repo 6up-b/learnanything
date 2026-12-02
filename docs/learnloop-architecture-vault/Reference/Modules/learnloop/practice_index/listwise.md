@@ -47,24 +47,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/listwise.py](../../../../../../src/learnloop/practice_index/listwise.py) |
-| Source lines | 298 |
+| Source lines | 305 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ListwiseTask` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 50) — What one kind of listwise rerank writes and how it is routed and priced.
-- `class ListwiseOutcome(Generic[Key])` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 79) — ``status``: ``empty_pool``, a skip label, ``unavailable``, ``cached``, ``judged``, ``cancelled``, ``over_budget`` or ``failed`` (``reason`` says why).
-  - `judged(self) -> bool` (line 91; public)
-- `route_skip(route: PaidRoute, price: float | None, *, injected: bool, price_setting: str, route_label: str='') -> str | None` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 95) — Why a live paid step is skipped before any client is built, or None.
-- `listwise_caps(pool_size: int, *, max_total_tokens: int, max_estimated_usd: float | None) -> SpendCaps` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 106) — One request and at most one retry, every candidate judged once.
-- `task_output_tokens(task: ListwiseTask, route: PaidRoute) -> int` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 113) — The rerank's output budget: the task's pinned one, else the route's policy budget.
-- `request_input_hash(task: ListwiseTask, route: PaidRoute, prompt: str) -> str` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 119)
-- `ledger_ids(task: ListwiseTask, input_hash: str, keys: Sequence[Key], id_parts: Callable[[Key], Sequence[str]]) -> dict[Key, str]` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 128) — One ``judgment_ledger`` id per candidate, derived from the exact request.
-- `validate_all_judged(result: Any, refs: Mapping[str, Any]) -> Any` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 135)
-- `from_ledger(task: ListwiseTask, keys: Sequence[Key], ids: Mapping[Key, str], rows: Mapping[str, Mapping[str, Any]], status: str, pick_at_most: int) -> ListwiseOutcome[Key]` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 144) — The outcome a set of ledger rows describes: verdict rows and picks by rank.
-- `judge_listwise(vault: LoadedVault, repository: Repository, task: ListwiseTask, *, prompt: str, refs: Mapping[str, Key], left_id: str, right_id: Callable[[Key], str], id_parts: Callable[[Key], Sequence[str]], pick_at_most: int, caps: SpendCaps, price: float | None, owner_id: str, client: Any | None=None, route: PaidRoute | None=None, deadline: float | None=None, validate: Callable[[Any], Any] | None=None, clock: Clock | None=None, budget: SpendBudget | None=None, admit: Callable[[SpendEstimate], None] | None=None, context: Mapping[str, Any] | None=None) -> ListwiseOutcome[Key]` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 175) — Judge the pool ``refs`` (prompt ref -> candidate key) and pick at most ``pick_at_most``.
+- `class ListwiseTask` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 52) — What one kind of listwise rerank writes and how it is routed and priced.
+- `class ListwiseOutcome(Generic[Key])` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 81) — ``status``: ``empty_pool``, a skip label, ``unavailable``, ``cached``, ``judged``, ``cancelled``, ``over_budget`` or ``failed`` (``reason`` says why).
+  - `judged(self) -> bool` (line 93; public)
+- `route_skip(route: PaidRoute, price: float | None, *, injected: bool, price_setting: str, route_label: str='') -> str | None` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 97) — Why a live paid step is skipped before any client is built, or None.
+- `listwise_caps(pool_size: int, *, max_total_tokens: int, max_estimated_usd: float | None) -> SpendCaps` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 108) — One request and at most one retry, every candidate judged once.
+- `task_output_tokens(task: ListwiseTask, route: PaidRoute) -> int` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 115) — The rerank's output budget: the task's pinned one, else the route's policy budget.
+- `request_input_hash(task: ListwiseTask, route: PaidRoute, prompt: str) -> str` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 121)
+- `ledger_ids(task: ListwiseTask, input_hash: str, keys: Sequence[Key], id_parts: Callable[[Key], Sequence[str]]) -> dict[Key, str]` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 130) — One ``judgment_ledger`` id per candidate, derived from the exact request.
+- `validate_all_judged(result: Any, refs: Mapping[str, Any]) -> Any` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 137)
+- `from_ledger(task: ListwiseTask, keys: Sequence[Key], ids: Mapping[Key, str], rows: Mapping[str, Mapping[str, Any]], status: str, pick_at_most: int) -> ListwiseOutcome[Key]` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 146) — The outcome a set of ledger rows describes: verdict rows and picks by rank.
+- `judge_listwise(vault: LoadedVault, repository: Repository, task: ListwiseTask, *, prompt: str, refs: Mapping[str, Key], left_id: str, right_id: Callable[[Key], str], id_parts: Callable[[Key], Sequence[str]], pick_at_most: int, caps: SpendCaps, price: float | None, owner_id: str, client: Any | None=None, route: PaidRoute | None=None, deadline: float | None=None, validate: Callable[[Any], Any] | None=None, clock: Clock | None=None, budget: SpendBudget | None=None, admit: Callable[[SpendEstimate], None] | None=None, context: Mapping[str, Any] | None=None) -> ListwiseOutcome[Key]` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 177) — Judge the pool ``refs`` (prompt ref -> candidate key) and pick at most ``pick_at_most``.
 
 ### Explicit exports
 
@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_jsonable(value: Any) -> Any` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 165) — A recorded judgment field as JSON (a nested model, or a list of them, dumped).
+- `_jsonable(value: Any) -> Any` ([source](../../../../../../src/learnloop/practice_index/listwise.py), line 167) — A recorded judgment field as JSON (a nested model, or a list of them, dumped).
 
 ## Who imports or calls it
 
@@ -118,7 +118,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `judgments_by_ids`; calls `judgments_by_ids`
+- [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `readmission`; calls `readmission`
 - [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `PaidCalls`, `PaidRoute`, `plan_route`, `resolve_client`, `transport_problem`; calls `PaidCalls`, `plan_route`, `resolve_client`, `transport_problem`
+- [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] — imports `validator_contract`; calls `validator_contract`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 
 ### Platform and third-party dependencies
@@ -140,6 +142,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — direct import
+- [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/test_mcp_c1a_review.py](../../../../../../tests/test_mcp_c1a_review.py) — direct import
   - `test_the_dry_run_bounds_the_live_verification`
 - [tests/test_source_retrieval_guards.py](../../../../../../tests/test_source_retrieval_guards.py) — direct import
