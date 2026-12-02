@@ -124,9 +124,6 @@ learnloop.reader.reader_authoring -> learnloop.substrate.activities
 learnloop.reader.section_generation -> learnloop.content.authoring.practice_generation
 learnloop.scheduling.controller_snapshot -> learnloop.substrate.instrument_serving
 learnloop.scheduling.evaluation -> learnloop.attempts.attempts
-learnloop.scheduling.kinship_feature -> learnloop.params.sensitivity_certificates
-learnloop.scheduling.kinship_feature -> learnloop.sim.kinship_admission
-learnloop.scheduling.kinship_feature -> learnloop.substrate.activities
 learnloop.scheduling.scheduler -> learnloop.attempts.attempts
 learnloop.scheduling.scheduler -> learnloop.attempts.evidence
 learnloop.scheduling.scheduler -> learnloop.diagnosis.calibration_sessions
@@ -136,8 +133,6 @@ learnloop.scheduling.scheduler -> learnloop.diagnosis.error_taxonomy_map
 learnloop.scheduling.scheduler -> learnloop.diagnosis.remediation
 learnloop.scheduling.scheduler -> learnloop.goals.goal_contracts
 learnloop.scheduling.scheduler -> learnloop.learner.mastery
-learnloop.scheduling.shadow_components -> learnloop.params.sensitivity_certificates
-learnloop.scheduling.shadow_components -> learnloop.substrate.activities
 learnloop.scheduling.staged_policy -> learnloop.substrate.activities
 learnloop.substrate.activities -> learnloop.attempts.salience_firewall
 learnloop.substrate.canonical_projection -> learnloop.attempts.effective_observation

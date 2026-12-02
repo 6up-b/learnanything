@@ -31,9 +31,7 @@ machinery. Six (and only six) admissible designs (:data:`ADMISSIBLE_DESIGNS`):
 Every random draw logs its **seed + true propensity BEFORE selection** so an off-policy
 IPS/DR join is valid (§9.3). Randomization is INERT unless a decision is genuinely
 near-equivalent (the ε margin): a non-tie ranks deterministically and no assignment is
-written. Proximal outcomes are read at the NEXT SPACED COLD REVIEW (never end-of-session
--- desirable difficulties invert immediate rankings): :func:`open_outcome_window`
-anchors the window there. An intervention that fits neither reversible-MRT nor
+written. An intervention that fits neither reversible-MRT nor
 commitment-parallel-with-carryover stays **hypothesis-grade** regardless of accumulated
 data -- :func:`grade_for` enforces the label.
 """
@@ -345,33 +343,6 @@ def model_mixture(
     return Assignment(
         None, experiment_id, MODEL_MIXTURE, "decision", decision_id, outcome.chosen, outcome.propensity,
         seed, outcome.u1, len(support) > 1, "experimental", not outcome.deterministic,
-    )
-
-
-def open_outcome_window(
-    repository: Repository,
-    *,
-    decision_id: str | None,
-    assignment: Assignment | None,
-    card_ref: str | None,
-    commitment_id: str | None = None,
-    candidate_ref: str | None = None,
-    anchor_kind: str = "administration_committed",
-    anchor_ref: str | None = None,
-    next_spaced_cold_review_at: str | None = None,
-    clock: Clock | None = None,
-) -> str:
-    """Open a delayed outcome window anchored to the NEXT SPACED COLD REVIEW (§9.3).
-    The window inherits the hypothesis-grade label when the assignment is
-    hypothesis-grade (unmodeled carryover)."""
-
-    hypothesis_grade = bool(assignment is not None and assignment.grade == "hypothesis_grade")
-    return store.open_outcome_window(
-        repository, decision_id=decision_id,
-        assignment_id=(assignment.assignment_id if assignment else None),
-        candidate_ref=candidate_ref, commitment_id=commitment_id, card_ref=card_ref,
-        anchor_kind=anchor_kind, anchor_ref=anchor_ref,
-        due_at=next_spaced_cold_review_at, hypothesis_grade=hypothesis_grade, clock=clock,
     )
 
 

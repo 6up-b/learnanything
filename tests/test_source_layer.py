@@ -368,18 +368,3 @@ def test_legacy_locators_still_resolve_after_backfill(tmp_path):
     repo.backfill_locator_schemes([chunk.locator for chunk in chunks], clock=_CLOCK)
     assert _locator_resolves(chunks, "root/eigenvalues/p1") is True
     assert _locator_resolves(chunks, "t=0.0-8.0") is True
-
-
-def test_contested_exam_profile_crud_remains_until_owner_telemetry(tmp_path):
-    repo = _repo(tmp_path)
-    repo.upsert_exam_profile(
-        id="exam_profile_1",
-        scope_kind="source",
-        scope_id="source_1",
-        profile_hash="hash_1",
-        profile={"family": "proof"},
-        clock=_CLOCK,
-    )
-    stored = repo.get_exam_profile("source", "source_1")
-    assert stored is not None
-    assert stored["profile"] == {"family": "proof"}

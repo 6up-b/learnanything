@@ -1,8 +1,7 @@
 """P4 step 6 (descoped, U-025) -- shadow predictive components + the deferred scored
 selector (spec_p4 §7, §16.2/§16.10; design §B step 6, §F).
 
-Covers: predictions carry ZERO authority (schema firewall); individual component
-promotion emits a U-022 promotion-evidence artifact and feeds inputs only; the
+Covers: predictions carry ZERO authority (schema firewall); the
 monolithic action chooser has NO promotion path (structural guard, always refuses); and
 the composed-selector telemetry is TIME-BOXED (retires after its registered horizon).
 """
@@ -86,38 +85,6 @@ def test_monolithic_action_chooser_refuses_even_a_wide_margin_report(repo):
     assert not outcome.promoted
     assert outcome.reason == "no_reachable_promotion_path_at_n1"
     assert outcome.evidence_id is None  # no promotion-evidence artifact was minted.
-
-
-def test_component_promotion_emits_u022_evidence_and_feeds_inputs_only(repo):
-    # A challenger report that clearly beats the incumbent on log-loss.
-    report = _report(log_loss=0.20, effective_sample=40)
-    outcome = sc.promote_component(
-        repo, component="retrievability", report=report, incumbent_log_loss=0.50, clock=CLOCK
-    )
-    assert outcome.promoted and outcome.evidence_id
-    # The U-022 promotion-evidence artifact is a real registry certificate row.
-    certs = repo.sensitivity_certificates_for_path(sc.PROMOTION_EVIDENCE_PATH)
-    assert any(c["id"] == outcome.evidence_id for c in certs)
-    # The event records that a promoted component feeds inputs only (never actions).
-    events = sc.component_events(repo, "retrievability")
-    promo = [e for e in events if e["event_kind"] == "promotion"]
-    assert promo and promo[0]["promotion_evidence_id"] == outcome.evidence_id
-
-
-def test_component_promotion_refuses_without_enough_evidence(repo):
-    report = _report(log_loss=0.20, effective_sample=0)
-    outcome = sc.promote_component(
-        repo, component="expected_success", report=report, incumbent_log_loss=0.50, clock=CLOCK
-    )
-    assert not outcome.promoted and outcome.reason == "insufficient_evidence"
-
-
-def test_component_promotion_refuses_when_not_beating_incumbent(repo):
-    report = _report(log_loss=0.49, effective_sample=50)
-    outcome = sc.promote_component(
-        repo, component="expected_duration", report=report, incumbent_log_loss=0.50, clock=CLOCK
-    )
-    assert not outcome.promoted and outcome.reason == "did_not_beat_incumbent"
 
 
 def test_composed_selector_telemetry_is_time_boxed(repo):

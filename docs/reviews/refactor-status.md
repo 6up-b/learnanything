@@ -55,7 +55,7 @@ The orchestrator updates this file in each landing commit. This snapshot is main
 |---|---|---|---|---|---|
 | J1 | List candidate tables and correct their roles | landed | `f930ecb2cf` | [refactor-j1.md](refactor-j1.md) | — |
 | J2 | Drop the first approved family of tables | landed | this commit | [refactor-j2.md](refactor-j2.md) | Five of group A's eleven dead tables are dropped (migration 260), behind a guard that refuses a vault where one holds a row. The other six wait: one is the parent of a retired-but-read table, five still have unreached code that a test runs. `hypothesis_sets` is RAW_LEDGER (landed Nov 20) |
-| J3 | Drop the next approved family of tables | waiting on | — | — | Owner decided on 2026-11-20: retired-but-read tables are dropped once the steps that own their readers have removed them. Next family: the six left from group A with their unreached code and tests, and group F's `lapse_episodes`; the two `p2_ladder` tables hold rows seeded by migration 084 in every vault, so the guard would refuse them: the owner's call |
+| J3 | Drop the next approved family of tables | ready for landing checks | uncommitted worker tree | [refactor-j3.md](refactor-j3.md) | Migration 280 drops six tables behind J2's nonempty guard; removes their unreached APIs/tests. progression_policy_versions stays with its retained FK child for J4. Landing must supply reserved 278/279 (or renumber), upgrade the head fixture and regenerate references; owner-copy checks remain. p2_ladder tables stay per owner. |
 | J4 | Drop the final approved family of tables | waiting on | — | — | Owner decided on 2026-11-20: as J3 |
 
 ## Arc D
