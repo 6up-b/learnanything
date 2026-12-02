@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
-from learnloop.attempts.reveal_ledger import production_admissibility
+from learnloop.attempts.delayed_check_exposure import topic_exposure
 from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -185,38 +185,14 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
 
 
 def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None:
-    """Why a check can no longer be taken cold at ``now``, or None (the module docstring).
-
-    The window opens at the commitment, not at ``ready``: while the question is still being written another lesson
-    may re-teach the LO, and that counts. The committing lesson's own checks are not counted here: what that lesson
-    displayed is the screen's to judge (``teacher.delayed_generated.screen``)."""
+    """Why a check can no longer be taken cold at ``now``, or None: the one rule
+    (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment."""
 
     since = check.committed_at or check.ready_at
     if since is None or not check.item_id:
         return None
-    verdict = production_admissibility(repository, practice_item_id=check.item_id,
-                                       learning_object_id=check.learning_object_id, produced_at=now, since=since)
-    if not verdict.admissible:
-        return "answer_shown_since"
-    with repository.connection() as connection:
-        retaught = connection.execute(
-            "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
-            "AND created_at <= ? LIMIT 1",
-            (check.learning_object_id, check.lesson_id, since, now)).fetchone()
-    return "retaught_since" if retaught else None
-
-
-def answer_exposure(repository: Any, item_id: str, *, at: str) -> tuple[DelayedCheck, str] | None:
-    """A generated delayed check's answer, at ``at``: its check and why the answer is not cold (anything shown on its
-    topic since the commitment, through the submission), or None (not a ready generated check, or cold). Asked in
-    the answer's transaction, so an exposure between opening the check and submitting it is caught."""
-
-    check = next((c for c in checks(repository, item_id=item_id).values()
-                  if c.item_id == item_id and c.source == GENERATED and READY in c.events), None)
-    if check is None:
-        return None
-    why = exposure_since(repository, check, now=at)
-    return (check, why) if why is not None else None
+    return topic_exposure(repository, item_id=check.item_id, learning_object_id=check.learning_object_id,
+                          lesson_id=check.lesson_id, since=since, now=now)
 
 
 def current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None = None
@@ -337,6 +313,6 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
 __all__ = [
     "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "DelayedCheck", "EXPOSED", "GENERATED", "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
-    "answer_exposure", "check_of", "checks", "current_state", "due_items", "lifecycle", "record_exposures",
+    "check_of", "checks", "current_state", "due_items", "lifecycle", "record_exposures",
     "exposure_since", "past", "serve_refusal", "state", "write_event",
 ]

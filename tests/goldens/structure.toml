@@ -60,7 +60,9 @@ source_text_assertions = 23
 # and replay's keyword applying them to an explicitly repaired answer.
 # 5977: mvp-0.79 (K9.17): the attempts package's one door to the diagnosis reprojection of a revised probe answer's
 # episode beliefs, for the regrade, the CLI's adjudication and the upgrade (ops may not import diagnosis: a cycle).
-"src/learnloop/attempts/attempts.py" = 5977
+# 5985: mvp-0.80 (TE6 review, TE6-R4): a lesson's delayed check is classified cold or primed in the answer's own
+# transaction (the exposure rule lives in attempts.delayed_check_exposure; apply_attempt asks it and records it).
+"src/learnloop/attempts/attempts.py" = 5985
 # 3034: the writer fence's review fix round (WF-R1): a repository keeps the binding it was made with (the field, the
 # connection helper and its three call sites, the import).
 "src/learnloop/db/repositories.py" = 3034
