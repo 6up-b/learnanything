@@ -1,14 +1,17 @@
 # Refactor J3: drop the next approved dead-table family
 
-Working tree on `refactor/j3-table-drops`, based on `a7810f08a6cedc138f4f9ee07ae137cd191c9df2`
-(`mvp-0.79`, migration head 277). No commit was made: this linked checkout's index is read-only in the worker sandbox.
-The orchestrator commits the implementation and this record.
+Branch `refactor/j3-table-drops`. The first build (a Codex worker, commit `f34c926b12`) was on
+`a7810f08a6` (`mvp-0.79`, migration head 277); the landing preparation (Opus, section "Landing preparation and
+review" at the end) merged origin/main at `cbcb52eead`, renumbered the migration, reviewed the diff, removed one
+module the build left without a caller (J3-2), upgraded the head fixture and ran the owner-copy checks.
 
-Migration **280**, `drop_dead_table_remainder`, removes six tables and their 19 indexes/autoindexes (25 objects).
-**278 and 279 are reserved by the branch landing first.** The orchestrator must land those migrations first or
-renumber this migration before use. Tests discover this migration by name and its two actual predecessors by the
-migration inventory; the existing contiguous-number assertion remains intact and fails until the gap is resolved.
-No algorithm tag or configuration changes.
+Migration **278**, `drop_dead_table_remainder`, removes six tables and their 19 indexes/autoindexes (25 objects).
+It was built as 280 while 278 and 279 were reserved for another branch; nothing on main holds either, so it became
+the next after main's 277 (file name and header only: tests discover it by name, and no test or script names the
+number). No algorithm tag or configuration changes.
+
+The sections from "Per-table proof" to "Files by logical change" are the first build's record, kept as written
+except where the landing preparation says otherwise; read "280" there as 278.
 
 ## Per-table proof and decision
 
@@ -197,3 +200,103 @@ The orchestrator's landing lane must:
 - Record: new `docs/reviews/refactor-j3.md`, `docs/reviews/refactor-status.md` (J3 row only),
   `docs/reviews/refactor-bug-ledger.md` (J3-1).
 
+
+## Landing preparation and review (2026-12-02)
+
+Done in this worktree by an Opus implementer acting as the diff's reviewer; no push.
+
+**Merge and renumbering.** `git merge origin/main` (`cbcb52eead`, `mvp-0.79`, head 277) merged cleanly: no unmerged
+path, no conflict marker; the ledger and status files auto-merged (the J3-1 row, appended into the WB3 section by the
+merge, now has its own section). The branch touched no generated note or golden. `git mv` 280 to
+`278_drop_dead_table_remainder.sql` and the header's "reserved" line dropped; no test, helper, record tool or script
+named 280 (the tests find the migration by name and its predecessors from `discover_migrations()`).
+
+**Per-table verdicts, re-proved on the merged tree.** A literal search for each table name, and for the partial names
+(`familiarity_kernel`, `shadow_component`, `lapse_episode`, `exam_profile`, `outcome_window`) over `src` (with the
+sidecar and phone host), `scripts`, `apps`, `tests` and the vault's scripts finds no SQL against any of the six outside
+migrations 001-277 and the new migration's tests. The hits that remain are unrelated: `exam_profile` is the synthesis
+context's in-memory dict (`content/synthesis/exam_profile.py`), and `activity_card_state.lapse_episode_id` is a
+plain column (migration 075, no `REFERENCES`; no caller passes a value, so it stays NULL). Main's newer code
+(workbench v3, K9.17, structured contracts) names none of them. Dynamic imports (`import_module` in `ai/__init__`,
+the pipeline job registry, the scoreboard, the valuation) name no removed module or function, and no config key, CLI
+command (`tests/cli_surface.json` unchanged) or sidecar handler does. On the head fixture `PRAGMA foreign_key_list`
+over every table finds no foreign key into the six, and no view or trigger names them.
+
+| Table | Verdict |
+|---|---|
+| `controller_outcome_windows` | Droppable. Its three store functions and the `randomization_layer` wrapper had only the deleted test as caller. |
+| `familiarity_kernel_events` | Droppable. Written only by `ensure_model` and `_append_kernel_event`, both reached only from the removed scoring and admission chain; the kept CLI gate reads `familiarity_kernel_models` alone. |
+| `familiarity_kernel_features` | Droppable. `_cache_feature`/`cached_feature` served only `score_kinship` and `consulted_discount`, which had no `src` caller. |
+| `shadow_component_events` | Droppable. `promote_component`, `_append_component_event`, `component_events` were test-only; state sync's `retire_expired_telemetry` touches `composed_selector_telemetry_horizons` only. |
+| `source_exam_profiles` | Droppable. The store CRUD had only its legacy test; the doctor's deprecated-table count was the one reader (telemetry for this very retirement; ADR-010), replaced by the guard and the owner-copy counts below. No frontend or sidecar reads `deprecated_table_row_counts`. |
+| `lapse_episodes` | Droppable. No reader or writer at all; its one foreign key points out to the kept `card_lineages`. |
+| `progression_policy_versions` | Untouched (role, indexes, rows): it is the parent of the retained `activity_family_authoring`. J4. |
+| `p2_ladder_*` (two) | Untouched: migration 084 seeds them; their drop is the owner's call. |
+
+**Removed code was unreached; one more module was.** The build's deletions check out against the callers above. It
+left `src/learnloop/sim/kinship_admission.py` with no importer: its one caller was the removed
+`kinship_feature.run_admission_gate` (function-local import), it was named only in an import-linter ignore, and its
+docstring pointed at the removed `_default_judge`. Deleted with its `pyproject.toml` ignore (ledger J3-2); nothing
+tested it except through the deleted kinship tests. The registered constants `ADMISSION_MIN_DISCOUNT_SHIFT` and
+`COMPONENT_PROMOTION_MARGIN` stay, as the build said: `parameter_registry.refresh` hashes every registered entry
+into the vault's parameter manifest, so removing them would move that hash; the registry's comments now say so.
+
+**The 13 deleted tests.** Eight in `test_kinship_feature.py` called `score_kinship`, `ensure_model`,
+`consulted_discount` and `run_admission_gate` (removed); the kept readers they also touched (`model_row`,
+`is_admitted`, `active_model_id`) are exercised by `test_open_world_gate.py`'s two condition-six tests, whose setup now
+inserts an admitted model row directly, with no assertion changed. One `test_randomization_layer` test used only the
+outcome-window API, three `test_shadow_components` tests only `promote_component`/`component_events`, one
+`test_source_layer` test only the exam-profile CRUD. Each removed only coverage of removed code.
+
+**Inventories and doctor.** `REGISTERED_SQL_OWNERS` counts SQL *writers*; `kinship_feature.py` now only reads, so its
+removal is required by the idle-owner check. The five function-local edges removed from
+`architecture_function_local_domain_imports.txt` are exactly the imports inside the removed functions. The doctor's
+deprecated list keeps `source_locator_schemes`; the three expected collections in `test_doctor.py` lost only the
+`source_exam_profiles` entry.
+
+**Guard and refusal.** Unchanged J2 code (`NonEmptyDropError`, raised before the first pending migration writes). The
+six one-row tests assert the plain message ("was not upgraded … still hold rows: <table> (1 row). Nothing was changed
+and no row was deleted …"), the version, the counts, byte-identical bytes and no companion file; the older-database
+test shows the refusal comes before an earlier pending migration applies.
+
+**Export and schema hash.** `substrate/dataset.py` exports every RAW_LEDGER and RECEIPT table, so the three RECEIPT
+files (`familiarity_kernel_events`, `familiarity_kernel_features`, `shadow_component_events`) are no longer written;
+they were empty. `schema_sha256` is computed over the snapshot's `sqlite_master` and only written to the manifest;
+nothing compares it, and every migration moves it. Neither touches an upgrade.
+
+**Head fixture.** Rebuilt from origin/main's tracked 277 file (blob `d301ffa66f`, identical on the branch) by the
+"Adding a migration" procedure: `[278]` applied under `UPGRADE_SCRATCH_COPY`, 25 objects removed, none added, no
+remaining definition changed, only `schema_migrations` rows changed, integrity ok, foreign keys clean, rollback mode,
+no companions; README section added. Fail-first: with the 277 file the eight tests the build listed fail
+(the new fixture test, `test_migrations`' head check, the six `test_rebuild_orchestrator` cases); with the 278 file
+all 59 tests in those three files pass.
+
+**Owner copies (counts only).** Backup-API copies of the owner's three floor vaults (`linear_algebra`, `probability`,
+`arxiv_v2`, made Nov 12 at mvp-0.58, schema 255; not the live vaults) under gitignored `fixtures-local/`. Before
+migrating, every one of the six tables, `progression_policy_versions` and `activity_family_authoring` held **0 rows in
+all three copies**, so the guard would admit them. `learnloop upgrade` took each from mvp-0.58 to mvp-0.79 (schema
+278) with exit 0; the six tables are gone, `integrity_check` ok and `foreign_key_check` empty on each; `doctor` reports
+no `sqlite:` issue (its errors are the copies' content and layout findings, the same kinds as before this step). The
+owner-lane tests in `test_migrations.py` (every fixture upgrades with clean foreign keys), `test_migrate_fresh.py`,
+`test_doctor.py`, `test_collection_dataset.py` and the new migration test passed with `LEARNLOOP_OWNER_VAULTS` set
+(151 passed, 2 skipped for the retired `arxiv` and `conic-sections`). The copies were deleted. The live vaults were not
+opened: the owner's own upgrade is where the guard meets them.
+
+**Targeted gate at the landing preparation's tip** (every run in a 5G scope through an isolated environment; no full
+suite: `scripts/affected_tests.py --base origin/main` answers "full suite" for a migration, and the changed `src`
+files alone reach 1,497 test files). Core list, 92 files at `-n 6` (the new and J2 migration tests, the 16 earlier
+migration-diff tests, `test_migrations`, `test_migrate_fresh`, `test_rebuild_*`, `test_shadow_rebuild`,
+`test_doctor`, `test_table_roles`, `test_table_review`, `test_tracked_fixture_databases`, `test_public_tip_guards`,
+`test_sqlite_file_copies`, `test_architecture`, `test_test_layout`, `test_identity_pins`,
+`test_retired_config_identities`, `test_structure_ratchets`, `test_cli_help_snapshot`,
+`test_effective_defaults_golden`, `test_collection_dataset`, `test_coordinated_migrations`, `test_upgrades`, the
+grade-application, due-queue and scheduler goldens, the changed modules' tests): **1927 passed, 4 skipped**. Every
+other test file naming a changed module, the doctor, the dataset export, state sync or the table roles, 241 files in
+three chunks at `-n 4`: **1774 passed, 12 skipped; 1767 passed, 19 skipped; 898 passed, 6 skipped**. No identity pin
+moved and no golden changed. `ruff check` clean; `lint-imports --no-cache` 55 kept, 0 broken;
+`check_gate_partition.py` 35,887 landing + 66 arc-close, each once. The vault references were regenerated once after
+the source commits (the six table notes and the sim module's note go), all four validators pass, and a second run
+changes nothing.
+
+**Not verified here.** The full suite and the durability lane (the orchestrator's landing gate); the owner's live
+vaults (only the Nov 12 floor copies were counted); P-shadow comparisons; any GUI.
