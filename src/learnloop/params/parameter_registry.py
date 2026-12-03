@@ -442,6 +442,14 @@ _reg_const("lesson_weight:PRIOR_TERMS", "version", kind="structural", owner="les
                      "shifts these).")
 _reg_const("lesson_weight:POOL_GRID_POINTS", "numerical", kind="structural", owner="lesson_weight",
            rationale="keep: the pool weight's grid resolution (numerical resolution, spec §18.4).")
+# Teacher TE6 (mvp-0.80): the generated delayed checks' difficulty offset delta_gen.
+_reg_const("lesson_weight:SOURCE_OFFSET_PRIOR_SD", "prior", owner="lesson_weight",
+           rationale="seeded prior width, basis simulation: N(0, 0.5^2) on the logit difficulty scale, centred on no "
+                     "difference between a generated delayed check and the LO's own item parameters; the generated "
+                     "checks' cold answers move it (spec_teacher_v2 §7.2).")
+_reg_const("lesson_weight:SOURCE_OFFSET_GRID_POINTS", "numerical", kind="structural", owner="lesson_weight",
+           rationale="keep: delta_gen's grid resolution (numerical resolution: four prior sds either side in "
+                     "0.05-logit steps).")
 _reg_const("lesson_weight:POOL_PRIOR_ALPHA", "prior", owner="lesson_weight",
            rationale="Beta(1, 4) over the pool weight, basis legacy (owner: the parametric weight starts ahead).")
 _reg_const("lesson_weight:POOL_PRIOR_BETA", "prior", owner="lesson_weight",

@@ -1338,6 +1338,11 @@ with a fail-first test (record `docs/reviews/teacher-te6.md`, "Review fix round"
 - **TE6-R11 (fixed; test).** The evidence test compared one replay with another. Fix: live persisted rows against a
   full rebuild, with a vault item's check as the control. Test:
   `test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_row`.
+- **TE6-R12 (fixed; found by this round's gate).** TE6's two delta_gen module constants
+  (`lesson_weight.SOURCE_OFFSET_PRIOR_SD`, `SOURCE_OFFSET_GRID_POINTS`) were never registered in the parameter
+  registry, so `registry audit` was unclean (8 failures in `tests/test_registry_audit.py` and
+  `tests/test_grading_cli.py`, which the first TE6 commit's targeted run left out). Fix: one prior and one structural
+  entry in `params/parameter_registry.py`.
 - **TE6-R11b (open; deadline: before teacher v2's arc closes; not TE6's own).** In the TE6 test harness a full
   rebuild after one Check once answer rewrites five DERIVED tables (`ad_attempt_trace`, `ad_state`,
   `hypothesis_recurrence_state`, `learning_object_mastery`, `subject_identifiability_watermarks`) and writes rows into
