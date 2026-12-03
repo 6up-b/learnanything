@@ -3,9 +3,11 @@
 Today's serving build publishes a due, ready, unexposed check (``scheduling.lesson_delayed_serve.publish_due``). Its
 claim reads the check's lifecycle and exposure again in the transaction that records ``served``, so an exposure the
 worker recorded after the build first read the check is never published over; the file step reads them again
-before it writes, so a ``served`` check whose file a crash lost is not repaired once it is exposed. A sealed question
-whose learning object has left the vault is recorded missing with its reason instead of breaking the build, and one
-check's failure never stops Today.
+before it writes, so a ``served`` check whose file a crash lost is not repaired once it is exposed. The file step takes
+the vault lock before its transaction (the codebase's order) and writes inside it. A sealed question whose learning
+object has left the vault is recorded missing with its reason instead of breaking the build, but only once a settled
+reading under the vault lock agrees: a file unreadable for a moment is retried, and a served check keeps its
+administration meanwhile. One check's failure never stops Today.
 """
 
 from __future__ import annotations
