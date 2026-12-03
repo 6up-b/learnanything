@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/fitMath.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/fitMath.tsx) |
-| Source lines | 75 |
+| Source lines | 89 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -57,6 +57,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const MIN_MATH_SCALE = 0.75` — const, line 8
 - `export function fitDisplayMath(root: HTMLElement): Array<"fits" | "scaled" | "scrolls">` — function, line 11
 - `export function FitMath(` — function, line 51
+- `export function FitPassageMath(` — function, line 61
 
 ## Internal implementation anchors
 
@@ -68,12 +69,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let fitted = false` — let, line 26
 - `const scaledWidth = math.scrollWidth` — const, line 31
 - `const ref = useRef<HTMLElement | null>(null)` — const, line 52
-- `const node = ref.current` — const, line 54
-- `let live = true` — let, line 56
-- `const fit = ()` — const, line 57
-- `const fonts = typeof document !== "undefined" ? (document as Document &` — const, line 61
-- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit)` — const, line 63
-- `const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit)` — const, line 66
+- `const ref = useRef<HTMLDivElement | null>(null)` — const, line 62
+- `function useFitDisplayMath(ref:` — function, line 67
+- `const node = ref.current` — const, line 69
+- `let live = true` — let, line 71
+- `const fit = ()` — const, line 72
+- `const fonts = typeof document !== "undefined" ? (document as Document &` — const, line 76
+- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit)` — const, line 78
+- `const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit)` — const, line 81
 
 ## Who imports or calls it
 
@@ -85,6 +88,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/companion/Companion|src/screens/desks/companion/Companion.tsx]] — import-or-re-export: `FitMath`; references `FitMath`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/PadStackWindow|src/screens/desks/pads/PadStackWindow.tsx]] — import-or-re-export: `FitMath`; references `FitMath`
 - [[Reference/Desktop/TypeScript/screens/desks/pen/InkLine|src/screens/desks/pen/InkLine.tsx]] — import-or-re-export: `FitMath`; references `FitMath`
+- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `FitPassageMath`; references `FitPassageMath`
 - [[Reference/Desktop/TypeScript/screens/desks/windows/ThreadWindow|src/screens/desks/windows/ThreadWindow.tsx]] — import-or-re-export: `FitMath`; references `FitMath`
 
 ## Dependencies
