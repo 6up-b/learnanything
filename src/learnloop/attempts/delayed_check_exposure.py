@@ -23,30 +23,47 @@ RETAUGHT_SINCE = "retaught_since"
 
 
 def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str,
-                   now: str) -> str | None:
+                   now: str, submission: tuple[str | None, str | None] | None = None) -> str | None:
     """Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
 
     While the committing lesson is open its own displays (reveals with basis ``lesson:<id>``) are the screen's to
-    judge, so they are left out of that window; every other reveal on the item or the LO counts. From its close on, the
-    reveal ledger's own admissibility reads the rest."""
+    judge, so they are left out of that window; every other reveal on the item or the LO counts, summed over the
+    whole window against the house exposure threshold (auto-prime's: two small reveals that together show the
+    answer expose it as one large one does). From its close on, the reveal ledger's own admissibility reads the rest.
 
-    from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
+    The check's own self-grade disclosure is no exposure of it. ``submission`` is the answer being judged (its retry
+    key and its trace): its own disclosure, exactly that frozen and unchanged trace, is exempt, and any other
+    counts. Without one (a door, the worker, a reader of the lifecycle), a disclosure on the check's own item is its
+    administration's self-grade still pending, which its answer's own transaction judges."""
+
+    import math
+
+    from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD, disclosure_identity, is_own_disclosure
+
+    def own(row: Any) -> bool:
+        if str(row.get("practice_item_id") or "") != str(item_id):
+            return False
+        if submission is not None:
+            return is_own_disclosure(row, submission[0], submission[1])
+        return disclosure_identity(row) is not None
 
     with repository.connection() as connection:
         row = connection.execute("SELECT closed_at FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
         closed = str(row[0]) if row and row[0] else None
         lesson_end = min(closed, now) if closed else now
-        other = connection.execute(
-            "SELECT 1 FROM reveal_events WHERE (practice_item_id = ? OR learning_object_id = ?) AND created_at > ? "
-            "AND created_at <= ? AND COALESCE(basis, '') != ? AND amount >= ? LIMIT 1",
-            (item_id, learning_object_id, since, lesson_end, f"lesson:{lesson_id}",
-             AUTO_PRIME_REVEAL_THRESHOLD)).fetchone()
-    if other is not None:
+        cursor = connection.execute(
+            "SELECT id, practice_item_id, learning_object_id, source_kind, basis, amount, created_at FROM reveal_events "
+            "WHERE (practice_item_id = ? OR learning_object_id = ?) AND created_at > ? AND created_at <= ? "
+            "AND COALESCE(basis, '') != ?",
+            (item_id, learning_object_id, since, lesson_end, f"lesson:{lesson_id}"))
+        names = [column[0] for column in cursor.description]
+        during = [dict(zip(names, values, strict=True)) for values in cursor.fetchall()]
+    if math.fsum(float(row["amount"] or 0.0) for row in during if not own(row)) >= AUTO_PRIME_REVEAL_THRESHOLD:
         return ANSWER_SHOWN_SINCE
     if closed is not None and closed < now:
         verdict = production_admissibility(repository, practice_item_id=item_id,
                                            learning_object_id=learning_object_id, produced_at=now,
-                                           since=max(closed, since))
+                                           since=max(closed, since), exempt=own)
         if not verdict.admissible:
             return ANSWER_SHOWN_SINCE
     with repository.connection() as connection:
@@ -57,10 +74,11 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
     return RETAUGHT_SINCE if retaught else None
 
 
-def answer_exposure(repository: Any, item_id: str, *, at: str) -> dict[str, Any] | None:
+def answer_exposure(repository: Any, item_id: str, *, at: str,
+                    submission: tuple[str | None, str | None] | None = None) -> dict[str, Any] | None:
     """An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not
     such a check, or cold). Asked in the answer's transaction, so an exposure between opening the check and
-    submitting it counts."""
+    submitting it counts. ``submission``: the answer's retry key and trace (its own self-grade disclosure)."""
 
     with repository.connection() as connection:
         rows = store.delayed_events(connection, item_id=item_id)
@@ -74,7 +92,7 @@ def answer_exposure(repository: Any, item_id: str, *, at: str) -> dict[str, Any]
             continue
         since = str((events.get("committed") or ready)["created_at"])
         why = topic_exposure(repository, item_id=item_id, learning_object_id=str(ready["learning_object_id"]),
-                             lesson_id=lesson_id, since=since, now=at)
+                             lesson_id=lesson_id, since=since, now=at, submission=submission)
         if why is None:
             return None
         return {"lesson_id": lesson_id, "node_id": node_id, "purpose": purpose,
@@ -105,7 +123,8 @@ def for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock |
 
     if attempt.replace_existing or not delayed_generated_on(vault.config.algorithms.algorithm_version):
         return None
-    return answer_exposure(repository, attempt.draft.practice_item_id, at=utc_now_iso(clock))
+    return answer_exposure(repository, attempt.draft.practice_item_id, at=utc_now_iso(clock),
+                           submission=(attempt.draft.submission_id, attempt.draft.learner_answer_md))
 
 
 def record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *,

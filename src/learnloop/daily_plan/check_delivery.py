@@ -426,7 +426,7 @@ def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial,
                 regime = LEGACY_REGIME
                 if entry.get("source") == "generated":
                     regime, entry, settled = GENERATED_REGIME, *_generated_entry(repository, entry, str(lesson_id),
-                                                                                 as_of=as_of)
+                                                                                 as_of=as_of, known=known)
                     if settled is not None:
                         out.append(Trial(
                             key=key, lesson_id=str(lesson_id), purpose=purpose,
@@ -445,8 +445,8 @@ def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial,
     return tuple(out)
 
 
-def _generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *,
-                     as_of: str) -> tuple[dict[str, Any], tuple[str, str] | None]:
+def _generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *, as_of: str,
+                     known: str) -> tuple[dict[str, Any], tuple[str, str] | None]:
     """A generated check's entry as of ``as_of`` (its question and commitment from the ledger), and its settled
     ``(outcome, reason)`` when the ledger alone decides it: missing or exposed is a failure, still being written is
     censored. None when it is ready: the ordinary reading decides (answered cold, pending, stopped...)."""
@@ -457,7 +457,7 @@ def _generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, 
                                                                str(entry.get("purpose"))))
     if check is None:
         return dict(entry), (CENSORED, PENDING)
-    shown = LD.current_state(repository, check, now=as_of, entry=entry)
+    shown = LD.current_state(repository, check, now=as_of, entry=entry, known=known)
     out = {**entry, "item_id": check.item_id, "commitment_id": check.commitment_id, "missing": False}
     if shown["state"] in (LD.MISSING, LD.EXPOSED):
         return out, (FAILURE, MISSING if shown["state"] == LD.MISSING else f"generated_{LD.EXPOSED}")

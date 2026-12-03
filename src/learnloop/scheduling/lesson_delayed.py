@@ -148,14 +148,23 @@ def write_event(repository: Any, *, algorithm_version: str, lesson_id: str, node
             "algorithm_version": algorithm_version, "created_at": utc_now_iso(clock)})
 
 
-def answer_after(repository: Any, item_id: str, after: str | None) -> dict[str, Any] | None:
-    """The question's first attempt at or after ``after`` (its one administration's answer), or None."""
+def answer_after(repository: Any, item_id: str, after: str | None, *, until: str | None = None,
+                 known: str = "created_at") -> dict[str, Any] | None:
+    """The question's first attempt at or after ``after`` (its one administration's answer), or None. ``until``: a
+    reading as of that instant sees only an attempt known by then (``known``: the attempt ledger's availability
+    expression, ``db.attempt_availability.attempt_time_sql``), so a later answer never changes an earlier reading."""
 
+    clauses, values = ["practice_item_id = ?"], [item_id]
+    if after:
+        clauses.append("created_at >= ?")
+        values.append(after)
+    if until:
+        clauses.append(f"{known} <= ?")
+        values.append(until)
     with repository.connection() as connection:
         row = connection.execute(
-            "SELECT id, correctness, created_at FROM practice_attempts WHERE practice_item_id = ? "
-            + ("AND created_at >= ? " if after else "") + "ORDER BY created_at, id LIMIT 1",
-            (item_id, after) if after else (item_id,)).fetchone()
+            f"SELECT id, correctness, created_at FROM practice_attempts WHERE {' AND '.join(clauses)} "
+            "ORDER BY created_at, id LIMIT 1", values).fetchone()
     return {"attempt_id": str(row[0]), "correctness": row[1], "answered_at": str(row[2])} if row else None
 
 
@@ -168,11 +177,12 @@ def past(due: str, now: str) -> bool:
 
 
 def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: str | None = None,
-          entry: Mapping[str, Any] | None = None) -> dict[str, Any]:
+          entry: Mapping[str, Any] | None = None, known: str = "created_at") -> dict[str, Any]:
     """What a reader shows: the state and its reason, the question, the commitment, the date and the answer. A question
     still being written past its date (``due``: the receipt's, before the question exists) reads ``missing``.
     ``source`` and ``propensity`` are the realized ones (``policy`` when the close's fallback decided), ``assigned``
-    the draw's; ``entry`` is the lesson receipt's entry for the check, when the reader has it."""
+    the draw's; ``entry`` is the lesson receipt's entry for the check, when the reader has it. With ``now`` the
+    reading is as of then: an answer not known by ``now`` (``known``, :func:`answer_after`) is not there yet."""
 
     recorded, reason = check.recorded_state()
     if entry is not None and due is None:
@@ -183,7 +193,7 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
                            "propensity": realized.get("propensity"), "assigned": check.assigned,
                            **({"policy": realized["policy"]} if realized.get("policy") else {})}
     if recorded == READY and check.item_id:
-        answer = answer_after(repository, check.item_id, check.ready_at)
+        answer = answer_after(repository, check.item_id, check.ready_at, until=now, known=known)
         if answer is not None:
             out.update(state=ANSWERED, **answer)
     if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now):
@@ -202,13 +212,13 @@ def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | N
                           lesson_id=check.lesson_id, since=since, now=now)
 
 
-def current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None = None
-                  ) -> dict[str, Any]:
+def current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None = None,
+                  known: str = "created_at") -> dict[str, Any]:
     """The one current reading of a check: :func:`state` as recorded, and ``exposed`` (reason, ``recorded: False``)
     when a ready, unanswered question's topic was shown since its commitment and no door or worker has recorded it
     yet. Read-only: the worker records it (:func:`record_exposures`)."""
 
-    shown = state(repository, check, now=now, entry=entry)
+    shown = state(repository, check, now=now, entry=entry, known=known)
     if shown["state"] == READY and check.source == GENERATED:
         why = exposure_since(repository, check, now=now)
         if why is not None:
