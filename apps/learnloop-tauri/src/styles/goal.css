@@ -270,3 +270,54 @@
 /* with the goal line, the context stays one line (the reference's): what it follows gives way first */
 .desk-companion .ctx:has(> .gctx) { white-space: nowrap; overflow: hidden; }
 .desk-companion .ctx:has(> .gctx) > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── WB3 on the band and the path (finishing the existing design: the band's depth toggle and the path's buttons;
+   no new colour) ── */
+/* The desk's posture: a segmented pair as the band's depth toggle, the pressed one outlined. */
+.desk-shell .gb-posture { display: inline-flex; gap: 2px; padding: 1px; border: 1px solid #26252c; border-radius: 3px; }
+.desk-shell .gb-posture-btn { font-size: 10.5px; color: var(--desk-t3); padding: 2px 7px !important; border-radius: 2px; border: 1px solid transparent !important; white-space: nowrap; }
+.desk-shell .gb-posture-btn:hover { color: var(--desk-t); }
+.desk-shell .gb-posture-btn.on, .desk-shell .gb-posture-btn[aria-pressed="true"] { color: var(--desk-t); border-color: #4a4466 !important; background: #17151f; }
+.desk-shell .gb-unmapped .gb-ht { color: var(--desk-t3); }
+
+/* The path's own toolbar: its views as the same segmented pair, its other actions as the band's quiet buttons. */
+.desk-shell .gp-toolbar { min-height: 24px; }
+.desk-shell .gp-tabs { display: inline-flex; gap: 2px; padding: 1px; border: 1px solid #26252c; border-radius: 3px; }
+.desk-shell .gp-tab { font-size: 10.5px; color: var(--desk-t3); padding: 2px 8px !important; border-radius: 2px; border: 1px solid transparent !important; white-space: nowrap; }
+.desk-shell .gp-tab:hover { color: var(--desk-t); }
+.desk-shell .gp-tab.on, .desk-shell .gp-tab[aria-selected="true"] { color: var(--desk-t); border-color: #4a4466 !important; background: #17151f; }
+.desk-shell .gp-mode-actions { flex-shrink: 0; }
+.desk-shell .gp-mode-btn, .desk-shell .gp-dock-btn, .desk-shell .gp-trace-clear, .desk-shell .gp-cold-launch, .desk-shell .gp-pass-act {
+  color: var(--desk-t2); font-size: 10.5px; padding: 2px 7px !important; border-radius: 3px; border: 1px solid #26252c !important; white-space: nowrap;
+}
+.desk-shell .gp-mode-btn:hover, .desk-shell .gp-dock-btn:hover, .desk-shell .gp-trace-clear:hover, .desk-shell .gp-cold-launch:hover, .desk-shell .gp-pass-act:hover { color: var(--desk-t); background: #1a1a1f; }
+.desk-shell .gp-cold-launch, .desk-shell .gp-pass-act { margin-left: 6px; }
+.desk-shell .gp-trace-banner { padding: 4px 8px; border: 1px solid #4a4466; border-radius: 3px; background: #17151f; color: var(--desk-t2); }
+.desk-shell .gp-trace-btns { vertical-align: baseline; }
+.desk-shell .gp-trace-btn { width: 18px; text-align: center !important; color: var(--desk-t3); border-radius: 2px; border: 1px solid transparent !important; font-size: 10.5px; }
+.desk-shell .gp-trace-btn:hover { color: var(--desk-t); }
+.desk-shell .gp-trace-btn.on { color: var(--desk-t); border-color: #4a4466 !important; background: #17151f; }
+/* Dependencies: one topic a row, the arrow between them faint. */
+.desk-shell .gp-dag { display: flex; flex-direction: column; font: 11.5px/1.45 var(--desk-mono); }
+.desk-shell .gp-dag-node { margin-left: 14px; }
+.desk-shell .gp-dag-btn { color: var(--desk-t2); padding: 2px 6px !important; border-radius: 3px; }
+.desk-shell .gp-dag-btn:hover { background: #1b1a21; color: var(--desk-t); }
+.desk-shell .gp-dag-glyph { color: #c9c0ee; }
+.desk-shell .gp-dag-title { color: var(--desk-t); }
+.desk-shell .gp-dag-kind { color: var(--desk-t3); font-size: 10.5px; }
+.desk-shell .gp-dag-edge { color: var(--desk-t3); padding-left: 10px; line-height: 1.1; }
+.desk-shell .gp-trace-view { display: flex; flex-direction: column; gap: 2px; }
+/* A section's passes, under its line. */
+.desk-shell .gp-pass-strip { margin: 1px 0 3px 40px; font: 10.5px/1.45 var(--desk-mono); color: var(--desk-t3); }
+.desk-shell .gp-pass-label { color: var(--desk-t2); }
+.desk-shell .gp-pass-prompt { font-style: italic; }
+.desk-shell .gp-pass-preq { color: var(--desk-t3); }
+/* Side by side: the path as a rail at the stage's left edge, under the band and above the keys' footer, never in the
+   shell's grid (it would take a row of its own and sit over the footer). */
+.desk-shell .gpath.gpath-rail { position: absolute; z-index: 40; left: 0; top: 38px; bottom: 26px; box-sizing: border-box; overflow: auto;
+  background: var(--gl-elev); border-right: 1px solid var(--gl-bd2); box-shadow: 12px 0 30px rgba(0, 0, 0, .45); color: #eee; font-family: var(--desk-mono); outline: none; }
+.desk-shell.has-goal .gpath.gpath-rail { top: 88px; }
+.desk-shell .gpath.gpath-rail .gp-r-wrap { padding: 12px 14px 16px; }
+.desk-shell .gpath.gpath-rail .gp-prim, .desk-shell .gpath.gpath-rail .gp-alt, .desk-shell .gpath.gpath-rail .gp-chk, .desk-shell .gpath.gpath-rail .gp-s { grid-template-columns: 16px minmax(0, 1fr); }
+.desk-shell .gpath.gpath-rail .gp-why, .desk-shell .gpath.gpath-rail .gp-st { grid-column: 2; }
+.desk-shell .gpath.gpath-rail .gp-toolbar { padding-right: 28px; }

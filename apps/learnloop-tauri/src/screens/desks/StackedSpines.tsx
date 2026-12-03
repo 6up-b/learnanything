@@ -50,10 +50,11 @@ const SPINE_BUTTON_STYLE: CSSProperties = {
   alignItems: "center",
   justifyContent: "space-between",
   gap: 8,
-  background: "var(--paper, #f7f4ec)",
-  color: "var(--ink, #1f1c18)",
+  // The desk's own paper and rule (desk.css): the spine is the book's edge, so it takes the book's sheet.
+  background: "var(--desk-paper)",
+  color: "var(--desk-ink)",
   border: "none",
-  borderRight: "1px solid var(--rule, rgba(31, 28, 24, 0.14))",
+  borderRight: "1px solid var(--desk-rule)",
   cursor: "pointer",
   overflow: "hidden",
 };

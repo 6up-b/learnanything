@@ -780,3 +780,121 @@
    drawn for the practice screen), set as a card on the pad's paper so its text never reads light on light. */
 .desk-pads .problem-pad { margin: 6px 0 10px; padding: 10px 12px; background: var(--bg); color: var(--text); border-radius: 4px; }
 .desk-pads .problem-away .bx button { margin-left: 6px; }
+
+/* ── WB3's desk surfaces (finishing the existing design with its own tokens and patterns: the band's segmented
+   toggle on the dark, the pad's amber-ink controls on the paper, the sheets' dark popovers; no new colour) ── */
+/* The top bar's goal tools keep their own layout. */
+.desk-top-tools { display: contents; }
+.desk-preparing { background: var(--desk-shell); }
+/* Detour spines: the book's edges, left of the stage. */
+.desk-stacked-spines { border-right: 1px solid var(--desk-line); }
+.desk-spine, .desk-spine-overflow { font: 12px var(--desk-book); transition: background .18s; }
+.desk-spine:hover, .desk-spine-overflow:hover { background: #ebe6db !important; }
+.desk-spine:focus-visible, .desk-spine-overflow:focus-visible { outline: 1px solid var(--desk-amber); outline-offset: -2px; }
+.desk-spine .spine-dot { color: var(--desk-ll-ink); font: 11px var(--desk-mono); }
+.desk-spine .spine-dot.rd-demonstrated { color: var(--desk-ink); }
+.desk-spine .spine-title { color: var(--desk-ink); }
+.desk-spine .spine-loc { color: var(--desk-ink3); font-family: var(--desk-mono); }
+/* A tip in the keys' footer: quiet, dismissed by a click. */
+.desk-keys .wb3-footer-whisper { color: var(--desk-cyan); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-keys .wb3-footer-whisper:hover { color: var(--desk-t); }
+/* The companion's hunch: one compact line under the question, never the thread's space. */
+.desk-companion .wb3-hunch-wrap { flex: none; }
+.desk-companion .wb3-hunch-wrap [data-testid="pre-reveal-hunch-box"] { padding: 5px 8px !important; gap: 4px !important; }
+/* The clip rail: staged clips above the keys' footer, a sheet's dark. */
+.desk-shell .wb3-clip-rail { position: absolute; z-index: 45; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(720px, calc(100% - 120px)); box-sizing: border-box;
+  padding: 6px 8px; background: #181818; border: 1px solid #3a3a3a; border-radius: 4px; box-shadow: 0 12px 30px rgba(0, 0, 0, .6); font: 11px var(--desk-mono); color: var(--desk-t); }
+.desk-shell .wb3-clip-bar { display: flex; align-items: center; gap: 10px; }
+.desk-shell .wb3-clip-toggle { color: var(--desk-t2); }
+.desk-shell .wb3-clip-actions { margin-left: auto; display: flex; gap: 8px; }
+.desk-shell .wb3-clip-actions button, .desk-shell .wb3-clip-toggle { padding: 2px 7px; border: 1px solid #26252c; border-radius: 3px; }
+.desk-shell .wb3-clip-actions button:hover, .desk-shell .wb3-clip-toggle:hover { background: #1a1a1f; color: var(--desk-t); }
+.desk-shell .wb3-clip-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-height: 96px; overflow-y: auto; }
+.desk-shell .wb3-clip-chip { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 2px 6px; border: 1px solid var(--desk-line2); border-radius: 3px; background: var(--desk-shell2); }
+.desk-shell .wb3-clip-src { color: var(--desk-amber); white-space: nowrap; }
+.desk-shell .wb3-clip-snippet { color: var(--desk-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.desk-shell .wb3-clip-rm { color: var(--desk-t3); }
+.desk-shell .wb3-clip-rm:hover { color: var(--desk-t); }
+/* The lens palette and the sandbox: the sheets' popover. */
+.desk-shell .wb3-lens-palette, .desk-shell .wb3-sandbox-popover { position: absolute; z-index: 60; left: 50%; top: 18%; transform: translateX(-50%); width: min(560px, calc(100% - 80px));
+  box-sizing: border-box; padding: 8px; background: #181818; border: 1px solid #3a3a3a; border-radius: 4px; box-shadow: 0 24px 70px rgba(0, 0, 0, .6); font: 12px var(--desk-mono); color: var(--desk-t); }
+.desk-shell .wb3-lens-search input, .desk-shell .wb3-sandbox-code { width: 100%; box-sizing: border-box; padding: 5px 8px; background: var(--desk-shell); color: var(--desk-t); border: 1px solid var(--desk-line2); border-radius: 3px; font: 12px var(--desk-mono); }
+.desk-shell .wb3-lens-list { margin-top: 6px; max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; }
+.desk-shell .wb3-lens-empty { padding: 4px 8px; color: var(--desk-t3); }
+.desk-shell .wb3-lens-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; padding: 5px 8px; border-radius: 2px; text-align: left; }
+.desk-shell .wb3-lens-item:hover, .desk-shell .wb3-lens-item.selected { background: #221e31; }
+.desk-shell .wb3-lens-slug { color: var(--desk-ll); }
+.desk-shell .wb3-lens-title { color: var(--desk-t); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-shell .wb3-lens-origin { color: var(--desk-t3); font-size: 10.5px; }
+.desk-shell .wb3-lens-stages { grid-column: 2 / -1; color: var(--desk-t3); font-size: 10.5px; }
+.desk-shell .wb3-sandbox-head { display: flex; align-items: baseline; gap: 10px; padding: 2px 2px 6px; color: var(--desk-t3); font-size: 10.5px; }
+.desk-shell .wb3-sandbox-hint { margin-left: auto; color: var(--desk-t3); }
+.desk-shell .wb3-sandbox-code { min-height: 90px; resize: vertical; }
+.desk-shell .wb3-sandbox-actions { display: flex; gap: 12px; padding: 6px 2px; }
+.desk-shell .wb3-sandbox-actions button { color: var(--desk-amber); }
+.desk-shell .wb3-sandbox-out { padding: 6px 8px; border-top: 1px solid #2a2a2a; }
+.desk-shell .wb3-sandbox-out.err { border-top-color: var(--desk-amber-ink); }
+.desk-shell .wb3-sandbox-stdout { margin: 0 0 4px; white-space: pre-wrap; color: var(--desk-t2); font: 11.5px var(--desk-mono); }
+.desk-shell .wb3-sandbox-repr { color: var(--desk-t); }
+.desk-shell .wb3-sandbox-vars { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; color: var(--desk-t3); font-size: 10.5px; }
+.desk-shell .wb3-sandbox-var { white-space: nowrap; }
+.desk-shell .wb3-sandbox-err { color: var(--desk-amber); white-space: pre-wrap; }
+/* The pads' view: the band's segmented toggle on the pad bar's dark, the pressed one outlined. */
+.desk-pads .wb3-view-toggle { display: inline-flex; gap: 2px; padding: 1px; margin-right: auto; border: 1px solid #26252c; border-radius: 3px; }
+.desk-pads .wb3-view-toggle button { font-size: 10.5px; color: var(--desk-t3); padding: 1px 7px; border-radius: 2px; border: 1px solid transparent; }
+.desk-pads .wb3-view-toggle button:hover { color: var(--desk-t); }
+.desk-pads .wb3-view-toggle button[aria-pressed="true"] { color: var(--desk-t); border-color: #4a4466; background: #17151f; }
+/* A block's WB3 chrome on the paper: the pad's amber-ink controls. */
+.desk-pads .wb3-folded-line { color: var(--desk-ink3); font: 12px var(--desk-mono); text-align: left; }
+.desk-pads .wb3-folded-line:hover { color: var(--desk-amber-ink); }
+.desk-pads .wb3-sync-mark, .desk-pads .wb3-ct-mark, .desk-pads .wb3-spoken-mark { color: #6a5aa8; }
+.desk-pads .wb3-stale-pill { display: block; margin: 2px 0 0 auto; font: 9.5px var(--desk-mono); color: var(--desk-amber-ink); background: #fff8ec; border: 1px solid #d8b98f; border-radius: 2px; padding: 0 3px; white-space: nowrap; }
+.desk-pads .wb3-turn-into-btn { display: block; margin: 2px 0 0 auto; color: var(--desk-ink3); font-size: 11px; opacity: 0; transition: opacity .18s; }
+.desk-pads .pb:hover .wb3-turn-into-btn, .desk-pads .wb3-turn-into-btn:focus-visible { opacity: 1; }
+.desk-pads .wb3-turn-into-btn:hover { color: var(--desk-amber-ink); }
+.desk-pads .wb3-synced-badge { display: inline-block; margin-left: 6px; font: 10px var(--desk-mono); color: var(--desk-ll-ink); }
+.desk-pads .wb3-stale-popover, .desk-pads .wb3-turn-into-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; padding: 4px 6px;
+  font: 11px var(--desk-mono); color: var(--desk-ink2); background: #fff8ec; border: 1px solid #d8b98f; border-radius: 2px; }
+.desk-pads .wb3-stale-popover button, .desk-pads .wb3-turn-into-menu button { color: var(--desk-amber-ink); }
+.desk-pads .wb3-stale-popover button:hover, .desk-pads .wb3-turn-into-menu button:hover { text-decoration: underline; }
+/* A spoken explain-back on the paper. */
+.desk-pads .wb3-spoken-block { display: flex; flex-direction: column; gap: 4px; }
+.desk-pads .wb3-spoken-bar { display: flex; align-items: center; gap: 8px; font: 10.5px var(--desk-mono); color: var(--desk-ink3); }
+.desk-pads .wb3-spoken-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid #d8b98f; border-radius: 2px; color: var(--desk-amber-ink); background: #fff8ec; }
+.desk-pads .wb3-spoken-pill.active { border-color: var(--desk-amber-ink); }
+.desk-pads .wb3-waveform { color: var(--desk-amber-ink); }
+.desk-pads .wb3-spoken-badge { color: var(--desk-ll-ink); }
+.desk-pads .wb3-spoken-dur { color: var(--desk-ink3); }
+.desk-pads .wb3-spoken-transcript { width: 100%; box-sizing: border-box; min-height: 3em; resize: vertical; padding: 4px 6px; border: 1px solid var(--desk-rule); border-radius: 2px;
+  background: var(--desk-pad-paper); color: #2a2825; font: 14.5px/1.55 var(--desk-book); }
+.desk-pads .wb3-spoken-actions { display: flex; gap: 10px; font: 10.5px var(--desk-mono); }
+.desk-pads .wb3-spoken-submit { color: var(--desk-amber-ink); }
+.desk-pads .wb3-spoken-submitted { color: var(--desk-ink3); }
+/* A compare table on the paper: the book's rule between cells, the learner's column the pad's own writing. */
+.desk-pads .wb3-compare-table { font: 12px var(--desk-mono); color: #2a2825; }
+.desk-pads .wb3-ct-title { color: var(--desk-amber-ink); font-size: 10.5px; letter-spacing: .05em; margin-bottom: 4px; }
+.desk-pads .wb3-ct-scroll { overflow-x: auto; }
+.desk-pads .wb3-ct-grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.desk-pads .wb3-ct-grid th, .desk-pads .wb3-ct-grid td { border: 1px solid var(--desk-rule); padding: 4px 6px; vertical-align: top; text-align: left; }
+.desk-pads .wb3-ct-grid thead th { font-weight: 500; color: var(--desk-ink2); font-size: 10.5px; background: #faf7f0; }
+.desk-pads .wb3-ct-col-point { width: 22%; }
+.desk-pads .wb3-ct-prompt { font-weight: 500; color: #2a2825; }
+.desk-pads .wb3-ct-cell-src { font: 13px/1.5 var(--desk-book); }
+.desk-pads .wb3-ct-quote { font-style: italic; color: #3b3832; }
+.desk-pads .wb3-ct-quote-link { color: var(--desk-amber-ink); margin-left: 4px; font: 10.5px var(--desk-mono); font-style: normal; }
+.desk-pads .wb3-ct-summary { margin-top: 2px; color: var(--desk-ink3); font: 11px var(--desk-mono); }
+.desk-pads .wb3-ct-refresh { color: var(--desk-ink3); font-size: 11px; }
+.desk-pads .wb3-ct-refresh:hover { color: var(--desk-amber-ink); }
+.desk-pads .wb3-ct-veil { color: var(--desk-ink3); font: 10.5px var(--desk-mono); }
+.desk-pads .wb3-ct-cell-you { background: #fff8ec; }
+.desk-pads .wb3-ct-you-input { width: 100%; box-sizing: border-box; min-height: 2.6em; resize: vertical; border: 0; background: transparent; color: #2a2825; font: 14px/1.5 var(--desk-book); }
+.desk-pads .wb3-ct-actions { display: flex; gap: 12px; margin-top: 4px; font: 10.5px var(--desk-mono); }
+.desk-pads .wb3-ct-add-book, .desk-pads .wb3-ct-add-point { color: var(--desk-amber-ink); }
+.desk-pads .wb3-ct-inline-form { display: inline-flex; gap: 4px; }
+.desk-pads .wb3-ct-inline-form input { padding: 1px 4px; border: 1px solid var(--desk-rule); border-radius: 2px; background: var(--desk-pad-paper); font: 11px var(--desk-mono); color: #2a2825; }
+/* The drain's salience marks and the book's wrap-ups after the pads. */
+.desk-drain .wb3-salience-section { padding: 4px 8px; border-top: 1px solid #2a2a2a; }
+.desk-drain .wb3-salience-head { color: var(--desk-t3); font-size: 10.5px; margin-bottom: 4px; }
+.desk-drain .wb3-salience-row { padding: 3px 0; }
+.desk-drain .wb3-salience-quote { color: var(--desk-t2); font: italic 12px/1.5 var(--desk-book); }
+.desk-drain .wrapups { display: flex; flex-direction: column; gap: 6px; }
