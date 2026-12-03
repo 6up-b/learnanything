@@ -152,7 +152,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_serve_tie_breaks.py](../../../../../tests/test_serve_tie_breaks.py) — direct import
   - `test_a_delayed_picks_tie_is_one_answer_in_any_candidate_order_and_replays_from_its_receipt`
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
-  - `test_before_its_date_every_door_refuses_it`
+  - `test_before_its_date_it_is_sealed_and_no_build_publishes_it`
 
 ## Modification guidance
 

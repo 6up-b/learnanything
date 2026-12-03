@@ -335,7 +335,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_content_access.py](../../../../../tests/test_teacher_te6_content_access.py) — direct import
   - `test_the_shared_model_context_withholding_covers_it_until_it_is_answered`
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
-  - `test_before_its_date_every_door_refuses_it`
+  - `test_before_its_date_it_is_sealed_and_no_build_publishes_it`
+- [tests/test_teacher_te6_sealed_walk.py](../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
 
 ## Modification guidance
 

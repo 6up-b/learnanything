@@ -184,6 +184,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/lesson_weight_fit_helpers.py](../../../../../../tests/lesson_weight_fit_helpers.py) — direct import
 - [tests/regrade_contract_replay_helpers.py](../../../../../../tests/regrade_contract_replay_helpers.py) — direct import
 - [tests/required_method_rereview_helpers.py](../../../../../../tests/required_method_rereview_helpers.py) — direct import
+- [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
   - `test_chat_client_accumulates_usage_across_calls_and_resets_on_consume`
   - `test_chat_client_counts_tokens_of_a_call_whose_body_is_unusable`
@@ -320,6 +321,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
+- [tests/test_teacher_te6_review_round3.py](../../../../../../tests/test_teacher_te6_review_round3.py) — direct import
 - [tests/test_ux_phase2_error_type_proposals.py](../../../../../../tests/test_ux_phase2_error_type_proposals.py) — direct import
 
 ## Modification guidance

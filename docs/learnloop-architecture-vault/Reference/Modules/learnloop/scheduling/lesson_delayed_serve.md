@@ -1,0 +1,130 @@
+---
+title: "learnloop.scheduling.lesson_delayed_serve"
+type: "module-reference"
+status: "current"
+refactor_status: "ACTIVE"
+version: "1.0.0"
+source_path: "src/learnloop/scheduling/lesson_delayed_serve.py"
+source_paths:
+  - "src/learnloop/scheduling/lesson_delayed_serve.py"
+generated: true
+generated_at: "2026-11-02"
+package: "learnloop.scheduling"
+layer: "domain"
+concepts:
+  - "Learning System"
+workflows:
+  - "Start a Learning Cycle"
+  - "Continue a Learning Cycle"
+aliases:
+  - "learnloop.scheduling.lesson_delayed_serve module"
+  - "src/learnloop/scheduling/lesson_delayed_serve.py"
+tags:
+  - "docs/module"
+  - "architecture/reference"
+  - "refactor/active"
+  - "layer/domain"
+  - "package/learnloop-scheduling"
+---
+
+# `learnloop.scheduling.lesson_delayed_serve`
+
+> [!info] Generated source reference
+> Facts in this note are generated from the Python AST and repository tests, at the commit in [[Reference/_generated|Generated Reference Provenance]]. Purpose and change guidance are conservative inferences from those facts. Regenerate with `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_generate.py`; do not hand-edit generated sections.
+
+Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · Root: [[Module Catalog]] · Jump to [[#Public API|API]], [[#Who imports or calls it|callers]], [[#Tests that define behavior|tests]], or [[#Modification guidance|change guidance]].
+
+## Why this module exists
+
+`learnloop.scheduling.lesson_delayed_serve` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: A lesson's generated delayed check, served: its sealed question becomes an ordinary item (teacher TE6, §7.2 step 4).
+
+The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
+
+^module-purpose
+
+## Source facts
+
+| Fact | Value |
+|---|---|
+| Source | [src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py) |
+| Source lines | 84 |
+| Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
+| Architecture layer | `domain` |
+| Refactor status | `ACTIVE` |
+
+## Public API
+
+- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 23) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
+
+### Explicit exports
+
+`__all__` declares:
+
+- `publish_due`
+
+## Internal implementation anchors
+
+- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, content: dict[str, Any], *, session_id: str | None, version: str, clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 62)
+
+## Who imports or calls it
+
+> [!note] Static evidence boundary
+> “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
+
+- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `publish_due`; statically calls `publish_due`
+
+## Dependencies
+
+### LearnLoop dependencies
+
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/db/stores/lesson_delayed_sealed|learnloop.db.stores.lesson_delayed_sealed]] — imports `module`; calls `any_sealed`, `sealed_content`
+- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `item_revision`
+- [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `register_parked`, `write_parked_file`; calls `register_parked`, `write_parked_file`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; calls `answer_after`, `checks`, `due_now`, `exposure_since`, `write_event`
+
+### Platform and third-party dependencies
+
+- Standard library: `__future__`, `typing`
+- Third party: none imported directly
+
+## Larger workflow participation
+
+Use this module in context through:
+
+- [[Start a Learning Cycle]]
+- [[Continue a Learning Cycle]]
+
+Static participation evidence comes from [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]].
+
+The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
+
+## Tests that define behavior
+
+No test imports this module directly. These tests exercise a direct production consumer:
+
+- [tests/assumed_known_helpers.py](../../../../../../tests/assumed_known_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/daily_loop_reader_authored_practice_helpers.py](../../../../../../tests/daily_loop_reader_authored_practice_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/daily_plan_fakes.py](../../../../../../tests/daily_plan_fakes.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/due_queue_helpers.py](../../../../../../tests/due_queue_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/intent_fakes.py](../../../../../../tests/intent_fakes.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/intent_fix_round4_helpers.py](../../../../../../tests/intent_fix_round4_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/learner_pick_proposal_helpers.py](../../../../../../tests/learner_pick_proposal_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/plan_determinism_helpers.py](../../../../../../tests/plan_determinism_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/remediation_cold_retry_helpers.py](../../../../../../tests/remediation_cold_retry_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/test_ad1_migration.py](../../../../../../tests/test_ad1_migration.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/test_ad23_inversion.py](../../../../../../tests/test_ad23_inversion.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+
+## Modification guidance
+
+- Change lesson delayed serve policy here when scheduling owns the invariant; expose cross-domain use through public names and avoid new private or function-local dependency edges.
+- Run the directly importing tests below, then the architecture/import-linter checks when imports or public ownership change.
+- Treat `__all__` as an intentional compatibility surface and update consumers and documentation when it changes.
+
+### Regeneration and review checklist
+
+1. Modify [src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py) and its owning tests.
+2. Regenerate [[Module Catalog]] so imports, symbols, source provenance, and test anchors remain current.
+3. Run `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_validate.py`.
+4. If ownership or workflow behavior changed, update the linked canonical concept or workflow note—not a duplicate explanation here.

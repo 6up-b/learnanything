@@ -47,22 +47,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_serve/delayed_access.py](../../../../../../src/learnloop/followup_serve/delayed_access.py) |
-| Source lines | 107 |
+| Source lines | 108 |
 | Owning package | [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `access(repository: Any, item_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 79) — The item's state under this decision, or None when it is not a lesson's delayed check.
-- `accesses(repository: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 86) — Every lesson delayed check's state, read once (a door that filters many items).
-- `content_withheld_ids(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 93) — The delayed checks whose question and key no door shows (everything but an answered one).
-- `may_show(repository: Any, item_id: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 99) — Whether a door may show the item's question and key, as far as this decision goes (an item that is not a delayed check: yes; other protection still applies).
+- `access(repository: Any, item_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 80) — The item's state under this decision, or None when it is not a lesson's delayed check.
+- `accesses(repository: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 87) — Every lesson delayed check's state, read once (a door that filters many items).
+- `content_withheld_ids(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 94) — The delayed checks whose question and key no door shows (everything but an answered one).
+- `may_show(repository: Any, item_id: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 100) — Whether a door may show the item's question and key, as far as this decision goes (an item that is not a delayed check: yes; other protection still applies).
 
 ### Module constants
 
-- `SOURCE` ([src/learnloop/followup_serve/delayed_access.py](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 27)
-- `CONTENT_WITHHELD` ([src/learnloop/followup_serve/delayed_access.py](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 30)
+- `SOURCE` ([src/learnloop/followup_serve/delayed_access.py](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 28)
+- `CONTENT_WITHHELD` ([src/learnloop/followup_serve/delayed_access.py](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 31)
 
 ### Explicit exports
 
@@ -81,8 +81,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_present(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 33)
-- `_decide(connection: Any, item_ids: Iterable[str] | None) -> dict[str, str]` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 38)
+- `_present(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 34)
+- `_decide(connection: Any, item_ids: Iterable[str] | None) -> dict[str, str]` ([source](../../../../../../src/learnloop/followup_serve/delayed_access.py), line 39)
 
 ## Who imports or calls it
 

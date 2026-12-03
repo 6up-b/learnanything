@@ -182,7 +182,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]] — imports `EligibilityInputs`, `RevealRow`, `submit_exposure`; statically calls `EligibilityInputs`, `submit_exposure`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `decide`, `gather`, `log_decision`, `submit_exposure`, `with_pending_writes`
-- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `disclosure_identity`, `is_own_disclosure`; statically calls `disclosure_identity`, `is_own_disclosure`
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `module`; statically calls `attempt_submission`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`; statically calls `log_decision`, `pending_writes`
 - [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]] — imports `COLD_FOLLOWUP_TASK_KINDS`
@@ -272,6 +272,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f3_a_cold_check_is_never_served_on_an_item_practised_since_it_was_set`
   - `test_f3_a_delayed_open_and_submit_after_a_withdrawing_build_are_plain_practice`
   - `test_f5_a_withdrawal_racing_a_consume_leaves_the_consume_time_disposition_free`
+- [tests/test_teacher_te6_review_round3.py](../../../../../tests/test_teacher_te6_review_round3.py) — direct import
 
 ## Modification guidance
 

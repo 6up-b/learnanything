@@ -122,9 +122,9 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_ad1_outside_and_cli.py](../../../../../../tests/test_ad1_outside_and_cli.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]]
 - [tests/test_ad_epoch.py](../../../../../../tests/test_ad_epoch.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]]
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]]
+- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]]
 - [tests/test_ad1_fix_round7.py](../../../../../../tests/test_ad1_fix_round7.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]]
 - [tests/epp_snapshot_helpers.py](../../../../../../tests/epp_snapshot_helpers.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]]
-- [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — imports consumer [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]]
 
 ## Modification guidance
 

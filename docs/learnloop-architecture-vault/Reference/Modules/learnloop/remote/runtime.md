@@ -171,6 +171,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_unmarked_reading_of_a_protected_book_is_withheld_from_every_model_visible_path`
 - [tests/test_secondary_attach.py](../../../../../../tests/test_secondary_attach.py) — direct import
   - `test_a_directory_alias_does_not_hide_a_truncated_source_sets_file_from_the_chat_runtime`
+- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
 - [tests/test_upgrades.py](../../../../../../tests/test_upgrades.py) — direct import
   - `test_an_mcp_server_already_attached_stops_serving_when_a_journal_appears`
   - `test_attaches_that_never_write_refuse_while_the_journal_stands`

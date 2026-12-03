@@ -47,18 +47,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py) |
-| Source lines | 118 |
+| Source lines | 137 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 25) — Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
-- `answer_exposure(repository: Any, item_id: str, *, at: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 60) — An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not such a check, or cold).
-- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 86) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
-- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 100) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
-- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 111)
+- `topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str, submission: tuple[str | None, str | None] | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 25) — Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
+- `answer_exposure(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 77) — An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not such a check, or cold).
+- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 104) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
+- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 118) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
+- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 130)
 
 ### Module constants
 
@@ -97,11 +97,11 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `production_admissibility`; calls `production_admissibility`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `delayed_events`, `insert_delayed_event`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `disclosure_identity`, `is_own_disclosure`; calls `disclosure_identity`, `is_own_disclosure`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `typing`
+- Standard library: `__future__`, `math`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

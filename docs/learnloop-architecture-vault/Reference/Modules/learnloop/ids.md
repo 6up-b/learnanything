@@ -335,6 +335,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/probe_robust_cutover_helpers.py](../../../../../tests/probe_robust_cutover_helpers.py) — direct import
 - [tests/reader_tutor_retrieval_helpers.py](../../../../../tests/reader_tutor_retrieval_helpers.py) — direct import
 - [tests/reread_safety_helpers.py](../../../../../tests/reread_safety_helpers.py) — direct import
+- [tests/teacher_te6_helpers.py](../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_the_record_stream_is_monotonic_and_apart_from_the_shared_one`
 - [tests/test_capture_desktop.py](../../../../../tests/test_capture_desktop.py) — direct import
@@ -439,6 +440,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
+- [tests/test_teacher_te6_review_round3.py](../../../../../tests/test_teacher_te6_review_round3.py) — direct import
 - [tests/test_voi_merge_composition.py](../../../../../tests/test_voi_merge_composition.py) — direct import
   - `test_the_report_scores_a_project_probe_through_r1s_plan_block`
 - [tests/voi_restore_scenarios.py](../../../../../tests/voi_restore_scenarios.py) — direct import

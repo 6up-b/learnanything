@@ -168,6 +168,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ad1_switches_restore_predecessor`
   - `test_held_out_sentinel_never_reaches_ad_inputs`
   - `test_item_only_forecast_enters_inputs_only_if_received_before_serve`
+- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
 
 ## Modification guidance
 

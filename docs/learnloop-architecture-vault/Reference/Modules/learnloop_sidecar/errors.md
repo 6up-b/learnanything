@@ -720,8 +720,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_open_check_is_not_readable_without_its_session`
   - `test_the_inspector_neither_shows_nor_suggests_a_reserved_check`
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
-  - `test_before_its_date_every_door_refuses_it`
   - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`
+- [tests/test_teacher_te6_sealed_walk.py](../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
 - [tests/test_tutor_goal_in_view.py](../../../../../tests/test_tutor_goal_in_view.py) — direct import
   - `test_an_unknown_goal_is_refused_before_anything_is_asked`
 - [tests/test_ux_phase1_add_source.py](../../../../../tests/test_ux_phase1_add_source.py) — direct import

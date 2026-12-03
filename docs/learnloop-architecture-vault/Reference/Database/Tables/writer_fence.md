@@ -47,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/275_writer_fence.sql`.
-- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `278_teacher_te6_delayed_generated.sql`.
+- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -102,6 +102,7 @@ None found by exact static reference scan.
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_connection_reuse.py`
+- `tests/test_lesson_delayed_sealed_census.py`
 - `tests/test_mcp_tools.py`
 - `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`

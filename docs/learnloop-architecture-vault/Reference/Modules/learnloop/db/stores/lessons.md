@@ -78,7 +78,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `intervals(connection: sqlite3.Connection, lesson_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 303)
 - `delayed_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 319)
 - `insert_delayed_event(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 324) — One event of a check, at most once per kind (the table's UNIQUE key): a retried write is a no-op, False.
-- `delayed_events(connection: sqlite3.Connection, *, lesson_id: str | None=None, item_id: str | None=None, until: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 334) — Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 278.
+- `delayed_events(connection: sqlite3.Connection, *, lesson_id: str | None=None, item_id: str | None=None, until: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 334) — Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 279.
 
 ### Module constants
 
@@ -176,6 +176,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
 - [tests/test_lesson_answer_turns.py](../../../../../../../tests/test_lesson_answer_turns.py) — direct import
   - `test_a_retry_of_a_stranded_check_answer_turn_appends_no_second`
+- [tests/test_lesson_delayed_sealed_census.py](../../../../../../../tests/test_lesson_delayed_sealed_census.py) — direct import
+  - `test_the_open_names_return_no_word_of_the_question`
 - [tests/test_lesson_grade_forecast.py](../../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import

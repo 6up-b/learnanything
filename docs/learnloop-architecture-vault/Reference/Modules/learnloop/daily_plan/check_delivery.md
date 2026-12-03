@@ -136,7 +136,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_answer(repository: Any, connection: Any, snapshot: Any, *, item_id: str, learning_object_id: str | None, as_of: str, default_days: int, known: str) -> tuple[Mapping[str, Any] | None, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 306) — The attempt that answers the check by ``as_of`` (the intent resolver's rule over the entry's own item), and the check's effective date then.
 - `_replaced(snapshots: Mapping[str, Any], snapshot: Any, item_id: str, learning_object_id: str | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 345) — Another commitment decides the check's item as of the read (the intent resolver's F21 rule for an item-level check).
 - `_outcome(repository: Any, connection: Any, entry: Mapping[str, Any], snapshots: Mapping[str, Any], *, as_of: str, cutoff: Any, default_days: int, known: str) -> tuple[str, str, str | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 355) — One entry's ``(outcome, reason, answering attempt)`` as of ``as_of`` (the module's table, in its order).
-- `_generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *, as_of: str) -> tuple[dict[str, Any], tuple[str, str] | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 448) — A generated check's entry as of ``as_of`` (its question and commitment from the ledger), and its settled ``(outcome, reason)`` when the ledger alone decides it: missing or exposed is a failure, still being written is censored.
+- `_generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *, as_of: str, known: str) -> tuple[dict[str, Any], tuple[str, str] | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 448) — A generated check's entry as of ``as_of`` (its question and commitment from the ledger), and its settled ``(outcome, reason)`` when the ledger alone decides it: missing or exposed is a failure, still being written is censored.
 
 ## Who imports or calls it
 
@@ -198,6 +198,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_delivery_reader_pools_generated_checks_apart`
 - [tests/test_teacher_te6_lifecycle.py](../../../../../../tests/test_teacher_te6_lifecycle.py) — direct import
   - `test_an_exposure_is_recorded_by_the_worker_and_delivery_stops_counting_it_pending`
+- [tests/test_teacher_te6_review_round3.py](../../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+  - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
 
 ## Modification guidance
 

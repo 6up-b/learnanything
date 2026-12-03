@@ -142,7 +142,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_protection_surface_matrix.py](../../../../../tests/test_protection_surface_matrix.py) — direct import
 - [tests/test_teacher_te6_content_access.py](../../../../../tests/test_teacher_te6_content_access.py) — direct import
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
-  - `test_before_its_date_every_door_refuses_it`
   - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`
 
 ## Modification guidance

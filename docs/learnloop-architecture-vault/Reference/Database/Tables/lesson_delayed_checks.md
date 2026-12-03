@@ -11,11 +11,12 @@ table_name: "lesson_delayed_checks"
 table_role: "receipt"
 functionality_status: "active"
 domain_family: "operations"
-introduced_in: "278_teacher_te6_delayed_generated.sql"
+introduced_in: "279_teacher_te6_delayed_generated.sql"
 generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
-  - "migrations/278_teacher_te6_delayed_generated.sql"
+  - "migrations/279_teacher_te6_delayed_generated.sql"
+  - "src/learnloop/db/stores/lesson_delayed_sealed.py"
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/db/writer_fence.py"
   - "src/learnloop/followup_serve/delayed_access.py"
@@ -46,8 +47,8 @@ It belongs to the **operations** navigation family. The family context lives in 
 
 - **Role:** `receipt` — Historical audit/decision receipt. It is preserved and never rebuilt.
 - **Functionality status:** `active`.
-- **Introduced by:** `migrations/278_teacher_te6_delayed_generated.sql`.
-- **Schema touched by:** `278_teacher_te6_delayed_generated.sql`.
+- **Introduced by:** `migrations/279_teacher_te6_delayed_generated.sql`.
+- **Schema touched by:** `279_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -98,6 +99,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/stores/lesson_delayed_sealed.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/followup_serve/delayed_access.py`
 
@@ -118,6 +120,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_te6_delayed_evidence.py`
 - `tests/test_teacher_te6_delayed_generated.py`
 - `tests/test_teacher_te6_job_handoffs.py`
+- `tests/test_teacher_te6_review_round3.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -140,7 +143,7 @@ CREATE TABLE lesson_delayed_checks (
   node_id TEXT NOT NULL,
   purpose TEXT NOT NULL CHECK (purpose IN ('retention')),
   learning_object_id TEXT NOT NULL,
-  event TEXT NOT NULL CHECK (event IN ('committed', 'admitted', 'ready', 'missing', 'exposed')),
+  event TEXT NOT NULL CHECK (event IN ('committed', 'admitted', 'ready', 'served', 'missing', 'exposed')),
   -- The draw's result, on every event of the check: 'vault' (the picker's item) or 'generated'.
   source TEXT NOT NULL CHECK (source IN ('vault', 'generated')),
   item_id TEXT,

@@ -111,7 +111,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]] — imports `upsert_practice_item`; statically calls `upsert_practice_item`
 - [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] — imports `upsert_practice_item`; statically calls `upsert_practice_item`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `delete_concept_edge`, `upsert_concept`, `upsert_concept_edge`, `upsert_learning_object`; statically calls `delete_concept_edge`, `upsert_concept`, `upsert_concept_edge`, `upsert_learning_object`
-- [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]] — imports `upsert_practice_item`; statically calls `upsert_practice_item`
+- [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `upsert_practice_item`; statically calls `upsert_practice_item`
 - [[Reference/Modules/learnloop/goals/goal_lo|learnloop.goals.goal_lo]] — imports `upsert_concept`, `upsert_learning_object`; statically calls `upsert_concept`, `upsert_learning_object`
 - [[Reference/Modules/learnloop/learner/recall_calibration|learnloop.learner.recall_calibration]] — imports `upsert_concept`, `upsert_learning_object`, `upsert_practice_item`; statically calls `upsert_concept`, `upsert_learning_object`, `upsert_practice_item`
 - [[Reference/Modules/learnloop/ops/pf_generation|learnloop.ops.pf_generation]] — imports `upsert_activity_family`; statically calls `upsert_activity_family`

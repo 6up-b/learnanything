@@ -259,6 +259,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_permuted_run_sends_another_presentations_history`
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_codex_f1_the_teachers_close_records_each_delivered_passages_reading`
+- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
 
 ## Modification guidance
 

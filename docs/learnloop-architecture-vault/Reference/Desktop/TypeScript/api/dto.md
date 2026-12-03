@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/api/dto.ts](../../../../../../apps/learnloop-tauri/src/api/dto.ts) |
-| Source lines | 11836 |
+| Source lines | 11849 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/api/_area|TypeScript/api]] |
 | Refactor status | `ACTIVE` |
@@ -894,138 +894,140 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface LessonSuggestionResponseDto` — interface, line 10497
 - `export type LessonFigureStatus = "shown" | "failed" | "withheld" | "unavailable"` — type, line 10507
 - `export type LessonFeedEntryDto = |` — type, line 10509
-- `export interface LessonViewDto` — interface, line 10529
-- `export interface LessonProbeDto` — interface, line 10564
-- `export interface LessonGoalDto` — interface, line 10574
-- `export interface OpenLessonDto` — interface, line 10585
-- `export interface LessonSummaryDto` — interface, line 10594
-- `export interface FollowAlongDto` — interface, line 10613
-- `export interface VideoChapterDto` — interface, line 10632
-- `export interface ChaptersJobDto` — interface, line 10648
-- `export interface LessonActivityIntervalDto` — interface, line 10659
-- `export interface RouterDecisionDto` — interface, line 10671
-- `export interface FollowupDto` — interface, line 10685
-- `export type HypothesisMark = "my_gap" | "partly" | "not_it"` — type, line 10699
-- `export interface HypothesisMarksDto` — interface, line 10701
-- `export interface FollowupNextDto` — interface, line 10713
-- `export type ContentRefDto = |` — type, line 10725
-- `export type PadStackEntryDto = Extract<ContentRefDto,` — type, line 10739
-- `export type CompanionDock = "br" | "bl" | "right" | "cb"` — type, line 10740
-- `export type DeskWindowKind = ContentRefDto["kind"] | "pad_stack"` — type, line 10741
-- `export interface DeskWindowDto` — interface, line 10743
-- `export interface DeskDto` — interface, line 10758
-- `export interface DeskStateDto` — interface, line 10771
-- `export type DeskOpDto = DeskCoreOpDto | DeskMembershipOpDto` — type, line 10781
-- `export type DeskCoreOpDto = DeskOpBase & ( |` — type, line 10782
-- `export type DeskMembershipOpDto = DeskOpBase & ( |` — type, line 10810
-- `export type WriteOpResultDto = |` — type, line 10816
-- `export interface DeskApplyInput` — interface, line 10829
-- `export interface DeskApplyDto` — interface, line 10830
-- `export type PadKind = "running" | "named" | "problem" | "ink" | "lesson_additions"` — type, line 10837
-- `export type PadBlockKind = "text" | "note" | "source_quote" | "source_piece" | "tutor_quote" | "figure" | "sketch" | "cell" | "ink" | "lifted" | "check_cell"` — type, line 10838
-- `export type PadProvenance = "learner" | "source" | "tutor" | "learnloop" | "ink_transcription" | "learner_correction"` — type, line 10840
-- `export interface PadDto` — interface, line 10842
-- `export interface PadBlockDto` — interface, line 10855
-- `export interface PadBlockSubmissionDto` — interface, line 10870
-- `export interface PadAnchorDto` — interface, line 10881
-- `export interface PadViewDto` — interface, line 10897
-- `export interface PadListDto` — interface, line 10898
-- `export type PadOpDto = |` — type, line 10900
-- `export interface PadApplyInput` — interface, line 10928
-- `export interface PadApplyDto` — interface, line 10929
-- `export type PadSubmitAs = "attempt" | "teach_back"` — type, line 10938
-- `export interface PadSubmitBlockInput` — interface, line 10940
-- `export interface PadSubmitBlockDto` — interface, line 10957
-- `export interface MenuObjectInput` — interface, line 10977
-- `export interface PassagePromotedInput extends MenuObjectInput` — interface, line 10994
-- `export interface PromotedRowDto` — interface, line 11000
-- `export interface PassagePromotedDto` — interface, line 11021
-- `export interface PromotedJobDto` — interface, line 11039
-- `export interface PassageKnowsDto` — interface, line 11053
-- `export interface PassageContentDto` — interface, line 11061
-- `export type ProposalLabel = "opened" | "not_this" | "dismiss" | "ignored"` — type, line 11072
-- `export interface PadProposalDto` — interface, line 11074
-- `export interface PadProposalsDto` — interface, line 11091
-- `export interface ProposalLabelInput` — interface, line 11093
-- `export interface PadDrainDto` — interface, line 11100
-- `export type CarriedState = "carried" | "fruitful" | "not_now" | "let_go"` — type, line 11108
-- `export interface CarriedQuestionDto` — interface, line 11110
-- `export interface CarryInput` — interface, line 11126
-- `export interface CarriedMarkInput` — interface, line 11136
-- `export interface CarriedListDto` — interface, line 11145
-- `export type AnchorQuality = "exact_selection" | "citation" | "source_context" | "unanchored"` — type, line 11153
-- `export type SpanAlias = "exact" | "needs_reanchor"` — type, line 11155
-- `export interface PassageUnionSpanDto` — interface, line 11157
-- `export interface PassageUnionDto` — interface, line 11181
-- `export type PassageUnionInput = ( |` — type, line 11189
-- `export interface CompanionExchangeDto` — interface, line 11198
-- `export interface CompanionHistoryDto` — interface, line 11214
-- `export interface ChecksDueDto` — interface, line 11223
-- `export interface CheckVisibleDto` — interface, line 11236
-- `export type CheckVeilRefDto = Record<string, unknown> &` — type, line 11246
-- `export interface CheckPromptDto` — interface, line 11250
-- `export interface CheckCardDto` — interface, line 11261
-- `export interface CheckProtectReplyDto` — interface, line 11289
-- `export interface CheckExposeReplyDto` — interface, line 11296
-- `export type CheckExposureKind = "opened_veil" | "navigated" | "help" | "left"` — type, line 11300
-- `export type CheckSubmitDto = Record<string, unknown> &` — type, line 11303
-- `export type CompanionAskSurface = "desk" | "reader" | "lesson" | "notebook"` — type, line 11313
-- `export interface CompanionAskInput extends ReaderAskInput` — interface, line 11317
-- `export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired"` — type, line 11336
-- `export interface PolledJobErrorDto` — interface, line 11338
-- `export interface CompanionAskJobDto` — interface, line 11346
-- `export type SearchScope = "sources" | "passages" | "notes" | "pads" | "threads" | "exchanges"` — type, line 11375
-- `export interface SearchEverythingInput` — interface, line 11377
-- `export interface SearchRowBase` — interface, line 11387
-- `export interface SearchSourceRowDto extends SearchRowBase` — interface, line 11393
-- `export interface SearchPassageRowDto extends SearchRowBase` — interface, line 11397
-- `export type SearchNoteRowDto = SearchRowBase & ( |` — type, line 11401
-- `export interface SearchPadRowDto extends SearchRowBase` — interface, line 11408
-- `export interface SearchThreadRowDto extends SearchRowBase` — interface, line 11413
-- `export interface SearchExchangeRowDto extends SearchRowBase` — interface, line 11417
-- `export interface SearchGroupDto` — interface, line 11422
-- `export interface SearchEverythingDto` — interface, line 11439
-- `export interface SearchJobDto` — interface, line 11452
-- `export type NotebookOwner = `pad:$` — type, line 11467
-- `export interface NotebookOpenInput` — interface, line 11469
-- `export type NotebookSessionState = "starting" | "ready" | "restarting" | "stopping" | "stopped" | "failed"` — type, line 11477
-- `export interface NotebookSessionDto` — interface, line 11479
-- `export interface NotebookLessonDto` — interface, line 11506
-- `export interface NotebookCellRunDto` — interface, line 11512
-- `export interface NotebookCellInput` — interface, line 11518
-- `export interface NotebookReleaseDto` — interface, line 11523
-- `export interface NotebookRunCellsDto` — interface, line 11529
-- `export interface DeliverablePathViewDto` — interface, line 11540
-- `export type GoalLensStatus = DeliverablePathViewDto["status"] | "not_a_deliverable"` — type, line 11563
-- `export interface GoalLensGoalDto` — interface, line 11565
-- `export type GoalLensDepth = ReadingPathDepth` — type, line 11577
-- `export interface GoalSectionRefDto` — interface, line 11580
-- `export interface GoalBandLoDto` — interface, line 11589
-- `export interface GoalChoicesDto` — interface, line 11607
-- `export interface GoalBandDto` — interface, line 11613
-- `export type GoalLensInput = |` — type, line 11649
-- `export type GoalLensLevel = "core" | "supporting" | "later" | "already_shown" | "skippable" | "partial" | "unmapped"` — type, line 11654
-- `export type GoalLensReasonKey = | "primary" | "prerequisite" | "alternate" | "another_treatment" | "applies" | "mentions" | "learner_about" | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "n…` — type, line 11656
-- `export interface GoalLensSectionDto` — interface, line 11662
-- `export interface GoalLensDto` — interface, line 11692
-- `export interface GoalSectionChoiceInput` — interface, line 11706
-- `export interface GoalSectionChoiceDto` — interface, line 11715
-- `export interface InkStrokeDto` — interface, line 11725
-- `export type InkOwnerDto = |` — type, line 11732
-- `export interface InkEraseInput` — interface, line 11738
-- `export interface InkEraseDto` — interface, line 11747
-- `export interface InkSaveInput` — interface, line 11754
-- `export interface InkSaveDto` — interface, line 11766
-- `export type InkConfidenceLabel = "may_be_wrong" | "nothing_read"` — type, line 11775
-- `export interface InkOwnerViewDto` — interface, line 11777
-- `export interface InkListDto` — interface, line 11800
-- `export interface InkReadingDto` — interface, line 11807
-- `export interface InkTranscribeJobDto` — interface, line 11826
+- `export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed"` — type, line 10528
+- `export interface LessonDelayedCheckDto` — interface, line 10532
+- `export interface LessonViewDto` — interface, line 10542
+- `export interface LessonProbeDto` — interface, line 10577
+- `export interface LessonGoalDto` — interface, line 10587
+- `export interface OpenLessonDto` — interface, line 10598
+- `export interface LessonSummaryDto` — interface, line 10607
+- `export interface FollowAlongDto` — interface, line 10626
+- `export interface VideoChapterDto` — interface, line 10645
+- `export interface ChaptersJobDto` — interface, line 10661
+- `export interface LessonActivityIntervalDto` — interface, line 10672
+- `export interface RouterDecisionDto` — interface, line 10684
+- `export interface FollowupDto` — interface, line 10698
+- `export type HypothesisMark = "my_gap" | "partly" | "not_it"` — type, line 10712
+- `export interface HypothesisMarksDto` — interface, line 10714
+- `export interface FollowupNextDto` — interface, line 10726
+- `export type ContentRefDto = |` — type, line 10738
+- `export type PadStackEntryDto = Extract<ContentRefDto,` — type, line 10752
+- `export type CompanionDock = "br" | "bl" | "right" | "cb"` — type, line 10753
+- `export type DeskWindowKind = ContentRefDto["kind"] | "pad_stack"` — type, line 10754
+- `export interface DeskWindowDto` — interface, line 10756
+- `export interface DeskDto` — interface, line 10771
+- `export interface DeskStateDto` — interface, line 10784
+- `export type DeskOpDto = DeskCoreOpDto | DeskMembershipOpDto` — type, line 10794
+- `export type DeskCoreOpDto = DeskOpBase & ( |` — type, line 10795
+- `export type DeskMembershipOpDto = DeskOpBase & ( |` — type, line 10823
+- `export type WriteOpResultDto = |` — type, line 10829
+- `export interface DeskApplyInput` — interface, line 10842
+- `export interface DeskApplyDto` — interface, line 10843
+- `export type PadKind = "running" | "named" | "problem" | "ink" | "lesson_additions"` — type, line 10850
+- `export type PadBlockKind = "text" | "note" | "source_quote" | "source_piece" | "tutor_quote" | "figure" | "sketch" | "cell" | "ink" | "lifted" | "check_cell"` — type, line 10851
+- `export type PadProvenance = "learner" | "source" | "tutor" | "learnloop" | "ink_transcription" | "learner_correction"` — type, line 10853
+- `export interface PadDto` — interface, line 10855
+- `export interface PadBlockDto` — interface, line 10868
+- `export interface PadBlockSubmissionDto` — interface, line 10883
+- `export interface PadAnchorDto` — interface, line 10894
+- `export interface PadViewDto` — interface, line 10910
+- `export interface PadListDto` — interface, line 10911
+- `export type PadOpDto = |` — type, line 10913
+- `export interface PadApplyInput` — interface, line 10941
+- `export interface PadApplyDto` — interface, line 10942
+- `export type PadSubmitAs = "attempt" | "teach_back"` — type, line 10951
+- `export interface PadSubmitBlockInput` — interface, line 10953
+- `export interface PadSubmitBlockDto` — interface, line 10970
+- `export interface MenuObjectInput` — interface, line 10990
+- `export interface PassagePromotedInput extends MenuObjectInput` — interface, line 11007
+- `export interface PromotedRowDto` — interface, line 11013
+- `export interface PassagePromotedDto` — interface, line 11034
+- `export interface PromotedJobDto` — interface, line 11052
+- `export interface PassageKnowsDto` — interface, line 11066
+- `export interface PassageContentDto` — interface, line 11074
+- `export type ProposalLabel = "opened" | "not_this" | "dismiss" | "ignored"` — type, line 11085
+- `export interface PadProposalDto` — interface, line 11087
+- `export interface PadProposalsDto` — interface, line 11104
+- `export interface ProposalLabelInput` — interface, line 11106
+- `export interface PadDrainDto` — interface, line 11113
+- `export type CarriedState = "carried" | "fruitful" | "not_now" | "let_go"` — type, line 11121
+- `export interface CarriedQuestionDto` — interface, line 11123
+- `export interface CarryInput` — interface, line 11139
+- `export interface CarriedMarkInput` — interface, line 11149
+- `export interface CarriedListDto` — interface, line 11158
+- `export type AnchorQuality = "exact_selection" | "citation" | "source_context" | "unanchored"` — type, line 11166
+- `export type SpanAlias = "exact" | "needs_reanchor"` — type, line 11168
+- `export interface PassageUnionSpanDto` — interface, line 11170
+- `export interface PassageUnionDto` — interface, line 11194
+- `export type PassageUnionInput = ( |` — type, line 11202
+- `export interface CompanionExchangeDto` — interface, line 11211
+- `export interface CompanionHistoryDto` — interface, line 11227
+- `export interface ChecksDueDto` — interface, line 11236
+- `export interface CheckVisibleDto` — interface, line 11249
+- `export type CheckVeilRefDto = Record<string, unknown> &` — type, line 11259
+- `export interface CheckPromptDto` — interface, line 11263
+- `export interface CheckCardDto` — interface, line 11274
+- `export interface CheckProtectReplyDto` — interface, line 11302
+- `export interface CheckExposeReplyDto` — interface, line 11309
+- `export type CheckExposureKind = "opened_veil" | "navigated" | "help" | "left"` — type, line 11313
+- `export type CheckSubmitDto = Record<string, unknown> &` — type, line 11316
+- `export type CompanionAskSurface = "desk" | "reader" | "lesson" | "notebook"` — type, line 11326
+- `export interface CompanionAskInput extends ReaderAskInput` — interface, line 11330
+- `export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired"` — type, line 11349
+- `export interface PolledJobErrorDto` — interface, line 11351
+- `export interface CompanionAskJobDto` — interface, line 11359
+- `export type SearchScope = "sources" | "passages" | "notes" | "pads" | "threads" | "exchanges"` — type, line 11388
+- `export interface SearchEverythingInput` — interface, line 11390
+- `export interface SearchRowBase` — interface, line 11400
+- `export interface SearchSourceRowDto extends SearchRowBase` — interface, line 11406
+- `export interface SearchPassageRowDto extends SearchRowBase` — interface, line 11410
+- `export type SearchNoteRowDto = SearchRowBase & ( |` — type, line 11414
+- `export interface SearchPadRowDto extends SearchRowBase` — interface, line 11421
+- `export interface SearchThreadRowDto extends SearchRowBase` — interface, line 11426
+- `export interface SearchExchangeRowDto extends SearchRowBase` — interface, line 11430
+- `export interface SearchGroupDto` — interface, line 11435
+- `export interface SearchEverythingDto` — interface, line 11452
+- `export interface SearchJobDto` — interface, line 11465
+- `export type NotebookOwner = `pad:$` — type, line 11480
+- `export interface NotebookOpenInput` — interface, line 11482
+- `export type NotebookSessionState = "starting" | "ready" | "restarting" | "stopping" | "stopped" | "failed"` — type, line 11490
+- `export interface NotebookSessionDto` — interface, line 11492
+- `export interface NotebookLessonDto` — interface, line 11519
+- `export interface NotebookCellRunDto` — interface, line 11525
+- `export interface NotebookCellInput` — interface, line 11531
+- `export interface NotebookReleaseDto` — interface, line 11536
+- `export interface NotebookRunCellsDto` — interface, line 11542
+- `export interface DeliverablePathViewDto` — interface, line 11553
+- `export type GoalLensStatus = DeliverablePathViewDto["status"] | "not_a_deliverable"` — type, line 11576
+- `export interface GoalLensGoalDto` — interface, line 11578
+- `export type GoalLensDepth = ReadingPathDepth` — type, line 11590
+- `export interface GoalSectionRefDto` — interface, line 11593
+- `export interface GoalBandLoDto` — interface, line 11602
+- `export interface GoalChoicesDto` — interface, line 11620
+- `export interface GoalBandDto` — interface, line 11626
+- `export type GoalLensInput = |` — type, line 11662
+- `export type GoalLensLevel = "core" | "supporting" | "later" | "already_shown" | "skippable" | "partial" | "unmapped"` — type, line 11667
+- `export type GoalLensReasonKey = | "primary" | "prerequisite" | "alternate" | "another_treatment" | "applies" | "mentions" | "learner_about" | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "n…` — type, line 11669
+- `export interface GoalLensSectionDto` — interface, line 11675
+- `export interface GoalLensDto` — interface, line 11705
+- `export interface GoalSectionChoiceInput` — interface, line 11719
+- `export interface GoalSectionChoiceDto` — interface, line 11728
+- `export interface InkStrokeDto` — interface, line 11738
+- `export type InkOwnerDto = |` — type, line 11745
+- `export interface InkEraseInput` — interface, line 11751
+- `export interface InkEraseDto` — interface, line 11760
+- `export interface InkSaveInput` — interface, line 11767
+- `export interface InkSaveDto` — interface, line 11779
+- `export type InkConfidenceLabel = "may_be_wrong" | "nothing_read"` — type, line 11788
+- `export interface InkOwnerViewDto` — interface, line 11790
+- `export interface InkListDto` — interface, line 11813
+- `export interface InkReadingDto` — interface, line 11820
+- `export interface InkTranscribeJobDto` — interface, line 11839
 
 ## Internal implementation anchors
 
 - `interface KnowledgeFacetPointBase` — interface, line 546
-- `type DeskOpBase =` — type, line 10779
+- `type DeskOpBase =` — type, line 10792
 
 ## Who imports or calls it
 
@@ -1143,7 +1145,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/KnowledgeStrataView|src/screens/KnowledgeStrataView.tsx]] — import-or-re-export: `KnowledgeMapHistory`, `KnowledgeMapPoint`; references `KnowledgeMapHistory`, `KnowledgeMapPoint`
 - [[Reference/Desktop/TypeScript/screens/KnowledgeTerrainView|src/screens/KnowledgeTerrainView.tsx]] — import-or-re-export: `CapabilityArcStatus`, `KnowledgeFacetField`, `KnowledgeFacetPoint`; references `CapabilityArcStatus`, `KnowledgeFacetField`, `KnowledgeFacetPoint`
 - [[Reference/Desktop/TypeScript/screens/KnowledgeWellView|src/screens/KnowledgeWellView.tsx]] — import-or-re-export: `DecayPressureDto`, `KnowledgeFacetField`, `KnowledgeFacetPoint`; references `DecayPressureDto`, `KnowledgeFacetField`, `KnowledgeFacetPoint`
-- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `FigureViewDto`, `LessonFeedEntryDto`, `LessonFigureStatus`, `LessonGoalDto`, `LessonTurnInput`, `LessonViewDto`; references `FigureViewDto`, `LessonFeedEntryDto`, `LessonFigureStatus`, `LessonGoalDto`, `LessonTurnInput`, `LessonViewDto`
+- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `FigureViewDto`, `LessonDelayedCheckDto`, `LessonFeedEntryDto`, `LessonFigureStatus`, `LessonGoalDto`, `LessonTurnInput`, `LessonViewDto`; references `FigureViewDto`, `LessonDelayedCheckDto`, `LessonFeedEntryDto`, `LessonFigureStatus`, `LessonGoalDto`, `LessonTurnInput`, `LessonViewDto`
 - [[Reference/Desktop/TypeScript/screens/LibraryPlace|src/screens/LibraryPlace.tsx]] — import-or-re-export: `AiConnectionDto`, `PendingAddDto`, `SourceActionConfirmationDto`, `SourceActionKind`, `SourceLibraryCard`; references `AiConnectionDto`, `PendingAddDto`, `SourceActionConfirmationDto`, `SourceActionKind`, `SourceLibraryCard`
 - [[Reference/Desktop/TypeScript/screens/LibraryScreen|src/screens/LibraryScreen.tsx]] — import-or-re-export: `CoverageRollupDto`, `ProposalBatchDto`, `ProposalItemDto`, `ProposalsSnapshot`, `SourceSetSummaryDto`, `VaultFileContent`, `VaultTreeNode`, `VaultTreeSnapshot`; references `CoverageRollupDto`, `ProposalBatchDto`, `ProposalItemDto`, `ProposalsSnapshot`, `SourceSetSummaryDto`, `VaultFileContent`, `VaultTreeNode`, `VaultTreeSnapshot`
 - [[Reference/Desktop/TypeScript/screens/MaintenanceScreen|src/screens/MaintenanceScreen.tsx]] — import-or-re-export: `AmbiguousEdgeDirectionDetail`, `AppendResultDto`, `ConflictResolutionKind`, `EdgeDirectionResolution`, `ExamReadinessReportDto`, `GenerateCommissioningPracticeResult`, `MaintenanceNoticeDto`, `MaintenanceSeverity`, `MeasurementHealthDto`, `RestructureRequestDetail`, `SourceConflictDto`, `SourceSetSummaryDto`; references `AmbiguousEdgeDirectionDetail`, `AppendResultDto`, `ConflictResolutionKind`, `EdgeDirectionResolution`, `ExamReadinessReportDto`, `GenerateCommissioningPracticeResult`, `MaintenanceNoticeDto`, `MaintenanceSeverity`, `MeasurementHealthDto`, `RestructureRequestDetail`, `SourceConflictDto`, `SourceSetSummaryDto`

@@ -44,7 +44,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/241_followup_generate_serve.sql`.
-- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`, `278_teacher_te6_delayed_generated.sql`.
+- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`, `279_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -105,6 +105,7 @@ None found by exact static reference scan.
 
 - `tests/followup_migration_helpers.py`
 - `tests/teacher_te2_migration_helpers.py`
+- `tests/teacher_te6_helpers.py`
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_followup_authoring_retry.py`
 - `tests/test_goal_series.py`
