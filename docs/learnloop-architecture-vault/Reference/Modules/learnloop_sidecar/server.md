@@ -205,6 +205,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_open_rpc_records_nothing_with_the_switches_off`
 - [tests/test_teacher_from_check.py](../../../../../tests/test_teacher_from_check.py) — direct import
   - `test_the_stop_reports_its_episode_and_a_real_decision_reads_as_topic_words`
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
+- [tests/test_teacher_te6_published_doors.py](../../../../../tests/test_teacher_te6_published_doors.py) — direct import
 - [tests/test_ux_phase1_first_run.py](../../../../../tests/test_ux_phase1_first_run.py) — direct import
 - [tests/test_version_floor.py](../../../../../tests/test_version_floor.py) — direct import
 - [tests/test_writer_fence_recovery.py](../../../../../tests/test_writer_fence_recovery.py) — direct import

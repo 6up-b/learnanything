@@ -177,6 +177,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_generated_check_is_committed_at_landing_written_screened_at_close_and_ready`
 - [tests/test_teacher_te6_job_handoffs.py](../../../../../../tests/test_teacher_te6_job_handoffs.py) — direct import
   - `test_an_admitted_question_left_unscreened_is_screened_without_another_author_call`
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
+  - `test_a_retry_that_read_the_check_before_the_close_never_screens_it_again`
 
 ## Modification guidance
 

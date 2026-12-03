@@ -321,7 +321,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
-- [tests/test_teacher_te6_review_round3.py](../../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
 - [tests/test_ux_phase2_error_type_proposals.py](../../../../../../tests/test_ux_phase2_error_type_proposals.py) — direct import
 
 ## Modification guidance

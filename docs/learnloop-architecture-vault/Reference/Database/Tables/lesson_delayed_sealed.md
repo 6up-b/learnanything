@@ -116,8 +116,9 @@ None found by exact static reference scan.
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_lesson_delayed_sealed_census.py`
+- `tests/test_teacher_te6_delayed_check_walk.py`
 - `tests/test_teacher_te6_delayed_evidence.py`
-- `tests/test_teacher_te6_sealed_walk.py`
+- `tests/test_teacher_te6_opaque_metadata.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

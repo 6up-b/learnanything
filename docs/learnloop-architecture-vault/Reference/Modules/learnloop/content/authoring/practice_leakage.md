@@ -178,7 +178,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_distinctive_is_read_from_the_vaults_own_items_and_readable_passages`
   - `test_the_matcher_reads_both_items_as_withheld_questions`
   - `test_unreadable_protection_fails_closed`
-- [tests/test_teacher_te6_sealed_walk.py](../../../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 
 ## Modification guidance
 

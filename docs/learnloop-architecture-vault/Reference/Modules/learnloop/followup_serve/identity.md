@@ -139,12 +139,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/goals/exam_pool|learnloop.goals.exam_pool]] — imports `generated_probe_ids`; statically calls `generated_probe_ids`
 - [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]] — imports `LESSON_DELAYED_SOURCE`, `ids_of_source`; statically calls `ids_of_source`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; statically calls `closed_probe_ids`, `withdraw`
-- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `item_revision`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `item_revision`, `withdraw`
 - [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `generated_probe_ids`; statically calls `generated_probe_ids`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `LESSON_DELAYED_SOURCE`, `door_sets`, `generated_probe_ids`, `ids_of_source`; statically calls `door_sets`, `generated_probe_ids`, `ids_of_source`
 - [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]] — imports `closed_probe_ids`; statically calls `closed_probe_ids`
 - [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]] — imports `closed_probe_ids`; statically calls `closed_probe_ids`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `claim_serve`, `retire`
+- [[Reference/Modules/learnloop_sidecar/delayed_check_doors|learnloop_sidecar.delayed_check_doors]] — imports `module`
 - [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `GENERATED_PROBE_RESERVED`, `module`, `served_elsewhere`; statically calls `is_generated_probe`, `served_elsewhere`
 - [[Reference/Modules/learnloop_sidecar/handlers/inspector|learnloop_sidecar.handlers.inspector]] — imports `module`; statically calls `door_sets`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `module`; statically calls `served_elsewhere`
@@ -171,7 +172,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]], [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] and 18 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]], [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] and 19 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -280,13 +281,18 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_withdrawn_check_stays_unreadable_by_a_sessionless_read`
   - `test_an_answered_check_is_feedback_on_every_read_and_never_practice_again`
   - `test_the_inspector_neither_shows_nor_suggests_a_reserved_check`
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
   - `test_an_exposure_since_it_was_ready_withdraws_it_unserved`
   - `test_before_its_date_it_is_sealed_and_no_build_publishes_it`
   - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`
-- [tests/test_teacher_te6_review_round3.py](../../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+- [tests/test_teacher_te6_published_doors.py](../../../../../../tests/test_teacher_te6_published_doors.py) — direct import
+  - `test_a_sidecar_method_that_would_show_or_send_it_is_refused`
+  - `test_once_answered_the_tutor_and_ad_see_it_again`
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
+  - `test_a_recorded_exposure_holds_in_the_answers_transaction`
 
 ## Modification guidance
 

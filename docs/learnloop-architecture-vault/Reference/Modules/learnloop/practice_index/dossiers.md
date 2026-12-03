@@ -187,7 +187,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_metered_timeout_sends_no_request_the_caps_did_not_admit`
   - `test_a_metered_transport_that_cannot_bound_requests_fails_closed`
   - `test_each_metered_retry_is_admitted_and_charged_separately`
-- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 
 ## Modification guidance
 

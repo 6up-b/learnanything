@@ -177,6 +177,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_correction_names_only_the_first_failing_predicate`
   - `test_without_a_contract_an_operation_and_its_receipt_are_as_before`
 - [tests/test_structured_transport_parity.py](../../../../../../tests/test_structured_transport_parity.py) — direct import
+- [tests/test_teacher_te6_author_failures.py](../../../../../../tests/test_teacher_te6_author_failures.py) — direct import
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import
   - `test_a_decider_cancellation_in_misconception_matching_never_reaches_the_llm`
   - `test_misconception_match`

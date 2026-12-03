@@ -187,7 +187,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_retention_reads_the_pfc_flag_as_informational`
 - [tests/test_table_roles.py](../../../../../../tests/test_table_roles.py) — direct import
   - `test_the_role_consumers_treat_compat_and_workflow_alike`
-- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 
 ## Modification guidance
 

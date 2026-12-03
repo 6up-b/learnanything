@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_serve/publish.py](../../../../../../src/learnloop/followup_serve/publish.py) |
-| Source lines | 57 |
+| Source lines | 61 |
 | Owning package | [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `register_parked(repository: Repository, *, family: Mapping[str, Any], revision: str, source: str, workflow_id: str | None=None, episode_id: str | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 20) — The identity and the parking family link, in the caller's transaction (or one of their own).
-- `write_parked_file(vault: Any, repository: Repository, payload: Mapping[str, Any], *, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 31) — The item's file and its inactive state row, stamped with the content hash state sync would stamp (so a rebuild reproduces the row).
-- `publish_parked(vault: Any, repository: Repository, payload: Mapping[str, Any], *, family: Mapping[str, Any], revision: str, source: str, workflow_id: str | None=None, episode_id: str | None=None, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 47) — Identity and family link, then the file (FG1's mint).
+- `write_parked_file(vault: Any, repository: Repository, payload: Mapping[str, Any], *, clock: Clock | None=None, from_snapshot: bool=False) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 31) — The item's file and its inactive state row, stamped with the content hash state sync would stamp (so a rebuild reproduces the row).
+- `publish_parked(vault: Any, repository: Repository, payload: Mapping[str, Any], *, family: Mapping[str, Any], revision: str, source: str, workflow_id: str | None=None, episode_id: str | None=None, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 51) — Identity and family link, then the file (FG1's mint).
 
 ### Explicit exports
 
@@ -107,12 +107,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/ih2_lessons_compete_helpers.py](../../../../../../tests/ih2_lessons_compete_helpers.py) — imports consumer [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]]
-- [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — imports consumer [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]]
-- [tests/test_followup_reserved_only.py](../../../../../../tests/test_followup_reserved_only.py) — imports consumer [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]]
-- [tests/test_teacher_te6_content_access.py](../../../../../../tests/test_teacher_te6_content_access.py) — imports consumer [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]]
+- [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
+  - `test_a_lost_file_is_not_repaired_once_the_check_is_exposed`
+  - `test_one_checks_publication_failure_never_stops_today`
 
 ## Modification guidance
 

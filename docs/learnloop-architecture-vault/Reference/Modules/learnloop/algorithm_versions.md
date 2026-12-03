@@ -988,7 +988,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_below_the_tag_nothing_is_drawn_and_the_receipt_is_the_predecessors`
 - [tests/test_teacher_te6_job_handoffs.py](../../../../../tests/test_teacher_te6_job_handoffs.py) — direct import
   - `test_a_node_landed_before_the_upgrade_keeps_its_predecessors_allocation`
-- [tests/test_teacher_te6_review_round3.py](../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_an_inline_check_answered_after_the_upgrade_keeps_the_predecessors_allocation`
 - [tests/test_tier1_decider.py](../../../../../tests/test_tier1_decider.py) — direct import
   - `test_serving_judgments_follow_their_switches_and_the_router_is_never_tier1`

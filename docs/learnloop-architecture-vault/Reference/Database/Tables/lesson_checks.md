@@ -131,7 +131,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_te2log_episodes.py`
 - `tests/test_teacher_te5_grade_curves.py`
 - `tests/test_teacher_te6_delayed_evidence.py`
-- `tests/test_teacher_te6_review_round3.py`
+- `tests/test_teacher_te6_retry_and_exposure.py`
 - `tests/test_writer_fence.py`
 - `tests/test_writer_fence_recovery.py`
 - `tests/test_writer_fence_scopes.py`

@@ -113,7 +113,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_practice_index_dossiers.py](../../../../../../tests/test_practice_index_dossiers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
 - [tests/test_practice_index_find.py](../../../../../../tests/test_practice_index_find.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
 - [tests/test_practice_index_paid.py](../../../../../../tests/test_practice_index_paid.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
-- [tests/test_teacher_te6_sealed_walk.py](../../../../../../tests/test_teacher_te6_sealed_walk.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
 - [tests/test_mcp_c1a_review.py](../../../../../../tests/test_mcp_c1a_review.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
 - [tests/test_source_retrieval_guards.py](../../../../../../tests/test_source_retrieval_guards.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]

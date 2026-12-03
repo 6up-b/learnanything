@@ -117,10 +117,10 @@ None found by exact static reference scan.
 - `tests/test_teacher_exam_question_guard.py`
 - `tests/test_teacher_te2_migration.py`
 - `tests/test_teacher_te2_probes.py`
+- `tests/test_teacher_te6_author_failures.py`
 - `tests/test_teacher_te6_delayed_evidence.py`
 - `tests/test_teacher_te6_delayed_generated.py`
 - `tests/test_teacher_te6_job_handoffs.py`
-- `tests/test_teacher_te6_review_round3.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

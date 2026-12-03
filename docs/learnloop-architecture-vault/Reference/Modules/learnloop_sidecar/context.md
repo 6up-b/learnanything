@@ -703,7 +703,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_without_the_decision_log_the_desktop_config_has_no_suggestions`
 - [tests/test_teacher_te2_sidecar.py](../../../../../tests/test_teacher_te2_sidecar.py) — direct import
   - `test_the_config_carries_the_te2_key_with_lessons`
-- [tests/test_teacher_te6_sealed_walk.py](../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
+- [tests/test_teacher_te6_published_doors.py](../../../../../tests/test_teacher_te6_published_doors.py) — direct import
 - [tests/test_upgrades.py](../../../../../tests/test_upgrades.py) — direct import
 - [tests/test_ux11_html_extraction.py](../../../../../tests/test_ux11_html_extraction.py) — direct import
 - [tests/test_ux2_source_macros.py](../../../../../tests/test_ux2_source_macros.py) — direct import

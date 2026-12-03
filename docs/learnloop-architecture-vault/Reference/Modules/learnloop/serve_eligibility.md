@@ -272,7 +272,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f3_a_cold_check_is_never_served_on_an_item_practised_since_it_was_set`
   - `test_f3_a_delayed_open_and_submit_after_a_withdrawing_build_are_plain_practice`
   - `test_f5_a_withdrawal_racing_a_consume_leaves_the_consume_time_disposition_free`
-- [tests/test_teacher_te6_review_round3.py](../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
+  - `test_a_recorded_exposure_holds_in_the_answers_transaction`
 
 ## Modification guidance
 

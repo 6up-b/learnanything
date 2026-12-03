@@ -189,8 +189,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_exposure_since_it_was_ready_withdraws_it_unserved`
 - [tests/test_teacher_te6_lifecycle.py](../../../../../../tests/test_teacher_te6_lifecycle.py) — direct import
   - `test_an_exposure_is_recorded_by_the_worker_and_delivery_stops_counting_it_pending`
-- [tests/test_teacher_te6_review_round3.py](../../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+- [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
+  - `test_a_recorded_exposure_holds_in_the_answers_transaction`
   - `test_exposure_while_the_lesson_is_open_is_cumulative_over_the_window`
   - `test_one_small_reveal_while_the_lesson_is_open_does_not_expose_it`
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import

@@ -16,6 +16,8 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/241_followup_generate_serve.sql"
+  - "src/learnloop/adaptive_difficulty/column_classes.py"
+  - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/followup_serve.py"
   - "src/learnloop/followup_serve/delayed_access.py"
   - "src/learnloop/followup_serve/identity.py"
@@ -115,6 +117,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_te2_review_fixes.py`
 - `tests/test_teacher_te6_delayed_evidence.py`
 - `tests/test_teacher_te6_delayed_generated.py`
+- `tests/test_teacher_te6_publication.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

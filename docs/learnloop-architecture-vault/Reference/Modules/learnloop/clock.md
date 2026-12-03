@@ -2358,8 +2358,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_delivery_reader_pools_generated_checks_apart`
 - [tests/test_teacher_te6_lifecycle.py](../../../../../tests/test_teacher_te6_lifecycle.py) — direct import
   - `test_an_exposure_is_recorded_by_the_worker_and_delivery_stops_counting_it_pending`
-- [tests/test_teacher_te6_review_round3.py](../../../../../tests/test_teacher_te6_review_round3.py) — direct import
+- [tests/test_teacher_te6_publication.py](../../../../../tests/test_teacher_te6_publication.py) — direct import
+  - `test_a_check_whose_learning_object_left_the_vault_is_missing_and_today_still_builds`
+  - `test_a_lost_file_is_not_repaired_once_the_check_is_exposed`
+  - `test_an_exposure_recorded_after_the_build_read_the_check_is_never_published_over`
+  - `test_an_exposure_recorded_after_the_claim_keeps_the_file_unwritten`
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
+  - `test_a_recorded_exposure_holds_in_the_answers_transaction`
 - [tests/test_today_headline.py](../../../../../tests/test_today_headline.py) — direct import
   - `test_a_blueprint_lo_with_an_integration_gap_is_learning`
 - [tests/test_today_surfaces.py](../../../../../tests/test_today_surfaces.py) — direct import

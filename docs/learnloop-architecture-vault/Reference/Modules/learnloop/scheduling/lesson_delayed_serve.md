@@ -47,24 +47,33 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py) |
-| Source lines | 84 |
+| Source lines | 152 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 23) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
+- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 31) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
+- `unpublishable(vault: Any, payload: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 81) — Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or None.
+
+### Module constants
+
+- `LOG` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 28)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `publish_due`
+- `unpublishable`
 
 ## Internal implementation anchors
 
-- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, content: dict[str, Any], *, session_id: str | None, version: str, clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 62)
+- `_current(repository: Any, check: LD.DelayedCheck) -> LD.DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 57)
+- `_still_ready(repository: Any, check: LD.DelayedCheck | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 61) — Ready and not withdrawn (retired, missing or exposed), as the ledgers read now.
+- `_write_event(repository: Any, check: LD.DelayedCheck, event: str, *, reason: str | None=None, detail: dict[str, Any], clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 71)
+- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None, clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 102)
 
 ## Who imports or calls it
 
@@ -79,14 +88,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/lesson_delayed_sealed|learnloop.db.stores.lesson_delayed_sealed]] — imports `module`; calls `any_sealed`, `sealed_content`
-- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `item_revision`
+- [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]] — imports `module`; calls `access`
+- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `item_revision`, `withdraw`
 - [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `register_parked`, `write_parked_file`; calls `register_parked`, `write_parked_file`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; calls `answer_after`, `checks`, `due_now`, `exposure_since`, `write_event`
+- [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `PracticeItem`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `typing`
-- Third party: none imported directly
+- Standard library: `__future__`, `logging`, `typing`
+- Third party: `pydantic`
 
 ## Larger workflow participation
 
@@ -101,20 +112,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/assumed_known_helpers.py](../../../../../../tests/assumed_known_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/daily_loop_reader_authored_practice_helpers.py](../../../../../../tests/daily_loop_reader_authored_practice_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/daily_plan_fakes.py](../../../../../../tests/daily_plan_fakes.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/due_queue_helpers.py](../../../../../../tests/due_queue_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/intent_fakes.py](../../../../../../tests/intent_fakes.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/intent_fix_round4_helpers.py](../../../../../../tests/intent_fix_round4_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/learner_pick_proposal_helpers.py](../../../../../../tests/learner_pick_proposal_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/plan_determinism_helpers.py](../../../../../../tests/plan_determinism_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/remediation_cold_retry_helpers.py](../../../../../../tests/remediation_cold_retry_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/test_ad1_migration.py](../../../../../../tests/test_ad1_migration.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
-- [tests/test_ad23_inversion.py](../../../../../../tests/test_ad23_inversion.py) — imports consumer [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]]
+- [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
 
 ## Modification guidance
 

@@ -16,6 +16,8 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/241_followup_generate_serve.sql"
+  - "src/learnloop/adaptive_difficulty/column_classes.py"
+  - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/followup_serve.py"
   - "src/learnloop/followup_serve/delayed_access.py"
   - "src/learnloop/followup_serve/identity.py"
@@ -108,6 +110,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_te2_probes.py`
 - `tests/test_teacher_te2_review_fixes.py`
 - `tests/test_teacher_te6_content_access.py`
+- `tests/test_teacher_te6_delayed_check_walk.py`
 - `tests/test_teacher_te6_delayed_doors.py`
 - `tests/test_teacher_te6_delayed_evidence.py`
 

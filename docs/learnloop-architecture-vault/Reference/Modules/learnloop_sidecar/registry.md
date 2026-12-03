@@ -50,23 +50,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py) |
-| Source lines | 36 |
+| Source lines | 55 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 14)
-- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 23)
+- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 16)
+- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 40)
 
 ### Module constants
 
-- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 20)
+- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 22)
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_item_door(name: str, handler: Handler) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 25) — ``handler`` behind the delayed-check refusal (``delayed_check_doors``): a method that takes an item id is refused a lesson's delayed check whose question no door shows yet, unless it is one of the methods open to it, before anything it does.
 
 ## Who imports or calls it
 
@@ -165,11 +165,12 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop_sidecar/delayed_check_doors|learnloop_sidecar.delayed_check_doors]] — imports `ITEM_ID_FIELDS`, `refuse_withheld_delayed_check`; calls `refuse_withheld_delayed_check`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `EmptyParams`, `ParamsModel`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `typing`
+- Standard library: `__future__`, `collections`, `dataclasses`, `functools`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -428,7 +429,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_rpcs_are_registered_desktop_only`
 - [tests/test_teacher_te2log_activity.py](../../../../../tests/test_teacher_te2log_activity.py) — direct import
   - `test_lesson_activity_is_a_desktop_only_rpc_that_records_intervals`
-- [tests/test_teacher_te6_sealed_walk.py](../../../../../tests/test_teacher_te6_sealed_walk.py) — direct import
+- [tests/test_teacher_te6_published_doors.py](../../../../../tests/test_teacher_te6_published_doors.py) — direct import
+  - `test_every_method_that_takes_an_item_is_refused_a_withheld_check_unless_reviewed`
 - [tests/test_ux_phase1_connect_ai.py](../../../../../tests/test_ux_phase1_connect_ai.py) — direct import
 - [tests/test_ux_phase1_review_fixes.py](../../../../../tests/test_ux_phase1_review_fixes.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../tests/test_ux_phase4_feedback.py) — direct import

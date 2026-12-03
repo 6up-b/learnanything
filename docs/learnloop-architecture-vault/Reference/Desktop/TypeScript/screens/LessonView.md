@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/LessonView.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonView.tsx) |
-| Source lines | 899 |
+| Source lines | 900 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -56,12 +56,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export type LessonEntry = |` — type, line 65
 - `export const PROBE_POLL_MS = DIAGNOSIS_POLL_MS` — const, line 79
-- `export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Date.now()): string` — function, line 116
-- `export type LessonFrame = "screen" | "window"` — type, line 138
-- `export interface LessonViewProps` — interface, line 140
-- `export function LessonView(` — function, line 171
-- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 761
-- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 768
+- `export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Date.now()): string` — function, line 117
+- `export type LessonFrame = "screen" | "window"` — type, line 139
+- `export interface LessonViewProps` — interface, line 141
+- `export function LessonView(` — function, line 172
+- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 762
+- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 769
 
 ## Internal implementation anchors
 
@@ -71,80 +71,80 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const day = new Date(`$` — const, line 93
 - `const days = Math.round((day.getTime() - now) / 86_400_000)` — const, line 95
 - `const MISSING_WORDS: Record<string, string> =` — const, line 101
-- `const EXPOSED_WORDS: Record<string, string> =` — const, line 110
-- `const when = dueWords(check.due, now)` — const, line 117
-- `const newSituation = check.purpose === "transfer" ? ", in a new situation" : ""` — const, line 118
-- `const windowed = frame === "window"` — const, line 185
-- `const framed = windowed ?` — const, line 187
-- `const paused = useWindowPaused()` — const, line 189
-- `const pausedRef = useRef(paused)` — const, line 190
-- `const whenLive = useWhenLive()` — const, line 192
-- `const hub = useListenerHub()` — const, line 193
-- `const mounted = useRef(true)` — const, line 197
-- `const readWhenLive = useCallback((lessonId: string)` — const, line 200
-- `const onViewRef = useRef(onView)` — const, line 201
-- `const setView = useCallback((next: LessonViewDto)` — const, line 203
-- `const onBusyRef = useRef(onBusy)` — const, line 208
-- `const lastFailure = useRef<"error" | "unavailable" | null>(null)` — const, line 222
-- `const activity = useRef<LessonActivityTracker | null>(null)` — const, line 231
-- `const run = useCallback(async (input: LessonTurnInput)` — const, line 240
-- `const next = input.action === "open" && shareOpening ? await shareOpening(()` — const, line 250
-- `const err = getCommandError(error)` — const, line 254
-- `const code = err?.code ?? ""` — const, line 255
-- `const message = err?.message ?? String(error)` — const, line 256
-- `const existing = ((err?.details ??` — const, line 257
-- `const details = (err?.details ??` — const, line 270
-- `const saved = details.lesson_id ?? details.lessonId` — const, line 271
-- `const lessonId = typeof saved === "string" && saved ? saved : input.action === "open" ? undefined : input.lessonId` — const, line 275
-- `const lessonId = recover` — const, line 296
-- `const sendShown = useCallback(async (input: LessonTurnInput, text: string, restore: (text: string)` — const, line 303
-- `const next = await run(input)` — const, line 305
-- `let cancelled = false` — let, line 311
-- `const start = ()` — const, line 312
-- `const lessonId = view?.lessonId` — const, line 340
-- `const openCheck = view?.openCheck ?? null` — const, line 341
-- `const activityLog = Boolean(view?.activityLog) && seenOpen` — const, line 346
-- `const inForeground = ()` — const, line 350
-- `const tracker = createLessonActivity(` — const, line 351
-- `const onInput = ()` — const, line 356
-- `const onForeground = ()` — const, line 357
-- `const inputs = ["keydown", "pointerdown", "wheel", "scroll"] as const` — const, line 358
-- `const removals = [ ...inputs.map((name)` — const, line 361
-- `const probe = view?.probe ?? null` — const, line 383
-- `const probeOpen = Boolean(probe && probe.status === "open" && !windowed)` — const, line 385
-- `const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)))` — const, line 386
-- `const timer = window.setTimeout(()` — const, line 395
-- `const findGoal = useCallback(async ()` — const, line 401
-- `const text = goalText.trim()` — const, line 402
-- `const found = await api.lessonGoal(` — const, line 407
-- `const startTyped = useCallback(async ()` — const, line 418
-- `const text = goalText.trim()` — const, line 419
-- `const accepted = Object.entries(addTopics).filter(([, yes])` — const, line 421
-- `const submitProbe = useCallback(async ()` — const, line 426
-- `const teachAnyway = useCallback(async ()` — const, line 432
-- `const send = useCallback(async ()` — const, line 437
-- `const text = reply.trim()` — const, line 439
-- `const submitCheck = useCallback(async ()` — const, line 444
-- `const submitPrediction = useCallback(async ()` — const, line 450
-- `const value = predictionAnswer.trim()` — const, line 452
-- `const stop = useCallback(async ()` — const, line 458
-- `const startFresh = useCallback(async ()` — const, line 464
-- `const learningObjectIds = view?.learningObjectIds ?? []` — const, line 465
-- `const feed = useMemo(()` — const, line 470
-- `const title = entry.kind === "open" ? entry.title : undefined` — const, line 475
-- `const look = windowed ? WINDOW_LOOK : SCREEN_LOOK` — const, line 476
-- `const heading = view?.goal ?? title ?? null` — const, line 477
-- `function LessonRoot(` — function, line 728
-- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 738
-- `const SCREEN_LOOK: Look =` — const, line 740
-- `const WINDOW_LOOK: Look =` — const, line 747
-- `function Prose(` — function, line 755
-- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 771
-- `function LessonFigure(` — function, line 796
-- `const shown = useMemo(()` — const, line 798
-- `const ctl = useLessonFigureCtl(shown)` — const, line 799
-- `function FeedEntry(` — function, line 803
-- `const open = item.checkRef === openCheckRef` — const, line 822
+- `const EXPOSED_WORDS: Record<string, string> =` — const, line 111
+- `const when = dueWords(check.due, now)` — const, line 118
+- `const newSituation = check.purpose === "transfer" ? ", in a new situation" : ""` — const, line 119
+- `const windowed = frame === "window"` — const, line 186
+- `const framed = windowed ?` — const, line 188
+- `const paused = useWindowPaused()` — const, line 190
+- `const pausedRef = useRef(paused)` — const, line 191
+- `const whenLive = useWhenLive()` — const, line 193
+- `const hub = useListenerHub()` — const, line 194
+- `const mounted = useRef(true)` — const, line 198
+- `const readWhenLive = useCallback((lessonId: string)` — const, line 201
+- `const onViewRef = useRef(onView)` — const, line 202
+- `const setView = useCallback((next: LessonViewDto)` — const, line 204
+- `const onBusyRef = useRef(onBusy)` — const, line 209
+- `const lastFailure = useRef<"error" | "unavailable" | null>(null)` — const, line 223
+- `const activity = useRef<LessonActivityTracker | null>(null)` — const, line 232
+- `const run = useCallback(async (input: LessonTurnInput)` — const, line 241
+- `const next = input.action === "open" && shareOpening ? await shareOpening(()` — const, line 251
+- `const err = getCommandError(error)` — const, line 255
+- `const code = err?.code ?? ""` — const, line 256
+- `const message = err?.message ?? String(error)` — const, line 257
+- `const existing = ((err?.details ??` — const, line 258
+- `const details = (err?.details ??` — const, line 271
+- `const saved = details.lesson_id ?? details.lessonId` — const, line 272
+- `const lessonId = typeof saved === "string" && saved ? saved : input.action === "open" ? undefined : input.lessonId` — const, line 276
+- `const lessonId = recover` — const, line 297
+- `const sendShown = useCallback(async (input: LessonTurnInput, text: string, restore: (text: string)` — const, line 304
+- `const next = await run(input)` — const, line 306
+- `let cancelled = false` — let, line 312
+- `const start = ()` — const, line 313
+- `const lessonId = view?.lessonId` — const, line 341
+- `const openCheck = view?.openCheck ?? null` — const, line 342
+- `const activityLog = Boolean(view?.activityLog) && seenOpen` — const, line 347
+- `const inForeground = ()` — const, line 351
+- `const tracker = createLessonActivity(` — const, line 352
+- `const onInput = ()` — const, line 357
+- `const onForeground = ()` — const, line 358
+- `const inputs = ["keydown", "pointerdown", "wheel", "scroll"] as const` — const, line 359
+- `const removals = [ ...inputs.map((name)` — const, line 362
+- `const probe = view?.probe ?? null` — const, line 384
+- `const probeOpen = Boolean(probe && probe.status === "open" && !windowed)` — const, line 386
+- `const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)))` — const, line 387
+- `const timer = window.setTimeout(()` — const, line 396
+- `const findGoal = useCallback(async ()` — const, line 402
+- `const text = goalText.trim()` — const, line 403
+- `const found = await api.lessonGoal(` — const, line 408
+- `const startTyped = useCallback(async ()` — const, line 419
+- `const text = goalText.trim()` — const, line 420
+- `const accepted = Object.entries(addTopics).filter(([, yes])` — const, line 422
+- `const submitProbe = useCallback(async ()` — const, line 427
+- `const teachAnyway = useCallback(async ()` — const, line 433
+- `const send = useCallback(async ()` — const, line 438
+- `const text = reply.trim()` — const, line 440
+- `const submitCheck = useCallback(async ()` — const, line 445
+- `const submitPrediction = useCallback(async ()` — const, line 451
+- `const value = predictionAnswer.trim()` — const, line 453
+- `const stop = useCallback(async ()` — const, line 459
+- `const startFresh = useCallback(async ()` — const, line 465
+- `const learningObjectIds = view?.learningObjectIds ?? []` — const, line 466
+- `const feed = useMemo(()` — const, line 471
+- `const title = entry.kind === "open" ? entry.title : undefined` — const, line 476
+- `const look = windowed ? WINDOW_LOOK : SCREEN_LOOK` — const, line 477
+- `const heading = view?.goal ?? title ?? null` — const, line 478
+- `function LessonRoot(` — function, line 729
+- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 739
+- `const SCREEN_LOOK: Look =` — const, line 741
+- `const WINDOW_LOOK: Look =` — const, line 748
+- `function Prose(` — function, line 756
+- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 772
+- `function LessonFigure(` — function, line 797
+- `const shown = useMemo(()` — const, line 799
+- `const ctl = useLessonFigureCtl(shown)` — const, line 800
+- `function FeedEntry(` — function, line 804
+- `const open = item.checkRef === openCheckRef` — const, line 823
 
 ## Who imports or calls it
 
