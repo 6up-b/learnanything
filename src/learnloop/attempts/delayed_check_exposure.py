@@ -34,7 +34,11 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
     The check's own self-grade disclosure is no exposure of it. ``submission`` is the answer being judged (its retry
     key and its trace): its own disclosure, exactly that frozen and unchanged trace, is exempt, and any other
     counts. Without one (a door, the worker, a reader of the lifecycle), a disclosure on the check's own item is its
-    administration's self-grade still pending, which its answer's own transaction judges."""
+    administration's self-grade still pending, which its answer's own transaction judges.
+
+    A reveal on the check's own item counts however small and however long ago within the window: a routine
+    display's coverage ends after about a day, which suits a sibling's key seen on the LO, but this question's own
+    key stays seen, and an edited answer sent two days after it was shown is not cold."""
 
     import math
 
@@ -58,6 +62,13 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
             (item_id, learning_object_id, since, lesson_end, f"lesson:{lesson_id}"))
         names = [column[0] for column in cursor.description]
         during = [dict(zip(names, values, strict=True)) for values in cursor.fetchall()]
+        cursor = connection.execute(
+            "SELECT id, practice_item_id, source_kind, basis, amount, created_at FROM reveal_events "
+            "WHERE practice_item_id = ? AND created_at > ? AND created_at <= ?", (item_id, since, now))
+        names = [column[0] for column in cursor.description]
+        on_item = [dict(zip(names, values, strict=True)) for values in cursor.fetchall()]
+    if any(not own(row) for row in on_item):
+        return ANSWER_SHOWN_SINCE
     if math.fsum(float(row["amount"] or 0.0) for row in during if not own(row)) >= AUTO_PRIME_REVEAL_THRESHOLD:
         return ANSWER_SHOWN_SINCE
     if closed is not None and closed < now:
@@ -78,7 +89,10 @@ def answer_exposure(repository: Any, item_id: str, *, at: str,
                     submission: tuple[str | None, str | None] | None = None) -> dict[str, Any] | None:
     """An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not
     such a check, or cold). Asked in the answer's transaction, so an exposure between opening the check and
-    submitting it counts. ``submission``: the answer's retry key and trace (its own self-grade disclosure)."""
+    submitting it counts. ``submission``: the answer's retry key and trace (its own self-grade disclosure).
+
+    An ``exposed`` already recorded (by a door, the worker or the serve) is terminal: the answer is not cold whatever
+    the reveal ledger reads now (a sibling's display that exposed it may have ended its coverage since)."""
 
     with repository.connection() as connection:
         rows = store.delayed_events(connection, item_id=item_id)
@@ -90,9 +104,13 @@ def answer_exposure(repository: Any, item_id: str, *, at: str,
         ready = events.get("ready")
         if ready is None or ready.get("item_id") != item_id or ready.get("source") != "generated":
             continue
-        since = str((events.get("committed") or ready)["created_at"])
-        why = topic_exposure(repository, item_id=item_id, learning_object_id=str(ready["learning_object_id"]),
-                             lesson_id=lesson_id, since=since, now=at, submission=submission)
+        recorded = events.get("exposed")
+        if recorded is not None:
+            why = str(recorded.get("reason") or ANSWER_SHOWN_SINCE)
+        else:
+            since = str((events.get("committed") or ready)["created_at"])
+            why = topic_exposure(repository, item_id=item_id, learning_object_id=str(ready["learning_object_id"]),
+                                 lesson_id=lesson_id, since=since, now=at, submission=submission)
         if why is None:
             return None
         return {"lesson_id": lesson_id, "node_id": node_id, "purpose": purpose,

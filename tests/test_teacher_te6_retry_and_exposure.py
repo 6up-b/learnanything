@@ -90,9 +90,9 @@ def test_the_receipt_keeps_the_screen_inputs_of_every_generated_check(tmp_path, 
 # --- the own self-grade ----------------------------------------------------------------------------------------
 
 
-def _self_graded_answer(lesson, check, *, trace: str, submitted: str):
+def _self_graded_answer(lesson, check, *, trace: str, submitted: str, waited: timedelta = timedelta(minutes=5)):
     """The check served and opened; its trace frozen under a retry key and the key shown for a plain self-grade;
-    then the answer committed (``submitted``: the frozen trace unchanged, or edited)."""
+    then the answer committed ``waited`` after the opening (``submitted``: the frozen trace unchanged, or edited)."""
 
     from learnloop.attempts.attempts import ApplyAttemptInput, AttemptDraft, apply_attempt
     from learnloop.attempts.grading import vault_grading_calibration_identity
@@ -121,9 +121,28 @@ def _self_graded_answer(lesson, check, *, trace: str, submitted: str):
         draft=AttemptDraft(practice_item_id=check.item_id, learner_answer_md=submitted,
                            attempt_type="independent_attempt", hints_used=0, submission_id="sub-1"),
         attempt_id=attempt_id, grade=grade, grading_source="ai",
-        grader_identity=vault_grading_calibration_identity()), clock=FrozenClock(due.now() + timedelta(minutes=5)))
+        grader_identity=vault_grading_calibration_identity()), clock=FrozenClock(due.now() + waited))
     [(primed,)] = lesson.rows("SELECT primed FROM practice_attempts WHERE id = ?", (attempt_id,))
     return primed, lesson.check()
+
+
+def _answer_at(lesson, check, at, *, answer: str = "(1, 0), by four") -> int:
+    from learnloop.attempts.attempts import ApplyAttemptInput, AttemptDraft, apply_attempt
+    from learnloop.attempts.grading import vault_grading_calibration_identity
+    from learnloop.ids import new_ulid
+    from learnloop.teacher.checks import grade_answer
+
+    vault = lesson.vault()
+    attempt_id = new_ulid()
+    grade = grade_answer(vault, lesson.repository, lesson.fake, item=vault.practice_items[check.item_id],
+                         attempt_id=attempt_id, answer=answer)[0]
+    apply_attempt(vault, lesson.repository, ApplyAttemptInput(
+        draft=AttemptDraft(practice_item_id=check.item_id, learner_answer_md=answer,
+                           attempt_type="independent_attempt", hints_used=0),
+        attempt_id=attempt_id, grade=grade, grading_source="ai",
+        grader_identity=vault_grading_calibration_identity()), clock=at)
+    [(primed,)] = lesson.rows("SELECT primed FROM practice_attempts WHERE id = ?", (attempt_id,))
+    return primed
 
 
 def test_the_self_grade_of_the_frozen_unchanged_submission_is_not_an_exposure(tmp_path, monkeypatch):
@@ -136,6 +155,39 @@ def test_an_answer_edited_after_the_key_was_shown_is_exposed(tmp_path, monkeypat
     lesson, check = _ready(tmp_path, monkeypatch)
     primed, after = _self_graded_answer(lesson, check, trace="(1, 0)", submitted="(1, 0), by four")
     assert primed == 1 and after.events[LD.EXPOSED]["reason"] == "answer_shown_since"
+
+
+def test_an_answer_edited_after_the_key_was_shown_stays_exposed_however_long_it_waited(tmp_path, monkeypatch):
+    """The key of this very question was shown while the draft waited; a routine display's coverage (about a day)
+    ending before the edited answer is sent does not make the answer cold again."""
+
+    lesson, check = _ready(tmp_path, monkeypatch)
+    primed, after = _self_graded_answer(lesson, check, trace="(1, 0)", submitted="(1, 0), by four",
+                                        waited=timedelta(days=2))
+    assert primed == 1 and after.events[LD.EXPOSED]["reason"] == "answer_shown_since"
+
+
+def test_a_recorded_exposure_holds_in_the_answers_transaction(tmp_path, monkeypatch):
+    """The worker recorded the check exposed (a sibling's key shown on its LO from another surface); the answer,
+    sent after that display's coverage ended, is still not cold: the recorded exposure is terminal."""
+
+    from learnloop.attempts.reveal_ledger import record_self_grade_disclosure_display
+    from learnloop.followup_serve import identity
+    from learnloop.serve_eligibility import trace_hash
+
+    lesson, check = _ready(tmp_path, monkeypatch)
+    due = due_clock(check)
+    serve_today(lesson, due)
+    assert identity.claim_serve(lesson.repository, check.item_id, surface="desktop", presentation_id=None,
+                                clock=due).granted
+    record_self_grade_disclosure_display(lesson.repository, practice_item_id="pi_eig_1", submission_id="other",
+                                         frozen_hash=trace_hash("x"), display_id="d-other",
+                                         learning_object_id="lo_eigen",
+                                         clock=FrozenClock(due.now() + timedelta(minutes=1)))
+    assert LD.record_exposures(lesson.repository, algorithm_version=lesson.vault().config.algorithms.algorithm_version,
+                               clock=FrozenClock(due.now() + timedelta(minutes=2))) == 1
+    assert LD.EXPOSED in lesson.check().events
+    assert _answer_at(lesson, check, FrozenClock(due.now() + timedelta(days=2))) == 1
 
 
 # --- cumulative exposure while the lesson is open --------------------------------------------------------------
