@@ -949,16 +949,24 @@ CHECK_INLINE = "[data-check-card='inline']"
 CHECK_ANSWER = "p_k - 1 if k = y, else p_k. The log undoes the exp in the softmax, so"
 
 
+CHECK_HOST = "[data-desk-window='fx_w_book'] [data-span-id='fx_ext_softmax_s5_1']"
+
+
+async def check_now_at_host(page: Page, block: str) -> None:
+    """The due check's one marker is the desk's, at no window and no passage (RD7-56 (b)): its "check now" opens the
+    card at the host passage, so the host is brought into view first, as the desk harness does."""
+    await page.locator("[data-check-marker]").wait_for(timeout=8000)
+    await page.locator(CHECK_HOST).evaluate(f"(p) => p.scrollIntoView({{ block: '{block}' }})")
+    await wait(page, 600)
+    await page.click("[data-check-marker] >> text=check now")
+    await page.wait_for_selector(CHECK_INLINE, timeout=8000)
+
+
 async def check_inline_open(page: Page, *, companion: bool) -> None:
     """The pads beside the book, the book at its due check's closed marker, "check now", an answer typed (the
     reference's card holds one), and the companion at its dock when the reference shows it."""
     await pads_beside_book(page)
-    marker = page.locator("[data-desk-window='fx_w_book'] [data-check-marker]")
-    await marker.wait_for(timeout=8000)
-    await marker.evaluate("(m) => m.scrollIntoView({ block: 'start' })")
-    await wait(page, 600)
-    await page.click("[data-desk-window='fx_w_book'] [data-check-marker] >> text=check now")
-    await page.wait_for_selector(CHECK_INLINE, timeout=8000)
+    await check_now_at_host(page, "start")
     await page.fill(f"{CHECK_INLINE} textarea", CHECK_ANSWER)
     if companion:
         await page.click("[data-desk-window='fx_w_book'] .desk-pane-head .t")
@@ -1014,11 +1022,7 @@ async def d_check_pen_veil(page: Page) -> None:
     opens at the host passage, not centred near the top as in the reference."""
     await pads_beside_book(page)
     await page.locator('[data-pad-tab="fx_pad_hand"]').click()
-    marker = page.locator("[data-desk-window='fx_w_book'] [data-check-marker]")
-    await marker.wait_for(timeout=8000)
-    await marker.evaluate("(m) => m.scrollIntoView({ block: 'center' })")
-    await page.click("[data-desk-window='fx_w_book'] [data-check-marker] >> text=check now")
-    await page.wait_for_selector(CHECK_INLINE, timeout=8000)
+    await check_now_at_host(page, "center")
     await page.locator(f"{CHECK_INLINE} textarea").evaluate("(t) => t.blur()")
     await keys(page, "Alt+p")
     await wait(page, 900)
