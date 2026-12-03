@@ -6,7 +6,10 @@ round 3: 278 is another branch's, landing first).
 
 **Since review round 3 a generated question is sealed, not a parked item, until its serve** (section "Review round 3:
 the sealed store" below). The sections before it describe the first design and its fix round; where they say the
-question is persisted, parked or refused by a door before its serve, round 3's section replaces them.
+question is persisted, parked or refused by a door before its serve, round 3's section replaces them. **Since round 5
+a published, unanswered check is held as an exam item is** (one class, `exam_material.held_items`): where round 4's
+section names TE6's own door machinery (`delayed_check_doors`, `content_withheld_ids`, `refuse_withheld_check`),
+round 5's section replaces it.
 Spec: `docs/specs/spec_teacher_v2.md` §7.2-§7.3 and §14's TE6 row. Retention only: the transfer commitment is TE6b,
 RO5's own generated questions are RO5's, and the offer's learned `cold_completion_probability` is mvp-0.62's (§14 does
 not put it in TE6; TE6 only pools its generated regime apart, below).
