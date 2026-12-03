@@ -26,7 +26,6 @@ from learnloop.daily_plan.adherence.deferrals import defer_item
 from learnloop.daily_plan.adherence.ignition import build_launch_surface
 from learnloop.daily_plan.adherence.pause_days import compute_humane_streak, set_pause_day
 from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
-from learnloop.algorithm_versions import wb3_on
 from learnloop.clock import SystemClock
 from learnloop.companion.hunch import get_motivation_anchor
 from learnloop.db.connection import connect
@@ -192,7 +191,7 @@ def adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -
 
 @method("practice.defer_not_now", DeferNotNowInput)
 def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]:
-    vault, repository = ctx.require_vault()
+    _vault, repository = ctx.require_vault()
     try:
         with repository.connection() as connection:
             deferral = defer_item(
@@ -203,9 +202,10 @@ def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dic
             )
     except ValueError as exc:
         raise SidecarError("validation_error", str(exc)) from exc
-    if params.session_id and wb3_on(vault.config):
-        # Serving withholds the item from here on (serving_exclusions); the plan's open block must let go of the
-        # question it already served too, or Continue serves it again at once.
+    if params.session_id:
+        # The plan's open block lets go of the question it served, as its skip does, or Continue serves it again at
+        # once ("Not right now" is the practice screen's one way past a question). From mvp-0.78 serving also
+        # withholds the item for its backoff (serving_exclusions).
         from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan
 
         skip_deferred_in_plan(ctx, params.session_id, params.practice_item_id)

@@ -82,12 +82,12 @@ describe("Knowledge Map TransparencyStrip & CapabilityReceiptsPanel (KM)", () =>
     // WB3V-7: the strip's words a learner met unexplained are plain now.
     expect(screen.queryByText(/Recently Moved|Delta/)).toBeNull();
     expect(screen.getByText("Change:")).toBeTruthy();
-    expect(screen.getByText(/2 cold checks pending ◌/)).toBeTruthy();
+    expect(screen.getByText(/2 checks on your own waiting ◌/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "ELBO Identity" }));
     expect(onSelectMovedItem).toHaveBeenCalledWith(summary.movedToDemonstrated[0]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Active Goal/Quest" }));
+    fireEvent.click(screen.getByRole("button", { name: "your goal" }));
     expect(onScopeChange).toHaveBeenCalledWith("goal");
 
     fireEvent.click(screen.getByRole("button", { name: "7d" }));

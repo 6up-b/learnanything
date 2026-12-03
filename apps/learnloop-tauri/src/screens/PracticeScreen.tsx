@@ -1032,7 +1032,10 @@ export function PracticeScreen({
         if (!isTeachBack) pressStuck();
       } else if (ctrl && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        void skip();
+        // Where "Not right now" is offered it is the one way past a question (the owner's word over "Skip"), so
+        // the old skip key puts it off too.
+        if (deferAvailable && !isTeachBack && !probeActive && !selfGradeVisible) void deferNotNow();
+        else void skip();
       } else if (
         !ctrl &&
         !event.altKey &&
@@ -2331,16 +2334,16 @@ export function PracticeScreen({
                 {!probeActive && !selfGradeVisible ? (
                   <QuietAction onClick={() => openAsk()} disabled={submitting}>Ask</QuietAction>
                 ) : null}
-                {!selfGradeVisible ? (
+                {!selfGradeVisible && !(deferAvailable && !probeActive) ? (
                   <QuietAction onClick={() => void skip()} disabled={submitting || deferring}>Skip</QuietAction>
                 ) : null}
-                {!selfGradeVisible && deferAvailable ? (
+                {!selfGradeVisible && deferAvailable && !probeActive ? (
                   <QuietAction
                     onClick={() => void deferNotNow()}
                     disabled={submitting || deferring}
                     ariaLabel="Not right now (d)"
                   >
-                    Not right now
+                    Not right now (d)
                   </QuietAction>
                 ) : null}
                 <span style={{ flex: 1 }} />
@@ -2549,8 +2552,7 @@ export function PracticeScreen({
         ...(probeActive || (onYourOwnCheck && !coldTakeStep) || (item.hints.length === 0 && !adaptive) ? []
           : [adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" }]),
         { key: "^d", label: "I'm stuck" },
-        { key: "^s", label: "skip" },
-        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : []),
+        ...(deferAvailable && !probeActive ? [{ key: "d", label: "not right now" }] : [{ key: "^s", label: "skip" }]),
         // Reader CA2 (§7.6): in steps the key asks about the focused step.
         ...(probeActive ? [] : [{ key: "?", label: panelOn && stepsMode ? "ask about this step" : "ask" }]),
         { key: "esc", label: "back" }
@@ -2567,8 +2569,7 @@ export function PracticeScreen({
         { key: "^enter", label: "submit" },
         adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" },
         { key: "^d", label: "I'm stuck" },
-        { key: "^s", label: "skip" },
-        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : []),
+        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : [{ key: "^s", label: "skip" }]),
         { key: "?", label: "ask tutor" },
         { key: "esc", label: "today" }
       ]} />

@@ -453,7 +453,7 @@ describe("DeskShell WB3 integration", () => {
     await waitFor(() => expect(screen.getByRole("region", { name: "your goal" })).toBeTruthy());
 
     // GoalBand posture toggle -> calls deskSetPosture + goalSetPosture
-    fireEvent.click(screen.getByRole("button", { name: "Quest" }));
+    fireEvent.click(screen.getByRole("button", { name: "problems first" }));
     expect(wb3Api.deskSetPosture).toHaveBeenCalledWith({ deskId: "fx_desk_softmax", posture: "quest" });
     expect(wb3Api.goalSetPosture).toHaveBeenCalledWith({ goalId: "fx_goal_softmax", posture: "quest" });
 

@@ -456,6 +456,9 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     const third = practiceProps();
     render(<PracticeScreen {...third} />);
     await screen.findByText("Decompose log p(X) into ELBO + KL.");
+    // "Not right now" is the one way past the question (the owner's word over "Skip"), its key shown on it.
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(screen.queryByText("skip")).toBeNull();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Not right now (d)" }));

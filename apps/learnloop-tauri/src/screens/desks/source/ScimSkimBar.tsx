@@ -23,9 +23,9 @@ export const SKIM_FACET_META: Record<
   { label: string; color: string; wash: string }
 > = {
   definition: { label: "Definitions", color: COLOR.cyan, wash: COLOR.washCyan },
-  core_claim: { label: "Core Claims", color: COLOR.amber, wash: COLOR.washAmber },
+  core_claim: { label: "Main points", color: COLOR.amber, wash: COLOR.washAmber },
   assumption: { label: "Assumptions", color: COLOR.purpleText, wash: COLOR.washPurple },
-  limit_or_counterexample: { label: "Limits", color: COLOR.red, wash: COLOR.washRed },
+  limit_or_counterexample: { label: "Where it fails", color: COLOR.red, wash: COLOR.washRed },
 };
 
 export const ALL_SKIM_FACETS: SkimFacetKind[] = [

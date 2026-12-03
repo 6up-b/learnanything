@@ -1,7 +1,7 @@
 // The path view (spec §12.5 + WB3 §2.1–§2.4 RP1/RP3/RP4):
 // Supports both non-modal dockable Side-Peek rail mode (`mode="rail"`) and full 2-column overview (`mode="full"`),
 // toggled via `shift+p`. Includes `Spine | DAG | Trace` tabs, Marimo asymmetric `↑ What blocks this?` /
-// `↓ What does this unlock?` tracing, direct inline `Answer cold check here` launch, and Timeful Pass-1 / Pass-2 strips.
+// `↓ What does this unlock?` tracing, direct inline `answer it here` launch, and Timeful Pass-1 / Pass-2 strips.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import type { DeliverableSectionDto, GoalBandDto, GoalBandLoDto, GoalLensSectionDto, ReadingPathDepth } from "../../../api/dto";
 import { formatDay, goalLabel, readOrNot } from "./model";
@@ -334,7 +334,7 @@ export function PathView({
 
       <div className="gp-r-wrap">
         <div className="gp-toolbar" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-          <div className="gp-tabs" role="tablist" aria-label="path view mode" style={{ display: "flex", gap: 4 }}>
+          <div className="gp-tabs" role="tablist" aria-label="how the path shows" style={{ display: "flex", gap: 4 }}>
             {(["spine", "dag", "trace"] as const).map((tabId) => (
               <button
                 key={tabId}
@@ -345,7 +345,7 @@ export function PathView({
                 data-gp-tab={tabId}
                 onClick={() => setTab(tabId)}
               >
-                {tabId === "spine" ? "Spine" : tabId === "dag" ? "Dependencies" : "Trace"}
+                {tabId === "spine" ? "path" : tabId === "dag" ? "what needs what" : "read so far"}
               </button>
             ))}
           </div>
@@ -354,10 +354,10 @@ export function PathView({
               type="button"
               className="gp-mode-btn"
               data-gp-mode-toggle=""
-              title="Expand or collapse reading path (shift+p)"
+              title="keep the path beside the desk, or expand it (shift+p)"
               onClick={handleToggleMode}
             >
-              {isRail ? "Expand" : "Side-Peek"}
+              {isRail ? "expand" : "keep beside"}
             </button>
             {onDockAsSlot ? (
               <button
@@ -366,7 +366,7 @@ export function PathView({
                 data-gp-dock=""
                 onClick={onDockAsSlot}
               >
-                Dock as slot
+                open as a window
               </button>
             ) : null}
           </div>
@@ -519,7 +519,7 @@ export function PathView({
                             data-gp-cold-check={dot.learningObjectId}
                             onClick={() => onStartColdCheck?.(dot.learningObjectId)}
                           >
-                            Answer cold check here
+                            answer it here
                           </button>
                         ) : "answered on your own"}
                       </span>

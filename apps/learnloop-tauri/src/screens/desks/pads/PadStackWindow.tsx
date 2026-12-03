@@ -66,6 +66,14 @@ function hasCompareTableLearnerText(payload: Record<string, unknown> | undefined
   return false;
 }
 
+/** "Turn into" in the learner's words: the block kinds' names are the code's. */
+const TURN_INTO_WORDS: Record<"text" | "note" | "cell" | "compare_table", string> = {
+  text: "as plain text",
+  note: "as a note",
+  cell: "as a Python cell",
+  compare_table: "as a comparison table",
+};
+
 const NO_OPENINGS: string[] = [];
 const noSubscribe = () => () => undefined;
 const noVersion = () => 0;
@@ -928,22 +936,22 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
               type="button"
               className="wb3-stale-pill"
               data-stale-upstream="yes"
-              title="Upstream block changed"
+              title="a block this one draws on changed"
               onClick={(event) => {
                 event.stopPropagation();
                 setStaleOpenBlockId((now) => (now === block.blockId ? null : block.blockId));
                 window.dispatchEvent(new CustomEvent("learnloop:pad-flash", { detail: { blockId: staleItems[0].blockId } }));
               }}
             >
-              ↻ upstream changed
+              ↻ changed above
             </button>
           ) : null}
           {canTurnInto ? (
             <button
               type="button"
               className="wb3-turn-into-btn"
-              aria-label="Turn Into"
-              title="Turn Into another block kind"
+              aria-label="turn into another kind"
+              title="turn into another kind"
               onClick={(event) => {
                 event.stopPropagation();
                 setTurnIntoBlockId((now) => (now === block.blockId ? null : block.blockId));
@@ -962,7 +970,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           ) : null}
           {staleOpenBlockId === block.blockId && staleItems.length > 0 ? (
             <div className="wb3-stale-popover" data-stale-popover="">
-              <span>Upstream changed ({staleItems.map((s) => s.blockId).join(", ")})</span>
+              <span>A block this one draws on changed.</span>
               <button
                 type="button"
                 onClick={(event) => {
@@ -975,7 +983,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             </div>
           ) : null}
           {turnIntoBlockId === block.blockId ? (
-            <div className="wb3-turn-into-menu" role="group" aria-label="Turn into options">
+            <div className="wb3-turn-into-menu" role="group" aria-label="turn into">
               {(["text", "note", "cell", "compare_table"] as const)
                 .filter((kind) => kind !== blockKind)
                 .map((kind) => (
@@ -987,7 +995,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
                       runTurnInto(padId, block, kind);
                     }}
                   >
-                    Turn into {kind}
+                    {TURN_INTO_WORDS[kind]}
                   </button>
                 ))}
             </div>
@@ -1184,14 +1192,14 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   return (
     <div className="desk-pads" data-pad-stack={windowId} data-pad-view-mode={padViewMode} ref={rootRef}>
       <div className="pbar">
-        <div className="wb3-view-toggle" role="group" aria-label="Pad view mode">
+        <div className="wb3-view-toggle" role="group" aria-label="what the pads show">
           <button
             type="button"
             aria-pressed={padViewMode === "working"}
             className={padViewMode === "working" ? "active" : undefined}
             onClick={() => changeViewMode("working")}
           >
-            Working
+            all notes
           </button>
           <button
             type="button"
@@ -1199,7 +1207,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             className={padViewMode === "distilled" ? "active" : undefined}
             onClick={() => changeViewMode("distilled")}
           >
-            Distilled
+            summary
           </button>
         </div>
         {infoProp === undefined ? <button type="button" className="pinfo" aria-label="where your words go" aria-expanded={info} onClick={() => setInfo((now) => !now)}><span className="ic">ⓘ</span>yours</button> : null}
