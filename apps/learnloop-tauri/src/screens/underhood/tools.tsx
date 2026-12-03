@@ -137,7 +137,8 @@ export function SpendTool({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
     <div className="uth-form">
       <ToolNote>
-        spend caps, per-route models and provider limits live in Settings for now. from a terminal: <code>learnloop ai status</code>.
+        Settings shows the daily spending limit (read-only; set in learnloop.toml) and, under its details, per-route
+        models and provider limits; this opens it with details shown. from a terminal: <code>learnloop ai status</code>.
       </ToolNote>
       <button type="button" className="uth-button" onClick={onOpenSettings}>
         open settings

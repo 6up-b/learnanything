@@ -6,6 +6,7 @@ import { useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { HelpStyle } from "../../api/dto";
 import { algoConfig, setAdaptiveHelpStyle } from "../../app/algoConfig";
+import { RefusalLine } from "../../components/PlainParts";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { SectionHeader } from "../../components/ui";
 import { errorMessage } from "../../errors";
@@ -23,17 +24,19 @@ export function HelpStyleSettings({
   const adaptive = algoConfig().adaptiveHints;
   const [style, setStyle] = useState<HelpStyle>(adaptive?.helpStyle ?? "balanced");
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   if (!adaptive) return null;
   const choose = async (next: HelpStyle) => {
     if (next === style || busy) return;
     setBusy(true);
+    setRefused(null);
     try {
       const saved = await api.setHelpStyle(next);
       setAdaptiveHelpStyle(saved.helpStyle);
       setStyle(saved.helpStyle);
       onToast(`${HINT_COPY.menuLabel} → ${HELP_STYLE_COPY.find((entry) => entry.value === saved.helpStyle)?.label ?? saved.helpStyle}`);
     } catch (error) {
-      onToast(errorMessage(error));
+      setRefused(errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -41,7 +44,7 @@ export function HelpStyleSettings({
   return (
     <>
       <SectionHeader>Hints</SectionHeader>
-      <div style={{ ...rowStyle, borderBottom: "none", flexWrap: "wrap" }}>
+      <div data-setting="" style={{ ...rowStyle, borderBottom: "none", flexWrap: "wrap" }}>
         <span style={labelStyle}>{HINT_COPY.menuLabel}</span>
         <span role="group" aria-label={HINT_COPY.menuLabel} style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}>
           {HELP_STYLE_COPY.map((entry) => (
@@ -69,6 +72,7 @@ export function HelpStyleSettings({
         <span style={{ color: COLOR.textDim, fontSize: 12 }}>
           {HELP_STYLE_COPY.find((entry) => entry.value === style)?.line} · {HINT_COPY.menuNote}
         </span>
+        <RefusalLine text={refused} />
       </div>
     </>
   );

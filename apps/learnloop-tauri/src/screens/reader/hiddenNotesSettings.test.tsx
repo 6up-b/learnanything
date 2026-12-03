@@ -84,7 +84,9 @@ it("a failed show-again says why and keeps the row", async () => {
   const { onToast } = await mount();
   fireEvent.click(screen.getByRole("button", { name: `${HIDDEN_NOTES_COPY.showAgain}: 2026-10-03 › Eigen page` }));
   await settle();
-  expect(onToast).toHaveBeenCalledTimes(1);
+  // Said beside the list it refused, not as a passing notice at the top of Settings.
+  expect(screen.getByRole("alert").textContent).toBe("That note link doesn't exist.");
+  expect(onToast).not.toHaveBeenCalled();
   expect(document.querySelectorAll("[data-hidden-note]")).toHaveLength(1);
 });
 

@@ -5,6 +5,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { CueDensity, ReaderCuePreferencesDto } from "../../api/dto";
+import { RefusalLine } from "../../components/PlainParts";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { SectionHeader } from "../../components/ui";
 import { errorMessage } from "../../errors";
@@ -22,6 +23,7 @@ export function ReaderCueSettings({
 }) {
   const [prefs, setPrefs] = useState<ReaderCuePreferencesDto | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     Promise.resolve()
@@ -38,11 +40,12 @@ export function ReaderCueSettings({
   const choose = async (density: CueDensity) => {
     if (density === prefs.density || busy) return;
     setBusy(true);
+    setRefused(null);
     try {
       setPrefs(await api.readerSetCuePreferences({ density, via: "settings" }));
       onToast(`${CUE_COPY.receiptDensity} ${density}`);
     } catch (error) {
-      onToast(errorMessage(error));
+      setRefused(errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -50,7 +53,7 @@ export function ReaderCueSettings({
   return (
     <>
       <SectionHeader>Reader</SectionHeader>
-      <div style={{ ...rowStyle, borderBottom: "none", flexWrap: "wrap" }}>
+      <div data-setting="" style={{ ...rowStyle, borderBottom: "none", flexWrap: "wrap" }}>
         <span style={labelStyle}>{CUE_COPY.footerLabel}</span>
         <span role="group" aria-label={CUE_COPY.footerLabel} style={{ display: "inline-flex", gap: 8 }}>
           {CUE_DENSITIES.map((density) => (
@@ -75,6 +78,7 @@ export function ReaderCueSettings({
           ))}
         </span>
         <MeaningLabel>{CUE_COPY.footerLimit}</MeaningLabel>
+        <RefusalLine text={refused} />
       </div>
     </>
   );

@@ -285,6 +285,12 @@ export function App() {
   // Settings is also a command-style overlay. In particular, opening it while
   // practicing or reading must not unmount the active screen beneath it.
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Settings opened for the advanced choices (Connect's "Other (advanced)", Under the hood's routes) opens with its
+  // details shown; every other way in shows the learner's own choices first.
+  const [settingsDetails, setSettingsDetails] = useState(false);
+  useEffect(() => {
+    if (!settingsOpen) setSettingsDetails(false);
+  }, [settingsOpen]);
   // Diagnosis adjudication (§2 A4) is a command overlay too: the supply step for
   // the eval store, opened over whatever screen is mounted.
   const [adjudicateOpen, setAdjudicateOpen] = useState(false);
@@ -2466,7 +2472,14 @@ export function App() {
       case "inspector":
         return <InspectorTool recentIds={unique([practiceItemId, attemptId, ...paletteEntityIds])} onInspect={setInspectorId} />;
       case "spend":
-        return <SpendTool onOpenSettings={() => setSettingsOpen(true)} />;
+        return (
+          <SpendTool
+            onOpenSettings={() => {
+              setSettingsDetails(true);
+              setSettingsOpen(true);
+            }}
+          />
+        );
     }
   }
 
@@ -2578,6 +2591,7 @@ export function App() {
           onHealthChanged={applyHealth}
           onToast={notify}
           onError={onError}
+          openDetails={settingsDetails}
           onClose={() => {
             setSettingsOpen(false);
             dismissSettingsNotice();
@@ -2749,6 +2763,7 @@ export function App() {
           }}
           onOpenSettings={() => {
             setConnectOpen(false);
+            setSettingsDetails(true);
             gotoTab("settings");
           }}
         />

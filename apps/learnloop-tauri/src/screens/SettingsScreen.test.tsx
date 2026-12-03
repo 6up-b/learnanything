@@ -77,7 +77,7 @@ function showSettings(value: SettingsDto) {
   api.getSettings.mockResolvedValue(value);
   return render(<SettingsScreen
     manualGrading={false} onSelectGradingProvider={vi.fn()} onHealthChanged={vi.fn()}
-    onToast={vi.fn()} onError={vi.fn()}
+    onToast={vi.fn()} onError={vi.fn()} openDetails
   />);
 }
 
@@ -103,7 +103,8 @@ it.each([false, true])("discloses embedding privacy and configuration read-only 
 it("excludes embedding profiles by type from every generation provider selector", async () => {
   showSettings(settings(false));
   await screen.findByRole("region", { name: "Embeddings" });
-  const selectors = screen.getAllByRole("combobox").slice(0, 4);
+  const routes = screen.getByRole("region", { name: "Which AI does each job" });
+  const selectors = within(routes).getAllByRole("combobox").slice(0, 4);
   expect(selectors).toHaveLength(4);
   for (const selector of selectors) {
     fireEvent.click(selector);

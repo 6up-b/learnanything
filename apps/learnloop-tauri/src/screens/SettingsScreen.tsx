@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { api } from "../api/client";
 import { useCachedQuery } from "../api/useCachedQuery";
 import { TAG } from "../api/queryTags";
@@ -10,11 +10,14 @@ import type {
   SettingsDto,
   UseCaseChoiceInput
 } from "../api/dto";
+import { activeShell } from "../app/algoConfig";
 import { ChatGPTPlanSettings } from "../components/ChatGPTPlanSettings";
 import { CommandOverlayFrame } from "../components/CommandOverlayFrame";
 import { NativeMediaSettings } from "../components/NativeMediaSettings";
-import { COLOR, FONT_MONO, TermCheckbox, TermSelect } from "../components/term";
+import { DetailsToggle, RefusalLine } from "../components/PlainParts";
+import { COLOR, FONT_MONO, TermSelect } from "../components/term";
 import { SectionHeader } from "../components/ui";
+import { errorMessage } from "../errors";
 import { ReaderCueSettings } from "./reader/ReaderCueSettings";
 import { ReaderCorrespondenceSettings } from "./reader/ReaderCorrespondenceSettings";
 import { HiddenNotesSettings } from "./reader/HiddenNotesSettings";
@@ -96,7 +99,11 @@ type SettingsScreenProps = {
   onHealthChanged: (health: RuntimeHealth) => void;
   onToast: (message: string) => void;
   onError: (message: string) => void;
+  /** Open with details shown: asked for the advanced choices ("Other (advanced)", Under the hood's routes). */
+  openDetails?: boolean;
 };
+
+const DOLLARS = (usd: number) => `$${usd.toFixed(2)}`;
 
 export function SettingsOverlay({
   onClose,
@@ -114,7 +121,7 @@ export function SettingsOverlay({
       footerKeys={(
         <span><span style={{ color: COLOR.text }}>esc</span> close</span>
       )}
-      footerRight={<span>vault + machine preferences</span>}
+      footerRight={<span>choices for this library and this computer</span>}
       onClose={onClose}
       ariaLabel="Settings"
       width="min(880px, 100%)"
@@ -146,7 +153,8 @@ export function SettingsScreen({
   onSelectGradingProvider,
   onHealthChanged,
   onToast,
-  onError
+  onError,
+  openDetails = false
 }: SettingsScreenProps) {
   // Settings are cached (a minute of freshness): reopening the overlay paints
   // at once. Mutation wrappers seed this key with the payload they return and
@@ -173,16 +181,22 @@ export function SettingsScreen({
   const [videoShotsDraft, setVideoShotsDraft] = useState<number | null>(null);
   const [maxOutputDraft, setMaxOutputDraft] = useState<number | null>(null);
   const [palette, setPalette] = useState(() => localStorage.getItem(PALETTE_STORAGE_KEY) ?? "");
+  // The simple shell shows the learner's own choices; the machinery waits behind details. The classic shell is the
+  // owner's instrument panel and keeps everything open.
+  const classic = activeShell() === "classic";
+  const [detailsOpen, setDetailsOpen] = useState(openDetails);
+  const details = classic || detailsOpen;
+  // A refusal is said beside the control that was refused: the page scrolls, and a message at its top is out of
+  // sight of the control that caused it. The ChatGPT sign-in keeps its own reporting.
+  const [refused, setRefused] = useState<{ at: string; text: string } | null>(null);
+  const refuse = useCallback((at: string) => (error: unknown) => setRefused({ at, text: errorMessage(error) }), []);
+  const said = (at: string) => <RefusalLine text={refused?.at === at ? refused.text : null} />;
 
   // The returned payload is already in the cache (seeded by the wrapper);
   // only the runtime-health side channel needs forwarding.
   const acceptSettings = useCallback((next: SettingsDto) => {
     if (next.health) onHealthChanged(next.health);
   }, [onHealthChanged]);
-
-  useEffect(() => {
-    if (settingsQuery.error) onError(settingsQuery.error.message);
-  }, [settingsQuery.error, onError]);
 
   const providerByName = useMemo(() => {
     const map = new Map<string, { model: string | null; type?: string }>();
@@ -230,6 +244,7 @@ export function SettingsScreen({
     }
     const choice: UseCaseChoiceInput = { provider: draft.provider };
     if (draft.provider === "openrouter") choice.openrouterModel = draft.model;
+    setRefused(null);
     setBusy(useCase.id);
     try {
       const result = await api.updateAiSettings({ useCases: { [useCase.id]: choice } });
@@ -241,13 +256,14 @@ export function SettingsScreen({
       });
       onToast(`${useCase.label} → ${draft.provider === "openrouter" ? `openrouter (${draft.model})` : draft.provider}`);
     } catch (error) {
-      onError((error as Error).message);
+      refuse(useCase.id)(error);
     } finally {
       setBusy(null);
     }
   };
 
   const saveKey = async (value: string) => {
+    setRefused(null);
     setBusy("apikey");
     try {
       // The wrapper invalidates the settings tag; the key row refreshes
@@ -256,11 +272,13 @@ export function SettingsScreen({
       setKeyDraft("");
       onToast(
         value
-          ? `openrouter key saved (${result.ready ? "ready" : result.status})`
-          : "openrouter key removed"
+          ? result.ready
+            ? "OpenRouter key saved"
+            : "OpenRouter key saved, but LearnLoop can't use it yet"
+          : "OpenRouter key removed"
       );
     } catch (error) {
-      onError((error as Error).message);
+      refuse("apikey")(error);
     } finally {
       setBusy(null);
     }
@@ -272,6 +290,7 @@ export function SettingsScreen({
     for (const [field, value] of Object.entries(budgetDrafts)) {
       if (value !== undefined) budgets[field as IngestBudgetField] = value;
     }
+    setRefused(null);
     setBusy("budgets");
     try {
       const result = await api.updateIngestSettings({
@@ -285,7 +304,7 @@ export function SettingsScreen({
       setMaxOutputDraft(null);
       onToast("token budgets saved");
     } catch (error) {
-      onError((error as Error).message);
+      refuse("budgets")(error);
     } finally {
       setBusy(null);
     }
@@ -324,6 +343,13 @@ export function SettingsScreen({
     }) as const;
 
   if (!settings) {
+    if (settingsQuery.error) {
+      return (
+        <div role="alert" style={{ padding: 24, minHeight: 120, fontFamily: FONT_MONO, color: COLOR.red }}>
+          Settings couldn't be read: {errorMessage(settingsQuery.error)}
+        </div>
+      );
+    }
     return (
       <div style={{ padding: 24, minHeight: 120, fontFamily: FONT_MONO, color: COLOR.textDim }}>
         loading settings…
@@ -366,7 +392,8 @@ export function SettingsScreen({
         overflowY: "auto"
       }}
     >
-      <SectionHeader>AI models</SectionHeader>
+      <SectionHeader>AI</SectionHeader>
+      <section aria-label="AI">
       {envOverride ? (
         <div
           style={{
@@ -380,9 +407,186 @@ export function SettingsScreen({
             marginBottom: 8
           }}
         >
-          LEARNLOOP_AI_PROVIDER={envOverride} is set in the environment and overrides every route below.
+          An environment setting chooses the AI for everything here (LEARNLOOP_AI_PROVIDER={envOverride}); the AI
+          choices on this page change nothing while it is set.
         </div>
       ) : null}
+      {manualGrading ? (
+        <div style={{ ...rowStyle, color: COLOR.text }}>
+          You&apos;re grading your own answers: LearnLoop&apos;s AI doesn&apos;t grade them for now. To have it grade
+          again, choose an AI for grading in “Which AI does each job”{classic ? "" : ", under details"}.
+        </div>
+      ) : null}
+      {settings.chatgptPlan ? (
+          <ChatGPTPlanSettings
+            plan={settings.chatgptPlan}
+            styles={{ row: rowStyle, label: labelStyle, hint: hintStyle, button: buttonStyle }}
+            onToast={onToast}
+            onError={onError}
+            details={details}
+          />
+      ) : null}
+      <div>
+      <div data-settings-row="" style={rowStyle}>
+        <span style={labelStyle}>
+          OpenRouter key
+          <div style={hintStyle}>
+            pays for AI work with your own OpenRouter account
+            {details ? ` · kept in ${settings.openrouter.settingsEnvPath}` : ""}
+          </div>
+        </span>
+        <span style={{ color: settings.openrouter.keyPresent ? COLOR.green : COLOR.textDim, fontSize: 11 }}>
+          {settings.openrouter.keyPresent
+            ? `saved${settings.openrouter.keyHint ? ` · ends in ····${settings.openrouter.keyHint}` : ""}`
+            : "not set"}
+        </span>
+        <input
+          type="password"
+          style={{ ...inputStyle, flex: 1 }}
+          placeholder="sk-or-…"
+          value={keyDraft}
+          onChange={(event) => setKeyDraft(event.target.value)}
+        />
+        <button
+          type="button"
+          style={buttonStyle(keyDraft.trim().length > 0 && busy === null)}
+          disabled={keyDraft.trim().length === 0 || busy !== null}
+          onClick={() => void saveKey(keyDraft.trim())}
+        >
+          {busy === "apikey" ? "…" : "save"}
+        </button>
+        {settings.openrouter.keyPresent ? (
+          <button
+            type="button"
+            style={buttonStyle(busy === null)}
+            disabled={busy !== null}
+            onClick={() => void saveKey("")}
+          >
+            clear
+          </button>
+        ) : null}
+      </div>
+      {said("apikey")}
+      </div>
+      {settings.ingest.costPause ? (
+        <div data-settings-row="" style={rowStyle}>
+          <span style={labelStyle}>
+            daily spending limit
+            <div style={hintStyle}>
+              {settings.ingest.costPause.dailyCapUsd === null
+                ? "nothing stops AI spending on a given day"
+                : "when AI paid per use (an OpenRouter or z.ai key) has cost this much today, getting books ready " +
+                  "pauses until tomorrow; your ChatGPT plan never pauses it"}
+              {` · a book that would cost more than ${DOLLARS(settings.ingest.costPause.thresholdUsd)} to get ready asks you first`}
+              {details
+                ? " · set in this library's learnloop.toml: [ingest.cost_pause] daily_cap_usd, threshold_usd"
+                : ""}
+            </div>
+          </span>
+          <span style={{ fontSize: 11 }}>
+            {settings.ingest.costPause.dailyCapUsd === null
+              ? "no daily limit"
+              : `${DOLLARS(settings.ingest.costPause.dailyCapUsd)} a day`}
+          </span>
+        </div>
+      ) : null}
+      </section>
+
+      <SectionHeader>Files you add</SectionHeader>
+      <div>
+      <div data-settings-row="" style={rowStyle}>
+        <span style={labelStyle}>
+          text recognition key
+          <div style={hintStyle}>
+            {settings.ingest.textRecognition.selectedBackend === "local"
+              ? "your own text recognition server reads scans and page images"
+              : "z.ai reads scans, page images and maths in what you add; LearnLoop asks once before a whole file is sent"}
+            {details ? " · GLM-OCR" : ""}
+          </div>
+        </span>
+        <span
+          style={{
+            fontSize: 11,
+            color: settings.ingest.textRecognition.keyPresent ? COLOR.green : COLOR.textDim
+          }}
+        >
+          {settings.ingest.textRecognition.keyPresent
+            ? `saved${settings.ingest.textRecognition.keyHint ? ` · ends in ····${settings.ingest.textRecognition.keyHint}` : ""}`
+            : "not set"}
+        </span>
+        <input
+          type="password"
+          style={{ ...inputStyle, flex: 1 }}
+          placeholder="z.ai API key"
+          value={recognitionKeyDraft}
+          onChange={(event) => setRecognitionKeyDraft(event.target.value)}
+        />
+        <button
+          type="button"
+          style={buttonStyle(recognitionKeyDraft.trim().length > 0 && busy === null)}
+          disabled={recognitionKeyDraft.trim().length === 0 || busy !== null}
+          onClick={() => {
+            setRefused(null);
+            setBusy("recognition-key");
+            api
+              .setTextRecognitionApiKey(recognitionKeyDraft.trim())
+              .then(() => {
+                setRecognitionKeyDraft("");
+                onToast("text recognition key saved");
+              })
+              .catch((error) => refuse("recognition-key")(error))
+              .finally(() => setBusy(null));
+          }}
+        >
+          {busy === "recognition-key" ? "…" : "save"}
+        </button>
+      </div>
+      {said("recognition-key")}
+      </div>
+
+      <ReaderCueSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
+      <ReaderCorrespondenceSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
+      <HiddenNotesSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
+      <NotesGapsSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
+
+      <HelpStyleSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
+
+      <SectionHeader>Appearance</SectionHeader>
+      <div style={{ ...rowStyle, borderBottom: "none" }}>
+        <span style={labelStyle}>
+          color palette
+          <div style={hintStyle}>the app&apos;s colors, kept on this computer</div>
+        </span>
+        <TermSelect
+          value={palette}
+          options={PALETTES}
+          width={200}
+          onChange={(next) => {
+            setPalette(next);
+            applyPalette(next);
+            onToast(`palette → ${PALETTES.find((p) => p.value === next)?.label ?? next}`);
+          }}
+        />
+        <span style={{ display: "inline-flex", gap: 4 }} aria-hidden="true">
+          {[COLOR.amber, COLOR.green, COLOR.cyan, COLOR.red, COLOR.pink].map((tone, index) => (
+            <span
+              key={index}
+              style={{ width: 14, height: 14, borderRadius: 2, background: tone, border: `1px solid ${COLOR.border}` }}
+            />
+          ))}
+        </span>
+      </div>
+
+      {classic ? null : (
+        <div style={{ ...rowStyle, borderBottom: "none", paddingTop: 14 }}>
+          <DetailsToggle open={detailsOpen} onToggle={() => setDetailsOpen((open) => !open)} />
+          <span style={hintStyle}>which AI does each job, how files are read, explainer videos and build limits</span>
+        </div>
+      )}
+      {details ? (
+        <>
+      <section aria-label="Which AI does each job">
+      <SectionHeader>Which AI does each job</SectionHeader>
       {USE_CASES.map((useCase) => {
         const draft = draftFor(useCase);
         const current = currentForUseCase(useCase);
@@ -394,7 +598,8 @@ export function SettingsScreen({
         const options =
           useCase.id === "grading" ? [...providerOptions, "manual"] : providerOptions;
         return (
-          <div key={useCase.id} style={rowStyle}>
+          <div key={useCase.id}>
+          <div style={rowStyle}>
             <span style={labelStyle}>
               {useCase.label}
               <div style={hintStyle}>{useCase.hint}</div>
@@ -434,6 +639,8 @@ export function SettingsScreen({
               {busy === useCase.id ? "…" : "apply"}
             </button>
           </div>
+          {said(useCase.id)}
+          </div>
         );
       })}
       <div style={{ ...rowStyle, borderBottom: "none" }}>
@@ -442,6 +649,7 @@ export function SettingsScreen({
           profile so different tasks can run different models.
         </span>
       </div>
+      </section>
 
       <section aria-label="Embeddings">
         <SectionHeader>Embeddings</SectionHeader>
@@ -492,114 +700,18 @@ export function SettingsScreen({
         </section>
       ) : null}
 
-      <SectionHeader>OpenRouter API key</SectionHeader>
-      <div style={rowStyle}>
-        <span style={labelStyle}>
-          status
-          <div style={hintStyle}>{settings.openrouter.settingsEnvPath}</div>
-        </span>
-        <span style={{ color: settings.openrouter.keyPresent ? COLOR.green : COLOR.textDim, fontSize: 11 }}>
-          {settings.openrouter.keyPresent
-            ? `saved${settings.openrouter.keyHint ? ` · ends in ····${settings.openrouter.keyHint}` : ""}`
-            : "not set"}
-        </span>
-      </div>
-      <div style={{ ...rowStyle, borderBottom: "none" }}>
-        <span style={labelStyle}>set key</span>
-        <input
-          type="password"
-          style={{ ...inputStyle, flex: 1 }}
-          placeholder="sk-or-…"
-          value={keyDraft}
-          onChange={(event) => setKeyDraft(event.target.value)}
-        />
-        <button
-          type="button"
-          style={buttonStyle(keyDraft.trim().length > 0 && busy === null)}
-          disabled={keyDraft.trim().length === 0 || busy !== null}
-          onClick={() => void saveKey(keyDraft.trim())}
-        >
-          {busy === "apikey" ? "…" : "save"}
-        </button>
-        {settings.openrouter.keyPresent ? (
-          <button
-            type="button"
-            style={buttonStyle(busy === null)}
-            disabled={busy !== null}
-            onClick={() => void saveKey("")}
-          >
-            clear
-          </button>
-        ) : null}
-      </div>
-
-      {settings.chatgptPlan ? (
-        <>
-          <SectionHeader>ChatGPT plan</SectionHeader>
-          <ChatGPTPlanSettings
-            plan={settings.chatgptPlan}
-            styles={{ row: rowStyle, label: labelStyle, hint: hintStyle, button: buttonStyle }}
-            onToast={onToast}
-            onError={onError}
-          />
-        </>
-      ) : null}
-
-      <SectionHeader>Ingestion</SectionHeader>
+      <section aria-label="How files are read">
+      <SectionHeader>How files are read</SectionHeader>
+      {said("files")}
       <NativeMediaSettings
         settings={settings}
         busy={busy}
         setBusy={setBusy}
         acceptSettings={acceptSettings}
         onToast={onToast}
-        onError={onError}
+        onError={refuse("files")}
         styles={{ row: rowStyle, label: labelStyle, hint: hintStyle, button: buttonStyle }}
       />
-      <div style={rowStyle}>
-        <span style={labelStyle}>
-          text recognition key
-          <div style={hintStyle}>
-            {settings.ingest.textRecognition.selectedBackend === "local"
-              ? "reading scans and page images with your own GLM-OCR server"
-              : "z.ai · reads scans, page images and maths (GLM-OCR); asks once before a whole file is sent"}
-          </div>
-        </span>
-        <span
-          style={{
-            fontSize: 11,
-            color: settings.ingest.textRecognition.keyPresent ? COLOR.green : COLOR.textDim
-          }}
-        >
-          {settings.ingest.textRecognition.keyPresent
-            ? `saved${settings.ingest.textRecognition.keyHint ? ` · ends in ····${settings.ingest.textRecognition.keyHint}` : ""}`
-            : "not set"}
-        </span>
-        <input
-          type="password"
-          style={{ ...inputStyle, flex: 1 }}
-          placeholder="z.ai API key"
-          value={recognitionKeyDraft}
-          onChange={(event) => setRecognitionKeyDraft(event.target.value)}
-        />
-        <button
-          type="button"
-          style={buttonStyle(recognitionKeyDraft.trim().length > 0 && busy === null)}
-          disabled={recognitionKeyDraft.trim().length === 0 || busy !== null}
-          onClick={() => {
-            setBusy("recognition-key");
-            api
-              .setTextRecognitionApiKey(recognitionKeyDraft.trim())
-              .then(() => {
-                setRecognitionKeyDraft("");
-                onToast("text recognition key saved");
-              })
-              .catch((error) => onError((error as Error).message))
-              .finally(() => setBusy(null));
-          }}
-        >
-          {busy === "recognition-key" ? "…" : "save"}
-        </button>
-      </div>
       <div style={rowStyle}>
         <span style={labelStyle}>
           transcription
@@ -649,6 +761,7 @@ export function SettingsScreen({
           style={buttonStyle(busy === null && transcriptionDirty)}
           disabled={busy !== null || !transcriptionDirty}
           onClick={() => {
+            setRefused(null);
             setBusy("transcription");
             api
               .updateIngestSettings({
@@ -663,13 +776,14 @@ export function SettingsScreen({
                 setTranscriptionUrlDraft(null);
                 onToast("transcription settings saved");
               })
-              .catch((error) => onError((error as Error).message))
+              .catch((error) => refuse("transcription")(error))
               .finally(() => setBusy(null));
           }}
         >
           {busy === "transcription" ? "…" : "apply"}
         </button>
       </div>
+      {said("transcription")}
       {transcriptionProvider === "openrouter" ? (
         <div style={{ ...rowStyle, borderBottom: "none" }}>
           <span style={labelStyle}>transcription key</span>
@@ -707,6 +821,7 @@ export function SettingsScreen({
             style={buttonStyle(transcriptionKeyDraft.trim().length > 0 && busy === null)}
             disabled={transcriptionKeyDraft.trim().length === 0 || busy !== null}
             onClick={() => {
+              setRefused(null);
               setBusy("transcription-key");
               api
                 .setTranscriptionApiKey(transcriptionKeyDraft.trim())
@@ -714,7 +829,7 @@ export function SettingsScreen({
                   setTranscriptionKeyDraft("");
                   onToast("transcription key saved");
                 })
-                .catch((error) => onError((error as Error).message))
+                .catch((error) => refuse("transcription-key")(error))
                 .finally(() => setBusy(null));
             }}
           >
@@ -722,8 +837,22 @@ export function SettingsScreen({
           </button>
         </div>
       )}
+      {said("transcription-key")}
+      </section>
 
-      <SectionHeader>Animation</SectionHeader>
+      <section aria-label="Explainer videos">
+      <SectionHeader>Explainer videos</SectionHeader>
+      {/* Switched off, none of these choices does anything: they are not shown (no control without an effect). */}
+      {!settings.animation.enabled ? (
+        <div style={{ ...rowStyle, borderBottom: "none" }}>
+          <span style={hintStyle}>
+            Explainer videos are switched off in this library ([animation] enabled = false in learnloop.toml), so
+            their renderer, quality, length and video model change nothing.
+          </span>
+        </div>
+      ) : (
+        <>
+      {said("animation")}
       <div style={rowStyle}>
         <span style={labelStyle}>
           renderer
@@ -739,6 +868,7 @@ export function SettingsScreen({
           width={230}
           disabled={busy !== null}
           onChange={(renderer) => {
+            setRefused(null);
             setBusy("animation");
             api
               .updateAnimationSettings({ renderer: renderer as AnimationRenderer })
@@ -746,7 +876,7 @@ export function SettingsScreen({
                 acceptSettings(result);
                 onToast(`animation renderer → ${renderer}`);
               })
-              .catch((error) => onError((error as Error).message))
+              .catch((error) => refuse("animation")(error))
               .finally(() => setBusy(null));
           }}
         />
@@ -792,6 +922,7 @@ export function SettingsScreen({
               onClick={() => {
                 if (videoModelDraft === null) return;
                 const slug = videoModelDraft.trim();
+                setRefused(null);
                 setBusy("animation");
                 api
                   .updateAiSettings({ useCases: { video: { provider: "openrouter", openrouterModel: slug } } })
@@ -800,7 +931,7 @@ export function SettingsScreen({
                     setVideoModelDraft(null);
                     onToast(`video model → ${slug}`);
                   })
-                  .catch((error) => onError((error as Error).message))
+                  .catch((error) => refuse("animation")(error))
                   .finally(() => setBusy(null));
               }}
             >
@@ -832,6 +963,7 @@ export function SettingsScreen({
               disabled={!isNewInteger(videoShotsDraft, settings.animation.video.maxShots) || busy !== null}
               onClick={() => {
                 if (!isNewInteger(videoShotsDraft, settings.animation.video.maxShots)) return;
+                setRefused(null);
                 setBusy("animation");
                 api
                   .updateAnimationSettings({ videoMaxShots: videoShotsDraft })
@@ -840,7 +972,7 @@ export function SettingsScreen({
                     setVideoShotsDraft(null);
                     onToast(`storyboard shots → ${videoShotsDraft}`);
                   })
-                  .catch((error) => onError((error as Error).message))
+                  .catch((error) => refuse("animation")(error))
                   .finally(() => setBusy(null));
               }}
             >
@@ -861,6 +993,7 @@ export function SettingsScreen({
           width={230}
           disabled={busy !== null}
           onChange={(quality) => {
+            setRefused(null);
             setBusy("animation");
             api
               .updateAnimationSettings({ quality })
@@ -868,7 +1001,7 @@ export function SettingsScreen({
                 acceptSettings(result);
                 onToast(`animation quality → ${quality}`);
               })
-              .catch((error) => onError((error as Error).message))
+              .catch((error) => refuse("animation")(error))
               .finally(() => setBusy(null));
           }}
         />
@@ -899,6 +1032,7 @@ export function SettingsScreen({
           disabled={!isNewInteger(animationLengthDraft, settings.animation.maxDurationSeconds) || busy !== null}
           onClick={() => {
             if (!isNewInteger(animationLengthDraft, settings.animation.maxDurationSeconds)) return;
+            setRefused(null);
             setBusy("animation");
             api
               .updateAnimationSettings({ maxDurationSeconds: animationLengthDraft })
@@ -907,15 +1041,19 @@ export function SettingsScreen({
                 setAnimationLengthDraft(null);
                 onToast(`animation length → ${animationLengthDraft}s`);
               })
-              .catch((error) => onError((error as Error).message))
+              .catch((error) => refuse("animation")(error))
               .finally(() => setBusy(null));
           }}
         >
           {busy === "animation" ? "…" : "apply"}
         </button>
       </div>
+        </>
+      )}
+      </section>
 
-      <SectionHeader>Token budgets</SectionHeader>
+      <section aria-label="Build limits">
+      <SectionHeader>Build limits</SectionHeader>
       {BUDGET_ROWS.map(({ field, label, hint }) => {
         const saved = settings.ingest.budgets[field];
         const { min, max } = settings.ingest.budgetBounds[field];
@@ -994,36 +1132,10 @@ export function SettingsScreen({
           {busy === "budgets" ? "…" : "apply"}
         </button>
       </div>
-
-      <ReaderCueSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
-      <ReaderCorrespondenceSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
-      <HiddenNotesSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
-      <NotesGapsSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
-
-      <HelpStyleSettings rowStyle={rowStyle} labelStyle={labelStyle} onToast={onToast} />
-
-      <SectionHeader>Appearance</SectionHeader>
-      <div style={{ ...rowStyle, borderBottom: "none" }}>
-        <span style={labelStyle}>color palette</span>
-        <TermSelect
-          value={palette}
-          options={PALETTES}
-          width={200}
-          onChange={(next) => {
-            setPalette(next);
-            applyPalette(next);
-            onToast(`palette → ${PALETTES.find((p) => p.value === next)?.label ?? next}`);
-          }}
-        />
-        <span style={{ display: "inline-flex", gap: 4 }} aria-hidden="true">
-          {[COLOR.amber, COLOR.green, COLOR.cyan, COLOR.red, COLOR.pink].map((tone, index) => (
-            <span
-              key={index}
-              style={{ width: 14, height: 14, borderRadius: 2, background: tone, border: `1px solid ${COLOR.border}` }}
-            />
-          ))}
-        </span>
-      </div>
+      {said("budgets")}
+      </section>
+        </>
+      ) : null}
     </div>
   );
 }
