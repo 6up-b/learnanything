@@ -423,8 +423,9 @@ def test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count(conn: sqlite
     wrap = build_wrap_up_summary(conn, "2026-11-25")
     assert wrap["display_only"] is True
     assert wrap["whole_library_solid_pct"] is not None and wrap["whole_library_solid_pct"] >= 80
-    assert len(wrap["peak_receipts"]) == 1
-    assert wrap["peak_receipts"][0]["badge"] == "●"
+    # A high score alone earns no ●: nothing it answered is certified (the receipts by certification are pinned in
+    # tests/test_demonstrated_needs_certification_not_a_number.py).
+    assert wrap["peak_receipts"] == []
     assert "remain solid" in wrap["context_line"]
 
     # Ambient thread rotates across cliffhanger / desk_thread / ignition and NEVER exposes debt counts!

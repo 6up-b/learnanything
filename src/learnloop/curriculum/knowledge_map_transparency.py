@@ -14,12 +14,8 @@ import sqlite3
 from typing import Any
 
 from learnloop.clock import parse_utc, utc_now_iso
-from learnloop.substrate.intervention_outcomes import UNAIDED_TYPES, is_assisted
-
-_COLD_PASS_THRESHOLD = 0.8
-_CERTIFIED_CREDIT = 1.0
-_UNAIDED = tuple(sorted(UNAIDED_TYPES))
-_UNAIDED_MARKS = ", ".join("?" for _ in _UNAIDED)
+from learnloop.goals.certification import DEMONSTRATED_CREDIT
+from learnloop.substrate.intervention_outcomes import is_assisted
 
 
 def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
@@ -63,13 +59,35 @@ def _sigmoid(x: float) -> float:
     return z / (1.0 + z)
 
 
-def _is_cold_pass(row: dict[str, Any]) -> bool:
-    # The canonical unaided test (attempt type, hint, prime): a right answer after a walkthrough records no hint and
-    # no prime, and must not show as demonstrated cold.
-    corr = row.get("correctness")
-    if corr is None:
-        return False
-    return float(corr) >= _COLD_PASS_THRESHOLD and not is_assisted(row)
+def certified_facets(connection: sqlite3.Connection) -> dict[str, str]:
+    """Each certified facet (a capability with the canonical demonstrated credit, ``goals.certification``) and when
+    it last moved. "Demonstrated" on every WB3 surface is this: an answer's score never makes it, and neither does a
+    mastery mean, since only certification stands for cold passes on independent surfaces."""
+
+    if not _table_exists(connection, "facet_capability_evidence"):
+        return {}
+    return {
+        str(row["facet_id"]): str(row["certified_at"])
+        for row in _rows_as_dicts(
+            connection,
+            "SELECT facet_id, MAX(updated_at) AS certified_at FROM facet_capability_evidence "
+            "WHERE certification_credit >= ? GROUP BY facet_id",
+            (DEMONSTRATED_CREDIT,),
+        )
+    }
+
+
+def lo_facets(vault: Any = None) -> dict[str, set[str]]:
+    """Each LO's facets from its blueprints (empty without a vault)."""
+
+    return _lo_facets_map(vault)[0]
+
+
+def _lo_certified_at(facets: set[str], certified: dict[str, str]) -> str | None:
+    # An LO is demonstrated once every facet is: at the latest of their certifications.
+    if not facets or not facets <= set(certified):
+        return None
+    return max(certified[facet] for facet in facets)
 
 
 def _title_for(entity_id: str, vault: Any = None) -> str:
@@ -132,57 +150,18 @@ def progress_summary(
 
     moved: dict[str, dict[str, Any]] = {}
 
-    # 1. Recently certified facets in facet_capability_evidence.
-    if _table_exists(connection, "facet_capability_evidence"):
-        for row in _rows_as_dicts(
-            connection,
-            """
-            SELECT facet_id, MAX(updated_at) AS moved_at
-            FROM facet_capability_evidence
-            WHERE certification_credit >= ? AND updated_at >= ?
-            GROUP BY facet_id
-            ORDER BY moved_at DESC, facet_id ASC
-            """,
-            (_CERTIFIED_CREDIT, since_iso),
-        ):
-            fid = str(row["facet_id"])
-            moved[f"facet:{fid}"] = {
-                "id": fid,
-                "kind": "facet",
-                "title": _title_for(fid, vault),
-                "moved_at": str(row["moved_at"]),
-                "facet_id": fid,
-                "learning_object_id": None,
-            }
-
-    # 2. Recently cold-passed LOs in practice_attempts (unassisted, unprimed).
-    if _table_exists(connection, "practice_attempts"):
-        for row in _rows_as_dicts(
-            connection,
-            f"""
-            SELECT learning_object_id, MAX(created_at) AS moved_at
-            FROM practice_attempts
-            WHERE learning_object_id IS NOT NULL
-              AND created_at >= ?
-              AND correctness >= ?
-              AND COALESCE(hints_used, 0) = 0
-              AND COALESCE(primed, 0) = 0
-              AND attempt_type IN ({_UNAIDED_MARKS})
-            GROUP BY learning_object_id
-            ORDER BY moved_at DESC, learning_object_id ASC
-            """,
-            (since_iso, _COLD_PASS_THRESHOLD, *_UNAIDED),
-        ):
-            lo_id = str(row["learning_object_id"])
-            key = f"lo:{lo_id}"
-            moved[key] = {
-                "id": lo_id,
-                "kind": "lo",
-                "title": _title_for(lo_id, vault),
-                "moved_at": str(row["moved_at"]),
-                "facet_id": None,
-                "learning_object_id": lo_id,
-            }
+    # Recently certified facets: the one "demonstrated" (an answer's score alone never moves anything to ●).
+    for fid, moved_at in certified_facets(connection).items():
+        if moved_at < since_iso:
+            continue
+        moved[f"facet:{fid}"] = {
+            "id": fid,
+            "kind": "facet",
+            "title": _title_for(fid, vault),
+            "moved_at": moved_at,
+            "facet_id": fid,
+            "learning_object_id": None,
+        }
 
     all_moved = sorted(
         moved.values(),
@@ -291,7 +270,7 @@ def _facet_canonical_state(
         ):
             fid = str(row["facet_id"])
             facet_ids.add(fid)
-            if float(row["certification_credit"] or 0.0) >= _CERTIFIED_CREDIT:
+            if float(row["certification_credit"] or 0.0) >= DEMONSTRATED_CREDIT:
                 current_demo.add(fid)
                 if str(row["updated_at"]) <= cutoff_iso:
                     before_demo.add(fid)
@@ -374,7 +353,6 @@ def delta_snapshot(
     for row in attempt_rows:
         created_at = str(row["created_at"])
         is_before = created_at <= cutoff_iso
-        cold_pass = _is_cold_pass(row)
         corr = float(row["correctness"]) if row.get("correctness") is not None else None
 
         lo_id = row.get("learning_object_id")
@@ -392,10 +370,6 @@ def delta_snapshot(
                 lo_current_scores.setdefault(lo_str, []).append(corr)
                 if is_before:
                     lo_before_scores.setdefault(lo_str, []).append(corr)
-            if cold_pass:
-                lo_current_demo.add(lo_str)
-                if is_before:
-                    lo_before_demo.add(lo_str)
 
         # Collect facets referenced on this attempt.
         row_facets = [str(f) for f in _safe_json(row.get("evidence_facets_json"), []) if f]
@@ -410,10 +384,6 @@ def delta_snapshot(
                     bef = facet_before_stats.setdefault(fid, [0.0, 0.0])
                     bef[0] += corr
                     bef[1] += 1.0
-            if cold_pass:
-                facet_current_demo.add(fid)
-                if is_before:
-                    facet_before_demo.add(fid)
 
     # Supplement LO current depth from learning_object_mastery when present.
     if _table_exists(connection, "learning_object_mastery"):
@@ -437,6 +407,13 @@ def delta_snapshot(
     # Supplement facet current depth and certification from canonical tables.
     facet_recall_current = _facet_canonical_state(connection, cutoff_iso, facet_ids, facet_current_demo,
                                                   facet_before_demo)
+    # Demonstrated is certification only (certified_facets): an LO is demonstrated once every one of its facets is.
+    for lo_str, facets in lo_facets(vault).items():
+        if facets and facets <= facet_current_demo:
+            lo_ids.add(lo_str)
+            lo_current_demo.add(lo_str)
+        if facets and facets <= facet_before_demo:
+            lo_before_demo.add(lo_str)
 
     lo_entries = [
         _delta_entry(lo_str, vault, round(float(lo_before_depth.get(lo_str, 0.0)), 4),
@@ -511,22 +488,39 @@ def _receipt_indexes(
 
 
 def _attempt_stage(row: dict[str, Any], pad_sub: dict[str, Any] | None, is_spoken: bool) -> tuple[str, str, str]:
-    """An attempt's place on the receipt timeline: its stage, symbol and label."""
+    """An attempt's place on the receipt timeline: its stage, symbol and label. "Demonstrated cold" is never an
+    attempt's (no single answer's score makes it): it is the target's certification, its own receipt."""
 
     attempt_type = str(row.get("attempt_type") or "practice")
-    hints = int(row.get("hints_used") or 0)
-    primed = int(row.get("primed") or 0)
-    corr = float(row["correctness"]) if row.get("correctness") is not None else None
     is_teach_back = attempt_type == "teach_back" or (
         pad_sub is not None and str(pad_sub.get("submitted_as") or "") == "teach_back"
     )
     if is_teach_back:
         return "teach_back", "◈", "spoken teach-back" if is_spoken else "teach-back"
-    if _is_cold_pass(row):
-        return "demonstrated_cold", "●", "demonstrated cold"
-    if hints > 0 or primed > 0 or (corr is not None and corr >= 0.5):
+    if is_assisted(row):
         return "worked_with_help", "◌", "worked with help"
     return "attempted", "○", "attempted"
+
+
+def _certification_receipt(target: str, certified_at: str, related_los: set[str]) -> dict[str, Any]:
+    return {
+        "receipt_id": f"rcpt_certified_{target}",
+        "created_at": certified_at,
+        "stage": "demonstrated_cold",
+        "symbol": "●",
+        "label": "demonstrated cold",
+        "surface": "certification",
+        "attempt_id": None,
+        "practice_item_id": None,
+        "learning_object_id": target if target in related_los else None,
+        "correctness": None,
+        "hints_used": 0,
+        "spoken": False,
+        "pad_id": None,
+        "block_id": None,
+        "teach_back_id": None,
+        "deep_link": None,
+    }
 
 
 def _standalone_submission_receipts(
@@ -672,6 +666,10 @@ def capability_receipts(
 
     receipts.extend(_standalone_submission_receipts(all_pad_subs, seen_submission_ids, spoken_block_ids, target,
                                                     related_los, vault))
+    certified = certified_facets(connection)
+    certified_at = certified.get(target) or _lo_certified_at(lo_facets(vault).get(target, set()), certified)
+    if certified_at is not None:
+        receipts.append(_certification_receipt(target, certified_at, related_los))
 
     receipts.sort(key=lambda item: (item["created_at"], item["receipt_id"]))
 

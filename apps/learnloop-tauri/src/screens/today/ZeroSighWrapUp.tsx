@@ -26,7 +26,6 @@ export interface WrapUpSummaryData {
   today: string;
   wholeLibrarySolidPct: number | null;
   sessionAttempts: number;
-  sessionSharpCount: number;
   hardestSharePct: number | null;
   contextLine: string;
   peakReceipts: PeakReceipt[];

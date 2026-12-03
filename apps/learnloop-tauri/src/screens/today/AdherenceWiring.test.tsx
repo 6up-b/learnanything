@@ -146,9 +146,8 @@ const WRAP_UP_SUMMARY = {
   today: "2026-11-25",
   wholeLibrarySolidPct: 91,
   sessionAttempts: 8,
-  sessionSharpCount: 6,
   hardestSharePct: 9,
-  contextLine: "Today focused on your hardest 9% (6/8 sharp). Across your active library, ~91% of concepts remain solid.",
+  contextLine: "Today focused on your hardest 9%. Across your active library, ~91% of concepts remain solid.",
   peakReceipts: [
     {
       attemptId: "att_peak_1",

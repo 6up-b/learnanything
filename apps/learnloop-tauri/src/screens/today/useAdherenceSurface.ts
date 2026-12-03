@@ -270,7 +270,6 @@ export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null {
     today: asString(obj.today) ?? "",
     wholeLibrarySolidPct: asNullableNumber(pick(obj, "wholeLibrarySolidPct", "whole_library_solid_pct")),
     sessionAttempts: asNumber(pick(obj, "sessionAttempts", "session_attempts"), 0),
-    sessionSharpCount: asNumber(pick(obj, "sessionSharpCount", "session_sharp_count"), 0),
     hardestSharePct: asNullableNumber(pick(obj, "hardestSharePct", "hardest_share_pct")),
     contextLine,
     peakReceipts,

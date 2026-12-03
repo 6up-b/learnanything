@@ -285,7 +285,6 @@ export interface WrapUpSummaryDto {
   readonly solidCount: number;
   readonly wholeLibrarySolidPct: number | null;
   readonly sessionAttempts: number;
-  readonly sessionSharpCount: number;
   readonly hardestSharePct: number | null;
   readonly contextLine: string;
   readonly peakReceipts: readonly PeakReceiptDto[];
