@@ -131,7 +131,7 @@ const LAUNCH_SURFACE = {
     windowDays: 28,
     coldCheckFluency: { direction: "up", arrow: "↑", recentMean: 0.89, priorMean: 0.77 },
     practiceRhythm: { direction: "steady", arrow: "→", recentActiveDays: 9, priorActiveDays: 9 },
-    summaryLine: "cold-check fluency ↑ · rhythm steady"
+    summaryLine: "answers on your own ↑ · rhythm steady"
   },
   freshStart: {
     needed: true,
@@ -324,7 +324,7 @@ describe("TodayScreen WB3 adherence wiring", () => {
 
     expect(await screen.findByTestId("calm-daily-rings")).toBeTruthy();
     expect(screen.getByTestId("humane-streak-label").textContent).toBe("8-day streak · 1 rest day paused");
-    expect(screen.getByTestId("trends-28d-line").textContent).toContain("cold-check fluency ↑");
+    expect(screen.getByTestId("trends-28d-line").textContent).toContain("answers on your own ↑");
     expect(screen.getByTestId("ignition-launch-card")).toBeTruthy();
     expect(screen.getByTestId("ignition-headline").textContent).toBe("Check why the KL term drops in §10.1.2");
     expect(screen.getByTestId("fresh-start-banner").textContent).toContain("Fresh Start");

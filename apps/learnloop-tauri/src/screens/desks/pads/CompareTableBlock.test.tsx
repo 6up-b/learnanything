@@ -193,13 +193,13 @@ describe("ClipAccumulatorRail", () => {
     );
 
     expect(screen.getByText(/2 clips staged/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Drop as compare_table" }));
+    fireEvent.click(screen.getByRole("button", { name: "drop as a comparison table" }));
     expect(onDropAsCompareTable).toHaveBeenCalledWith(clips);
 
-    fireEvent.click(screen.getByRole("button", { name: "Drop as quotes" }));
+    fireEvent.click(screen.getByRole("button", { name: "drop as quotes" }));
     expect(onDropAsQuotes).toHaveBeenCalledWith(clips);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    fireEvent.click(screen.getByRole("button", { name: "clear" }));
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 });

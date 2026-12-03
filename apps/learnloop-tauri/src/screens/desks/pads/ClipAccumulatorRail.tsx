@@ -1,6 +1,6 @@
 // Cross-Source Clip Accumulator rail (WB3 WC6, spec §4.6; `a` in READING scope):
 // Thin collapsible bottom rail showing `N clips staged` with one-click
-// `Drop as compare_table`, `Drop as quotes`, and `Clear` actions.
+// "drop as a comparison table", "drop as quotes" and "clear" actions.
 import { useState } from "react";
 
 export interface StagedClip {
@@ -49,13 +49,13 @@ export function ClipAccumulatorRail({
         </button>
         <div className="wb3-clip-actions">
           <button type="button" onClick={() => onDropAsCompareTable(clips)}>
-            Drop as compare_table
+            drop as a comparison table
           </button>
           <button type="button" onClick={() => onDropAsQuotes(clips)}>
-            Drop as quotes
+            drop as quotes
           </button>
           <button type="button" onClick={onClear}>
-            Clear
+            clear
           </button>
         </div>
       </div>

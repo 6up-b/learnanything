@@ -219,7 +219,7 @@ def compute_28d_trends(
 
     parts: list[str] = []
     if fluency_dir != "insufficient_data":
-        parts.append(f"cold-check fluency {_arrow(fluency_dir)}")
+        parts.append(f"answers on your own {_arrow(fluency_dir)}")
     if rhythm_dir != "insufficient_data":
         word = {"up": "rising", "steady": "steady", "down": "lighter"}[rhythm_dir]
         parts.append(f"rhythm {word}")

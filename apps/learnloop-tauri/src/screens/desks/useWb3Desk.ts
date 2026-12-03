@@ -539,7 +539,7 @@ export function useWb3Desk({
           });
           await reloadPad?.(target.padId);
           setStagedClips([]);
-          toast(`Dropped ${clips.length} clips as compare_table.`);
+          toast(`Dropped ${clips.length} clips as a comparison table.`);
           return;
         } catch {
           // Fall back to local pad commit below if RPC unavailable.
@@ -561,7 +561,7 @@ export function useWb3Desk({
       ]);
       if (ok) {
         setStagedClips([]);
-        toast(`Dropped ${clips.length} clips as compare_table.`);
+        toast(`Dropped ${clips.length} clips as a comparison table.`);
       }
     },
     [client, commitPadOps, ensureRunningPad, mintId, reloadPad, toast],

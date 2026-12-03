@@ -496,7 +496,7 @@ describe("DeskShell WB3 integration", () => {
     });
     const clipRail = await screen.findByRole("region", { name: "Clip accumulator" });
     expect(within(clipRail).getByText(/1 clip staged/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    fireEvent.click(screen.getByRole("button", { name: "clear" }));
     expect(screen.queryByRole("region", { name: "Clip accumulator" })).toBeNull();
 
     // `alt+shift+x` opens EphemeralSandboxPopover, runs code, and discards on button click

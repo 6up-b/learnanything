@@ -317,6 +317,9 @@
 .desk-shell .gpath.gpath-rail { position: absolute; z-index: 40; left: 0; top: 38px; bottom: 26px; box-sizing: border-box; overflow: auto;
   background: var(--gl-elev); border-right: 1px solid var(--gl-bd2); box-shadow: 12px 0 30px rgba(0, 0, 0, .45); color: #eee; font-family: var(--desk-mono); outline: none; }
 .desk-shell.has-goal .gpath.gpath-rail { top: 88px; }
+/* With the posture toggle the band's tools ran past the window's edge on a laptop: the two middle columns give
+   way first (their lines already end in an ellipsis). */
+.desk-shell .gb-unmapped, .desk-shell .gb-next { flex-shrink: 1; min-width: 0; }
 .desk-shell .gpath.gpath-rail .gp-r-wrap { padding: 12px 14px 16px; }
 .desk-shell .gpath.gpath-rail .gp-prim, .desk-shell .gpath.gpath-rail .gp-alt, .desk-shell .gpath.gpath-rail .gp-chk, .desk-shell .gpath.gpath-rail .gp-s { grid-template-columns: 16px minmax(0, 1fr); }
 .desk-shell .gpath.gpath-rail .gp-why, .desk-shell .gpath.gpath-rail .gp-st { grid-column: 2; }

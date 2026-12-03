@@ -807,7 +807,8 @@
 .desk-shell .wb3-clip-bar { display: flex; align-items: center; gap: 10px; }
 .desk-shell .wb3-clip-toggle { color: var(--desk-t2); }
 .desk-shell .wb3-clip-actions { margin-left: auto; display: flex; gap: 8px; }
-.desk-shell .wb3-clip-actions button, .desk-shell .wb3-clip-toggle { padding: 2px 7px; border: 1px solid #26252c; border-radius: 3px; }
+.desk-shell .wb3-clip-actions button, .desk-shell .wb3-clip-toggle { padding: 2px 7px; border: 1px solid #26252c; border-radius: 3px; background: none; color: var(--desk-t2); font: inherit; cursor: pointer; }
+.desk-shell .wb3-clip-rm { background: none; border: 0; padding: 0 2px; font: inherit; cursor: pointer; }
 .desk-shell .wb3-clip-actions button:hover, .desk-shell .wb3-clip-toggle:hover { background: #1a1a1f; color: var(--desk-t); }
 .desk-shell .wb3-clip-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-height: 96px; overflow-y: auto; }
 .desk-shell .wb3-clip-chip { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 2px 6px; border: 1px solid var(--desk-line2); border-radius: 3px; background: var(--desk-shell2); }

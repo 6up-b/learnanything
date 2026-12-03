@@ -45,7 +45,7 @@ const SAMPLE_TRENDS: Trends28dData = {
   windowDays: 28,
   coldCheckFluency: { direction: "up", arrow: "↑", recentMean: 0.88, priorMean: 0.76 },
   practiceRhythm: { direction: "steady", arrow: "→", recentActiveDays: 9, priorActiveDays: 9 },
-  summaryLine: "cold-check fluency ↑ · rhythm steady"
+  summaryLine: "answers on your own ↑ · rhythm steady"
 };
 
 describe("CalmDailyRings", () => {
@@ -65,7 +65,7 @@ describe("CalmDailyRings", () => {
     expect(screen.getByTestId("ring-arc-active-recall")).toBeTruthy();
     expect(screen.getByTestId("ring-arc-reading-synthesis")).toBeTruthy();
     expect(screen.getByTestId("humane-streak-label").textContent).toBe("12-day streak · 2 rest days paused");
-    expect(screen.getByTestId("trends-28d-line").textContent).toContain("cold-check fluency ↑");
+    expect(screen.getByTestId("trends-28d-line").textContent).toContain("answers on your own ↑");
 
     const strip = screen.getByTestId("rhythm-14d-strip");
     expect(strip.children.length).toBe(14);
