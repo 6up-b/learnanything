@@ -70,7 +70,7 @@ it("the saved line never says 'error' (UX §5.3)", () => {
   expect(savedLabel({ state: "saved", savedAt: "2026-10-17T09:04:50Z" }, now)).toBe("saved · just now");
   expect(savedLabel({ state: "saved", savedAt: "2026-10-17T09:03:00Z" }, now)).toBe("saved · 2 min ago");
   expect(savedLabel({ state: "retrying", savedAt: null }, now)).toBe("not saved yet — retrying · your text is safe in this window");
-  expect(savedLabel({ state: "offline", savedAt: null }, now)).toBe("sidecar unreachable — keeping your steps here; they'll save when it's back");
+  expect(savedLabel({ state: "offline", savedAt: null }, now)).toBe("LearnLoop's background service isn't answering — keeping your steps here; they'll save when it's back");
   for (const line of Object.values(WORKBENCH_COPY)) expect(line).not.toMatch(/\b(error|wrong|mistake|failed|weak)\b/i);
 });
 

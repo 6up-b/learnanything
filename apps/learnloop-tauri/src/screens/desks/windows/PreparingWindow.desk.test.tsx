@@ -62,7 +62,7 @@ it("a book still being prepared opens in a window of its own, with its original 
   expect(preparingWindow).not.toBe("w_book");
   await waitFor(() => expect(storedWindows(desk.server).flat().find((each) => each.windowId === preparingWindow)?.content)
     .toEqual({ kind: "preparing", sourceId: paper.sourceId }), { timeout: 4000 });
-  expect(document.querySelector(`[data-desk-window="${preparingWindow}"]`)?.textContent).not.toContain("extracted text");
+  expect(document.querySelector(`[data-desk-window="${preparingWindow}"]`)?.textContent).not.toContain("the text →");
   // Asked for again: the same window is focused, no second one.
   desk.rerender({ openRequest: { seq: 4, sourceId: paper.sourceId, spanId: null, reading: null } });
   await settleDesk(0, 8);
@@ -76,7 +76,7 @@ it("a book still being prepared opens in a window of its own, with its original 
   await settleDesk(0, 20);
   await waitFor(() => expect(focusedWindow()).not.toBe(preparingWindow));
   const opened = focusedWindow();
-  await waitFor(() => expect(document.querySelector(`[data-desk-window="${opened}"]`)?.textContent).toContain("extracted text →"));
+  await waitFor(() => expect(document.querySelector(`[data-desk-window="${opened}"]`)?.textContent).toContain("the text →"));
   expect(document.querySelector(`[data-desk-window="${opened}"]`)?.textContent).not.toContain("Reading the pages");
   expect(opened).not.toBe(preparingWindow);
   expect(windowIds()).toEqual(expect.arrayContaining(["w_book", opened]));

@@ -280,7 +280,7 @@ describe("WhisperDetector (Scott Jenson mechanic whispers)", () => {
     expect(detector.recordNotationAsk(1_000)).toBeNull();
     const w = detector.recordNotationAsk(2_000);
     expect(w?.id).toBe("repeated_notation_ask");
-    expect(w?.text).toContain("FormulaDAG");
+    expect(w?.text).toContain("formula map");
     detector.markAdopted("repeated_notation_ask", 3_000);
     expect(events.map((e) => e.kind)).toEqual(["whisper_shown", "whisper_adopted"]);
     expect(detector.isDismissed("repeated_notation_ask")).toBe(true);

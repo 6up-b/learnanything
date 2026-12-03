@@ -78,7 +78,10 @@ describe("Knowledge Map TransparencyStrip & CapabilityReceiptsPanel (KM)", () =>
       />,
     );
 
-    expect(screen.getByText(/Recently Moved to ●:/)).toBeTruthy();
+    expect(screen.getByText(/Lately shown on your own ●:/)).toBeTruthy();
+    // WB3V-7: the strip's words a learner met unexplained are plain now.
+    expect(screen.queryByText(/Recently Moved|Delta/)).toBeNull();
+    expect(screen.getByText("Change:")).toBeTruthy();
     expect(screen.getByText(/2 cold checks pending ◌/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "ELBO Identity" }));

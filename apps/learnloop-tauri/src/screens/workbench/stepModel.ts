@@ -80,7 +80,7 @@ export interface SaveStatus {
 export const WORKBENCH_COPY = {
   savedJustNow: "saved · just now",
   retrying: "not saved yet — retrying · your text is safe in this window",
-  offline: "sidecar unreachable — keeping your steps here; they'll save when it's back",
+  offline: "LearnLoop's background service isn't answering — keeping your steps here; they'll save when it's back",
   rejected: "not saved — your text is still here; shorten or delete the step to save the rest",
   saving: "saving…",
   setup: "setting up checks and hints for this exercise…",

@@ -131,7 +131,7 @@ export function TransparencyStrip({
         <Faint>
           {summary ? `Since ${shortDate(summary.since)}` : "Recent progress"} ·
         </Faint>
-        <span style={{ color: COLOR.green }}>Recently Moved to ●:</span>
+        <span style={{ color: COLOR.green }}>Lately shown on your own ●:</span>
         {moved.length === 0 ? (
           <Faint>none yet</Faint>
         ) : (
@@ -198,7 +198,7 @@ export function TransparencyStrip({
         </span>
 
         <span role="group" aria-label="delta overlay window" style={{ display: "inline-flex", gap: 3, alignItems: "center" }}>
-          <Faint>Delta:</Faint>
+          <Faint>Change:</Faint>
           {(["off", "7d", "30d"] as const).map((win) => (
             <button
               key={win}

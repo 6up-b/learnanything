@@ -171,7 +171,7 @@ it("a selection on the original PDF reaches the sidecar as the pane sent it, and
   const { win } = await openBookWindow();
   await waitFor(() => expect(pane.props).not.toBeNull());
   // The window's own view switch, the only header a source window keeps.
-  expect(within(win).getByText("extracted text →")).toBeTruthy();
+  expect(within(win).getByText("the text →")).toBeTruthy();
   const node = selectOnPage(FIRST, "a score");
   await runFromPalette(win, "highlight");
   expect(inputsOf("reader_capture")[0].rawSelection).toEqual({ extractionId: book.extractionId, nodes: [node] });
@@ -230,13 +230,13 @@ it("a block whose extraction failed says so on the text, and offers the original
   } as ReaderRenderViewDto));
   asPdf();
   const { win } = await openBookWindow();
-  fireEvent.click(within(win).getByText("extracted text →"));
+  fireEvent.click(within(win).getByText("the text →"));
   await settleDesk(0, 3);
   const failed = blockIn(win, SECOND);
   expect(failed.textContent).toContain("failed · original");
-  fireEvent.click(within(failed).getByRole("button", { name: "extracted text unreliable — view original →" }));
+  fireEvent.click(within(failed).getByRole("button", { name: "the text may be misread here — view the original →" }));
   await settleDesk(0, 3);
   // Back on the original, at that passage.
   expect(within(win).getByTestId("pdf-pane")).toBeTruthy();
-  expect(within(win).getByText("extracted text →")).toBeTruthy();
+  expect(within(win).getByText("the text →")).toBeTruthy();
 });

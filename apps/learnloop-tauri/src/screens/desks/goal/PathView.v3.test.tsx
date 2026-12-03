@@ -78,7 +78,7 @@ describe("PathView v3 (RP1–RP4)", () => {
     );
 
     expect(screen.getByRole("tab", { name: "Spine" }).getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(screen.getByRole("tab", { name: "DAG" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Dependencies" }));
     expect(document.querySelector("[data-gp-dag]")).toBeTruthy();
     expect(document.querySelectorAll("[data-gp-dag-node]").length).toBeGreaterThan(0);
 

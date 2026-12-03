@@ -65,7 +65,8 @@ export const DENY_TERMS: readonly DenyTerm[] = [
   term("mvp-0", "(hidden)", /\bmvp-0/i),
   term("adjudication", "(hidden)", /\badjudicat/i),
   term("marker", "text recognition", /\bmarker\b|\bpypdf\b/i),
-  term("OCR", "text recognition", /\bOCR\b/)
+  term("OCR", "text recognition", /\bOCR\b/),
+  term("DAG", "formula map / what it depends on", /\bDAG\b|FormulaDAG/)
 ];
 
 /** The internal terms ``text`` shows, in deny-list order, minus exemptions. */
