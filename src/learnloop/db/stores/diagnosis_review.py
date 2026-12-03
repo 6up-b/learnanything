@@ -390,3 +390,12 @@ __all__ = [
     "update_spot_check_session",
     "update_target_positions",
 ]
+
+
+def invalidate_capture_checkpoint(connection, table, row_id, payload):
+    """Commit the repair audit before a re-read can fail or be interrupted."""
+    assert_scratch(connection)
+    columns = {"review_blind_grades": "record_json", "review_diagnoses": "validation_report_json"}
+    column = columns[table]
+    connection.execute(f"UPDATE {table} SET status = 'failed', {column} = ? WHERE id = ?",
+                       (json.dumps(payload, sort_keys=True), row_id))

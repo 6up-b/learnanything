@@ -150,3 +150,55 @@ def test_unbound_draft_checkpoint_is_reread_before_any_file_publication(tmp_path
     payload = _jobs(repository)[0]["payload"]
     assert payload["capture_repairs"][0]["reason"] == "capture_missing"
     assert payload["created"]["capture_id"]
+
+
+@pytest.mark.parametrize("partial", ["concept", "files_and_edge"])
+def test_stale_partial_draft_is_repaired_without_orphaning_files(tmp_path, monkeypatch, partial):
+    from learnloop.vault import writer
+
+    root, repository = _vault(tmp_path)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = GapLLMFake(reading=EIGENVECTOR_GAP)
+    enqueue(repository, source_kind="stuck_answer", source_id="stuck")
+    original = actions.write_created_prerequisite
+    original_lo = writer.upsert_learning_object
+
+    def interrupted(*args, **kwargs):
+        if partial == "files_and_edge":
+            original(*args, **kwargs)
+        raise RuntimeError("partial files")
+
+    if partial == "concept":
+        monkeypatch.setattr(writer, "upsert_learning_object", interrupted)
+    else:
+        monkeypatch.setattr(actions, "write_created_prerequisite", interrupted)
+    result = process_next_gap_job(root, repository, owner="first", clients=_clients(client), clock=_at(1),
+                                  stuck_source=_StuckSource(stuck=True))
+    assert result.state == "retry_later"
+    job = _jobs(repository)[0]
+    payload = job["payload"]
+    old = payload["created"].pop("capture_id")
+    saved_ids = {key: payload["created"][key] for key in ("concept_id", "learning_object_id", "edge_id")}
+    files = {path: path.read_bytes() for path in root.rglob("*.yaml") if path.name != "relations.yaml"}
+    edges = {edge.id: edge for edge in actions.edges_on_disk(load_vault(root))}
+    with repository.atomic(), repository.connection() as connection:
+        connection.execute("UPDATE learner_text_gap_jobs SET payload_json = ? WHERE id = ?", (json.dumps(payload), job["id"]))
+    monkeypatch.setattr(writer, "upsert_learning_object", original_lo)
+    monkeypatch.setattr(actions, "write_created_prerequisite", original)
+    result = process_next_gap_job(root, repository, owner="second", clients=_clients(client), clock=_at(10),
+                                  stuck_source=_StuckSource(stuck=True))
+    assert result.state == "done"
+    assert [purpose for purpose, _ in client.calls].count("learner_gap_prerequisite_draft") == 1
+    saved = _jobs(repository)[0]["payload"]
+    assert all(saved["created"][key] == value for key, value in saved_ids.items())
+    assert saved["capture_repairs"][0]["action"] == "retain_partial_publication"
+    assert all(path.read_bytes() == data for path, data in files.items())
+    repaired_edges = {edge.id: edge for edge in actions.edges_on_disk(load_vault(root))}
+    assert all(repaired_edges[key] == edge for key, edge in edges.items())
+    assert set(repaired_edges) == set(edges) | {saved_ids["edge_id"]}
+    with repository.connection() as connection:
+        row = connection.execute("SELECT capture_id FROM text_write_provenance WHERE writer = 'prerequisite_drafter'").fetchone()
+        frozen = input_captures.require(connection, row[0])
+        assert not frozen.record.complete
+        assert "partial_draft_original_inputs_unverified" in frozen.record.missing
+        assert input_captures.require(connection, old)

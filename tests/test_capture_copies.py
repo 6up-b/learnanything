@@ -79,3 +79,35 @@ def test_authored_correction_keeps_frozen_facet_inputs(tmp_path, monkeypatch, pr
             assert all(fragment["source_revision"] for fragment in facets)
         else:
             assert connection.execute("SELECT count(*) FROM diagnosis_input_captures").fetchone()[0] == 0
+
+
+def test_replay_refuses_previously_unseen_hypothesis_before_raw_writes(tmp_path, monkeypatch):
+    from learnloop.diagnosis import causal_attribution
+
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake()
+    result = submit(vault, repository, client, when=at(1))
+    drain_jobs(vault, repository, client)
+    tables = ("diagnosis_input_captures", "text_write_provenance", "attempt_diagnoses", "causal_hypotheses")
+
+    def snapshot():
+        with repository.connection() as connection:
+            return {table: [tuple(row) for row in connection.execute(f"SELECT * FROM {table} ORDER BY rowid")]
+                    for table in tables}
+
+    before = snapshot()
+    assert before["causal_hypotheses"]
+    original = causal_attribution._hypothesis_specs
+
+    def missing_version(*args, **kwargs):
+        specs, factors = original(*args, **kwargs)
+        assert specs
+        specs[0] = {**specs[0], "statement": "Previously unseen interpretation"}
+        return specs, factors
+
+    monkeypatch.setattr(causal_attribution, "_hypothesis_specs", missing_version)
+    with pytest.raises(input_captures.CaptureIntegrityError, match="live repair"):
+        with repository.atomic():
+            causal_attribution.materialize_causal_episode(vault, repository, attempt_id=result.attempt_id, replay=True)
+    assert snapshot() == before

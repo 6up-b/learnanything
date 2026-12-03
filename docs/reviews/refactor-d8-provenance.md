@@ -589,3 +589,174 @@ No owner-vault, live model, provider-network, full-suite, activation, doctor or 
 Final cleanup: scratch contained no files; the four isolated directories and their parent were removed.
 Added lines and new files contain no machine-specific home or temporary paths. Final diff check passed.
 Tip remains `efc57e87c43e45cc8f5b6ba7052095c996a38483`; all part 3 work is in the working tree.
+
+## Part 4 — producer recovery and retained payloads (2026-12-03, working tree)
+
+Base/tip: `caef398a15` (committed part 3). No staging or commits were attempted. This is still **not a
+completed D8 landing**. No successor-chain, activation, migration, fixture, generated-reference, CLAUDE.md,
+default, golden or identity-pin change. Doctor was not started: the prerequisite five-item completion gate
+has not been met.
+
+### Read these judgments first
+
+- Partial-file repair preserves the checkpoint's original concept, learning-object and edge ids. It records a
+  new live repair capture under the current job/algorithm, with `partial_draft_original_inputs_unverified`,
+  and finishes the existing idempotent publication. It neither pays to draft a competing object nor certifies
+  the old model input from today's files. Old captures remain immutable. This is an intentionally incomplete
+  repair, not a historical promotion. The covered route is the reader-owned gap worker.
+- Live paid-grade recovery uses the existing `model_work_checkpoints` workflow store. The stable client
+  `submission_id` owns the saved draft, original attempt/request ids, full grading run and capture. Recovery
+  validates the draft, algorithm, request owner/purpose, exact operation prompt and sample count, then runs
+  normal validation/publication. Identical answer text alone never authorizes reuse. Calls without a
+  submission id retain paid work under the request id but do not yet expose a public recovery door; regrade
+  recovery is also still open. A changed context or algorithm is refused rather than silently re-certified.
+- Pinned payload inventory reads explicit assessment-contract ids and source extraction/span ids. It does
+  not query current source heads to guess an old revision. Stored payload hashes and table/id/column locators
+  identify retained bytes; they do not claim that optional prompt/export bytes still exist.
+- Grade requests now retain the actual assessment contract separately from their rendered grading context.
+  The contract is ensured before dispatch (without saving a forecast item snapshot); method-explicit regrade
+  passes its already-pinned contract. This is additional prepared-path persistence, not a no-write-change claim.
+- An unseen hypothesis version during prepared replay raises `CaptureIntegrityError` requiring live repair
+  before its provenance callback reads current closures or appends raw hypothesis/provenance/capture rows.
+  Existing identical versions still take the store's existing early return. This does not implement doctor or
+  the mandatory-unbound-output classifier.
+
+### Status of this pass's five items
+
+| Item | Status | Implemented and tested | Still required |
+|---|---|---|---|
+| 1. Authoritative inventory, snapshot names, producer races | Partly | Pinned contract payload hashes/locators alongside rendered item fragments; actual grade/regrade contract fragments; question payloads when their recorded contract matches; pinned source span payloads, with missing spans explicit; per-entry snapshot named-fragment metadata; nested three-node/cyclic diagnosis races before freeze and during the model call using a separate SQLite connection | Complete per-producer trace for all source kinds; mixed/multiple source-reference coverage; full earlier-read payload identity proof for non-grading dependencies; snapshot race/parity matrix. Do not infer universal completeness from the dependency-kind inventory |
+| 2. Interrupted live grading publication | Partly | Stable-submission recovery preserves the paid run and original capture through rolled-back publication, publishes one attempt, makes no second paid call | Regrade recovery and explicit recovery for callers without a submission id; stale/missing/cross-owner paid checkpoint matrix |
+| 3. Offline completed diagnosis validation and durable repair audit | Done for requested slice | Completed receipts validate owner, algorithm and typed fragment selection. Missing/stale captures and absent selected fragments trigger recorded repair before re-read. Blind/joint grade repair audits survive interrupted re-reads and survive failure-row replacement | The separate part-3 gap of a first offline diagnosis outcome interrupted before initial publication remains; broader foreign-owner/algorithm matrix still needed |
+| 4. Stale partially published draft repair | Partly | Reader-owned worker repairs concept-only and files-plus-edge publication without redrafting or replacing existing files; preserves original ids and graph edges; resulting provenance remains incomplete | Non-reader draft sources and additional edge-only/stale-algorithm/lease-loss repair matrix |
+| 5. Unseen replay hypothesis | Done for prepared path | Refuse and require live repair; raw capture/provenance/diagnosis/hypothesis snapshots unchanged after failure | Actual successor acceptance remains gated by activation, outside this pass |
+
+### Revision/payload inventory and its limits
+
+| Producer/input | Retained authority | Unknown/incomplete cases |
+|---|---|---|
+| Blind, joint, offline and planted grading | Exact request/context hash, actual assessment-contract id and canonical contract payload hash, answer fragment hash; publication still binds epoch/evidence/request | Unstamped joint history; absent or foreign pinned contract is refused. Non-submission/regrade paid recovery is not complete |
+| Inline diagnosis current/history | Original grading marks; recursively expanded dependency graph; all explicitly pinned assessment-contract payloads; retained current rendering and shown topic names | Earlier-read source/question payload identity is not fully inventoried; legacy C4 remains `legacy_dependency_revision_unknown` even if current rows exist |
+| Snapshot diagnosis | Frozen entry bytes/hash/size and entry-specific `(topic, role, shown name, name hash)` metadata; original selection semantics unchanged | `@outside` and `@unreported` remain incomplete; exported files are temporary, so hashes alone do not establish later byte availability |
+| Stuck-answer reader / prerequisite drafter | Existing retained answer/prompt/name fragments and grading stamps; pinned contract and source payload inventory is shared | Other reader source kinds still use the existing unaccounted-input reasons; drafter's whole context is retained by hash but not every indirect non-answer field has a prior-read revision stamp |
+| Learner questions | Recorded question id and matching assessment-contract pin, question text hash and row locator, contract payload | Missing question, missing/mismatched contract or unproved earlier-read payload stays uncertain; no current contract is substituted |
+| Canonical sources | Explicit extraction resolves its immutable revision; every requested stored span is hashed and individually located | Missing spans are explicit incomplete nodes. No excerpt is inferred from a source asset hash. Multi-reference alias/partial cases still need adversarial tests |
+| Deterministic copies | Existing capture roots and selections, existing authored facet hashes; replay reuses recorded versions | An unseen replay version now refuses; unaccounted/legacy origins remain incomplete |
+
+### Fail-first evidence and assertion changes
+
+Every pytest command used the isolated environment below, `python -m pytest -q -n 1 -p no:cacheprovider`,
+and only explicit files or test nodes. Counts overlap and are not additive unique coverage.
+
+| Selection / stage | Result | Observation |
+|---|---|---|
+| `test_input_capture_context.py::test_authoritative_contract_is_retained_alongside_rendered_item` and `test_split_diagnosis_capture.py::test_snapshot_entry_retains_its_shown_names` | `2 failed in 2.68s` | Missing authoritative contract node and missing per-entry `names` |
+| `test_input_capture_context.py::test_source_inventory_keeps_missing_spans_visible` | `1 failed in 1.88s` | Initial partial-span implementation incorrectly claimed complete when one requested span was absent |
+| `test_grading_capture.py::test_paid_grade_survives_interrupted_publication` | `1 failed in 2.42s` | Retry paid for a second grading |
+| `test_offline_grading_capture.py::test_offline_repair_audit_survives_failed_reread` and `::test_completed_offline_diagnosis_is_validated_and_repair_is_durable` | `3 failed in 2.91s` | Interrupted blind/joint repairs stayed completed without audit; diagnosis resume skipped the invalid receipt |
+| `test_gap_drafter_capture.py::test_stale_partial_draft_is_repaired_without_orphaning_files` | `2 failed in 2.31s` | Concept-only partial draft was paid for twice; files/edge partial draft stayed refused |
+| `test_gap_drafter_capture.py tests/test_capture_copies.py`, unseen-replay addition | `1 failed, 12 passed in 3.77s` | Replay accepted an unseen interpretation |
+| `test_grading_capture.py::test_grading_request_retains_authoritative_contract_payload` | `1 failed in 2.66s` | Context hash stood in for actual contract revision |
+
+No assertion in a pre-existing test was removed or weakened. The new partial-file test originally asserted
+byte equality for *every* YAML file, incorrectly including the relations file to which the missing edge must
+be appended. That new test's snapshot now excludes `relations.yaml`; it separately requires equality of every
+old edge and exactly the expected edge-id set. This is a correction to the new test's scope, and is the only
+assertion-scope correction to review. Other added assertions were strengthened (the race's deepest dependency
+must be absent from direct diagnosis reads; it is reached through two C4 edges).
+
+The race tests are additional regression evidence, not separately observed fail-first product failures.
+Their first two runs failed during fixture construction (`4 failed, 23 passed in 5.41s`, then
+`4 failed, 20 passed in 4.87s`): a real blind grade already owns an immutable unique receipt. The fixture now
+suppresses only blind receipt creation while seeding legacy joint receipts; it does not bypass schema guards.
+A serializer mistake in the new selection validation produced `1 failed, 11 passed in 3.50s`; passing canonical
+JSON to the existing resolver fixed it. The initial overly broad new YAML assertion produced
+`1 failed, 16 passed in 3.56s`. No run was killed.
+
+### Commands and verification
+
+All Python/test/lint commands used:
+
+```sh
+env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" CODEX_HOME="$PWD/.codex-scratch/codex" \
+  LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp"
+```
+
+Final affected-test command (after that prefix):
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_gap_reader_capture.py tests/test_gap_drafter_capture.py tests/test_gap_capture_publication.py tests/test_split_diagnosis_capture.py tests/test_grading_capture.py tests/test_offline_grading_capture.py tests/test_capture_transport.py tests/test_capture_copies.py tests/test_input_capture_context.py tests/test_input_capture_store.py tests/test_input_capture_rebuild.py tests/test_diagnosis_input_provenance.py tests/test_diagnosis_history_modes.py tests/test_learner_text_gaps.py tests/test_learner_text_gaps_review.py tests/test_learner_text_gaps_rereview.py tests/test_learner_text_gaps_flow.py tests/test_learner_text_gaps_composition.py tests/test_regrade_contract_replay.py tests/test_diagnostic_augmentation.py tests/test_diagnose_review.py tests/test_openai_chat_client.py
+```
+
+Result: **`379 passed in 52.85s`**. This includes 16 added parameter cases. Tests retain predecessor no-capture
+assertions and exact operation-prompt hash checks; this is evidence for those paths, not a universal numerical
+or behavior-equivalence claim.
+
+The combined invariant command was:
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_identity_pins.py tests/test_effective_defaults_golden.py tests/test_architecture.py tests/test_joint_grading_builder.py tests/test_writer_fence_scopes.py tests/test_test_layout.py
+```
+
+Result: `1 failed, 416 passed in 100.31s (0:01:40)`. The failure was the function-local cross-domain import
+ratchet: the grading capture's assessment-contract helper was imported inside the function. It was moved to
+module scope; no architecture allowance or frozen inventory was edited. **No identity pin moved.**
+
+Earlier successful targeted commands (same prefix and pytest flags):
+
+| Explicit selection | Result |
+|---|---|
+| `tests/test_input_capture_context.py tests/test_split_diagnosis_capture.py` after initial payload/name changes | `19 passed in 4.28s` |
+| Same selection after race fixture correction | `24 passed in 5.26s` |
+| `tests/test_grading_capture.py` after paid recovery | `4 passed in 2.86s` |
+| `tests/test_offline_grading_capture.py tests/test_split_diagnosis_capture.py tests/test_grading_capture.py` | `31 passed in 5.85s` |
+| `tests/test_capture_copies.py tests/test_input_capture_rebuild.py tests/test_identity_pins.py` | `379 passed in 18.53s` |
+| `tests/test_grading_capture.py tests/test_offline_grading_capture.py tests/test_regrade_contract_replay.py` | `22 passed in 7.89s` |
+| `tests/test_split_diagnosis_capture.py::test_nested_producer_race_is_frozen_or_explicitly_incomplete` after requiring an indirect leaf | `4 passed in 3.32s` |
+
+`lint-imports --no-cache`: **`Contracts: 55 kept, 0 broken.`**
+`ruff check --no-cache` on all 16 changed Python files: **`All checks passed!`** after binding the partial-repair
+callback's loop values. Its first run reported two B023 findings; no behavioral assertion was involved.
+
+### Changed files, grouped for the orchestrator
+
+No new files. Suggested logical review groups (not commits):
+
+- Input authority and snapshot metadata: `src/learnloop/input_capture.py`,
+  `src/learnloop/db/stores/input_captures.py`, `src/learnloop/diagnosis/split/capture.py`,
+  `tests/test_input_capture_context.py`, `tests/test_split_diagnosis_capture.py`.
+- Grading contract identity and paid submission recovery: `src/learnloop/attempts/input_capture.py`,
+  `src/learnloop/attempts/attempts.py`, `src/learnloop/attempts/regrade.py`, `tests/test_grading_capture.py`.
+- Offline resume/audit: `src/learnloop/db/stores/diagnosis_review.py`,
+  `src/learnloop/diagnosis/offline_review/runner.py`, `tests/test_offline_grading_capture.py`.
+- Partial draft repair: `src/learnloop/diagnosis/text_gaps/capture.py`, `tests/test_gap_drafter_capture.py`.
+- Unseen replay refusal: `src/learnloop/diagnosis/causal_attribution.py`, `tests/test_capture_copies.py`.
+- Record and ledger: `docs/reviews/refactor-d8-provenance.md`, `docs/reviews/refactor-bug-ledger.md`.
+
+### Not run, deviations and next work
+
+- The five requested items were not all completed. Items 1, 2 and 4 remain partial as listed above. Work proceeded
+  to the independently testable recovery/refusal slices after identifying those remaining inventory gaps;
+  this deviates from fully closing each item before beginning the next. Doctor is deliberately untouched.
+- No public recovery path yet exists for a paid regrade or a direct grade without client submission identity.
+  Stale/missing live paid checkpoints currently refuse; they still need the separately audited live re-read flow.
+- The partial-file repair is exercised for reader-owned drafts, including concept-only publication. Other
+  drafter sources and edge-only/stale-algorithm/ownership-loss interleavings need explicit coverage.
+- Socket/browser/bubblewrap-dependent tests are **not runnable here** and were not selected. No network, GUI,
+  model service, owner vault, other checkout, private config, `uv`, systemd-run or bubblewrap was used.
+- The stale migration-head fixture remains untouched and its dependent checks remain unverified as documented
+  in parts 1–3. No fixture rebuild, generated-reference edit, activation walk, full suite or source-copy shadow
+  comparison was run. No source commits were made, so pin checks are working-tree checks, not post-commit checks.
+- The new partial-file test's relations-file assertion scope correction is disclosed above. Existing behavioral
+  assertions and strict predecessor release xfails remain unchanged. No identity/default/golden was regenerated.
+
+Final check after moving the import (same isolated environment):
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_identity_pins.py tests/test_architecture.py::test_function_local_domain_imports_match_the_frozen_edge_inventory tests/test_grading_capture.py
+```
+
+Result: **`377 passed in 20.94s`**. No pin moved. The other 45 invariant checks already passed in the combined
+run and were not repeated after the import-only correction. Final targeted Ruff check on the moved import:
+`All checks passed!`. `git diff --check` passed. Scratch contained no files; its four empty subdirectories and
+parent were removed. The unchanged tip is `caef398a15f4cde64547711d1a13563430fcedd9`.

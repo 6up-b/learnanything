@@ -56,6 +56,7 @@ def prepare(owner, store, assembled, manifest=None):
                 id=path, text=(manifest.root / path).read_text(encoding="utf-8"),
                 record=manifest.entries.records[path], source_kind="snapshot_entry", source_id=path,
                 prior_read=True, grading_stamps=stamps,
+                names=tuple((topic, "title", name) for topic, name in manifest.entries.entries[path].titles),
             ) for path in manifest.files]
             fragments.extend((
                 Fragment(id="@unreported", text="", record=WriteRecord.incomplete(SNAPSHOT_UNREPORTED)),
@@ -85,6 +86,9 @@ def validate(connection, capture_id, selections, *, owner_id, algorithm_version)
             "diagnosis_job", owner_id, algorithm_version, purpose,
         ):
             raise CaptureIntegrityError("diagnosis capture owner or algorithm changed; live repair required")
+    from learnloop.db.stores.input_captures import resolve_references
+
+    resolve_references(connection, capture_id, canonical(selections or []))
 
 
 def restore(owner, saved, payload):

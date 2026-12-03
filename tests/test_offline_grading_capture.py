@@ -125,3 +125,85 @@ def test_offline_diagnosis_receipts_retain_captures(tmp_path, monkeypatch, prepa
             else:
                 assert "input_capture_id" not in receipt
                 assert connection.execute("SELECT count(*) FROM diagnosis_input_captures").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("joint", [False, True])
+def test_offline_repair_audit_survives_failed_reread(tmp_path, monkeypatch, joint):
+    import json
+    from learnloop.ai.errors import AIInterrupted
+
+    paths, vault, _ = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake()
+    spend = ReviewSpend(CAPS, config=vault.config)
+    spend.register("grading", client)
+    run = ReviewRun(vault, tmp_path / "run", ReviewOptions(), ReviewClients(grading=client), spend)
+    run.open(paths.sqlite_path)
+    args = dict(attempt_id="offline-attempt", item=vault.practice_items["pi_svd_compute_001"], answer="wrong",
+                purpose="test", stage="grades")
+
+    def grade():
+        return run.joint_grade(**args, prior=[])[1] if joint else run.blind_grade(**args)
+
+    record = grade()
+    record.pop("input_capture_id")
+    with run._write() as connection:
+        connection.execute("UPDATE review_blind_grades SET record_json = ?", (json.dumps(record),))
+    original = client.complete
+
+    def interrupted(*args, **kwargs):
+        raise AIInterrupted("stop reread")
+
+    monkeypatch.setattr(client, "complete", interrupted)
+    with pytest.raises(AIInterrupted):
+        grade()
+    saved = run._rows("review_blind_grades")[0]
+    assert saved["status"] == "failed"
+    assert saved["record"]["capture_repairs"][0]["reason"] == "capture_missing"
+    monkeypatch.setattr(client, "complete", original)
+    repaired = grade()
+    assert repaired["capture_repairs"] == saved["record"]["capture_repairs"]
+
+
+@pytest.mark.parametrize("damage", ["missing", "selection"])
+def test_completed_offline_diagnosis_is_validated_and_repair_is_durable(tmp_path, monkeypatch, damage):
+    import json
+    from learnloop.ai.errors import AIInterrupted
+    from tests.diagnose_review_helpers import _run
+    from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
+
+    paths = build_diagnosis_vault(tmp_path / "vault")
+    vault, _ = seed_history(paths)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    options = ReviewOptions(sample_size=1, planted_per_shape=0, repeat_subset=0, arms=("e",), probe_items=0)
+    client, result = _run(paths, vault, tmp_path / "run", options=options)
+    assert result["status"] == "complete"
+    spend = ReviewSpend(CAPS, config=vault.config)
+    spend.register("diagnosis", client)
+    run = ReviewRun(vault, tmp_path / "run", options, ReviewClients(diagnosis=client), spend)
+    run.open(paths.sqlite_path)
+    with run._write() as connection:
+        if damage == "missing":
+            connection.execute("UPDATE review_context_receipts SET retrieval_json = json_remove(retrieval_json, '$.input_capture_id')")
+        else:
+            connection.execute("UPDATE review_context_receipts SET retrieval_json = json_set(retrieval_json, '$.input_capture_selection[0].fragments[0]', 'absent.md')")
+    original = client._diagnosis
+
+    def interrupted(*args, **kwargs):
+        raise AIInterrupted("stop diagnosis reread")
+
+    monkeypatch.setattr(client, "_diagnosis", interrupted)
+    with pytest.raises(AIInterrupted):
+        run.stage_diagnoses()
+    saved = run._rows("review_diagnoses")[0]
+    repairs = saved["validation_report"]["capture_repairs"]
+    assert repairs[0]["reason"] == ("capture_missing" if damage == "missing" else "capture_selection_invalid")
+    monkeypatch.setattr(client, "_diagnosis", original)
+    run.stage_diagnoses()
+    repaired = run._rows("review_diagnoses")[0]
+    assert repaired["status"] == "completed"
+    assert repaired["validation_report"]["capture_repairs"] == repairs
+    with run.repository.connection() as connection:
+        receipt = json.loads(connection.execute("SELECT retrieval_json FROM review_context_receipts WHERE diagnosis_id = ?",
+                                                (repaired["id"],)).fetchone()[0])
+        assert input_captures.require(connection, receipt["input_capture_id"])

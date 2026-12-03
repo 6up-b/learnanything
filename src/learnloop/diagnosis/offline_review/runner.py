@@ -1086,7 +1086,7 @@ class ReviewRun:
                     "prompt_version": BLIND_GRADING_PROMPT_VERSION,
                     "context_hash": blind_grading_context_hash(context),
                     "proposal_json": proposal_json,
-                    "record_json": record,
+                    "record_json": record if record is not None else ({"capture_repairs": repairs} if repairs else None),
                     "error": error,
                 },
                 or_replace=True,
@@ -1094,8 +1094,10 @@ class ReviewRun:
         return record
 
     def _grade_checkpoint(self, existing, attempt_id, purpose):
-        if not existing or existing[0]["status"] != "completed":
+        if not existing:
             return False, []
+        if existing[0]["status"] != "completed":
+            return False, (existing[0].get("record") or {}).get("capture_repairs", [])
         if not capture_policy.enabled(self.vault):
             return True, []
         from learnloop.db.stores.input_captures import CaptureIntegrityError, get
@@ -1114,6 +1116,54 @@ class ReviewRun:
             "replaced_capture_id": ref, "reason": "stale_algorithm" if frozen else "capture_missing",
             "algorithm_version": self.vault.config.algorithms.algorithm_version, "recorded_at": utc_now_iso(),
         }]
+        from learnloop.db.stores.diagnosis_review import invalidate_capture_checkpoint
+
+        with self._write() as connection:
+            invalidate_capture_checkpoint(connection, "review_blind_grades", existing[0]["id"],
+                                          {**record, "capture_repairs": repairs})
+        return False, repairs
+
+    def _diagnosis_checkpoint(self, done, target_id, arm):
+        if not done:
+            return False, []
+        row = done[0]
+        report = row.get("validation_report") or {}
+        repairs = report.get("capture_repairs") or []
+        if row["status"] == "failed":
+            return False, repairs
+        if row["status"] != "completed" or not capture_policy.enabled(self.vault):
+            return True, repairs
+        from learnloop.db.stores.input_captures import CaptureIntegrityError, get
+        from learnloop.db.stores.diagnosis_review import invalidate_capture_checkpoint
+        from learnloop.diagnosis.split.capture import validate
+
+        receipts = self._rows("review_context_receipts", diagnosis_id=row["id"])
+        receipt = (receipts[0].get("retrieval") or {}) if receipts else {}
+        selection = receipt.get("input_capture_selection") or []
+        refs = [receipt.get("input_capture_id"), *(entry["capture_id"] for entry in selection)]
+        owner = f"{self.run_id}:{target_id}:{arm}"
+        with self.repository.connection() as connection:
+            frozen = [get(connection, ref) if ref else None for ref in refs]
+            for item in frozen:
+                if item is not None and (item.owner_kind, item.owner_id) != ("diagnosis_job", owner):
+                    raise CaptureIntegrityError("offline diagnosis belongs to another request; live repair required")
+            reason = "capture_missing" if any(item is None for item in frozen) else (
+                "stale_algorithm" if any(item.algorithm_version != self.vault.config.algorithms.algorithm_version
+                                         for item in frozen) else None)
+            if reason is None:
+                try:
+                    validate(connection, refs[0], selection, owner_id=owner,
+                             algorithm_version=self.vault.config.algorithms.algorithm_version)
+                except CaptureIntegrityError:
+                    reason = "capture_selection_invalid"
+                else:
+                    return True, repairs
+        repairs = [*repairs, {"replaced_capture_id": refs[0], "reason": reason,
+                             "algorithm_version": self.vault.config.algorithms.algorithm_version,
+                             "recorded_at": utc_now_iso()}]
+        with self._write() as connection:
+            invalidate_capture_checkpoint(connection, "review_diagnoses", row["id"],
+                                          {**report, "capture_repairs": repairs})
         return False, repairs
 
     def _joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]:
@@ -1202,7 +1252,7 @@ class ReviewRun:
                     "prompt_version": GRADING_PROMPT_VERSION,
                     "context_hash": grading_context_hash(context),
                     "proposal_json": proposal.model_dump(mode="json") if proposal is not None else None,
-                    "record_json": record,
+                    "record_json": record if record is not None else ({"capture_repairs": repairs} if repairs else None),
                     "error": error,
                 },
                 or_replace=True,
@@ -1407,7 +1457,8 @@ class ReviewRun:
                         runs.append((f"d_sweep_{budget}", "full", sweep_store, budget, settings))
             for arm, mode, arm_store, budget, arm_settings in runs:
                 done = self._rows("review_diagnoses", target_id=target["id"], arm=arm)
-                if done and done[0]["status"] != "failed":
+                reuse, repairs = self._diagnosis_checkpoint(done, target["id"], arm)
+                if reuse:
                     continue
                 if arm == "c" and retriever is None:
                     self._insert_diagnosis(target["id"], arm, mode, status="skipped", proposal=None, error="embeddings_unavailable")
@@ -1435,6 +1486,8 @@ class ReviewRun:
                     token_budget=budget,
                     **capture_args,
                 )
+                if repairs:
+                    outcome.validation_report = {**outcome.validation_report, "capture_repairs": repairs}
                 self._insert_diagnosis(
                     target["id"], arm, mode,
                     status=outcome.status, proposal=outcome.proposal,

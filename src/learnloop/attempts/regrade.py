@@ -261,7 +261,8 @@ def regrade_attempt(
 
     capture_context = blind_plan.context if blind_plan is not None else blind_context_from_grading_context(context)
     try:
-        with grade_request(vault, repository, capture_context, request_id=agent_run_id, clock=clock) as captured:
+        with grade_request(vault, repository, capture_context, request_id=agent_run_id, clock=clock, rubric=rubric,
+                           assessment_contract_version_id=graded_contract.version_id if reads_contract else None) as captured:
             if blind_plan is not None:
                 from learnloop.attempts.blind_grading import (
                     BLIND_GRADER_OUTPUT_SCHEMA_VERSION,

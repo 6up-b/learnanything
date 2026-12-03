@@ -144,3 +144,40 @@ def test_pinned_source_and_question_revisions_are_not_discarded(repository):
     assert question["revision"] == "asked-contract"
     assert question["payload_hash"] is None
     assert "dependency_payload_unknown:question:question" in frozen.record.missing
+
+
+def test_authoritative_contract_is_retained_alongside_rendered_item(repository):
+    payload = '{"practice_item_id":"item","prompt":"original"}'
+    with repository.atomic(), repository.connection() as connection:
+        connection.execute(
+            "INSERT INTO assessment_contract_versions VALUES (?, ?, ?, ?, ?, ?)",
+            ("contract", "item", "contract-hash", payload, 1, "now"),
+        )
+    record = WriteRecord(Inputs.of(answers={"answer": "contract"}, items=["item"]))
+    captured = build(repository, [Fragment(id="shown", text="rendered subset", record=record,
+                                           source_kind="practice_item", source_id="item",
+                                           source_revision="rendered-subset-hash")])
+    with repository.connection() as connection:
+        frozen = input_captures.require(connection, captured.capture_id)
+    nodes = json.loads(frozen.dependencies_json)["nodes"]
+    contract = next(node for node in nodes if node.get("revision") == "contract")
+    assert contract["id"] == "item"
+    assert contract["payload_hash"] == input_captures.digest(payload)
+    assert contract["payload_ref"] == {"table": "assessment_contract_versions", "id": "contract", "column": "contract_json"}
+    assert any(node.get("revision") == "rendered-subset-hash" for node in nodes)
+
+
+def test_source_inventory_keeps_missing_spans_visible(repository):
+    with repository.atomic(), repository.connection() as connection:
+        connection.execute("INSERT INTO source_artifacts(id, acquisition_kind, created_at, updated_at) VALUES ('s', 'test', 'now', 'now')")
+        connection.execute("INSERT INTO source_revisions(id, source_id, asset_hash, created_at) VALUES ('r', 's', 'asset', 'now')")
+        connection.execute("INSERT INTO source_extraction_runs(id, revision_id, extractor, extractor_version, ir_schema_version, extraction_request_hash, status, created_at) VALUES ('e', 'r', 'test', '1', 1, 'request', 'completed', 'now')")
+        connection.execute("INSERT INTO source_document_blocks(extraction_id, span_id, block_type, text, content_hash, ordinal) VALUES ('e', 'one', 'paragraph', 'retained excerpt', 'block', 1)")
+    record = WriteRecord(Inputs.of(sources=[{"source_id": "s", "revision_id": "r", "extraction_id": "e", "span_ids": ["one", "missing"]}]))
+    captured = build(repository, [Fragment(id="excerpt", text="retained excerpt", record=record)])
+    with repository.connection() as connection:
+        frozen = input_captures.require(connection, captured.capture_id)
+    nodes = json.loads(frozen.dependencies_json)["nodes"]
+    assert any(node.get("span_id") == "one" and node["payload_hash"] == input_captures.digest("retained excerpt") for node in nodes)
+    assert not frozen.record.complete
+    assert "dependency_payload_unknown:source:s:missing" in frozen.record.missing

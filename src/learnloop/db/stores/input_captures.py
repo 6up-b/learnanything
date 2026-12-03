@@ -339,3 +339,54 @@ def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecor
                 edges[canonical(edge)] = edge
                 pending.append(("grading", child))
     return record, {"nodes": [nodes[key] for key in sorted(nodes)], "edges": [edges[key] for key in sorted(edges)]}
+
+
+def pinned_payloads(connection: Any, record: WriteRecord) -> list[dict[str, Any]]:
+    """Inventory retained immutable payloads using explicit pins, never a current head.
+
+    A rendered item subset does not identify its assessment contract. Keep both
+    identities so a request hash cannot stand in for the contract revision.
+    """
+    nodes = []
+
+    def add(kind, source_id, revision, payload, table, row_id, column, **extra):
+        node = {"kind": kind, "id": source_id, "revision": revision,
+                "payload_hash": digest(payload) if payload is not None else None, "basis": "pinned_payload",
+                "payload_ref": {"table": table, "id": row_id, "column": column}, **extra}
+        nodes.append({"identity": digest(canonical(node)), **node})
+
+    contracts = {revision for pins in (*record.inputs.answers.values(), *record.inputs.questions.values())
+                 for revision in pins if revision is not None}
+    for revision in sorted(contracts):
+        row = connection.execute(
+            "SELECT practice_item_id, contract_json FROM assessment_contract_versions WHERE id = ?", (revision,),
+        ).fetchone()
+        if row:
+            add("practice_item", row[0], revision, row[1], "assessment_contract_versions", revision, "contract_json")
+    for question, pins in sorted(record.inputs.questions.items()):
+        row = connection.execute(
+            "SELECT question_md, assessment_contract_version_id FROM question_events WHERE id = ?", (question,),
+        ).fetchone()
+        if row and row[1] in pins and row[1] is not None:
+            add("question", question, row[1], row[0], "question_events", question, "question_md")
+    for source in record.inputs.sources:
+        extraction = source.get("extraction_id")
+        spans = source.get("span_ids") or ()
+        if not extraction or not spans:
+            continue
+        origin = connection.execute(
+            "SELECT r.source_id, r.id FROM source_extraction_runs e JOIN source_revisions r ON r.id = e.revision_id "
+            "WHERE e.id = ?", (extraction,),
+        ).fetchone()
+        if not origin or (source.get("revision_id") and source["revision_id"] != origin[1]):
+            continue
+        source_id = str(source.get("source_id") or source.get("ref_id") or "unknown")
+        if origin[0] != source_id:
+            continue
+        for span in spans:
+            row = connection.execute(
+                "SELECT text FROM source_document_blocks WHERE extraction_id = ? AND span_id = ?", (extraction, span),
+            ).fetchone()
+            add("source", source_id, origin[1], row[0] if row else None,
+                "source_document_blocks", [extraction, span], "text", extraction_id=extraction, span_id=span)
+    return nodes

@@ -192,3 +192,85 @@ def test_diagnosis_lease_lost_in_model_publishes_no_diagnosis(tmp_path, monkeypa
     with repository.connection() as connection:
         assert connection.execute("SELECT count(*) FROM attempt_diagnoses").fetchone()[0] == 0
         assert connection.execute("SELECT count(*) FROM text_write_provenance WHERE kind = 'diagnosis'").fetchone()[0] == 0
+
+
+def test_snapshot_entry_retains_its_shown_names(tmp_path, monkeypatch):
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    vault.config.diagnosis.history_mode = "snapshot"
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake(activity=lambda root: ["cat graph/learning_objects.md"])
+    submit(vault, repository, client, when=at(1))
+    drain_jobs(vault, repository, client)
+    with repository.connection() as connection:
+        ref = connection.execute("SELECT id FROM diagnosis_input_captures WHERE purpose = 'diagnosis_export'").fetchone()[0]
+        frozen = input_captures.require(connection, ref)
+    graph = next(row for row in json.loads(frozen.fragments_json) if row["id"] == "graph/learning_objects.md")
+    assert {(row["topic_id"], row["shown_name"]) for row in graph["names"]} == {
+        (topic.id, topic.title) for topic in vault.learning_objects.values()
+    }
+    assert all(row["name_role"] == "title" and row["shown_name_sha256"] == input_captures.digest(row["shown_name"])
+               for row in graph["names"])
+
+
+@pytest.mark.parametrize("cycle", [False, True])
+@pytest.mark.parametrize("phase", ["before_freeze", "during_call"])
+def test_nested_producer_race_is_frozen_or_explicitly_incomplete(tmp_path, monkeypatch, cycle, phase):
+    import sqlite3
+    from learnloop.db.stores.write_provenance import grading_marks
+    from learnloop.diagnosis.split import capture as adapter
+
+    from learnloop.attempts import attempts
+    from tests.mcp_world import c4_receipt
+
+    monkeypatch.setattr(attempts, "_record_blind_grading_receipt", lambda *args, **kwargs: None)
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    client = ProvenanceFake()
+    first = submit(vault, repository, client, item_id="pi_unrelated_001", when=at(1), pipeline=False)
+    middle = submit(vault, repository, client, item_id="pi_eigen_001", when=at(2), pipeline=False)
+    second = submit(vault, repository, client, when=at(3), pipeline=False)
+    with repository.atomic(), repository.connection() as connection:
+        c4_receipt(connection, middle.attempt_id, [first.attempt_id])
+        c4_receipt(connection, second.attempt_id, [middle.attempt_id])
+        if cycle:
+            c4_receipt(connection, first.attempt_id, [second.attempt_id])
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    current = submit(vault, repository, client, when=at(4))
+    original = adapter.prepare
+    seen = []
+
+    def replace_child():
+        with sqlite3.connect(repository.sqlite_path) as connection:
+            connection.execute("UPDATE grading_evidence SET superseded_at = 'later' WHERE attempt_id = ?",
+                               (first.attempt_id,))
+
+    def prepare(*args, **kwargs):
+        assert first.attempt_id not in {row.attempt_id for row in args[2].reads.attempts}
+        if phase == "before_freeze":
+            replace_child()
+        result = original(*args, **kwargs)
+        with repository.connection() as connection:
+            seen.append(input_captures.require(connection, result[0].capture_id))
+        return result
+
+    class RacingDiagnoser(ProvenanceFake):
+        def _diagnosis(self, request, context):
+            if phase == "during_call":
+                replace_child()
+            return super()._diagnosis(request, context)
+
+    monkeypatch.setattr(adapter, "prepare", prepare)
+    with repository.connection() as connection:
+        before = grading_marks(connection)[first.attempt_id]
+    drain_jobs(vault, repository, RacingDiagnoser())
+    assert seen and current.attempt_id
+    for frozen in seen:
+        assert not frozen.record.complete
+        assert "legacy_dependency_revision_unknown" in frozen.record.missing
+        if phase == "before_freeze":
+            assert f"dependency_revision_changed:{first.attempt_id}" in frozen.record.missing
+        else:
+            assert f"dependency_revision_changed:{first.attempt_id}" not in frozen.record.missing
+        nodes = json.loads(frozen.dependencies_json)["nodes"]
+        assert any(node.get("id") == first.attempt_id and node.get("grading_mark") == before for node in nodes)
+        with repository.connection() as connection:
+            assert input_captures.require(connection, frozen.id) == frozen

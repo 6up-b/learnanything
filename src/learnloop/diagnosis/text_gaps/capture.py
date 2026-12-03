@@ -171,13 +171,63 @@ def repair_checkpoint(vault, text, state, checkpoint):
                     if frozen.algorithm_version == owner.algorithm_version:
                         return
     created = state.get("created") or {}
-    if created.get("learning_object_id") in vault.learning_objects or (state.get("edge") or {}).get("edge_id"):
-        raise CaptureIntegrityError("stale checkpoint already published files; explicit live repair required")
+    if (created.get("learning_object_id") in vault.learning_objects
+            or created.get("concept_id") in vault.concepts or (state.get("edge") or {}).get("edge_id")):
+        _repair_partial_publication(vault, state, checkpoint, owner)
+        return
     repairs = [*(state.get("capture_repairs") or []), {
         "replaced_capture_id": ref, "algorithm_version": owner.algorithm_version,
         "reason": "stale_algorithm" if frozen else "capture_missing", "recorded_at": utc_now_iso(owner.clock),
     }]
     checkpoint(reading=None, decided=None, created=None, capture_repairs=repairs)
+
+
+def _repair_partial_publication(vault, state, checkpoint, owner):
+    """Finish the recorded output ids, retaining uncertainty about their old inputs."""
+    from learnloop.db.stores.input_captures import get
+    from learnloop.diagnosis.text_gaps.contract import DRAFT_PURPOSE
+    from learnloop.input_capture import IdentityFragment
+    from learnloop.vault_lock import vault_mutation_lock
+
+    reading = dict((state.get("decided") or {}).get("reading") or state.get("reading") or {})
+    created = dict(state.get("created") or {})
+    repairs = list(state.get("capture_repairs") or [])
+    with vault_mutation_lock(vault.root, purpose="captured_prerequisite_repair"):
+        for saved, purpose in ((reading, "learner_gap_reading"), (created, DRAFT_PURPOSE)):
+            if not saved:
+                continue
+            ref = saved.get("capture_id")
+            with owner.repository.connection() as connection:
+                frozen = get(connection, ref) if ref else None
+            if frozen is not None:
+                if (frozen.owner_kind, frozen.owner_id, frozen.purpose) != (
+                    "learner_text_gap_job", owner.owner_id, purpose,
+                ):
+                    raise CaptureIntegrityError("partial publication belongs to another job; live repair required")
+                if frozen.algorithm_version == owner.algorithm_version:
+                    continue
+            repair = {"replaced_capture_id": ref, "reason": "stale_algorithm" if frozen else "capture_missing",
+                      "algorithm_version": owner.algorithm_version, "recorded_at": utc_now_iso(owner.clock),
+                      "action": "retain_partial_publication", "purpose": purpose}
+            record = (frozen.record if frozen else WriteRecord.from_json(saved.get("provenance"))).join(
+                WriteRecord.incomplete("partial_draft_original_inputs_unverified"))
+            # A live repair records the old checkpoint; it cannot certify a past model input from today's files.
+            repaired = capture_context(
+                owner.repository, owner_kind="learner_text_gap_job", owner_id=owner.owner_id,
+                owner_revision=owner.owner_revision, purpose=purpose, algorithm_version=owner.algorithm_version,
+                builder_version="partial_publication_repair_v1", prompt_version="none", cutoff=repair,
+                read=lambda connection, saved=saved, record=record: (
+                    IdentityFragment(id="retained_checkpoint", text=canonical(saved), record=record),),
+                render=lambda values: "", owner_guard=lambda connection: owner.guard(),
+                recorded_at=utc_now_iso(owner.clock), parent_capture_id=frozen.id if frozen else None,
+            )
+            saved["capture_id"] = repaired.capture_id
+            repair["replacement_capture_id"] = repaired.capture_id
+            repairs.append(repair)
+        decided = state.get("decided")
+        if decided:
+            decided = {**decided, "reading": reading}
+        checkpoint(reading=reading, decided=decided, created=created, capture_repairs=repairs)
 
 
 @contextmanager

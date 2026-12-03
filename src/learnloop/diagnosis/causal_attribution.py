@@ -1926,6 +1926,13 @@ def _statement_provenance(repository: Repository, attempt_id: str, refs: Any, *,
 
     from learnloop.db.stores.write_provenance import attempt_statement_refs, closure, fold_topic_records
 
+    if replay and vault is not None:
+        from learnloop import input_capture
+        from learnloop.db.stores.input_captures import CaptureIntegrityError
+
+        if input_capture.enabled(vault):
+            # An unseen replay version has no recorded origin; current rows cannot certify its past inputs.
+            raise CaptureIntegrityError("replay hypothesis has no recorded version; live repair required")
     source, diagnosis_id = refs if isinstance(refs, tuple) and len(refs) == 2 else ("factor", None)
     with repository.connection() as connection:
         origins = attempt_statement_refs(

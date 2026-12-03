@@ -74,3 +74,55 @@ def test_regrade_binds_new_request_to_new_epoch(tmp_path, monkeypatch):
         assert json.loads(frozen.cutoff_json)["epoch"] == "revision:1"
         assert frozen.owner_revision != input_captures.require(connection, old).owner_revision
         assert frozen.record.complete
+
+
+def test_paid_grade_survives_interrupted_publication(tmp_path, monkeypatch):
+    import pytest
+    from learnloop.attempts import attempts, input_capture
+    from learnloop.clock import FrozenClock
+    from tests.split_live_helpers import ReadyRuntime
+
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake()
+    draft = attempts.AttemptDraft(practice_item_id="pi_svd_compute_001", learner_answer_md="wrong",
+                                  submission_id="retry-this-submission")
+    original = input_capture.publish
+
+    def interrupted(*args, **kwargs):
+        raise RuntimeError("publication interrupted")
+
+    monkeypatch.setattr(input_capture, "publish", interrupted)
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        attempts.complete_attempt_with_ai_required(vault, repository, draft, runtime=ReadyRuntime(), ai_client=client,
+                                                    clock=FrozenClock(at(1)))
+    calls = list(client.calls)
+    with repository.connection() as connection:
+        assert connection.execute("SELECT count(*) FROM practice_attempts").fetchone()[0] == 0
+    monkeypatch.setattr(input_capture, "publish", original)
+    result = attempts.complete_attempt_with_ai_required(vault, repository, draft, runtime=ReadyRuntime(), ai_client=client,
+                                                        clock=FrozenClock(at(2)))
+    assert client.calls == calls
+    with repository.connection() as connection:
+        assert connection.execute("SELECT count(*) FROM practice_attempts").fetchone()[0] == 1
+        ref = connection.execute("SELECT capture_id FROM text_write_provenance WHERE kind = 'grading'").fetchone()[0]
+        frozen = input_captures.require(connection, ref)
+        assert frozen.owner_id == result.attempt_id
+        parent = input_captures.require(connection, json.loads(frozen.cutoff_json)["request_capture_id"])
+        assert parent.owner_revision == frozen.owner_revision
+
+
+def test_grading_request_retains_authoritative_contract_payload(tmp_path, monkeypatch):
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    submit(vault, repository, ProvenanceFake(), when=at(1), pipeline=False)
+    with repository.connection() as connection:
+        ref = connection.execute("SELECT capture_id FROM text_write_provenance WHERE kind = 'grading'").fetchone()[0]
+        published = input_captures.require(connection, ref)
+        contract = json.loads(published.cutoff_json)["contract_version_id"]
+        request = connection.execute("SELECT id FROM diagnosis_input_captures WHERE builder_version = 'grading_capture_v1'").fetchone()[0]
+        frozen = input_captures.require(connection, request)
+        payload = connection.execute("SELECT contract_json FROM assessment_contract_versions WHERE id = ?", (contract,)).fetchone()[0]
+    item = next(node for node in json.loads(frozen.dependencies_json)["nodes"]
+                if node.get("kind") == "practice_item" and node.get("revision") == contract)
+    assert item["payload_hash"] == input_captures.digest(payload)

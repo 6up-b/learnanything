@@ -35,6 +35,7 @@ class Fragment:
     source_revision: str | None = None
     prior_read: bool = False
     grading_stamps: tuple[tuple[str, str], ...] = ()
+    names: tuple[tuple[str, str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -94,6 +95,11 @@ def capture_context(
         edges = []
         supplied = {}
         for fragment in fragments:
+            for topic, _role, name in fragment.names:
+                supplied.setdefault(("learning_object", topic), []).append({
+                    "kind": "learning_object", "id": topic, "revision": digest(name),
+                    "payload_hash": digest(name), "basis": "retained_fragment",
+                })
             kind, source_id, revision = fragment.source_kind, fragment.source_id, fragment.source_revision
             if isinstance(fragment, NamedFragment):
                 kind, source_id = "learning_object", fragment.topic_id
@@ -104,7 +110,11 @@ def capture_context(
                     "payload_hash": digest(fragment.text), "basis": "retained_fragment",
                 })
         for fragment in fragments:
-            names = {fragment.topic_id: [fragment.text]} if isinstance(fragment, NamedFragment) else {}
+            names = {}
+            for topic, _role, name in fragment.names:
+                names.setdefault(topic, []).append(name)
+            if isinstance(fragment, NamedFragment):
+                names.setdefault(fragment.topic_id, []).append(fragment.text)
             if isinstance(fragment, CapturedFragment):
                 from learnloop.db.stores.input_captures import resolve
 
@@ -115,10 +125,19 @@ def capture_context(
             elif isinstance(fragment, IdentityFragment):
                 record, graph = fragment.record, {"nodes": [], "edges": []}
             else:
+                from learnloop.db.stores.input_captures import pinned_payloads
+
                 record = fold_topic_records(connection, fragment.record, titles=names)
                 record, graph = dependency_graph(connection, record)
+                pinned = pinned_payloads(connection, record)
+                graph["nodes"].extend(pinned)
+                graph["edges"].extend({"from_fragment": fragment.id, "to": node["identity"], "kind": "pinned_payload"}
+                                      for node in pinned)
             for node in graph["nodes"]:
                 nodes[node["identity"]] = node
+                if node.get("basis") == "pinned_payload" and node.get("payload_hash") is None:
+                    record = record.join(WriteRecord.incomplete(
+                        f"dependency_payload_unknown:{node['kind']}:{node['id']}:{node.get('span_id', '')}"))
             edges.extend(graph["edges"])
             stamps = dict(fragment.grading_stamps)
             if fragment.prior_read:
@@ -137,7 +156,7 @@ def capture_context(
             inherited = {(node.get("kind"), node.get("id")) for node in graph["nodes"]
                          if node.get("revision") is not None}
             for kind, source_id in dependencies:
-                if (kind, source_id) in inherited:
+                if (kind, source_id) in inherited and (kind, source_id) not in supplied:
                     continue
                 pinned = []
                 if kind == "question":
@@ -182,6 +201,11 @@ def capture_context(
             if isinstance(fragment, NamedFragment):
                 fragment_row.update(topic_id=fragment.topic_id, name_role=fragment.name_role,
                                     shown_name=fragment.text, shown_name_sha256=digest(fragment.text))
+            if fragment.names:
+                fragment_row["names"] = [
+                    {"topic_id": topic, "name_role": role, "shown_name": name, "shown_name_sha256": digest(name)}
+                    for topic, role, name in fragment.names
+                ]
             frozen.append(fragment_row)
             joined = joined.join(record)
         request = render(tuple(fragment.text for fragment in fragments))

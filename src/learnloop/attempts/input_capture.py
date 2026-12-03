@@ -9,6 +9,7 @@ from learnloop.db.stores.write_provenance import Inputs, WriteRecord, answer_inp
 from learnloop.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context, capture_requests
 from learnloop import input_capture as policy
 from learnloop.grading_epochs import current_epoch
+from learnloop.learner.assessment_contracts import snapshot_for_presentation
 
 
 @dataclass
@@ -31,13 +32,19 @@ def _prompt(context):
 
 @contextmanager
 def grade_request(vault, repository, context, *, request_id, clock=None, owner_guard=lambda: None,
-                  history_stamps=None):
+                  history_stamps=None, assessment_contract_version_id=None, rubric=None):
     if not policy.enabled(vault):
         yield None
         return
     prompt, version = _prompt(context)
     item_id = context.practice_item_id
     record = WriteRecord(Inputs.of(items=[item_id], solution_items=[item_id]))
+    contract_id = assessment_contract_version_id or snapshot_for_presentation(
+        repository, vault, vault.practice_items[item_id], rubric=rubric, clock=clock, save_revision=False,
+    )
+    contract = repository.fetch_assessment_contract_version(contract_id)
+    if contract is None or contract["practice_item_id"] != item_id:
+        raise CaptureIntegrityError("grading contract missing or belongs to another item; live repair required")
 
     def read(connection):
         inputs = record
@@ -50,7 +57,10 @@ def grade_request(vault, repository, context, *, request_id, clock=None, owner_g
         return (
             Fragment(id="request", text=prompt, record=inputs, **prior),
             Fragment(id="context", text=canonical(asdict(context)), record=inputs,
-                     source_kind="practice_item", source_id=item_id, source_revision=digest(canonical(asdict(context))), **prior),
+                     source_kind="grading_context", source_id=context.attempt_id,
+                     source_revision=digest(canonical(asdict(context))), **prior),
+            Fragment(id="contract", text=canonical(contract["contract"]), record=record,
+                     source_kind="practice_item", source_id=item_id, source_revision=contract_id),
             Fragment(id="answer", text=context.learner_answer_md, record=record,
                      source_kind="answer", source_id=context.attempt_id, source_revision=digest(context.learner_answer_md)),
         )
@@ -97,3 +107,52 @@ def publish(repository, captured, *, attempt_id, request_id, clock=None):
         parent_capture_id=parent.id,
     )
     return published.capture_id
+
+
+def live_checkpoint(vault, repository, draft):
+    """A submission id owns paid work; equal answer text alone never permits reuse."""
+    if not policy.enabled(vault) or not draft.submission_id:
+        return None
+    saved = repository.model_checkpoint("captured-live-grade:" + draft.submission_id)
+    if saved is None:
+        return None
+    saved = saved["result"]
+    if saved["draft"] != asdict(draft) or saved["captured"]["algorithm_version"] != vault.config.algorithms.algorithm_version:
+        raise CaptureIntegrityError("paid grading inputs changed; live repair required")
+    return saved
+
+
+def restore_run(repository, saved, context, *, sample_count):
+    from learnloop.attempts.blind_grading import BlindGradingProposal
+    from learnloop.attempts.grading_support import BlindGradingRun
+    from learnloop.attempts.stuck import StuckReading
+
+    captured = GradeRequest(**saved["captured"])
+    with repository.connection() as connection:
+        parent = require(connection, captured.capture_id)
+    if (parent.owner_kind, parent.owner_id, parent.owner_revision, parent.purpose, parent.algorithm_version) != (
+        "grade_request", context.attempt_id, captured.request_id, "grading_request", captured.algorithm_version,
+    ) or captured.request != _prompt(context)[0] or saved["sample_count"] != sample_count:
+        raise CaptureIntegrityError("paid grading request changed; live repair required")
+    values = dict(saved["run"])
+    values["proposal"] = BlindGradingProposal.model_validate(values["proposal"])
+    if values["ungated_proposal"] is not None:
+        values["ungated_proposal"] = BlindGradingProposal.model_validate(values["ungated_proposal"])
+    if values["stuck_reading"] is not None:
+        values["stuck_reading"] = StuckReading.model_validate(values["stuck_reading"])
+    return BlindGradingRun(**values), captured
+
+
+def save_run(repository, draft, run, captured, *, sample_count):
+    from dataclasses import fields
+
+    if captured is None:
+        return
+    values = {field.name: getattr(run, field.name) for field in fields(run)}
+    for key in ("proposal", "ungated_proposal", "stuck_reading"):
+        if values[key] is not None:
+            values[key] = values[key].model_dump(mode="json")
+    key = "captured-live-grade:" + (draft.submission_id or captured.request_id)
+    repository.save_model_checkpoint(key, purpose="captured_live_grade", result={
+        "draft": asdict(draft), "captured": asdict(captured), "run": values, "sample_count": sample_count,
+    })
