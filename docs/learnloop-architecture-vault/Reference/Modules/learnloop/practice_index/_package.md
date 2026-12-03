@@ -59,13 +59,13 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/practice_index/__init__|learnloop.practice_index]] | [[Reference/Modules/learnloop/practice_index/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/practice_index/admission|learnloop.practice_index.admission]] | [[Reference/Modules/learnloop/practice_index/admission#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/practice_index/catalog|learnloop.practice_index.catalog]] | [[Reference/Modules/learnloop/practice_index/catalog#^module-purpose|purpose]] | `ACTIVE` | 7 | 0 |
-| [[Reference/Modules/learnloop/practice_index/contracts|learnloop.practice_index.contracts]] | [[Reference/Modules/learnloop/practice_index/contracts#^module-purpose|purpose]] | `ACTIVE` | 3 | 6 |
+| [[Reference/Modules/learnloop/practice_index/contracts|learnloop.practice_index.contracts]] | [[Reference/Modules/learnloop/practice_index/contracts#^module-purpose|purpose]] | `ACTIVE` | 3 | 7 |
 | [[Reference/Modules/learnloop/practice_index/coverage|learnloop.practice_index.coverage]] | [[Reference/Modules/learnloop/practice_index/coverage#^module-purpose|purpose]] | `ACTIVE` | 2 | 0 |
-| [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]] | [[Reference/Modules/learnloop/practice_index/dossiers#^module-purpose|purpose]] | `ACTIVE` | 2 | 5 |
+| [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]] | [[Reference/Modules/learnloop/practice_index/dossiers#^module-purpose|purpose]] | `ACTIVE` | 2 | 6 |
 | [[Reference/Modules/learnloop/practice_index/evaluation|learnloop.practice_index.evaluation]] | [[Reference/Modules/learnloop/practice_index/evaluation#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
-| [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]] | [[Reference/Modules/learnloop/practice_index/listwise#^module-purpose|purpose]] | `ACTIVE` | 14 | 3 |
+| [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]] | [[Reference/Modules/learnloop/practice_index/listwise#^module-purpose|purpose]] | `ACTIVE` | 14 | 4 |
 | [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] | [[Reference/Modules/learnloop/practice_index/paid#^module-purpose|purpose]] | `ACTIVE` | 50 | 27 |
-| [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] | [[Reference/Modules/learnloop/practice_index/paid_contracts#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
+| [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] | [[Reference/Modules/learnloop/practice_index/paid_contracts#^module-purpose|purpose]] | `ACTIVE` | 4 | 0 |
 | [[Reference/Modules/learnloop/practice_index/query_vectors|learnloop.practice_index.query_vectors]] | [[Reference/Modules/learnloop/practice_index/query_vectors#^module-purpose|purpose]] | `ACTIVE` | 8 | 0 |
 | [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] | [[Reference/Modules/learnloop/practice_index/retrieval#^module-purpose|purpose]] | `ACTIVE` | 12 | 15 |
 | [[Reference/Modules/learnloop/practice_index/text|learnloop.practice_index.text]] | [[Reference/Modules/learnloop/practice_index/text#^module-purpose|purpose]] | `ACTIVE` | 5 | 3 |
@@ -79,7 +79,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 33 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 20 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 17 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 12 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 14 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 11 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 3 static module edges
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 2 static module edges
@@ -91,7 +91,7 @@ For system intent, use [[Architecture Overview]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 34 static module edges
+- [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 35 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 17 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 13 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 7 static module edges
@@ -115,18 +115,18 @@ flowchart LR
     n_learnloop_vault["learnloop.vault"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_instructional["learnloop.instructional"]
-    n_learnloop_cli["learnloop.cli"]
     n_learnloop["learnloop"]
+    n_learnloop_cli["learnloop.cli"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_adaptive_difficulty["learnloop.adaptive_difficulty"]
     n_learnloop_figures["learnloop.figures"]
-    n_learnloop_source_retrieval -->|34| center
+    n_learnloop_source_retrieval -->|35| center
     center -->|33| n_learnloop_ai
     center -->|20| n_learnloop_vault
     center -->|17| n_learnloop_db
     n_learnloop_instructional -->|17| center
+    center -->|14| n_learnloop
     n_learnloop_cli -->|13| center
-    center -->|12| n_learnloop
     center -->|11| n_learnloop_db_stores
     n_learnloop_adaptive_difficulty -->|7| center
     n_learnloop_figures -->|6| center

@@ -85,6 +85,7 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores import deliverables as store
 from learnloop.db.stores.judgments import append_judgment
 from learnloop.ids import new_ulid
+from learnloop.learner_protection import readmission
 from learnloop.practice_index.paid import PaidCalls, PaidRoute, plan_route, resolve_client
 from learnloop.source_retrieval import section_coverage as SC
 from learnloop.source_retrieval.service_spend import SharedDailyEnvelope, midnight
@@ -311,7 +312,9 @@ class ChatRoute:
                 return self.calls.call(self.client, purpose=self.task, prompt=prompt, result_model=result_model,
                                        output_tokens=self.route.output_tokens,
                                        metadata={"prompt_version": prompt_version}, validate=validate, contract=contract,
-                                       incomplete="default")
+                                       incomplete="default",
+                                       # The guard reads its own sections per attempt; the shared read covers the rest.
+                                       readmit=None if contract is None else readmission(self.vault, self.repository))
         except RouteUnavailable:
             raise
         except SpendLimitExceeded as exc:

@@ -46,6 +46,7 @@ from typing import Any
 from pydantic import Field
 
 from learnloop.ai.schemas import WireModel
+from learnloop.ai.structured_contracts import Predicate, contract_of
 from learnloop.ai.transport import OperationClient, execute_structured_operation, render_structured_prompt
 from learnloop.attempts.grading import resolved_rubric
 from learnloop.vault.models import LoadedVault, PracticeItem
@@ -84,6 +85,21 @@ class SyntheticErrorDraft(WireModel):
 
 class ParaphraseDraft(WireModel):
     answer_md: str
+
+
+def draft_contract(model):
+    if model is ValidAlternativeDraft:
+        return contract_of(Predicate(
+            "alternative_content", lambda answer: bool(answer.derivation_md.strip() and answer.final_answer.strip()),
+            "Provide a nonblank complete derivation and its nonblank final answer.",
+        ))
+    if model is SyntheticErrorDraft:
+        return contract_of(Predicate(
+            "synthetic_answer", lambda answer: bool(answer.answer_md.strip()),
+            "Provide a nonblank answer containing the requested planted error.",
+        ))
+    # Rewording an empty learner answer may honestly remain empty.
+    return ()
 
 
 def _item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]:
@@ -160,16 +176,19 @@ def paraphrase_prompt(vault: LoadedVault, item: PracticeItem, answer: str) -> st
     )
 
 
-def request_valid_alternative(client: OperationClient, prompt: str) -> ValidAlternativeDraft:
-    return execute_structured_operation(client, purpose="diagnosis_valid_alternative", prompt=prompt, result_model=ValidAlternativeDraft, isolated=True)
+def request_valid_alternative(client: OperationClient, prompt: str, *, check=None, timeout_seconds=None) -> ValidAlternativeDraft:
+    return execute_structured_operation(client, purpose="diagnosis_valid_alternative", prompt=prompt, result_model=ValidAlternativeDraft, isolated=True,
+                                        check=check, timeout_seconds=timeout_seconds)
 
 
-def request_synthetic_error(client: OperationClient, prompt: str) -> SyntheticErrorDraft:
-    return execute_structured_operation(client, purpose="diagnosis_synthetic_error", prompt=prompt, result_model=SyntheticErrorDraft, isolated=True)
+def request_synthetic_error(client: OperationClient, prompt: str, *, check=None, timeout_seconds=None) -> SyntheticErrorDraft:
+    return execute_structured_operation(client, purpose="diagnosis_synthetic_error", prompt=prompt, result_model=SyntheticErrorDraft, isolated=True,
+                                        check=check, timeout_seconds=timeout_seconds)
 
 
-def request_paraphrase(client: OperationClient, prompt: str) -> ParaphraseDraft:
-    return execute_structured_operation(client, purpose="diagnosis_paraphrase", prompt=prompt, result_model=ParaphraseDraft, isolated=True)
+def request_paraphrase(client: OperationClient, prompt: str, *, check=None, timeout_seconds=None) -> ParaphraseDraft:
+    return execute_structured_operation(client, purpose="diagnosis_paraphrase", prompt=prompt, result_model=ParaphraseDraft, isolated=True,
+                                        check=check, timeout_seconds=timeout_seconds)
 
 
 def _expected_text(item: PracticeItem) -> str:

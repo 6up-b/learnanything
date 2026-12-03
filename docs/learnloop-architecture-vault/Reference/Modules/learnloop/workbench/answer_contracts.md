@@ -97,11 +97,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_a_saved_workbench_answer_the_contract_rejects_is_reused_free`
   - `test_coverage_checks_preserve_honest_negative_answers_and_local_filtering`
   - `test_method_comparison_has_no_invented_difference_obligation`
   - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
   - `test_workbench_accounting_identity_and_receipt_recovery`
-  - `test_workbench_saved_answer_is_reused_free_without_the_contract`
 
 ## Modification guidance
 

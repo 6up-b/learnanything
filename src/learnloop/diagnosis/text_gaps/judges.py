@@ -498,7 +498,8 @@ def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, An
 
     try:
         return checked_structured_call(
-            first_prompt=prompt, contract=prerequisite_draft_contract(owes_edge=bool(context.get("asking_learning_objective"))),
+            first_prompt=prompt,
+            contract=prerequisite_draft_contract(owes_edge=bool(context.get("asking_learning_objective"))),
             send=send, checkpoint=None,
             # Each attempt enters TextBudget again; its physical-request collector
             # also admits schema repairs before they can be sent.
@@ -507,8 +508,8 @@ def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, An
             failure=last_answer_or(lambda _: AIInvalidOutput("the model returned an empty prerequisite draft")),
         )
     except LastAnswer as last:
-        # Owner rule: after the one correction the call ends where it ended before the contract, which accepted the
-        # draft as returned (refactor bug ledger SC-2 records that as its own defect).
+        # After the one correction the call ends where it ended before the contract, which accepted the draft as
+        # returned (ledger SC-25 records the blank concept that makes as its own defect).
         return last.answer
 
 

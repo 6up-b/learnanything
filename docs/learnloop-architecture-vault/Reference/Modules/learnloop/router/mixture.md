@@ -177,6 +177,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ro5_landing.py](../../../../../../tests/test_ro5_landing.py) — direct import
 - [tests/test_ro5_stop_coin.py](../../../../../../tests/test_ro5_stop_coin.py) — direct import
   - `test_the_arms_have_exact_probabilities_and_the_served_distribution_is_exact`
+- [tests/test_router_contract_decisions.py](../../../../../../tests/test_router_contract_decisions.py) — direct import
 - [tests/test_router_g3_propensity.py](../../../../../../tests/test_router_g3_propensity.py) — direct import
   - `test_the_logged_propensity_is_reproducible_from_the_logged_components`
   - `test_the_two_stage_marginal_is_the_mixture`

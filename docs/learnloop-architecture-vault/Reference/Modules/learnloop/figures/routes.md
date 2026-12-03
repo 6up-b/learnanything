@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py) |
-| Source lines | 620 |
+| Source lines | 650 |
 | Owning package | [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -72,14 +72,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `__init__(self, reason: str, message: str) -> None` (line 470; internal)
 - `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/figures/routes.py), line 476)
 - `class FigureRoute` ([source](../../../../../../src/learnloop/figures/routes.py), line 483) — The author route pinned for one request, with its call cap.
-  - `__init__(self, vault: Any, repository: Repository, task: str, *, client: Any | None, envelope: Any, owner_id: str, max_calls: int) -> None` (line 492; internal)
-  - `bind_owner(self, owner_id: str) -> None` (line 506; public) — Name the request the calls' receipts belong to (known only once the input is hashed, after the route was asked whether it reads images).
-  - `subscription(self) -> bool` (line 515; public)
-  - `problem(self) -> FigureUnavailable | None` (line 518; public)
-  - `resolve(self) -> Any` (line 534; public)
-  - `reads_images(self) -> bool` (line 561; public)
-  - `ask(self, prompt: str, result_model: type[WireModel], *, images: tuple[tuple[str, bytes], ...]=(), metadata: dict[str, Any] | None=None) -> Any` (line 568; public)
-  - `model(self) -> str | None` (line 582; public)
+  - `__init__(self, vault: Any, repository: Repository, task: str, *, client: Any | None, envelope: Any, owner_id: str, max_calls: int, max_retries: int=0) -> None` (line 492; internal)
+  - `bind_owner(self, owner_id: str) -> None` (line 507; public) — Name the request the calls' receipts belong to (known only once the input is hashed, after the route was asked whether it reads images).
+  - `subscription(self) -> bool` (line 516; public)
+  - `problem(self) -> FigureUnavailable | None` (line 519; public)
+  - `resolve(self) -> Any` (line 535; public)
+  - `reads_images(self) -> bool` (line 562; public)
+  - `ask(self, prompt: str, result_model: type[WireModel], *, images: tuple[tuple[str, bytes], ...]=(), metadata: dict[str, Any] | None=None) -> Any` (line 569; public)
+  - `model(self) -> str | None` (line 583; public)
+  - `saved(self, prompt: str, result_model: type[WireModel]) -> Any` (line 588; public) — The answer ``prompt`` was already paid for on this route, read only (``PaidCalls.saved_answer``).
+  - `ask_checked(self, prompt: str, result_model: type[WireModel], *, contract, admit, owed: str | None=None) -> Any` (line 595; public) — Use this route's remaining attempts for a shared correction, without an outer retry (``owed``: the saved first answer already failed that predicate, so the correction goes first, ``PaidCalls.call``).
 
 ### Module constants
 
@@ -232,6 +234,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_switched_off_the_payload_prompt_and_key_are_the_predecessors_byte_for_byte`
   - `test_the_learner_state_reaches_the_author_and_protected_work_never_does`
   - `test_the_reuse_key_and_prompt_version_name_the_state_only_when_non_empty`
+- [tests/test_prefetch_contracts.py](../../../../../../tests/test_prefetch_contracts.py) — direct import
+  - `test_a_saved_first_answer_from_before_the_correction_owes_only_the_correction`
 - [tests/test_reader_rw5d_p4b_teacher_visuals.py](../../../../../../tests/test_reader_rw5d_p4b_teacher_visuals.py) — direct import
   - `test_a_lesson_figure_never_spawns_a_rich_job`
 - [tests/test_sketch_service.py](../../../../../../tests/test_sketch_service.py) — direct import

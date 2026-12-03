@@ -464,7 +464,13 @@ The owner decided on 2026-11-20 that every structured model call gets one shared
 | Step 13 | Project candidates, closed-book answers and grades | implemented in working tree | uncommitted | [structured-contracts-step-13.md](structured-contracts-step-13.md) | One correction inside the existing command budget, before stage completion; SC-12 |
 | Step 14 | Curriculum authoring | skipped before adoption | — | [structured-contracts-step-14.md](structured-contracts-step-14.md) | Rung backfill and depth-edge authoring have no second-request admission (SC-13) |
 | Step 15 | Feature audits and teach-back summaries | summary implemented in working tree; feature audit stopped | uncommitted | [structured-contracts-step-15.md](structured-contracts-step-15.md) | SC-14 fixes empty summary recovery/reuse; SC-15 needs the owner's audit admissibility decision |
-| Steps 16 to 22 | Remaining families in design order | not adopted | — | [design](structured-contracts-design.md) | Clean stopping boundary after step 15; no partial implementation of later families |
+| Step 16 | Existing paid guards | partial, working tree | uncommitted | [record](structured-contracts-step-16.md) | Dossier/rewrite/shared listwise adopted; remaining validators, digest/forecasts stopped |
+| Step 17 | Hints and figures | partial, working tree | uncommitted | [record](structured-contracts-step-17.md) | Prefetch adopted; map/writer/outcome/render adapters stopped |
+| Step 18 | Grading/diagnosis/router guards | partial, working tree | uncommitted | [record](structured-contracts-step-18.md) | Admitted router adopted; grading/diagnosis adapters remain |
+| Step 19 | Optional no-op families | partial, working tree | uncommitted | [record](structured-contracts-step-19.md) | Relatedness empty-valid declaration; other no-op adapters remain |
+| Step 20 | PF/retrieval generation | partial, working tree | uncommitted | [record](structured-contracts-step-20.md) | Retrieval questions adopted; PF stopped/skipped by retry policy |
+| Step 21 | Offline review harness | partial, working tree | uncommitted | [record](structured-contracts-step-21.md) | Probe drafts adopted; planted scenarios and judges remain |
+| Step 22 | E0/E1 and diagnostic commands | stopped/skipped | — | [record](structured-contracts-step-22.md) | E0 durable adapter unfinished; classifier/latency zero-retry admission |
 
 
 ## Reader workbench v3 and daily adherence

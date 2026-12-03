@@ -407,7 +407,8 @@ class JudgeUnavailable(Exception):
 
 def _judge_route(env: PrefetchEnv, owner_id: str) -> R.FigureRoute:
     route = R.FigureRoute(env.vault, env.repository, JUDGE_TASK, client=env.judge_client, envelope=None,
-                          owner_id=owner_id, max_calls=MAX_JUDGE_ATTEMPTS)
+                          owner_id=owner_id, max_calls=MAX_JUDGE_ATTEMPTS,
+                          max_retries=MAX_JUDGE_ATTEMPTS - 1)
     if not route.subscription:
         raise JudgeUnavailable("not_plan", f"ai.routing.{JUDGE_TASK} is not the ChatGPT plan: a prebuild never "
                                            "uses a metered route, so it waits.")
@@ -419,28 +420,48 @@ def _judge_route(env: PrefetchEnv, owner_id: str) -> R.FigureRoute:
 
 def _ask(route: R.FigureRoute, prompt: Callable[[list[str]], str], result_model: type[WireModel],
          validate: Callable[[Any], str | None], revalidate: Callable[[], str | None]) -> Any:
-    """At most :data:`MAX_JUDGE_ATTEMPTS` calls; the second is told the first's problems (in its context).
+    """Replace the existing judge recovery with one checked call in the same slots."""
+    from learnloop.ai.errors import AIInvalidOutput
+    from learnloop.ai.structured_contracts import ContractRejected, Predicate, contract_of
 
-    Codex review F1: before every request the prompt's passages are checked again against the
-    protection as it is now (``revalidate``); when anything in them became withheld or an item's
-    own since the context was saved, the saved context is discarded and nothing more is sent.
-    Codex re-review F1: "now" is the vault configured now (``PrefetchEnv.loaded_now``), read
-    afresh before each request; unreadable, nothing is sent."""
-
-    problems: list[str] = []
-    for _attempt in range(MAX_JUDGE_ATTEMPTS):
+    def admit() -> None:
         changed = revalidate()
         if changed is not None:
             raise JudgeUnavailable("protection_changed", changed)
-        try:
-            output = route.ask(prompt(problems), result_model)
-        except R.FigureUnavailable as exc:
-            raise JudgeUnavailable(exc.reason, exc.message) from exc
-        problem = validate(output)
-        if problem is None:
-            return output
-        problems = [problem]
-    raise JudgeUnavailable("invalid_output", f"{JUDGE_TASK} gave no usable answer ({problems[0]}).")
+
+    requirement = (
+        "Return at most the requested number of distinct supplied block IDs with probabilities in [0, 1]; "
+        "no blocks and blank section goals are valid."
+        if result_model is PrefetchSectionOutputV1 else
+        "Provide a nonblank figure goal and a probability in [0, 1]."
+    )
+    contract = contract_of(Predicate("prefetch_answer", lambda answer: validate(answer) is None, requirement))
+    first = prompt([])
+    owed = None
+    try:
+        # Answers paid for before the correction existed go through the old two rounds, free: the first prompt's
+        # saved answer, then, when it fails, the second round's (told the first's problem). Only a first answer that
+        # fails with no second one saved owes a request: the correction, in the second round's slot.
+        admit()
+        saved = route.saved(first, result_model)
+        if saved is not None:
+            problem = validate(saved)
+            if problem is None:
+                return saved
+            admit()
+            legacy = route.saved(prompt([problem]), result_model)
+            if legacy is not None:
+                if validate(legacy) is None:
+                    return legacy
+                raise JudgeUnavailable("invalid_output", f"{JUDGE_TASK} gave no usable answer.")
+            owed = contract[0].name
+        return route.ask_checked(first, result_model, contract=contract, admit=admit, owed=owed)
+    except R.FigureUnavailable as exc:
+        raise JudgeUnavailable(exc.reason, exc.message) from exc
+    except AIInvalidOutput as exc:
+        if not isinstance(exc.__cause__, ContractRejected):
+            raise
+        raise JudgeUnavailable("invalid_output", f"{JUDGE_TASK} gave no usable answer.") from exc
 
 
 def _section_problem(output: PrefetchSectionOutputV1, ids: Sequence[str]) -> str | None:

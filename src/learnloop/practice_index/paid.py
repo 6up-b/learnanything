@@ -77,7 +77,7 @@ from learnloop.ai.routing import (
 )
 from learnloop.ai.spend import SpendBudget, SpendEstimate, SpendLimitExceeded
 from learnloop.ai.structured_contracts import (
-    Attempt, Contract, RecoveryAllowance, checked_structured_call, recover_from_receipts,
+    Attempt, Contract, RecoveryAllowance, RecoveryState, checked_structured_call, recover_from_receipts,
 )
 from learnloop.ai.transport import (
     BOUNDED_STRUCTURED_COMPLETION,
@@ -438,7 +438,10 @@ class PaidCalls:
              metadata: Mapping[str, Any], candidates: int = 0, pairs: int = 0,
              validate: Callable[[Any], Any] | None = None,
              contract: Contract | None = None,
+             retry_failures: bool = True,
              incomplete: str = "fail",
+             readmit: Callable[[], None] | None = None,
+             owed: str | None = None,
              context: Mapping[str, Any] | None = None,
              deadline: float | None = None,
              request_timeout_seconds: float | None = None,
@@ -459,12 +462,27 @@ class PaidCalls:
         check runs inside the operation receipt and on every reusable answer;
         exhaustion exits this method without entering the provider retry loop.
 
-        ``incomplete="default"`` is for a caller whose ``validate`` already
-        defaults an incomplete answer (the reading and deliverable paths): only
-        a fresh answer is checked, so a saved one is reused as it is, free, and
-        once the correction is spent the last answer is returned for that
-        default instead of failing, as before contracts. Both requests keep
-        their receipts.
+        ``retry_failures=False`` retains a caller's terminal provider-failure
+        policy when its former semantic retry is moved into this method.
+
+        Only a fresh answer is checked against ``contract``: a saved one (a
+        checkpoint, else a completed receipt) is reused through ``validate``
+        alone, as before the contract, and never paid for again.
+
+        ``incomplete="default"`` is for a caller whose own handling takes an
+        incomplete answer (the reading and deliverable paths default it, the
+        retrieval questions filter it): once the correction is spent, or was
+        not sent for want of a slot or time, the last answer is returned to
+        that handling instead of failing, as before contracts. Both requests
+        keep their receipts.
+
+        ``readmit`` reads the protection of the prompt's material again
+        before a correction is sent and raises the caller's own refusal when
+        it changed (``RecoveryAllowance.readmit``).
+
+        ``owed`` names the predicate a saved first answer already failed (the
+        caller read it with :meth:`saved_answer`): nothing is reused and the
+        correction is sent at once, in place of the first request.
 
         ``deadline`` (a ``time.monotonic()`` value) time-boxes a live caller:
         each attempt's request carries the remaining time as its timeout (every
@@ -485,19 +503,11 @@ class PaidCalls:
         key = self.checkpoint_key(purpose=purpose, prompt=prompt, result_model=result_model,
                                   output_tokens=output_tokens)
         defaults = contract is not None and incomplete == "default"
-        saved_validate = validate if contract is None or defaults else paid_contracts.validated(contract, validate)
-        recovered = self._recover(key, result_model, saved_validate)
-        if recovered is _MISSING:
-            recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
-                                              result_model=result_model,
-                                              output_tokens=output_tokens, validate=saved_validate,
-                                              context=context, contract=contract)
-        if recovered is _MISSING and defaults:
-            # An answer paid for before its caller declared a contract: reused unchecked, never paid for again.
-            recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
-                                              result_model=result_model,
-                                              output_tokens=output_tokens, validate=saved_validate,
-                                              context=context, contract=None)
+        recovered: Any = _MISSING
+        if owed is None:
+            recovered = self._reuse(key, purpose=purpose, prompt=prompt, result_model=result_model,
+                                    output_tokens=output_tokens, validate=validate, context=context,
+                                    contract=contract)
         if recovered is not _MISSING:
             return recovered
         problem = transport_problem(self.route, client)
@@ -506,8 +516,62 @@ class PaidCalls:
         truncation = TruncationRetry(output_tokens, role=purpose, provider=self.route.provider,
                                      model=self.route.model, owner_kind=self.owner_kind,
                                      owner_id=self.owner_id, ceiling=output_ceiling(client))
+        return self._send_new(client, key=key, purpose=purpose, prompt=prompt, result_model=result_model,
+                              truncation=truncation, metadata=metadata, candidates=candidates, pairs=pairs,
+                              validate=validate, contract=contract, retry_failures=retry_failures,
+                              defaults=defaults, readmit=readmit, owed=owed, context=context,
+                              deadline=deadline, request_timeout_seconds=request_timeout_seconds,
+                              images=images, isolated=isolated)
+
+    def _reuse(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int,
+               validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None,
+               contract: Contract | None) -> Any:
+        # A saved answer (a checkpoint, else a completed receipt) goes through the caller's own ``validate`` only, as
+        # before its contract: a predicate never turns an answer already paid for into a new request.
+        recovered = self._recover(key, result_model, validate)
+        if recovered is _MISSING and contract is not None:
+            # A correction's receipt is found only through the contract that names its predicate.
+            recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
+                                              result_model=result_model,
+                                              output_tokens=output_tokens, validate=validate,
+                                              context=context, contract=contract)
+        if recovered is _MISSING:
+            recovered = self._recover_receipt(key, purpose=purpose, prompt=prompt,
+                                              result_model=result_model,
+                                              output_tokens=output_tokens, validate=validate,
+                                              context=context, contract=None)
+        return recovered
+
+    def saved_answer(self, *, purpose: str, prompt: str, result_model: type[BaseModel],
+                     output_tokens: int) -> BaseModel | None:
+        """The answer this request was already paid for (its checkpoint, else its completed receipt), read only: no
+        validation, nothing discarded or written. For a caller whose own handling of a saved answer decides what is
+        sent next (the figure prefetch judges' first and legacy second prompts)."""
+        if self.repository is None:
+            return None
+        key = self.checkpoint_key(purpose=purpose, prompt=prompt, result_model=result_model,
+                                  output_tokens=output_tokens)
+        saved = self.repository.model_checkpoint(key)
+        if saved is not None:
+            try:
+                return result_model.model_validate(saved["result"]["answer"])
+            except (KeyError, TypeError, ValidationError):
+                pass
+        with closing(connect(self.repository.sqlite_path, read_only=True)) as connection:
+            found = receipt_answer(connection, self.route, purpose=purpose, prompt=prompt,
+                                   result_model=result_model, output_tokens=output_tokens)
+        return None if found is None else found[1]
+
+    def _send_new(self, client: Any, *, key: str, purpose: str, prompt: str, result_model: type[BaseModel],
+                  truncation: TruncationRetry, metadata: Mapping[str, Any], candidates: int, pairs: int,
+                  validate: Callable[[Any], Any] | None, contract: Contract | None, retry_failures: bool,
+                  defaults: bool, readmit: Callable[[], None] | None, owed: str | None,
+                  context: Mapping[str, Any] | None, deadline: float | None,
+                  request_timeout_seconds: float | None, images: tuple[tuple[str, bytes], ...],
+                  isolated: bool) -> Any:
         attempt = 0
         value: Any = None
+        sending = False
         contract_deadline = deadline
         if contract is not None and contract_deadline is None:
             configured = getattr(getattr(client, "profile", None), "timeout_seconds", None)
@@ -519,7 +583,7 @@ class PaidCalls:
             return None if contract_deadline is None else contract_deadline - time.monotonic()
 
         def send(sent: Attempt, check):
-            nonlocal attempt, value
+            nonlocal attempt, value, sending
             if sent.ordinal:
                 attempt += 1
             while True:
@@ -549,11 +613,13 @@ class PaidCalls:
                             with observe_model_calls(self._observer(metadata, events, key, context)), \
                                     generation_limit(truncation.budget), truncation.receipts(), \
                                     requested_reasoning_effort(self.route.reasoning_effort), bound:
+                                sending = True
                                 raw = execute_structured_operation(
                                     client, purpose=purpose, prompt=sent.prompt, result_model=result_model,
                                     timeout_seconds=timeout_seconds, images=images, isolated=isolated, check=check,
                                 )
                         finally:
+                            sending = False
                             self._reconcile(charge, tokens, events)
                     try:
                         result = result_model.model_validate(
@@ -570,15 +636,24 @@ class PaidCalls:
                 except AIOutputTruncated:
                     # Never accepted: logged, then retried once at double the budget
                     # (admitted and charged like any retry), else the call fails.
-                    retry = truncation.after_truncation(allowed=self._retry_allowed())
+                    retry = truncation.after_truncation(allowed=retry_failures and self._retry_allowed())
                     self.totals.truncations.append(truncation.events[-1])
                     if not retry:
                         raise
                     attempt += 1
                 except AIProviderUnavailable:
-                    if not self._retry_allowed():
+                    if not retry_failures or not self._retry_allowed():
                         raise
                     attempt += 1
+
+        def admit_recovery():
+            if sending and self.subscription:
+                # A provider repair stays inside its admitted operation. Checking
+                # the operation retry cap here would suppress the correction's repair.
+                if self.admit is not None:
+                    self.admit(SpendEstimate(calls=0, retries=0, estimated_usd=0.0))
+                return True
+            return self._retry_allowed()
 
         if contract is None:
             result = send(Attempt(0, prompt, None), None)
@@ -586,7 +661,8 @@ class PaidCalls:
             try:
                 result = checked_structured_call(
                     first_prompt=prompt, contract=contract, send=send,
-                    recovery=RecoveryAllowance(admit=self._retry_allowed, remaining_seconds=remaining),
+                    recovery=RecoveryAllowance(admit=admit_recovery, remaining_seconds=remaining, readmit=readmit,
+                                               state=RecoveryState(0, owed)),
                     checkpoint=None, request_key=key,
                     failure=paid_contracts.defaulted_failure if defaults else paid_contracts.failure,
                 )

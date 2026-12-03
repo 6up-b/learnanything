@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/projects/answer_contracts.py](../../../../../../src/learnloop/projects/answer_contracts.py) |
-| Source lines | 31 |
+| Source lines | 37 |
 | Owning package | [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |

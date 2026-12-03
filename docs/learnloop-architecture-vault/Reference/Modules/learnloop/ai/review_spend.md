@@ -145,6 +145,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/offline_draft_contract_helpers.py](../../../../../../tests/offline_draft_contract_helpers.py) — direct import
 - [tests/test_decider_landing.py](../../../../../../tests/test_decider_landing.py) — direct import
   - `test_nothing_in_tier1_reads_the_deleted_route_check`
   - `test_the_decider_requests_no_output_budget_and_a_fallback_route_keeps_the_shared_policy`

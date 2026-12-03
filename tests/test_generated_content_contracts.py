@@ -7,7 +7,7 @@ import pytest
 
 from learnloop.ai.review_spend import ReviewSpend
 from learnloop.ai.errors import AIInvalidOutput, AIOutputTruncated, AIProviderUnavailable
-from learnloop.ai.spend import SpendCancelled, SpendCaps, SpendLimitExceeded
+from learnloop.ai.spend import SpendCancelled, SpendCaps
 from learnloop.ai.structured_contracts import correction_prompt
 from learnloop.content.authoring.ai_contracts import ExerciseAuthoring, ExerciseAuthoringContext
 from learnloop.content.authoring.exercise_authoring import ExerciseAuthoringError, request_exercise_authoring
@@ -164,46 +164,41 @@ def call_receipts(repo, purpose):
             "SELECT * FROM model_call_receipts WHERE purpose = ? ORDER BY rowid", (purpose,))]
 
 
-def test_twice_bad_never_sends_the_queued_third_answer(content_call, request):
-    case = content_call
-    client = AnswerSequence(case.bad, case.bad, case.good)
-    if request.node.callspec.params["content_call"] == "prerequisite":
-        # Before the contract a prerequisite draft was accepted as returned: after the correction it still is.
+def ends_as_before(case, client):
+    """What a call that ends with its rejected answer does: as before the correction, the draft and the exercise batch
+    are returned to their callers' own handling, and a reader check's own checks refuse it with their error."""
+
+    if case.family in ("prerequisite", "exercise"):
         assert case.call(client) == case.bad
     else:
-        with pytest.raises(case.error):
+        with pytest.raises(case.error) as raised:
             case.call(client)
+        assert not isinstance(raised.value, RQC.PassageCheckRefused)
+
+
+def test_twice_bad_never_sends_the_queued_third_answer(content_call):
+    case = content_call
+    client = AnswerSequence(case.bad, case.bad, case.good)
+    ends_as_before(case, client)
     assert len(client.requests) == 2 and client.answers == [case.good]
     with case.repo.connection() as connection:
         assert connection.execute("SELECT count(*) FROM model_work_checkpoints").fetchone()[0] == 0
         assert connection.execute("SELECT count(*) FROM reader_authored_questions").fetchone()[0] == 0
 
 
-def test_failed_second_answer_propagates_without_a_third(content_call):
+@pytest.mark.parametrize("failure", [AIProviderUnavailable("provider failed"), AIInvalidOutput("malformed response")])
+def test_a_failed_correction_leaves_the_first_answer(content_call, failure):
+    # The correction was the only new request: its failure ends where the first answer did before it existed.
     case = content_call
-    failure = AIProviderUnavailable("provider failed")
     client = AnswerSequence(case.bad, failure, case.good)
-    with pytest.raises(AIProviderUnavailable) as raised:
-        case.call(client)
-    assert raised.value is failure
-    assert len(client.requests) == 2
-
-
-def test_malformed_correction_keeps_provider_failure_category(content_call):
-    case = content_call
-    failure = AIInvalidOutput("malformed response")
-    client = AnswerSequence(case.bad, failure, case.good)
-    with pytest.raises(AIInvalidOutput) as raised:
-        case.call(client)
-    assert raised.value.__cause__ is failure
+    ends_as_before(case, client)
     assert len(client.requests) == 2 and client.answers == [case.good]
 
 
 def test_actual_usage_exhausts_original_budget_before_correction(content_call):
     case = content_call
     client = AnswerSequence(case.bad, case.good, input_tokens=10_000_000)
-    with pytest.raises((SpendLimitExceeded, RQC.PassageCheckRefused)):
-        case.call(client)
+    ends_as_before(case, client)
     assert len(client.requests) == 1 and client.answers == [case.good]
 
 
@@ -215,8 +210,7 @@ def test_expired_original_deadline_sends_no_correction(content_call, monkeypatch
     monkeypatch.setattr(time, "monotonic", lambda: now[0])
     client = AnswerSequence(case.bad, case.good, after_send=lambda: now.__setitem__(0, now[0] + 2))
     client.profile = SimpleNamespace(timeout_seconds=1)
-    with pytest.raises(case.error):
-        case.call(client)
+    ends_as_before(case, client)
     assert len(client.requests) == 1
 
 
@@ -254,7 +248,8 @@ def test_passage_truncation_and_contract_share_existing_two_call_cap(tmp_path, f
     cut = AIOutputTruncated("cut off")
     good = ReadingQuickCheck(question_md="Q", expected_answer_md="A", span_ids=["s1"])
     client = AnswerSequence(*([bad, cut] if first == "bad" else [cut, bad]), good)
-    with pytest.raises((AIOutputTruncated, RQC.PassageCheckRefused)):
+    # Either way the blank answer is the last one in hand, refused by the check's own validation as before.
+    with pytest.raises(RQC.ReaderQuickCheckError, match="empty question"):
         _author(repo, client, _root(vault, repo), spend=_spend(price_per_million=1))
     assert len(client.requests) == 2 and client.answers == [good]
 
@@ -268,7 +263,8 @@ def test_passage_daily_limit_counts_rejected_answers(tmp_path, limit):
     invoke = lambda: _author(repo, client, _root(vault, repo), clock=None,
                              spend=_spend(price_per_million=1, max_checks_per_day=limit))
     if limit == 1:
-        with pytest.raises(RQC.PassageCheckRefused, match="Today's quick checks"):
+        # Today's count refuses the correction; the blank first answer meets the check's own validation as before.
+        with pytest.raises(RQC.ReaderQuickCheckError, match="empty question"):
             invoke()
     else:
         invoke()
@@ -289,9 +285,7 @@ def test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract():
 def test_prerequisite_retry_cap_refuses_second_request():
     spend = ReviewSpend(SpendCaps(max_retries=0), price_per_million=1)
     client = AnswerSequence(draft(concept_title=""), draft())
-    with pytest.raises(SpendLimitExceeded) as raised:
-        draft_prerequisite(TextBudget(spend), client, {"named": "eigenvectors"})
-    assert raised.value.rule == "max_retries"
+    assert draft_prerequisite(TextBudget(spend), client, {"named": "eigenvectors"}) == draft(concept_title="")
     assert len(client.requests) == 1
 
 
@@ -312,11 +306,8 @@ def test_provider_schema_repairs_keep_their_own_rule_and_original_budget(monkeyp
     budget = TextBudget(spend)
     _, repo = _setup(tmp_path)
     with budget.receipts(repo, "draft1"):
-        if cap == 4:
-            assert draft_prerequisite(budget, client, {"named": "eigenvectors"}) == draft()
-        else:
-            with pytest.raises(SpendLimitExceeded):
-                draft_prerequisite(budget, client, {"named": "eigenvectors"})
+        expected = draft() if cap == 4 else bad
+        assert draft_prerequisite(budget, client, {"named": "eigenvectors"}) == expected
     assert len(sdk.instances[0].requests) == expected_requests
     assert spend.budget.used.calls == expected_requests
     assert spend.budget.used.retries == expected_requests - 1

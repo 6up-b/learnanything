@@ -7,6 +7,7 @@ version: "1.0.0"
 source_paths:
   - "src/learnloop/diagnosis/offline_review/__init__.py"
   - "src/learnloop/diagnosis/offline_review/decider_links.py"
+  - "src/learnloop/diagnosis/offline_review/draft_contracts.py"
   - "src/learnloop/diagnosis/offline_review/judge.py"
   - "src/learnloop/diagnosis/offline_review/links.py"
   - "src/learnloop/diagnosis/offline_review/planted.py"
@@ -53,12 +54,13 @@ For system intent, use [[Learning System]].
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/diagnosis/offline_review/__init__|learnloop.diagnosis.offline_review]] | [[Reference/Modules/learnloop/diagnosis/offline_review/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/decider_links|learnloop.diagnosis.offline_review.decider_links]] | [[Reference/Modules/learnloop/diagnosis/offline_review/decider_links#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/diagnosis/offline_review/draft_contracts|learnloop.diagnosis.offline_review.draft_contracts]] | [[Reference/Modules/learnloop/diagnosis/offline_review/draft_contracts#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/judge|learnloop.diagnosis.offline_review.judge]] | [[Reference/Modules/learnloop/diagnosis/offline_review/judge#^module-purpose|purpose]] | `ACTIVE` | 5 | 4 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/links|learnloop.diagnosis.offline_review.links]] | [[Reference/Modules/learnloop/diagnosis/offline_review/links#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/planted|learnloop.diagnosis.offline_review.planted]] | [[Reference/Modules/learnloop/diagnosis/offline_review/planted#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
-| [[Reference/Modules/learnloop/diagnosis/offline_review/probes|learnloop.diagnosis.offline_review.probes]] | [[Reference/Modules/learnloop/diagnosis/offline_review/probes#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
+| [[Reference/Modules/learnloop/diagnosis/offline_review/probes|learnloop.diagnosis.offline_review.probes]] | [[Reference/Modules/learnloop/diagnosis/offline_review/probes#^module-purpose|purpose]] | `ACTIVE` | 2 | 4 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/report|learnloop.diagnosis.offline_review.report]] | [[Reference/Modules/learnloop/diagnosis/offline_review/report#^module-purpose|purpose]] | `ACTIVE` | 5 | 1 |
-| [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] | [[Reference/Modules/learnloop/diagnosis/offline_review/runner#^module-purpose|purpose]] | `ACTIVE` | 6 | 6 |
+| [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] | [[Reference/Modules/learnloop/diagnosis/offline_review/runner#^module-purpose|purpose]] | `ACTIVE` | 6 | 8 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/spend|learnloop.diagnosis.offline_review.spend]] | [[Reference/Modules/learnloop/diagnosis/offline_review/spend#^module-purpose|purpose]] | `ACTIVE` | 14 | 6 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/spot_check|learnloop.diagnosis.offline_review.spot_check]] | [[Reference/Modules/learnloop/diagnosis/offline_review/spot_check#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 
@@ -66,7 +68,7 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 14 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 17 static module edges
 - [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] — 12 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 9 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 9 static module edges
@@ -105,7 +107,7 @@ flowchart LR
     n_learnloop_content_proposals["learnloop.content.proposals"]
     n_learnloop_diagnosis_split -->|6| center
     center -->|12| n_learnloop_diagnosis_split
-    center -->|14| n_learnloop_ai
+    center -->|17| n_learnloop_ai
     center -->|9| n_learnloop_db
     center -->|9| n_learnloop_vault
     center -->|7| n_learnloop_attempts

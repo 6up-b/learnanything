@@ -686,7 +686,8 @@ def _author(
         prompt=prompt,
         result_model=ProbeCandidates,
         contract=candidate_contract(context.candidate_count),
-        failure=_contract_failure,
+        # Still no candidate after the correction: the diff settles under_probed, as an empty batch did before.
+        failure=last_answer_or(_contract_failure),
         output_tokens=route.output_tokens or authoring_output_tokens(config),
         candidates=config.project.candidates_per_diff,
         diff_id=diff["id"],

@@ -84,6 +84,7 @@ from learnloop.db.stores.judgments import append_judgment
 from learnloop.goals import goal_certification as GC
 from learnloop.ids import new_ulid
 from learnloop.intent.control import Scope, own_commitments
+from learnloop.learner_protection import readmission
 from learnloop.placement.state import load_placement_state
 from learnloop.practice_index.paid import PaidCalls, PaidRoute, plan_route, resolve_client
 from learnloop.reader import source_roles as RS
@@ -707,7 +708,8 @@ class JudgeRoute:
             return self.calls.call(self.client, purpose=ROUTE_TASK, prompt=prompt, result_model=ReadingPathOutputV1,
                                    output_tokens=self.route.output_tokens,
                                    metadata={"prompt_version": PROMPT_VERSION}, contract=contract,
-                                   incomplete="default")
+                                   incomplete="default",
+                                   readmit=None if contract is None else readmission(self.vault, self.repository))
 
     @property
     def model(self) -> str:

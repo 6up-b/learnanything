@@ -50,7 +50,7 @@ from typing import Any, Literal
 from pydantic import Field
 
 from learnloop.ai import plan_fallback
-from learnloop.ai.errors import AIInvalidOutput, AIProviderUnavailable
+from learnloop.ai.errors import AIInterrupted, AIInvalidOutput, AIProviderUnavailable
 from learnloop.ai.schemas import WireModel
 from learnloop.ai.spend import SpendBudget, SpendCaps, SpendLimitExceeded
 from learnloop.ai.transport import render_structured_prompt
@@ -425,6 +425,16 @@ def validated(answer: GeneratedQuestionsV1, refs: Mapping[str, Mapping[str, Any]
     return out
 
 
+def generation_contract(refs):
+    from learnloop.ai.structured_contracts import Predicate, contract_of
+
+    return contract_of(Predicate(
+        "passage_questions", lambda answer: all(bool(rows) for rows in validated(answer, refs).values()),
+        "Provide at least one nonblank supported question for every supplied passage, within the requested "
+        "text limits and with a supplied selection reference for each deictic question.",
+    ))
+
+
 # -- the store ----------------------------------------------------------------------------------------
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.is_file():
@@ -585,10 +595,26 @@ def generate(vault: LoadedVault, repository: Repository, *, space_id: str, bank_
             if not batch:
                 continue
             prompt, refs = call_prompt(batch)
+
+            def admit(_estimate, batch=tuple(batch)):
+                if cancelled():
+                    raise AIInterrupted("Question generation was cancelled")
+                current = {p["key"] for p in passages(
+                    vault, repository, excluded=excluded, extraction_ids={p["extraction_id"] for p in batch})}
+                if not {p["key"] for p in batch} <= current:
+                    raise AIInterrupted("The supplied passages are no longer available for generation")
+
+            calls.admit = admit
             try:
                 answer = calls.call(client, purpose=TASK, prompt=prompt, result_model=GeneratedQuestionsV1,
                                     output_tokens=OUTPUT_TOKENS, metadata={"owner_id": space_id},
-                                    candidates=len(batch))
+                                    candidates=len(batch), contract=generation_contract(refs),
+                                    # Still uncovered after the correction: ``validated`` below keeps the covered
+                                    # passages' questions and progress, as for every answer before the correction.
+                                    incomplete="default")
+            except AIInterrupted as exc:
+                status, out["reason"] = "cancelled", str(exc)
+                break
             except SpendLimitExceeded as exc:
                 status, out["reason"] = "capped", str(exc)[:200]
                 break

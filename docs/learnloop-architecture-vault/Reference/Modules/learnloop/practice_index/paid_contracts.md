@@ -47,15 +47,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/paid_contracts.py](../../../../../../src/learnloop/practice_index/paid_contracts.py) |
-| Source lines | 31 |
+| Source lines | 42 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `validated(contract: Contract, validate: Callable[[Any], Any] | None)` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 12) — Check saved answers before the existing validator can return a usable value.
-- `failure(info: ContractFailure) -> Exception` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 23)
+- `validator_contract(name: str, validate: Callable[[Any], Any], requirement: str) -> Contract` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 19) — Adapt a pure existing validator; transformations remain with the caller.
+- `failure(info: ContractFailure) -> Exception` ([source](../../../../../../src/learnloop/practice_index/paid_contracts.py), line 35)
 
 ### Explicit exports
 
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `LastAnswer`
 - `defaulted_failure`
 - `failure`
-- `validated`
+- `validator_contract`
 
 ## Internal implementation anchors
 
@@ -75,14 +75,17 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `module`; statically calls `validated`
+- [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]] — imports `validator_contract`; statically calls `validator_contract`
+- [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]] — imports `validator_contract`; statically calls `validator_contract`
+- [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `module`
+- [[Reference/Modules/learnloop/source_retrieval/queries|learnloop.source_retrieval.queries]] — imports `validator_contract`; statically calls `validator_contract`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInvalidOutput`, `AITurnTimeout`; calls `AIInvalidOutput`, `AITurnTimeout`
-- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`, `ContractFailure`, `LastAnswer`, `first_failure`, `last_answer_or`; calls `first_failure`, `last_answer_or`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`, `ContractFailure`, `LastAnswer`, `Predicate`, `contract_of`, `last_answer_or`; calls `Predicate`, `contract_of`, `last_answer_or`
 
 ### Platform and third-party dependencies
 
@@ -96,7 +99,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]].
+Static participation evidence comes from [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]], [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]], [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]], [[Reference/Modules/learnloop/source_retrieval/queries|learnloop.source_retrieval.queries]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -104,18 +107,18 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 No test imports this module directly. These tests exercise a direct production consumer:
 
+- [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/practice_index_find_helpers.py](../../../../../../tests/practice_index_find_helpers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/test_practice_index_adapters.py](../../../../../../tests/test_practice_index_adapters.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/test_practice_index_dossiers.py](../../../../../../tests/test_practice_index_dossiers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/test_practice_index_find.py](../../../../../../tests/test_practice_index_find.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/test_practice_index_paid.py](../../../../../../tests/test_practice_index_paid.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
+- [tests/test_mcp_c1a_review.py](../../../../../../tests/test_mcp_c1a_review.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
+- [tests/test_source_retrieval_guards.py](../../../../../../tests/test_source_retrieval_guards.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
 - [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
 - [tests/test_ad1_codex_rereview_fixes.py](../../../../../../tests/test_ad1_codex_rereview_fixes.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_ad1_fix_round5.py](../../../../../../tests/test_ad1_fix_round5.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_ad23_t1_routes.py](../../../../../../tests/test_ad23_t1_routes.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_ad2_model.py](../../../../../../tests/test_ad2_model.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_approach_maps.py](../../../../../../tests/test_approach_maps.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_chatgpt_plan_provider.py](../../../../../../tests/test_chatgpt_plan_provider.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_curriculum_c1_round5_followups.py](../../../../../../tests/test_curriculum_c1_round5_followups.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_e0_review_round5.py](../../../../../../tests/test_e0_review_round5.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
 
 ## Modification guidance
 

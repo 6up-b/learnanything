@@ -182,7 +182,7 @@ class _Recording:
         return capability in {STRUCTURED_COMPLETION, BOUNDED_STRUCTURED_COMPLETION, ISOLATED_TURN, TOOL_FREE}
 
     def _record(self, request: Any) -> dict[str, Any]:
-        context = prompt_context(request.prompt)
+        context = prompt_context(request.prompt.split("\n\nThe previous answer failed validation:", 1)[0])
         self.prompts.append(request.prompt)
         self.contexts.append(context)
         self.request_images.append(tuple(request.images))

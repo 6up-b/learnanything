@@ -213,7 +213,9 @@ def _run_components(runtime: RouterRuntime, entry: Prefetch, vault: Any, reposit
         budget = entry.remaining(runtime.clock())
         call = call_decider if name == DECIDER else call_llm
         try:
-            result, raw = call(runtime, vault, repository, request, card_hash=card_hash, budget=budget)
+            # The LLM's correction asks again only for what this parser refuses (its contract is the parser).
+            extra = {"parse": parse[LLM]} if name == LLM else {}
+            result, raw = call(runtime, vault, repository, request, card_hash=card_hash, budget=budget, **extra)
             if result.status == ANSWERED:
                 try:
                     parsed = parse[name](raw, request)

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/paid.py](../../../../../../src/learnloop/practice_index/paid.py) |
-| Source lines | 758 |
+| Source lines | 834 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -76,13 +76,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `plan(self, token_counts: list[int], *, candidates: int=0, pairs: int=0) -> dict[str, Any]` (line 401; public) — The dry-run view of a whole plan: the budget charge and the estimate.
   - `report(self) -> dict[str, Any]` (line 420; public)
   - `checkpoint_key(self, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> str` (line 430; public) — The full request identity a paid answer is checkpointed under.
-  - `call(self, client: Any, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, metadata: Mapping[str, Any], candidates: int=0, pairs: int=0, validate: Callable[[Any], Any] | None=None, contract: Contract | None=None, incomplete: str='fail', context: Mapping[str, Any] | None=None, deadline: float | None=None, request_timeout_seconds: float | None=None, images: tuple[tuple[str, bytes], ...]=(), isolated: bool=False) -> Any` (line 436; public) — One logical call, retried on provider failure within the retry cap.
-  - `_retry_allowed(self) -> bool` (line 602; internal) — Whether one more attempt fits the retry caps (this budget's and the caller's).
-  - `_recover(self, key: str, result_model: type[BaseModel], validate: Callable[[Any], Any] | None) -> Any` (line 614; internal)
-  - `_recover_receipt(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None, contract: Contract | None=None) -> Any` (line 635; internal) — A paid answer whose receipt committed but whose checkpoint did not.
-  - `_checkpoint(self, key: str, purpose: str, result: BaseModel, context: Mapping[str, Any] | None) -> None` (line 660; internal)
-  - `_observer(self, metadata: Mapping[str, Any], events: list[dict[str, Any]], request_key: str, context: Mapping[str, Any] | None=None)` (line 671; internal)
-  - `_reconcile(self, charge, tokens_estimate: int, events: list[dict[str, Any]]) -> None` (line 711; internal)
+  - `call(self, client: Any, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, metadata: Mapping[str, Any], candidates: int=0, pairs: int=0, validate: Callable[[Any], Any] | None=None, contract: Contract | None=None, retry_failures: bool=True, incomplete: str='fail', readmit: Callable[[], None] | None=None, owed: str | None=None, context: Mapping[str, Any] | None=None, deadline: float | None=None, request_timeout_seconds: float | None=None, images: tuple[tuple[str, bytes], ...]=(), isolated: bool=False) -> Any` (line 436; public) — One logical call, retried on provider failure within the retry cap.
+  - `_reuse(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None, contract: Contract | None) -> Any` (line 526; internal)
+  - `saved_answer(self, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int) -> BaseModel | None` (line 545; public) — The answer this request was already paid for (its checkpoint, else its completed receipt), read only: no validation, nothing discarded or written.
+  - `_send_new(self, client: Any, *, key: str, purpose: str, prompt: str, result_model: type[BaseModel], truncation: TruncationRetry, metadata: Mapping[str, Any], candidates: int, pairs: int, validate: Callable[[Any], Any] | None, contract: Contract | None, retry_failures: bool, defaults: bool, readmit: Callable[[], None] | None, owed: str | None, context: Mapping[str, Any] | None, deadline: float | None, request_timeout_seconds: float | None, images: tuple[tuple[str, bytes], ...], isolated: bool) -> Any` (line 565; internal)
+  - `_retry_allowed(self) -> bool` (line 678; internal) — Whether one more attempt fits the retry caps (this budget's and the caller's).
+  - `_recover(self, key: str, result_model: type[BaseModel], validate: Callable[[Any], Any] | None) -> Any` (line 690; internal)
+  - `_recover_receipt(self, key: str, *, purpose: str, prompt: str, result_model: type[BaseModel], output_tokens: int, validate: Callable[[Any], Any] | None, context: Mapping[str, Any] | None, contract: Contract | None=None) -> Any` (line 711; internal) — A paid answer whose receipt committed but whose checkpoint did not.
+  - `_checkpoint(self, key: str, purpose: str, result: BaseModel, context: Mapping[str, Any] | None) -> None` (line 736; internal)
+  - `_observer(self, metadata: Mapping[str, Any], events: list[dict[str, Any]], request_key: str, context: Mapping[str, Any] | None=None)` (line 747; internal)
+  - `_reconcile(self, charge, tokens_estimate: int, events: list[dict[str, Any]]) -> None` (line 787; internal)
 
 ### Module constants
 
@@ -185,12 +188,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/plan_fallback|learnloop.ai.plan_fallback]] — imports `module`; calls `is_granted`, `offer_blocker`, `offer_profile`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `AIProviderSelection`, `AITask`, `MANUAL_PROVIDER`, `fallback_provider_for`, `is_plan_profile`, `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`; calls `fallback_provider_for`, `is_plan_profile`, `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendEstimate`, `SpendLimitExceeded`; calls `SpendEstimate`, `SpendLimitExceeded`
-- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Attempt`, `Contract`, `RecoveryAllowance`, `checked_structured_call`, `recover_from_receipts`; calls `Attempt`, `RecoveryAllowance`, `checked_structured_call`, `recover_from_receipts`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Attempt`, `Contract`, `RecoveryAllowance`, `RecoveryState`, `checked_structured_call`, `recover_from_receipts`; calls `Attempt`, `RecoveryAllowance`, `RecoveryState`, `checked_structured_call`, `recover_from_receipts`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `BOUNDED_STRUCTURED_COMPLETION`, `STRUCTURED_COMPLETION`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `completed_root_receipts`; calls `completed_root_receipts`
-- [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] — imports `module`; calls `validated`
+- [[Reference/Modules/learnloop/practice_index/paid_contracts|learnloop.practice_index.paid_contracts]] — imports `module`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 - [[Reference/Modules/learnloop/vault/paths|learnloop.vault.paths]] — imports `VaultPaths`
 - [[Reference/Modules/learnloop/vault/repository|learnloop.vault.repository]] — imports `vault_repository`; calls `vault_repository`

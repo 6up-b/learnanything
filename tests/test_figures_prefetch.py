@@ -232,10 +232,12 @@ def test_the_section_judges_answer_is_checked_and_retried_once(tmp_path, monkeyp
     plan_record(monkeypatch)
     bad = {"blocks": [{"block": "b99", "goal": "", "p_open": 0.5}, {"block": "b3", "goal": "", "p_open": 0.5},
                       {"block": "b3", "goal": "", "p_open": 1.5}, {"block": "b4", "goal": "", "p_open": 0.5}]}
-    judge = JudgeFake([bad])
+    # Scripted, not a queue that turns valid when it runs dry: the second answer is the fixed valid one (None is the
+    # double's default answer), and a third, bad, is never asked for.
+    judge = JudgeFake([bad, None, bad])
     PF.run_trigger(env_for(vault, repository, judge=judge), PF.Trigger("plan", "dp_1"))
-    assert judge.calls == 2
-    assert "problems_with_the_last_answer" in judge.contexts[1]
+    assert judge.calls == 2 and judge.answers == [bad]
+    assert judge.prompts[1].startswith(judge.prompts[0] + "\n\nThe previous answer failed validation: prefetch_answer.")
     assert len(decisions(repository)) == 1
 
 

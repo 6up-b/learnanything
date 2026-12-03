@@ -845,9 +845,9 @@ class ReviewRun:
     # -- paid call wrapper ------------------------------------------------------
 
     @contextmanager
-    def paid(self, route: str, purpose: str, *, stage: str, input_tokens: int, subject_id: str | None = None, arm: str | None = None) -> Iterator[None]:
+    def paid(self, route: str, purpose: str, *, stage: str, input_tokens: int, subject_id: str | None = None, arm: str | None = None, retry: bool = False) -> Iterator[None]:
         info = self.spend.routes[route]
-        with self.spend.request(route, purpose, input_tokens=input_tokens) as call:
+        with self.spend.request(route, purpose, input_tokens=input_tokens, retry=retry) as call:
             status = "completed"
             started = time.monotonic()
             try:
@@ -1704,10 +1704,15 @@ class ReviewRun:
             return None, None
         return model.model_validate(detail["draft"]), str(detail["probe_attempt_id"])
 
-    def _generate(self, purpose: str, prompt: str, request: Callable[[Any, str], Any], subject: str) -> Any | None:
+    def _generate(self, purpose: str, prompt: str, request: Callable[..., Any], subject: str, model: type) -> Any | None:
+        from learnloop.diagnosis.offline_review.draft_contracts import generate_draft
+
+        def admission(text, retry):
+            return self.paid("diagnosis_generator", purpose, stage="probes", input_tokens=estimate_tokens(text),
+                             subject_id=subject, retry=retry)
+
         try:
-            with self.paid("diagnosis_generator", purpose, stage="probes", input_tokens=estimate_tokens(prompt), subject_id=subject):
-                return request(self.clients.generator, prompt)
+            return generate_draft(self.clients.generator, prompt, probing.draft_contract(model), request, admission)
         except (AIInterrupted, SpendLimitExceeded):
             raise
         except (AIProviderUnavailable, ValueError):
@@ -1735,7 +1740,7 @@ class ReviewRun:
         draft, probe_id = self._persisted_draft(previous, model)
         if draft is not None and probe_id is not None:
             return draft, probe_id
-        draft = self._generate(purpose, prompt(), request, item.id)
+        draft = self._generate(purpose, prompt(), request, item.id, model)
         if draft is None:
             self._record_probe(probe, item, status="generation_failed", known=None, maximum=maximum, blind_score=None, detail={})
             return None

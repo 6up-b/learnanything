@@ -206,3 +206,14 @@ and a saved answer is reused without the contract. Tests: the two e0 tests pass 
 and `test_workbench_saved_answer_is_reused_free_without_the_contract` replace the tests that pinned the failure. With
 the fix reverted the e0 pair and the two workbench tests failed; the comparison test passed there too (its fixture's
 empty answer is published either way), so the e0 pair is that family's fail-first.
+
+## Review fix round (Dec 1)
+
+Comparisons and workbench checks take `incomplete="default"`: after the correction, or when it is refused,
+out of time or fails, the last answer is verified and published as before (status `ok` / `ready`), and saved, so a
+rerun pays nothing. A saved workbench answer is reused free. Comparisons readmit protection before a correction;
+the workbench check reads none at send (the learner's own item). The method comparison's empty contract is
+unchanged. Replaced: the twice-empty, refused-envelope, session-cap, deadline and failed-correction cases of
+`test_compare_contracts`, which reported failures the old code never had.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

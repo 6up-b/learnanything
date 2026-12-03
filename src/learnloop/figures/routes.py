@@ -490,7 +490,7 @@ class FigureRoute:
     before every physical request)."""
 
     def __init__(self, vault: Any, repository: Repository, task: str, *, client: Any | None, envelope: Any,
-                 owner_id: str, max_calls: int) -> None:
+                 owner_id: str, max_calls: int, max_retries: int = 0) -> None:
         self.vault = vault
         self.repository = repository
         self.task = task
@@ -498,6 +498,7 @@ class FigureRoute:
         self.envelope = envelope
         self.owner_id = owner_id
         self.max_calls = max_calls
+        self.max_retries = max_retries
         self.route: PaidRoute = plan_route(vault, task, client)  # type: ignore[arg-type]
         self.client: Any | None = None
         self.calls: PaidCalls | None = None
@@ -551,7 +552,7 @@ class FigureRoute:
             self.client = None
             raise FigureUnavailable("not_isolated", "The figure route cannot run an isolated turn (no files, tools, "
                                     "workspace or vault), so nothing is sent.")
-        budget = SpendBudget(SpendCaps(max_estimated_usd=None, max_candidates=0, max_pairs=0, max_retries=0,
+        budget = SpendBudget(SpendCaps(max_estimated_usd=None, max_candidates=0, max_pairs=0, max_retries=self.max_retries,
                                        max_calls=self.max_calls, max_total_tokens=600_000),
                              subscription=self.subscription)
         self.calls = PaidCalls(route=self.route, budget=budget, price_per_million=self.vault.config.figures.price_per_million,
@@ -583,6 +584,35 @@ class FigureRoute:
         if self.calls is not None and self.calls.last_resolved_model:
             return self.calls.last_resolved_model
         return getattr(self.client, "model", None) or self.route.model
+
+    def saved(self, prompt: str, result_model: type[WireModel]) -> Any:
+        """The answer ``prompt`` was already paid for on this route, read only (``PaidCalls.saved_answer``)."""
+        self.resolve()
+        assert self.calls is not None
+        return self.calls.saved_answer(purpose=self.task, prompt=prompt, result_model=result_model,
+                                       output_tokens=self.route.output_tokens)
+
+    def ask_checked(self, prompt: str, result_model: type[WireModel], *, contract, admit,
+                    owed: str | None = None) -> Any:
+        """Use this route's remaining attempts for a shared correction, without an outer retry (``owed``: the
+        saved first answer already failed that predicate, so the correction goes first, ``PaidCalls.call``)."""
+        client = self.resolve()
+        problem = self.problem()
+        if problem is not None:
+            raise problem
+        # The caller's former two-round loop owns these slots; nesting it here
+        # would multiply the allowed requests and retain rejected checkpoints.
+        assert self.calls is not None
+        self.calls.admit = lambda _estimate: admit()
+        before = self.calls.budget.used.calls
+        try:
+            admit()
+            with spend_envelopes(self.envelope):
+                return self.calls.call(client, purpose=self.task, prompt=prompt, result_model=result_model,
+                                       output_tokens=self.route.output_tokens, metadata={}, isolated=True,
+                                       contract=contract, retry_failures=False, owed=owed)
+        finally:
+            self.made += self.calls.budget.used.calls - before
 
 
 __all__ = [

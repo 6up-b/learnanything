@@ -62,6 +62,7 @@ class HashingEmbedder:
 
 
 def _payload(prompt: str) -> dict[str, Any]:
+    prompt = prompt.split("\n\nThe previous answer failed validation:", 1)[0]
     return json.loads(prompt.rsplit("\n\n", 1)[1])
 
 
