@@ -197,6 +197,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     check = DG.check_of(repository, lesson_id, node_id)
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN or check.item_id:
         return
+    checked = _server_named(checked, str(job["id"]))
     try:
         gated = admission.gated_item(vault, repository, checked, template=template, card=card, workflow_id=None,
                                      client=client, clock=clock, practice_mode=DG.CHECK_MODE,
@@ -217,7 +218,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
                        node_id=node_id, learning_object_id=lo, event=DG.ADMITTED, source=DG.GENERATED,
                        item_id=gated.id, job_id=str(job["id"]),
                        detail={"version": DG.ADMISSION_VERSION, "model": getattr(client, "model", None),
-                               "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
+                               "criteria": len(checked.authored.criteria),
                                "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed",
                                "sealed": True},
                        clock=clock)
@@ -227,6 +228,31 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         assert check is not None
         DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
                              due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
+
+
+def _server_named(checked: Any, job_id: str) -> Any:
+    """The authored question with server-assigned names: its criteria ``c1``, ``c2``... in the author's order (the
+    predictions follow them) and a surface family named after the job. The author's own names can carry the answer
+    (``eigenvalue_is_four``), and an id or a family is metadata that leaves the seal: the ``admitted`` event, the
+    sealed store's open index, the instance gate's messages."""
+
+    import hashlib
+
+    from learnloop.followup_run.authoring import AuthoredProbe
+
+    authored = checked.authored
+    names = {criterion.id.strip(): f"c{index}" for index, criterion in enumerate(authored.criteria, start=1)}
+    renamed = authored.model_copy(update={
+        "surface_suffix": "delayed_" + hashlib.sha256(f"lesson_delayed:{job_id}".encode()).hexdigest()[:16],
+        "criteria": [criterion.model_copy(update={"id": names[criterion.id.strip()]})
+                     for criterion in authored.criteria],
+        "predictions": [prediction.model_copy(update={
+            "fails_criteria": [names.get(str(value).strip(), str(value)) for value in prediction.fails_criteria]})
+            for prediction in authored.predictions],
+    })
+    failing = {hypothesis: tuple(names.get(str(value).strip(), str(value)) for value in values)
+               for hypothesis, values in checked.failing.items()}
+    return AuthoredProbe(authored=renamed, failing=failing, refs=dict(checked.refs))
 
 
 def _seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: str, learning_object_id: str,
