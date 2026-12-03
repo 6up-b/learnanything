@@ -38,6 +38,16 @@ class Parked(RuntimeError):
         self.not_before = not_before
 
 
+class AuthorFailed(RuntimeError):
+    """The author's call failed. Only its kind (``failure_kind``, the failure's type name) goes on to the worker's
+    log, the job's row and the check's reason: a failure's message, and the errors chained under it, can quote the
+    draft (a validator's error quotes what it rejected), and the draft is the sealed question."""
+
+    def __init__(self, failure_kind: str) -> None:
+        super().__init__(failure_kind)
+        self.failure_kind = failure_kind
+
+
 def _iso_after(clock: Clock | None, seconds: float) -> str:
     now = parse_utc(utc_now_iso(clock))
     assert now is not None
@@ -187,6 +197,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     if client is None or not is_subscription_transport(client=client):
         # The plan route only (spec_teacher_v2 §12): a metered client is sent nothing. The check waits for the plan.
         wait(WAIT_REASON)
+    failed: AuthorFailed | None = None
     try:
         authored = _author(repository, job, client, context, refs, max_attempts=max_attempts)
         checked = authoring.check_output(vault, repository, authored, refs=refs, learning_object_id=lo)
@@ -194,6 +205,11 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         DG.refuse(vault, repository, job, "protection_unavailable" if str(rejected) == "protection_unavailable"
                   else f"not_admitted:{rejected}", clock=clock)
         return
+    except Exception as error:  # noqa: BLE001 - the worker's bounded retry still runs, on the kind alone
+        failed = AuthorFailed(type(error).__name__)
+    if failed is not None:
+        # Raised outside the handler, so no traceback chains the original error (and its quote of the draft).
+        raise failed
     check = DG.check_of(repository, lesson_id, node_id)
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN or check.item_id:
         return
@@ -272,4 +288,4 @@ def _seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: s
             "algorithm_version": vault.config.algorithms.algorithm_version, "created_at": utc_now_iso(clock)})
 
 
-__all__ = ["Parked", "WAIT_REASON", "run"]
+__all__ = ["AuthorFailed", "Parked", "WAIT_REASON", "run"]

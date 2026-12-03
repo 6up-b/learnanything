@@ -143,7 +143,9 @@ def process_next_job(
         return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock)
     except Exception as exc:  # noqa: BLE001 - a job's failure is a typed outcome, never the worker's
         LOG.warning("follow-up generation job %s failed", job["id"], exc_info=True)
-        return _retry_or_fail(vault, repository, job, outcome, type(exc).__name__, clock)
+        # A failure that carries only its kind (``lesson_delayed.AuthorFailed``) is recorded as that kind.
+        return _retry_or_fail(vault, repository, job, outcome,
+                              str(getattr(exc, "failure_kind", "") or type(exc).__name__), clock)
 
 
 def _record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None:
