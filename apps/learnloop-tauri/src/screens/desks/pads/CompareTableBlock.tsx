@@ -27,7 +27,7 @@ export interface CompareTableLearnerCell {
 export interface CompareTableRow {
   row_id: string;
   prompt: string;
-  prompt_provenance?: "learner" | "model" | "source";
+  prompt_provenance?: "learner" | "model" | "source" | "unknown";
   veiled?: boolean;
   cells: Record<string, CompareTableSourceCell & CompareTableLearnerCell>;
 }

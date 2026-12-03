@@ -28,6 +28,14 @@ from learnloop.pads.blocks import key_between
 
 CellFiller = Callable[[str, str, str], dict[str, Any]]
 VEILED_PLACEHOLDER = "veiled during cold check"
+#: Who wrote a row's prompt. ``unknown`` is what a row that does not say gets: only ``learner`` is emitted as the
+#: learner's own words, so a missing value must never become ``learner``.
+PROMPT_PROVENANCES: tuple[str, ...] = ("learner", "model", "source", "unknown")
+
+
+def _prompt_provenance(value: Any) -> str:
+    text = str(value or "")
+    return text if text in PROMPT_PROVENANCES else "unknown"
 
 
 def _next_position_key(connection: Any, pad_id: str) -> str:
@@ -65,9 +73,7 @@ def _normalize_rows(rows: list[Mapping[str, Any]], columns: list[dict[str, Any]]
     for idx, raw in enumerate(rows):
         row_id = str(raw.get("row_id") or f"r{idx + 1}_{new_ulid()[:6]}")
         prompt = str(raw.get("prompt") or "")
-        provenance = str(raw.get("prompt_provenance") or "learner")
-        if provenance not in ("learner", "model", "source"):
-            provenance = "learner"
+        provenance = _prompt_provenance(raw.get("prompt_provenance"))
         cells: dict[str, dict[str, Any]] = {}
         raw_cells = raw.get("cells") or {}
         if isinstance(raw_cells, Mapping):
@@ -308,7 +314,7 @@ def add_row(
     block_id: str,
     expected_head: str | None,
     prompt: str,
-    prompt_provenance: str = "learner",
+    prompt_provenance: str = "unknown",
     row_id: str | None = None,
     cells: Mapping[str, Mapping[str, Any]] | None = None,
     cell_filler: CellFiller | None = None,
@@ -350,7 +356,7 @@ def add_row(
         rows.append({
             "row_id": new_row_id,
             "prompt": clean_prompt,
-            "prompt_provenance": prompt_provenance if prompt_provenance in ("learner", "model", "source") else "learner",
+            "prompt_provenance": _prompt_provenance(prompt_provenance),
             "cells": row_cells,
         })
         payload["rows"] = rows
@@ -487,7 +493,19 @@ def veil_compare_table_for_check(
     return out
 
 
+def veiled_for_open_check(connection: Any, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+    """``payload`` as a reader may see it now: with an inline check open, every source cell its veil sets cover is
+    veiled (:func:`veil_compare_table_for_check`); with none open, unchanged. Every read that returns a table's
+    payload passes through here, so a quote is held by the check's own rule, not only by the desk hiding the pad."""
+
+    spans, extractions = active_veiled_spans(connection)
+    if not spans and not extractions:
+        return payload
+    return veil_compare_table_for_check(payload, spans, veiled_extractions=extractions)
+
+
 __all__ = [
+    "PROMPT_PROVENANCES",
     "VEILED_PLACEHOLDER",
     "active_veiled_spans",
     "add_row",
@@ -496,4 +514,5 @@ __all__ = [
     "refresh_cell",
     "sync_cell_anchors",
     "veil_compare_table_for_check",
+    "veiled_for_open_check",
 ]

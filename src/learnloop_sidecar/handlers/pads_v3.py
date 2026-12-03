@@ -72,6 +72,13 @@ def _settle_if_open(ctx: SidecarContext, vault: Any, repository: Any, block_ids:
         LOG.warning("could not settle wb3 pad block emission", exc_info=True)
 
 
+def _table_reply(repository: Any, out: dict[str, Any]) -> dict[str, Any]:
+    # A table written during an open check comes back as pad.get shows it: veiled by the check's rule.
+    with repository.connection() as connection:
+        out["payload"] = Verbatim(ct_core.veiled_for_open_check(connection, out["payload"]))
+    return versioned(out)
+
+
 # -- compare_table -------------------------------------------------------------------------------------------
 
 
@@ -103,7 +110,8 @@ class CompareTableAddRowInput(ParamsModel):
     block_id: str = Field(min_length=1)
     expected_head: str | None = None
     prompt: str = Field(min_length=1, max_length=1000)
-    prompt_provenance: Literal["learner", "model", "source"] = "learner"
+    # The client says who wrote the point; left out, nobody claims it was the learner (only `learner` is emitted).
+    prompt_provenance: Literal["learner", "model", "source", "unknown"] = "unknown"
     row_id: str | None = None
     cells: dict[str, dict[str, Any]] | None = None
     client_id: str = "workbench"
@@ -137,8 +145,7 @@ def pad_compare_table_create_handler(ctx: SidecarContext, params: CompareTableCr
     except ProtocolError as exc:
         raise protocol_error(exc) from exc
     _settle_if_open(ctx, vault, repository, [out["block_id"]])
-    out["payload"] = Verbatim(out["payload"])
-    return versioned(out)
+    return _table_reply(repository, out)
 
 
 @method("pad.compare_table.add_source", CompareTableAddSourceInput)
@@ -160,8 +167,7 @@ def pad_compare_table_add_source_handler(ctx: SidecarContext, params: CompareTab
     except ProtocolError as exc:
         raise protocol_error(exc) from exc
     _settle_if_open(ctx, vault, repository, [out["block_id"]])
-    out["payload"] = Verbatim(out["payload"])
-    return versioned(out)
+    return _table_reply(repository, out)
 
 
 @method("pad.compare_table.add_row", CompareTableAddRowInput)
@@ -182,8 +188,7 @@ def pad_compare_table_add_row_handler(ctx: SidecarContext, params: CompareTableA
     except ProtocolError as exc:
         raise protocol_error(exc) from exc
     _settle_if_open(ctx, vault, repository, [out["block_id"]])
-    out["payload"] = Verbatim(out["payload"])
-    return versioned(out)
+    return _table_reply(repository, out)
 
 
 @method("pad.compare_table.refresh_cell", CompareTableRefreshCellInput)
@@ -203,9 +208,14 @@ def pad_compare_table_refresh_cell_handler(ctx: SidecarContext, params: CompareT
     except ProtocolError as exc:
         raise protocol_error(exc) from exc
     _settle_if_open(ctx, vault, repository, [out["block_id"]])
-    out["payload"] = Verbatim(out["payload"])
-    out["cell"] = Verbatim(out["cell"])
-    return versioned(out)
+    reply = _table_reply(repository, out)
+    # The refreshed cell is the payload's own (veiled with it when a check covers it).
+    reply["cell"] = Verbatim(next(
+        (row.get("cells", {}).get(params.col_id) for row in reply["payload"].get("rows") or []
+         if row.get("row_id") == params.row_id),
+        out["cell"],
+    ))
+    return reply
 
 
 # -- spoken explain-back -------------------------------------------------------------------------------------
