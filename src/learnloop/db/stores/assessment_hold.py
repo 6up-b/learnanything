@@ -1,16 +1,12 @@
-"""Which items an assessment holds, read once: the one SQL reading behind ``exam_material.held_items``.
+"""A lesson's delayed check's lifecycle state, read once: the reading behind both the item door
+(``followup_serve.delayed_access``) and the class of items an assessment holds (``exam_material.held_items``, which
+adds the exam pool's reservations).
 
-Two kinds of item are held until their administration ends, and no door shows or sends their question's key, rubric
-or hints, or offers help on them, meanwhile:
-
-* ``exam``: an unreleased row of a goal's exam pool (``exam_pool_items``), until the pool is released;
-* ``delayed_check``: a lesson's generated delayed check (FG1 identity source ``lesson_delayed``) from its serve to its
-  answer, and for good once it was withdrawn unanswered (retired, or recorded missing or exposed after its serve).
-
-The delayed check's lifecycle state is read here too (:func:`delayed_check_states`), so the item door's reading of a
-check (``followup_serve.delayed_access``) and the class's membership are the same rows read the same way. Nothing here
-is derived: the identity, its burns, the attempts and the delayed-check ledger are raw, so every device and a rebuild
-read the same answer, and an attempt's row ends a check's hold in the answer's own transaction.
+A check (FG1 identity source ``lesson_delayed``) is held from its serve to its answer, and for good once it was
+withdrawn unanswered (retired, or recorded missing or exposed after its serve): :data:`HELD_STATES`. The door and the
+class read the same rows the same way, so they cannot disagree. Nothing here is derived: the identity, its burns, the
+attempts and the delayed-check ledger are raw, so every device and a rebuild read the same answer, and an attempt's
+row ends a check's hold in the answer's own transaction.
 """
 
 from __future__ import annotations
@@ -18,7 +14,6 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-EXAM, DELAYED_CHECK = "exam", "delayed_check"
 #: The identity source of a lesson's delayed check (``followup_serve.identity.LESSON_DELAYED_SOURCE``).
 DELAYED_SOURCE = "lesson_delayed"
 RESERVED, SERVED, ANSWERED, WITHDRAWN = "reserved", "served_unanswered", "answered", "withdrawn"
@@ -78,26 +73,4 @@ def delayed_check_states(connection: Any, item_ids: Iterable[str] | None = None)
     return out
 
 
-def held_items(connection: Any, item_ids: Iterable[str] | None = None) -> dict[str, str]:
-    """``{item id: kind}`` for the held items among ``item_ids`` (every one when None): :data:`EXAM` or
-    :data:`DELAYED_CHECK`."""
-
-    wanted = _wanted(item_ids)
-    if wanted == []:
-        return {}
-    out: dict[str, str] = {}
-    if _present(connection, "exam_pool_items"):
-        sql = "SELECT practice_item_id FROM exam_pool_items WHERE released_at IS NULL"
-        params: list[Any] = []
-        if wanted is not None:
-            sql += f" AND practice_item_id IN ({','.join('?' for _ in wanted)})"
-            params = list(wanted)
-        out.update({str(row[0]): EXAM for row in connection.execute(sql, params)})
-    for item_id, state in delayed_check_states(connection, wanted).items():
-        if state in HELD_STATES:
-            out.setdefault(item_id, DELAYED_CHECK)
-    return out
-
-
-__all__ = ["ANSWERED", "DELAYED_CHECK", "DELAYED_SOURCE", "EXAM", "HELD_STATES", "RESERVED", "SERVED", "WITHDRAWN",
-           "delayed_check_states", "held_items"]
+__all__ = ["ANSWERED", "DELAYED_SOURCE", "HELD_STATES", "RESERVED", "SERVED", "WITHDRAWN", "delayed_check_states"]

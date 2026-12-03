@@ -446,8 +446,9 @@ or rubric reached the learner or a model, because TE6 guarded doors with its own
 ### How membership works
 
 - **One fact.** `exam_material.held_items(repository)` / `held_item(repository, id)`: an unreleased exam-pool row
-  (`exam`) or a lesson's delayed check from its serve to its answer, for good once withdrawn unanswered (`check`). One
-  SQL reading (`db.stores.assessment_hold`), over raw rows only; `followup_serve.delayed_access` reads the check's
+  (`exam`) or a lesson's delayed check from its serve to its answer, for good once withdrawn unanswered (`check`). The exam
+  pool through the repository's reservation reader, the checks through one SQL reading (`db.stores.assessment_hold`),
+  raw rows only; `followup_serve.delayed_access` reads the check's
   lifecycle state from the same store for the item door. Nothing is stored to start or end membership: the
   attempt's row, written in `apply_attempt`'s transaction, ends it; the pool's release ends an exam item's. No exam
   stratum, sitting, score or stored exam attempt changes (a check is never an `exam_pool_items` row), so the design's

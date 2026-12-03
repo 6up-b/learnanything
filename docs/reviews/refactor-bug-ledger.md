@@ -1465,7 +1465,8 @@ decided which are fixed. Each fixed row's test failed before its fix (record, "R
   item file, and tutor Q&A, AD, hints, the explanation, the printed copy, teach-back and figures could take it; round
   4's fix (one TE6 decision asked at three places) left the approach map on open and Check my work. Round 5 (owner,
   2026-12-03: delayed checks are exam items): a published, unanswered check is a member of the exam class
-  (`exam_material.held_items`, one SQL reading in `db.stores.assessment_hold`), which every exam reader asks
+  (`exam_material.held_items`: the exam pool's reservations and the checks' states, `db.stores.assessment_hold`),
+  which every exam reader asks
   (learner protection, AD, the cold administration and its retrieval note, figure prebuilds, compare methods, facet
   dossiers, the inspector); TE6's `content_withheld_ids`, AD's extra line and the tutor's own refusal are gone. The
   class's own gaps, closed for exam items too: the sidecar's per-method door asks the class

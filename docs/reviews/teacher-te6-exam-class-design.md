@@ -65,8 +65,9 @@ The class is **held for an assessment**: an item whose question an assessment ho
 | delayed check, withdrawn after its serve (exposed, missing `content_gone`, retired) | yes, for good: it is never served again and was never answered, so nothing reopens it | never |
 | delayed check missing or exposed before its serve | no item exists | — |
 
-**One fact.** `db.stores.assessment_hold` holds the one reading (SQL over `exam_pool_items`, `generated_probe_items`,
-`generated_probe_burns`, `practice_attempts`, `lesson_delayed_checks`); `exam_material.held_items(repository)` and
+**One fact.** `exam_material.held_items(repository)` reads the exam pool through the repository's own reservation
+reader and the checks through `db.stores.assessment_hold` (SQL over `generated_probe_items`, `generated_probe_burns`,
+`practice_attempts`, `lesson_delayed_checks`); `exam_material.held_items(repository)` and
 `exam_material.held_item(repository, item_id)` are the class's predicate, beside `exam_reserved`.
 `followup_serve.delayed_access` keeps the lifecycle states the item door needs (reserved, served, answered, withdrawn)
 and reads them from the same store, so membership and the door's state cannot disagree.

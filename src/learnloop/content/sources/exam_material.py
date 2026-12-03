@@ -1737,13 +1737,23 @@ def held_items(repository: Any, item_ids: Iterable[str] | None = None) -> dict[s
     delayed check from its serve to its answer (for good once it was withdrawn unanswered). A held item gets no help
     of any kind, no door shows its key, rubric or hints, no model context carries it, and it is graded, never
     self-graded. Serving is not decided here: each kind is served only by its own administration (an exam item in
-    its sitting, a check as its own Check once). ``item_ids`` narrows the read (None: every held item)."""
+    its sitting, a check as its own Check once). ``item_ids`` narrows the read (None: every held item).
+
+    The exam pool is read through the repository's own reservation reader (the one every exam-pool reader uses), the
+    checks through ``db.stores.assessment_hold`` (the states the item door reads too)."""
 
     from learnloop.db.stores import assessment_hold
 
+    wanted = None if item_ids is None else {str(item_id) for item_id in item_ids if item_id}
+    found = {str(item_id): HELD_EXAM for item_id in repository.reserved_exam_pool_item_ids()
+             if wanted is None or str(item_id) in wanted}
+    if wanted is not None and not wanted:
+        return found
     with repository.connection() as connection:
-        found = assessment_hold.held_items(connection, item_ids)
-    return {item_id: HELD_EXAM if kind == assessment_hold.EXAM else HELD_CHECK for item_id, kind in found.items()}
+        for item_id, state in assessment_hold.delayed_check_states(connection, wanted).items():
+            if state in assessment_hold.HELD_STATES:
+                found.setdefault(item_id, HELD_CHECK)
+    return found
 
 
 def held_item(repository: Any, item_id: str | None) -> str | None:

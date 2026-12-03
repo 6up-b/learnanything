@@ -25,6 +25,7 @@ import logging
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.content.sources.exam_material import SNAPSHOT_UNSETTLED
 from learnloop.scheduling import lesson_delayed as LD
 from learnloop.vault_lock import vault_mutation_lock
 
@@ -161,8 +162,6 @@ _UNREADABLE_SUFFIXES = (":invalid", ":invalid_frontmatter", ":missing_metadata",
 
 def unsettled(vault: Any) -> bool:
     """Whether the snapshot's loader could not read some vault file (or saw the vault change while it read)."""
-
-    from learnloop.content.sources.exam_material import SNAPSHOT_UNSETTLED
 
     return any(issue.code == SNAPSHOT_UNSETTLED or str(issue.code).endswith(_UNREADABLE_SUFFIXES)
                for issue in getattr(vault, "issues", None) or ())
