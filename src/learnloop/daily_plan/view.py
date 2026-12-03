@@ -89,19 +89,31 @@ def _item_row(env: PlanEnv, item: PlannedItem) -> dict[str, Any]:
 
 
 def _why_details(block: PlannedBlock) -> str | None:
+    """The plain words behind a block's why (shown under why?'s details)."""
+
     router = block.chosen.get("router") if isinstance(block.chosen, dict) else None
     if not router:
         return None
     from learnloop.router.why import DETAILS_STAGED, mixture_details
 
     if router.get("decided_by"):
-        # Router R2b: the mixture's receipts in plain words (who drew, the
-        # chance, a model that did not answer, the answers it cited).
-        return mixture_details(router, propensity=block.chosen.get("propensity"), decision_ref=block.decision_ref)
-    lines = [DETAILS_STAGED]
-    if block.decision_ref:
-        lines.append(f"Receipt: learnloop router card --decision {block.decision_ref}")
-    return " ".join(lines)
+        # Router R2b: the mixture's reasons in plain words (who drew, a model that did not answer, the answers it
+        # cited by name); the chance and the receipt are the workings below.
+        return mixture_details(router)
+    return DETAILS_STAGED
+
+
+def _why_workings(block: PlannedBlock) -> str | None:
+    """The workings one step further than the details: the pick's chance, answers cited by reference, the receipt."""
+
+    router = block.chosen.get("router") if isinstance(block.chosen, dict) else None
+    if not router:
+        return None
+    from learnloop.router.why import mixture_workings
+
+    if router.get("decided_by"):
+        return mixture_workings(router, propensity=block.chosen.get("propensity"), decision_ref=block.decision_ref)
+    return f"Receipt: learnloop router card --decision {block.decision_ref}" if block.decision_ref else None
 
 
 def _block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id: str | None) -> dict[str, Any]:
@@ -121,6 +133,7 @@ def _block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id
         # Router R2a: the receipts behind the why (plan §7 "details"), only on
         # a block the router chose; DL1's blocks have none.
         "why_details": _why_details(block),
+        "why_workings": _why_workings(block),
         "fallback": bool(block.chosen.get("fallback")),
         "est_minutes": round(block.est_minutes(), 4),
         "status": status,

@@ -99,6 +99,7 @@ export function PlanBlockLine({ plan, block }: { plan: NonNullable<DailyPlanDto[
             <details data-testid="plan-block-why-details" style={{ marginTop: 2 }}>
               <summary style={{ cursor: "pointer" }}>details</summary>
               {block.whyDetails}
+              {block.whyWorkings ? ` ${block.whyWorkings}` : ""}
             </details>
           ) : null}
           {block.objectiveDecisionId ? <ObjectiveTrace decisionId={block.objectiveDecisionId} /> : null}

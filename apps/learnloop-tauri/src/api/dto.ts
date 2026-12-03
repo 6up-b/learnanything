@@ -8419,8 +8419,10 @@ export interface PlanBlockDto {
   chosenBy: string;
   why: string;
   whyKind: string | null;
-  /** Router R2a: the receipts behind the why ("details"), or null. */
+  /** Router R2a: the plain reasons behind the why ("details"), or null. */
   whyDetails?: string | null;
+  /** The workings one step further (the pick's chance, answers cited by reference, the CLI receipt), or null. */
+  whyWorkings?: string | null;
   /** Router objective RO4: the decision whose trace the why offers on demand (absent below the tag). */
   objectiveDecisionId?: string | null;
   fallback: boolean;

@@ -101,8 +101,10 @@ export interface TodayRow {
   minutes: string;
   /** The plan's own reason for the block (why? only). */
   why: string | null;
-  /** The receipts behind that reason (details ▸ inside why?). */
+  /** The plain reasons behind that reason (details ▸ inside why?). */
   whyDetails: string | null;
+  /** The workings one step further (more ▸ inside those details): a chance, references, the receipt. */
+  whyWorkings: string | null;
   /** Items to answer on your own (a check whether a fix held). */
   onYourOwn: boolean;
 }
@@ -127,6 +129,7 @@ function chosenRow(block: PlanBlockDto, current: boolean): TodayRow {
     minutes: aboutMinutes(block.estMinutes),
     why: block.why || null,
     whyDetails: block.whyDetails ?? null,
+    whyWorkings: block.whyWorkings ?? null,
     onYourOwn: block.items.some(onYourOwnItem)
   };
 }
@@ -140,6 +143,7 @@ function projectedRow(block: PlanProjectedBlockDto): TodayRow {
     minutes: aboutMinutes(block.estMinutes),
     why: block.why || null,
     whyDetails: null,
+    whyWorkings: null,
     onYourOwn: false
   };
 }

@@ -323,8 +323,7 @@ def test_the_daily_guard_refuses_metered_calls_and_never_a_subscription_call(tmp
     assert decider.calls == []
     from learnloop.router.why import mixture_details
 
-    assert "today's model budget is used" in mixture_details(
-        {"decided_by": "mixture", "fallback_reasons": {"decider": "spend"}}, propensity=0.4, decision_ref="d1")
+    assert "today's model budget is used" in mixture_details({"decided_by": "mixture", "fallback_reasons": {"decider": "spend"}})
 
 
 def test_the_daily_guard_counts_todays_router_receipts(tmp_path):
@@ -522,7 +521,6 @@ def test_every_details_line_is_plain():
                 text = why.mixture_details(
                     {"decided_by": status, "drawn_component": component, "fallback_reasons": reasons,
                      "rationale_hidden": True, "evidence_labels": ["your answer on Bases on 2026-10-12 (correct)"]},
-                    propensity=0.34, decision_ref=None,
                 )
                 assert why.jargon_in(text) == [], text
     assert why.jargon_in(why.FOLLOWUP_WAITS) == []
@@ -563,10 +561,14 @@ def test_a_drawn_llm_pick_shows_its_rationale_and_its_cited_answers(tmp_path):
     assert written
     block = written[0]
     assert block.chosen["why"].startswith(why.MODEL_MARK)
-    from learnloop.daily_plan.view import _why_details
+    from learnloop.daily_plan.view import plan_view
 
-    details = _why_details(block)
-    assert "second model" in details and "Receipt: learnloop router log --decision" in details
+    # The plan's row for the block: the cited answer is named in the details; the receipt is one step further, in
+    # the workings (UX audit F32).
+    view = plan_view(env, record, context=None, next_step=None)["plan"]
+    row = next(row for row in view["blocks"] if row["id"] == block.id)
+    assert "second model" in row["why_details"] and "Receipt" not in row["why_details"]
+    assert "Receipt: learnloop router log --decision" in row["why_workings"]
 
 
 # -- G8 at the successor, on the owner's working vaults' backup copies ------------------------------
