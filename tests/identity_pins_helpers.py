@@ -2190,6 +2190,12 @@ PROVENANCE_REASON = "provenance only: stored with a run or report and never look
 HARNESS_REASON = "an eval harness or experiment's own key: re-running it re-pays only the harness"
 
 PROVENANCE_ONLY: dict[str, str] = {
+    "src/learnloop/diagnosis/copy_capture.py::capture_authored":
+        "retained authored facet payload hashes; capture identity itself is pinned at Capture.build",
+    "src/learnloop/attempts/input_capture.py::grade_request":
+        "retained grading context bytes and source hash; capture identity itself is pinned at Capture.build",
+    "src/learnloop/attempts/input_capture.py::grade_request.read":
+        "retained grading context bytes and source hash; capture identity itself is pinned at Capture.build",
     "src/learnloop/adaptive_difficulty/replay.py::events_fingerprint":
         "a replay's in-process fingerprint of the events it read; recomputed every replay, never stored as a key",
     "src/learnloop/attempts/grading.py::validate_codex_grading_proposal":

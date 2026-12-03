@@ -98,3 +98,49 @@ def test_no_dependency_limit_or_payload_truncation(repository):
     assert len(json.loads(frozen.fragments_json)) == len(names)
     assert len(frozen.record.inputs.topics) == len(names)
     assert captured.request.endswith(names[-1].text)
+
+
+def test_non_answer_dependencies_retain_each_shown_revision(repository):
+    record = WriteRecord(Inputs.of(items=["item"], solution_items=["item"], topics=["topic"],
+                                   questions={"question": "question-contract"},
+                                   sources=[{"source_id": "source", "revision_id": "source-revision"}]))
+    fragments = [
+        Fragment(id="item", text="Shown question and rubric", record=record,
+                 source_kind="practice_item", source_id="item", source_revision="item-revision"),
+        Fragment(id="question", text="Learner question", record=WriteRecord(),
+                 source_kind="question", source_id="question", source_revision="question-contract"),
+        Fragment(id="source", text="Retained source excerpt", record=WriteRecord(),
+                 source_kind="source", source_id="source", source_revision="source-revision"),
+        NamedFragment(id="topic", text="Shown title", topic_id="topic", source_kind="learning_object",
+                      source_id="topic", source_revision="topic-revision"),
+    ]
+    captured = build(repository, fragments)
+    with repository.connection() as connection:
+        frozen = input_captures.require(connection, captured.capture_id)
+    nodes = json.loads(frozen.dependencies_json)["nodes"]
+    for kind, source_id, revision, text in (
+        ("practice_item", "item", "item-revision", "Shown question and rubric"),
+        ("question", "question", "question-contract", "Learner question"),
+        ("source", "source", "source-revision", "Retained source excerpt"),
+        ("learning_object", "topic", "topic-revision", "Shown title"),
+    ):
+        node = next(row for row in nodes if row["kind"] == kind and row["id"] == source_id)
+        assert node["revision"] == revision
+        assert node["payload_hash"] == input_captures.digest(text)
+
+
+def test_pinned_source_and_question_revisions_are_not_discarded(repository):
+    record = WriteRecord(Inputs(questions={"question": ("asked-contract",)}, sources=({
+        "source_id": "source", "revision_id": "source-revision", "span_hash": "retained-span-hash",
+    },)))
+    captured = build(repository, [Fragment(id="context", text="retained rendering", record=record)])
+    with repository.connection() as connection:
+        frozen = input_captures.require(connection, captured.capture_id)
+    nodes = json.loads(frozen.dependencies_json)["nodes"]
+    source = next(row for row in nodes if row["kind"] == "source")
+    question = next(row for row in nodes if row["kind"] == "question")
+    assert source["revision"] == "source-revision"
+    assert source["payload_hash"] == "retained-span-hash"
+    assert question["revision"] == "asked-contract"
+    assert question["payload_hash"] is None
+    assert "dependency_payload_unknown:question:question" in frozen.record.missing

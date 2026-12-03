@@ -829,6 +829,17 @@ class DiagnosisStoreMixin:
             ).fetchone()
         return row is not None
 
+    def checkpoint_post_attempt_job(self, job_id: str, *, epoch: int, changes: Mapping[str, Any]) -> bool:
+        """Retain a paid result only while its worker still owns publication."""
+        with self.atomic():
+            if not self.owns_post_attempt_job(job_id, epoch=epoch):
+                return False
+            job = self.post_attempt_job(job_id)
+            payload = {**job["payload"], **changes}
+            self.connection().execute("UPDATE post_attempt_jobs SET payload_json = ? WHERE id = ?",
+                                      (_dumps(payload), job_id))
+            return True
+
     def finish_post_attempt_job(
         self,
         job_id: str,

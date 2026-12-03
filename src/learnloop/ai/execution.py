@@ -40,6 +40,17 @@ _truncation_retry: ContextVar[bool] = ContextVar("model_truncation_retry", defau
 _request_gate: ContextVar["RequestGate | None"] = ContextVar("model_request_gate", default=None)
 _background: ContextVar[bool] = ContextVar("model_background", default=False)
 _output_observer: ContextVar[Callable[[str | None, int], Any] | None] = ContextVar("model_output_observer", default=None)
+_input_capture: ContextVar[Callable[..., None] | None] = ContextVar("model_input_capture", default=None)
+
+
+@contextmanager
+def capture_model_inputs(capture: Callable[..., None]):
+    """Require durable input evidence before operation and physical dispatch."""
+    token = _input_capture.set(capture)
+    try:
+        yield
+    finally:
+        _input_capture.reset(token)
 
 
 @contextmanager
@@ -537,6 +548,7 @@ def model_call(
     schema: Any = None,
     budget: int | None = None,
     wrapper: bool = False,
+    capture_payload: Any = None,
 ):
     """One model call: a receipt for the observer and, unless ``wrapper`` (an
     operation around the physical requests a provider makes), admission
@@ -546,6 +558,10 @@ def model_call(
     without it nothing is sent, no receipt opens and no gate is charged."""
 
     model_use.admit(client)
+    capture = _input_capture.get()
+    if capture is not None:
+        capture(purpose=purpose, prompt=prompt if capture_payload is None else capture_payload,
+                schema=schema, wrapper=wrapper)
     gate = None if wrapper else _request_gate.get()
     if gate is None:
         with _observed_call(client, purpose=purpose, prompt=prompt, schema=schema, budget=budget) as metadata:

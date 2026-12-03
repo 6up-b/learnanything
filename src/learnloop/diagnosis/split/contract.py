@@ -310,6 +310,7 @@ def request_diagnosis_proposal(
     assembled: AssembledContext,
     *,
     workspace: Path | None = None,
+    captured_prompt: str | None = None,
 ) -> DiagnosisProposal:
     """Run the diagnoser. ``workspace`` is the snapshot export (§5.6).
 
@@ -320,7 +321,7 @@ def request_diagnosis_proposal(
     result = execute_structured_operation(
         client,
         purpose="diagnosis",
-        prompt=diagnosis_prompt(assembled),
+        prompt=captured_prompt if captured_prompt is not None else diagnosis_prompt(assembled),
         result_model=proposal_model_for(assembled.mode),
         workspace=workspace,
         isolated=True,

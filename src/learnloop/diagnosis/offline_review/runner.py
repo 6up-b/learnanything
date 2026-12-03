@@ -15,6 +15,10 @@ planted learners, and the (d) context-length sweep on the planted learners.
 
 from __future__ import annotations
 
+from learnloop.attempts.input_capture import grade_request
+from learnloop import input_capture as capture_policy
+from learnloop.clock import utc_now_iso
+
 import json
 import math
 import random
@@ -1038,7 +1042,8 @@ class ReviewRun:
         """Blind-grade one answer once; returns the validated record or None."""
 
         existing = self._rows("review_blind_grades", attempt_id=attempt_id, purpose=purpose)
-        if existing and existing[0]["status"] == "completed":
+        reuse, repairs = self._grade_checkpoint(existing, attempt_id, purpose)
+        if reuse:
             return existing[0].get("record")
         if self.clients.grading is None:
             return None
@@ -1049,13 +1054,19 @@ class ReviewRun:
         prompt = blind_grading_prompt(context)
         status, record, proposal_json, error = "failed", None, None, None
         try:
-            with self.paid("grading", "blind_grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id):
-                proposal = request_blind_grading_proposal(self.clients.grading, context)
+            with grade_request(self.vault, self.repository, context, request_id=f"{self.run_id}:{purpose}:{attempt_id}") as captured, \
+                    self.paid("grading", "blind_grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id):
+                proposal = request_blind_grading_proposal(self.clients.grading, context,
+                                                         **({"captured_prompt": captured.request} if captured else {}))
             proposal_json = proposal.model_dump(mode="json")
             validated = validate_blind_grading_proposal(
                 proposal, attempt_id=attempt_id, item=item, vault=self.vault, learner_answer_md=answer,
             )
             record = validated.as_record()
+            if captured is not None:
+                record["input_capture_id"] = captured.capture_id
+                if repairs:
+                    record["capture_repairs"] = repairs
             status = "completed"
         except (AIInterrupted, SpendLimitExceeded):
             raise
@@ -1081,6 +1092,29 @@ class ReviewRun:
                 or_replace=True,
             )
         return record
+
+    def _grade_checkpoint(self, existing, attempt_id, purpose):
+        if not existing or existing[0]["status"] != "completed":
+            return False, []
+        if not capture_policy.enabled(self.vault):
+            return True, []
+        from learnloop.db.stores.input_captures import CaptureIntegrityError, get
+
+        record = existing[0].get("record") or {}
+        ref = record.get("input_capture_id")
+        with self.repository.connection() as connection:
+            frozen = get(connection, ref) if ref else None
+        if frozen and (frozen.owner_kind, frozen.owner_id, frozen.owner_revision, frozen.purpose) != (
+            "grade_request", attempt_id, f"{self.run_id}:{purpose}:{attempt_id}", "grading_request",
+        ):
+            raise CaptureIntegrityError("offline grade capture belongs to another request; live repair required")
+        if frozen and frozen.algorithm_version == self.vault.config.algorithms.algorithm_version:
+            return True, []
+        repairs = [*(record.get("capture_repairs") or []), {
+            "replaced_capture_id": ref, "reason": "stale_algorithm" if frozen else "capture_missing",
+            "algorithm_version": self.vault.config.algorithms.algorithm_version, "recorded_at": utc_now_iso(),
+        }]
+        return False, repairs
 
     def _joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]:
         """Today's C4 filter (same facet AND same surface family), as of the attempt."""
@@ -1113,7 +1147,8 @@ class ReviewRun:
         """Today's joint grader (C4 history, causal fields) on one answer."""
 
         existing = self._rows("review_blind_grades", attempt_id=attempt_id, purpose=purpose)
-        if existing and existing[0]["status"] == "completed":
+        reuse, repairs = self._grade_checkpoint(existing, attempt_id, purpose)
+        if reuse:
             proposal_json = existing[0].get("proposal")
             proposal = GradingProposal.model_validate(proposal_json) if proposal_json else None
             return proposal, existing[0].get("record")
@@ -1129,8 +1164,11 @@ class ReviewRun:
         prompt = grading_prompt(context)
         status, record, proposal, error = "failed", None, None, None
         try:
-            with self.paid("grading", "grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id, arm="a"):
-                proposal = request_grading_proposal(self.clients.grading, context)
+            with grade_request(self.vault, self.repository, context, request_id=f"{self.run_id}:{purpose}:{attempt_id}",
+                               history_stamps=self.plain_store().grading_marks() if capture_policy.enabled(self.vault) else None) as captured, \
+                    self.paid("grading", "grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id, arm="a"):
+                proposal = request_grading_proposal(self.clients.grading, context,
+                                                   **({"captured_prompt": captured.request} if captured else {}))
             validated = validate_codex_grading_proposal(proposal, attempt_id=attempt_id, item=item, vault=self.vault, learner_answer_md=answer)
             record = {
                 "grader_mode": "joint",
@@ -1141,6 +1179,10 @@ class ReviewRun:
                 "first_divergences": [row.first_divergence for row in validated.error_attributions if row.first_divergence],
                 "c4_history_attempt_ids": [row["attempt_id"] for row in context.diagnostic_history],
             }
+            if captured is not None:
+                record["input_capture_id"] = captured.capture_id
+                if repairs:
+                    record["capture_repairs"] = repairs
             status = "completed"
         except (AIInterrupted, SpendLimitExceeded):
             raise
@@ -1225,7 +1267,15 @@ class ReviewRun:
                 or_replace=True,
             )
             if outcome is not None:
-                receipt = outcome.receipt
+                receipt = dict(outcome.receipt)
+                if outcome.capture_id:
+                    from learnloop.diagnosis.split.capture import validate
+
+                    validate(connection, outcome.capture_id, outcome.capture_selection,
+                             owner_id=f"{self.run_id}:{target_id}:{arm}",
+                             algorithm_version=self.vault.config.algorithms.algorithm_version)
+                    receipt.update(input_capture_id=outcome.capture_id,
+                                   input_capture_selection=outcome.capture_selection or [])
                 insert_review_row(
                     connection,
                     "review_context_receipts",
@@ -1363,6 +1413,14 @@ class ReviewRun:
                     self._insert_diagnosis(target["id"], arm, mode, status="skipped", proposal=None, error="embeddings_unavailable")
                     continue
                 self.progress(f"diagnose {index + 1}/{len(targets)} arm {arm}")
+                capture_args = {}
+                if capture_policy.enabled(self.vault):
+                    from learnloop.diagnosis.split.capture import DiagnosisOwner
+
+                    capture_args["capture_owner"] = DiagnosisOwner(
+                        self.repository, f"{self.run_id}:{target['id']}:{arm}", self.run_id,
+                        self.vault.config.algorithms.algorithm_version, lambda: None,
+                    )
                 outcome = run_diagnosis(
                     diagnosis_client,
                     vault=self.vault,
@@ -1375,6 +1433,7 @@ class ReviewRun:
                     retriever=retriever if arm == "c" else None,
                     guard=self.guard_for("diagnosis", stage="diagnosis", subject_id=target["id"], arm=arm),
                     token_budget=budget,
+                    **capture_args,
                 )
                 self._insert_diagnosis(
                     target["id"], arm, mode,

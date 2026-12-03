@@ -81,6 +81,7 @@ class ActionOutcome:
     #: provenance; a ``WriteRecord`` in JSON form, kept in the job's progress
     #: so a resumed creation records it too).
     created_provenance: dict[str, Any] | None = None
+    created_capture_id: str | None = None
 
 
 def _iso(value) -> str:

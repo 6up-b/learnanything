@@ -575,7 +575,7 @@ class OpenAIChatProviderClient(TokenUsageAccounting):
         """
 
         request_error: Exception | None = None
-        with model_call(self, purpose="chat_request", prompt=kwargs.get("messages"), schema=kwargs.get("response_format"), budget=kwargs.get("max_tokens")) as receipt:
+        with model_call(self, purpose="chat_request", prompt=kwargs.get("messages"), schema=kwargs.get("response_format"), budget=kwargs.get("max_tokens"), capture_payload=kwargs) as receipt:
             try:
                 response = self._create_within_deadline(kwargs)
             except Exception as exc:

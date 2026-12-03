@@ -310,19 +310,16 @@ def process_next_job(
     # diagnosis), so its model calls and records answer under that trace.
     decision_store.continue_job_trace(repository, str(job["id"]))
     if kind == DIAGNOSE_KIND:
-        return run_diagnose_job(
-            vault,
-            repository,
-            job,
-            client_factory=client_factory or (lambda: default_diagnosis_client(vault)),
-            session_id=session_id,
-            embedding_factory=embedding_factory or (lambda: default_embedding_client(vault)),
-            judge_factory=judge_factory or _default_judge_factory(vault),
-            spend=spend,
-            scope_attempt_id=attempt_id,
-            cancelled=cancelled,
-            clock=clock,
-        )
+        from learnloop.db.writer_fence import writing_under
+
+        with writing_under(repository.sqlite_path, vault.config.algorithms.algorithm_version):
+            return run_diagnose_job(
+                vault, repository, job,
+                client_factory=client_factory or (lambda: default_diagnosis_client(vault)), session_id=session_id,
+                embedding_factory=embedding_factory or (lambda: default_embedding_client(vault)),
+                judge_factory=judge_factory or _default_judge_factory(vault), spend=spend,
+                scope_attempt_id=attempt_id, cancelled=cancelled, clock=clock,
+            )
     return run_embed_job(
         vault,
         repository,
@@ -408,6 +405,9 @@ def _persist(
     clock: Clock | None,
     record: Any = None,
     forecasts: Callable[[], Any] | None = None,
+    capture_id: str | None = None,
+    capture_selection: list[dict[str, Any]] | None = None,
+    capture_algorithm: str | None = None,
 ) -> str:
     """Write the diagnosis + receipt only while this worker still owns the job.
 
@@ -424,8 +424,13 @@ def _persist(
     with repository.atomic():
         if not repository.owns_post_attempt_job(str(job["id"]), epoch=int(job["lease_epoch"])):
             raise _LeaseLost(str(job["id"]))
+        if capture_id is not None:
+            from learnloop.diagnosis.split.capture import validate
+
+            validate(repository.connection(), capture_id, capture_selection, owner_id=str(job["id"]),
+                     algorithm_version=capture_algorithm)
         record_diagnosis_reads(repository, diagnosis_id=diagnosis_id, proposal=values.get("proposal"),
-                               record=record, clock=clock)
+                               record=record, clock=clock, capture_id=capture_id, capture_selection=capture_selection)
         row_id = repository.insert_attempt_diagnosis(diagnosis_id=diagnosis_id, clock=clock, **values)
         if forecasts is not None:
             forecasts()
@@ -435,7 +440,9 @@ def _persist(
 
 
 def record_diagnosis_reads(repository: Repository, *, diagnosis_id: str, proposal: Mapping[str, Any] | None,
-                           record: Any = None, reads: Any = None, clock: Clock | None = None) -> str | None:
+                           record: Any = None, reads: Any = None, clock: Clock | None = None,
+                           capture_id: str | None = None,
+                           capture_selection: list[dict[str, Any]] | None = None) -> str | None:
     """Record what a diagnosis read (its write-time provenance), on the
     repository's current connection: inside the transaction that writes the
     diagnosis. ``record`` is the closed record frozen when its context was
@@ -454,7 +461,7 @@ def record_diagnosis_reads(repository: Repository, *, diagnosis_id: str, proposa
             record = diagnosis_record(connection, reads) if reads is not None else WriteRecord.incomplete(NOT_FROZEN)
         row_id = record_text_write(connection, kind="diagnosis", record_id=diagnosis_id,
                                    text=str((proposal or {}).get("analysis_md") or ""), writer="diagnoser",
-                                   record=record, clock=clock)
+                                   record=record, clock=clock, capture_id=capture_id, capture_selection=capture_selection)
         connection.commit()
     return row_id
 
@@ -753,12 +760,19 @@ def run_diagnose_job(
         outcome.diagnosis_id = str(existing["id"])
         outcome.status = str(existing["status"])
         if existing["status"] == "completed" and existing["mode"] == "live":
-            apply_diagnosis(
-                vault, repository, attempt=attempt, diagnosis=existing, session_id=session_id, clock=clock,
-                judge_factory=judge_factory, embedding_factory=embedding_factory, writer_factory=client_factory,
-                spend=spend, scope_attempt_id=scope_attempt_id, cancelled=cancelled,
-                heartbeat=_lease_heartbeat(repository, job, clock),
-            )
+            from learnloop.diagnosis.copy_capture import owned_copies
+
+            def guard_copies():
+                if not repository.owns_post_attempt_job(str(job["id"]), epoch=int(job["lease_epoch"])):
+                    raise _LeaseLost(str(job["id"]))
+
+            with owned_copies(guard_copies):
+                apply_diagnosis(
+                    vault, repository, attempt=attempt, diagnosis=existing, session_id=session_id, clock=clock,
+                    judge_factory=judge_factory, embedding_factory=embedding_factory, writer_factory=client_factory,
+                    spend=spend, scope_attempt_id=scope_attempt_id, cancelled=cancelled,
+                    heartbeat=_lease_heartbeat(repository, job, clock), owner_guard=guard_copies,
+                )
             if vault.config.embedding.enabled:
                 enqueue_embed_job(
                     repository,
@@ -920,21 +934,37 @@ def _diagnose(
         current = _replace(current, workbench_trace=_trace_view(current.workbench_trace,
                                                                 enabled=_symbolic_switch_now(vault)))
     started = time.monotonic()
+    from learnloop.diagnosis.text_gaps.capture import enabled as capture_enabled
+    from learnloop.diagnosis.split.capture import DiagnosisOwner
+
+    def capture_guard():
+        if not repository.owns_post_attempt_job(str(job["id"]), epoch=int(job["lease_epoch"])):
+            raise _LeaseLost(str(job["id"]))
+
+    capture_owner = DiagnosisOwner(repository, str(job["id"]), str(job["lease_epoch"]),
+                                   vault.config.algorithms.algorithm_version, capture_guard, clock) if capture_enabled(vault) else None
     try:
-        with job_spend.collector.observing():
-            result = run_diagnosis(
-                client,
-                vault=vault,
-                item=item,
-                rubric=rubric,
-                store=store,
-                current=current,
-                settings=settings,
-                retriever=retriever,
-                guard=guard,
-                registry_retriever=registry_retriever,
-                prior_analysis=prior,
-            )
+        result = None
+        if capture_owner is not None and payload.get("captured_outcome"):
+            from learnloop.diagnosis.split.capture import restore
+
+            result = restore(capture_owner, payload["captured_outcome"], payload)
+        if result is None:
+            with job_spend.collector.observing():
+                result = run_diagnosis(
+                    client,
+                    vault=vault,
+                    item=item,
+                    rubric=rubric,
+                    store=store,
+                    current=current,
+                    settings=settings,
+                    retriever=retriever,
+                    guard=guard,
+                    registry_retriever=registry_retriever,
+                    prior_analysis=prior,
+                    **({"capture_owner": capture_owner} if capture_owner else {}),
+                )
     except AIInterrupted as exc:  # includes SpendCancelled
         reason = "cancelled" if not admitted["requests"] else "interrupted"
         # Nothing sent: the run is cancelled and does not count toward the
@@ -972,6 +1002,10 @@ def _diagnose(
         result = DiagnosisOutcome(attempt_id=attempt_id, mode=settings.history_mode, status="failed")
         result.error = type(exc).__name__
         LOG.warning("diagnosis failed for attempt %s", attempt_id, exc_info=True)
+    if capture_owner is not None and result.capture_id and result.status in ("completed", "validation_rejected"):
+        from learnloop.diagnosis.split.capture import checkpoint
+
+        checkpoint(capture_owner, result)
     finish_agent_run(
         repository, agent_run_id, client,
         status="completed" if result.status in ("completed", "validation_rejected") else "failed",
@@ -1018,7 +1052,9 @@ def _diagnose(
         )
 
     row_id = _persist(repository, job, diagnosis_id=diagnosis_id, values=values, clock=clock,
-                      record=result.record, forecasts=forecasts)
+                      record=result.record, forecasts=forecasts, capture_id=result.capture_id,
+                      capture_selection=result.capture_selection,
+                      capture_algorithm=capture_owner.algorithm_version if capture_owner else None)
     return repository.attempt_diagnosis(row_id)
 
 
@@ -1044,6 +1080,7 @@ def apply_diagnosis(
     scope_attempt_id: str | None = None,
     cancelled: Cancelled | None = None,
     heartbeat: Callable[[], bool] | None = None,
+    owner_guard: Callable[[], None] | None = None,
 ) -> None:
     """The diagnosis-dependent pipeline steps (§7.2 worker half). Idempotent.
 
@@ -1084,6 +1121,8 @@ def apply_diagnosis(
     # takes the write lock first (BEGIN IMMEDIATE): no attempt can commit
     # between its snapshot and its publication (review F3).
     with repository.atomic():
+        if owner_guard is not None:
+            owner_guard()
         project_canonical_facet_state(
             vault, repository, clock=clock, refresh_factor_candidates_for={attempt_id}
         )

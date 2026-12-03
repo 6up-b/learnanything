@@ -1077,13 +1077,14 @@ def request_blind_grading_run(
     *,
     rubric: Rubric,
     sample_count: int = 1,
+    captured_prompt: str | None = None,
 ) -> BlindGradingRun:
     """k isolated blind grading calls (k=1 by default), modal choice, PF-c gate."""
 
     if sample_count < 1:
         raise ValueError("sample_count must be at least 1")
     policy = context.reference_policy
-    prompt = blind_grading_prompt(context)
+    prompt = captured_prompt if captured_prompt is not None else blind_grading_prompt(context)
     result_model = blind_result_model(context)
     raw: list[BlindGradingProposal] = []
     declared: list[list[str]] = []

@@ -12,18 +12,15 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from typing import Any, Callable
 
-from learnloop import algorithm_versions
+from learnloop import input_capture
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores.input_captures import CaptureIntegrityError, canonical, dependency_graph, digest, require
 from learnloop.db.stores.write_provenance import WriteRecord, grading_marks
-from learnloop.diagnosis.input_capture import CapturedContext, Fragment, NamedFragment, capture_context
+from learnloop.input_capture import CapturedContext, Fragment, NamedFragment, capture_context
 
 
 def enabled(vault: Any) -> bool:
-    tag = algorithm_versions.DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION
-    return tag in algorithm_versions.SUCCESSOR_CHAIN and vault.config.algorithms.algorithm_version in (
-        algorithm_versions.successors_from(tag)
-    )
+    return input_capture.enabled(vault)
 
 
 @dataclass(frozen=True)
@@ -124,10 +121,10 @@ def reader_request(text: Any) -> CapturedContext | None:
     )
 
 
-def validate_reference(connection, capture_id, *, owner_id, algorithm_version):
+def validate_reference(connection, capture_id, *, owner_id, algorithm_version, purpose="learner_gap_reading"):
     frozen = require(connection, capture_id)
     if frozen.owner_kind != "learner_text_gap_job" or frozen.owner_id != owner_id \
-            or frozen.purpose != "learner_gap_reading":
+            or frozen.purpose != purpose:
         raise CaptureIntegrityError("reading capture belongs to another job; live repair required")
     if frozen.algorithm_version != algorithm_version:
         raise CaptureIntegrityError("reading capture predates the loaded algorithm; live repair required")
@@ -139,3 +136,129 @@ def validate_reading(reading):
         with owner.repository.connection() as connection:
             validate_reference(connection, reading.capture_id, owner_id=owner.owner_id,
                                algorithm_version=owner.algorithm_version)
+
+
+def repair_checkpoint(vault, text, state, checkpoint):
+    """A refused old reading is superseded by a fresh live read, never recertified."""
+    owner = _owner.get()
+    if owner is None:
+        return
+    from learnloop.db.stores.input_captures import get
+
+    reading = (state.get("decided") or {}).get("reading") or state.get("reading")
+    if not reading or text.context_judge != "gap_reader":
+        return
+    ref = reading.get("capture_id")
+    with owner.repository.connection() as connection:
+        frozen = get(connection, ref) if ref else None
+        if frozen is not None:
+            if frozen.owner_kind != "learner_text_gap_job" or frozen.owner_id != owner.owner_id:
+                raise CaptureIntegrityError("reading capture belongs to another job; live repair required")
+            if frozen.algorithm_version == owner.algorithm_version:
+                validate_reference(connection, ref, owner_id=owner.owner_id, algorithm_version=owner.algorithm_version)
+                created = state.get("created") or {}
+                if not created.get("draft"):
+                    return
+                from learnloop.diagnosis.text_gaps.contract import DRAFT_PURPOSE
+
+                ref = created.get("capture_id")
+                frozen = get(connection, ref) if ref else None
+                if frozen is not None:
+                    if (frozen.owner_kind, frozen.owner_id, frozen.purpose) != (
+                        "learner_text_gap_job", owner.owner_id, DRAFT_PURPOSE,
+                    ):
+                        raise CaptureIntegrityError("draft capture belongs to another job; live repair required")
+                    if frozen.algorithm_version == owner.algorithm_version:
+                        return
+    created = state.get("created") or {}
+    if created.get("learning_object_id") in vault.learning_objects or (state.get("edge") or {}).get("edge_id"):
+        raise CaptureIntegrityError("stale checkpoint already published files; explicit live repair required")
+    repairs = [*(state.get("capture_repairs") or []), {
+        "replaced_capture_id": ref, "algorithm_version": owner.algorithm_version,
+        "reason": "stale_algorithm" if frozen else "capture_missing", "recorded_at": utc_now_iso(owner.clock),
+    }]
+    checkpoint(reading=None, decided=None, created=None, capture_repairs=repairs)
+
+
+@contextmanager
+def dispatch_requests(prepared):
+    owner = _owner.get()
+    if owner is None or prepared is None:
+        yield prepared
+        return
+    from learnloop.input_capture import capture_requests
+
+    with capture_requests(owner.repository, prepared, owner_guard=owner.guard,
+                          recorded_at=utc_now_iso(owner.clock)) as dispatch:
+        yield dispatch
+
+
+def draft_request(vault, text, reading, context, provenance):
+    owner = _owner.get()
+    if owner is None:
+        return None
+    from learnloop.diagnosis.text_gaps.contract import DRAFT_PROMPT_VERSION, DRAFT_PURPOSE
+    from learnloop.diagnosis.text_gaps.judges import draft_prompt
+
+    def read(connection):
+        record = provenance
+        stamps = dict(stamp for fragment in text.capture_fragments for stamp in fragment.grading_stamps)
+        if reading.capture_id:
+            validate_reference(connection, reading.capture_id, owner_id=owner.owner_id,
+                               algorithm_version=owner.algorithm_version)
+            parent = require(connection, reading.capture_id)
+            record = record.join(parent.record)
+            for node in json.loads(parent.dependencies_json)["nodes"]:
+                if node.get("kind") == "answer" and node.get("grading_mark"):
+                    if node["id"] in stamps and stamps[node["id"]] != node["grading_mark"]:
+                        record = record.join(WriteRecord.incomplete(f"dependency_revision_changed:{node['id']}"))
+                    stamps[node["id"]] = node["grading_mark"]
+        else:
+            record = record.join(WriteRecord.incomplete("drafter_reading_capture_unrecorded"))
+        fragments = [Fragment(id="context", text=canonical(context), record=record,
+                              source_kind=text.source_kind, source_id=text.source_id,
+                              prior_read=True, grading_stamps=tuple(sorted(stamps.items())))]
+        names = []
+        if text.anchor and context["asking_learning_objective"]:
+            names.append((text.anchor, "title", context["asking_learning_objective"]["title"]))
+        if reading.prerequisite_refs and reading.prerequisite_name:
+            names.append((reading.prerequisite_refs[0], "prerequisite", reading.prerequisite_name))
+        for lo in vault.learning_objects.values():
+            concept = vault.concepts.get(lo.concept)
+            if concept and concept.title in context["concepts_in_subject"]:
+                names.append((lo.id, "concept", concept.title))
+        fragments.extend(NamedFragment(id=f"name:{index}", text=name, topic_id=topic, name_role=role,
+                                       record=record, source_kind="learning_object", source_id=topic,
+                                       source_revision=digest(name), prior_read=True,
+                                       grading_stamps=tuple(sorted(stamps.items())))
+                         for index, (topic, role, name) in enumerate(names))
+        return tuple(fragments)
+
+    return capture_context(
+        owner.repository, owner_kind="learner_text_gap_job", owner_id=owner.owner_id,
+        owner_revision=owner.owner_revision, purpose=DRAFT_PURPOSE, algorithm_version=owner.algorithm_version,
+        builder_version="gap_drafter_capture_v1", prompt_version=DRAFT_PROMPT_VERSION, cutoff={}, read=read,
+        render=lambda values: draft_prompt(json.loads(values[0])), owner_guard=lambda connection: owner.guard(),
+        recorded_at=utc_now_iso(owner.clock), parent_capture_id=reading.capture_id,
+    )
+
+
+@contextmanager
+def draft_publication(created, *, root):
+    """Keep the lease stable while publishing the checkpoint's files."""
+    owner = _owner.get()
+    if owner is None:
+        yield
+        return
+    from learnloop.diagnosis.text_gaps.contract import DRAFT_PURPOSE
+    from learnloop.vault_lock import vault_mutation_lock
+
+    # Other vault writers lock files before syncing SQLite; reversing that order deadlocks competing publishers.
+    with vault_mutation_lock(root, purpose="captured_prerequisite_publication"), \
+            owner.repository.atomic(), owner.repository.connection() as connection:
+        owner.guard()
+        if not created.get("capture_id"):
+            raise CaptureIntegrityError("draft capture missing; live repair required")
+        validate_reference(connection, created["capture_id"], owner_id=owner.owner_id,
+                           algorithm_version=owner.algorithm_version, purpose=DRAFT_PURPOSE)
+        yield

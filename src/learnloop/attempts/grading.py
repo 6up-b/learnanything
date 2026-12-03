@@ -62,6 +62,7 @@ ANCHOR_BASES = (
 def request_grading_proposal(
     client: OperationClient,
     context: GradingContext,
+    *, captured_prompt: str | None = None,
 ) -> GradingProposal:
     """Run the feature-owned grading operation on a structured provider."""
 
@@ -76,7 +77,7 @@ def request_grading_proposal(
         if context.answer_prompt is not None and client.supports(STRUCTURED_COMPLETION)
         else GradingProposal
     )
-    prompt = grading_prompt(context)
+    prompt = captured_prompt if captured_prompt is not None else grading_prompt(context)
     # Admitted against a command's caps when one installed a guard (review
     # F5, ``learnloop attempt``); a no-op on every other door.
     with admit_grading_call("grading", prompt):
@@ -94,6 +95,8 @@ def request_vault_grading_proposal(
     vault: LoadedVault,
     client: OperationClient,
     context: GradingContext,
+    *,
+    captured_prompt: str | None = None,
 ) -> GradingProposal:
     """The grading call of every grader outside the practice door (Slice 1 §4.1).
 
@@ -113,7 +116,8 @@ def request_vault_grading_proposal(
         to_grading_proposal,
     )
 
-    proposal = request_blind_grading_proposal(client, blind_context_from_grading_context(context))
+    proposal = request_blind_grading_proposal(client, blind_context_from_grading_context(context),
+                                             **({"captured_prompt": captured_prompt} if captured_prompt is not None else {}))
     return to_grading_proposal(proposal, vault=vault).model_copy(update={"repair_suggestions": []})
 
 

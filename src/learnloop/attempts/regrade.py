@@ -256,91 +256,98 @@ def regrade_attempt(
     unverified: set[str] = set()
     # The own-route rule held the new grade (nothing assessed, nothing validated).
     held = False
+    from learnloop.attempts.blind_grading import blind_context_from_grading_context
+    from learnloop.attempts.input_capture import grade_request
+
+    capture_context = blind_plan.context if blind_plan is not None else blind_context_from_grading_context(context)
     try:
-        if blind_plan is not None:
-            from learnloop.attempts.blind_grading import (
-                BLIND_GRADER_OUTPUT_SCHEMA_VERSION,
-                validate_blind_grading_proposal,
-            )
-            from learnloop.attempts.grading_support import (
-                request_blind_grading_run,
-                revalidated_support,
-            )
-
-            # mvp-0.20: the own-route rule runs inside the grading run, over
-            # the grader's own output (no second call that could fail apart
-            # from the grade: a failed regrade writes nothing, so a hold stays).
-            run = request_blind_grading_run(client, blind_plan.context, rubric=rubric)
-            validated_blind = validate_blind_grading_proposal(
-                run.proposal,
-                attempt_id=attempt["id"],
-                item=item,
-                vault=vault,
-                learner_answer_md=attempt.get("learner_answer_md") or "",
-                rubric=rubric,
-            )
-            validated = validated_blind.grade
-            # held-grade-evidence F1: the shortfall over the grade validation kept.
-            run = replace(
-                run,
-                grading_support=revalidated_support(run.grading_support, validated_blind.as_record(), rubric),
-            )
-            blind_record = {
-                **validated_blind.as_record(),
-                "prompt_version": run.prompt_version,
-                "practice_item_id": item.id,
-                "calibration_prompt_version": blind_plan.calibration_prompt_version,
-                "calibration_output_schema_version": BLIND_GRADER_OUTPUT_SCHEMA_VERSION,
-                "samples": run.samples,
-                "grading_support": dict(run.grading_support),
-                "regrade": True,
-            }
-            if run.stuck_reading is not None:
-                from learnloop.attempts.stuck import STUCK_READING_KEY, verified_stuck_reading
-
-                blind_record[STUCK_READING_KEY] = verified_stuck_reading(
-                    run.stuck_reading, attempt.get("learner_answer_md") or ""
+        with grade_request(vault, repository, capture_context, request_id=agent_run_id, clock=clock) as captured:
+            if blind_plan is not None:
+                from learnloop.attempts.blind_grading import (
+                    BLIND_GRADER_OUTPUT_SCHEMA_VERSION,
+                    validate_blind_grading_proposal,
                 )
-                stuck_judgment = {
-                    "marker": blind_record[STUCK_READING_KEY],
+                from learnloop.attempts.grading_support import (
+                    request_blind_grading_run,
+                    revalidated_support,
+                )
+
+                # mvp-0.20: the own-route rule runs inside the grading run, over
+                # the grader's own output (no second call that could fail apart
+                # from the grade: a failed regrade writes nothing, so a hold stays).
+                run = request_blind_grading_run(client, blind_plan.context, rubric=rubric,
+                                                **({"captured_prompt": captured.request} if captured else {}))
+                validated_blind = validate_blind_grading_proposal(
+                    run.proposal,
+                    attempt_id=attempt["id"],
+                    item=item,
+                    vault=vault,
+                    learner_answer_md=attempt.get("learner_answer_md") or "",
+                    rubric=rubric,
+                )
+                validated = validated_blind.grade
+                # held-grade-evidence F1: the shortfall over the grade validation kept.
+                run = replace(
+                    run,
+                    grading_support=revalidated_support(run.grading_support, validated_blind.as_record(), rubric),
+                )
+                blind_record = {
+                    **validated_blind.as_record(),
                     "prompt_version": run.prompt_version,
-                    "input_hash": blind_plan.context_hash,
+                    "practice_item_id": item.id,
+                    "calibration_prompt_version": blind_plan.calibration_prompt_version,
+                    "calibration_output_schema_version": BLIND_GRADER_OUTPUT_SCHEMA_VERSION,
+                    "samples": run.samples,
+                    "grading_support": dict(run.grading_support),
+                    "regrade": True,
                 }
-            # PF-c: a criterion the gate recorded unverified is unassessed
-            # (owner decision 2026-10-12), exactly as on the live grade: its
-            # row is stamped with the block, the grade excludes it below, and
-            # replay leaves it out of the facet evidence. The informational
-            # reason is recorded only as the grade's sole concern (review F7).
-            unverified = {str(value) for value in run.grading_support.get("unverified_criterion_ids") or ()}
-            from learnloop.outcome_contract import grade_held_for_review
+                if run.stuck_reading is not None:
+                    from learnloop.attempts.stuck import STUCK_READING_KEY, verified_stuck_reading
 
-            # The new blind record carries it, so the replay below keeps (or
-            # releases) the hold exactly as this grade decided.
-            held = grade_held_for_review(run.grading_support)
-            if run.grading_support.get("valid_alternative_gate_applied"):
-                from learnloop.attempts.grading_support import gated_review_reason
+                    blind_record[STUCK_READING_KEY] = verified_stuck_reading(
+                        run.stuck_reading, attempt.get("learner_answer_md") or ""
+                    )
+                    stuck_judgment = {
+                        "marker": blind_record[STUCK_READING_KEY],
+                        "prompt_version": run.prompt_version,
+                        "input_hash": blind_plan.context_hash,
+                    }
+                # PF-c: a criterion the gate recorded unverified is unassessed
+                # (owner decision 2026-10-12), exactly as on the live grade: its
+                # row is stamped with the block, the grade excludes it below, and
+                # replay leaves it out of the facet evidence. The informational
+                # reason is recorded only as the grade's sole concern (review F7).
+                unverified = {str(value) for value in run.grading_support.get("unverified_criterion_ids") or ()}
+                from learnloop.outcome_contract import grade_held_for_review
 
-                validated = replace(
-                    validated,
-                    manual_review_reason=gated_review_reason(
-                        run,
-                        attempt_id=attempt["id"],
-                        item=item,
-                        vault=vault,
-                        learner_answer_md=attempt.get("learner_answer_md") or "",
-                        rubric=rubric,
-                    ),
+                # The new blind record carries it, so the replay below keeps (or
+                # releases) the hold exactly as this grade decided.
+                held = grade_held_for_review(run.grading_support)
+                if run.grading_support.get("valid_alternative_gate_applied"):
+                    from learnloop.attempts.grading_support import gated_review_reason
+
+                    validated = replace(
+                        validated,
+                        manual_review_reason=gated_review_reason(
+                            run,
+                            attempt_id=attempt["id"],
+                            item=item,
+                            vault=vault,
+                            learner_answer_md=attempt.get("learner_answer_md") or "",
+                            rubric=rubric,
+                        ),
+                    )
+            else:
+                proposal = request_vault_grading_proposal(vault, client, context,
+                                                         **({"captured_prompt": captured.request} if captured else {}))
+                validated = validate_codex_grading_proposal(
+                    proposal,
+                    attempt_id=attempt["id"],
+                    item=item,
+                    vault=vault,
+                    learner_answer_md=attempt.get("learner_answer_md") or "",
+                    rubric=rubric,
                 )
-        else:
-            proposal = request_vault_grading_proposal(vault, client, context)
-            validated = validate_codex_grading_proposal(
-                proposal,
-                attempt_id=attempt["id"],
-                item=item,
-                vault=vault,
-                learner_answer_md=attempt.get("learner_answer_md") or "",
-                rubric=rubric,
-            )
     except Exception as exc:
         finish_agent_run(
             repository, agent_run_id, client,
@@ -466,6 +473,7 @@ def regrade_attempt(
                 ),
                 clock=clock,
                 grading_source=grading_source,
+                captured=captured,
             )
             from learnloop.attempts.grading_support import record_route_rule_judgment
 
@@ -527,6 +535,7 @@ def _publish_regrade(
     grader_identity_overrides: dict[str, tuple[str, str] | None] | None,
     clock: Clock | None,
     grading_source: str = "ai",
+    captured: Any = None,
 ) -> None:
     """Every write of one regrade, in order, inside the caller's transaction."""
 
@@ -701,7 +710,10 @@ def _publish_regrade(
         clock=clock,
     )
     # What this regrade's grader read (a regrade is never C4-augmented).
-    record_grading(connection, attempt_id=attempt["id"], writer="regrade", clock=clock)
+    from learnloop.attempts.input_capture import publish
+
+    capture_id = publish(repository, captured, attempt_id=attempt["id"], request_id=agent_run_id, clock=clock)
+    record_grading(connection, attempt_id=attempt["id"], writer="regrade", clock=clock, capture_id=capture_id)
     # mvp-0.79: a probe answer's episode reads the new grade at the answer's place, so its stored misconception
     # marginals are persisted again here, in the regrade's transaction, after the replay re-minted the error events
     # the new reading classifies with.

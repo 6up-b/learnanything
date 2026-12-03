@@ -1916,7 +1916,8 @@ def _hypothesis_specs(
     return specs, factor_specs
 
 
-def _statement_provenance(repository: Repository, attempt_id: str, refs: Any) -> Any:
+def _statement_provenance(repository: Repository, attempt_id: str, refs: Any, *, vault=None,
+                          spec=None, replay=False, clock=None) -> Any:
     """What a materialized hypothesis's statement was written from (diagnosis
     input provenance): the attempt's grading and the diagnosis whose causal
     view lies over its event, or, for an unresolved-cause factor's candidate,
@@ -1927,10 +1928,16 @@ def _statement_provenance(repository: Repository, attempt_id: str, refs: Any) ->
 
     source, diagnosis_id = refs if isinstance(refs, tuple) and len(refs) == 2 else ("factor", None)
     with repository.connection() as connection:
-        record = closure(connection, attempt_statement_refs(
+        origins = attempt_statement_refs(
             connection, attempt_id, diagnosis_id=diagnosis_id, every_diagnosis=source == "factor",
-        ))
-        return fold_topic_records(connection, record)
+        )
+        record = fold_topic_records(connection, closure(connection, origins))
+    if vault is not None and spec is not None and not replay:
+        from learnloop.diagnosis.copy_capture import capture_copy
+
+        return capture_copy(repository, vault, owner_id=spec["episode_key"], text=spec["statement"],
+                            record=record, refs=origins, clock=clock)
+    return record
 
 
 def _anchors(
@@ -2452,7 +2459,8 @@ def materialize_causal_episode(
             model=model,
             # Built only when a new version is appended (an idempotent
             # replay re-append reads no write-time record).
-            provenance=lambda refs=spec.get("provenance_refs"): _statement_provenance(repository, attempt_id, refs),  # noqa: B008  binds the value now on purpose, so the closure doesn't read a later one
+            provenance=lambda spec=spec: _statement_provenance(repository, attempt_id, spec.get("provenance_refs"),
+                                                               vault=vault, spec=spec, replay=replay, clock=clock),
             provenance_writer="causal_materialization",
             clock=clock,
             replayed_from=cited_ids,

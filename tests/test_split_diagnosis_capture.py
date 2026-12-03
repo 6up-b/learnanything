@@ -1,0 +1,194 @@
+"""Prepared diagnosis capture through the real worker, including exported selection."""
+
+import json
+
+import pytest
+
+from learnloop.db.stores import input_captures
+from learnloop import input_capture as capture
+from tests.diagnosis_input_provenance_helpers import ProvenanceFake
+from tests.split_live_helpers import at, drain_jobs, split_vault, submit
+
+
+@pytest.mark.parametrize("mode", ["full", "snapshot"])
+def test_diagnosis_freezes_before_dispatch_and_publishes_reference(tmp_path, monkeypatch, mode):
+    paths, vault, repository = split_vault(tmp_path, seed=False)
+    vault.config.diagnosis.history_mode = mode
+
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    seen = []
+
+    class Diagnoser(ProvenanceFake):
+        def _diagnosis(self, request, context):
+            with repository.connection() as connection:
+                rows = connection.execute("SELECT id FROM diagnosis_input_captures WHERE purpose = 'diagnosis'").fetchall()
+                assert len(rows) == 2
+                captures = [input_captures.require(connection, row[0]) for row in rows]
+                original = next(row for row in captures if row.builder_version == "diagnosis_capture_v1")
+                frozen = next(row for row in captures if row.builder_version == "transport_capture_v1")
+                assert json.loads(frozen.rendering_json)["parent_capture_id"] == original.id
+                assert json.loads(original.rendering_json)["request"]["sha256"] == input_captures.digest(request.prompt)
+                assert json.loads(frozen.rendering_json)["request"]["sha256"] == input_captures.digest(request.prompt)
+                if mode == "snapshot":
+                    exports = connection.execute("SELECT id FROM diagnosis_input_captures WHERE purpose = 'diagnosis_export'").fetchall()
+                    assert len(exports) == 1
+                    exported = input_captures.require(connection, exports[0][0])
+                    for fragment in json.loads(exported.fragments_json):
+                        if fragment["id"].startswith("@"):
+                            continue
+                        path = request.workspace / fragment["id"]
+                        assert input_captures.digest(path.read_text()) == fragment["sha256"]
+            seen.append(frozen.id)
+            return super()._diagnosis(request, context)
+
+    client = Diagnoser()
+    submit(vault, repository, client, when=at(1))
+    outcomes = drain_jobs(vault, repository, client)
+    assert seen
+    assert all(row.state in ("done", "skipped") for row in outcomes)
+    with repository.connection() as connection:
+        row = connection.execute("SELECT capture_id, capture_selection_json FROM text_write_provenance WHERE kind = 'diagnosis'").fetchone()
+        assert row[0] == seen[0]
+        record = input_captures.resolve_references(connection, *row)
+        assert record.inputs.answers
+        if mode == "snapshot":
+            assert json.loads(row[1])
+
+
+def test_predecessor_diagnosis_never_enters_capture_boundary(tmp_path, monkeypatch):
+    _, vault, repository = split_vault(tmp_path, seed=False)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("predecessor capture")
+
+    from learnloop import input_capture
+
+    monkeypatch.setattr(input_capture, "capture_context", forbidden)
+    client = ProvenanceFake()
+    submit(vault, repository, client, when=at(1))
+    drain_jobs(vault, repository, client)
+    with repository.connection() as connection:
+        assert connection.execute("SELECT count(*) FROM diagnosis_input_captures").fetchone()[0] == 0
+        row = connection.execute("SELECT capture_id, capture_selection_json FROM text_write_provenance WHERE kind = 'diagnosis'").fetchone()
+        assert tuple(row) == (None, None)
+
+
+def test_diagnosis_checkpoint_reuses_paid_result_after_publication_failure(tmp_path, monkeypatch):
+    from learnloop.clock import FrozenClock
+    from learnloop.diagnosis.split import jobs
+
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake()
+    submit(vault, repository, client, when=at(1))
+    original = jobs._persist
+
+    def interrupted(*args, **kwargs):
+        if kwargs.get("capture_id"):
+            raise RuntimeError("publication interrupted")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(jobs, "_persist", interrupted)
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        jobs.process_next_job(vault, repository, kind="diagnose", owner="first", client_factory=lambda: client,
+                              clock=FrozenClock(at(2)))
+    calls = len(client.calls)
+    checkpoint = repository.post_attempt_jobs(kind="diagnose")[0]["payload"].get("captured_outcome")
+    assert checkpoint and checkpoint["capture_id"]
+    monkeypatch.setattr(jobs, "_persist", original)
+    result = jobs.process_next_job(vault, repository, kind="diagnose", owner="second", client_factory=lambda: client,
+                                  clock=FrozenClock(at(40)))
+    assert result.state == "done"
+    assert len(client.calls) == calls
+
+
+def test_unbound_diagnosis_checkpoint_gets_recorded_live_reread(tmp_path, monkeypatch):
+    from learnloop.clock import FrozenClock
+    from learnloop.diagnosis.split import jobs
+
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake()
+    submit(vault, repository, client, when=at(1))
+    original = jobs._persist
+
+    def interrupted(*args, **kwargs):
+        if kwargs.get("capture_id"):
+            raise RuntimeError("publication interrupted")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(jobs, "_persist", interrupted)
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        jobs.process_next_job(vault, repository, kind="diagnose", owner="first", client_factory=lambda: client,
+                              clock=FrozenClock(at(2)))
+    job = repository.post_attempt_jobs(kind="diagnose")[0]
+    old = job["payload"]["captured_outcome"]["capture_id"]
+    payload = job["payload"]
+    payload["captured_outcome"]["capture_id"] = None
+    with repository.atomic(), repository.connection() as connection:
+        connection.execute("UPDATE post_attempt_jobs SET payload_json = ? WHERE id = ?", (json.dumps(payload), job["id"]))
+    calls = len(client.calls)
+    monkeypatch.setattr(jobs, "_persist", original)
+    result = jobs.process_next_job(vault, repository, kind="diagnose", owner="second", client_factory=lambda: client,
+                                  clock=FrozenClock(at(40)))
+    assert result.state == "done"
+    assert len(client.calls) > calls
+    payload = repository.post_attempt_jobs(kind="diagnose")[0]["payload"]
+    assert payload["capture_repairs"][0]["reason"] == "capture_missing"
+    with repository.connection() as connection:
+        assert input_captures.require(connection, old)
+        assert connection.execute("SELECT capture_id FROM text_write_provenance WHERE kind = 'diagnosis'").fetchone()[0] != old
+
+
+@pytest.mark.parametrize("activity, how, sentinel", [
+    (None, "unreported", "@unreported"),
+    (lambda root: ["cat ../outside.md"], "outside", "@outside"),
+    (lambda root: ["find . -type f"], "whole", None),
+    (lambda root: ["cat INDEX.md"], "entries", None),
+])
+def test_snapshot_selection_references_only_frozen_entries(tmp_path, monkeypatch, activity, how, sentinel):
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    vault.config.diagnosis.history_mode = "snapshot"
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    client = ProvenanceFake(activity=activity)
+    submit(vault, repository, client, when=at(1))
+    drain_jobs(vault, repository, client)
+    with repository.connection() as connection:
+        row = connection.execute("SELECT capture_id, capture_selection_json FROM text_write_provenance WHERE kind = 'diagnosis'").fetchone()
+        assert row
+        selections = json.loads(row[1])
+        chosen = selections[0]["fragments"]
+        frozen = input_captures.require(connection, selections[0]["capture_id"])
+        ids = {entry["id"] for entry in json.loads(frozen.fragments_json)}
+        assert set(chosen) <= ids
+        if sentinel:
+            assert sentinel in chosen
+            assert not input_captures.resolve_references(connection, *row).complete
+        elif how == "entries":
+            assert chosen == ["INDEX.md"]
+        else:
+            assert set(chosen) == ids - {"@unreported", "@outside"}
+
+
+def test_diagnosis_lease_lost_in_model_publishes_no_diagnosis(tmp_path, monkeypatch):
+    from learnloop.clock import FrozenClock
+    from learnloop.diagnosis.split import jobs
+
+    _, vault, repository = split_vault(tmp_path, seed=False)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+
+    class Diagnoser(ProvenanceFake):
+        def _diagnosis(self, request, context):
+            result = super()._diagnosis(request, context)
+            assert repository.lease_next_post_attempt_job(kind="diagnose", owner="replacement", lease_seconds=60,
+                                                          clock=FrozenClock(at(40)))
+            return result
+
+    client = Diagnoser()
+    submit(vault, repository, client, when=at(1))
+    result = jobs.process_next_job(vault, repository, kind="diagnose", owner="original", client_factory=lambda: client,
+                                  clock=FrozenClock(at(2)))
+    assert result.state == "lease_lost"
+    with repository.connection() as connection:
+        assert connection.execute("SELECT count(*) FROM attempt_diagnoses").fetchone()[0] == 0
+        assert connection.execute("SELECT count(*) FROM text_write_provenance WHERE kind = 'diagnosis'").fetchone()[0] == 0

@@ -68,6 +68,8 @@ class DiagnosisOutcome:
     #: context (and the snapshot export) was built, before the diagnoser ran
     #: (codex review F3); the diagnosis records exactly this.
     record: Any = None
+    capture_id: str | None = None
+    capture_selection: list[dict[str, Any]] | None = None
 
     @property
     def unknown_id_count(self) -> int:
@@ -85,14 +87,23 @@ def _call(
     *,
     guard: CallGuard | None,
     workspace: Path | None,
-) -> tuple[Any, int]:
+    captured_prompt: str | None = None,
+    capture_owner: Any = None,
+    prepared: Any = None,
+) -> tuple[Any, int, str | None]:
     prompt_tokens = (len(diagnosis_prompt(assembled).encode("utf-8")) + 3) // 4
     if workspace is not None and getattr(client, "inlines_workspace", False) is True:
         # The transport puts the whole export into the prompt (the Codex
         # transport since the tool lockdown's round 3): admit what it sends.
         prompt_tokens += (_workspace_bytes(workspace) + 3) // 4
-    with (guard("diagnosis", prompt_tokens) if guard is not None else nullcontext()):
-        return request_diagnosis_proposal(client, assembled, workspace=workspace), prompt_tokens
+    from learnloop.clock import utc_now_iso
+    from learnloop.input_capture import capture_requests
+
+    tracking = capture_requests(capture_owner.repository, prepared, owner_guard=capture_owner.guard,
+                                recorded_at=utc_now_iso(capture_owner.clock)) if capture_owner else nullcontext()
+    with tracking as dispatched, (guard("diagnosis", prompt_tokens) if guard is not None else nullcontext()):
+        proposal = request_diagnosis_proposal(client, assembled, workspace=workspace, captured_prompt=captured_prompt)
+        return proposal, prompt_tokens, dispatched.capture_id if dispatched else None
 
 
 def _workspace_bytes(root: Path) -> int:
@@ -115,6 +126,7 @@ def run_diagnosis(
     token_budget: int | None = None,
     registry_retriever: RegistryRetriever | None = None,
     prior_analysis: Any = None,
+    capture_owner: Any = None,
 ) -> DiagnosisOutcome:
     """Diagnose one blind-graded attempt in one history mode.
 
@@ -161,7 +173,15 @@ def run_diagnosis(
 
                 # What the context shows, frozen before the diagnoser runs (F3).
                 frozen = frozen_record(store, assembled.reads)
-                proposal, outcome.prompt_tokens = _call(client, assembled, guard=guard, workspace=manifest.root)
+                prepared, exported = None, None
+                if capture_owner is not None:
+                    from learnloop.diagnosis.split.capture import prepare
+
+                    prepared, exported = prepare(capture_owner, store, assembled, manifest)
+                    outcome.capture_id = prepared.capture_id
+                proposal, outcome.prompt_tokens, outcome.capture_id = _call(
+                    client, assembled, guard=guard, workspace=manifest.root,
+                    captured_prompt=prepared.request if prepared else None, capture_owner=capture_owner, prepared=prepared)
                 activity = getattr(client, "workspace_activity", None)
                 opened = activity() if callable(activity) else None
                 outcome.receipt["snapshot"] = {
@@ -184,6 +204,10 @@ def run_diagnosis(
                 }
                 outcome.reads = assembled.reads.join(snapshot_reads(manifest.entries, opened))
                 outcome.record = frozen.join(snapshot_record(manifest.entries, opened))
+                if exported is not None:
+                    from learnloop.diagnosis.split.capture import selection
+
+                    outcome.capture_selection = selection(manifest, opened, exported.capture_id)
                 validated = validate_diagnosis_proposal(
                     proposal,
                     assembled=assembled,
@@ -214,7 +238,15 @@ def run_diagnosis(
 
             # What the context shows, frozen before the diagnoser runs (F3).
             outcome.record = frozen_record(store, assembled.reads)
-            proposal, outcome.prompt_tokens = _call(client, assembled, guard=guard, workspace=None)
+            prepared = None
+            if capture_owner is not None:
+                from learnloop.diagnosis.split.capture import prepare
+
+                prepared, _ = prepare(capture_owner, store, assembled)
+                outcome.capture_id = prepared.capture_id
+            proposal, outcome.prompt_tokens, outcome.capture_id = _call(
+                client, assembled, guard=guard, workspace=None,
+                captured_prompt=prepared.request if prepared else None, capture_owner=capture_owner, prepared=prepared)
             validated = validate_diagnosis_proposal(
                 proposal,
                 assembled=assembled,

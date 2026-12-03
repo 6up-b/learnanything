@@ -245,13 +245,14 @@ class CausalStoreMixin:
         version = int(latest.get("version") or 0) + 1 if latest is not None else 1
         hypothesis_id = hypothesis_id or new_ulid()
         with self.connection() as connection:
-            from learnloop.db.stores.write_provenance import closure, record_text_write, stored_record
+            from learnloop.db.stores.write_provenance import carry_captures, closure, record_text_write, stored_record
 
             carried = None
             if provenance is None and latest is not None and str(latest.get("statement") or "") == statement \
                     and stored_record(connection, "hypothesis", str(latest["id"])) is not None:
                 head = ("hypothesis", str(latest["id"]))
                 carried = closure(connection, [head], texts={head: statement})
+                carried = carry_captures(connection, *head, carried)
             connection.execute(
                 """
                 INSERT INTO causal_hypotheses(

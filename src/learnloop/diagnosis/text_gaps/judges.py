@@ -365,7 +365,7 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
     """One isolated call naming the gap in a stuck answer; ``failed`` on refusal or error."""
 
     from learnloop.ai.spend import SpendLimitExceeded
-    from learnloop.diagnosis.text_gaps.capture import reader_request
+    from learnloop.diagnosis.text_gaps.capture import dispatch_requests, reader_request
 
     model = producer_label(client)
     route = READER_ROUTE
@@ -374,7 +374,8 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
     prompt = captured.request if captured is not None else reader_prompt(text)
     version = reader_version(text)
     try:
-        with budget.request(route, READER_PURPOSE, input_tokens=estimate_tokens(prompt)):
+        with dispatch_requests(captured) as dispatched, \
+                budget.request(route, READER_PURPOSE, input_tokens=estimate_tokens(prompt)):
             gap = execute_structured_operation(
                 client, purpose=READER_PURPOSE, prompt=prompt, result_model=LearnerGap, isolated=True,
             )
@@ -383,7 +384,7 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
     except Exception:  # noqa: BLE001 - a failed reading falls back to the grounded rule
         return GapReading("none", judge="llm", judge_model=model, prompt_version=version, status="failed")
     return GapReading.from_gap(gap, judge="llm", judge_model=model, prompt_version=version,
-                               capture_id=captured.capture_id if captured is not None else None)
+                               capture_id=dispatched.capture_id if dispatched is not None else None)
 
 
 # -- "is it needed for this item?" ---------------------------------------------------------
@@ -483,11 +484,12 @@ def draft_prompt(context: Mapping[str, Any]) -> str:
     )
 
 
-def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, Any]) -> PrerequisiteDraft:
+def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, Any], *,
+                       captured_prompt: str | None = None) -> PrerequisiteDraft:
     """Draft inside the text's budget; failed drafts never reach creation."""
 
     budget.register_llm(DRAFT_ROUTE, client)
-    prompt = draft_prompt(context)
+    prompt = captured_prompt if captured_prompt is not None else draft_prompt(context)
     seconds = getattr(getattr(client, "profile", None), "timeout_seconds", None)
     deadline = time.monotonic() + float(seconds) if seconds is not None else None
 

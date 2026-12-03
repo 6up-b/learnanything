@@ -427,3 +427,165 @@ Record and ledger:
 
 Final cleanup: all four isolated scratch subdirectories were empty and were removed with `rmdir`, followed by
 their parent. The final diff check passed, and the tip still matches the part 1 commit above.
+
+## Part 3 — prepared producer integration (2026-12-03, uncommitted)
+
+Base/tip: `efc57e87c43e45cc8f5b6ba7052095c996a38483` (part 2). No add or commit was attempted. This pass
+only changes item 1. It does **not finish item 1** and must not be treated as permission to activate the tag.
+No successor-chain, activation, doctor, EP2, migration, fixture, generated-reference or CLAUDE.md changes.
+
+### Read these judgments first
+
+- The prepared predicate remains false for every admitted algorithm. Tests substitute the predicate; they
+  do not insert a successor into the chain. Unknown historical revisions remain incomplete.
+- The common implementation moved to `learnloop/input_capture.py`, with the former diagnosis module retaining
+  compatibility exports. Attempts importing diagnosis created a forbidden dependency; moving the shared
+  boundary fixed it without changing an architecture allowance.
+- The shared graph now inventories item/solution, topic, question and source dependencies, retaining supplied
+  revisions and hashes and pinned question/source revisions. Missing revisions **and payload hashes** are
+  explicit incomplete reasons. This is coverage of dependency kinds, **not full authoritative revision
+  coverage**: a retained grading-context hash is not an item-contract revision id, and an old normalized source
+  reference may no longer contain its excerpt hash. Do not label those gaps exact by querying current content.
+- Physical requests chain through the same capture boundary, including correction requests. Chat Completions
+  supplies its request arguments; Responses supplies its body, including instructions outside `input`.
+  Receipts and admission still receive their existing prompt, schema and budget. No model request payload is
+  modified. Complete provider verification is limited by the sandbox, as recorded below.
+- Draft file publication takes the reentrant vault lock **before** the SQLite publication transaction, then
+  checks ownership and the capture. The reverse order could deadlock against existing vault writers.
+- Live repair handles missing/old reading or draft captures before files exist, and missing/old diagnosis
+  outcomes before publication. It records a repair and re-reads, preserving old captures. Foreign-owner
+  checkpoints are refused. Already-published stale drafts remain refused: abandoning their deterministic
+  output ids and re-reading could orphan or recertify the existing files.
+
+### Producer status
+
+| Producer / concern | Status | Implemented | Still required within item 1 |
+|---|---|---|---|
+| Gap reader | Done for the previously prepared route | Physical request tracking; missing/stale checkpoint re-read recorded before publication | The common revision and partial-file repair gaps below still apply |
+| Prerequisite drafter | Partly | Capture before dispatch, retained shown anchor/prerequisite/concept names, corrected request chain, checkpoint reuse, capture reference on the LO write, ownership before files and final ledger publication; missing draft checkpoint repaired before files | Repair after partial file/edge publication; complete dependency identity inventory |
+| Inline diagnosis | Partly | Capture before dispatch, physical request chain, durable paid outcome checkpoint, reuse after publication interruption, ownership/fence at publication, recorded missing/stale checkpoint re-read | Complete per-input revision inventory and adversarial transitive producer race matrix |
+| Snapshot diagnosis | Partly | Export file hashes/lengths and frozen records captured before file access; separate export capture; typed entry selections for reported, whole, outside and unreported reads; inline reference and selection published together | Per-entry named-fragment inventory and full source/item/question revision payloads, including adversarial F3 coverage |
+| Grade/regrade | Partly | Actual blind request captured; attempt and request identity validated against the newly committed epoch; publication capture links request, contract, epoch and evidence ids; regrade binds a distinct request to revision 1 | Durable paid-result checkpoint/recovery across a live grade publication interruption; full contract/source identity inventory |
+| Joint/offline grading and planted evaluation | Partly | Actual joint history captured (never added to blind context); offline records retain capture ids and reuse valid paid checkpoints; missing/stale grade checkpoints re-read; planted result retains request capture | Repair audit must survive an interrupted/failed offline re-read; live-equivalent ownership and full transitive revision proof |
+| Offline diagnosis | Partly | Uses the same inline/export adapter; receipt persists capture and selection, validated on insertion; static history without revision stamps stays incomplete | Validate/repair already-completed diagnosis receipts on resume; durable result checkpoint before publication |
+| Deterministic copies | Partly | Live hypothesis materialization and candidate promotion retain frozen origins; authored correction captures exact facet payloads; same-text hypothesis versions carry original selections without a new capture | Replay that must append a previously unseen hypothesis still returns the predecessor record; mixed legacy/source origin coverage needs an explicit prepared policy |
+| Physical wrappers / corrections | Done for common dispatch and wired chat providers, verification limited | Every `model_call` in the capture scope freezes its actual prompt/envelope before sending; parent links preserve earlier inputs; capture failure prevents send | Socket-based provider integration tests are not runnable here; no live verification |
+| Full dependency revisions | Partly | Typed supplied revisions/hashes, pinned question/source ids, expanded grading stamps, unknown reasons, frozen-parent graph reuse | Full authoritative per-producer revision/payload inventory and two-connection barrier tests for nested/cyclic F3 |
+
+No activation, release-policy, numerical equivalence or full item-1 completion claim is made. Part 1's later
+items and part 2's unchanged strict xfails remain outside this pass.
+
+### Fail-first and corrections
+
+Each main producer was exercised failing before its wiring and then with a predecessor path that writes no
+captures. Existing behavior assertions were not weakened. The following are the meaningful fail-first results
+(intermediate fixture/import mistakes are distinguished from product failures):
+
+| Explicit test file(s) | Before wiring / fix | What failed |
+|---|---|---|
+| `test_gap_drafter_capture.py` | `1 failed, 1 passed in 2.06s` | Draft not captured before dispatch |
+| `test_split_diagnosis_capture.py` | `2 failed, 1 passed in 2.56s` | Inline/export inputs not captured; preceding `2 failed, 1 passed in 2.53s` was a fixture configuration mistake |
+| Same, adding paid checkpoint | `1 failed, 3 passed in 2.74s` | Paid result lost before publication |
+| `test_capture_transport.py` | `2 failed in 1.81s` | No physical/correction capture context |
+| `test_grading_capture.py` | `1 failed, 1 passed in 2.40s` | Grade had no request capture |
+| Same, adding regrade | `1 failed, 2 passed in 2.46s` | New epoch had no bound reference |
+| `test_offline_grading_capture.py` | `2 failed, 2 passed in 2.81s` | Blind/joint checkpoint lost capture |
+| `test_gap_reader_capture.py` | `1 failed, 6 passed in 2.61s` | Old-algorithm checkpoint repeatedly refused instead of re-read |
+| `test_capture_copies.py` | `1 failed, 1 passed in 2.78s` | Materialized hypothesis dropped captured origins |
+| `test_input_capture_context.py` | `1 failed, 5 passed in 2.15s` | Non-answer revision nodes missing |
+| `test_offline_grading_capture.py`, planted addition | `1 failed, 4 passed in 2.87s` | Joint evaluation had no retained request capture |
+| `test_split_diagnosis_capture.py`, repair addition | `1 failed, 9 passed in 3.51s` | Missing-capture paid outcome was repeatedly released |
+| `test_offline_grading_capture.py`, repair additions | `2 failed, 5 passed in 2.76s` | Unbound completed checkpoints were reused |
+| Same, offline diagnosis addition | `1 failed, 8 passed in 3.34s` | Diagnosis receipt lacked capture |
+| `test_capture_copies.py`, same-text version | `1 failed, 2 passed in 2.80s` | New version flattened the reference |
+| Same, authored correction | `1 failed, 4 passed in 2.95s` | Correction had no reference; preceding `2 failed, 3 passed in 2.88s` was a one-facet fixture mistake |
+| `test_capture_transport.py`, full envelope | `1 failed, 2 passed in 1.87s` | Physical input lacked the envelope channel |
+| `test_input_capture_context.py`, pinned refs | `1 failed, 6 passed in 2.20s` | Known source/question revisions discarded |
+| `test_gap_drafter_capture.py`, lock order | `1 failed, 3 passed in 2.34s` | No outer vault lock before the transaction |
+| Same, missing draft checkpoint | `1 failed, 4 passed in 2.28s` | Missing draft capture repeatedly refused |
+
+Assertion edits: no existing behavior assertion changed. The existing reader persistence-failure test patches
+the implementation at its new module location. The new diagnosis test initially counted one root; after
+physical tracking it counts two and asserts the physical hash and parent link as well as the root hash.
+The pinned-source test now constructs `Inputs` with retained metadata directly: legacy `Inputs.of` strips span
+hashes. Its assertions still require the exact revision/hash and explicit unknown question payload. This does
+not change that predecessor normalizer. The identity registry only classifies the new grading adapter's two
+hash call sites and the authored-copy facet hash as provenance-only; no expected identity value was edited or regenerated.
+
+### Verification commands and results
+
+All Python/tests/lints use this exact isolated prefix, after creating the four scratch directories:
+
+```sh
+env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" CODEX_HOME="$PWD/.codex-scratch/codex" \
+  LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp"
+```
+
+Append `python -m pytest -q -n 1 -p no:cacheprovider` and these explicit files for the final producer run:
+
+```sh
+tests/test_gap_reader_capture.py tests/test_gap_drafter_capture.py tests/test_gap_capture_publication.py
+tests/test_split_diagnosis_capture.py tests/test_grading_capture.py tests/test_offline_grading_capture.py
+tests/test_capture_transport.py tests/test_capture_copies.py tests/test_input_capture_context.py
+tests/test_input_capture_store.py tests/test_input_capture_rebuild.py tests/test_diagnosis_input_provenance.py
+tests/test_diagnosis_history_modes.py tests/test_learner_text_gaps.py tests/test_learner_text_gaps_review.py
+tests/test_learner_text_gaps_rereview.py tests/test_learner_text_gaps_flow.py tests/test_learner_text_gaps_composition.py
+tests/test_regrade_contract_replay.py tests/test_diagnostic_augmentation.py tests/test_diagnose_review.py
+tests/test_openai_chat_client.py
+```
+
+Result: **`363 passed in 45.89s`**. Earlier broad checkpoints were `283 passed in 31.08s` and
+`448 passed in 104.02s`; those overlap this run and must not be summed as unique coverage.
+The final combined pin/default/architecture command used:
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_identity_pins.py tests/test_effective_defaults_golden.py tests/test_architecture.py tests/test_joint_grading_builder.py tests/test_writer_fence_scopes.py tests/test_test_layout.py
+```
+
+Result: `1 failed, 416 passed in 101.05s`. The only failure was the inventory of unregistered hash sites:
+the new authored-copy helper needed a provenance-only entry. **No identity pin moved.** After that entry,
+`python -m pytest -q -n 1 -p no:cacheprovider tests/test_identity_pins.py` returned
+**`371 passed in 17.07s`**. The other 46 checks passed in the combined run; they were not repeated after
+the registry-only fix. Below-tag shape/no-capture cases and existing prompt/identity/default tests support
+predecessor preservation for the tested paths; no broader equivalence is claimed.
+
+`ruff check --no-cache` on every changed/new Python file: **`All checks passed!`**.
+`lint-imports --no-cache`: **`Contracts: 55 kept, 0 broken.`**
+`git diff --check`: passed. Neither architecture ratchet nor defaults/golden files were edited.
+
+One erroneous test selection included socket fixtures:
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_capture_transport.py tests/test_openai_chat_client.py tests/test_chatgpt_plan_provider.py tests/test_model_call_receipt_owners.py
+```
+
+Result: **`3 failed, 41 passed, 31 errors in 4.39s`**. The socket-based cases in the last two files are
+**not runnable here**; server setup was blocked with `PermissionError: [Errno 1] Operation not permitted`.
+This selection violated the instruction to exclude socket tests in advance; it was not retried or worked
+around. No socket opened successfully and no live/paid request occurred. No test run was killed.
+
+No browser, GUI, uv, fixture rebuild, external checkout/private config read, systemd-run, bubblewrap, git add
+or git commit. Existing migration-head fixture limitations from parts 1/2 remain unverified and unchanged.
+No owner-vault, live model, provider-network, full-suite, activation, doctor or EP2 acceptance was run.
+
+### Changed/new files, grouped
+
+- Shared boundary/dispatch: new `src/learnloop/input_capture.py`; compatibility
+  `src/learnloop/diagnosis/input_capture.py`; `src/learnloop/ai/execution.py`;
+  `src/learnloop/ai/providers/{chatgpt_plan,openai_chat}.py`.
+- Grading: new `src/learnloop/attempts/input_capture.py`;
+  `src/learnloop/attempts/{attempts,blind_grading,grading,grading_support,regrade}.py`;
+  `src/learnloop/diagnosis/{diagnostic_augmentation,offline_review/runner}.py`.
+- Diagnosis: new `src/learnloop/diagnosis/split/capture.py`;
+  `src/learnloop/diagnosis/split/{contract,diagnoser,jobs}.py`; `src/learnloop/db/stores/diagnoses.py`.
+- Draft/reader: `src/learnloop/diagnosis/text_gaps/{actions,capture,judges,pipeline}.py`.
+- Copies/publication: new `src/learnloop/diagnosis/copy_capture.py`;
+  `src/learnloop/diagnosis/{causal_attribution,misconceptions}.py`;
+  `src/learnloop/db/stores/{causal,write_provenance}.py`.
+- New tests: `tests/test_{capture_copies,capture_transport,gap_drafter_capture,grading_capture,offline_grading_capture,split_diagnosis_capture}.py`.
+- Existing tests: `tests/{identity_pins_helpers,test_gap_reader_capture,test_input_capture_context}.py`.
+- Records: this file and `docs/reviews/refactor-bug-ledger.md`.
+
+Final cleanup: scratch contained no files; the four isolated directories and their parent were removed.
+Added lines and new files contain no machine-specific home or temporary paths. Final diff check passed.
+Tip remains `efc57e87c43e45cc8f5b6ba7052095c996a38483`; all part 3 work is in the working tree.

@@ -455,6 +455,7 @@ def blind_grading_prompt(context: BlindGradingContext) -> str:
 def request_blind_grading_proposal(
     client: OperationClient,
     context: BlindGradingContext,
+    *, captured_prompt: str | None = None,
 ) -> BlindGradingProposal:
     """Run the blind grading operation on a structured provider.
 
@@ -466,6 +467,7 @@ def request_blind_grading_proposal(
     keeps them, this returns the shared blind shape.
     """
 
+    prompt = captured_prompt if captured_prompt is not None else blind_grading_prompt(context)
     if context.reference_policy is not None:
         from learnloop.attempts.grading_support import (
             blind_result_model,
@@ -474,7 +476,7 @@ def request_blind_grading_proposal(
         result = execute_structured_operation(
             client,
             purpose="blind_grading",
-            prompt=blind_grading_prompt(context),
+            prompt=prompt,
             result_model=blind_result_model(context),
             isolated=True,
         )
@@ -483,14 +485,14 @@ def request_blind_grading_proposal(
         return execute_structured_operation(
             client,
             purpose="blind_grading",
-            prompt=blind_grading_prompt(context),
+            prompt=prompt,
             result_model=StuckBlindGradingProposal,
             isolated=True,
         ).as_blind_proposal()
     return execute_structured_operation(
         client,
         purpose="blind_grading",
-        prompt=blind_grading_prompt(context),
+        prompt=prompt,
         result_model=BlindGradingProposal,
         isolated=True,
     )

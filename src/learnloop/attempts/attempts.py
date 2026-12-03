@@ -2232,9 +2232,13 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    run = request_blind_grading_run(
-        ai_client, blind.context, rubric=rubric, sample_count=sample_count
-    )
+    from learnloop.attempts.input_capture import grade_request, publish
+
+    with grade_request(vault, repository, blind.context, request_id=agent_run_id, clock=clock) as captured:
+        run = request_blind_grading_run(
+            ai_client, blind.context, rubric=rubric, sample_count=sample_count,
+            **({"captured_prompt": captured.request} if captured else {}),
+        )
     try:
         validated = validate_blind_grading_proposal(
             run.proposal,
@@ -2323,7 +2327,9 @@ def _complete_blind_graded_attempt(
         # recorded with the grade.
         from learnloop.db.stores.write_provenance import record_grading
 
-        record_grading(repository.connection(), attempt_id=result.attempt_id, writer="blind_grader", clock=clock)
+        capture_id = publish(repository, captured, attempt_id=result.attempt_id, request_id=agent_run_id, clock=clock)
+        record_grading(repository.connection(), attempt_id=result.attempt_id, writer="blind_grader", clock=clock,
+                       capture_id=capture_id)
         # mvp-0.20 (review F4): the grader's route verdict and the rule's
         # outcome, a ledger verdict in the same transaction (no model call).
         record_route_rule_judgment(

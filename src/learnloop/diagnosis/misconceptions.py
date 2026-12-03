@@ -460,7 +460,8 @@ def promote_candidate(
         candidate.get("target_facet"),
         candidate.get("confused_with_facet"),
     )
-    statement_provenance, correction_provenance = _promotion_provenance(vault, repository, candidate)
+    statement_provenance, correction_provenance = _promotion_provenance(
+        vault, repository, candidate, correction_statement=correction_statement)
     misconception_id = repository.insert_misconception(
         learning_object_id=candidate["learning_object_id"],
         statement=candidate["statement"],
@@ -501,7 +502,7 @@ def promote_candidate(
     return misconception_id
 
 
-def _promotion_provenance(vault: LoadedVault, repository: Repository, candidate: dict) -> tuple[Any, Any]:
+def _promotion_provenance(vault: LoadedVault, repository: Repository, candidate: dict, *, correction_statement=None) -> tuple[Any, Any]:
     """What a promoted belief's statement and correction were written from
     (diagnosis input provenance). The statement is the candidate's, copied:
     its record (a projected candidate's is its causal hypothesis's). The
@@ -526,6 +527,22 @@ def _promotion_provenance(vault: LoadedVault, repository: Repository, candidate:
         for source in facet.provenance.source_refs
     ]
     correction = WriteRecord(Inputs.of(topics=[candidate.get("learning_object_id")], sources=refs))
+    from learnloop.diagnosis.copy_capture import capture_copy
+
+    statement = capture_copy(repository, vault, owner_id=f"promotion:{candidate_id}",
+                             text=str(candidate.get("statement") or ""), record=statement, refs=[ref])
+    from learnloop import input_capture
+
+    if input_capture.enabled(vault):
+        from learnloop.diagnosis.copy_capture import capture_authored
+
+        if correction_statement is None:
+            correction_statement, _ = _authored_correction(vault, candidate.get("target_facet"), candidate.get("confused_with_facet"))
+        facets = [vault.evidence_facets[vault.canonical_facet_id(facet)] for facet in dict.fromkeys(
+            filter(None, (candidate.get("target_facet"), candidate.get("confused_with_facet"))))
+            if vault.canonical_facet_id(facet) in vault.evidence_facets]
+        correction = capture_authored(repository, vault, owner_id=f"promotion:{candidate_id}",
+                                      text=correction_statement, record=correction, facets=facets)
     return statement, correction
 
 

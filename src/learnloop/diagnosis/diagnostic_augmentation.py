@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Mapping, Sequence
 
 from learnloop.clock import Clock
+from learnloop.attempts.input_capture import grade_request
 from learnloop.attempts.ai_contracts import (
     GRADING_PROMPT_VERSION,
     GradingContext,
@@ -433,6 +434,7 @@ def run_diagnosis_samples(
     context: GradingContext,
     *,
     sample_count: int = DEFAULT_DIAGNOSIS_SAMPLES,
+    captured_prompt: str | None = None,
 ) -> DiagnosisConsensus:
     """C3 k independent calls, modal answer, and a disagreement cause set.
 
@@ -445,7 +447,8 @@ def run_diagnosis_samples(
     if sample_count < 1:
         raise ValueError("diagnostic sample_count must be >= 1")
     if sample_count == 1:
-        only = _sample(request_grading_proposal(client, context), 0)
+        only = _sample(request_grading_proposal(client, context,
+                                               **({"captured_prompt": captured_prompt} if captured_prompt is not None else {})), 0)
         return DiagnosisConsensus(
             proposal=only.proposal,
             sample_count=1,
@@ -456,7 +459,8 @@ def run_diagnosis_samples(
             winner_votes=1,
         )
     samples = tuple(
-        _sample(request_grading_proposal(client, context), index)
+        _sample(request_grading_proposal(client, context,
+                                         **({"captured_prompt": captured_prompt} if captured_prompt is not None else {})), index)
         for index in range(sample_count)
     )
     counts = Counter(sample.fingerprint for sample in samples)
@@ -908,12 +912,15 @@ def run_planted_diagnostic_evaluation(
                     trace, base.expected_answer
                 ),
             )
-            consensus = run_diagnosis_samples(
-                diagnostician_client, context, sample_count=sample_count
-            )
-            results.append(
-                _case_result(case, consensus.proposal, consensus)
-            )
+            with grade_request(vault, repository, context, request_id=synthetic_id, clock=clock) as captured:
+                consensus = run_diagnosis_samples(
+                    diagnostician_client, context, sample_count=sample_count,
+                    **({"captured_prompt": captured.request} if captured else {}),
+                )
+            result = _case_result(case, consensus.proposal, consensus)
+            if captured is not None:
+                result["system_snapshot"]["input_capture_id"] = captured.capture_id
+            results.append(result)
 
     metrics = _eval_metrics(results)
     metrics["counts_for_decisions"] = status == "licensed"

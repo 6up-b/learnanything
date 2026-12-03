@@ -507,7 +507,7 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
             # The receipt records the output allowance this request is sent
             # with: the budget its prompt states, the route taking no cap.
             with model_call(self, purpose="responses_request", prompt=body.get("input"),
-                            schema=body.get("text"), budget=budget) as receipt:
+                            schema=body.get("text"), budget=budget, capture_payload=body) as receipt:
                 try:
                     stream_limits = {"idle_timeout": deadline.idle_seconds} if deadline.idle_seconds is not None else {}
                     result = stream.send(body, access_token=token, timeout=remaining, on_event=_OutputPieces(),

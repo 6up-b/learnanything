@@ -674,8 +674,13 @@ def _create(
         with repository.connection() as connection:
             provenance = drafter_record(connection, vault, text, reading, subject_id=subject_id,
                                         shown_concept_titles=context["concepts_in_subject"])
+        from learnloop.diagnosis.text_gaps.capture import dispatch_requests, draft_request
+
+        captured = draft_request(vault, text, reading, context, provenance)
         try:
-            draft = draft_prerequisite(budget, drafter, context)
+            with dispatch_requests(captured) as dispatched:
+                draft = draft_prerequisite(budget, drafter, context,
+                                          **({"captured_prompt": captured.request} if captured else {}))
         except (SpendLimitExceeded, AIInterrupted) as exc:
             raise ReadingDeferred(f"draft refused: {exc}", spend=True) from exc
         except Exception as exc:  # noqa: BLE001
@@ -686,14 +691,19 @@ def _create(
         created = {**actions.creation_ids(text, draft, dependent_lo=text.anchor), "subject_id": subject_id,
                    "draft": draft.model_dump(mode="json"), "detail": detail,
                    "provenance": provenance.as_json()}
+        if captured is not None:
+            created["capture_id"] = dispatched.capture_id
         checkpoint(created=created)
     if not created.get("edge_status"):
-        written = actions.write_created_prerequisite(
-            root, repository, draft=PrerequisiteDraft.model_validate(created["draft"]),
-            subject_id=str(created["subject_id"]), concept_id=str(created["concept_id"]),
-            learning_object_id=str(created["learning_object_id"]), edge_id=created.get("edge_id"),
-            dependent_lo=text.anchor, text=text, clock=clock,
-        )
+        from learnloop.diagnosis.text_gaps.capture import draft_publication
+
+        with draft_publication(created, root=root):
+            written = actions.write_created_prerequisite(
+                root, repository, draft=PrerequisiteDraft.model_validate(created["draft"]),
+                subject_id=str(created["subject_id"]), concept_id=str(created["concept_id"]),
+                learning_object_id=str(created["learning_object_id"]), edge_id=created.get("edge_id"),
+                dependent_lo=text.anchor, text=text, clock=clock,
+            )
         created.update(written)
         checkpoint(created=created)
     subject_id = str(created["subject_id"])
@@ -704,6 +714,7 @@ def _create(
         detail={**detail, "edge": created.get("edge_status") or "no_asking_learning_object",
                 "draft": created.get("draft")},
         created_provenance=created.get("provenance"),
+        created_capture_id=created.get("capture_id"),
     )
     if "seed" in created:
         outcome.seed_practice_item_id, outcome.seed_status = created["seed"]
@@ -962,6 +973,13 @@ def process_learner_text(
                                algorithm_version=vault.config.algorithms.algorithm_version)
         if gate is not None:
             gate.check("writing the gap")
+        if outcome.created_capture_id:
+            from learnloop.diagnosis.text_gaps.capture import validate_reference
+            from learnloop.diagnosis.text_gaps.contract import DRAFT_PURPOSE
+
+            validate_reference(repository.connection(), outcome.created_capture_id,
+                               owner_id=capture_owner_id or text.subject_key,
+                               algorithm_version=vault.config.algorithms.algorithm_version, purpose=DRAFT_PURPOSE)
 
     return _log(root, repository, text, outcome, reading=reading, decider=decider, chooser=chooser, kind=kind,
                 budget=budget, now_iso=now_iso, clock=clock, before_write=before_write)
@@ -980,6 +998,9 @@ def _read_and_act(
         return (actions.ActionOutcome("none", detail={"reason": "quoted_by_learner"}), None,
                 DeciderKind("disabled", error="quoted by the learner: not read"),
                 str(vault.config.learner_text_gaps.chooser), "none")
+    from learnloop.diagnosis.text_gaps.capture import repair_checkpoint
+
+    repair_checkpoint(vault, text, state, checkpoint)
     reading, decider, chooser, kind = _decide(
         repository, text, vault, budget=budget, clients=clients, progress=state, checkpoint=checkpoint,
     )
@@ -1131,7 +1152,7 @@ def _record_written_texts(connection: Any, vault: LoadedVault, text: LearnerText
                                                "provenance)"))
         record_text_write(connection, kind="learning_object", record_id=str(created),
                           text=vault.learning_objects[str(created)].title, writer="prerequisite_drafter",
-                          record=drafted, clock=clock)
+                          record=drafted, capture_id=outcome.created_capture_id, clock=clock)
         seeded = outcome.seed_practice_item_id
         item = vault.practice_items.get(str(seeded)) if seeded else None
         if item is not None:

@@ -150,7 +150,7 @@ def test_predecessor_worker_does_not_capture_or_change_checkpoint_shape(tmp_path
 def test_capture_failure_prevents_reader_dispatch(tmp_path, monkeypatch):
     root, repository = _vault(tmp_path)
     monkeypatch.setattr(capture, "enabled", lambda vault: True)
-    from learnloop.diagnosis import input_capture
+    from learnloop import input_capture
 
     def fail_insert(*args, **kwargs):
         raise RuntimeError("capture persistence refused")
@@ -201,3 +201,48 @@ def test_candidate_and_gap_roll_back_together_but_keep_the_paid_reading_capture(
         assert connection.execute("SELECT count(*) FROM misconception_candidates").fetchone()[0] == 1
         assert connection.execute("SELECT count(*) FROM diagnosis_input_captures").fetchone()[0] == 1
         assert connection.execute("SELECT capture_id FROM text_write_provenance").fetchone()[0] == frozen_id
+
+
+def test_stale_checkpoint_is_reread_as_a_recorded_live_repair(tmp_path, monkeypatch):
+    root, repository = _vault(tmp_path)
+    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    source = _StuckSource(stuck=True)
+    enqueue(repository, source_kind="stuck_answer", source_id="stuck")
+    original = pipeline._log
+
+    def interrupted(*args, **kwargs):
+        raise RuntimeError("publication interrupted")
+
+    monkeypatch.setattr(pipeline, "_log", interrupted)
+    client = GapLLMFake(reading=BELIEF)
+    first = process_next_gap_job(root, repository, owner="first", clients=_clients(client), clock=_at(1), stuck_source=source)
+    assert first.state == "retry_later"
+    job = _jobs(repository)[0]
+    with repository.atomic(), repository.connection() as connection:
+        frozen = input_captures.require(connection, job["payload"]["reading"]["capture_id"])
+        from dataclasses import asdict
+
+        values = asdict(frozen)
+        for key in ("id", "semantic_hash", "capture_version"):
+            values.pop(key)
+        for key in ("cutoff", "fragments", "dependencies", "rendering"):
+            values[key] = json.loads(values.pop(f"{key}_json"))
+        values.pop("record_json")
+        values["record"] = frozen.record
+        values["algorithm_version"] = "older-algorithm"
+        stale = input_captures.Capture.build(**values)
+        input_captures.insert(connection, stale, recorded_at="then")
+        payload = job["payload"]
+        payload["reading"]["capture_id"] = stale.id
+        payload["decided"]["reading"]["capture_id"] = stale.id
+        connection.execute("UPDATE learner_text_gap_jobs SET payload_json = ? WHERE id = ?", (json.dumps(payload), job["id"]))
+    monkeypatch.setattr(pipeline, "_log", original)
+    result = process_next_gap_job(root, repository, owner="second", clients=_clients(client), clock=_at(10), stuck_source=source)
+    assert result.state == "done"
+    assert [purpose for purpose, _ in client.calls].count("learner_gap_reading") == 2
+    payload = _jobs(repository)[0]["payload"]
+    assert payload["capture_repairs"][0]["replaced_capture_id"] == stale.id
+    assert payload["reading"]["capture_id"] != stale.id
+    with repository.connection() as connection:
+        assert input_captures.require(connection, stale.id) == stale
+        assert connection.execute("SELECT capture_id FROM text_write_provenance WHERE kind = 'candidate'").fetchone()[0] == payload["reading"]["capture_id"]

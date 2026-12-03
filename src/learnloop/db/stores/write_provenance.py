@@ -305,6 +305,37 @@ class StoredRecord:
     writers: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class CapturedWriteRecord(WriteRecord):
+    """A live producer's reference and ownership check, consumed at insertion."""
+    capture_id: str | None = None
+    guard: Any = None
+    capture_selection: list[dict[str, Any]] | None = None
+
+
+def carry_captures(connection: Any, kind: str, record_id: str, record: WriteRecord) -> WriteRecord:
+    """Carry exact source references when every origin row has frozen evidence."""
+    if not _table(connection, "diagnosis_input_captures"):
+        return record
+    from learnloop.db.stores.input_captures import REFERENCE_VERSION, require
+
+    rows = connection.execute(
+        "SELECT provenance_version, capture_id, capture_selection_json FROM text_write_provenance "
+        "WHERE kind = ? AND record_id = ? ORDER BY created_at, id", (kind, record_id),
+    ).fetchall()
+    if not rows or any(row[0] != REFERENCE_VERSION for row in rows):
+        return record
+    selections = []
+    for _, capture_id, selection_json in rows:
+        if capture_id:
+            frozen = require(connection, capture_id)
+            selections.append({"capture_id": capture_id,
+                               "fragments": [fragment["id"] for fragment in json.loads(frozen.fragments_json)]})
+        selections.extend(json.loads(selection_json or "[]"))
+    return CapturedWriteRecord(record.inputs, record.complete, record.missing, record.derived_from,
+                               capture_selection=selections)
+
+
 def record_text_write(
     connection: Any,
     *,
@@ -324,6 +355,11 @@ def record_text_write(
 
     if kind not in KINDS:
         raise ValueError(f"unknown write-provenance kind {kind!r}")
+    if isinstance(record, CapturedWriteRecord):
+        if record.guard is not None:
+            record.guard()
+        capture_id = capture_id or record.capture_id
+        capture_selection = capture_selection or record.capture_selection
     if not record_id:
         raise ValueError("a write-provenance record needs the id of what was written")
     if not _table(connection, "text_write_provenance"):
@@ -568,7 +604,7 @@ def grading_record(connection: Any, attempt_id: str) -> WriteRecord:
 
 
 def record_grading(connection: Any, *, attempt_id: str, writer: str, shown_history: Iterable[Any] = (),
-                   clock: Clock | None = None) -> str | None:
+                   clock: Clock | None = None, capture_id: str | None = None) -> str | None:
     """Record one grading of ``attempt_id`` in the grading's own transaction
     (call it on that transaction's connection, after the grade is written so
     its contract is pinned)."""
@@ -576,7 +612,7 @@ def record_grading(connection: Any, *, attempt_id: str, writer: str, shown_histo
     return record_text_write(
         connection, kind=GRADING, record_id=str(attempt_id), text=None, writer=writer,
         record=WriteRecord(grading_inputs(connection, str(attempt_id), shown_history=shown_history)),
-        clock=clock,
+        clock=clock, capture_id=capture_id,
     )
 
 
