@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/learnerText.ts](../../../../../../apps/learnloop-tauri/src/fixtures/learnerText.ts) |
-| Source lines | 90 |
+| Source lines | 94 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/_area|TypeScript/fixtures]] |
 | Refactor status | `ACTIVE` |
@@ -54,25 +54,25 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const SRC = join(__dirname, "..")` — const, line 9
-- `export function files(path: string): string[]` — function, line 12
-- `export function withoutComments(source: string): string` — function, line 19
-- `export function learnerText(source: string): Array<` — function, line 60
+- `export const SRC = join(__dirname, "..")` — const, line 13
+- `export function files(path: string): string[]` — function, line 16
+- `export function withoutComments(source: string): string` — function, line 23
+- `export function learnerText(source: string): Array<` — function, line 64
 
 ## Internal implementation anchors
 
-- `const full = join(SRC, path)` — const, line 13
-- `let out = ""` — let, line 20
-- `let i = 0` — let, line 21
-- `let quote: string | null = null` — let, line 22
-- `const ch = source[i]` — const, line 24
-- `const end = source.indexOf("*/", i + 2)` — const, line 47
-- `const body = source.slice(i, end < 0 ? source.length : end + 2)` — const, line 48
-- `const code = withoutComments(source)` — const, line 61
-- `const lineAt = (offset: number)` — const, line 62
-- `const out: Array<` — const, line 63
-- `const text = (match[1] ?? match[2] ?? match[3] ?? "").replace(/\$\` — const, line 65
-- `const before = code.slice(Math.max(0, (match.index ?? 0) - 24), match.index)` — const, line 66
+- `const full = join(SRC, path)` — const, line 17
+- `let out = ""` — let, line 24
+- `let i = 0` — let, line 25
+- `let quote: string | null = null` — let, line 26
+- `const ch = source[i]` — const, line 28
+- `const end = source.indexOf("*/", i + 2)` — const, line 51
+- `const body = source.slice(i, end < 0 ? source.length : end + 2)` — const, line 52
+- `const code = withoutComments(source)` — const, line 65
+- `const lineAt = (offset: number)` — const, line 66
+- `const out: Array<` — const, line 67
+- `const text = (match[1] ?? match[2] ?? match[3] ?? "").replace(/\$\` — const, line 69
+- `const before = code.slice(Math.max(0, (match.index ?? 0) - 24), match.index)` — const, line 70
 
 ## Who imports or calls it
 
