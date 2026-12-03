@@ -3144,8 +3144,9 @@ def _waiting_turn_line(repo, import_job: Mapping[str, Any]) -> dict[str, Any] | 
 
 
 def _budget_used_line(details: str | None = None) -> dict[str, Any]:
-    return _line("Paused — today's AI budget is used", "quiet", ("open_settings", "Raise it"),
-                 details or "Or wait until tomorrow.")
+    # Settings shows the limit but cannot change it, so the action says what it opens.
+    return _line("Paused — today's AI budget is used", "quiet", ("open_settings", "See the limit"),
+                 details or "It starts again tomorrow.")
 
 
 def source_status_line(repo, vault, source_id: str | None, *, batch_id: str | None = None) -> dict[str, Any] | None:

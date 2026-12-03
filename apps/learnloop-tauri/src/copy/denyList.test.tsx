@@ -130,7 +130,7 @@ const LINES: SourceStatusLineDto[] = [
   { text: "Transcribing this recording sends it to an online service", tone: "quiet", action: { kind: "allow_upload", label: "OK" }, details: null },
   { text: "Reading this PDF sends the whole file to your AI", tone: "quiet", action: { kind: "allow_upload", label: "OK" }, details: null },
   { text: "Never sent to an AI — this recording can't be read here", tone: "quiet", action: null, details: null },
-  { text: "Paused — today's AI budget is used", tone: "quiet", action: { kind: "open_settings", label: "Raise it" }, details: null },
+  { text: "Paused — today's AI budget is used", tone: "quiet", action: { kind: "open_settings", label: "See the limit" }, details: null },
   { text: "Questions for Ch. 3 would cost more than expected", tone: "quiet", action: { kind: "build_now", label: "Build them" }, details: null },
   // Usability round 1 (U7): a scan, with and without text recognition installed.
   { text: "This PDF is a scan", tone: "quiet", action: { kind: "text_recognition", label: "Read it with text recognition" }, details: null },

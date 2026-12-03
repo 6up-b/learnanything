@@ -160,6 +160,8 @@ export interface SettingsIngestDto {
   /** The engines ("auto" resolved through the vault) under which an import with a page range is refused. */
   pdfEnginesRefusingPageRanges: PdfEngine[];
   providerLimits: IngestProviderLimitsDto;
+  /** `[ingest.cost_pause]`, read-only: the daily spending limit (null: none) and the cost above which a build asks first. */
+  costPause?: { dailyCapUsd: number | null; thresholdUsd: number };
 }
 
 // One judgment route (router spec §6.2): who would receive learner text and

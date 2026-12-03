@@ -136,7 +136,7 @@ def test_f2_build_them_never_passes_the_daily_cap(tmp_path):
     assert _build_batches(repo) == [] and calls.inventory_calls == 0
     line = source_status_line(repo, load_vault(root), item["source_id"])
     assert line["text"] == "Paused — today's AI budget is used"
-    assert line["action"] == {"kind": "open_settings", "label": "Raise it"}
+    assert line["action"] == {"kind": "open_settings", "label": "See the limit"}
 
 
 def test_f2_todays_spending_is_what_model_calls_cost_not_planner_estimates(tmp_path):
@@ -179,7 +179,7 @@ def test_f2_each_paid_job_is_admitted_at_the_route_it_really_uses(tmp_path):
     assert inventory["error"]["details"]["reason"] == "daily_cap"
     line = source_status_line(repo, load_vault(root), item["source_id"])
     assert line["text"] == "Paused — today's AI budget is used"
-    assert line["action"] == {"kind": "open_settings", "label": "Raise it"}
+    assert line["action"] == {"kind": "open_settings", "label": "See the limit"}
 
 
 def test_f2_no_per_build_cap_by_default(tmp_path):
@@ -646,7 +646,7 @@ def test_f2_rereview_a_json_repair_is_admitted_like_any_paid_request(tmp_path, m
     assert inventory["error"]["code"] == "spend_paused"
     assert inventory["error"]["details"]["reason"] == "daily_cap"
     line = source_status_line(repo, load_vault(root), item["source_id"])
-    assert line["action"] == {"kind": "open_settings", "label": "Raise it"}
+    assert line["action"] == {"kind": "open_settings", "label": "See the limit"}
 
 
 def test_f2_rereview_every_physical_attempt_is_admitted_retries_and_repairs_included(monkeypatch):
