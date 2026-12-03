@@ -4,7 +4,7 @@ From its serve to its answer the check is an ordinary item file, so every door t
 it. One decision governs them (``followup_serve.delayed_access``): tutor Q&A refuses it before building any context,
 adaptive difficulty's protection withholds it from every AD model input (feature audit, forecasts, serve inputs),
 and every sidecar method that takes an item id refuses it unless it is the item door itself or a step of answering
-it that shows and sends nothing (``learnloop_sidecar.serving.delayed_check_refusal``). Once answered, all of them
+it that shows and sends nothing (``learnloop_sidecar.delayed_check_doors``). Once answered, all of them
 see it again.
 """
 
@@ -164,7 +164,7 @@ def test_once_answered_the_tutor_and_ad_see_it_again(withheld):
     assert LD.ANSWERED == LD.state(lesson.repository, lesson.check())["state"]
 
 
-#: The methods reviewed as open to a withheld delayed check (each says why in ``serving``). A method added to either
+#: The methods reviewed as open to a withheld delayed check (each says why in ``delayed_check_doors``). A method added to either
 #: set changes this listing: a door that would show the check or send it to a model must not be added.
 REVIEWED_OPEN = {
     "acknowledge_practice_submission", "get_practice_item", "get_probe_contract", "get_tutor_transcript",
@@ -178,10 +178,10 @@ REVIEWED_OPENED = {"workbench.bind", "workbench.open"}
 
 def test_every_method_that_takes_an_item_is_refused_a_withheld_check_unless_reviewed(withheld):
     import learnloop_sidecar.handlers  # noqa: F401 - registers every method
-    from learnloop_sidecar.registry import ITEM_ID_FIELDS, METHOD_REGISTRY
-    from learnloop_sidecar.serving import (
-        DELAYED_CHECK_OPEN_METHODS, DELAYED_CHECK_OPENED_METHODS, delayed_check_refusal,
+    from learnloop_sidecar.delayed_check_doors import (
+        DELAYED_CHECK_OPEN_METHODS, DELAYED_CHECK_OPENED_METHODS, ITEM_ID_FIELDS, delayed_check_refusal,
     )
+    from learnloop_sidecar.registry import METHOD_REGISTRY
 
     lesson, check, state = withheld
     assert set(DELAYED_CHECK_OPEN_METHODS) == REVIEWED_OPEN
