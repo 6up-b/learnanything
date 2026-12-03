@@ -42,7 +42,7 @@ it("turns Don't know into I'm stuck: one tap, then an empty answer may be commit
   expect(commit.disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "I'm stuck" }));
   expect(box.getAttribute("placeholder")).toBe(STUCK);
-  expect(screen.getByRole("status", { name: "stuck prompt" }).textContent).toContain(STUCK);
+  expect(screen.getByRole("status", { name: "what you're stuck on" }).textContent).toContain(STUCK);
   expect(commit.disabled).toBe(false);
   await act(async () => { fireEvent.click(commit); });
   await waitFor(() => expect(api.submitAttempt).toHaveBeenCalledOnce());

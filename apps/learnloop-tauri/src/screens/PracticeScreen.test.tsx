@@ -274,7 +274,7 @@ it("offers I'm stuck, and an empty stuck answer submits at once with no self-gra
   fireEvent.click(screen.getByRole("button", { name: /I'm stuck/ }));
   // One tap: the same answer box, now asking for what they can write.
   expect(answer.getAttribute("placeholder")).toBe(STUCK);
-  expect(screen.getByRole("status", { name: "stuck prompt" }).textContent).toContain(STUCK);
+  expect(screen.getByRole("status", { name: "what you're stuck on" }).textContent).toContain(STUCK);
   expect(api.submitAttempt).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
   await waitFor(() => expect(api.submitAttempt).toHaveBeenCalledOnce());
@@ -348,7 +348,7 @@ it("offers I'm stuck inside a diagnostic check, keeping the measurement attempt 
   await screen.findByText("Diagnostic check");
   fireEvent.click(screen.getByRole("button", { name: /I'm stuck/ }));
   // Feedback is deferred in a check, so the prompt promises none.
-  const banner = screen.getByRole("status", { name: "stuck prompt" }).textContent ?? "";
+  const banner = screen.getByRole("status", { name: "what you're stuck on" }).textContent ?? "";
   expect(banner).toContain("An empty answer is fine.");
   expect(banner).not.toContain("feedback");
   fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
@@ -422,7 +422,7 @@ it("reopens a restored stuck draft in stuck mode and submits it as a stuck answe
   const answer = await screen.findByRole("textbox", { name: "answer" });
   await waitFor(() => expect(api.getProbeContract).toHaveBeenCalled());
   expect(answer.getAttribute("placeholder")).toBe(STUCK);
-  expect(screen.getByRole("status", { name: "stuck prompt" })).toBeTruthy();
+  expect(screen.getByRole("status", { name: "what you're stuck on" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
   await waitFor(() => expect(api.submitAttempt).toHaveBeenCalledWith(expect.objectContaining({
     answerMd: "Why is V transposed?", declaredStuck: true, submissionId: "stuck-draft-1"

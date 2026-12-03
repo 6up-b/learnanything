@@ -50,7 +50,7 @@ it("opens a reading step in the reader at its section's first span", () => {
 
 it("names what Next will do under the plan", () => {
   expect(nextPlanKeyLabel(false, ITEM)).toBe("next: Eigenvalues");
-  expect(nextPlanKeyLabel(false, { ...ITEM, boundary: true })).toBe("next block");
+  expect(nextPlanKeyLabel(false, { ...ITEM, boundary: true })).toBe("next in today's plan");
   expect(nextPlanKeyLabel(false, READING)).toBe("next: continue reading §3.2");
   expect(nextPlanKeyLabel(false, { kind: "done", planId: "p", status: "complete", stopReason: null })).toBe("today's plan is done");
   expect(nextPlanKeyLabel(true, ITEM)).toBe("opening next…");

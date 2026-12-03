@@ -2137,7 +2137,7 @@ export function PracticeScreen({
               </div>
             ) : null}
             {stuck ? (
-              <div className="hint-banner" role="status" aria-label="stuck prompt" style={{ borderColor: COLOR.amber }}>
+              <div className="hint-banner" role="status" aria-label="what you're stuck on" style={{ borderColor: COLOR.amber }}>
                 <Pill tone="amber">I'm stuck</Pill> {STUCK_PROMPT_TEXT}.{" "}
                 <Faint>
                   {probeActive

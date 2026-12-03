@@ -331,7 +331,7 @@ export function DialogueProbePanel({
               disabled={phase === "submitting"}
             />
             {stuck ? (
-              <div role="status" aria-label="stuck prompt" style={{ marginTop: 6, fontSize: 12 }}>
+              <div role="status" aria-label="what you're stuck on" style={{ marginTop: 6, fontSize: 12 }}>
                 <Pill tone="amber">I'm stuck</Pill> {STUCK_PROMPT_TEXT}. <Faint>An empty answer is fine.</Faint>
               </div>
             ) : null}

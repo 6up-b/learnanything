@@ -202,6 +202,6 @@ export function nextPlanKeyLabel(
   // Teacher TE3b: a lesson offer's block (its card is on Today).
   if (step.kind === "lesson_offer") return `next: a lesson you could take on ${step.offer.suggestion.title}`;
   if (step.kind === "question_in_progress") return "next";
-  if (step.boundary) return "next block";
+  if (step.boundary) return "next in today's plan";
   return `next: ${(step as PlanItemStepDto).learningObjectTitle ?? "next item"}`;
 }
