@@ -1,4 +1,4 @@
-"""A parsed empty teach-back summary is not reusable learner context."""
+"""A teach-back summary with the learner's words owes a point or quote: asked once more, then saved as before."""
 
 import json
 from types import SimpleNamespace
@@ -24,7 +24,7 @@ def test_empty_summary_is_corrected_before_saving(tmp_path, bad):
     assert [row["status"] for row in roots] == ["failed", "completed"]
     assert roots[0]["error_type"] == "ContractRejected"
     assert roots[0]["output_text"] == bad.model_dump_json()
-    assert fake.requests[1].prompt == correction_prompt(fake.requests[0].prompt, tb.SUMMARY_CONTRACT[0])
+    assert fake.requests[1].prompt == correction_prompt(fake.requests[0].prompt, tb.summary_contract(TRANSCRIPT)[0])
     assert recovery_note(roots[1]["budget_json"]) == {
         "request_key": key, "failed": "summary_content", "ordinal": 1,
     }
@@ -38,12 +38,16 @@ def test_empty_summary_is_corrected_before_saving(tmp_path, bad):
     assert len(fake.requests) == 2
 
 
-def test_saved_empty_summary_is_not_reused(tmp_path):
+def test_a_saved_empty_summary_is_reused_free(tmp_path):
     env, runtime, fake, attempt, key = summary_case(tmp_path, GOOD)
     env.repository.save_model_checkpoint(key, purpose=tb.PURPOSE, result=answer().model_dump())
-    result = tb.summarize(env.vault, env.repository, attempt, runtime=runtime)
-    assert len(fake.requests) == 1
-    assert result["learner_words"] == GOOD.learner_words
+    assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
+    assert fake.requests == [] and receipts(env) == []
+    assert env.repository.model_checkpoint(key)["result"] == answer().model_dump()
+
+
+def empty_saved(env, key, result):
+    assert all(result[name] == [] for name in tb.TeachBackSummary.model_fields)
     assert env.repository.model_checkpoint(key)["result"] == result
 
 
@@ -63,13 +67,28 @@ def test_one_nonempty_list_is_valid_and_first_request_keeps_its_identity(tmp_pat
     assert env.repository.model_checkpoint(key)["result"] == result
 
 
-def test_two_empty_answers_do_not_save_or_send_a_third(tmp_path):
-    env, runtime, fake, attempt, key = summary_case(tmp_path, answer(), answer(), GOOD)
-    assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
+def test_two_empty_answers_save_the_clipped_empty_summary_without_a_third_send(tmp_path):
+    bad = answer(learner_words=[" \t\n"])
+    env, runtime, fake, attempt, key = summary_case(tmp_path, answer(), bad, GOOD)
+    empty_saved(env, key, tb.summarize(env.vault, env.repository, attempt, runtime=runtime))
     assert len(fake.requests) == 2 and fake.answers == [GOOD]
-    assert env.repository.model_checkpoint(key) is None
     roots = [row for row in receipts(env) if row["parent_call_id"] is None]
     assert [row["error_type"] for row in roots] == ["ContractRejected", "ContractRejected"]
+    assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
+    assert len(fake.requests) == 2
+
+
+def test_a_dialogue_without_the_learners_words_may_have_an_empty_summary(tmp_path):
+    env, runtime, fake, attempt, key = summary_case(tmp_path, answer(), GOOD)
+    silent = ("# Teach-back transcript\n\n## Opening explanation\n\n\n\n## Follow-up 1\n\n"
+              "**Student asked:** Why?\n\n*(no answer recorded)*\n")
+    assert not tb.learner_spoke(silent) and tb.learner_spoke(TRANSCRIPT)
+    with env.repository.connection() as connection:
+        connection.execute("UPDATE practice_attempts SET learner_answer_md=? WHERE id=?", (silent, attempt))
+        connection.commit()
+    empty_saved(env, key, tb.summarize(env.vault, env.repository, attempt, runtime=runtime))
+    assert len(fake.requests) == 1
+    assert all(row["status"] == "completed" for row in receipts(env))
 
 
 def test_points_outside_the_display_limits_do_not_make_an_empty_summary_usable(tmp_path):
@@ -80,11 +99,16 @@ def test_points_outside_the_display_limits_do_not_make_an_empty_summary_usable(t
 
 
 @pytest.mark.parametrize("error", [AIInvalidOutput("bad JSON"), AIProviderUnavailable("offline"), AIInterrupted("cancelled")])
-def test_failed_correction_uses_existing_no_summary_path(tmp_path, error):
+def test_a_failed_correction_leaves_the_first_answer(tmp_path, error):
+    # The correction was the only new request: its failure ends where the first answer did before it existed (saved,
+    # clipped), except a cancellation, which is the caller's own stop.
     env, runtime, fake, attempt, key = summary_case(tmp_path, answer(), error, GOOD)
-    assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
+    result = tb.summarize(env.vault, env.repository, attempt, runtime=runtime)
     assert len(fake.requests) == 2 and fake.answers == [GOOD]
-    assert env.repository.model_checkpoint(key) is None
+    if isinstance(error, AIInterrupted):
+        assert result is None and env.repository.model_checkpoint(key) is None
+    else:
+        empty_saved(env, key, result)
     roots = [row for row in receipts(env) if row["parent_call_id"] is None]
     assert roots[-1]["error_type"] == type(error).__name__
     assert roots[-1]["status"] == ("interrupted" if isinstance(error, AIInterrupted) else "failed")
@@ -96,9 +120,8 @@ def test_daily_budget_refuses_correction_before_physical_send(tmp_path):
         after_send=lambda: report_call_usage({"cost": 0.001}),
     )
     fake.estimated_cost = lambda tokens: 0.001
-    assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
+    empty_saved(env, key, tb.summarize(env.vault, env.repository, attempt, runtime=runtime))
     assert len(fake.requests) == 1 and fake.answers == [GOOD]
-    assert env.repository.model_checkpoint(key) is None
     physical = [row for row in receipts(env) if row["parent_call_id"] is not None]
     assert len(physical) == 1 and physical[0]["cost"] == 0.001
     roots = [row for row in receipts(env) if row["parent_call_id"] is None]
@@ -118,7 +141,7 @@ def test_correction_uses_one_deadline(tmp_path, monkeypatch, elapsed):
         assert result["learner_words"] == GOOD.learner_words
         assert fake.requests[1].timeout_seconds == tb.TIMEOUT_SECONDS - elapsed
     else:
-        assert result is None and env.repository.model_checkpoint(key) is None
+        empty_saved(env, key, result)
         assert len(fake.requests) == 1
 
 
@@ -135,7 +158,7 @@ def test_regrade_between_requests_refuses_recovery(tmp_path):
     assert len(fake.requests) == 1 and env.repository.model_checkpoint(key) is None
 
 
-def test_old_empty_summary_never_enters_the_card(tmp_path):
+def test_a_saved_empty_summary_enters_the_card_as_before(tmp_path):
     from learnloop.learner_protection import Withheld
 
     env, runtime, fake, attempt, key = summary_case(tmp_path, GOOD)
@@ -143,8 +166,9 @@ def test_old_empty_summary_never_enters_the_card(tmp_path):
     env.repository.discard_model_checkpoint(key, result=saved)
     env.repository.save_model_checkpoint(key, purpose=tb.PURPOSE, result={**saved, **answer().model_dump()})
     with env.repository.connection() as connection:
-        assert tb.summaries_for(connection, ["lo_m1"], before="2026-10-12T00:00:00Z",
-                                withheld=Withheld(), titles={"lo_m1": "Bases"}) == []
+        [shown] = tb.summaries_for(connection, ["lo_m1"], before="2026-10-12T00:00:00Z",
+                                   withheld=Withheld(), titles={"lo_m1": "Bases"})
+    assert shown["attempt_id"] == attempt
     assert len(fake.requests) == 1
 
 
@@ -171,9 +195,9 @@ def test_correction_reservation_includes_the_suffix(tmp_path):
         return tokens / 1000
 
     fake.estimated_cost = estimate
-    assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
+    empty_saved(env, key, tb.summarize(env.vault, env.repository, attempt, runtime=runtime))
     assert estimates[0] == original_tokens and estimates[1] > original_tokens
-    assert len(fake.requests) == 1 and env.repository.model_checkpoint(key) is None
+    assert len(fake.requests) == 1
 
 
 @pytest.mark.parametrize("cap,expected", [(5.0, 4), (0.025, 2)])
@@ -199,7 +223,7 @@ def test_schema_repairs_have_their_own_rule_inside_the_same_guard(tmp_path, monk
         assert tb.summarize(env.vault, env.repository, attempt, runtime=runtime) is None
         assert len(sdk.instances[0].requests) == 4
     else:
-        assert result is None and env.repository.model_checkpoint(key) is None
+        empty_saved(env, key, result)
     physical = [row for row in receipts(env) if row["parent_call_id"] is not None]
     assert len(physical) == expected
     assert all(row["status"] == "completed" and row["input_tokens"] == 10 and row["output_tokens"] == 5

@@ -1033,6 +1033,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_router_card_prints_a_decisions_stored_card`
   - `test_the_card_is_deterministic_for_the_same_ledger_and_instant`
   - `test_the_exam_predicate_failing_withholds_every_question_and_answer`
+- [tests/test_router_contract_decisions.py](../../../../../../tests/test_router_contract_decisions.py) — direct import
 - [tests/test_router_failure_records.py](../../../../../../tests/test_router_failure_records.py) — direct import
   - `test_a_chooser_crash_writes_a_fallback_record_with_the_error_and_each_models_answer`
   - `test_a_component_timeout_writes_a_model_answer_with_the_configured_wait`

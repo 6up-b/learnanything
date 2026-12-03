@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/projects/probes.py](../../../../../../src/learnloop/projects/probes.py) |
-| Source lines | 1214 |
+| Source lines | 1215 |
 | Owning package | [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -73,15 +73,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `diffs_awaiting_generation(store: ProjectStore, *, due_by: str | None=None, config: LearnLoopConfig | None=None, include_failed: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 591) — Diffs whose probes are not generated yet, optionally only those due by ``due_by``.
 - `plan_generation(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, diffs: list[dict[str, Any]]) -> list[PlannedCall]` ([source](../../../../../../src/learnloop/projects/probes.py), line 611) — The calls generation would make, from the stored bundles (no model calls).
 - `plan_for_bundle(bundle: dict[str, Any], *, repo_name: str, config: LearnLoopConfig) -> list[PlannedCall]` ([source](../../../../../../src/learnloop/projects/probes.py), line 638) — Every call a not-yet-generated bundle needs (also for not-yet-captured ones).
-- `generate_for_diff(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, routes: dict[str, ProjectRoute], diff: dict[str, Any], *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/projects/probes.py), line 859) — Run the remaining stages for one diff; returns its new probe status.
-- `generate_probes(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, routes: dict[str, ProjectRoute], diffs: list[dict[str, Any]], *, clock: Clock | None=None) -> GenerationReport` ([source](../../../../../../src/learnloop/projects/probes.py), line 883)
-- `probe_header(store: ProjectStore, probe: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 949) — What the owner sees with a due question: where it is from, never the answer.
-- `due_probes(store: ProjectStore, *, clock: Clock | None=None, repo_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 969)
-- `open_probe(store: ProjectStore, probe_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 982) — The question text of a due probe (the only way a question is rendered).
-- `record_response(store: ProjectStore, probe_id: str, *, kind: str, answer: str | None=None, declaration: str='unassisted', served_at: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 989)
-- `grade_responses(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, *, response_ids: list[str] | None=None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1042) — Blind-grade pending answers one at a time; failures stay pending to retry.
-- `contest_grade(store: ProjectStore, response_id: str, *, score: float, note: str='', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1132) — The owner's adjudication becomes the outcome of record; the grade is kept.
-- `reveal(store: ProjectStore, response: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1169) — After answering: the reference, its citations, and honest rationale labels.
+- `generate_for_diff(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, routes: dict[str, ProjectRoute], diff: dict[str, Any], *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/projects/probes.py), line 860) — Run the remaining stages for one diff; returns its new probe status.
+- `generate_probes(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, routes: dict[str, ProjectRoute], diffs: list[dict[str, Any]], *, clock: Clock | None=None) -> GenerationReport` ([source](../../../../../../src/learnloop/projects/probes.py), line 884)
+- `probe_header(store: ProjectStore, probe: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 950) — What the owner sees with a due question: where it is from, never the answer.
+- `due_probes(store: ProjectStore, *, clock: Clock | None=None, repo_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 970)
+- `open_probe(store: ProjectStore, probe_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 983) — The question text of a due probe (the only way a question is rendered).
+- `record_response(store: ProjectStore, probe_id: str, *, kind: str, answer: str | None=None, declaration: str='unassisted', served_at: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 990)
+- `grade_responses(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, *, response_ids: list[str] | None=None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1043) — Blind-grade pending answers one at a time; failures stay pending to retry.
+- `contest_grade(store: ProjectStore, response_id: str, *, score: float, note: str='', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1133) — The owner's adjudication becomes the outcome of record; the grade is kept.
+- `reveal(store: ProjectStore, response: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1170) — After answering: the reference, its citations, and honest rationale labels.
 
 ### Module constants
 
@@ -152,12 +152,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_clamp(score: float) -> float` ([source](../../../../../../src/learnloop/projects/probes.py), line 562)
 - `_plan_stages(authoring_input: int | None, candidates: int, closed_book: int, grading: int, *, config: LearnLoopConfig | None=None) -> list[PlannedCall]` ([source](../../../../../../src/learnloop/projects/probes.py), line 646)
 - `_author(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, route: ProjectRoute, diff: dict[str, Any], repo: dict[str, Any], clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 670)
-- `_closed_book(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, diff: dict[str, Any], probes: list[dict[str, Any]]) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 747)
-- `_closed_book_grades(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, diff: dict[str, Any], probes: list[dict[str, Any]], clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 796)
-- `_select(store: ProjectStore, config: LearnLoopConfig, diff: dict[str, Any], clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/projects/probes.py), line 848)
-- `_generate_all(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, routes: dict[str, ProjectRoute], diffs: list[dict[str, Any]], report: GenerationReport, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 910)
-- `_require_due(store: ProjectStore, probe_id: str, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 973)
-- `_grade_pending(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, pending: list[dict[str, Any]], clock: Clock | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1071)
+- `_closed_book(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, diff: dict[str, Any], probes: list[dict[str, Any]]) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 748)
+- `_closed_book_grades(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, diff: dict[str, Any], probes: list[dict[str, Any]], clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 797)
+- `_select(store: ProjectStore, config: LearnLoopConfig, diff: dict[str, Any], clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/projects/probes.py), line 849)
+- `_generate_all(store: ProjectStore, vault_root: Path, config: LearnLoopConfig, paid: PaidCalls, routes: dict[str, ProjectRoute], diffs: list[dict[str, Any]], report: GenerationReport, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/projects/probes.py), line 911)
+- `_require_due(store: ProjectStore, probe_id: str, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 974)
+- `_grade_pending(store: ProjectStore, paid: PaidCalls, route: ProjectRoute, pending: list[dict[str, Any]], clock: Clock | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/projects/probes.py), line 1072)
 
 ## Who imports or calls it
 

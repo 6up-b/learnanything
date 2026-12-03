@@ -38,8 +38,9 @@ import json
 import re
 from typing import Any, Generic, TypeVar
 
-from learnloop.ai.errors import AIInvalidOutput, AIOutputTruncated
+from learnloop.ai.errors import AIInterrupted, AIInvalidOutput, AIOutputTruncated, AIProviderUnavailable
 from learnloop.ai.execution import ModelCheckpoint, annotate_calls, content_key
+from learnloop.ai.spend import SpendLimitExceeded
 
 T = TypeVar("T")
 
@@ -140,14 +141,22 @@ class LastAnswer(Exception):
         self.answer = answer
 
 
+#: Why a call ended with a rejected answer in hand: its correction was spent, never sent for want of a slot or time,
+#: or failed (unparsed, cut off, unavailable or over budget). Before contracts that answer went on to the caller's own
+#: handling. A cancellation is the caller's own stop and is not among them.
+_ANSWER_IN_HAND = frozenset({"contract_failed", "recovery_refused", "deadline", "schema_failed", "correction_failed"})
+
+
 def last_answer_or(failure: Callable[["ContractFailure"], BaseException]) -> Callable[["ContractFailure"], BaseException]:
-    """``failure``, except that a spent correction with an answer in hand returns :class:`LastAnswer`."""
+    """``failure``, except that a call ending with a rejected answer in hand returns :class:`LastAnswer`, so the
+    caller's own handling takes that answer exactly as it took every answer before contracts."""
 
     def decide(info: "ContractFailure") -> BaseException:
-        if info.reason == "contract_failed" and info.answer is not None:
+        if info.reason in _ANSWER_IN_HAND and info.answer is not None:
             return LastAnswer(info.answer)
         return failure(info)
 
+    decide.hands_back = True  # type: ignore[attr-defined]
     return decide
 
 
@@ -189,7 +198,8 @@ class RecoveryAllowance:
     authorization. ``remaining_seconds`` is what is left of the call's one
     deadline (None: the caller set none); a recovery needs more than
     ``min_request_seconds`` of it. ``cancelled`` stops a recovery before it is
-    sent. ``state`` is restored from a durable job and ``record`` stores each
+    sent. ``readmit`` checks the prompt's material again first (see the field).
+    ``state`` is restored from a durable job and ``record`` stores each
     new state before the request it allows is sent. With ``defer`` the
     correction is recorded as owed and the call fails with
     ``correction_deferred``, for a job that sends it on its next run.
@@ -202,6 +212,11 @@ class RecoveryAllowance:
     state: RecoveryState = RecoveryState()
     record: Callable[[RecoveryState], None] | None = None
     defer: bool = False
+    #: Reads the protection of the material in the prompt again, as a fresh request would, before a correction is
+    #: sent (after time and cancellation, before ``admit`` reserves anything). It raises the caller's own refusal when
+    #: something in the prompt may no longer be shown, and nothing is sent: the first request passed the check, and
+    #: the correction carries the same prompt after the protection has had the first request's time to change.
+    readmit: Callable[[], None] | None = None
 
 
 @dataclass(frozen=True)
@@ -210,6 +225,8 @@ class ContractFailure:
 
     ``reason``: ``contract_failed`` (the last answer failed ``predicate`` and no
     recovery is left), ``schema_failed`` (a recovery's answer did not parse),
+    ``correction_failed`` (the correction raised; only for a ``failure`` that
+    takes the last answer back, :func:`last_answer_or`),
     ``recovery_refused`` / ``deadline`` / ``cancelled`` (the recovery was not
     sent), ``correction_deferred`` (owed, recorded, for the next run) or
     ``unknown_requirement`` (a restored ``owed`` the contract no longer
@@ -220,8 +237,10 @@ class ContractFailure:
     predicate: str | None
     state: RecoveryState
     sends: int
-    #: The last rejected answer, on ``contract_failed`` when this run received one: a caller whose validator defaults
-    #: an incomplete answer (the reading and deliverable paths) publishes it rather than failing.
+    #: The last rejected answer this run received, on ``contract_failed``, on a correction that was not sent
+    #: (``recovery_refused``, ``deadline``) and on one that failed (``schema_failed``,
+    #: ``correction_failed``): the caller's own handling of an incomplete answer, as before contracts, decides with it
+    #: (:func:`last_answer_or`).
     answer: Any = None
 
 
@@ -277,20 +296,22 @@ class _Ledger:
 
         if self.state.recoveries >= MAX_STRUCTURED_RECOVERIES:
             return "recovery_spent"
-        refusal = self.admit()
+        refusal = self.admit(readmit=True)
         if refusal is not None:
             return refusal
         self.note(RecoveryState(self.state.recoveries + 1, owed if owed is not None else self.state.owed))
         return None
 
-    def admit(self) -> str | None:
-        """Caller authorization common to contract corrections and schema repairs."""
+    def admit(self, *, readmit: bool = False) -> str | None:
+        """Caller authorization common to contract corrections and schema repairs (a correction also ``readmit``)."""
 
         if self.allowance.cancelled is not None and self.allowance.cancelled():
             return "cancelled"
         remaining = self.remaining()
         if remaining is not None and remaining <= self.allowance.min_request_seconds:
             return "deadline"
+        if readmit and self.allowance.readmit is not None:
+            self.allowance.readmit()
         if self.allowance.admit is None or not self.allowance.admit():
             return "recovery_refused"
         return None
@@ -425,9 +446,11 @@ def checked_structured_answer(
         if refusal is not None:
             raise failure(ContractFailure(refusal, owed.name, ledger.state, sends))
         attempt = Attempt(ledger.state.recoveries, correction_prompt(first_prompt, owed), ledger.remaining(), owed.name)
+    in_hand: Any = None
     while True:
         sends += 1
-        answer, failed, cause = _run(ledger, send, contract, attempt, key, failure, sends)
+        answer, failed, cause = _run(ledger, send, contract, attempt, key, failure, sends, in_hand)
+        in_hand = answer
         if failed is None:
             if checkpoint is not None:
                 checkpoint.save(answer, usage(answer) if usage is not None else None)
@@ -439,7 +462,7 @@ def checked_structured_answer(
             raise failure(ContractFailure("correction_deferred", failed.name, ledger.state, sends)) from cause
         refusal = ledger.claim(failed.name)
         if refusal is not None:
-            raise failure(ContractFailure(refusal, failed.name, ledger.state, sends)) from cause
+            raise failure(ContractFailure(refusal, failed.name, ledger.state, sends, answer)) from cause
         attempt = Attempt(ledger.state.recoveries, correction_prompt(first_prompt, failed), ledger.remaining(),
                           failed.name)
 
@@ -447,8 +470,14 @@ def checked_structured_answer(
 def _run(
     ledger: _Ledger, send: Callable[[Attempt, Callable[[T], T]], T], contract: tuple[Predicate[T], ...],
     attempt: Attempt, key: str | None, failure: Callable[[ContractFailure], BaseException], sends: int,
+    in_hand: Any = None,
 ) -> tuple[Any, Predicate[T] | None, BaseException | None]:
-    """One send under the ledger: (answer, None, None) accepted, or (None, failed predicate, cause)."""
+    """One send under the ledger: (answer, None, None) accepted, or (None, failed predicate, cause).
+
+    A correction that fails (unparsed, cut off, unavailable or over budget) leaves the rejected answer ``in_hand`` as the
+    call's last answer: a caller whose ``failure`` takes it back (:func:`last_answer_or`) handles it as before
+    contracts, since the correction was the only new request. An interruption is the caller's own stop and propagates.
+    """
 
     ledger.ordinal = attempt.ordinal
     ledger.repair = None
@@ -461,14 +490,26 @@ def _run(
             answer = send(attempt, _checker(contract))
     except ContractRejected as rejected:
         return rejected.answer, rejected.predicate, rejected
-    except AIOutputTruncated:
+    except AIInterrupted:
+        raise
+    except AIOutputTruncated as truncated:
+        if attempt.ordinal and in_hand is not None and getattr(failure, "hands_back", False):
+            raise failure(ContractFailure("correction_failed", attempt.correcting, ledger.state, sends,
+                                          in_hand)) from truncated
         raise
     except AIInvalidOutput as invalid:
         if attempt.ordinal == 0 and ledger.repair is None:
             # No recovery was spent on it here: the caller's own handling, as today.
             raise
         reason = ledger.repair if ledger.repair in _REFUSALS - {"recovery_spent"} else "schema_failed"
-        raise failure(ContractFailure(reason, None, ledger.state, sends)) from invalid
+        raise failure(ContractFailure(reason, None, ledger.state, sends, in_hand)) from invalid
+    except (AIProviderUnavailable, SpendLimitExceeded) as error:
+        # Only the provider's and the budget's own failures: a caller's protection or state refusal raised in its
+        # admission is its own outcome, never a reason to go on with the first answer.
+        if attempt.ordinal and in_hand is not None and getattr(failure, "hands_back", False):
+            raise failure(ContractFailure("correction_failed", attempt.correcting, ledger.state, sends,
+                                          in_hand)) from error
+        raise
     finally:
         _active.reset(token)
     failed = first_failure(contract, answer)
@@ -535,6 +576,7 @@ __all__ = [
     "Contract",
     "ContractFailure",
     "ContractRejected",
+    "LastAnswer",
     "MAX_STRUCTURED_RECOVERIES",
     "Predicate",
     "RECOVERY_NOTE",
@@ -547,6 +589,7 @@ __all__ = [
     "correction_in_flight",
     "correction_prompt",
     "first_failure",
+    "last_answer_or",
     "recover_from_receipts",
     "recovery_note",
     "recovery_remaining_seconds",

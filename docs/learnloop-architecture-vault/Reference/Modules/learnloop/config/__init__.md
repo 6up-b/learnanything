@@ -363,6 +363,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_template_keeps_ai_comments_on_ai_and_no_project_jargon`
 - [tests/test_openrouter_client.py](../../../../../../tests/test_openrouter_client.py) — direct import
 - [tests/test_output_budget.py](../../../../../../tests/test_output_budget.py) — direct import
+- [tests/test_paid_guard_contracts.py](../../../../../../tests/test_paid_guard_contracts.py) — direct import
+  - `test_subscription_correction_keeps_its_provider_schema_repair`
 - [tests/test_path_contracts.py](../../../../../../tests/test_path_contracts.py) — direct import
   - `test_provider_schema_repairs_remain_separate_on_subscription`
 - [tests/test_pdf_extraction.py](../../../../../../tests/test_pdf_extraction.py) — direct import
@@ -402,6 +404,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_p3_a_batch_asks_on_its_own_and_its_answer_tokens_it`
 - [tests/test_plan_first_transport_offer_grants_r5.py](../../../../../../tests/test_plan_first_transport_offer_grants_r5.py) — direct import
 - [tests/test_practice_index_paid.py](../../../../../../tests/test_practice_index_paid.py) — direct import
+- [tests/test_prefetch_contracts.py](../../../../../../tests/test_prefetch_contracts.py) — direct import
+  - `test_prefetch_keeps_both_provider_schema_repairs_inside_two_operations`
 - [tests/test_primed_attempts.py](../../../../../../tests/test_primed_attempts.py) — direct import
   - `test_cold_attempt_advances_last_evidence_at`
   - `test_primed_attempt_keeps_last_evidence_at_ekf`

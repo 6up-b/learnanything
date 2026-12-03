@@ -46,7 +46,7 @@ from learnloop import learner_protection as protection
 from learnloop.ai.errors import AIInvalidOutput, AITurnTimeout
 from learnloop.ai.schemas import WireModel
 from learnloop.ai.structured_contracts import (
-    Predicate, RecoveryAllowance, checked_structured_call, first_failure,
+    LastAnswer, Predicate, RecoveryAllowance, checked_structured_call, last_answer_or,
 )
 
 LOG = logging.getLogger(__name__)
@@ -96,26 +96,38 @@ def _clip(points: Sequence[str], limit: int) -> list[str]:
     return [point for point in out if point]
 
 
-SUMMARY_CONTRACT = (Predicate(
-    "summary_content",
-    lambda answer: bool(_clip(answer.explained_correctly, MAX_POINTS)
-                        or _clip(answer.missing_or_wrong, MAX_POINTS)
-                        or _clip(answer.learner_words, 3)),
-    "Provide at least one nonblank point or learner quote within the requested list limits; "
-    "individual lists may be empty, and every point must come from the dialogue.",
-),)
+def learner_spoke(transcript: str) -> bool:
+    """Whether a teach-back transcript (``tutor.teach_back.render_transcript_md``) holds any words of the learner:
+    a nonblank opening explanation or answered follow-up. A transcript in another shape counts as the learner's own."""
+
+    sections = transcript.split("## Opening explanation", 1)
+    if len(sections) == 1:
+        return bool(transcript.strip())
+    opening = sections[1].split("\n## ", 1)[0]
+    if opening.strip():
+        return True
+    return any(line.split("**Learner answered:**", 1)[1].strip()
+               for line in transcript.splitlines() if "**Learner answered:**" in line)
 
 
-def _usable_summary(summary: Any) -> bool:
-    try:
-        answer = TeachBackSummary.model_validate({name: summary[name] for name in TeachBackSummary.model_fields})
-    except (ValueError, KeyError, TypeError):
-        return False
-    return first_failure(SUMMARY_CONTRACT, answer) is None
+def summary_contract(transcript: str) -> tuple[Predicate, ...]:
+    """Every list is "up to" its limit, so an empty summary is a fair answer to a dialogue without the learner's
+    words (only the prompt's administrative lines); with them, at least one point or quote is owed."""
+
+    if not learner_spoke(transcript):
+        return ()
+    return (Predicate(
+        "summary_content",
+        lambda answer: bool(_clip(answer.explained_correctly, MAX_POINTS)
+                            or _clip(answer.missing_or_wrong, MAX_POINTS)
+                            or _clip(answer.learner_words, 3)),
+        "Provide at least one nonblank point or learner quote within the requested list limits; "
+        "individual lists may be empty, and every point must come from the dialogue.",
+    ),)
 
 
-def _request_summary(client: Any, prompt: str, key: str, *, started: float,
-                     admit: Callable[[], bool]) -> TeachBackSummary:
+def _request_summary(client: Any, prompt: str, transcript: str, key: str, *, started: float,
+                     readmit: Callable[[], None]) -> TeachBackSummary:
     from learnloop.ai.transport import execute_structured_operation
     from learnloop.daily_plan.router_runtime import _supports_isolation
 
@@ -131,11 +143,20 @@ def _request_summary(client: Any, prompt: str, key: str, *, started: float,
             return AITurnTimeout("The teach-back summary time box ran out")
         return AIInvalidOutput(f"The teach-back summary failed its contract: {info.reason}")
 
-    return checked_structured_call(
-        first_prompt=prompt, contract=SUMMARY_CONTRACT, send=send, checkpoint=None, request_key=key,
-        recovery=RecoveryAllowance(admit=admit, remaining_seconds=lambda: started + TIMEOUT_SECONDS - time.monotonic()),
-        failure=failure,
-    )
+    try:
+        return checked_structured_call(
+            first_prompt=prompt, contract=summary_contract(transcript), send=send, checkpoint=None, request_key=key,
+            recovery=RecoveryAllowance(admit=lambda: True, readmit=readmit,
+                                       remaining_seconds=lambda: started + TIMEOUT_SECONDS - time.monotonic()),
+            # Still empty: clipped and saved as an empty summary, as every answer was before the correction.
+            failure=last_answer_or(failure),
+        )
+    except LastAnswer as last:
+        return last.answer
+
+
+class SummaryNotAdmitted(Exception):
+    """What a fresh summary would have refused became true while the first answer was out."""
 
 
 def _result_word(correctness: Any) -> str:
@@ -197,12 +218,8 @@ def summarize(vault: Any, repository: Any, attempt_id: str, *, runtime: Any) -> 
     if attempt_grade_held(repository, attempt_id):
         return None
     key = f"{CACHE_PREFIX}{attempt_id}:{revision}"
-    saved = repository.model_checkpoint(key)
-    if saved is not None:
-        if _usable_summary(saved["result"]):
-            return None
-        # A write-once empty summary would otherwise prevent any usable replacement.
-        repository.discard_model_checkpoint(key, result=saved["result"])
+    if repository.model_checkpoint(key) is not None:
+        return None
     # The card's protection, shared with the chat frontend (learner_protection):
     # protected work, or protection that cannot be read, is never summarized.
     withheld = protection.withheld_items(vault, repository)
@@ -221,18 +238,21 @@ def summarize(vault: Any, repository: Any, attempt_id: str, *, runtime: Any) -> 
     subscription = bool(is_subscription_transport(client=client))
     started = time.monotonic()
 
-    def admit_recovery():
-        # A newly held grade or protected item must not leave in an extra request.
+    def readmit():
+        # The checks above, read again before a correction: a newly held grade, a new grading revision or newly
+        # protected work sends nothing more, and the summary fails as any failed summary does (logged, none saved).
         if attempt_grade_held(repository, attempt_id):
-            return False
+            raise SummaryNotAdmitted("the grade is now held for review")
         with repository.connection() as connection:
             if grading_revision(connection, attempt_id) != revision:
-                return False
+                raise SummaryNotAdmitted("the attempt was graded again")
         withheld = protection.withheld_items(vault, repository)
-        return not protection.attempt_protection(withheld, {
+        reason = protection.attempt_protection(withheld, {
             "item": attempt["practice_item_id"], "type": attempt["attempt_type"],
             "probe": attempt["probe_presentation_id"],
         })
+        if reason:
+            raise SummaryNotAdmitted(f"the attempt is now protected: {reason}")
 
     try:
         # Every physical request (a transport retry or a JSON repair included)
@@ -240,7 +260,8 @@ def summarize(vault: Any, repository: Any, attempt_id: str, *, runtime: Any) -> 
         with runtime.spend.metered(repository, vault.config, owner_kind=SUMMARY_RECEIPT_OWNER, owner_id=attempt_id):
             # An isolated turn, as the blind grader reads the same dialogue:
             # no tools, files, memories or MCP servers beside the prompt.
-            answer = _request_summary(client, prompt, key, started=started, admit=admit_recovery)
+            answer = _request_summary(client, prompt, str(attempt["learner_answer_md"]), key, started=started,
+                                      readmit=readmit)
     except SpendRefused:
         LOG.info("router R2c: teach-back summary of %s refused by the daily guard", attempt_id)
         return None
@@ -324,8 +345,6 @@ def summaries_for(connection: Any, learning_object_ids: Sequence[str], *, before
         if summary.get("learning_object_id") not in wanted or str(summary.get("at") or "") >= before:
             continue
         if withheld.reason(str(summary.get("practice_item_id") or "")):
-            continue
-        if not _usable_summary(summary):
             continue
         found.append(summary)
     held = held_for_review_attempts(connection, [str(summary.get("attempt_id")) for summary in found])

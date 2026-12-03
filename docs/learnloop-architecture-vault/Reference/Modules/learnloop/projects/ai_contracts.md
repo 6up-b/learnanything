@@ -161,17 +161,17 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_metered_calls_carry_their_admitted_output_limit`
   - `test_metered_output_limit_reaches_the_provider_request_and_its_repair`
 - [tests/test_project_contracts.py](../../../../../../tests/test_project_contracts.py) — direct import
+  - `test_a_failed_correction_leaves_the_first_answer`
   - `test_cancellation_prevents_correction`
   - `test_candidate_contract_does_not_override_local_validity`
   - `test_completed_correction_stage_survives_resume_without_repayment`
   - `test_correction_estimate_includes_suffix_and_uses_remaining_money`
   - `test_correction_needs_the_existing_call_and_retry_slots`
   - `test_correction_uses_remaining_configured_time`
-  - `test_failed_correction_keeps_failure_category`
   - `test_incomplete_stage_is_corrected_before_completion`
   - `test_owner_answer_grading_corrects_without_losing_the_response`
   - `test_schema_repair_remains_independent_and_receipted`
-  - `test_two_bad_answers_leave_stage_pending_without_third_send`
+  - `test_two_bad_answers_end_as_before_without_a_third_send`
   - `test_valid_first_prompts_and_negative_results_are_preserved`
 - [tests/test_project_probes.py](../../../../../../tests/test_project_probes.py) — direct import
   - `test_a_cited_comment_must_state_the_proposed_reason`

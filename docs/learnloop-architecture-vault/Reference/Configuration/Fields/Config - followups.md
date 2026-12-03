@@ -19,6 +19,7 @@ source_paths:
   - "src/learnloop/ai/plan_fallback.py"
   - "tests/identity_pins_helpers.py"
   - "tests/path_contract_helpers.py"
+  - "tests/router_contract_helpers.py"
   - "tests/test_approach_maps.py"
   - "tests/test_compare_contracts.py"
   - "tests/test_figures_rpc.py"
@@ -28,7 +29,6 @@ source_paths:
   - "tests/test_hint_telemetry.py"
   - "tests/test_key_ladder_labels.py"
   - "tests/test_kill_switches.py"
-  - "tests/test_library_ask.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/followups"
@@ -63,6 +63,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 
 - `tests/identity_pins_helpers.py`
 - `tests/path_contract_helpers.py`
+- `tests/router_contract_helpers.py`
 - `tests/test_approach_maps.py`
 - `tests/test_compare_contracts.py`
 - `tests/test_figures_rpc.py`
@@ -72,7 +73,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/test_hint_telemetry.py`
 - `tests/test_key_ladder_labels.py`
 - `tests/test_kill_switches.py`
-- `tests/test_library_ask.py`
 
 ## Extension and modification guidance
 

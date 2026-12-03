@@ -472,9 +472,12 @@ def propose_subject(vault: Any, repository: Any, subject: str, *, client: Any = 
             text = prompt(inputs)
             try:
                 worker.require_live()
+                # No loadings or couplings is an honest no-relation judgment;
+                # requiring content here would manufacture learned connections.
                 answer, calls = ask_llm(send, route, llm, price=price, repository=worker.repository, caps=_CAPS,
                                         owner_kind=OWNER_KIND, owner_id=key, purpose=TASK, prompt=text,
-                                        result_model=RelatednessV1, metadata={"owner_id": key}, envelope=envelope)
+                                        result_model=RelatednessV1, metadata={"owner_id": key}, envelope=envelope,
+                                        contract=())
             except ProtectedContent as exc:
                 outcome.status, outcome.reason = refusal_status(exc), str(exc)[:200]
                 return outcome

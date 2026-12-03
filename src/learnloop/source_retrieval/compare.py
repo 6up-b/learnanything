@@ -86,6 +86,7 @@ from learnloop.practice_index.paid import PaidCalls, plan_route, resolve_client,
 from learnloop.practice_index.listwise import route_skip
 from learnloop.source_retrieval.corpus import Scope, exam_withheld, has_item_bound_lead
 from learnloop.source_retrieval.display_accounting import record_comparison as _debit_shown_own_passages
+from learnloop.learner_protection import readmission
 from learnloop.source_retrieval.compare_contracts import comparison_contract
 from learnloop.source_retrieval.find_sources import _span_keys, _verify, facet_lists, scope_for
 from learnloop.source_retrieval.policy import CallerContext, PolicyRefused, derive_policy
@@ -629,6 +630,7 @@ def _compare_sources(
                 output_tokens=route.output_tokens, metadata={"prompt_version": prompt_version},
                 candidates=len(refs), pairs=len(refs), deadline=deadline,
                 contract=comparison_contract(refs, requested_perspectives, by_point=by_point),
+                readmit=readmission(vault, repository),
                 # After the one correction the last answer goes on to quote verification and publication as before
                 # the contract (an answer without lines ranks the compared sources), and a saved answer is reused.
                 incomplete="default",

@@ -230,3 +230,18 @@ selection checks (downstream errors before) really failed before and keep failin
 reverted); `test_twice_bad_never_sends_the_queued_third_answer[prerequisite]` now expects the draft. Not changed: the
 resume check of a saved draft (`pipeline.py`, unmatched_prerequisite for a blank saved draft), which is not an
 exhaustion; a first run can now create from a blank last draft that a resume would refuse.
+
+## Review fix round (Dec 1)
+
+After the one correction each family ends where its answer did before the adoption (`last_answer_or`): the
+prerequisite draft and the exercise batch go back to their callers (creation; the import's own error), a reader
+check to its own `ReaderQuickCheckError`. A correction that is refused (the budget, today's count, the deadline) or
+fails for the provider hands the first answer back the same way; a cancellation still stops. A saved prerequisite
+draft resumes its creation as before (the resume guard is gone): a blank draft still creates a blank-titled concept,
+the pre-existing defect now ledger SC-25 (owner decision). The exercise import reads the selection's exam material
+again before a correction (`readmit`); reader checks read no protection at send, so none is read again. Replaced
+assertions: every exhaustion, refusal, deadline and failed-correction case of `test_generated_content_contracts`
+(they raised where the old code returned or raised its own error) and `test_generated_content_checkpoint` (a saved
+draft refused). Fail-first on the pre-fix tree: 22 of those cases failed.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).

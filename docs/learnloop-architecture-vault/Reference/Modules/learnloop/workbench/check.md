@@ -196,12 +196,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
+  - `test_a_saved_workbench_answer_the_contract_rejects_is_reused_free`
   - `test_a_workbench_check_at_its_session_cap_sends_nothing`
   - `test_explicit_unchecked_first_answer_keeps_prompt_and_receipt`
   - `test_subscription_schema_repair_keeps_its_own_slot_at_session_cap`
   - `test_workbench_accounting_identity_and_receipt_recovery`
   - `test_workbench_correction_cannot_exceed_session_cap`
-  - `test_workbench_saved_answer_is_reused_free_without_the_contract`
 - [tests/test_reader_rw2b_fix5.py](../../../../../../tests/test_reader_rw2b_fix5.py) — direct import
   - `test_item3_the_snapshot_and_the_check_view_carry_a_full_text_fingerprint`
 - [tests/test_reader_rw2b_review.py](../../../../../../tests/test_reader_rw2b_review.py) — direct import

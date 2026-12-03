@@ -201,3 +201,14 @@ edited. No algorithm tag, migration, config switch or numerical policy constant
 was added. Git add/commit were not attempted; the orchestrator owns commits and
 the required co-author trailer. Identity pins were run on the final source;
 there was no source commit requiring a post-commit run.
+
+## Review fix round (Dec 1)
+
+M2: the grade predicate checks missing and duplicate ids only, the stage's own two checks; an extra unique id
+is no longer re-asked (closed-book answers keep rejecting unknown ids, as before). M3: the authoring stage takes
+`last_answer_or`, so an empty batch settles `under_probed` after the correction, and also when the correction is
+refused by the caps or the money, runs out of time or fails. Projects read no protection at send (the bundle's
+redaction is fixed at capture), so nothing is read again. Replaced: the empty-authoring, extra-grade, refused,
+deadline, schema-repair and failed-correction cases of `test_project_contracts`.
+
+Summary and per-family table: [structured-contracts-review-2026-12-01.md](structured-contracts-review-2026-12-01.md).
