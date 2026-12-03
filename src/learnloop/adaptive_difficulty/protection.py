@@ -4,7 +4,8 @@ Held-out exam and problem-set units are never quoted to any AD prompt (the
 feature audit, the outside forecasters), never written into an AD receipt or
 payload, and never read as an AD input. AD asks the one held-out predicate
 (``content.sources.exam_material``): an item made from held-out material, or
-reserved for a goal's held-out exam, is *protected*. A protected item is not
+reserved for a goal's held-out exam, is *protected*, and so is a lesson's
+delayed check until it is answered (``followup_serve.delayed_access``). A protected item is not
 audited, not forecast by any model, gets no serve inputs, and never appears in
 another item's history card.
 
@@ -87,6 +88,7 @@ def protection(vault: Any, repository: Any) -> Protection:
     """The held-out predicate for one pass (fails closed)."""
 
     from learnloop.content.sources.exam_material import held_out_item_ids, surface_material
+    from learnloop.followup_serve.delayed_access import content_withheld_ids
 
     from learnloop.adaptive_difficulty.operation import Scope, scoped
 
@@ -98,6 +100,9 @@ def protection(vault: Any, repository: Any) -> Protection:
         reserved = scoped(Scope.PREDICATE, lambda: frozenset(
             str(item_id) for item_id in repository.reserved_exam_pool_item_ids()))
         held.update(reserved)
+        # A lesson's delayed check from its serve to its answer is an ordinary item file, which AD's readers find
+        # with the vault's items: the one content-access decision withholds it from every AD model input.
+        held.update(scoped(Scope.PREDICATE, lambda: content_withheld_ids(repository)))
     except Exception:  # noqa: BLE001 - an unreadable predicate protects everything
         warn_failure(LOG, "held-out predicate unavailable: every item treated as protected")
         return Protection(frozenset(getattr(vault, "practice_items", {}) or {}), None)

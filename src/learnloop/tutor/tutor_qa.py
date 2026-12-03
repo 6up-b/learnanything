@@ -379,6 +379,22 @@ class HeldOutMaterialRefused(TutorQAError):
     refused before anything is written or sent, with the learner-facing reason."""
 
 
+class DelayedCheckWithheld(TutorQAError):
+    """A question about a lesson's delayed check whose question and key no model sees yet (published or opened and
+    not answered, or withdrawn: ``followup_serve.delayed_access``): refused before anything is written or sent."""
+
+
+def refuse_withheld_check(repository: Repository, item: PracticeItem | None) -> None:
+    """Raise :class:`DelayedCheckWithheld` when ``item`` is a delayed check the one content-access decision withholds.
+    Every place this module puts an item's stem, key or rubric into a model's context asks it first."""
+
+    from learnloop.followup_serve import delayed_access
+
+    if item is not None and not delayed_access.may_show(repository, item.id):
+        raise DelayedCheckWithheld("This is a later cold check: answer it on your own first. The tutor can talk it "
+                                   "through once you have answered.")
+
+
 @dataclass(frozen=True)
 class QuestionLimitReached(Exception):
     context: str
@@ -880,6 +896,9 @@ def ask_question(
         item = vault.practice_items.get(practice_item_id)
         if item is None:
             raise TutorQAError(f"Practice item {practice_item_id} was not found.")
+        refuse_withheld_check(repository, item)
+    if context == "reader" and reader_binding is not None:
+        refuse_withheld_check(repository, reader_binding.item)
     if context == "library":
         if note_id is None:
             raise TutorQAError("Library questions require note_id.")
@@ -2168,6 +2187,11 @@ def _build_context(
     context ``ask_question`` built; off, its manifest carries no learner
     ability reading (design A.2)."""
 
+    # Every context that carries an item's stem, key or rubric is built here: a caller that skipped the question's own
+    # refusal (an opening, a later context) still sends nothing of a withheld delayed check.
+    refuse_withheld_check(repository, item)
+    if reader_binding is not None:
+        refuse_withheld_check(repository, reader_binding.item)
     settings = vault.config.tutor_qa
     if context == "reader" and provided_source_spans is not None:
         # RW4a: a reader question grounded in the learner's pinned passages
