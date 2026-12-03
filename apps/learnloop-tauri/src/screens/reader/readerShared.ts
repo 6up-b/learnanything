@@ -53,7 +53,8 @@ export function sectionWords(label: string): string {
   const trimmed = label.trim();
   if (trimmed === "(intro)") return "Introduction";
   if (!SLUG.test(trimmed) || /^\d+$/.test(trimmed)) return label;
-  const words = trimmed.replace(/-/g, " ");
+  // The slug lost the heading's case; a one-letter "i" (the pronoun, or a roman one) was a capital.
+  const words = trimmed.split("-").map((word) => (word === "i" ? "I" : word)).join(" ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

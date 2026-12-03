@@ -25,6 +25,12 @@ it("UX-24: a stored slug reads as words, with no punctuation", () => {
   for (const words of WORDS) expect(findJargon(words)).toEqual([]);
 });
 
+it("WB3V-10: the slug lost the heading's case; English's one-letter I is a capital again", () => {
+  // "## Questions I still have" read "Questions i still have" in the window head; a roman numeral one too.
+  expect(sectionWords("questions-i-still-have")).toBe("Questions I still have");
+  expect(sectionWords("part-i")).toBe("Part I");
+});
+
 it("UX-24: a book's own section titles are left as they are", () => {
   for (const title of ["7.1 Symmetric matrices and variance", "5.4 Mixtures", "§5.A", "Section 3", "Chapter 2: Limits", "Mixtures", "3"]) {
     expect(sectionWords(title)).toBe(title);
