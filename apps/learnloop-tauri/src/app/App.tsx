@@ -2021,7 +2021,7 @@ export function App() {
       {
         id: "check",
         label: "Check what I already know",
-        hint: "on Progress: pick a topic, then Check what I already know",
+        hint: "on Progress: pick an idea, then a topic's Check what I already know",
         keywords: ["quick check", "placement", "know"],
         run: () => gotoPlace("progress")
       },
@@ -2354,7 +2354,7 @@ export function App() {
       return <>{wrapUpLine("today")}{today}</>;
     }
     if (tab === "graph") {
-      return <GraphScreen onInspect={setInspectorId} onError={onError} />;
+      return <GraphScreen onInspect={setInspectorId} onError={onError} simple={simple} />;
     }
     // UX Phase 2 (§5.2): the demoted tabs, and the tools that had none, under
     // the hood. Each tool's screen mounts exactly as before.
