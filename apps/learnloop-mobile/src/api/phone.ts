@@ -541,7 +541,8 @@ export const phone = {
     call<RecordReactionResultDto>("practice.record_reaction", input),
   motivationAnchor: (input: {
     practiceItemId: string;
-    answered?: boolean;
+    /** The answer the feedback shows; whether it answers this serving is read from the vault. */
+    attemptId?: string | null;
     isUserAuthored?: boolean | null;
     isGoalLinked?: boolean | null;
   }) => call<MotivationAnchorResultDto>("practice.motivation_anchor", input),

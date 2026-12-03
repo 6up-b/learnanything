@@ -535,7 +535,7 @@ describe("FeedbackScreen WB3 friction chips & motivation anchor wiring", () => {
     const toggle = await screen.findByTestId("motivation-anchor-toggle");
     expect(api.practiceMotivationAnchor).toHaveBeenCalledWith({
       practiceItemId: "pi_elbo_1",
-      answered: true
+      attemptId: "att_wb3_1"
     });
     expect(toggle.textContent).toBe("why I saved this ▸");
     expect(screen.queryByTestId("motivation-anchor-body")).toBeNull();

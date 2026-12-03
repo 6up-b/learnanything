@@ -134,7 +134,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   wrapUpSummary: [() => phone.wrapUpSummary(), () => phone.wrapUpSummary({ sessionId: "s1" })],
   deferNotNow: [() => phone.deferNotNow({ practiceItemId: "i1", sessionId: "s1" })],
   recordReaction: [() => phone.recordReaction({ attemptId: "a1", reaction: "fuzzy_why" })],
-  motivationAnchor: [() => phone.motivationAnchor({ practiceItemId: "i1", answered: true })],
+  motivationAnchor: [() => phone.motivationAnchor({ practiceItemId: "i1", attemptId: "a1" })],
   spokenTranscribe: [() => phone.spokenTranscribe({ padId: "pad_1", transcriptHint: "Orthogonal eigenvectors span the space." })]
 };
 

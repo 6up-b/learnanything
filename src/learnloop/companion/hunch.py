@@ -5,8 +5,9 @@
 - ``record_exchange_context``: writes ``companion_exchange_context`` atomically including
   WB3's ``learner_hunch``, ``pinned_span_ids_json``, ``recent_symbol_lookups_json``, and
   ``motivation_excerpt`` columns (respecting the table's append-only triggers).
-- ``get_motivation_anchor``: strictly returns ``None`` when ``answered=False`` OR when the
-  practice item is neither user-authored nor goal/Quest-linked.
+- ``get_motivation_anchor``: strictly returns ``None`` until the vault holds the learner's answer to
+  this serving (``answered_this_serving``) OR when the practice item is neither user-authored nor
+  goal/Quest-linked.
 """
 
 from __future__ import annotations
@@ -143,11 +144,42 @@ def _item_eligibility_from_vault(vault: Any | None, practice_item_id: str) -> tu
     return user_authored, goal_linked, resolved_goal
 
 
+def answered_this_serving(connection: sqlite3.Connection, practice_item_id: str, attempt_id: str | None) -> bool:
+    """Whether the vault holds ``attempt_id`` as the learner's answer to the current serving of the item: an attempt
+    on this item (a skip is no answer), its newest, and no plan serving of the item since. The client's word is
+    not enough: the anchor quotes where the question came from, so before an answer it would be a hint."""
+
+    if not attempt_id or not _table_exists(connection, "practice_attempts"):
+        return False
+    row = connection.execute(
+        "SELECT created_at FROM practice_attempts WHERE id = ? AND practice_item_id = ? "
+        "AND COALESCE(attempt_type, '') <> 'skip'",
+        (str(attempt_id), practice_item_id),
+    ).fetchone()
+    if row is None:
+        return False
+    answered_at = str(row[0])
+    newer = connection.execute(
+        "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at > ? AND id <> ? LIMIT 1",
+        (practice_item_id, answered_at, str(attempt_id)),
+    ).fetchone()
+    if newer is not None:
+        return False
+    if _table_exists(connection, "plan_presentations"):
+        served_again = connection.execute(
+            "SELECT 1 FROM plan_presentations WHERE practice_item_id = ? AND served_at > ? LIMIT 1",
+            (practice_item_id, answered_at),
+        ).fetchone()
+        if served_again is not None:
+            return False
+    return True
+
+
 def get_motivation_anchor(
     connection: sqlite3.Connection,
     practice_item_id: str,
     *,
-    answered: bool = True,
+    attempt_id: str | None,
     vault: Any | None = None,
     is_user_authored: bool | None = None,
     is_goal_linked: bool | None = None,
@@ -155,15 +187,16 @@ def get_motivation_anchor(
     """Return the optional post-answer autobiographical Motivation Anchor for an item.
 
     **Strict invariants (DA8):**
-    1. Pre-answer (``answered=False``): ALWAYS returns ``None`` to preserve cold blindness.
+    1. Pre-answer: ALWAYS returns ``None`` to preserve cold blindness. "Answered" is the vault's state
+       (:func:`answered_this_serving` on ``attempt_id``), never a caller's flag.
     2. Scope: ONLY returned for **user-authored** or **goal/Quest-linked** items; returns
        ``None`` for generic system-generated items with no learner authorship or goal link.
     """
 
-    if not answered:
-        return None
     item_id = str(practice_item_id or "").strip()
     if not item_id:
+        return None
+    if not answered_this_serving(connection, item_id, attempt_id):
         return None
 
     vault_user_authored, vault_goal_linked, vault_goal_id = _item_eligibility_from_vault(vault, item_id)

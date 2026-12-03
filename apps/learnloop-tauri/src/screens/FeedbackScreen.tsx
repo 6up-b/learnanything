@@ -1602,10 +1602,11 @@ export function FeedbackScreen({
   useEffect(() => {
     setMotivationAnchor(null);
     const itemId = feedback?.practiceItemId;
-    if (!itemId || typeof api.practiceMotivationAnchor !== "function") return;
+    const attemptId = feedback?.attemptId;
+    if (!itemId || !attemptId || typeof api.practiceMotivationAnchor !== "function") return;
     let cancelled = false;
     api
-      .practiceMotivationAnchor({ practiceItemId: itemId, answered: true })
+      .practiceMotivationAnchor({ practiceItemId: itemId, attemptId })
       .then((raw) => {
         if (!cancelled) setMotivationAnchor(parseMotivationAnchor(raw));
       })
@@ -1615,7 +1616,7 @@ export function FeedbackScreen({
     return () => {
       cancelled = true;
     };
-  }, [feedback?.practiceItemId]);
+  }, [feedback?.practiceItemId, feedback?.attemptId]);
 
   const handleRecordReaction = useCallback(
     async (id: string, reaction: AttemptReactionCode): Promise<ReturnBridgeInfo | null> => {

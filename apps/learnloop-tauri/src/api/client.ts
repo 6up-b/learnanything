@@ -2080,7 +2080,7 @@ export const api = {
     call<Record<string, unknown>>("practice_defer_not_now", { input }),
   practiceRecordReaction: (input: { attemptId: string; reaction: "parroting" | "fuzzy_why" | "wall_of_text" | "already_solid" }) =>
     call<Record<string, unknown>>("practice_record_reaction", { input }),
-  practiceMotivationAnchor: (input: { practiceItemId: string; answered: boolean }) =>
+  practiceMotivationAnchor: (input: { practiceItemId: string; attemptId: string }) =>
     call<Record<string, unknown>>("practice_motivation_anchor", { input }),
   figureOverlayLearnerStep: (input: Record<string, unknown>) =>
     call<Record<string, unknown>>("figure_overlay_learner_step", { input })

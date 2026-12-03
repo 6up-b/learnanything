@@ -265,7 +265,7 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("adherence.wrap_up_summary", {"sessionId": session_id})
     rpc("practice.defer_not_now", {"practiceItemId": first["practiceItemId"], "sessionId": session_id})
     rpc("practice.record_reaction", {"attemptId": attempt_id, "reaction": "fuzzy_why"})
-    rpc("practice.motivation_anchor", {"practiceItemId": first["practiceItemId"], "answered": True})
+    rpc("practice.motivation_anchor", {"practiceItemId": first["practiceItemId"], "attemptId": attempt_id})
     pad_id = _create_pad(repository)
     rpc("pad.spoken.transcribe", {"padId": pad_id, "transcriptHint": "Orthogonal eigenvectors span the space."})
     rpc("end_session", {"sessionId": session_id})

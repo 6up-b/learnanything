@@ -8,7 +8,8 @@ Registers:
 - ``adherence.wrap_up_summary``: L4 display-only whole-library retention context & Peak-End receipts.
 - ``practice.defer_not_now``: guilt-free exponential-backoff deferral (1d -> 3d -> 7d) + 3x triage prompt.
 - ``practice.record_reaction``: append-only 1-tap metacognitive friction chip (never FSRS / blind grader).
-- ``practice.motivation_anchor``: strictly post-answer autobiographical origin anchor (user-authored / goal-linked only).
+- ``practice.motivation_anchor``: strictly post-answer (the vault's recorded answer) autobiographical origin anchor
+  (user-authored / goal-linked only).
 - ``figure.overlay_learner_step``: amber-dashed learner step overlay for Show Me / Marimo figures (help only).
 """
 
@@ -107,7 +108,8 @@ class RecordReactionInput(ParamsModel):
 
 class MotivationAnchorInput(ParamsModel):
     practice_item_id: str = Field(min_length=1, max_length=200)
-    answered: bool = False
+    # The attempt the learner's feedback shows: whether it answers this serving is read from the vault.
+    attempt_id: str | None = Field(default=None, max_length=200)
     is_user_authored: bool | None = None
     is_goal_linked: bool | None = None
 
@@ -228,7 +230,7 @@ def practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInpu
         anchor = get_motivation_anchor(
             connection,
             params.practice_item_id,
-            answered=params.answered,
+            attempt_id=params.attempt_id,
             vault=vault,
             is_user_authored=params.is_user_authored,
             is_goal_linked=params.is_goal_linked,

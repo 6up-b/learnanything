@@ -7,7 +7,7 @@
         "method": "practice.motivation_anchor",
         "params": {
           "practiceItemId": "i1",
-          "answered": true
+          "attemptId": "a1"
         }
       }
     }
