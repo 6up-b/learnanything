@@ -2,15 +2,18 @@
 
 import json
 
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+)
+
 from learnloop.db.stores import input_captures
-from learnloop import input_capture as capture
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake
 from tests.split_live_helpers import at, split_vault, submit
 
 
 def test_blind_grade_capture_precedes_send_and_binds_epoch(tmp_path, monkeypatch):
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     sent = []
 
     class Grader(ProvenanceFake):
@@ -40,7 +43,7 @@ def test_blind_grade_capture_precedes_send_and_binds_epoch(tmp_path, monkeypatch
 
 
 def test_predecessor_grade_has_no_captures(tmp_path, monkeypatch):
-    _, vault, repository = split_vault(tmp_path, seed=False)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     from learnloop import input_capture
 
     def forbidden(*args, **kwargs):
@@ -58,8 +61,7 @@ def test_regrade_binds_new_request_to_new_epoch(tmp_path, monkeypatch):
     from learnloop.clock import FrozenClock
     from tests.split_live_helpers import ReadyRuntime
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     result = submit(vault, repository, client, when=at(1), pipeline=False)
     with repository.connection() as connection:
@@ -82,8 +84,7 @@ def test_paid_grade_survives_interrupted_publication(tmp_path, monkeypatch):
     from learnloop.clock import FrozenClock
     from tests.split_live_helpers import ReadyRuntime
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     draft = attempts.AttemptDraft(practice_item_id="pi_svd_compute_001", learner_answer_md="wrong",
                                   submission_id="retry-this-submission")
@@ -113,8 +114,7 @@ def test_paid_grade_survives_interrupted_publication(tmp_path, monkeypatch):
 
 
 def test_grading_request_retains_authoritative_contract_payload(tmp_path, monkeypatch):
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     submit(vault, repository, ProvenanceFake(), when=at(1), pipeline=False)
     with repository.connection() as connection:
         ref = connection.execute("SELECT capture_id FROM text_write_provenance WHERE kind = 'grading'").fetchone()[0]

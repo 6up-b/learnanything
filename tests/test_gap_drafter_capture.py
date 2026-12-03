@@ -4,6 +4,11 @@ import json
 
 import pytest
 
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+)
+
 from learnloop.db.stores import input_captures
 from learnloop.diagnosis.text_gaps import actions, capture
 from learnloop.diagnosis.text_gaps.jobs import enqueue, process_next_gap_job
@@ -15,8 +20,7 @@ from tests.text_gap_fakes import GapLLMFake
 
 
 def test_draft_capture_precedes_dispatch_and_is_reused_for_publication(tmp_path, monkeypatch):
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     sent = []
 
     class Drafter(GapLLMFake):
@@ -56,7 +60,7 @@ def test_draft_capture_precedes_dispatch_and_is_reused_for_publication(tmp_path,
 
 
 def test_predecessor_draft_keeps_checkpoint_shape_without_capture(tmp_path, monkeypatch):
-    root, repository = _vault(tmp_path)
+    root, repository = _vault(tmp_path, version=OLD)
     assert not capture.enabled(load_vault(root))
 
     def forbidden(*args, **kwargs):
@@ -77,8 +81,7 @@ def test_predecessor_draft_keeps_checkpoint_shape_without_capture(tmp_path, monk
 def test_lease_lost_during_draft_publishes_no_content_files(tmp_path, monkeypatch):
     from learnloop.db.stores import learner_gaps
 
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     enqueue(repository, source_kind="stuck_answer", source_id="stuck")
 
     class Drafter(GapLLMFake):
@@ -100,8 +103,7 @@ def test_draft_publication_takes_vault_lock_before_database_lock(tmp_path, monke
     from contextlib import contextmanager
     from learnloop import vault_lock
 
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     original = vault_lock.vault_mutation_lock
     seen = []
 
@@ -124,8 +126,7 @@ def test_draft_publication_takes_vault_lock_before_database_lock(tmp_path, monke
 def test_unbound_draft_checkpoint_is_reread_before_any_file_publication(tmp_path, monkeypatch):
     import json
 
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     client = GapLLMFake(reading=EIGENVECTOR_GAP)
     enqueue(repository, source_kind="stuck_answer", source_id="stuck")
     original = actions.write_created_prerequisite
@@ -156,8 +157,7 @@ def test_unbound_draft_checkpoint_is_reread_before_any_file_publication(tmp_path
 def test_stale_partial_draft_is_repaired_without_orphaning_files(tmp_path, monkeypatch, partial):
     from learnloop.vault import writer
 
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     client = GapLLMFake(reading=EIGENVECTOR_GAP)
     enqueue(repository, source_kind="stuck_answer", source_id="stuck")
     original = actions.write_created_prerequisite

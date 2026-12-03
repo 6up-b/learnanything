@@ -2,21 +2,24 @@
 
 import pytest
 
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+)
+
 from learnloop.ai.review_spend import ReviewSpend
 from learnloop.db.stores import input_captures
 from learnloop.diagnosis.offline_review.runner import ReviewRun, ReviewClients, ReviewOptions
-from learnloop import input_capture as capture
 from tests.diagnose_review_helpers import CAPS
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake
 from tests.split_live_helpers import split_vault
+from tests.helpers import set_algorithm_version
 
 
 @pytest.mark.parametrize("joint", [False, True])
 @pytest.mark.parametrize("prepared", [False, True])
 def test_offline_grade_checkpoint_carries_capture_without_changing_predecessor(tmp_path, monkeypatch, joint, prepared):
-    paths, vault, _ = split_vault(tmp_path, seed=False)
-    if prepared:
-        monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    paths, vault, _ = split_vault(tmp_path, seed=False, version=(TAG if prepared else OLD))
     client = ProvenanceFake()
     spend = ReviewSpend(CAPS, config=vault.config)
     spend.register("grading", client)
@@ -55,8 +58,8 @@ def test_planted_joint_evaluation_retains_actual_request_capture(tmp_path, monke
     from tests.diagnostic_augmentation_helpers import _SequenceDiagnostician, _proposal
 
     paths = create_basic_vault(tmp_path / "vault")
+    set_algorithm_version(paths, TAG)
     vault, repository = load_vault(paths.root), Repository(paths.sqlite_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
     case = PlantedDiagnosticCase(case_key="one", regression_shape="exhibit", practice_item_id="pi_svd_define_001",
                                  learner_trace_md="A = U Sigma V wrong", should_abstain=False)
     client = _SequenceDiagnostician([_proposal("placeholder")])
@@ -73,8 +76,7 @@ def test_planted_joint_evaluation_retains_actual_request_capture(tmp_path, monke
 def test_unbound_offline_checkpoint_is_reread_and_repair_recorded(tmp_path, monkeypatch, joint):
     import json
 
-    paths, vault, _ = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    paths, vault, _ = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     spend = ReviewSpend(CAPS, config=vault.config)
     spend.register("grading", client)
@@ -106,9 +108,8 @@ def test_offline_diagnosis_receipts_retain_captures(tmp_path, monkeypatch, prepa
     from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
 
     paths = build_diagnosis_vault(tmp_path / "vault")
+    set_algorithm_version(paths, (TAG if prepared else OLD))
     vault, _ = seed_history(paths)
-    if prepared:
-        monkeypatch.setattr(capture, "enabled", lambda vault: True)
     options = ReviewOptions(sample_size=1, planted_per_shape=0, repeat_subset=0, arms=("b", "e"), probe_items=0)
     _, result = _run(paths, vault, tmp_path / "run", options=options)
     assert result["status"] == "complete"
@@ -132,8 +133,7 @@ def test_offline_repair_audit_survives_failed_reread(tmp_path, monkeypatch, join
     import json
     from learnloop.ai.errors import AIInterrupted
 
-    paths, vault, _ = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    paths, vault, _ = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     spend = ReviewSpend(CAPS, config=vault.config)
     spend.register("grading", client)
@@ -173,8 +173,8 @@ def test_completed_offline_diagnosis_is_validated_and_repair_is_durable(tmp_path
     from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
 
     paths = build_diagnosis_vault(tmp_path / "vault")
+    set_algorithm_version(paths, TAG)
     vault, _ = seed_history(paths)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
     options = ReviewOptions(sample_size=1, planted_per_shape=0, repeat_subset=0, arms=("e",), probe_items=0)
     client, result = _run(paths, vault, tmp_path / "run", options=options)
     assert result["status"] == "complete"

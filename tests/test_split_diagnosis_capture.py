@@ -4,18 +4,21 @@ import json
 
 import pytest
 
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+)
+
 from learnloop.db.stores import input_captures
-from learnloop import input_capture as capture
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake
 from tests.split_live_helpers import at, drain_jobs, split_vault, submit
 
 
 @pytest.mark.parametrize("mode", ["full", "snapshot"])
 def test_diagnosis_freezes_before_dispatch_and_publishes_reference(tmp_path, monkeypatch, mode):
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     vault.config.diagnosis.history_mode = mode
 
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
     seen = []
 
     class Diagnoser(ProvenanceFake):
@@ -56,7 +59,7 @@ def test_diagnosis_freezes_before_dispatch_and_publishes_reference(tmp_path, mon
 
 
 def test_predecessor_diagnosis_never_enters_capture_boundary(tmp_path, monkeypatch):
-    _, vault, repository = split_vault(tmp_path, seed=False)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
 
     def forbidden(*args, **kwargs):
         pytest.fail("predecessor capture")
@@ -77,8 +80,7 @@ def test_diagnosis_checkpoint_reuses_paid_result_after_publication_failure(tmp_p
     from learnloop.clock import FrozenClock
     from learnloop.diagnosis.split import jobs
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
     original = jobs._persist
@@ -106,8 +108,7 @@ def test_unbound_diagnosis_checkpoint_gets_recorded_live_reread(tmp_path, monkey
     from learnloop.clock import FrozenClock
     from learnloop.diagnosis.split import jobs
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
     original = jobs._persist
@@ -147,9 +148,8 @@ def test_unbound_diagnosis_checkpoint_gets_recorded_live_reread(tmp_path, monkey
     (lambda root: ["cat INDEX.md"], "entries", None),
 ])
 def test_snapshot_selection_references_only_frozen_entries(tmp_path, monkeypatch, activity, how, sentinel):
-    _, vault, repository = split_vault(tmp_path, seed=False)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     vault.config.diagnosis.history_mode = "snapshot"
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
     client = ProvenanceFake(activity=activity)
     submit(vault, repository, client, when=at(1))
     drain_jobs(vault, repository, client)
@@ -174,8 +174,7 @@ def test_diagnosis_lease_lost_in_model_publishes_no_diagnosis(tmp_path, monkeypa
     from learnloop.clock import FrozenClock
     from learnloop.diagnosis.split import jobs
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
 
     class Diagnoser(ProvenanceFake):
         def _diagnosis(self, request, context):
@@ -195,9 +194,8 @@ def test_diagnosis_lease_lost_in_model_publishes_no_diagnosis(tmp_path, monkeypa
 
 
 def test_snapshot_entry_retains_its_shown_names(tmp_path, monkeypatch):
-    _, vault, repository = split_vault(tmp_path, seed=False)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     vault.config.diagnosis.history_mode = "snapshot"
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
     client = ProvenanceFake(activity=lambda root: ["cat graph/learning_objects.md"])
     submit(vault, repository, client, when=at(1))
     drain_jobs(vault, repository, client)
@@ -223,7 +221,7 @@ def test_nested_producer_race_is_frozen_or_explicitly_incomplete(tmp_path, monke
     from tests.mcp_world import c4_receipt
 
     monkeypatch.setattr(attempts, "_record_blind_grading_receipt", lambda *args, **kwargs: None)
-    _, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     first = submit(vault, repository, client, item_id="pi_unrelated_001", when=at(1), pipeline=False)
     middle = submit(vault, repository, client, item_id="pi_eigen_001", when=at(2), pipeline=False)
@@ -233,7 +231,11 @@ def test_nested_producer_race_is_frozen_or_explicitly_incomplete(tmp_path, monke
         c4_receipt(connection, second.attempt_id, [middle.attempt_id])
         if cycle:
             c4_receipt(connection, first.attempt_id, [second.attempt_id])
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    from learnloop.ops.upgrades import upgrade
+    from learnloop.vault.loader import load_vault
+
+    assert upgrade(paths.root, to=TAG).upgraded
+    vault = load_vault(paths.root)
     current = submit(vault, repository, client, when=at(4))
     original = adapter.prepare
     seen = []

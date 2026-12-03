@@ -1,0 +1,25 @@
+"""The capture policy occupies one immediate successor in the upgrade chain."""
+
+from types import SimpleNamespace
+
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+    SUCCESSOR_CHAIN,
+)
+from learnloop.input_capture import enabled
+from learnloop.ops.upgrades import UPGRADES
+
+
+def test_capture_tag_is_the_immediate_successor_and_has_an_activation():
+    assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(OLD) + 1:] == (TAG,)
+    link = next(link for link in UPGRADES if link.tag == TAG)
+    assert link.predecessor == OLD
+
+
+def test_capture_gate_uses_the_real_successor():
+    def vault(tag):
+        return SimpleNamespace(config=SimpleNamespace(algorithms=SimpleNamespace(algorithm_version=tag)))
+
+    assert not enabled(vault(OLD))
+    assert enabled(vault(TAG))

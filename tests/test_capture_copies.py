@@ -2,17 +2,19 @@
 
 import pytest
 
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+)
+
 from learnloop.db.stores import input_captures
-from learnloop import input_capture as capture
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake
 from tests.split_live_helpers import at, drain_jobs, split_vault, submit
 
 
 @pytest.mark.parametrize("prepared", [False, True])
 def test_hypothesis_materialization_keeps_original_captures(tmp_path, monkeypatch, prepared):
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    if prepared:
-        monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=(TAG if prepared else OLD))
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
     drain_jobs(vault, repository, client)
@@ -32,8 +34,7 @@ def test_hypothesis_materialization_keeps_original_captures(tmp_path, monkeypatc
 def test_same_text_version_carries_frozen_reference_without_new_capture(tmp_path, monkeypatch):
     import inspect
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
     drain_jobs(vault, repository, client)
@@ -58,9 +59,7 @@ def test_authored_correction_keeps_frozen_facet_inputs(tmp_path, monkeypatch, pr
     import json
     from learnloop.diagnosis.misconceptions import _authored_correction, _promotion_provenance
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    if prepared:
-        monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=(TAG if prepared else OLD))
     target = next(iter(vault.evidence_facets))
     confused = "confused-facet"
     vault.evidence_facets[confused] = vault.evidence_facets[target].model_copy(update={"id": confused})
@@ -84,8 +83,7 @@ def test_authored_correction_keeps_frozen_facet_inputs(tmp_path, monkeypatch, pr
 def test_replay_refuses_previously_unseen_hypothesis_before_raw_writes(tmp_path, monkeypatch):
     from learnloop.diagnosis import causal_attribution
 
-    _, vault, repository = split_vault(tmp_path, seed=False)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     result = submit(vault, repository, client, when=at(1))
     drain_jobs(vault, repository, client)

@@ -760,3 +760,121 @@ Result: **`377 passed in 20.94s`**. No pin moved. The other 45 invariant checks 
 run and were not repeated after the import-only correction. Final targeted Ruff check on the moved import:
 `All checks passed!`. `git diff --check` passed. Scratch contained no files; its four empty subdirectories and
 parent were removed. The unchanged tip is `caef398a15f4cde64547711d1a13563430fcedd9`.
+
+## Part 5 — successor attempt stopped at the identity gate (2026-12-03)
+
+Base and unchanged tip: `c012cadc938ddf8d9b4f509d12dd01640c669f99`. No staging or commits.
+**Do not land this working tree.** The task's binding rule says a moved identity pin means stop and explain;
+that happened during item 1. No pin or default golden was regenerated, no behavioral assertion was weakened,
+and no release, historical certification, doctor or EP2 implementation was started.
+
+### Read these judgments first
+
+- Item 1 is **partly done**, not an accepted successor landing. The reserved constant is appended to the chain,
+  with matching upgrade/test rows. Those rows currently name `idempotent_projection`, an intermediate wiring
+  choice, **not** the agreed final historical-reconstruction activation. The custom activation must replace both
+  rows before landing. This working tree enables producer captures while retaining the old release rule; that
+  intermediate state is not the owner's requested final policy and must not be deployed.
+- Items 2, 3 and 4 are **not done** in this pass. Inherited conservative reconstruction and explicit-reference
+  validation remain exactly as in parts 1–4. Complete retained-payload historical certification is still absent.
+- Nine computed identity values differ from their checked-in pins. The only production changes in this pass
+  are the chain entry, its descriptive comment and the upgrade table row. Appending the tag changes
+  `LATEST_ALGORITHM_VERSION` and the default config. The identity harness's `init_config` reads
+  `DEFAULT_CONFIG_TEXT`, so its new-vault inputs track that default. These failures do not establish a changed
+  identity at an explicitly fixed predecessor tag. They also do not authorize silently accepting new draws.
+  The task explicitly requires stopping on moved pins, so no regeneration or fixture normalization was attempted.
+- Four converted nested-C4 race cases now run a real upgrade after seeding predecessor grades. They fail because
+  they reuse the predecessor's bound `Repository` after reloading only the vault. The writer fence correctly
+  rejects the next capture. Resume by opening a successor-bound repository; the separate raw SQLite mutation
+  in those tests must also be reviewed for the now-active fence. Do not weaken the fence or race assertions.
+- The two default-golden failures show only the intended algorithm label change; the golden remains untouched
+  because this attempt stopped before completion. No broad no-behavior-change or numerical-equivalence claim.
+
+### Per-item status and assertion changes
+
+| Item | Status | Working-tree changes / remaining |
+|---|---|---|
+| 1. Successor | Partly | Added chain/upgrade/test rows and two fail-first gate tests; six producer test files use real successor tags rather than replacing `enabled`. Identity gate and four converted race fixtures remain failing; custom final activation and upgrade walk remain |
+| 2. Capture-backed release | Not done | Old switch still controls release at all admitted tags; capture-only source and predecessor byte comparisons remain |
+| 3. Historical activation | Not done | Retained exact receipt matrix, certification, custom activation, idempotence and crash/recovery verification remain |
+| 4. Doctor | Not done | Mandatory unbound-output classification, doctor integrity reporting and successor no-raw-write acceptance remain |
+
+Existing behavior assertions are unchanged. Predecessor cases explicitly use the previous constant instead of
+following the changing latest default. The parameterized old/new cases retain their original assertions and
+parameter names. The nested race fixture now seeds at the predecessor and upgrades before the current answer;
+its new `assert upgrade(...).upgraded` checks that transition. The two new successor tests require the immediate
+chain link, matching predecessor and real gate on/off behavior. No strict xfail changed.
+
+Computed pin mismatches (the golden file itself has no edits):
+
+- `A1-A4.manifest_hash.init`
+- `C3.boundary.init`, `C3.boundary_offer.init`
+- `C3b.chooser`, `C3b.chooser_offer`, `C3b.start_key`, `C3b.start_key_offer`
+- `C5.init`, `C6.init`
+
+### Exact commands and results
+
+All Python and Ruff commands below use this prefix, with the four scratch directories created first:
+
+```sh
+env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" CODEX_HOME="$PWD/.codex-scratch/codex" \
+  LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp"
+```
+
+Fail-first, before the chain/table changes:
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_input_capture_successor.py
+```
+
+`2 failed in 1.89s`: no immediate link; real gate false at the reserved successor.
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_grading_capture.py
+```
+
+`4 failed, 1 passed in 2.62s`: all successor cases refused the unknown tag; the explicit predecessor case passed.
+
+After the chain/table edits and producer test conversion:
+
+```sh
+python -m pytest -q -n 1 -p no:cacheprovider tests/test_input_capture_successor.py tests/test_gap_reader_capture.py tests/test_gap_drafter_capture.py tests/test_split_diagnosis_capture.py tests/test_grading_capture.py tests/test_offline_grading_capture.py tests/test_capture_copies.py tests/test_identity_pins.py tests/test_effective_defaults_golden.py
+```
+
+`15 failed, 414 passed in 24.88s`. Breakdown: producer/gate files **51 passed, 4 failed**; identities
+**362 passed, 9 failed**; defaults **1 passed, 2 failed**. Counts overlap earlier commands and must not be summed.
+No run was killed. No test command followed the identity stop.
+
+```sh
+ruff check --no-cache src/learnloop/algorithm_versions.py src/learnloop/ops/upgrades.py tests/test_upgrades.py tests/test_input_capture_successor.py tests/test_gap_reader_capture.py tests/test_gap_drafter_capture.py tests/test_split_diagnosis_capture.py tests/test_grading_capture.py tests/test_offline_grading_capture.py tests/test_capture_copies.py
+```
+
+Initial result: four F401 unused imports left by removing the predicate patches. Removed only those imports
+as final cleanup; no behavioral fixes after the stop. Final result recorded below.
+
+### Changed/new files, grouped for the orchestrator
+
+- Successor wiring (modified): `src/learnloop/algorithm_versions.py`, `src/learnloop/ops/upgrades.py`,
+  `tests/test_upgrades.py`.
+- Fail-first successor tests (new): `tests/test_input_capture_successor.py`.
+- Real-tag producer fixtures (modified): `tests/test_gap_reader_capture.py`, `tests/test_gap_drafter_capture.py`,
+  `tests/test_split_diagnosis_capture.py`, `tests/test_grading_capture.py`,
+  `tests/test_offline_grading_capture.py`, `tests/test_capture_copies.py`.
+- Record and verification blockers (modified): this file and `docs/reviews/refactor-bug-ledger.md`.
+
+### Not run, constraints and deviations
+
+No upgrade-table test command, predecessor release matrix, historical certification matrix, doctor check,
+shadow acceptance, full suite, live model or EP2 work. Socket/browser/bubblewrap tests are **not runnable here**
+and were not selected. The prohibited fixture rebuild and generated-reference regeneration remain undone.
+No private config, credentials, other checkout, owner vault, network, GUI, uv, systemd-run, git add or commit.
+All source edits remain uncommitted, so the identity result is a working-tree check, not a post-commit check.
+
+The requested pass was not completed because its explicit identity-stop rule fired in item 1. The intermediate
+projection-only upgrade row is disclosed above and is not the agreed final activation. No allocated tag or
+migration number was duplicated in this new part; the older design still contains its original obsolete proposal
+and reservation discussion. That pre-existing document-wide numbering cleanup is not completed here.
+
+Final cleanup: the repeated targeted Ruff command returned `All checks passed!`; `git diff --check` passed.
+The four scratch subdirectories and their parent were empty and removed with `rmdir`. No identity/default golden
+or existing behavioral assertion changed during cleanup. Tip is unchanged; all changes above are in the working tree.

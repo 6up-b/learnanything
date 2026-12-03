@@ -26,6 +26,7 @@ from typer.testing import CliRunner
 from learnloop import activation_journal
 from learnloop.activation_journal import InterruptedActivation, journal_path
 from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
     EVIDENCE_READING_FIX_ALGORITHM_VERSION,
@@ -101,6 +102,7 @@ EXPECTED_ACTIVATIONS = {
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION: idempotent_projection,
     WB3_ALGORITHM_VERSION: idempotent_projection,
     REVISED_PROBE_READING_ALGORITHM_VERSION: revised_probe_beliefs_then_rebuild,
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION: idempotent_projection,
 }
 
 LINKS = pytest.mark.parametrize("link", UPGRADES, ids=lambda link: link.tag)

@@ -32,6 +32,7 @@ from pathlib import Path
 
 from learnloop import activation_journal
 from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
     EVIDENCE_READING_FIX_ALGORITHM_VERSION,
@@ -339,6 +340,7 @@ UPGRADES: tuple[Link, ...] = (
     # released or replaced is read anew, so the episodes holding one believe otherwise and their stored misconception
     # marginals are persisted again; no raw row is rewritten.
     Link(REVISED_PROBE_READING_ALGORITHM_VERSION, revised_probe_beliefs_then_rebuild),
+    Link(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, idempotent_projection),
 )
 
 

@@ -5,6 +5,11 @@ import json
 import pytest
 import yaml
 
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
+    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+)
+
 from learnloop.db.stores import input_captures
 from learnloop.diagnosis.text_gaps import capture, pipeline
 from learnloop.diagnosis.text_gaps.jobs import enqueue, process_next_gap_job
@@ -21,9 +26,7 @@ from tests.text_gap_fakes import GapLLMFake
 
 @pytest.mark.parametrize("tier1", [False, True])
 def test_checkpointed_reading_reuses_capture_after_title_changes(tmp_path, monkeypatch, tier1):
-    root, repository = _vault(tmp_path)
-    # Exercise the prepared adapter before the successor can be installed.
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     set_config_switch(root, "decider_routes.learner_gap_kind", tier1)
     from learnloop.diagnosis.text_gaps import tier1 as tier1_route
 
@@ -99,8 +102,7 @@ def test_checkpointed_reading_reuses_capture_after_title_changes(tmp_path, monke
 
 
 def test_capture_checkpoint_cannot_be_transplanted_to_another_job(tmp_path, monkeypatch):
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     source = _StuckSource(stuck=True)
     enqueue(repository, source_kind="stuck_answer", source_id="first")
     original_log = pipeline._log
@@ -126,7 +128,7 @@ def test_capture_checkpoint_cannot_be_transplanted_to_another_job(tmp_path, monk
 
 
 def test_predecessor_worker_does_not_capture_or_change_checkpoint_shape(tmp_path, monkeypatch):
-    root, repository = _vault(tmp_path)
+    root, repository = _vault(tmp_path, version=OLD)
     assert not capture.enabled(load_vault(root))
 
     def no_capture(*args, **kwargs):
@@ -148,8 +150,7 @@ def test_predecessor_worker_does_not_capture_or_change_checkpoint_shape(tmp_path
 
 
 def test_capture_failure_prevents_reader_dispatch(tmp_path, monkeypatch):
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     from learnloop import input_capture
 
     def fail_insert(*args, **kwargs):
@@ -171,8 +172,7 @@ def test_capture_failure_prevents_reader_dispatch(tmp_path, monkeypatch):
 def test_candidate_and_gap_roll_back_together_but_keep_the_paid_reading_capture(tmp_path, monkeypatch):
     from learnloop.db.stores import write_provenance
 
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     enqueue(repository, source_kind="stuck_answer", source_id="stuck")
     source = _StuckSource(stuck=True)
     original = write_provenance.record_text_write
@@ -204,8 +204,7 @@ def test_candidate_and_gap_roll_back_together_but_keep_the_paid_reading_capture(
 
 
 def test_stale_checkpoint_is_reread_as_a_recorded_live_repair(tmp_path, monkeypatch):
-    root, repository = _vault(tmp_path)
-    monkeypatch.setattr(capture, "enabled", lambda vault: True)
+    root, repository = _vault(tmp_path, version=TAG)
     source = _StuckSource(stuck=True)
     enqueue(repository, source_kind="stuck_answer", source_id="stuck")
     original = pipeline._log
