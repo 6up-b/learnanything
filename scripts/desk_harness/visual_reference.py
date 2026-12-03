@@ -398,14 +398,20 @@ CURSOR_REGIONS = frozenset({"pen_text_cursor"})
 # The measured facts of one region: every computed colour, the type, the box model and the bounding box.
 MEASURE_JS = r"""
 (regions) => {
-  const hex = (v) => v.replace(/rgba?\(([^)]+)\)/g, (_, body) => {
+  const h = (n) => Math.round(n).toString(16).padStart(2, '0');
+  // A colour computed through color-mix() serializes as color(srgb r g b [/ a]), channels in 0..1, not as rgb():
+  // without this the same colour reads as a difference from the mockup's hex.
+  const hex = (v) => v.replace(/color\(srgb ([^)]+)\)/g, (_, body) => {
+    const p = body.split(/[\s\/]+/).filter(Boolean).map(Number);
+    const a = p.length > 3 ? p[3] : 1;
+    return '#' + h(p[0] * 255) + h(p[1] * 255) + h(p[2] * 255) + (a < 1 ? h(a * 255) : '');
+  }).replace(/rgba?\(([^)]+)\)/g, (_, body) => {
     const p = body.split(/[\s,\/]+/).filter(Boolean).map(Number);
-    const h = (n) => Math.round(n).toString(16).padStart(2, '0');
     const a = p.length > 3 ? p[3] : 1;
     return '#' + h(p[0]) + h(p[1]) + h(p[2]) + (a < 1 ? h(a * 255) : '');
   });
   const effOpacity = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return Math.round(o * 1000) / 1000; };
-  const effBackground = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return hex(b); } return null; };
+  const effBackground = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== 'transparent' && hex(b) !== '#00000000') return hex(b); } return null; };
   // Shown means on screen and not faded out: both pages keep some hidden controls at opacity 0.
   const visible = (e, anyOpacity = false) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && (anyOpacity || effOpacity(e) > 0.01); };
