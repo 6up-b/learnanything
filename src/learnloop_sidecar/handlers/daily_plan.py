@@ -36,6 +36,7 @@ from learnloop.daily_plan.engine import (
     PlanInactiveError,
     PlanStillOpenError,
     advance_with_context,
+    get_or_create_today,
     keep_going,
     learner_pick,
     more_new,
@@ -45,7 +46,6 @@ from learnloop.daily_plan.engine import (
     prefetch_boundary,
     reading_ended,
     set_minutes,
-    skip_in_todays_plan,
     stop_today,
 )
 from learnloop.daily_plan.headline import today_headline
@@ -585,7 +585,12 @@ def skip_deferred_in_plan(ctx: SidecarContext, session_id: str, practice_item_id
     if required is None:
         return
     _vault, _repository, env = required
-    skip_in_todays_plan(env, practice_item_id)
+    record = get_or_create_today(env, create=False)
+    if record is None or not record.is_open:
+        return
+    # The plan's own skip (next_plan_item's skipPracticeItemId): the item resolves as skipped and the read names
+    # the next step without serving it; a deferral never builds a plan that is not there.
+    advance_with_context(env, serve=False, skip_practice_item_id=practice_item_id)
 
 
 @method("plan_something_else_options", PlanSomethingElseOptionsInput)

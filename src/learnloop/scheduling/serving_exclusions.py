@@ -68,7 +68,7 @@ import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any, Protocol
 
 from learnloop.algorithm_versions import untaken_episode_end_on, wb3_on
@@ -187,6 +187,21 @@ def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -
         if attempted is None:
             deferred.add(str(item_id))
     return frozenset(deferred)
+
+
+def hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingExclusions,
+                            withheld: Callable[[str, str], None]) -> list[dict[str, Any]]:
+    """The follow-up door's "Not right now": a deferred item's pending check is withheld too (a check is the same
+    question); the task stays pending and is served once the backoff ends, within its own expiry."""
+
+    deferred = exclusions.learner_deferred_item_ids
+    kept = []
+    for task in pending:
+        if str(task["practice_item_id"]) in deferred:
+            withheld("learner_deferred", str(task["practice_item_id"]))
+        else:
+            kept.append(task)
+    return kept
 
 
 def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:

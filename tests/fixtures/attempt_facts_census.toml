@@ -801,11 +801,21 @@ evidence = "adaptive difficulty's three eligibility answers (score, measure, lea
 why = "takes AD's own AttemptFacts as plain values; the adaptive-difficulty guard keeps it from importing the shared attempt facts"
 
 [[reader]]
-caller = "src/learnloop/curriculum/knowledge_map_transparency.py::_is_cold_pass"
+caller = "src/learnloop/curriculum/knowledge_map_transparency.py::_attempt_stage"
 reads = "is_assisted"
-purpose = "cold"
+purpose = "assisted"
 predicate = ""
 owner = "learnloop.curriculum.knowledge_map_transparency"
 status = "not_adapted"
-evidence = "the knowledge map's 'demonstrated cold' label on a topic"
+evidence = "a receipt timeline's 'worked with help' stage for an attempt (\"demonstrated cold\" is the target's certification, not an attempt's)"
 why = "a display label over stored attempt rows; uses substrate.intervention_outcomes.is_assisted, not yet the typed attempt facts"
+
+[[reader]]
+caller = "src/learnloop/daily_plan/adherence/wrap_up.py::build_wrap_up_summary"
+reads = "is_assisted"
+purpose = "assisted"
+predicate = ""
+owner = "learnloop.daily_plan.adherence.wrap_up"
+status = "not_adapted"
+evidence = "the wrap-up's ● receipts: an unaided answer on a facet certified at or after it"
+why = "a display line over stored attempt rows; uses substrate.intervention_outcomes.is_assisted, not yet the typed attempt facts"
