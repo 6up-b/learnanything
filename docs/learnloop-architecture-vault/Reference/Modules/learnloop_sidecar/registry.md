@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_item_door(name: str, handler: Handler) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 25) — ``handler`` behind the delayed-check refusal (``delayed_check_doors``): a method that takes an item id is refused a lesson's delayed check whose question no door shows yet, unless it is one of the methods open to it, before anything it does.
+- `_item_door(name: str, handler: Handler) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 25) — ``handler`` behind the held-item door (``assessment_doors``): a method that takes an item id is refused an item an assessment holds (an exam item, a lesson's delayed check until it is answered) unless it administers it, before anything it does.
 
 ## Who imports or calls it
 
@@ -165,7 +165,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop_sidecar/delayed_check_doors|learnloop_sidecar.delayed_check_doors]] — imports `ITEM_ID_FIELDS`, `refuse_withheld_delayed_check`; calls `refuse_withheld_delayed_check`
+- [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `ITEM_ID_FIELDS`, `refuse_held_item`; calls `refuse_held_item`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `EmptyParams`, `ParamsModel`
 
 ### Platform and third-party dependencies
@@ -237,6 +237,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_approach_maps.py](../../../../../tests/test_approach_maps.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_a_figure_authors_one_word_unsupported_kind_never_leaves_through_why`
+- [tests/test_assessment_hold_census.py](../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administers_it`
 - [tests/test_causal_repair_sidecar_rpcs.py](../../../../../tests/test_causal_repair_sidecar_rpcs.py) — direct import
   - `test_causal_repair_methods_are_registered_and_accept_the_client_payloads`
 - [tests/test_chatgpt_plan_sidecar.py](../../../../../tests/test_chatgpt_plan_sidecar.py) — direct import
@@ -429,8 +431,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_rpcs_are_registered_desktop_only`
 - [tests/test_teacher_te2log_activity.py](../../../../../tests/test_teacher_te2log_activity.py) — direct import
   - `test_lesson_activity_is_a_desktop_only_rpc_that_records_intervals`
-- [tests/test_teacher_te6_published_doors.py](../../../../../tests/test_teacher_te6_published_doors.py) — direct import
-  - `test_every_method_that_takes_an_item_is_refused_a_withheld_check_unless_reviewed`
 - [tests/test_ux_phase1_connect_ai.py](../../../../../tests/test_ux_phase1_connect_ai.py) — direct import
 - [tests/test_ux_phase1_review_fixes.py](../../../../../tests/test_ux_phase1_review_fixes.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../tests/test_ux_phase4_feedback.py) — direct import

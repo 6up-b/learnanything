@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/dossiers.py](../../../../../../src/learnloop/practice_index/dossiers.py) |
-| Source lines | 595 |
+| Source lines | 597 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,14 +56,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class DossierPlan` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 98)
 - `build_plans(vault: LoadedVault, repository: Repository, *, facet_ids: list[str] | None=None) -> list[DossierPlan]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 224) — Grounding and model-independent prompt for every registered facet.
-- `render_dossier(draft: FacetDossierDraft, neighbor_titles: dict[str, str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 298) — Canonical text of each field; this is what is embedded and keyword-indexed.
-- `readmission(vault, repository)` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 320)
-- `dossier_contract()` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 327)
-- `select_dossier(rows: list[DossierRow], *, source_hash: str | None, model_id: str, prompt_version: str=DOSSIER_PROMPT_VERSION) -> tuple[DossierRow, str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 388) — The revision that serves, and how well it matches the current key.
-- `intended_model(vault: LoadedVault) -> str` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 407) — The dossier model generation would use now (ai.routing.practice_dossier).
-- `select_current_dossiers(vault: LoadedVault, repository: Repository, *, plans: list[DossierPlan] | None=None) -> dict[str, tuple[DossierRow, str]]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 412) — Per registered facet with a dossier: the serving revision and its state.
-- `dossier_status(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 445) — Per registered facet: current, stale (sources changed) or missing.
-- `generate_dossiers(vault: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, price_per_million: float | None=None, facet_ids: list[str] | None=None, client: Any | None=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 457) — Plan (dry run: no client, no writes) or write the missing dossiers.
+- `render_dossier(draft: FacetDossierDraft, neighbor_titles: dict[str, str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 300) — Canonical text of each field; this is what is embedded and keyword-indexed.
+- `readmission(vault, repository)` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 322)
+- `dossier_contract()` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 329)
+- `select_dossier(rows: list[DossierRow], *, source_hash: str | None, model_id: str, prompt_version: str=DOSSIER_PROMPT_VERSION) -> tuple[DossierRow, str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 390) — The revision that serves, and how well it matches the current key.
+- `intended_model(vault: LoadedVault) -> str` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 409) — The dossier model generation would use now (ai.routing.practice_dossier).
+- `select_current_dossiers(vault: LoadedVault, repository: Repository, *, plans: list[DossierPlan] | None=None) -> dict[str, tuple[DossierRow, str]]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 414) — Per registered facet with a dossier: the serving revision and its state.
+- `dossier_status(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 447) — Per registered facet: current, stale (sources changed) or missing.
+- `generate_dossiers(vault: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, price_per_million: float | None=None, facet_ids: list[str] | None=None, client: Any | None=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 459) — Plan (dry run: no client, no writes) or write the missing dossiers.
 
 ### Module constants
 
@@ -102,11 +102,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_criteria(vault: LoadedVault, facet_id: str, items: list[PracticeItem]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 172)
 - `_neighbors(vault: LoadedVault, facet_id: str, facets: dict[str, EvidenceFacet], los_by_facet: dict[str, set[str]]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 192)
 - `_structured(facet: EvidenceFacet) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 209)
-- `_bullets(values: list[str]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 293)
-- `_generation_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 335)
-- `_pending(sqlite_path: Path, plans: list[DossierPlan], model_id: str) -> list[DossierPlan]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 351)
-- `_checkpoint_key(route, plan: DossierPlan) -> str` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 364)
-- `_recoverable(sqlite_path: Path, route, pending: list[DossierPlan]) -> set[str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 369) — Facets whose paid answer is checkpointed, or left on a completed receipt whose checkpoint never committed, but whose row never committed.
+- `_bullets(values: list[str]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 295)
+- `_generation_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 337)
+- `_pending(sqlite_path: Path, plans: list[DossierPlan], model_id: str) -> list[DossierPlan]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 353)
+- `_checkpoint_key(route, plan: DossierPlan) -> str` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 366)
+- `_recoverable(sqlite_path: Path, route, pending: list[DossierPlan]) -> set[str]` ([source](../../../../../../src/learnloop/practice_index/dossiers.py), line 371) — Facets whose paid answer is checkpointed, or left on a completed receipt whose checkpoint never committed, but whose row never committed.
 
 ## Who imports or calls it
 
@@ -125,10 +125,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`; calls `SpendBudget`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `render_structured_prompt`; calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `DossierRow`, `checkpointed_keys`, `dossier_candidates`, `dossier_exists`, `insert_dossier`; calls `checkpointed_keys`, `dossier_candidates`, `dossier_exists`, `insert_dossier`
-- [[Reference/Modules/learnloop/goals/exam_pool|learnloop.goals.exam_pool]] — imports `reserved_item_ids`; calls `reserved_item_ids`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/ingest/locators|learnloop.ingest.locators]] — imports `parse_block_span`; calls `parse_block_span`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `readmission`; calls `readmission`

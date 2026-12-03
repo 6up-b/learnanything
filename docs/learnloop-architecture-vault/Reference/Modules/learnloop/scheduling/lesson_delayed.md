@@ -205,7 +205,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_authors_labels_stay_inside_the_seal`
 - [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
   - `test_a_check_whose_learning_object_left_the_vault_is_missing_and_today_still_builds`
+  - `test_a_learning_object_unreadable_for_a_moment_is_retried_not_recorded_missing`
   - `test_a_lost_file_is_not_repaired_once_the_check_is_exposed`
+  - `test_a_served_checks_administration_survives_a_moment_its_learning_object_is_unreadable`
   - `test_an_exposure_recorded_after_the_build_read_the_check_is_never_published_over`
   - `test_an_exposure_recorded_after_the_claim_keeps_the_file_unwritten`
 - [tests/test_teacher_te6_published_doors.py](../../../../../../tests/test_teacher_te6_published_doors.py) — direct import

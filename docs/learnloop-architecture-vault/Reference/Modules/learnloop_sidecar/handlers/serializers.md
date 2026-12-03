@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/serializers.py](../../../../../../src/learnloop_sidecar/handlers/serializers.py) |
-| Source lines | 1611 |
+| Source lines | 1618 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -64,57 +64,57 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `item_presentation(item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 193) — Everything the learner must SEE to answer ``item``, as ONE structure.
 - `answered_presentation(item: PracticeItem, contract: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 300) — The presentation of the question a recorded answer was given (method-explicit-3 review F3), for a screen that reviews that answer.
 - `practice_item_detail(vault: LoadedVault, repository: Repository, practice_item_id: str, *, administer: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 332) — An item's detail.
-- `practice_item_attempts(repository: Repository, practice_item_id: str, max_points: int, limit: int=10) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 500) — Recent attempts on a Practice Item, newest first — the inspector's attempt-history table.
-- `learning_object_detail(vault: LoadedVault, repository: Repository, learning_object_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 524)
-- `resolve_concept_id(vault: LoadedVault, reference: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 605) — Resolve an exact concept id or an unambiguous title/alias reference.
-- `concept_reference_dto(vault: LoadedVault, reference: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 621)
-- `concept_detail(vault: LoadedVault, concept_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 632)
-- `attempt_detail(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 682)
-- `feedback_bundle(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 843)
-- `intervention_need_dto(row: dict[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1101)
-- `criterion_evidence_dto(row: GradingEvidenceRecord, rubric: Rubric | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1356)
-- `error_event_dto(vault: LoadedVault, row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1385)
-- `mastery_before_dto(surprise: dict[str, Any], mastery_after: dict[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1403) — Reconstruct the pre-attempt mastery posterior for the Belief-update panel.
-- `mastery_step_dto(repository: Repository, attempt_id: str, observed_correctness: float | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1435) — Why the posterior moved this far: the observation-weight factor chain.
-- `surprise_dto(row: dict[str, Any], followup_threshold_nats: float | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1472)
-- `practice_item_state_dto(repository: Repository, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1490)
-- `rubric_dto(rubric: Rubric | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1506) — The resolved rubric, criteria dumped WHOLE.
+- `practice_item_attempts(repository: Repository, practice_item_id: str, max_points: int, limit: int=10) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 507) — Recent attempts on a Practice Item, newest first — the inspector's attempt-history table.
+- `learning_object_detail(vault: LoadedVault, repository: Repository, learning_object_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 531)
+- `resolve_concept_id(vault: LoadedVault, reference: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 612) — Resolve an exact concept id or an unambiguous title/alias reference.
+- `concept_reference_dto(vault: LoadedVault, reference: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 628)
+- `concept_detail(vault: LoadedVault, concept_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 639)
+- `attempt_detail(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 689)
+- `feedback_bundle(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 850)
+- `intervention_need_dto(row: dict[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1108)
+- `criterion_evidence_dto(row: GradingEvidenceRecord, rubric: Rubric | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1363)
+- `error_event_dto(vault: LoadedVault, row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1392)
+- `mastery_before_dto(surprise: dict[str, Any], mastery_after: dict[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1410) — Reconstruct the pre-attempt mastery posterior for the Belief-update panel.
+- `mastery_step_dto(repository: Repository, attempt_id: str, observed_correctness: float | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1442) — Why the posterior moved this far: the observation-weight factor chain.
+- `surprise_dto(row: dict[str, Any], followup_threshold_nats: float | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1479)
+- `practice_item_state_dto(repository: Repository, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1497)
+- `rubric_dto(rubric: Rubric | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1513) — The resolved rubric, criteria dumped WHOLE.
 
 ### Module constants
 
 - `_FOLLOWUP_KIND_BY_REASON` ([src/learnloop_sidecar/handlers/serializers.py](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 41)
 - `PRESENTATION_BLOCK_KINDS` ([src/learnloop_sidecar/handlers/serializers.py](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 185)
-- `GRADING_RECORD_SOURCES` ([src/learnloop_sidecar/handlers/serializers.py](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1167)
+- `GRADING_RECORD_SOURCES` ([src/learnloop_sidecar/handlers/serializers.py](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1174)
 
 ## Internal implementation anchors
 
 - `_followup_kind(scheduled: ScheduledItem) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 46)
 - `_scheduled_item_dto(vault: LoadedVault, scheduled: ScheduledItem, *, state: PracticeItemState | None, mastery: MasteryState | None, now: datetime | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 105)
-- `_canonical_exercise_dto(repository: Repository, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 466)
-- `_placement_active(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 494)
-- `_learning_object_placement(vault: LoadedVault, repository: Repository, learning_object_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 560)
-- `_learning_object_confusable_concepts(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 568)
-- `_normalize_concept_reference(value: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 678)
-- `_repair_claim_reason(receipt: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 719)
-- `_cold_check_result(vault: LoadedVault, repository: Repository, attempt: dict[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 737) — What the cold check this attempt just spent turned out to say.
-- `_displayed_repairs(vault: LoadedVault, repository: Repository, attempt_id: str, metadata: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 837)
-- `_diagnosis_status_field(repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1088) — Slice 1 §11: ``diagnosis_status`` when the attempt queued a diagnosis.
-- `_answered_presentation_or_none(item: PracticeItem, contract: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1125) — :func:`answered_presentation`, or None when the item cannot be rendered (the screen then falls back to the item's own presentation; feedback is never refused over the question's display).
-- `_grading_epochs(repository: Repository, attempt_id: str) -> list[list[GradingEvidenceRecord]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1170) — The attempt's grading epochs in written order, the grade's current one last.
-- `_epoch_recorded_max_points(repository: Repository, attempt_id: str, epoch: list[GradingEvidenceRecord]) -> int | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1190) — The maximum written WITH this epoch's grade, or None.
-- `_epoch_grading_record(repository: Repository, attempt_id: str, epoch: list[GradingEvidenceRecord]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1223) — What one grading epoch stands on (UX Phase 4, round 3 F9): its cited contract, exactly; else ``unrecorded`` (an epoch written before regrade contracts, mvp-0.26: every later grading cites its contract).
-- `_grading_records(repository: Repository, attempt_id: str) -> tuple[dict[str, Any], dict[str, Any] | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1251) — (the grading record of the grade's current epoch, that of the epoch it replaced or None).
-- `_answered_criteria(contract: Mapping[str, Any] | None) -> list[dict[str, Any]] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1265) — ``[{"criterion_id", "description", "points_possible"}]`` as the grading contract froze them (Codex review F5), or None without one.
-- `_answered_max_points(contract: Mapping[str, Any] | None) -> int | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1286) — The grading contract's maximum score (re-review F9), or None without one.
-- `_regrade_replaced_held(repository: Repository, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1299) — Was the grade the latest regrade replaced held for review (Codex review F6)?
-- `_latest_evidence_per_criterion(rows: list[GradingEvidenceRecord]) -> list[GradingEvidenceRecord]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1335) — One live row per criterion for display: the latest grading epoch's.
-- `_candidate_error_types(vault: LoadedVault, concept: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1527) — Error taxonomy the self-grade form offers per under-credited criterion.
-- `_require_item(vault: LoadedVault, practice_item_id: str) -> PracticeItem` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1555)
-- `_rubric_for_item(vault: LoadedVault, item: PracticeItem) -> Rubric | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1562)
-- `_primary_subject(vault: LoadedVault, item: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1569)
-- `_due_status(scheduled: ScheduledItem, due_at: str | None, *, now: datetime | None=None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1574)
-- `_legacy_feedback_metadata(repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1590)
-- `_rating_from_score(score: int, rubric: Rubric | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1602)
+- `_canonical_exercise_dto(repository: Repository, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 473)
+- `_placement_active(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 501)
+- `_learning_object_placement(vault: LoadedVault, repository: Repository, learning_object_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 567)
+- `_learning_object_confusable_concepts(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 575)
+- `_normalize_concept_reference(value: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 685)
+- `_repair_claim_reason(receipt: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 726)
+- `_cold_check_result(vault: LoadedVault, repository: Repository, attempt: dict[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 744) — What the cold check this attempt just spent turned out to say.
+- `_displayed_repairs(vault: LoadedVault, repository: Repository, attempt_id: str, metadata: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 844)
+- `_diagnosis_status_field(repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1095) — Slice 1 §11: ``diagnosis_status`` when the attempt queued a diagnosis.
+- `_answered_presentation_or_none(item: PracticeItem, contract: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1132) — :func:`answered_presentation`, or None when the item cannot be rendered (the screen then falls back to the item's own presentation; feedback is never refused over the question's display).
+- `_grading_epochs(repository: Repository, attempt_id: str) -> list[list[GradingEvidenceRecord]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1177) — The attempt's grading epochs in written order, the grade's current one last.
+- `_epoch_recorded_max_points(repository: Repository, attempt_id: str, epoch: list[GradingEvidenceRecord]) -> int | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1197) — The maximum written WITH this epoch's grade, or None.
+- `_epoch_grading_record(repository: Repository, attempt_id: str, epoch: list[GradingEvidenceRecord]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1230) — What one grading epoch stands on (UX Phase 4, round 3 F9): its cited contract, exactly; else ``unrecorded`` (an epoch written before regrade contracts, mvp-0.26: every later grading cites its contract).
+- `_grading_records(repository: Repository, attempt_id: str) -> tuple[dict[str, Any], dict[str, Any] | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1258) — (the grading record of the grade's current epoch, that of the epoch it replaced or None).
+- `_answered_criteria(contract: Mapping[str, Any] | None) -> list[dict[str, Any]] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1272) — ``[{"criterion_id", "description", "points_possible"}]`` as the grading contract froze them (Codex review F5), or None without one.
+- `_answered_max_points(contract: Mapping[str, Any] | None) -> int | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1293) — The grading contract's maximum score (re-review F9), or None without one.
+- `_regrade_replaced_held(repository: Repository, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1306) — Was the grade the latest regrade replaced held for review (Codex review F6)?
+- `_latest_evidence_per_criterion(rows: list[GradingEvidenceRecord]) -> list[GradingEvidenceRecord]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1342) — One live row per criterion for display: the latest grading epoch's.
+- `_candidate_error_types(vault: LoadedVault, concept: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1534) — Error taxonomy the self-grade form offers per under-credited criterion.
+- `_require_item(vault: LoadedVault, practice_item_id: str) -> PracticeItem` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1562)
+- `_rubric_for_item(vault: LoadedVault, item: PracticeItem) -> Rubric | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1569)
+- `_primary_subject(vault: LoadedVault, item: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1576)
+- `_due_status(scheduled: ScheduledItem, due_at: str | None, *, now: datetime | None=None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1581)
+- `_legacy_feedback_metadata(repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1597)
+- `_rating_from_score(score: int, rubric: Rubric | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/serializers.py), line 1609)
 
 ## Who imports or calls it
 
@@ -140,6 +140,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/trace_evidence|learnloop.attempts.trace_evidence]] — imports `learner_answer_part`, `volunteered_explanation`; calls `learner_answer_part`, `volunteered_explanation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `SystemClock`, `parse_utc`; calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]] — imports `learner_title`; calls `learner_title`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_item`; calls `held_item`
 - [[Reference/Modules/learnloop/content/sources/source_refs|learnloop.content.sources.source_refs]] — imports `source_ref_display_dto`; calls `source_ref_display_dto`
 - [[Reference/Modules/learnloop/curriculum/confusable_concepts|learnloop.curriculum.confusable_concepts]] — imports `learner_observed_confusable_concepts`; calls `learner_observed_confusable_concepts`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
@@ -190,6 +191,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_assessment_hold.py](../../../../../../tests/test_assessment_hold.py) — direct import
+  - `test_a_held_items_detail_carries_no_key_rubric_or_hints_and_says_why`
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import
   - `test_feedback_uses_the_values_that_decided_the_gate`
 - [tests/test_causal_attribution_p0.py](../../../../../../tests/test_causal_attribution_p0.py) — direct import

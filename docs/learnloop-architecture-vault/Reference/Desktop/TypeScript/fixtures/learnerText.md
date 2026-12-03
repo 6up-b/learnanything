@@ -102,6 +102,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 - [apps/learnloop-tauri/src/screens/desks/workbenchNouns.test.ts](../../../../../../apps/learnloop-tauri/src/screens/desks/workbenchNouns.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/copy/denyList.workbench.test.ts](../../../../../../apps/learnloop-tauri/src/copy/denyList.workbench.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/components/InspectorLearnerParts.plainWords.test.tsx](../../../../../../apps/learnloop-tauri/src/components/InspectorLearnerParts.plainWords.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/components/HeldNotice.test.tsx](../../../../../../apps/learnloop-tauri/src/components/HeldNotice.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

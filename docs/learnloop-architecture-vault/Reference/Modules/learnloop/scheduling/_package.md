@@ -121,10 +121,10 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 41 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 42 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 24 static module edges
+- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 14 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 13 static module edges
-- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 13 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 11 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 11 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 7 static module edges
@@ -135,8 +135,8 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] — 4 static module edges
 - [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 3 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 2 static module edges
+- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 1 static module edge
-- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 1 static module edge
 - [[Reference/Modules/learnloop/router/_package|learnloop.router]] — 1 static module edge
 - [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] — 1 static module edge
 
@@ -189,7 +189,7 @@ flowchart LR
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_evsi_calibration["learnloop.evsi_calibration"]
     n_learnloop -->|2| center
-    center -->|41| n_learnloop
+    center -->|42| n_learnloop
     center -->|24| n_learnloop_db
     n_learnloop_adaptive_difficulty -->|20| center
     n_learnloop_diagnosis -->|9| center
@@ -198,7 +198,7 @@ flowchart LR
     center -->|13| n_learnloop_substrate
     n_learnloop_daily_plan -->|15| center
     n_learnloop_sidecar_handlers -->|15| center
-    center -->|13| n_learnloop_vault
+    center -->|14| n_learnloop_vault
     center -->|11| n_learnloop_db_stores
     n_learnloop_evsi_calibration -->|10| center
 ```

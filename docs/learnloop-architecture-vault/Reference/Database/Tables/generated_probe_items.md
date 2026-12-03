@@ -18,8 +18,8 @@ source_paths:
   - "migrations/241_followup_generate_serve.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/db/stores/assessment_hold.py"
   - "src/learnloop/db/stores/followup_serve.py"
-  - "src/learnloop/followup_serve/delayed_access.py"
   - "src/learnloop/followup_serve/identity.py"
   - "src/learnloop/learner/lesson_weight.py"
   - "src/learnloop/why/reconstructed.py"
@@ -86,8 +86,8 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/stores/assessment_hold.py`
 - `src/learnloop/db/stores/followup_serve.py`
-- `src/learnloop/followup_serve/delayed_access.py`
 - `src/learnloop/followup_serve/identity.py`
 - `src/learnloop/learner/lesson_weight.py`
 - `src/learnloop/why/reconstructed.py`

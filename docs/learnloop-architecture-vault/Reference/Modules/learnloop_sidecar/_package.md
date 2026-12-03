@@ -7,10 +7,10 @@ version: "1.0.0"
 source_paths:
   - "src/learnloop_sidecar/__init__.py"
   - "src/learnloop_sidecar/__main__.py"
+  - "src/learnloop_sidecar/assessment_doors.py"
   - "src/learnloop_sidecar/background_jobs.py"
   - "src/learnloop_sidecar/check_hold.py"
   - "src/learnloop_sidecar/context.py"
-  - "src/learnloop_sidecar/delayed_check_doors.py"
   - "src/learnloop_sidecar/dto.py"
   - "src/learnloop_sidecar/errors.py"
   - "src/learnloop_sidecar/exam_grading.py"
@@ -67,10 +67,10 @@ For system intent, use [[Architecture Overview]].
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop_sidecar/__init__|learnloop_sidecar]] | [[Reference/Modules/learnloop_sidecar/__init__#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop_sidecar/__main__|learnloop_sidecar.__main__]] | [[Reference/Modules/learnloop_sidecar/__main__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
+| [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] | [[Reference/Modules/learnloop_sidecar/assessment_doors#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
 | [[Reference/Modules/learnloop_sidecar/background_jobs|learnloop_sidecar.background_jobs]] | [[Reference/Modules/learnloop_sidecar/background_jobs#^module-purpose|purpose]] | `ACTIVE` | 10 | 4 |
 | [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]] | [[Reference/Modules/learnloop_sidecar/check_hold#^module-purpose|purpose]] | `ACTIVE` | 8 | 0 |
 | [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] | [[Reference/Modules/learnloop_sidecar/context#^module-purpose|purpose]] | `ACTIVE` | 88 | 235 |
-| [[Reference/Modules/learnloop_sidecar/delayed_check_doors|learnloop_sidecar.delayed_check_doors]] | [[Reference/Modules/learnloop_sidecar/delayed_check_doors#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] | [[Reference/Modules/learnloop_sidecar/dto#^module-purpose|purpose]] | `ACTIVE` | 91 | 17 |
 | [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] | [[Reference/Modules/learnloop_sidecar/errors#^module-purpose|purpose]] | `ACTIVE` | 92 | 162 |
 | [[Reference/Modules/learnloop_sidecar/exam_grading|learnloop_sidecar.exam_grading]] | [[Reference/Modules/learnloop_sidecar/exam_grading#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
@@ -102,10 +102,10 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 9 static module edges
 - [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 8 static module edges
 - [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] — 8 static module edges
+- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 5 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 5 static module edges
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 5 static module edges
 - [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] — 4 static module edges
-- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 4 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 3 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 3 static module edges
 - [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] — 3 static module edges
@@ -131,7 +131,7 @@ For system intent, use [[Architecture Overview]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 413 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 415 static module edges
 
 ### Dependency neighborhood
 
@@ -148,9 +148,9 @@ flowchart LR
     n_learnloop_db["learnloop.db"]
     n_learnloop_followup_serve["learnloop.followup_serve"]
     n_learnloop_reader["learnloop.reader"]
+    n_learnloop_content_sources["learnloop.content.sources"]
     n_learnloop_figures["learnloop.figures"]
-    n_learnloop_content_pipeline["learnloop.content.pipeline"]
-    n_learnloop_sidecar_handlers -->|413| center
+    n_learnloop_sidecar_handlers -->|415| center
     center -->|5| n_learnloop_sidecar_handlers
     center -->|14| n_learnloop
     center -->|14| n_learnloop_ai
@@ -159,8 +159,8 @@ flowchart LR
     center -->|9| n_learnloop_db
     center -->|8| n_learnloop_followup_serve
     center -->|8| n_learnloop_reader
+    center -->|5| n_learnloop_content_sources
     center -->|5| n_learnloop_figures
-    center -->|4| n_learnloop_content_pipeline
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

@@ -109,7 +109,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
   - `test_a_lost_file_is_not_repaired_once_the_check_is_exposed`
+  - `test_a_served_checks_administration_survives_a_moment_its_learning_object_is_unreadable`
   - `test_one_checks_publication_failure_never_stops_today`
+  - `test_the_file_step_takes_the_vault_lock_before_its_transaction_and_writes_inside_it`
 
 ## Modification guidance
 

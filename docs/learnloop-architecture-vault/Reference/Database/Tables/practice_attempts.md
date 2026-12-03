@@ -225,6 +225,7 @@ Database triggers:
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/activity.py`
 - `src/learnloop/db/stores/answered_revision.py`
+- `src/learnloop/db/stores/assessment_hold.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/db/stores/causal.py`
 - `src/learnloop/db/stores/collection.py`
@@ -267,7 +268,6 @@ Database triggers:
 - `src/learnloop/field/workbench_signals.py`
 - `src/learnloop/figures/help.py`
 - `src/learnloop/figures/learner_state.py`
-- `src/learnloop/followup_serve/delayed_access.py`
 - `src/learnloop/goals/goal_series.py`
 - `src/learnloop/held_grades.py`
 - `src/learnloop/hints/map_report.py`

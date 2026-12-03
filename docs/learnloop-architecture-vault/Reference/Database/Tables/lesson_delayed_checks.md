@@ -18,10 +18,10 @@ source_paths:
   - "migrations/279_teacher_te6_delayed_generated.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/db/stores/assessment_hold.py"
   - "src/learnloop/db/stores/lesson_delayed_sealed.py"
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/db/writer_fence.py"
-  - "src/learnloop/followup_serve/delayed_access.py"
   - "src/learnloop/scheduling/lesson_delayed.py"
 tags:
   - "learnloop/database/table"
@@ -100,9 +100,9 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/stores/assessment_hold.py`
 - `src/learnloop/db/stores/lesson_delayed_sealed.py`
 - `src/learnloop/db/stores/lessons.py`
-- `src/learnloop/followup_serve/delayed_access.py`
 
 ### Direct SQL writers
 

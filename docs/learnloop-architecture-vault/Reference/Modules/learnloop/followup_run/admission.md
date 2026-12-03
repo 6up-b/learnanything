@@ -157,6 +157,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f20_what_a_crashed_run_pinned_closes_with_the_exhausted_job`
 - [tests/test_teacher_te6_content_access.py](../../../../../../tests/test_teacher_te6_content_access.py) — direct import
   - `test_the_shared_model_context_withholding_covers_it_until_it_is_answered`
+- [tests/test_teacher_te6_opaque_metadata.py](../../../../../../tests/test_teacher_te6_opaque_metadata.py) — direct import
+  - `test_the_authors_labels_stay_inside_the_seal`
 
 ## Modification guidance
 

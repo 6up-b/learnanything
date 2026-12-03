@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/inspector.py](../../../../../../src/learnloop_sidecar/handlers/inspector.py) |
-| Source lines | 252 |
+| Source lines | 254 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -65,11 +65,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 89) — FG1c, R1: the inspector shows an attempt's raw causes, whatever is held, so a probe's later answer has to know.
 - `_note_detail(vault: Any, identifier: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 99)
 - `_note_title(body: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 130)
-- `_unshown_items(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 138) — Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a workflow's probe, a lesson's), and a lesson's delayed check until it is answered (``delayed_access``).
-- `_search_suggestions(vault: Any, query: str, *, hidden: frozenset[str]=frozenset()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 148)
-- `_match_score(query: str, value: str | None) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 218)
-- `_subsequence_score(query: str, haystack: str) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 236)
-- `_normalize(value: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 251)
+- `_unshown_items(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 138) — Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a workflow's probe, a lesson's), and an item held for an assessment (``exam_material.held_items``: an exam item, a lesson's delayed check until it is answered).
+- `_search_suggestions(vault: Any, query: str, *, hidden: frozenset[str]=frozenset()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 150)
+- `_match_score(query: str, value: str | None) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 220)
+- `_subsequence_score(query: str, haystack: str) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 238)
+- `_normalize(value: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 253)
 
 ## Who imports or calls it
 
@@ -82,9 +82,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `ANSWER_EXPOSED`, `effective_episode_observations`; calls `effective_episode_observations`
 - [[Reference/Modules/learnloop/followup_run/marks|learnloop.followup_run.marks]] — imports `record_inspector_exposure`; calls `record_inspector_exposure`
-- [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]] — imports `module`; calls `content_withheld_ids`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `door_sets`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `to_camel`, `versioned`; calls `to_camel`, `versioned`

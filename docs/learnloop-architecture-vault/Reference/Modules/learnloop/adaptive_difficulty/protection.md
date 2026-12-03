@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/protection.py](../../../../../../src/learnloop/adaptive_difficulty/protection.py) |
-| Source lines | 136 |
+| Source lines | 131 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,9 +59,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `covers(self, item: Any) -> bool` (line 52; public) — Whether this revision (a current item or a snapshot) is protected.
   - `covers_identity(self, identity: Any) -> bool` (line 65; public) — Whether a frozen revision identity (:func:`~learnloop.adaptive_difficulty.outside.source_identity`) is protected now: its item id is, or its own source references as frozen lie in held-out material (Codex re-review F11; the same rule as ``held_out_item_ids``).
 - `protection(vault: Any, repository: Any) -> Protection` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 87) — The held-out predicate for one pass (fails closed).
-- `guard(vault: Any, repository: Any, protected: Any=None) -> Protection` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 112) — A caller's :class:`Protection`, or a fresh one (a bare id set adds its ids).
-- `protected_items(vault: Any, repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 123) — Items made from held-out material, or reserved for a held-out exam.
-- `is_protected(vault: Any, repository: Any, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 132)
+- `guard(vault: Any, repository: Any, protected: Any=None) -> Protection` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 107) — A caller's :class:`Protection`, or a fresh one (a bare id set adds its ids).
+- `protected_items(vault: Any, repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 118) — Items made from held-out material, or held for an assessment.
+- `is_protected(vault: Any, repository: Any, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 127)
 
 ### Module constants
 
@@ -98,8 +98,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/logs|learnloop.adaptive_difficulty.logs]] — imports `warn_failure`; calls `warn_failure`
 - [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]] — imports `Scope`, `scoped`; calls `scoped`
-- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_out_item_ids`, `surface_material`; calls `held_out_item_ids`, `surface_material`
-- [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]] — imports `content_withheld_ids`; calls `content_withheld_ids`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`, `held_out_item_ids`, `surface_material`; calls `held_items`, `held_out_item_ids`, `surface_material`
 
 ### Platform and third-party dependencies
 
