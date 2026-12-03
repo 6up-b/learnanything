@@ -2160,6 +2160,7 @@ export function App() {
           setLibraryView("books");
           gotoTab("library");
         }}
+        onOpenReader={() => gotoTab("reader")}
         onError={onError}
       />
     );
