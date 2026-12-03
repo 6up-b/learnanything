@@ -433,6 +433,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_mid_check_stop_queues_the_blind_answers_diagnosis`
 - [tests/test_teacher_te2_landing_r1.py](../../../../../tests/test_teacher_te2_landing_r1.py) — direct import
   - `test_fg1s_presentation_path_stamps_the_submissions_identity_and_its_regrade_the_replacements`
+- [tests/test_teacher_te6_coldness.py](../../../../../tests/test_teacher_te6_coldness.py) — direct import
+  - `test_an_exposure_between_opening_and_submitting_makes_the_answer_primed_and_the_check_exposed`
+- [tests/test_teacher_te6_content_access.py](../../../../../tests/test_teacher_te6_content_access.py) — direct import
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import

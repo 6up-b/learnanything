@@ -17,6 +17,7 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/241_followup_generate_serve.sql"
   - "src/learnloop/db/stores/followup_serve.py"
+  - "src/learnloop/followup_serve/delayed_access.py"
   - "src/learnloop/followup_serve/identity.py"
 tags:
   - "learnloop/database/table"
@@ -85,6 +86,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/followup_serve.py`
+- `src/learnloop/followup_serve/delayed_access.py`
 - `src/learnloop/followup_serve/identity.py`
 
 ### Direct SQL writers
@@ -105,7 +107,9 @@ None found by exact static reference scan.
 - `tests/test_goal_series.py`
 - `tests/test_teacher_te2_probes.py`
 - `tests/test_teacher_te2_review_fixes.py`
+- `tests/test_teacher_te6_content_access.py`
 - `tests/test_teacher_te6_delayed_doors.py`
+- `tests/test_teacher_te6_delayed_evidence.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

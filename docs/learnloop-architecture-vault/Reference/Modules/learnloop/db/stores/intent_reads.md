@@ -121,6 +121,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_check_credit_activation.py](../../../../../../../tests/test_check_credit_activation.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
 - [tests/test_check_delivery.py](../../../../../../../tests/test_check_delivery.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../../tests/test_teacher_te6_delayed_evidence.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
+- [tests/test_teacher_te6_lifecycle.py](../../../../../../../tests/test_teacher_te6_lifecycle.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
 - [tests/causal_cold_outcomes_helpers.py](../../../../../../../tests/causal_cold_outcomes_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/diagnosis_journey_helpers.py](../../../../../../../tests/diagnosis_journey_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/remediation_cold_retry_helpers.py](../../../../../../../tests/remediation_cold_retry_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
@@ -129,7 +130,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_causal_factor_deferral.py](../../../../../../../tests/test_causal_factor_deferral.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/test_causal_orchestrator.py](../../../../../../../tests/test_causal_orchestrator.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/test_causal_p2_acceptance.py](../../../../../../../tests/test_causal_p2_acceptance.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
-- [tests/test_cold_retry_reschedule.py](../../../../../../../tests/test_cold_retry_reschedule.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 
 ## Modification guidance
 

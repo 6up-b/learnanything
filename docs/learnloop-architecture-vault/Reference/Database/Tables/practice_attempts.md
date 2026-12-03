@@ -267,6 +267,7 @@ Database triggers:
 - `src/learnloop/field/workbench_signals.py`
 - `src/learnloop/figures/help.py`
 - `src/learnloop/figures/learner_state.py`
+- `src/learnloop/followup_serve/delayed_access.py`
 - `src/learnloop/goals/goal_series.py`
 - `src/learnloop/held_grades.py`
 - `src/learnloop/hints/map_report.py`

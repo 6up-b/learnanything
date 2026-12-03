@@ -315,10 +315,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_upgrade_freezes_once_then_refits_and_rebuilds_twice`
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_the_live_weight_refresh_commits_with_the_answer`
+- [tests/test_teacher_te6_coldness.py](../../../../../../tests/test_teacher_te6_coldness.py) — direct import
+  - `test_an_exposure_between_opening_and_submitting_makes_the_answer_primed_and_the_check_exposed`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
   - `test_a_generated_answer_moves_the_difficulty_offset_the_way_it_points`
   - `test_a_vault_without_a_generated_answer_writes_no_offset_row`
   - `test_below_the_tag_a_generated_answer_moves_nothing`
+  - `test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_row`
 
 ## Modification guidance
 

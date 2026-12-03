@@ -47,20 +47,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py) |
-| Source lines | 208 |
+| Source lines | 226 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Parked(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 30) — The plan route is not ready: nothing was sent, and the job waits (``not_before``) without spending a run.
-  - `__init__(self, reason: str, not_before: str) -> None` (line 33; internal)
-- `run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int, wait_seconds: float, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 117) — One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed ``missing``, or :class:`Parked` while the plan route is down (before the check's date).
+- `class Parked(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 31) — The plan route is not ready: nothing was sent, and the job waits (``not_before``) without spending a run.
+  - `__init__(self, reason: str, not_before: str) -> None` (line 34; internal)
+- `run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int, wait_seconds: float, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 132) — One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed ``missing``, or :class:`Parked` while the plan route is down (before the check's date).
 
 ### Module constants
 
-- `WAIT_REASON` ([src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 27)
+- `WAIT_REASON` ([src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 28)
 
 ### Explicit exports
 
@@ -72,10 +72,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_iso_after(clock: Clock | None, seconds: float) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 39)
-- `_context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 45) — FG1's context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
-- `_author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str], *, max_attempts: int) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 82) — One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend (the correction spends it); otherwise the rejection is the…
-- `_exposure(vault: Any, receipt: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 110) — The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal).
+- `_iso_after(clock: Clock | None, seconds: float) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 40)
+- `_context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 46) — FG1's context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
+- `_author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str], *, max_attempts: int) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 83) — One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend (the correction spends it); otherwise the rejection is the…
+- `_exposure(vault: Any, receipt: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 116) — The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal).
+- `_closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 123) — The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
 
 ## Who imports or calls it
 
@@ -88,6 +89,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `single_request`; calls `single_request`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `is_subscription_transport`; calls `is_subscription_transport`
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `ContractFailure`, `RecoveryAllowance`, `checked_structured_call`; calls `RecoveryAllowance`, `checked_structured_call`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `execute_structured_operation`; calls `execute_structured_operation`
@@ -120,20 +122,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/followup_rival_factor_helpers.py](../../../../../../tests/followup_rival_factor_helpers.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/followup_serve_helpers.py](../../../../../../tests/followup_serve_helpers.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/ih2_lessons_compete_helpers.py](../../../../../../tests/ih2_lessons_compete_helpers.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/teacher_te2_probes_helpers.py](../../../../../../tests/teacher_te2_probes_helpers.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_followup_authoring_retry.py](../../../../../../tests/test_followup_authoring_retry.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_followup_contract_recovery.py](../../../../../../tests/test_followup_contract_recovery.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_followup_next_matrix.py](../../../../../../tests/test_followup_next_matrix.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_followup_reserved_only.py](../../../../../../tests/test_followup_reserved_only.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_probe_router.py](../../../../../../tests/test_probe_router.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
-- [tests/test_probe_router_authority.py](../../../../../../tests/test_probe_router_authority.py) — imports consumer [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]]
+- [tests/test_teacher_te6_content_access.py](../../../../../../tests/test_teacher_te6_content_access.py) — direct import
+  - `test_the_shared_model_context_withholding_covers_it_until_it_is_answered`
 
 ## Modification guidance
 

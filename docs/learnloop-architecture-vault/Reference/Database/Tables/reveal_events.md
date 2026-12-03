@@ -22,6 +22,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/coldness_receipt.py"
+  - "src/learnloop/attempts/delayed_check_exposure.py"
   - "src/learnloop/attempts/facts.py"
   - "src/learnloop/attempts/reveal_ledger.py"
   - "src/learnloop/diagnosis/quick_check.py"
@@ -97,6 +98,7 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/adaptive_difficulty/material_view.py`
+- `src/learnloop/attempts/delayed_check_exposure.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
 - `src/learnloop/db/stores/practice_index.py`
 - `src/learnloop/db/stores/questions.py`

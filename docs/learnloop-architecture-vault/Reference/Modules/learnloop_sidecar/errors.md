@@ -714,6 +714,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_start_opens_a_lesson_whose_origin_is_the_decision`
 - [tests/test_teacher_te2log_activity.py](../../../../../tests/test_teacher_te2log_activity.py) — direct import
   - `test_lesson_activity_is_a_desktop_only_rpc_that_records_intervals`
+- [tests/test_teacher_te6_content_access.py](../../../../../tests/test_teacher_te6_content_access.py) — direct import
+  - `test_a_withdrawn_check_stays_unreadable_by_a_sessionless_read`
+  - `test_an_answered_check_is_feedback_on_every_read_and_never_practice_again`
+  - `test_an_open_check_is_not_readable_without_its_session`
+  - `test_the_inspector_neither_shows_nor_suggests_a_reserved_check`
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_before_its_date_every_door_refuses_it`
   - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`

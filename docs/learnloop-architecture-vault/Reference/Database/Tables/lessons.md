@@ -95,6 +95,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/attempts/delayed_check_exposure.py`
 - `src/learnloop/cli/router.py`
 - `src/learnloop/daily_plan/lesson_offer.py`
 - `src/learnloop/db/stores/lessons.py`
@@ -126,6 +127,7 @@ None found by exact static reference scan.
 
 - `tests/check_credit_report_helpers.py`
 - `tests/conftest.py`
+- `tests/protection_matrix_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te1_migration_helpers.py`
 - `tests/teacher_te2_probes_helpers.py`
@@ -143,7 +145,6 @@ None found by exact static reference scan.
 - `tests/test_followups_batch6_router_report.py`
 - `tests/test_ih2_lessons_compete.py`
 - `tests/test_ih3_learner_preferences.py`
-- `tests/test_ih7_lesson_sources_follow_diagnosis.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

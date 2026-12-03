@@ -162,7 +162,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] — imports `grade_held_for_review`; calls `grade_held_for_review`
 - [[Reference/Modules/learnloop/scheduling/intent/resolution|learnloop.scheduling.intent.resolution]] — imports `Resolution`, `snapshot_from_rows`; calls `Resolution`, `snapshot_from_rows`
 - [[Reference/Modules/learnloop/scheduling/intent/serving|learnloop.scheduling.intent.serving]] — imports `check_date`, `held_by_inline`, `on_your_own`; calls `check_date`, `held_by_inline`, `on_your_own`
-- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; calls `checks`, `state`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; calls `checks`, `current_state`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `check_once_at_attempt`; calls `check_once_at_attempt`
 
 ### Platform and third-party dependencies
@@ -196,6 +196,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
   - `test_a_missing_generated_check_is_a_delivery_failure`
   - `test_the_delivery_reader_pools_generated_checks_apart`
+- [tests/test_teacher_te6_lifecycle.py](../../../../../../tests/test_teacher_te6_lifecycle.py) — direct import
+  - `test_an_exposure_is_recorded_by_the_worker_and_delivery_stops_counting_it_pending`
 
 ## Modification guidance
 

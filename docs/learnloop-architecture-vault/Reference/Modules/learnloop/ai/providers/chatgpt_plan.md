@@ -198,6 +198,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_diagnostic_fire_uses_the_structured_completion_path`
 - [tests/test_structured_transport_parity.py](../../../../../../../tests/test_structured_transport_parity.py) — direct import
   - `test_structured_providers_expose_no_feature_named_methods`
+- [tests/test_teacher_te6_job_handoffs.py](../../../../../../../tests/test_teacher_te6_job_handoffs.py) — direct import
 
 ## Modification guidance
 
