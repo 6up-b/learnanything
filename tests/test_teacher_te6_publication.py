@@ -160,3 +160,96 @@ def test_one_checks_publication_failure_never_stops_today(tmp_path, monkeypatch,
     logged = [record.getMessage() + str(record.exc_text or "") for record in caplog.records]
     assert not any("ZQSECRETFRAGMENT" in line for line in logged)
     assert any(check.item_id in record.getMessage() for record in caplog.records)
+
+
+def test_the_file_step_takes_the_vault_lock_before_its_transaction_and_writes_inside_it(tmp_path, monkeypatch):
+    """The codebase's order is vault lock, then database: a publisher holding ``BEGIN IMMEDIATE`` while it waits for
+    the vault lock deadlocks against a proposal acceptance holding the lock while it writes SQLite. And the file is
+    written inside the transaction, so no other writer records anything (an exposure) between its recheck and the
+    write."""
+
+    import sqlite3
+
+    from learnloop.followup_serve import publish
+    from learnloop.vault_lock import read_lock_holder
+
+    lesson, check = _ready(tmp_path, monkeypatch)
+    repository = lesson.repository
+    real_atomic = repository.atomic
+    held_at_entry: list[bool] = []
+
+    def atomic():
+        held_at_entry.append(read_lock_holder(lesson.paths.root) is not None)
+        return real_atomic()
+
+    real_write = publish.write_parked_file
+    while_writing: list[str] = []
+
+    def write(*args, **kwargs):
+        other = sqlite3.connect(repository.sqlite_path, timeout=0)
+        try:
+            other.execute("BEGIN IMMEDIATE")
+            other.rollback()
+            while_writing.append("another writer got in")
+        except sqlite3.OperationalError:
+            while_writing.append("locked")
+        finally:
+            other.close()
+        while_writing.append("vault lock held" if read_lock_holder(lesson.paths.root) is not None else "no vault lock")
+        return real_write(*args, **kwargs)
+
+    monkeypatch.setattr(repository, "atomic", atomic)
+    monkeypatch.setattr(publish, "write_parked_file", write)
+    assert _publish_due(lesson, due_clock(check)) == [check.item_id]
+    assert while_writing == ["locked", "vault lock held"]
+    # The claim's transaction needs no vault lock; the file step's begins holding it.
+    assert held_at_entry[-1] is True
+
+
+def _break_learning_object(lesson: DelayedLesson, learning_object_id: str) -> tuple[object, bytes]:
+    """Its file caught mid-write (an editor saving, a sync): the loader cannot read it and leaves the LO out."""
+
+    path = next(lesson.paths.root.rglob(f"learning-objects/{learning_object_id}.yaml"))
+    original = path.read_bytes()
+    path.write_text("id: [unclosed\n")
+    assert learning_object_id not in lesson.vault().learning_objects
+    return path, original
+
+
+def test_a_learning_object_unreadable_for_a_moment_is_retried_not_recorded_missing(tmp_path, monkeypatch):
+    lesson, check = _ready(tmp_path, monkeypatch)
+    path, original = _break_learning_object(lesson, "lo_eigen")
+    due = due_clock(check)
+    serve_today(lesson, due)
+    after = lesson.check()
+    assert LD.MISSING not in after.events and LD.SERVED not in after.events and is_sealed(lesson, check.item_id)
+    path.write_bytes(original)
+    serve_today(lesson, FrozenClock(due.now() + timedelta(hours=1)))
+    assert LD.SERVED in lesson.check().events and check.item_id in lesson.vault().practice_items
+
+
+def test_a_served_checks_administration_survives_a_moment_its_learning_object_is_unreadable(tmp_path, monkeypatch):
+    from learnloop.followup_serve import publish
+
+    lesson, check = _ready(tmp_path, monkeypatch)
+    due = due_clock(check)
+
+    def crash(*args, **kwargs):
+        raise OSError("disk full")
+
+    with monkeypatch.context() as crashing:
+        crashing.setattr(publish, "write_parked_file", crash)
+        try:
+            _publish_due(lesson, due)
+        except OSError:
+            pass
+    assert LD.SERVED in lesson.check().events and check.item_id not in lesson.vault().practice_items
+    path, original = _break_learning_object(lesson, "lo_eigen")
+    serve_today(lesson, FrozenClock(due.now() + timedelta(minutes=5)))
+    after = lesson.check()
+    assert LD.MISSING not in after.events
+    assert lesson.rows("SELECT COUNT(*) FROM generated_probe_burns WHERE practice_item_id = ? AND kind = 'retired'",
+                       (check.item_id,)) == [(0,)]
+    path.write_bytes(original)
+    serve_today(lesson, FrozenClock(due.now() + timedelta(minutes=10)))
+    assert check.item_id in lesson.vault().practice_items

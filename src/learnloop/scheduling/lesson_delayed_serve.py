@@ -13,8 +13,10 @@ the transaction that records ``served`` (a worker that recorded it exposed after
 the file step reads them again before it writes (a ``served`` check whose file a crash lost is repaired from its
 seal, the same bytes, only while it is still ready and unanswered). A check exposed since its commitment is recorded
 ``exposed`` and never published. A sealed question the vault can no longer hold (its learning object or subject gone)
-is recorded ``missing`` with :data:`~learnloop.scheduling.lesson_delayed.CONTENT_GONE` before anything is claimed,
-and one check's failure is logged by its id and kind and never stops the build.
+is recorded ``missing`` with :data:`~learnloop.scheduling.lesson_delayed.CONTENT_GONE` only when a settled reading of
+the vault, made holding the vault lock, agrees; a file that could not be read for a moment leaves the check as it was
+(served or not) for the next build. The vault lock is always taken before the database's write lock. One check's
+failure is logged by its id and kind and never stops the build.
 """
 
 from __future__ import annotations
@@ -24,8 +26,11 @@ from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.scheduling import lesson_delayed as LD
+from learnloop.vault_lock import vault_mutation_lock
 
 LOG = logging.getLogger(__name__)
+#: The vault lock's purpose while a check's file is published (or its absence confirmed).
+PUBLISH_PURPOSE = "lesson_delayed_publish"
 
 
 def publish_due(vault: Any, repository: Any, *, session_id: str | None = None,
@@ -126,27 +131,73 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
             return False
         payload = content["payload"]
         problem = unpublishable(vault, payload)
-        if problem is not None:
-            if served:
-                identity.withdraw(repository, item_id, reason=f"lesson_delayed_{LD.CONTENT_GONE}", clock=clock)
-            _write_event(repository, current, LD.MISSING, reason=LD.CONTENT_GONE,
-                         detail={"at": "serve", "problem": problem}, clock=clock)
-            return False
-        if not served:
+        if problem is None and not served:
             # The event first: a second build racing this one finds it written and publishes nothing twice.
             if not _write_event(repository, current, LD.SERVED, detail={"session_id": session_id}, clock=clock):
                 return False
             register_parked(repository, family=content["family"], revision=identity.item_revision(payload),
                             source=identity.LESSON_DELAYED_SOURCE, clock=clock)
+    if problem is not None:
+        _record_content_gone(vault, repository, check, payload, clock=clock)
+        return False
     # The identity is committed before the file exists, so a crash between them leaves a parked question the next
-    # build repairs, never a file state sync would activate. The file is written holding the write lock, after
-    # reading the check once more: no exposure or withdrawal recorded since the claim is published over.
-    with repository.atomic():
-        if not _still_ready(repository, _current(repository, check)):
-            return False
-        item = write_parked_file(vault, repository, payload, clock=clock, from_snapshot=True)
+    # build repairs, never a file state sync would activate. The vault lock comes first, then the database's (the
+    # codebase's order: a proposal acceptance holds the vault lock while it writes SQLite, so taking them the other
+    # way round deadlocks until a timeout). The file is written inside the transaction, after reading the check once
+    # more: no exposure or withdrawal recorded since the claim is published over.
+    with vault_mutation_lock(vault.root, purpose=PUBLISH_PURPOSE):
+        with repository.atomic():
+            if not _still_ready(repository, _current(repository, check)):
+                return False
+            item = write_parked_file(vault, repository, payload, clock=clock, from_snapshot=True)
     vault.practice_items[item.id] = item
     return True
+
+
+#: Loader issues that say a vault file could not be read as it stands (an editor mid-save, a sync mid-copy): a
+#: snapshot carrying one cannot say that a learning object or subject is gone.
+_UNREADABLE_SUFFIXES = (":invalid", ":invalid_frontmatter", ":missing_metadata", ":missing_graph", ":duplicate_id")
+
+
+def unsettled(vault: Any) -> bool:
+    """Whether the snapshot's loader could not read some vault file (or saw the vault change while it read)."""
+
+    from learnloop.content.sources.exam_material import SNAPSHOT_UNSETTLED
+
+    return any(issue.code == SNAPSHOT_UNSETTLED or str(issue.code).endswith(_UNREADABLE_SUFFIXES)
+               for issue in getattr(vault, "issues", None) or ())
+
+
+def _record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *,
+                         clock: Clock | None) -> None:
+    """Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault
+    lock, still cannot hold its question; withdraw its identity if it was served and not answered. A snapshot that
+    could not read some file is a moment, not an absence: nothing is recorded, an existing administration is kept,
+    and the next build tries again."""
+
+    from learnloop.followup_serve import identity
+    from learnloop.vault.loader import load_vault
+
+    with vault_mutation_lock(vault.root, purpose=PUBLISH_PURPOSE):
+        fresh = load_vault(vault.root)
+        if unsettled(fresh):
+            LOG.info("lesson delayed check %s: the vault could not be read whole; tried again later", check.item_id)
+            return
+        problem = unpublishable(fresh, payload)
+        if problem is None:
+            return
+        with repository.atomic():
+            current = _current(repository, check)
+            if not _still_ready(repository, current):
+                return
+            assert current is not None
+            if LD.SERVED in current.events:
+                if LD.answer_after(repository, str(check.item_id), current.ready_at) is not None:
+                    return
+                identity.withdraw(repository, str(check.item_id), reason=f"lesson_delayed_{LD.CONTENT_GONE}",
+                                  clock=clock)
+            _write_event(repository, current, LD.MISSING, reason=LD.CONTENT_GONE,
+                         detail={"at": "serve", "problem": problem}, clock=clock)
 
 
 __all__ = ["publish_due", "unpublishable"]
