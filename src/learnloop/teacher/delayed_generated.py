@@ -126,7 +126,7 @@ def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[d
     warnings: list[str] = []
     for entry in entries:
         if entry.get("purpose") != PURPOSE or not entry.get("node_id") or "draw" not in entry:
-            # No draw: a node landed below the tag keeps its predecessor's check and writes no ledger row.
+            # No draw: a node closed below the tag keeps its predecessor's check and writes no ledger row.
             continue
         node, lo = str(entry["node_id"]), str(entry["learning_object_id"])
         draw = dict(entry.get("draw") or {})

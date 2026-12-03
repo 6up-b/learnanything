@@ -1,10 +1,10 @@
-"""Teacher TE6, the verify review's remaining findings (docs/reviews/teacher-te6.md, "Review round 3").
+"""Teacher TE6: a lesson's generated delayed check across a job retry, its exposure rule and its readings.
 
-R3: a retry that read an admitted check before the close never screens it again after the close did. N1 (R4): the
-self-grade disclosure of the exact frozen, unchanged submission is not an exposure of the check it answers. N2 (R4):
-exposure while the committing lesson is open is cumulative over the window, not judged row by row. R8: answering an
-inline check after the upgrade keeps a node landed before it on its predecessor's allocation. N4: a delivery read as
-of an instant never sees a later answer.
+A retry that read an admitted check before the close never screens it again after the close did. The self-grade
+disclosure of the exact frozen, unchanged submission is not an exposure of the check it answers. Exposure while the
+committing lesson is open is cumulative over the window, not judged row by row. Answering an inline check after the
+upgrade keeps a node closed before it on its predecessor's allocation. A delivery read as of an instant never sees a
+later answer.
 """
 
 from __future__ import annotations
@@ -43,38 +43,29 @@ def _iso(clock) -> str:
     return clock.now().isoformat().replace("+00:00", "Z")
 
 
-# --- R3 -----------------------------------------------------------------------------------------------------------
+# --- a retry across the close -------------------------------------------------------------------------------------
 
 
 def test_a_retry_that_read_the_check_before_the_close_never_screens_it_again(tmp_path, monkeypatch):
     """The job admitted the question while the lesson was open; a retry of the job read it as still being written,
     and the learner closed the lesson (whose close screened it: it restates the lesson's worked example) before the
-    retry read the close. The retry must not screen it a second time (against an empty exposure, it would pass)."""
+    retry screened it. The retry's screen, handed the check it read before the close and an empty exposure (against
+    which the question would pass), must not screen it a second time."""
 
-    from types import SimpleNamespace
-
-    from learnloop.followup_run import lesson_delayed as job_module
+    from learnloop.teacher import delayed_generated as DG
 
     author = DelayedAuthor({"prompt": "Find the eigenvalues of [[2,0],[0,5]] using the characteristic polynomial.",
                             "key": "they are two and five"})
     lesson = _landed(tmp_path, monkeypatch, author=author)
     lesson.act("reply", {"text": "show me one"}, turns=[{"message": WORKED}])
     lesson.run_jobs()
-    assert LD.ADMITTED in lesson.check().events
-    [job] = lesson.rows("SELECT id, dedupe_key, lease_epoch, last_error FROM followup_generation_jobs")
-    real = job_module._closed_entry
-    closed: list[bool] = []
-
-    def close_meanwhile(repository, lesson_id, node_id):
-        if not closed:
-            closed.append(True)
-            lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
-        return real(repository, lesson_id, node_id)
-
-    monkeypatch.setattr(job_module, "_closed_entry", close_meanwhile)
-    job_module.run(lesson.vault(), lesson.repository,
-                   {"id": job[0], "dedupe_key": job[1], "lease_epoch": job[2], "last_error": job[3]},
-                   author_client=SimpleNamespace(), max_attempts=2, wait_seconds=3600, clock=lesson.clock())
+    read_by_the_retry = lesson.check()
+    assert LD.ADMITTED in read_by_the_retry.events and LD.READY not in read_by_the_retry.events
+    lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
+    vault = lesson.vault()
+    state = DG.screen_and_commit(vault, lesson.repository, read_by_the_retry,
+                                 exposure=DG.exposure_of(vault, (), (), ()), due="2026-11-20", clock=lesson.clock())
+    assert state == LD.MISSING
     check = lesson.check()
     assert check.events[LD.MISSING]["reason"] == "restates_lesson"
     assert LD.READY not in check.events
@@ -96,7 +87,7 @@ def test_the_receipt_keeps_the_screen_inputs_of_every_generated_check(tmp_path, 
     assert any("[[2,0],[0,5]]" in text for text in screen.get("texts") or ())
 
 
-# --- N1 (R4) ------------------------------------------------------------------------------------------------------
+# --- the own self-grade ----------------------------------------------------------------------------------------
 
 
 def _self_graded_answer(lesson, check, *, trace: str, submitted: str):
@@ -147,7 +138,7 @@ def test_an_answer_edited_after_the_key_was_shown_is_exposed(tmp_path, monkeypat
     assert primed == 1 and after.events[LD.EXPOSED]["reason"] == "answer_shown_since"
 
 
-# --- N2 (R4) ------------------------------------------------------------------------------------------------------
+# --- cumulative exposure while the lesson is open --------------------------------------------------------------
 
 
 def test_exposure_while_the_lesson_is_open_is_cumulative_over_the_window(tmp_path, monkeypatch):
@@ -183,7 +174,7 @@ def test_one_small_reveal_while_the_lesson_is_open_does_not_expose_it(tmp_path, 
     assert LD.exposure_since(lesson.repository, check, now=_iso(due_clock(check))) is None
 
 
-# --- R8 -----------------------------------------------------------------------------------------------------------
+# --- an inline check after the upgrade --------------------------------------------------------------------------
 
 
 def test_an_inline_check_answered_after_the_upgrade_keeps_the_predecessors_allocation(tmp_path, monkeypatch):
@@ -197,12 +188,12 @@ def test_an_inline_check_answered_after_the_upgrade_keeps_the_predecessors_alloc
                right=True)
     [(raw,)] = lesson.rows("SELECT weight_inputs_json FROM lesson_checks WHERE node_id = 'n1'")
     reference = json.loads(raw)["pool"]["reference"]
-    # The forecast's reference, as it landed: a vault item, no draw (the node landed below the tag).
+    # The forecast's reference, as it was committed: a vault item, no draw (the node closed below the tag).
     assert "draw" not in reference and reference["item_id"] in {"pi_eig_1", "pi_eig_2", "pi_eig_3"}
     assert lesson.rows("SELECT COUNT(*) FROM lesson_delayed_checks") == [(0,)]
 
 
-# --- N4 -----------------------------------------------------------------------------------------------------------
+# --- a reading as of an instant ---------------------------------------------------------------------------------
 
 
 def test_a_later_answer_never_changes_an_earlier_delivery_reading(tmp_path, monkeypatch):

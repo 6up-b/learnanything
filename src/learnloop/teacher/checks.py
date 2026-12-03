@@ -110,7 +110,7 @@ def lesson_item(item: Any) -> bool:
 # --- the mass ---------------------------------------------------------------------
 
 
-#: :func:`cold_reference`'s default: the node is landing now, so its vault-or-generated draw is taken (TE6).
+#: :func:`cold_reference`'s default: the node closes now, so its vault-or-generated draw is taken (TE6).
 DRAW_AT_LANDING = object()
 
 

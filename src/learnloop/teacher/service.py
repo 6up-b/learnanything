@@ -1485,8 +1485,8 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                     clock=clock)
         reference = None
         if retained is not None:
-            # The node landed before this answer: its reference reads the draw its landing committed (none for a
-            # node landed below TE6's tag), never a draw taken now under a tag its forecast was not made at.
+            # The node closed before this answer: its reference reads the draw committed when it closed (none for a
+            # node closed below TE6's tag), never a draw taken now under a tag its forecast was not made at.
             committed = DG.check_of(repository, state.lesson_id, node_id)
             reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
                                           exclude=_lesson_shown(vault, state),
