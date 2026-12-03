@@ -23,7 +23,7 @@ describe("UnderTheHoodScreen", () => {
       "Subjects & topics",
       "Concept graph editor",
       "Analyst views",
-      "Mistake history",
+      "Changes to LearnLoop's picture of you",
       "Calibration",
       "System health, 3 waiting",
       "Data",

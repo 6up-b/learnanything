@@ -126,7 +126,7 @@ export function MistakesTool({ onOpen }: { onOpen: () => void }) {
     <div className="uth-form">
       <ToolNote>the learner-model change ledger opens over this screen.</ToolNote>
       <button type="button" className="uth-button" onClick={onOpen}>
-        open mistake history
+        open the changes
       </button>
     </div>
   );
