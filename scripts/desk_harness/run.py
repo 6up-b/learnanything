@@ -1328,6 +1328,11 @@ async def run_intent(page: Page, base: str, results: Results, shots: Path | None
     results.check("esc closes the reading path", closed == 0, closed)
 
     # A quick check placed before a section (`?checks=1`) shows in the book's window under the section's opening.
+    # The learner comes back with the book saved past its first section, as this step needs. The earlier steps leave
+    # it inside section 1, where a check is not yet left behind: before WB3 the reading's guide that `p` pinned over
+    # the window's top pushed the saved place on to section 2 as a side effect, and this step depended on it.
+    await page.evaluate("""() => localStorage.setItem('learnloop.reader.position.fx_src_softmax',
+      JSON.stringify({ extractionId: 'fx_ext_softmax', spanId: 'fx_ext_softmax_s2_2' }))""")
     await page.goto(f"{base}/desk-harness.html?checks=1")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1800)
