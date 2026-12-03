@@ -291,6 +291,12 @@ def _due_queue(
         # appears). Same guard as the supply sweep: side-effect-free builds
         # stay pure.
         reconcile_empty_probe_pools(vault, repository, clock=clock)
+        # Teacher TE6: a lesson's generated delayed check due today is served by this build, so its sealed question
+        # becomes an item here, before the reads below, which then see it as any parked item with its own check.
+        # A read build never publishes one: it lists no generated check that is still sealed.
+        from learnloop.scheduling.lesson_delayed_serve import publish_due
+
+        publish_due(vault, repository, session_id=session.session_id, clock=clock)
     cap_lifted = False
     if session.session_id is not None:
         from learnloop.diagnosis.calibration_sessions import calibration_cap_lifted

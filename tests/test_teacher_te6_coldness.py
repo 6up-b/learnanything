@@ -15,7 +15,7 @@ from learnloop.clock import FrozenClock, parse_utc, utc_now_iso
 from learnloop.followup_serve import identity
 from learnloop.scheduling import lesson_delayed as LD
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-from tests.teacher_te6_helpers import DelayedLesson, force_arm
+from tests.teacher_te6_helpers import DelayedLesson, force_arm, serve_today
 
 
 def _another_lesson_checks_the_lo(lesson, at: str) -> None:
@@ -67,6 +67,7 @@ def test_an_exposure_between_opening_and_submitting_makes_the_answer_primed_and_
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
     check = lesson.check()
     due = _due(check)
+    serve_today(lesson, due)
     assert LD.serve_refusal(lesson.repository, check.item_id, clock=due) is None
     assert identity.claim_serve(lesson.repository, check.item_id, surface="desktop", presentation_id=None,
                                 clock=due).granted

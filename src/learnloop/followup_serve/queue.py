@@ -88,7 +88,7 @@ def skip_lesson_job(repository: Repository, lesson_id: str, node_id: str, *, rea
                                          at=utc_now_iso(clock))
 
 
-#: Teacher TE6 (migration 278): the job kind of a lesson's generated delayed check.
+#: Teacher TE6 (migration 279): the job kind of a lesson's generated delayed check.
 LESSON_DELAYED_KIND = "lesson_delayed"
 
 

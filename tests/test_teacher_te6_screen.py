@@ -3,8 +3,8 @@ establish that the question is independent of what the lesson showed (spec_teach
 
 The stand-in (``tutor_qa.span_answer_overlap``) cannot measure a one-token answer without a digit pair ("No", "0"),
 and word-pair overlap cannot see a worked example restated in other words around the same object. An uncertain
-question is never a cold measurement: the check is ``missing`` with reason ``screen_uncertain``, the question
-withdrawn, and its receipt says ``uncertain``, never ``passed``. No number decides it: the first is the stand-in's own
+question is never a cold measurement: the check is ``missing`` with reason ``screen_uncertain``, the question stays
+sealed for good, and its receipt says ``uncertain``, never ``passed``. No number decides it: the first is the stand-in's own
 domain, the second an object (a bracketed numeric literal) the question shares with the lesson.
 """
 
@@ -12,10 +12,9 @@ from __future__ import annotations
 
 import pytest
 
-from learnloop.followup_serve import identity
 from learnloop.scheduling import lesson_delayed as LD
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-from tests.teacher_te6_helpers import DelayedAuthor, DelayedLesson, force_arm
+from tests.teacher_te6_helpers import DelayedAuthor, DelayedLesson, force_arm, is_sealed
 
 
 class TitledAuthor(DelayedAuthor):
@@ -56,7 +55,7 @@ def test_where_the_stand_in_cannot_establish_independence_the_screen_is_uncertai
     assert LD.READY not in check.events
     assert check.events[LD.MISSING]["reason"] == "screen_uncertain"
     assert check.events[LD.MISSING]["detail"]["screen"]["verdict"] == "uncertain"
-    assert identity.door_refusal(lesson.repository, item_id) == identity.GENERATED_PROBE_CLOSED
+    assert is_sealed(lesson, item_id)
 
 
 def test_a_question_on_fresh_objects_with_a_measurable_key_still_passes(tmp_path, monkeypatch):

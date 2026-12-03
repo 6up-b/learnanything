@@ -123,3 +123,49 @@ class DelayedLesson(_Lesson):
 
         raw = self.rows("SELECT receipt_json FROM lesson_receipts WHERE lesson_id = ?", (self.lesson_id,))
         return json.loads(raw[0][0])["delayed_checks"] if raw else []
+
+
+def is_sealed(lesson: DelayedLesson, item_id: str) -> bool:
+    """The question exists only in the sealed store: a sealed row, and no file, identity or state row anywhere."""
+
+    vault = lesson.vault()
+    return (lesson.rows("SELECT COUNT(*) FROM lesson_delayed_sealed WHERE item_id = ?", (item_id,)) == [(1,)]
+            and item_id not in vault.practice_items
+            and lesson.rows("SELECT COUNT(*) FROM generated_probe_items WHERE practice_item_id = ?", (item_id,)) == [(0,)]
+            and lesson.repository.practice_item_state(item_id) is None)
+
+
+def due_clock(check: LD.DelayedCheck, days: int = 0) -> FrozenClock:
+    """Noon on the check's date (``days`` after it)."""
+
+    day = datetime.fromisoformat(f"{str(check.due)[:10]}T12:00:00+00:00")
+    return FrozenClock(day + timedelta(days=days))
+
+
+def serve_today(lesson: DelayedLesson, clock: Any, *, session_id: str | None = None) -> list[Any]:
+    """Today's serving build at ``clock`` (the build that serves a due delayed check and so publishes it)."""
+
+    from learnloop.scheduling.scheduler import SchedulerSession, serve_due_queue
+
+    return serve_due_queue(lesson.vault(), lesson.repository, clock=clock,
+                           session=SchedulerSession(session_id=session_id))
+
+
+def answer_check(lesson: DelayedLesson, item_id: str, clock: Any, *, answer: str = "(1, 0), by four") -> str:
+    """The Check once answered on your own, graded by the scripted grader double, through ``apply_attempt``."""
+
+    from learnloop.attempts.attempts import ApplyAttemptInput, AttemptDraft, apply_attempt
+    from learnloop.attempts.grading import vault_grading_calibration_identity
+    from learnloop.ids import new_ulid
+    from learnloop.teacher.checks import grade_answer
+
+    vault = lesson.vault()
+    attempt_id = new_ulid()
+    grade = grade_answer(vault, lesson.repository, lesson.fake, item=vault.practice_items[item_id],
+                         attempt_id=attempt_id, answer=answer)[0]
+    apply_attempt(vault, lesson.repository, ApplyAttemptInput(
+        draft=AttemptDraft(practice_item_id=item_id, learner_answer_md=answer, attempt_type="independent_attempt",
+                           hints_used=0),
+        attempt_id=attempt_id, grade=grade, grading_source="ai",
+        grader_identity=vault_grading_calibration_identity()), clock=clock)
+    return attempt_id

@@ -1,6 +1,7 @@
-"""Teacher TE6: every door refuses a lesson's generated delayed check until its own Check once, on or after its date
+"""Teacher TE6: a lesson's generated delayed check is sealed until its own Check once, on or after its date
 (spec_teacher_v2 §7.2 step 3-5; FG1 §4.2's ``lesson_delayed`` reservation). A leaked delayed check is worthless as a
-cold measurement, so each door is asked before the date, at the date, after an exposure and after the answer.
+cold measurement. Before its serve no door has anything to refuse (``tests/test_teacher_te6_sealed_walk.py`` walks
+them); from the serving build that publishes it, each door is asked at the date, after an exposure and after the answer.
 
 The doors: the routine serving exclusions every selector reads (the plan pool, the queue, AD's pool, exam pools, the
 probe episodes through ``door_sets``); the shared per-item admission (``admission_reason``: a request, i.e. a Check once
@@ -20,7 +21,7 @@ from learnloop.followup_serve import identity
 from learnloop.scheduling import lesson_delayed as LD
 from learnloop.scheduling.serving_exclusions import admission_reason, routine_serving_exclusions
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-from tests.teacher_te6_helpers import QUESTION, DelayedLesson, force_arm
+from tests.teacher_te6_helpers import QUESTION, DelayedLesson, force_arm, is_sealed, serve_today
 
 
 @pytest.fixture
@@ -59,33 +60,26 @@ def _gates(lesson, item_id, clock, *, requested):
         item_id), exclusions, None, requested=requested)
 
 
-def test_before_its_date_every_door_refuses_it(ready):
+def test_before_its_date_it_is_sealed_and_no_build_publishes_it(ready):
     from learnloop.delayed_checks import candidates
     from learnloop.learner_protection import withheld_items
-    from learnloop_sidecar.errors import SidecarError
-    from learnloop_sidecar.serving import refuse_generated_probe_door
+    from learnloop.scheduling.scheduler import read_due_queue
 
     lesson, check = ready
-    item_id, vault = check.item_id, lesson.vault()
+    item_id = check.item_id
     early = _at(check, -1)
-    exclusions, reason = _gates(lesson, item_id, early, requested=True)
-    assert item_id in exclusions.item_ids and item_id not in exclusions.lesson_delayed_due_ids
-    assert reason in ("inactive_state", "generated_probe_reserved")
-    assert _gates(lesson, item_id, early, requested=False)[1] is not None
-    assert identity.door_refusal(lesson.repository, item_id) == identity.GENERATED_PROBE_RESERVED
-    with pytest.MonkeyPatch.context() as patch, pytest.raises(SidecarError) as refused:
-        patch.setattr("learnloop.scheduling.lesson_delayed.utc_now_iso", lambda clock=None: early.now().isoformat())
-        refuse_generated_probe_door(None, lesson.repository, vault.practice_items[item_id], serve=True)
-    assert refused.value.code == identity.GENERATED_PROBE_RESERVED
+    # The serving build before the date leaves it sealed; a read build never publishes, even on the date.
+    serve_today(lesson, early)
+    assert item_id not in {s.practice_item_id for s in read_due_queue(lesson.vault(), lesson.repository,
+                                                                      clock=_at(check))}
+    assert is_sealed(lesson, item_id) and LD.SERVED not in lesson.check().events
+    vault = lesson.vault()
+    assert item_id not in {s.practice_item_id for s in read_due_queue(vault, lesson.repository, clock=early)}
     assert LD.serve_refusal(lesson.repository, item_id, clock=early) == identity.GENERATED_PROBE_RESERVED
     # Never a vault candidate for any delayed check.
     assert item_id not in {item.id for item in candidates(
         vault, lesson.repository, "lo_eigen", exclude=(), withheld=withheld_items(vault, lesson.repository),
         attempted=set(), revealed=set())}
-    # Never in the plan's queue before its date.
-    from learnloop.scheduling.scheduler import read_due_queue
-
-    assert item_id not in {s.practice_item_id for s in read_due_queue(vault, lesson.repository, clock=early)}
     # No burn was taken by any of these reads.
     assert lesson.rows("SELECT COUNT(*) FROM generated_probe_burns") == [(0,)]
 
@@ -94,9 +88,12 @@ def test_the_practice_index_remint_and_the_lesson_never_show_it(ready):
     from learnloop.practice_index.admission import PracticeAdmission
 
     lesson, check = ready
-    item_id, vault = check.item_id, lesson.vault()
-    for days in (-1, 0, 3):
-        # find_practice (and the dossiers it feeds) never lists it, before its date, on it or after.
+    item_id = check.item_id
+    assert item_id not in lesson.vault().practice_items
+    serve_today(lesson, _at(check))
+    vault = lesson.vault()
+    for days in (0, 3):
+        # find_practice (and the dossiers it feeds) never lists it once published, on its date or after.
         admission = PracticeAdmission.load(vault, lesson.repository, clock=_at(check, days))
         assert admission.exclusion_reason(vault, vault.practice_items[item_id]) == "inactive_state"
     assert QUESTION not in str(lesson.look()) and QUESTION not in lesson.fake.all_prompts()
@@ -107,8 +104,11 @@ def test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it(re
     from learnloop_sidecar.serving import refuse_generated_probe_door
 
     lesson, check = ready
-    item_id, vault = check.item_id, lesson.vault()
     due = _at(check)
+    # The day's serving build serves it, so it publishes it: an ordinary parked item from here.
+    queue = serve_today(lesson, due)
+    item_id, vault = check.item_id, lesson.vault()
+    assert item_id in {s.practice_item_id for s in queue}
     exclusions, reason = _gates(lesson, item_id, due, requested=True)
     assert item_id in exclusions.lesson_delayed_due_ids and reason is None
     # A routine selector (no request) still never offers it, and it stays in the reserved set for every other one.
@@ -139,10 +139,12 @@ def test_an_exposure_since_it_was_ready_withdraws_it_unserved(ready):
     record_reveal_strict(lesson.repository, practice_item_id="pi_eig_1", source_kind="tutor_answer", amount=1.0,
                          learning_object_id="lo_eigen", basis="test", clock=FrozenClock(due.now() - timedelta(hours=1)))
     assert item_id not in LD.due_items(lesson.repository, now=due.now().isoformat())
-    assert LD.serve_refusal(lesson.repository, item_id, clock=due) == identity.GENERATED_PROBE_CLOSED
+    # The day's serving build finds the exposure, records it and never publishes the question.
+    assert item_id not in {s.practice_item_id for s in serve_today(lesson, due)}
     check = lesson.check()
-    assert check.events[LD.EXPOSED]["reason"] == "answer_shown_since"
-    assert identity.door_refusal(lesson.repository, item_id) == identity.GENERATED_PROBE_CLOSED
+    assert check.events[LD.EXPOSED]["reason"] == "answer_shown_since" and LD.SERVED not in check.events
+    assert is_sealed(lesson, item_id)
+    assert LD.serve_refusal(lesson.repository, item_id, clock=due) == identity.GENERATED_PROBE_CLOSED
     assert LD.state(lesson.repository, check)["state"] == LD.EXPOSED
 
 
@@ -154,6 +156,7 @@ def test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_an
     lesson, check = ready
     item_id = check.item_id
     due = _at(check)
+    serve_today(lesson, due)
     assert identity.claim_serve(lesson.repository, item_id, surface="desktop", presentation_id=None,
                                 clock=due).granted
     from learnloop.attempts.grading import vault_grading_calibration_identity

@@ -3,7 +3,7 @@
 On the owner's vault every delayed check went missing: the vault had no unseen question on the LOs lessons land. From
 mvp-0.80 a landed node's retention check is a **commitment** made when the node lands, whatever exists yet, with a
 visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answered``), recorded event by event in
-``lesson_delayed_checks`` (migration 278; read by the receipt, the brief and the delivery reader):
+``lesson_delayed_checks`` (migration 279; read by the receipt, the brief and the delivery reader):
 
 1. **The source is a logged draw, not a rule** (§7.2, owner Q2). Where the delayed picker has a vault item for the
    node, a fair coin (:data:`VAULT_SHARE`) chooses between that item and a generated question, its seed, draw and
@@ -12,8 +12,9 @@ visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answere
 2. **Generated from landing.** A durable job (``followup_generation_jobs`` kind ``lesson_delayed``, key
    ``lesson_delayed:<lesson>:<node>:retention``) authors the question through FG1's operation (the plan route only: a
    metered client is sent nothing). The author gets the LO and its taught facets as the target, never the lesson's
-   transcript. FG1's output checks and ``persist_item`` admit it (``source = 'lesson_delayed'``: the single-use
-   identity, reserved for this check). While the plan route is down the job waits for it, until the check's date.
+   transcript. FG1's output checks admit it and it is **sealed** (``db.stores.lesson_delayed_sealed``): no practice
+   item, no file, no row an item reader queries holds it until it is served. While the plan route is down the job
+   waits for it, until the check's date.
 3. **Screened against the whole lesson** at its close (or, when written after the close, as it is admitted), three
    gates beyond admission (:func:`screen`): the question's word pairs and lineage against everything the lesson
    displayed (``teacher.delayed.question_overlap`` at the house exposure threshold, reused); the lesson's own checks
@@ -24,10 +25,12 @@ visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answere
    measure, an object the lesson displayed) the verdict is ``uncertain``, never ``passed``. A question that fails or
    is uncertain is withdrawn and the check is ``missing`` with the gate.
 4. **Ready:** a Check once commitment (``test_me_later``) on the question, dated by retrievability as the vault path
-   is. It is served only as that check, on or after its date (:func:`due_items`, :func:`serve_refusal`), cold,
-   burned at first serve; an LO re-taught or an answer shown since it became ready makes it ``exposed`` instead
-   (recorded, never served). Once answered it is never served again (the burn), never a practice item and never a
-   delayed-check candidate (``delayed_checks.candidates`` leaves out every generated question).
+   is. On or after its date, the first serving build of Today makes it an ordinary parked item with FG1's
+   single-use identity in the transaction that records it ``served`` (``scheduling.lesson_delayed_serve``); from then
+   it is served only as its own Check once (:func:`serve_refusal`), cold, burned at first open. An LO re-taught or an
+   answer shown since its commitment makes it ``exposed`` instead (recorded, never served). Once answered it is never
+   served again (the burn), never a practice item and never a delayed-check candidate (``delayed_checks.candidates``
+   leaves out every generated question).
 5. **Fail honestly:** a question still not written at the date (route down, refusals, a failed screen) is ``missing``
    with its reason, and the commitment stays on the lesson's record.
 
@@ -253,29 +256,29 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
 
 def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str,
                       dated_by: Any = None, clock: Clock | None = None) -> str:
-    """Screen the admitted question; on a pass its Check once commitment and ``ready``, else it is withdrawn (no door
-    opens it again) and the check is ``missing`` with the gate. Returns the state."""
+    """Screen the admitted question, read from its seal (this screen is one of the sealed store's three readers); on a
+    pass its Check once commitment and ``ready``, else the check is ``missing`` with the gate and the question stays
+    sealed for good (only a ``ready`` check is ever served). Returns the state."""
 
     from learnloop.curriculum import commitments as C
-    from learnloop.followup_serve import identity
+    from learnloop.db.stores import lesson_delayed_sealed as sealed
     from learnloop.teacher.delayed import DEPTH_PRESET, VIA
-    from learnloop.vault.loader import load_vault
+    from learnloop.vault.models import PracticeItem
 
     item_id = check.item_id
-    loaded = vault if item_id in vault.practice_items else load_vault(vault.root)
-    item = loaded.practice_items.get(str(item_id))
-    if item is None:
+    with repository.connection() as connection:
+        content = sealed.sealed_content(connection, str(item_id)) if item_id else None
+    if content is None:
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item_id,
                reason="question_lost", clock=clock)
         return MISSING
+    item = PracticeItem.model_validate(content["payload"])
     gate, receipt = screen(item, exposure)
     if gate is not None:
-        with repository.atomic():
-            identity.withdraw(repository, item.id, reason=f"lesson_delayed_{gate}", clock=clock)
-            _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
-                   learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
-                   reason=gate, detail={"screen": receipt}, clock=clock)
+        _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
+               learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
+               reason=gate, detail={"screen": receipt}, clock=clock)
         return MISSING
     with repository.atomic():
         commitment = C.create_commitment(
@@ -325,10 +328,7 @@ def refuse(vault: Any, repository: Any, job: Mapping[str, Any], reason: str, *, 
     check = check_of(repository, key[0], key[1], key[2])
     if check is None or {READY, MISSING, EXPOSED} & set(check.events):
         return
-    if check.item_id:
-        from learnloop.followup_serve import identity
-
-        identity.withdraw(repository, check.item_id, reason=f"lesson_delayed_{reason}", clock=clock)
+    # A question sealed before this ending stays sealed: it was never served, and nothing serves a missing check.
     _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
            learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=check.item_id,
            reason=reason, job_id=str(job.get("id") or "") or None, clock=clock)

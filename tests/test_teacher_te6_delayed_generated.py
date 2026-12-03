@@ -2,19 +2,21 @@
 
 Every model is a fake (``TeacherFake`` for the teacher and the grader, ``DelayedAuthor`` for FG1's author); no network.
 A landed node's retention check is committed as it lands, with a logged vault-or-generated draw; a generated question
-is written from landing, screened against the whole lesson at its close, reserved for its own Check once until its
-date, burned at first serve, and missing (with its reason) when it cannot be written or fails its screen.
+is written from landing and sealed (no practice item holds it), screened against the whole lesson at its close,
+published as an item only by the serving build on or after its date, burned at first serve, and missing (with its
+reason) when it cannot be written or fails its screen.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from learnloop.followup_serve import identity
 from learnloop.scheduling import lesson_delayed as LD
 from learnloop.teacher import delayed_generated as DG
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-from tests.teacher_te6_helpers import KEY, QUESTION, DelayedAuthor, DelayedLesson, force_arm
+from tests.teacher_te6_helpers import (
+    KEY, QUESTION, DelayedAuthor, DelayedLesson, due_clock, force_arm, is_sealed, serve_today,
+)
 
 
 def _landed_lesson(tmp_path, monkeypatch, *, arm="generated", author=None):
@@ -41,12 +43,9 @@ def test_a_generated_check_is_committed_at_landing_written_screened_at_close_and
     check = lesson.check()
     item_id = check.item_id
     assert set(check.events) == {LD.COMMITTED, LD.ADMITTED} and item_id
-    assert lesson.rows("SELECT source, workflow_id FROM generated_probe_items WHERE practice_item_id = ?",
-                       (item_id,)) == [("lesson_delayed", None)]
     assert LD.state(lesson.repository, check)["state"] == LD.BEING_WRITTEN
-    # Reserved from admission: every door refuses it.
-    assert identity.door_refusal(lesson.repository, item_id) == identity.GENERATED_PROBE_RESERVED
-    assert item_id in identity.door_sets(lesson.repository)[1]
+    # Sealed from admission: no file, no identity, no state row; nothing an item reader queries holds it.
+    assert is_sealed(lesson, item_id)
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
     check = lesson.check()
     assert LD.READY in check.events and check.commitment_id and check.due
@@ -59,6 +58,16 @@ def test_a_generated_check_is_committed_at_landing_written_screened_at_close_and
     assert lesson.rows("SELECT created_action FROM commitments WHERE id = ?", (check.commitment_id,)) == [
         ("test_me_later",)]
     assert check.due == entry["due"]
+    # Still sealed until the serving build on its date publishes it, with FG1's identity, parked.
+    assert is_sealed(lesson, item_id)
+    serve_today(lesson, due_clock(check, -1))
+    assert is_sealed(lesson, item_id)
+    serve_today(lesson, due_clock(check))
+    check = lesson.check()
+    assert LD.SERVED in check.events and item_id in lesson.vault().practice_items
+    assert lesson.rows("SELECT source, workflow_id FROM generated_probe_items WHERE practice_item_id = ?",
+                       (item_id,)) == [("lesson_delayed", None)]
+    assert not lesson.repository.practice_item_state(item_id).active
 
 
 def test_a_vault_draw_commits_the_vault_item_and_records_it(tmp_path, monkeypatch):
@@ -117,9 +126,12 @@ def test_a_question_the_lesson_gave_away_is_refused_and_the_check_is_missing(tmp
     check = lesson.check()
     assert LD.MISSING in check.events and check.events[LD.MISSING]["reason"] == gate
     assert LD.state(lesson.repository, check)["state"] == LD.MISSING
-    # Withdrawn: no door opens it, ever.
-    assert identity.door_refusal(lesson.repository, item_id) == identity.GENERATED_PROBE_CLOSED
     [entry] = [e for e in lesson.receipt_entries() if e["purpose"] == "retention"]
+    # Never published, even on and after its date: it stays sealed for good.
+    assert is_sealed(lesson, item_id)
+    serve_today(lesson, due_clock(LD.DelayedCheck(lesson.lesson_id, "n1", "retention", "lo_eigen", LD.GENERATED,
+                                                  events={LD.READY: {"due": entry["due"]}}), 2))
+    assert is_sealed(lesson, item_id) and LD.SERVED not in lesson.check().events
     assert entry["state"] == LD.MISSING and entry["reason"] == gate
 
 

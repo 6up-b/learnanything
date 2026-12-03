@@ -17,7 +17,7 @@ from learnloop.daily_plan import check_delivery as CD
 from learnloop.learner import lesson_weight as LW
 from learnloop.scheduling import lesson_delayed as LD
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-from tests.teacher_te6_helpers import DelayedLesson, force_arm
+from tests.teacher_te6_helpers import DelayedLesson, force_arm, is_sealed, serve_today
 
 
 def _ready(tmp_path, monkeypatch, arm="generated", **kwargs):
@@ -36,6 +36,7 @@ def _answer(lesson, check, *, right: bool):
     from learnloop.teacher.checks import grade_answer
 
     at = FrozenClock(parse_utc(f"{check.due}T12:00:00Z"))
+    serve_today(lesson, at)
     vault = lesson.vault()
     lesson.fake.full = right
     attempt_id = new_ulid()
@@ -115,12 +116,33 @@ def test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_
     control, control_written, *_ = _live_then_rebuilt(tmp_path, monkeypatch, "vault")
     # The replay writes none of the rows this check's evidence rests on, and no ledger row a vault item's check
     # would not see written too (the rebuild's own receipt and the catalogue rows it ensures are the same in both).
-    assert not written & {"lesson_delayed_checks", "generated_probe_items", "generated_probe_burns",
-                          "practice_attempts", "lesson_checks", "lesson_receipts", "followup_generation_jobs"}
+    assert not written & {"lesson_delayed_checks", "lesson_delayed_sealed", "generated_probe_items",
+                          "generated_probe_burns", "practice_attempts", "lesson_checks", "lesson_receipts",
+                          "followup_generation_jobs"}
     assert written == control_written
     assert moved - REBUILD_ONLY == control - REBUILD_ONLY
     # The offset the answer moved is read by replay from the ledger the rebuild left as it was.
     assert LW.replay_state(lesson.vault(), lesson.repository).source_offset_updates == 1
+
+
+def test_a_rebuild_neither_publishes_a_sealed_check_early_nor_loses_a_served_one(tmp_path, monkeypatch):
+    """Before its date the question stays sealed through a rebuild and a state sync (no file, identity or state row
+    appears); once served, a rebuild and a sync reproduce its parked item's state row exactly."""
+
+    from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
+    from learnloop.substrate.state_sync import sync_vault_state
+
+    lesson, check = _ready(tmp_path, monkeypatch)
+    rebuild_all_derived_state(lesson.vault(), lesson.repository)
+    sync_vault_state(lesson.vault(), lesson.repository)
+    assert is_sealed(lesson, check.item_id)
+    serve_today(lesson, FrozenClock(parse_utc(f"{check.due}T12:00:00Z")))
+    live = lesson.rows("SELECT * FROM practice_item_state WHERE practice_item_id = ?", (check.item_id,))
+    assert live and not lesson.repository.practice_item_state(check.item_id).active
+    rebuild_all_derived_state(lesson.vault(), lesson.repository)
+    sync_vault_state(lesson.vault(), lesson.repository)
+    assert lesson.rows("SELECT * FROM practice_item_state WHERE practice_item_id = ?", (check.item_id,)) == live
+    assert check.item_id in lesson.vault().practice_items
 
 
 def test_a_vault_without_a_generated_answer_writes_no_offset_row(tmp_path, monkeypatch):

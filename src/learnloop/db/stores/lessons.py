@@ -307,7 +307,7 @@ def intervals(connection: sqlite3.Connection, lesson_id: str | None = None) -> l
     return [_row(cursor, row) for row in cursor.fetchall()]
 
 
-# --- Teacher TE6 (migration 278): a delayed check's commitment and what became of it --------------------------------
+# --- Teacher TE6 (migration 279): a delayed check's commitment and what became of it --------------------------------
 
 #: The columns of one event row, in insert order.
 DELAYED_COLUMNS: tuple[str, ...] = (
@@ -333,7 +333,7 @@ def insert_delayed_event(connection: sqlite3.Connection, row: Mapping[str, Any])
 
 def delayed_events(connection: sqlite3.Connection, *, lesson_id: str | None = None, item_id: str | None = None,
                    until: str | None = None) -> list[dict[str, Any]]:
-    """Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 278."""
+    """Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 279."""
 
     if not delayed_present(connection):
         return []

@@ -1,4 +1,4 @@
-"""Teacher TE6's delayed-check ledger as the serving doors read it (spec_teacher_v2 §7.2; migration 278).
+"""Teacher TE6's delayed-check ledger as the serving doors read it (spec_teacher_v2 §7.2; migration 279).
 
 ``lesson_delayed_checks`` records each lesson retention check's events (``committed``, ``admitted``, ``ready``,
 ``missing``, ``exposed``); this module folds them into the state a reader shows and answers the one question every
@@ -26,6 +26,8 @@ VAULT, GENERATED = "vault", "generated"
 PURPOSE = "retention"
 # The events of a check (the table's CHECK) and the states a reader shows.
 COMMITTED, ADMITTED, READY, MISSING, EXPOSED = "committed", "admitted", "ready", "missing", "exposed"
+#: The serve step published the sealed question as an ordinary item (``scheduling.lesson_delayed_serve``).
+SERVED = "served"
 BEING_WRITTEN, ANSWERED = "being_written", "answered"
 STATES = (BEING_WRITTEN, READY, MISSING, EXPOSED, ANSWERED)
 #: The close's fallback when a vault draw has no vault item left (``teacher.delayed.VAULT_ITEM_GONE``).
@@ -69,6 +71,11 @@ class DelayedCheck:
         return str(committed["created_at"]) if committed else None
 
     @property
+    def served_at(self) -> str | None:
+        served = self.events.get(SERVED)
+        return str(served["created_at"]) if served else None
+
+    @property
     def ready_at(self) -> str | None:
         ready = self.events.get(READY)
         return str(ready["created_at"]) if ready else None
@@ -103,7 +110,7 @@ class DelayedCheck:
 def checks(repository: Any, lesson_id: str | None = None, *, item_id: str | None = None,
            until: str | None = None) -> dict[tuple[str, str, str], DelayedCheck]:
     """Every check's events folded, by ``(lesson, node, purpose)``, as recorded by ``until`` (all when None); {} before
-    migration 278."""
+    migration 279."""
 
     with repository.connection() as connection:
         rows = store.delayed_events(connection, lesson_id=lesson_id, item_id=item_id, until=until)
@@ -260,7 +267,7 @@ def record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | 
     return recorded
 
 
-def _due_now(check: DelayedCheck, now: str) -> bool:
+def due_now(check: DelayedCheck, now: str) -> bool:
     return bool(check.due) and str(check.due)[:10] <= str(now)[:10]
 
 
@@ -272,7 +279,7 @@ def due_items(repository: Any, *, now: str) -> frozenset[str]:
     for check in checks(repository).values():
         if check.recorded_state()[0] != READY or check.source != GENERATED or not check.item_id:
             continue
-        if not _due_now(check, now) or answer_after(repository, check.item_id, check.ready_at) is not None:
+        if not due_now(check, now) or answer_after(repository, check.item_id, check.ready_at) is not None:
             continue
         if exposure_since(repository, check, now=now) is not None:
             continue
@@ -292,7 +299,7 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
         return identity.GENERATED_PROBE_CLOSED if check is not None and check.recorded_state()[0] in (
             MISSING, EXPOSED) else identity.GENERATED_PROBE_RESERVED
     now = utc_now_iso(clock)
-    if not _due_now(check, now):
+    if not due_now(check, now):
         return identity.GENERATED_PROBE_RESERVED
     if item_id in identity.closed_probe_ids(repository):
         return None
@@ -312,7 +319,7 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
 
 __all__ = [
     "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "DelayedCheck", "EXPOSED", "GENERATED", "MISSING",
-    "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
-    "check_of", "checks", "current_state", "due_items", "lifecycle", "record_exposures",
+    "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "SERVED", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
+    "check_of", "checks", "current_state", "due_items", "due_now", "lifecycle", "record_exposures",
     "exposure_since", "past", "serve_refusal", "state", "write_event",
 ]

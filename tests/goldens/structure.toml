@@ -70,7 +70,9 @@ source_text_assertions = 23
 # names, admitted by that decision whatever its EIG and placed first (the episode reads, the probe gate's admission, the
 # lazy reads' field, the front placement).
 # 4469: the IRT seam takes the vault's tag (the difficulty label's retirement), one more line in one call.
-"src/learnloop/scheduling/scheduler.py" = 4469
+# 4474: teacher TE6's sealed delayed checks: the serving build is the serve that publishes a due one (a call and its
+# why-comment before the build's reads; the serve step itself lives in scheduling.lesson_delayed_serve).
+"src/learnloop/scheduling/scheduler.py" = 4474
 "src/learnloop_sidecar/handlers/reader.py" = 3026
 # 269250 + I2b's two intent goldens: the diagnosis journey and grade-application goldens record every persisted row, and from mvp-0.65 each
 # applied attempt also writes its row in attempt_application_order (115 lines; no existing value moved).

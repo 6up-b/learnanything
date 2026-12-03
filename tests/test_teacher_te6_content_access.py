@@ -1,7 +1,9 @@
 """Teacher TE6: one content-access decision for a lesson's generated delayed check, asked by every door that serves,
 lists, inspects or puts the question into a model's prompt (spec_teacher_v2 §7.2; FG1 §4.2's ``lesson_delayed`` row).
 
-The decision (``followup_serve.delayed_access``) has four answers: reserved (not served yet), served and unanswered,
+Until the serving build on its date publishes it, the question is sealed and no door has anything to decide
+(``tests/test_teacher_te6_sealed_walk.py``). From then the decision (``followup_serve.delayed_access``) has four
+answers: reserved (published, not opened yet), served and unanswered,
 answered (its feedback may show the question and key) and withdrawn (failed its screen, never written, or exposed:
 never shown, never served). A cold check whose question leaked is worthless as a measurement, so a door that shows
 the question or key of a reserved, open or withdrawn check is a defect, and so is one that serves an answered check
@@ -20,7 +22,7 @@ from learnloop.clock import FrozenClock, parse_utc
 from learnloop.followup_serve import identity
 from learnloop.scheduling import lesson_delayed as LD
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-from tests.teacher_te6_helpers import KEY, QUESTION, DelayedLesson, force_arm
+from tests.teacher_te6_helpers import KEY, QUESTION, DelayedLesson, force_arm, is_sealed, serve_today
 
 
 @pytest.fixture
@@ -32,6 +34,16 @@ def ready(tmp_path, monkeypatch):
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
     check = lesson.check()
     assert LD.READY in check.events
+    return lesson, check
+
+
+@pytest.fixture
+def served(ready):
+    """The ready check on its date, after the day's serving build published it (not opened yet)."""
+
+    lesson, check = ready
+    serve_today(lesson, _at(check))
+    assert LD.SERVED in lesson.check().events
     return lesson, check
 
 
@@ -92,6 +104,9 @@ def test_the_decision_names_each_state(ready):
 
     lesson, check = ready
     item_id = check.item_id
+    # Sealed: no item and no identity, so nothing for the decision to answer.
+    assert is_sealed(lesson, item_id) and DA.access(lesson.repository, item_id) is None
+    serve_today(lesson, _at(check))
     assert DA.access(lesson.repository, item_id) == DA.RESERVED
     assert DA.access(lesson.repository, "pi_eig_1") is None
     due = _at(check)
@@ -106,6 +121,10 @@ def test_the_inspector_neither_shows_nor_suggests_a_reserved_check(ready):
 
     lesson, check = ready
     item_id = check.item_id
+    # Sealed: the inspector has no item by that id (what it finds instead shows nothing of the question).
+    found = _inspect(lesson, item_id)
+    assert found.get("kind") != "practice_item" and not _shows_the_question(found)
+    serve_today(lesson, _at(check))
     with pytest.raises(SidecarError) as refused:
         _inspect(lesson, item_id)
     assert refused.value.code == identity.GENERATED_PROBE_RESERVED
@@ -114,10 +133,10 @@ def test_the_inspector_neither_shows_nor_suggests_a_reserved_check(ready):
         assert not _shows_the_question(_inspect(lesson, query)) and item_id not in json.dumps(_inspect(lesson, query))
 
 
-def test_a_withdrawn_check_stays_unreadable_by_a_sessionless_read(ready):
+def test_a_withdrawn_check_stays_unreadable_by_a_sessionless_read(served):
     from learnloop_sidecar.errors import SidecarError
 
-    lesson, check = ready
+    lesson, check = served
     _expose(lesson, check)
     for clock in (_at(check), _at(check, 3)):
         with pytest.raises(SidecarError) as refused:
@@ -127,20 +146,20 @@ def test_a_withdrawn_check_stays_unreadable_by_a_sessionless_read(ready):
         _inspect(lesson, check.item_id)
 
 
-def test_an_open_check_is_not_readable_without_its_session(ready):
+def test_an_open_check_is_not_readable_without_its_session(served):
     from learnloop_sidecar.errors import SidecarError
 
-    lesson, check = ready
+    lesson, check = served
     due = _at(check)
     _door(lesson, check.item_id, due)
     with pytest.raises(SidecarError):
         _door(lesson, check.item_id, due, serve=False)
 
 
-def test_an_answered_check_is_feedback_on_every_read_and_never_practice_again(ready):
+def test_an_answered_check_is_feedback_on_every_read_and_never_practice_again(served):
     from learnloop_sidecar.errors import SidecarError
 
-    lesson, check = ready
+    lesson, check = served
     item_id = check.item_id
     due = _at(check)
     _door(lesson, item_id, due)
@@ -160,7 +179,8 @@ def test_the_shared_model_context_withholding_covers_it_until_it_is_answered(rea
 
     lesson, check = ready
     item_id = check.item_id
-    assert withheld_items(lesson.vault(), lesson.repository).reason(item_id) is not None
+    # Sealed: no vault item to withhold (the walk shows nothing reaches a model context).
+    assert item_id not in lesson.vault().practice_items
     # A second lesson's author on the same LO never sees the first check's question among the prompts not to repeat.
     from learnloop.followup_run.admission import _template_and_card
     from learnloop.followup_run.lesson_delayed import _context
@@ -170,16 +190,18 @@ def test_the_shared_model_context_withholding_covers_it_until_it_is_answered(rea
     context, _refs = _context(vault, lesson.repository, learning_object_id="lo_eigen", card=card, template=template)
     assert not any(QUESTION in prompt for prompt in context.existing_prompts)
     due = _at(check)
+    serve_today(lesson, due)
+    assert withheld_items(lesson.vault(), lesson.repository).reason(item_id) is not None
     _door(lesson, item_id, due)
     assert withheld_items(lesson.vault(), lesson.repository).reason(item_id) is not None
     _answer(lesson, item_id, due)
     assert withheld_items(lesson.vault(), lesson.repository).reason(item_id) is None
 
 
-def test_the_phone_serves_a_due_check_without_the_probe_switch(ready):
+def test_the_phone_serves_a_due_check_without_the_probe_switch(served):
     """Its own reservation rules and ordinary phone eligibility decide, not ``mobile.phone_probes``."""
 
-    lesson, check = ready
+    lesson, check = served
     due = _at(check)
     _door(lesson, check.item_id, due, origin=object(), phone_probes=False)
     assert lesson.rows("SELECT kind, surface FROM generated_probe_burns WHERE practice_item_id = ?",

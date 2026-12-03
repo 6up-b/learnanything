@@ -168,8 +168,11 @@ def _save_members(root: Path, members: list[dict[str, Any]]) -> None:
 
 
 # Clean book units: one per clean item (its own exercise) plus the control passage.
-#: The lesson delayed check's states the matrix asks about (the content-access decision's four).
-DELAYED_STATES = ("reserved", "served", "answered", "withdrawn")
+#: The lesson delayed check's states the matrix asks about: sealed before its serve (``reserved``, and ``withdrawn``:
+#: failed its screen, never served), then the content-access decision's three once the serve published it.
+DELAYED_STATES = ("reserved", "published", "served", "answered", "withdrawn")
+#: The states whose question is still sealed (no item exists, so no item surface has anything to ask about).
+DELAYED_SEALED = ("reserved", "withdrawn")
 CLEAN_UNITS = ("ctrl", "res", "cold", "rem", "asr", "probe", "presented", "grade", "shown", "feedback", "import")
 
 
@@ -388,11 +391,12 @@ def build_items(paths: VaultPaths, repository: Repository, targets: dict[str, Ta
                        ref("src_g6clean", clean.extraction_id, _clean_span(index))]}, **extra)
         targets[f"6.{name}"] = Target(f"6.{name}", clean.extraction_id, _clean_span(index), mark, item_id=item_id,
                                       page=index + 1, source_id="src_g6clean", revision_id="rev_g6clean")
-    # A lesson's generated delayed check in each state the content-access decision names (teacher TE6,
-    # ``followup_serve.delayed_access``): a short-answer item with no source reference, as FG1's author writes one.
+    # A lesson's generated delayed check in each state (teacher TE6): a short-answer item with no source reference,
+    # as FG1's author writes one, sealed (no file) until the serve publishes it (``build_delayed_checks``).
     for state in DELAYED_STATES:
         item_id, mark = f"pi_g6_delayed_{state}", f"GSIXDELAYED{state.upper()}"
-        write_item(paths, item_id, mark, practice_mode="short_answer")
+        if state not in DELAYED_SEALED:
+            write_item(paths, item_id, mark, practice_mode="short_answer")
         targets[f"6.delayed-{state}"] = Target(f"6.delayed-{state}", item_id=item_id, mark=mark)
     # Row names as the matrix spells them.
     renames = {"6.res": "6.exam-reserved", "6.cold": "6.cold-task", "6.rem": "6.remediation",
@@ -463,36 +467,49 @@ def build_holds(paths: VaultPaths, repository: Repository, targets: dict[str, Ta
 
 
 def build_delayed_checks(vault: Any, repository: Repository, targets: dict[str, Target]) -> None:
-    """Each delayed-check item given its identity and ledger as a lesson's check reaches that state: committed,
-    admitted and ready (all); served (a desktop burn); answered (a burn, after the attempt ``build_attempts`` made);
-    withdrawn (failed its screen: retired, ``missing``)."""
+    """Each delayed check's ledger as a lesson's check reaches that state, its question sealed with its mark: committed,
+    admitted and sealed (all); ready and still sealed (reserved); failed its screen, sealed for good (withdrawn); ready
+    and published by its serve with FG1's identity (published), then opened on the desktop (served), then answered
+    after the attempt ``build_attempts`` made (answered)."""
 
+    from learnloop.content.authoring.practice_leakage import sealed_digests_of
+    from learnloop.db.stores import lesson_delayed_sealed as sealed
+    from learnloop.db.stores import lessons as lesson_store
     from learnloop.followup_serve import identity
     from learnloop.scheduling import lesson_delayed as LD
 
     version = vault.config.algorithms.algorithm_version
     for state in DELAYED_STATES:
-        item_id = targets[f"6.delayed-{state}"].item_id
-        identity.register(repository, practice_item_id=item_id, revision=f"rev-{state}", source="lesson_delayed",
-                          clock=CLOCK)
-        from learnloop.db.stores import lessons as lesson_store
-
+        target = targets[f"6.delayed-{state}"]
+        item_id = target.item_id
+        payload = _item(item_id, LO, f"{target.mark}ITEM " + sentence(f"{target.mark}STEM"), [FACET],
+                        practice_mode="short_answer")
+        payload["expected_answer"] = f"{target.mark}KEY answer"
         with repository.atomic(), repository.connection() as connection:
             lesson_id = lesson_store.insert_lesson(connection, {
                 "id": f"les_g6_{state}", "driver": "desktop", "origin": "learner_pick", "entry": "learning_object",
                 "goal_text": "matrices", "goal": {}, "learning_object_ids": [LO], "doctrine_version": "d",
                 "brief_version": "b", "algorithm_version": version, "opened_at": _iso(NOW)})
+            sealed.insert(connection, {
+                "item_id": item_id, "lesson_id": lesson_id, "node_id": "n1", "purpose": "retention",
+                "learning_object_id": LO, "surface_family": None, "item_revision": f"rev-{state}",
+                "digests": sealed_digests_of(payload), "sealed": {"payload": payload, "family": {}},
+                "algorithm_version": version, "created_at": _iso(NOW)})
         common = {"algorithm_version": version, "lesson_id": lesson_id, "node_id": "n1",
                   "learning_object_id": LO, "clock": CLOCK}
         LD.write_event(repository, event=LD.COMMITTED, source=LD.GENERATED,
                        detail={"draw": {"source": "generated", "propensity": 1.0}}, **common)
         LD.write_event(repository, event=LD.ADMITTED, source=LD.GENERATED, item_id=item_id, **common)
         if state == "withdrawn":
-            identity.withdraw(repository, item_id, reason="lesson_delayed_restates_lesson", clock=CLOCK)
             LD.write_event(repository, event=LD.MISSING, source=LD.GENERATED, item_id=item_id,
                            reason="restates_lesson", **common)
             continue
         LD.write_event(repository, event=LD.READY, source=LD.GENERATED, item_id=item_id, due="2026-11-01", **common)
+        if state == "reserved":
+            continue
+        LD.write_event(repository, event=LD.SERVED, source=LD.GENERATED, item_id=item_id, due="2026-11-01", **common)
+        identity.register(repository, practice_item_id=item_id, revision=f"rev-{state}", source="lesson_delayed",
+                          clock=CLOCK)
         if state in ("served", "answered"):
             assert identity.claim_serve(repository, item_id, surface="desktop", presentation_id=None,
                                         clock=CLOCK).granted

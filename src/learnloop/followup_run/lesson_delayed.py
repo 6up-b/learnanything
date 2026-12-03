@@ -7,8 +7,9 @@ on the plan route only (a metered client is sent nothing), with at most :data:`j
 requests: each is sent under ``single_request()``, so no transport retry, token-refresh retry or JSON repair is a
 request the job did not debit. The author's target is the LO and its taught facets, never the lesson's transcript. An answer that parses but
 breaks a retryable rule is corrected once through the shared contract step, the correction spending the job's second
-run. FG1's output checks and ``persist_item`` admit it (``source = 'lesson_delayed'``, an ordinary mode answered as a
-Check once); when the lesson has closed, the teacher's screen runs at once.
+run. FG1's output checks admit it (``admission.gated_item``: an ordinary mode answered as a Check once), and it is
+sealed (``db.stores.lesson_delayed_sealed``), never published as a practice item: its serve step publishes it when
+the check is served. When the lesson has closed, the teacher's screen runs at once.
 
 While the plan route is down (no ready client, or only a metered one) or protection cannot be read, nothing is sent:
 the job is parked (:class:`Parked`) and tried again later, until the check's date, without spending a run.
@@ -86,7 +87,7 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
     (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend
     (the correction spends it); otherwise the rejection is the call's."""
 
-    from learnloop.ai.execution import single_request
+    from learnloop.ai.execution import single_request, withhold_receipt_text
     from learnloop.ai.structured_contracts import ContractFailure, RecoveryAllowance, checked_structured_call
     from learnloop.ai.transport import execute_structured_operation
     from learnloop.db.stores import followup_serve as jobs_store
@@ -108,9 +109,11 @@ def _author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, 
             return execute_structured_operation(client, purpose=authoring.AUTHORING_PURPOSE, prompt=attempt.prompt,
                                                 result_model=FollowupProbeAuthored, check=check)
 
-    return checked_structured_call(first_prompt=authoring.followup_probe_prompt(context),
-                                   contract=authoring.authoring_contract(refs), send=send,
-                                   recovery=RecoveryAllowance(admit=admit), checkpoint=None, failure=failure)
+    # The answer is the sealed question itself: its receipts keep hashes, usage and status, never its words.
+    with withhold_receipt_text():
+        return checked_structured_call(first_prompt=authoring.followup_probe_prompt(context),
+                                       contract=authoring.authoring_contract(refs), send=send,
+                                       recovery=RecoveryAllowance(admit=admit), checkpoint=None, failure=failure)
 
 
 def _exposure(vault: Any, receipt: Any) -> Any:
@@ -195,25 +198,28 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN or check.item_id:
         return
     try:
-        item_id = admission.persist_item(vault, repository, checked, template=template, card=card, workflow_id=None,
-                                         episode_id=None, source="lesson_delayed", client=client, clock=clock,
-                                         practice_mode=DG.CHECK_MODE, attempt_types=DG.CHECK_ATTEMPT_TYPES)
+        gated = admission.gated_item(vault, repository, checked, template=template, card=card, workflow_id=None,
+                                     client=client, clock=clock, practice_mode=DG.CHECK_MODE,
+                                     attempt_types=DG.CHECK_ATTEMPT_TYPES)
     except admission.AdmissionFailed as failed:
         DG.refuse(vault, repository, job, "reserved_match" if failed.reason in authoring.RESERVED_MATCHES
                   else "protection_unavailable" if failed.reason == "protection_unavailable"
                   else f"not_admitted:{failed.reason}", clock=clock)
         return
-    # The hand-off with the close: the admission and the read of the lesson's close are one transaction, so either
-    # the close committed first (its receipt is read here and this run screens the question) or it commits after
-    # and finds the question admitted (and screens it itself). The close read before the model call is stale: the
-    # learner may have closed while the author was writing.
+    # Sealed, not published: until its check is served the question is no practice item, so no reader that lists,
+    # searches, embeds, exports or prompts with items can come across it. The seal, its ``admitted`` event and the
+    # read of the lesson's close are one transaction, so either the close committed first (its receipt is read here
+    # and this run screens the question) or it commits after and finds the question admitted (and screens it
+    # itself). The close read before the model call is stale: the learner may have closed while the author wrote.
     with repository.atomic():
+        _seal(vault, repository, gated, lesson_id=lesson_id, node_id=node_id, learning_object_id=lo, clock=clock)
         DG.write_event(repository, algorithm_version=vault.config.algorithms.algorithm_version, lesson_id=lesson_id,
                        node_id=node_id, learning_object_id=lo, event=DG.ADMITTED, source=DG.GENERATED,
-                       item_id=item_id, job_id=str(job["id"]),
+                       item_id=gated.id, job_id=str(job["id"]),
                        detail={"version": DG.ADMISSION_VERSION, "model": getattr(client, "model", None),
                                "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
-                               "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed"},
+                               "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed",
+                               "sealed": True},
                        clock=clock)
         entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
     if entry is not None:
@@ -221,6 +227,23 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         assert check is not None
         DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
                              due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
+
+
+def _seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: str, learning_object_id: str,
+          clock: Clock | None) -> None:
+    """The question into the sealed store (the store's one writer): its payload and family link, and the hashes an
+    author's reserved-question check compares against."""
+
+    from learnloop.content.authoring.practice_leakage import sealed_digests_of
+    from learnloop.db.stores import lesson_delayed_sealed as sealed
+
+    with repository.connection() as connection:
+        sealed.insert(connection, {
+            "item_id": gated.id, "lesson_id": lesson_id, "node_id": node_id, "purpose": DG.PURPOSE,
+            "learning_object_id": learning_object_id, "surface_family": gated.payload.get("surface_family"),
+            "item_revision": gated.revision, "digests": sealed_digests_of(gated.payload),
+            "sealed": {"payload": gated.payload, "family": gated.family},
+            "algorithm_version": vault.config.algorithms.algorithm_version, "created_at": utc_now_iso(clock)})
 
 
 __all__ = ["Parked", "WAIT_REASON", "run"]
