@@ -67,3 +67,21 @@ def test_a_question_on_fresh_objects_with_a_measurable_key_still_passes(tmp_path
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
     check = lesson.check()
     assert LD.READY in check.events and check.events[LD.READY]["detail"]["screen"]["verdict"] == "passed"
+
+
+def test_an_uncertain_check_is_in_the_lesson_view_as_missing_with_its_reason(tmp_path, monkeypatch):
+    """The view never lists an uncertain check as a cold check to come: its state and reason travel to the screen
+    (``LessonView``'s renderer turns them into plain words)."""
+
+    force_arm(monkeypatch, "generated")
+    answer = {"prompt": "Which eigenvalue does the matrix that keeps x and drops y give the vertical direction?",
+              "key": "0"}
+    lesson = DelayedLesson(tmp_path, [plan_turn], author=TitledAuthor(answer))
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    lesson.run_jobs()
+    lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
+    view = lesson.look()
+    [close] = [entry for entry in view["feed"] if entry.get("kind") == "close"]
+    [retention] = [c for c in close["delayed_checks"] if c["purpose"] == "retention"]
+    assert retention["state"] == LD.MISSING and retention["reason"] == "screen_uncertain"
+    assert "due" in retention

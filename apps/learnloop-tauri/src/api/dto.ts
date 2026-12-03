@@ -10522,8 +10522,21 @@ export type LessonFeedEntryDto =
   | { kind: "notice"; text: string }
   /** Reader RW5d P4b: the step's figure (the teacher's visual), inline; `figure` only while it may be shown. */
   | { kind: "figure"; node?: string | null; goal?: string | null; status: LessonFigureStatus; figure: FigureViewDto | null }
-  | { kind: "close"; reason: string; recap?: string | null;
-      delayedChecks: Array<{ learningObjectId: string; title?: string | null; purpose: string; due: string }> };
+  | { kind: "close"; reason: string; recap?: string | null; delayedChecks: LessonDelayedCheckDto[] };
+
+/** Teacher TE6: where a lesson's later cold check stands (no state: one set before generated checks, committed). */
+export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed";
+
+/** One of a closed lesson's later cold checks, as the lesson view lists it: never its question. `due` is null when no
+ *  day was set (a check that went missing before it had one); `reason` says why a check is missing or exposed. */
+export interface LessonDelayedCheckDto {
+  learningObjectId: string;
+  title?: string | null;
+  purpose: string;
+  due: string | null;
+  state?: LessonDelayedCheckState | null;
+  reason?: string | null;
+}
 
 /** lesson.turn / lesson.view: the lesson as the screen shows it (never a check's solution). */
 export interface LessonViewDto {

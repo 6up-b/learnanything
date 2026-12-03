@@ -48,7 +48,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { api } from "../api/client";
 import { createLessonActivity, type LessonActivityTracker } from "./lessonActivity";
 import type {
-  FigureViewDto, LessonFeedEntryDto, LessonFigureStatus, LessonGoalDto, LessonTurnInput, LessonViewDto,
+  FigureViewDto, LessonDelayedCheckDto, LessonFeedEntryDto, LessonFigureStatus, LessonGoalDto, LessonTurnInput,
+  LessonViewDto,
 } from "../api/dto";
 import { getCommandError } from "../errors";
 import { COLOR, FONT_MONO, Faint } from "../components/term";
@@ -87,11 +88,50 @@ const CLOSE_WORDS: Record<string, string> = {
   protection_changed: "This lesson ended. Everything so far is saved; start a new lesson to continue.",
 };
 
-function dueWords(due: string): string {
+function dueWords(due: string | null | undefined, now: number = Date.now()): string | null {
+  if (!due) return null;
   const day = new Date(`${due}T12:00:00`);
   if (Number.isNaN(day.getTime())) return due;
-  const days = Math.max(0, Math.round((day.getTime() - Date.now()) / 86_400_000));
+  const days = Math.round((day.getTime() - now) / 86_400_000);
+  if (days <= 0) return "now";
   return days <= 1 ? "in about a day" : `in about ${days} days`;
+}
+
+/** Why a later cold check won't happen, in plain words (the lifecycle's reasons; anything else: the general line). */
+const MISSING_WORDS: Record<string, string> = {
+  not_written_by_its_date: "the question couldn’t be written in time",
+  screen_uncertain: "we couldn’t be sure the question was different enough from the lesson to test you fairly",
+  restates_lesson: "the question we wrote repeated what the lesson showed",
+  same_as_lesson_check: "the question we wrote repeated one of the lesson’s own questions",
+  answer_shown: "the lesson had already shown the answer to the question we wrote",
+  question_lost: "the question we wrote was lost",
+  reserved_match: "the question we wrote was too close to one kept for a test",
+};
+const EXPOSED_WORDS: Record<string, string> = {
+  answer_shown_since: "an answer on this topic was shown after the lesson, so it couldn’t test your memory",
+  retaught_since: "this topic was taught again after the lesson, so it couldn’t test your memory",
+};
+
+/** What the lesson's close says about one later cold check: every state, never a promise of a check that won't come. */
+export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Date.now()): string {
+  const when = dueWords(check.due, now);
+  const newSituation = check.purpose === "transfer" ? ", in a new situation" : "";
+  switch (check.state) {
+    case "being_written":
+      return when
+        ? `A cold check is being written. It comes ${when}; answer it on your own${newSituation}.`
+        : "A cold check is being written. Its day is set once it’s ready.";
+    case "answered":
+      return "You answered the cold check.";
+    case "missing":
+      return `No cold check this time: ${MISSING_WORDS[check.reason ?? ""] ?? "it couldn’t be set"}.`;
+    case "exposed":
+      return `No cold check this time: ${EXPOSED_WORDS[check.reason ?? ""] ?? "the topic came up again before it, so it couldn’t test your memory"}.`;
+    default:
+      return when
+        ? `A cold check comes ${when}. Answer it on your own${newSituation}.`
+        : `A cold check is set. Answer it on your own${newSituation}.`;
+  }
 }
 
 /** Where the lesson is shown: the full screen (its own place), or a desk's window or stack tab. */
@@ -845,8 +885,8 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed }: {
           {item.delayedChecks.length ? (
             <ul>
               {item.delayedChecks.map((check, index) => (
-                <li key={index}>
-                  A cold check comes {dueWords(check.due)}. Answer it on your own{check.purpose === "transfer" ? ", in a new situation" : ""}.
+                <li key={index} data-testid="lesson-delayed-check" data-state={check.state ?? "ready"}>
+                  {delayedCheckWords(check)}
                 </li>
               ))}
             </ul>
