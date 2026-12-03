@@ -5,7 +5,11 @@
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-/** The app's src directory. */
+// vitest gives every module `__dirname` (its import.meta.url is not a file URL under the desktop's jsdom); the
+// phone's tsconfig, which typechecks this file through its scan, has no Node types to name it.
+declare const __dirname: string;
+
+/** The desktop app's src directory. */
 export const SRC = join(__dirname, "..");
 
 /** Every file under `path` (relative to src), or the file itself. */
