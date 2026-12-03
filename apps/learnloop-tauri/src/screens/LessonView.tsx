@@ -106,7 +106,7 @@ const MISSING_WORDS: Record<string, string> = {
   answer_shown: "the lesson had already shown the answer to the question we wrote",
   question_lost: "the question we wrote was lost",
   reserved_match: "the question we wrote was too close to one kept for a test",
-  content_gone: "the topic the question was written for has since left your vault",
+  content_gone: "the topic the question was written for has since been removed",
 };
 const EXPOSED_WORDS: Record<string, string> = {
   answer_shown_since: "an answer on this topic was shown after the lesson, so it couldn’t test your memory",
