@@ -63,6 +63,40 @@ GEOM_KEYS = {"box": ("x", "y", "w", "h"), "pos": ("x", "y", "h"), "yh": ("y", "h
 
 
 @dataclass(frozen=True)
+class Decided:
+    """A departure from the mockup the owner chose: its rows stay in findings__<stage>.json, marked with the decision,
+    and are counted apart from the differences (the mockup is not recaptured; it stays the design's reference)."""
+
+    why: str
+    regions: frozenset[str]
+    props: frozenset[str]
+    app: str | None = None  # the app's value, when the decision is a value
+    states: frozenset[str] | None = None  # the states it applies to, when not every state
+
+
+DECIDED: tuple[Decided, ...] = (
+    # One paper for the book and the pads (owner, 2026-11-24; desk.css --desk-pad-paper).
+    Decided("one paper for the book and the pads (owner, 2026-11-24)",
+            frozenset({"pad_paper", "pad_tab_open", "ink_pad_paper", "lesson_body"}),
+            frozenset({"background", "background_eff"}), app="#f7f5f0"),
+    # The merged pad tab spans the paper with no fillets (owner, 2026-12-03, WB3V-14: "I like the flat look for now").
+    Decided("the flat merged pad tab, no fillets (owner, 2026-12-03)", frozenset({"pad_tab"}),
+            frozenset({"background", "background_eff", "border_left_color", "border_right_color", "border_top_color",
+                       "border_bottom_width", "radius"}), states=frozenset({"tabs=distance,pad=2,padf=0.4"})),
+)
+
+
+def decided(state: str, difference: dict[str, Any]) -> str | None:
+    """The owner's decision a difference is, or None."""
+    for rule in DECIDED:
+        if (difference.get("region") in rule.regions and difference.get("prop") in rule.props
+                and (rule.app is None or difference.get("app") == rule.app)
+                and (rule.states is None or state in rule.states)):
+            return rule.why
+    return None
+
+
+@dataclass(frozen=True)
 class Region:
     harness: str  # a CSS selector in the harness page; the first visible match is measured
     geom: str = "none"
@@ -1457,7 +1491,11 @@ def aggregate(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
         where = f"{r['state']} [{r['viewport']}]"
         for d in r["differences"]:
             key = (r["stage"], d["region"], d["kind"], d["prop"], json.dumps(d["mockup"]), json.dumps(d["app"]))
-            rows.setdefault(key, {"stage": r["stage"], **d, "where": []})["where"].append(where)
+            row = rows.setdefault(key, {"stage": r["stage"], **d, "where": []})
+            row["where"].append(where)
+            why = decided(r["state"], d)
+            if why is not None:
+                row["decided"] = why
         for name in r["missing_in_app"]:
             key = (r["stage"], name, "missing", "", "", "")
             rows.setdefault(key, {"stage": r["stage"], "region": name, "kind": "missing", "prop": "", "mockup": "shown", "app": "absent", "where": []})["where"].append(where)
@@ -1477,12 +1515,19 @@ def summarise(results: list[dict[str, Any]]) -> str:
                      + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) + f"; token rows {len(r['tokens'])}")
     # The count a record quotes: findings__<run>.json's rows per stage (one row per region, property and pair of
     # values, so a difference with other values at the laptop size is a row of its own).
+    # A row the owner decided (DECIDED) is no difference: it is counted on its own.
     per_stage: dict[str, dict[str, int]] = {}
+    decided_rows: dict[str, int] = {}
     for row in aggregate(results):
+        if row.get("decided"):
+            decided_rows[row["stage"]] = decided_rows.get(row["stage"], 0) + 1
+            continue
         counts = per_stage.setdefault(row["stage"], {})
         counts[row["kind"]] = counts.get(row["kind"], 0) + 1
-    for stage, counts in sorted(per_stage.items()):
-        lines.append(f"findings {stage}: {sum(counts.values())} (" + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + ")")
+    for stage in sorted(set(per_stage) | set(decided_rows)):
+        counts = per_stage.get(stage, {})
+        lines.append(f"findings {stage}: {sum(counts.values())} (" + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + ")"
+                     + (f"; decided {decided_rows[stage]}" if decided_rows.get(stage) else ""))
     return "\n".join(lines)
 
 
