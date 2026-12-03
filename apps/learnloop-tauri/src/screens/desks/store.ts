@@ -282,6 +282,11 @@ export class DeskStore {
     return run;
   }
 
+  /** Whether any desk or pad write is still waiting for the server (a pad made here may not exist there yet). */
+  hasUnsent(): boolean {
+    return this.outbox.pending > 0;
+  }
+
   /** Every desk (and pad) write queued so far, acknowledged by the server: sent now, not at the idle flush.
    * "unsaved" when they cannot be sent (offline) or keep failing; a companion question waits on this, because
    * the sidecar reads the desk's focus and windows when it records the question. */

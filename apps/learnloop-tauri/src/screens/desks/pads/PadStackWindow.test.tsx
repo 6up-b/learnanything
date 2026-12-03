@@ -232,6 +232,28 @@ describe("a pad stack window", () => {
     expect(textarea()).toBeNull();
   });
 
+  it("a pad the server has not made yet is asked for its proposals only once its creation is acknowledged", async () => {
+    // WB3V-11: every desk's first pad was asked for before it existed (pad_not_found, once per walk).
+    const server = new FixtureDeskServer();
+    const order: string[] = [];
+    const applyPad = server.applyPad.bind(server);
+    server.applyPad = (input) => {
+      order.push(`applyPad:${input.padId}`);
+      return applyPad(input);
+    };
+    const { api, rerender, store } = mount({ state: "hidden", server, padIds: ["fx_pad_new"] });
+    store.commitPad("fx_pad_new", [{ op: "create_pad", kind: "running", title: "notes", homeDeskId: "fx_desk_softmax" }]);
+    const asked = api.padProposals.bind(api);
+    api.padProposals = async (input) => {
+      order.push(`padProposals:${input.padId}`);
+      return asked(input);
+    };
+    rerender("active");
+    await waitFor(() => expect(order).toContain("padProposals:fx_pad_new"));
+    expect(order.indexOf("applyPad:fx_pad_new")).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("applyPad:fx_pad_new")).toBeLessThan(order.indexOf("padProposals:fx_pad_new"));
+  });
+
   it("a paused window reads no pad and no proposal and writes nothing; back on screen it reads them", async () => {
     const { server, api, rerender, store } = mount({ state: "hidden" });
     await act(async () => {

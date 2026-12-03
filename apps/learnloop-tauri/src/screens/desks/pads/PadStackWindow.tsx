@@ -374,11 +374,15 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   // -- proposals: read when a pad is shown (never while the window is paused), again after a write ------
   const proposalsFor = useCallback((padId: string) => {
     if (paused) return;
-    void host.api.padProposals({ padId }).then(
+    const ask = () => host.api.padProposals({ padId }).then(
       (out) => setProposals((now) => ({ ...now, [padId]: out.proposals })),
       () => undefined,
     );
-  }, [host.api, paused]);
+    // A pad made here (the desk's running pad, a new named one) is known before its creating write is acknowledged:
+    // asked for then, the server answers pad_not_found. Writes still queued are sent first.
+    if (store.hasUnsent()) void store.settled().then(ask);
+    else void ask();
+  }, [host.api, paused, store]);
   const loadedKey = pads.map((pad) => (pad ? pad.pad.padId : "")).join("|");
   useEffect(() => {
     if (paused) return;
