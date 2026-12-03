@@ -1,5 +1,4 @@
 -- Refactor J3: the next approved dead-table family (docs/reviews/refactor-j3.md).
--- 278 and 279 are reserved by a branch landing first; the orchestrator renumbers if needed.
 -- No serving/replay reader or writer remains after the unreached APIs are removed.
 -- No migration seeds these tables, no incoming foreign key, view or trigger names them.
 -- progression_policy_versions stays: activity_family_authoring still references it.
