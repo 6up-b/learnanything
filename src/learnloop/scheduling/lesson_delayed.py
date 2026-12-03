@@ -330,7 +330,8 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
 
 
 __all__ = [
-    "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "CONTENT_GONE", "DelayedCheck", "EXPOSED", "GENERATED", "MISSING",
+    "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "CONTENT_GONE", "DelayedCheck", "EXPOSED", "GENERATED",
+    "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "SERVED", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
     "check_of", "checks", "current_state", "due_items", "due_now", "lifecycle", "record_exposures",
     "exposure_since", "past", "serve_refusal", "state", "write_event",

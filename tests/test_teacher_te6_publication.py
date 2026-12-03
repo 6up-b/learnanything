@@ -1,4 +1,4 @@
-"""Teacher TE6: the serve step publishes a delayed check only while it is still ready, and only what still fits the vault.
+"""Teacher TE6: the serve step publishes a delayed check only while it is ready, and only what the vault can hold.
 
 Today's serving build publishes a due, ready, unexposed check (``scheduling.lesson_delayed_serve.publish_due``). Its
 claim reads the check's lifecycle and exposure again in the transaction that records ``served``, so an exposure the
@@ -157,5 +157,6 @@ def test_one_checks_publication_failure_never_stops_today(tmp_path, monkeypatch,
     caplog.set_level(logging.DEBUG)
     queue = serve_today(lesson, due_clock(check))
     assert isinstance(queue, list)
-    assert not any("ZQSECRETFRAGMENT" in (record.getMessage() + str(record.exc_text or "")) for record in caplog.records)
+    logged = [record.getMessage() + str(record.exc_text or "") for record in caplog.records]
+    assert not any("ZQSECRETFRAGMENT" in line for line in logged)
     assert any(check.item_id in record.getMessage() for record in caplog.records)
