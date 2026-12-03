@@ -15,9 +15,7 @@ Two censuses, each failing on a door added later that does not ask:
 from __future__ import annotations
 
 import ast
-import importlib
-import inspect
-import textwrap
+import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -99,9 +97,11 @@ def test_every_module_that_puts_a_key_or_rubric_in_a_prompt_is_classified():
         assert _calls(found[module]) & CLASS_READERS, f"{module} does not ask the class"
     for module, target in VIA.items():
         owner, name = target.rsplit(".", 1)
-        function = getattr(importlib.import_module(owner), name)
-        tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
-        assert _calls(tree) & CLASS_READERS, f"{target} (the only way to {module}) does not ask the class"
+        spec = importlib.util.find_spec(owner)
+        assert spec is not None and spec.origin, target
+        [function] = [node for node in ast.parse(Path(spec.origin).read_text(encoding="utf-8")).body
+                      if isinstance(node, ast.FunctionDef) and node.name == name]
+        assert _calls(function) & CLASS_READERS, f"{target} (the only way to {module}) does not ask the class"
 
 
 def test_the_census_finds_a_planted_reader(tmp_path):

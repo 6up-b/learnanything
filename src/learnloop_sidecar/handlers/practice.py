@@ -1410,12 +1410,29 @@ def submit_attempt(ctx: SidecarContext, params: SubmitAttemptInput) -> dict[str,
 GRADING_UNAVAILABLE_HELD = "grading_unavailable_held"
 
 
-def _assessment_hold(repository: Any, item_id: str) -> str | None:
-    """The kind of hold an assessment has on the item (``exam_material.held_items``), or None."""
+def _refuse_held_self_grade(repository: Any, item_id: str, self_grade: Any) -> str | None:
+    """The kind of hold an assessment has on the item (``exam_material.held_items``), or None; a self-grade of a held
+    item is refused: it shows the key before the answer is recorded, and a held item is graded only."""
 
     from learnloop.content.sources.exam_material import held_item
 
-    return held_item(repository, item_id)
+    hold = held_item(repository, item_id)
+    if hold is not None and self_grade is not None:
+        raise SidecarError(ASSESSMENT_HELD, "This answer is graded for you, so there is nothing to grade yourself.")
+    return hold
+
+
+def _grading_provider(ctx: SidecarContext, vault: Any, hold: str | None, self_grade: Any) -> tuple[Any, Any, Any]:
+    """The grading provider. A held item's answer while its grader cannot answer is refused instead of falling back to
+    a self-grade: as an exam answer waits for its grader, it stays in its draft, nothing is recorded, and the learner
+    sends it again."""
+
+    provider_name, runtime, client = ready_grading_provider(vault, override=ctx.grading_provider_override)
+    if hold is not None and self_grade is None and not (runtime.ready and client is not None):
+        raise SidecarError(GRADING_UNAVAILABLE_HELD,
+                           "Grading isn't available right now. Your answer is kept: send it again in a little while.",
+                           retryable=True)
+    return provider_name, runtime, client
 
 
 def _refuse_phone_probe_answer(ctx: SidecarContext, probe_presentation_id: str | None) -> None:
@@ -1458,10 +1475,7 @@ def submit_attempt_on(
     # before a handoff completes normally.
     require_owned_session(ctx, repository, params.session_id)
     item = _require_active_item(vault, params.practice_item_id)
-    assessment_hold = _assessment_hold(repository, item.id)
-    if assessment_hold is not None and params.self_grade is not None:
-        # A self-grade shows the key before the answer is recorded; an item an assessment holds is graded only.
-        raise SidecarError(ASSESSMENT_HELD, "This answer is graded for you, so there is nothing to grade yourself.")
+    assessment_hold = _refuse_held_self_grade(repository, item.id, params.self_grade)
     before = _latent_snapshot(vault, repository, params.practice_item_id)
     held = _held_read(repository, item)
     client_hints, attempt_type = _held_assistance(repository, item, params.hints_used, params.attempt_type,
@@ -1542,17 +1556,10 @@ def submit_attempt_on(
             ctx, vault, repository, draft, params.session_id, before, hint_submitted_at=hint_submitted_at
         )
     self_grade = _self_grade(params.self_grade)
-    provider_name, runtime, client = ready_grading_provider(vault, override=ctx.grading_provider_override)
+    provider_name, runtime, client = _grading_provider(ctx, vault, assessment_hold, self_grade)
     unavailable_label = "AI grading"
     try:
         if self_grade is None:
-            if (not runtime.ready or client is None) and assessment_hold is not None:
-                # As an exam answer waits for its grader: the answer stays in its draft, nothing is recorded.
-                raise SidecarError(
-                    GRADING_UNAVAILABLE_HELD,
-                    "Grading isn't available right now. Your answer is kept: send it again in a little while.",
-                    retryable=True,
-                )
             if not runtime.ready or client is None:
                 raise SidecarError(
                     "grading_fallback_required",
