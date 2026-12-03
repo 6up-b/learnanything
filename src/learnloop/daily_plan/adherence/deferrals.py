@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
+from learnloop.scheduling.serving_exclusions import learner_deferred_item_ids
 
 BACKOFF_SCHEDULE_DAYS: tuple[int, ...] = (1, 3, 7)
 TRIAGE_THRESHOLD = 3
@@ -168,27 +169,10 @@ def active_deferred_item_ids(
     now: datetime | str | None = None,
     clock: Clock | None = None,
 ) -> set[str]:
-    """Return practice item IDs currently inside their guilt-free backoff window."""
+    """Return practice item IDs currently inside their guilt-free backoff window: the set serving withholds."""
 
-    if not _table_exists(connection, "item_deferrals"):
-        return set()
     now_iso = _now_dt(now, clock).strftime("%Y-%m-%dT%H:%M:%SZ") if now is not None else utc_now_iso(clock)
-    rows = connection.execute(
-        "SELECT d.practice_item_id, d.backoff_until, d.created_at "
-        "FROM item_deferrals AS d "
-        "INNER JOIN ("
-        "  SELECT practice_item_id, MAX(rowid) AS max_rowid FROM item_deferrals GROUP BY practice_item_id"
-        ") AS latest ON latest.practice_item_id = d.practice_item_id AND latest.max_rowid = d.rowid "
-        "WHERE d.backoff_until > ?",
-        (now_iso,),
-    ).fetchall()
-    deferred: set[str] = set()
-    for item_id, _backoff_until, defer_created in rows:
-        last_attempt = _last_attempt_timestamp(connection, str(item_id))
-        if last_attempt is not None and last_attempt >= str(defer_created):
-            continue
-        deferred.add(str(item_id))
-    return deferred
+    return set(learner_deferred_item_ids(connection, now_iso=now_iso))
 
 
 __all__ = [

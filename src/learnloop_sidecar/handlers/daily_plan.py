@@ -45,6 +45,7 @@ from learnloop.daily_plan.engine import (
     prefetch_boundary,
     reading_ended,
     set_minutes,
+    skip_in_todays_plan,
     stop_today,
 )
 from learnloop.daily_plan.headline import today_headline
@@ -574,6 +575,17 @@ def next_plan_item(ctx: SidecarContext, params: NextPlanItemInput) -> dict[str, 
         bind_plan_step(env.repository, step)
         _schedule_ad(ctx, env, step=step)
     return result
+
+
+def skip_deferred_in_plan(ctx: SidecarContext, session_id: str, practice_item_id: str) -> None:
+    """"Not right now" on a plan's question: the plan skips it as its own skip link does (the session's owner is
+    checked first, as for any plan write), so the next Continue serves something else."""
+
+    required = _require(ctx, session_id, writes=True)
+    if required is None:
+        return
+    _vault, _repository, env = required
+    skip_in_todays_plan(env, practice_item_id)
 
 
 @method("plan_something_else_options", PlanSomethingElseOptionsInput)

@@ -43,7 +43,7 @@ POOL_CODES: frozenset[str] = frozenset({
     "diagnostic_reserved", "intent_paused", "intent_reference_only", "intent_stopped", "intent_satisfied",
     "intent_check_waiting", "intent_check_reserved", "intent_check_held", "intent_check_refused",
     "probe_not_selected", "unknown_item", "device_ineligible", "generated_probe_closed", "generated_probe_reserved",
-    "other",
+    "learner_deferred", "other",
 })
 #: The routine exclusions AD's check 0 honours (``serving_exclusions.ServingExclusions``' sets).
 EXCLUSION_NAMES: tuple[str, ...] = (

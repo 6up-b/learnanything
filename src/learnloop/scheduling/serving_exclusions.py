@@ -16,7 +16,9 @@ These exclusions keep an item out of every routine selection, whatever ranks it:
   for an open remediation retry or certification check (from ``mvp-0.64``,
   for every open remediation episode that has chosen its cold item);
 - **staged-controller ownership**: during the dual-controller cutover the
-  staged policy owns these commitments' items (design §A.2 rule 3).
+  staged policy owns these commitments' items (design §A.2 rule 3);
+- **"Not right now" deferrals** (from ``mvp-0.78``): an item the learner put off
+  stays out of serving for its backoff, or until the learner attempts it.
 
 A selector that picks an item *outside the scheduler's timing* (the optional
 quick check of learner field F2, a ``find_practice`` proposal of the Phase 5b
@@ -62,13 +64,14 @@ ruling R1: one admission predicate).
 """
 from __future__ import annotations
 
+import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from collections.abc import Iterable
 from typing import Any, Protocol
 
-from learnloop.algorithm_versions import untaken_episode_end_on
+from learnloop.algorithm_versions import untaken_episode_end_on, wb3_on
 from learnloop.clock import Clock
 from learnloop.content.sources.exam_material import held_out_items, held_out_selection_active
 from learnloop.db.connection import connect
@@ -102,6 +105,9 @@ class ServingExclusions:
     #: FG1 §4.2: every generated probe. A request (a "Check once", a learner pick) never
     #: gets one, even unserved: it is never a practice item.
     generated_probe_ids: frozenset[str] = frozenset()
+    #: WB3 (``mvp-0.78``): items the learner put off with "Not right now", inside their backoff and not attempted
+    #: since. Empty below the tag.
+    learner_deferred_item_ids: frozenset[str] = frozenset()
 
     @property
     def item_ids(self) -> frozenset[str]:
@@ -109,7 +115,7 @@ class ServingExclusions:
 
         return (self.reserved_exam_item_ids | self.rung_variant_hold_ids | self.staged_owned_item_ids
                 | self.held_out_item_ids | self.generated_probe_closed_ids | self.generated_probe_reserved_ids
-                | self.cold_check_reserved_item_ids)
+                | self.cold_check_reserved_item_ids | self.learner_deferred_item_ids)
 
     @property
     def out_of_timing_item_ids(self) -> frozenset[str]:
@@ -147,7 +153,40 @@ def routine_serving_exclusions(vault: Any, repository: Repository, *, now: datet
         staged_owned_item_ids=frozenset(controller_ownership.staged_owned_practice_item_ids(vault, repository)),
         held_out_item_ids=held_out_items(vault, repository) if held_out_selection_active(vault) else frozenset(),
         cold_check_reserved_item_ids=frozenset(cold_reserved),
+        learner_deferred_item_ids=_learner_deferred(vault, repository, now),
     )
+
+
+def _learner_deferred(vault: Any, repository: Repository, now: datetime) -> frozenset[str]:
+    if not wb3_on(getattr(vault, "config", None)):
+        return frozenset()
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        return learner_deferred_item_ids(connection, now_iso=_iso(now))
+
+
+def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -> frozenset[str]:
+    """Items whose latest "Not right now" deferral is still inside its backoff at ``now_iso``, with no attempt
+    since it. An attempt ends the deferral at once: the learner chose to answer it after all."""
+
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'item_deferrals'").fetchone() is None:
+        return frozenset()
+    rows = connection.execute(
+        "SELECT d.practice_item_id, d.created_at FROM item_deferrals AS d "
+        "INNER JOIN (SELECT practice_item_id, MAX(rowid) AS max_rowid FROM item_deferrals GROUP BY practice_item_id) "
+        "AS latest ON latest.practice_item_id = d.practice_item_id AND latest.max_rowid = d.rowid "
+        "WHERE d.backoff_until > ?",
+        (now_iso,),
+    ).fetchall()
+    deferred: set[str] = set()
+    for item_id, deferred_at in rows:
+        attempted = connection.execute(
+            "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? "
+            "AND COALESCE(attempt_type, '') <> 'skip' LIMIT 1",
+            (str(item_id), str(deferred_at)),
+        ).fetchone()
+        if attempted is None:
+            deferred.add(str(item_id))
+    return frozenset(deferred)
 
 
 def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
@@ -188,6 +227,9 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
         return "generated_probe_closed"
     if item_id in exclusions.generated_probe_reserved_ids:
         return "generated_probe_reserved"
+    # "Not right now": serving it again at once would ignore the learner's answer to this very question.
+    if item_id in exclusions.learner_deferred_item_ids:
+        return "learner_deferred"
     # Ephemeral dialogue-turn instances (§8.1) exist only to carry their one
     # committed diagnostic attempt; they are never ordinary practice.
     if item.practice_mode == "diagnostic_microprobe":
@@ -223,6 +265,7 @@ ROUTINE_GATES: tuple[str, ...] = (
     "staged_owned",
     "generated_probe_closed",
     "generated_probe_reserved",
+    "learner_deferred",
     "diagnostic_microprobe",
     "diagnostic_probe_administered",
     "unservable_stimulus",
@@ -372,4 +415,5 @@ def out_of_timing_serving_exclusions(
         generated_probe_closed_ids=routine.generated_probe_closed_ids,
         generated_probe_reserved_ids=routine.generated_probe_reserved_ids,
         generated_probe_ids=routine.generated_probe_ids,
+        learner_deferred_item_ids=routine.learner_deferred_item_ids,
     )

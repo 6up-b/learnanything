@@ -735,6 +735,17 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
             for pending in pending_followups
             if intent_view.withhold_reason(str(pending["practice_item_id"])) is None
         ]
+    learner_deferred = admission.reads.exclusions.learner_deferred_item_ids
+    if learner_deferred:
+        # "Not right now" holds the follow-up door too (a check is the same question); the task stays pending and
+        # is served once the backoff ends, within its own expiry.
+        kept_followups = []
+        for pending in pending_followups:
+            if str(pending["practice_item_id"]) in learner_deferred:
+                withheld("learner_deferred", str(pending["practice_item_id"]))
+            else:
+                kept_followups.append(pending)
+        pending_followups = kept_followups
     if device_refusals is not None:
         # Mobile PR-6: the follow-up door again; the task stays pending for the desktop.
         pending_followups = [

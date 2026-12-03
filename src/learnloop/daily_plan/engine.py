@@ -6028,6 +6028,19 @@ def _skip(env: PlanEnv, record: PlanRecord, practice_item_id: str) -> PlanRecord
     return reconcile(env, _reload(env, record.id))
 
 
+def skip_in_todays_plan(env: PlanEnv, practice_item_id: str) -> None:
+    """Resolve ``practice_item_id`` in today's open plan as skipped ("Not right now"), as the plan's own skip does.
+
+    Without it the open block still holds the served question, and Continue serves it again at once. Nothing is
+    decided here: the next step's boundary is crossed by the next read or serve, as after any skip. No plan today,
+    or a closed one, is left as it is."""
+
+    record = get_or_create_today(env, create=False)
+    if record is None or not record.is_open:
+        return
+    _skip(env, record, practice_item_id)
+
+
 # -- learner picks -----------------------------------------------------------------
 
 
