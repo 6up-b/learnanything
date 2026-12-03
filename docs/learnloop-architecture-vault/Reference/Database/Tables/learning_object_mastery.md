@@ -142,6 +142,7 @@ Database triggers:
 - `tests/test_ad3_reading.py`
 - `tests/test_ad3_subject_view.py`
 - `tests/test_assumed_known.py`
+- `tests/test_demonstrated_needs_certification_not_a_number.py`
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_facet_outcome_view.py`
 - `tests/test_learner_text_gaps.py`
@@ -155,7 +156,6 @@ Database triggers:
 - `tests/test_one_instant_per_grade.py`
 - `tests/test_reader_rd4_carried_and_proposals.py`
 - `tests/test_reader_rw3b_protection.py`
-- `tests/test_rebuild_equivalence.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

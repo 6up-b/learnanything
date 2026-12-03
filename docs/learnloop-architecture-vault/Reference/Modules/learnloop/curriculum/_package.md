@@ -84,8 +84,8 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/curriculum/golden_path_run|learnloop.curriculum.golden_path_run]] | [[Reference/Modules/learnloop/curriculum/golden_path_run#^module-purpose|purpose]] | `ACTIVE` | 2 | 7 |
 | [[Reference/Modules/learnloop/curriculum/graph_edit_proposals|learnloop.curriculum.graph_edit_proposals]] | [[Reference/Modules/learnloop/curriculum/graph_edit_proposals#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/curriculum/integration_backfill|learnloop.curriculum.integration_backfill]] | [[Reference/Modules/learnloop/curriculum/integration_backfill#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
-| [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] | [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/curriculum/path_v3|learnloop.curriculum.path_v3]] | [[Reference/Modules/learnloop/curriculum/path_v3#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] | [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
+| [[Reference/Modules/learnloop/curriculum/path_v3|learnloop.curriculum.path_v3]] | [[Reference/Modules/learnloop/curriculum/path_v3#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/curriculum/rung_backfill|learnloop.curriculum.rung_backfill]] | [[Reference/Modules/learnloop/curriculum/rung_backfill#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/curriculum/subject_registry|learnloop.curriculum.subject_registry]] | [[Reference/Modules/learnloop/curriculum/subject_registry#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/curriculum/task_blueprints|learnloop.curriculum.task_blueprints]] | [[Reference/Modules/learnloop/curriculum/task_blueprints#^module-purpose|purpose]] | `ACTIVE` | 1 | 6 |
@@ -96,12 +96,12 @@ For system intent, use [[Learning System]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 23 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 22 static module edges
-- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 19 static module edges
+- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 18 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 17 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 5 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 5 static module edges
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 4 static module edges
-- [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 3 static module edges
+- [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 4 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 3 static module edges
 - [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] — 2 static module edges
@@ -146,7 +146,7 @@ flowchart LR
     n_learnloop_content_proposals["learnloop.content.proposals"]
     center -->|23| n_learnloop
     center -->|22| n_learnloop_vault
-    center -->|19| n_learnloop_substrate
+    center -->|18| n_learnloop_substrate
     center -->|17| n_learnloop_db
     n_learnloop_sidecar_handlers -->|12| center
     n_learnloop_reader -->|8| center

@@ -17,6 +17,7 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
   - "src/learnloop/daily_plan/adherence/deferrals.py"
+  - "src/learnloop/scheduling/serving_exclusions.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -81,6 +82,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/daily_plan/adherence/deferrals.py`
+- `src/learnloop/scheduling/serving_exclusions.py`
 
 ### Direct SQL writers
 

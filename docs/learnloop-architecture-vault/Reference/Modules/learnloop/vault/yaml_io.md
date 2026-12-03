@@ -559,6 +559,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_fast_read_returns_plain_python_containers`
   - `test_libyaml_and_pure_python_safe_loaders_agree_on_fixture_yaml`
 - [tests/voi_stopping_helpers.py](../../../../../../tests/voi_stopping_helpers.py) — direct import
+- [tests/wb3_path_km_helpers.py](../../../../../../tests/wb3_path_km_helpers.py) — direct import
 
 ## Modification guidance
 

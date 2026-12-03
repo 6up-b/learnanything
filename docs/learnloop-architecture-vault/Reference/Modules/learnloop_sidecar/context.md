@@ -391,6 +391,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_resume_clears_a_pause`
   - `test_settings_payload_lists_plan_profiles_and_their_routes`
   - `test_sign_in_from_the_desktop_without_a_vault`
+- [tests/test_compare_table_quotes_and_provenance.py](../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
 - [tests/test_config_refactor.py](../../../../../tests/test_config_refactor.py) — direct import
   - `test_legacy_codex_is_input_only_and_sidecar_does_not_reexport_it`
 - [tests/test_daily_loop_lo_lifecycle_serving.py](../../../../../tests/test_daily_loop_lo_lifecycle_serving.py) — direct import
@@ -537,6 +538,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_v3_probes.py](../../../../../tests/test_mobile_v3_probes.py) — direct import
   - `test_g10_a_phone_admission_is_one_transaction_with_its_cap_count`
 - [tests/test_mobile_v4_plan.py](../../../../../tests/test_mobile_v4_plan.py) — direct import
+- [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import
 - [tests/test_owner_capture_1025.py](../../../../../tests/test_owner_capture_1025.py) — direct import
 - [tests/test_part_read_first_set.py](../../../../../tests/test_part_read_first_set.py) — direct import

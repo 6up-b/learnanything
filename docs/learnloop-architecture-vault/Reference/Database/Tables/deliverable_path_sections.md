@@ -134,7 +134,7 @@ None found by exact static reference scan.
 - `tests/test_path_contracts.py`
 - `tests/test_reader_rd0_reads.py`
 - `tests/test_reader_rd6a_goal_lens.py`
-- `tests/test_wb3_path_and_km.py`
+- `tests/wb3_path_km_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

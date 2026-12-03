@@ -203,6 +203,7 @@ Database triggers:
 - `src/learnloop/attempts/reactions.py`
 - `src/learnloop/attempts/stuck.py`
 - `src/learnloop/capture/report.py`
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/confidence_events.py`
 - `src/learnloop/content/proposals/method_phrasing.py`
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
@@ -310,6 +311,7 @@ Database triggers:
 - `src/learnloop/router_objective/scores.py`
 - `src/learnloop/router_objective/trajectory.py`
 - `src/learnloop/scheduling/intent/followup_gate.py`
+- `src/learnloop/scheduling/serving_exclusions.py`
 - `src/learnloop/scheduling/unresolved_cost.py`
 - `src/learnloop/source_retrieval/deliverable_path.py`
 - `src/learnloop/substrate/data_quality.py`

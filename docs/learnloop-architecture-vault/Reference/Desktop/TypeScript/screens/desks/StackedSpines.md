@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/StackedSpines.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/StackedSpines.tsx) |
-| Source lines | 147 |
+| Source lines | 148 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -57,7 +57,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type SpineReadiness = "untested" | "in_progress" | "demonstrated"` — type, line 6
 - `export interface StackedSpineItem` — interface, line 8
 - `export interface StackedSpinesProps` — interface, line 17
-- `export function StackedSpines(` — function, line 73
+- `export function StackedSpines(` — function, line 74
 
 ## Internal implementation anchors
 
@@ -65,13 +65,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function readinessDot(readiness: SpineReadiness | undefined): string` — function, line 27
 - `const RAIL_STYLE: CSSProperties =` — const, line 33
 - `const SPINE_BUTTON_STYLE: CSSProperties =` — const, line 42
-- `const ROTATED_TITLE_STYLE: CSSProperties =` — const, line 61
-- `const limit = Math.max(1, maxVisible)` — const, line 81
-- `const overflowCount = Math.max(0, spines.length - limit)` — const, line 82
-- `const hiddenSpines = overflowCount > 0 ? spines.slice(0, overflowCount) : []` — const, line 83
-- `const visibleSpines = overflowCount > 0 ? spines.slice(overflowCount) : spines` — const, line 84
-- `const dot = readinessDot(spine.readiness)` — const, line 115
-- `const label = [spine.title, spine.locationLabel].filter(Boolean).join(" · ")` — const, line 116
+- `const ROTATED_TITLE_STYLE: CSSProperties =` — const, line 62
+- `const limit = Math.max(1, maxVisible)` — const, line 82
+- `const overflowCount = Math.max(0, spines.length - limit)` — const, line 83
+- `const hiddenSpines = overflowCount > 0 ? spines.slice(0, overflowCount) : []` — const, line 84
+- `const visibleSpines = overflowCount > 0 ? spines.slice(overflowCount) : spines` — const, line 85
+- `const dot = readinessDot(spine.readiness)` — const, line 116
+- `const label = [spine.title, spine.locationLabel].filter(Boolean).join(" · ")` — const, line 117
 
 ## Who imports or calls it
 

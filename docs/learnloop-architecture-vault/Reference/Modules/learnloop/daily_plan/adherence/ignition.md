@@ -47,20 +47,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py) |
-| Source lines | 302 |
+| Source lines | 278 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `build_launch_surface(connection: sqlite3.Connection, config: Any, today: date | datetime | str, *, vault: Any | None=None, planned_recall_target: int=3, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 239) — Assemble the zero-decision System-1 launch card for Desktop Today and Mobile.
+- `build_launch_surface(connection: sqlite3.Connection, config: Any, today: date | datetime | str, *, planned_recall_target: int=3) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 217) — Assemble the zero-decision System-1 launch card for Desktop Today and Mobile.
 
 ### Module constants
 
-- `EVERGREEN_MIN_AGE_DAYS` ([src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 28)
-- `EVERGREEN_CADENCE_ACTIVE_DAYS` ([src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 29)
-- `EVERGREEN_ESTIMATED_SECONDS` ([src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 30)
+- `EVERGREEN_MIN_AGE_DAYS` ([src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 25)
+- `EVERGREEN_CADENCE_ACTIVE_DAYS` ([src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 26)
+- `EVERGREEN_ESTIMATED_SECONDS` ([src/learnloop/daily_plan/adherence/ignition.py](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 27)
 
 ### Explicit exports
 
@@ -73,12 +73,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_coerce_day(value: date | datetime | str) -> date` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 33)
-- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 41)
-- `_latest_active_desk(connection: sqlite3.Connection) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 51)
-- `_select_ignition_step(connection: sqlite3.Connection, today_date: date, *, vault: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 69) — Choose one low-friction 60–90s Ignition Step: pen-free RE3 Setup-Only or active Desk resume.
-- `_select_evergreen_revisit(connection: sqlite3.Connection, today_date: date) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 145) — Return at most 1 periodic 90s Evergreen revisit per 3 active days for blocks >= 14 days old.
-- `_event_anchor_from_config(config: Any) -> str | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 226)
+- `_coerce_day(value: date | datetime | str) -> date` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 30)
+- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 38)
+- `_latest_active_desk(connection: sqlite3.Connection) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 48)
+- `_has_active_practice(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 66)
+- `_select_ignition_step(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 72) — The one 60–90s first step: the plan's own next question when there is practice, else the last desk.
+- `_select_evergreen_revisit(connection: sqlite3.Connection, today_date: date) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 123) — Return at most 1 periodic 90s Evergreen revisit per 3 active days for blocks >= 14 days old.
+- `_event_anchor_from_config(config: Any) -> str | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/ignition.py), line 204)
 
 ## Who imports or calls it
 
@@ -93,12 +94,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `wb3_on`; calls `wb3_on`
-- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`
 - [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers|learnloop.daily_plan.adherence.cliffhangers]] — imports `latest_cliffhanger`; calls `latest_cliffhanger`
-- [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `active_deferred_item_ids`; calls `active_deferred_item_ids`
 - [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] — imports `active_activity_days`, `compute_humane_streak`; calls `active_activity_days`, `compute_humane_streak`
 - [[Reference/Modules/learnloop/daily_plan/adherence/rings|learnloop.daily_plan.adherence.rings]] — imports `compute_28d_trends`, `compute_daily_rings`; calls `compute_28d_trends`, `compute_daily_rings`
-- [[Reference/Modules/learnloop/recognition/setup_only|learnloop.recognition.setup_only]] — imports `build_setup_only_prompt`; calls `build_setup_only_prompt`
 
 ### Platform and third-party dependencies
 
@@ -118,6 +116,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+  - `test_a_plan_step_still_carries_the_desk_to_fall_back_on`
+  - `test_the_ignition_step_names_no_item_and_shows_no_stem`
+  - `test_with_nothing_to_practise_the_ignition_step_resumes_the_desk`
 - [tests/test_wb3_adherence_and_practice.py](../../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count`
 

@@ -2760,6 +2760,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/voi_forecasts_helpers.py](../../../../../../tests/voi_forecasts_helpers.py) — direct import
 - [tests/voi_restore_scenarios.py](../../../../../../tests/voi_restore_scenarios.py) — direct import
 - [tests/voi_stopping_helpers.py](../../../../../../tests/voi_stopping_helpers.py) — direct import
+- [tests/wb3_path_km_helpers.py](../../../../../../tests/wb3_path_km_helpers.py) — direct import
 - [tests/why_cases_helpers.py](../../../../../../tests/why_cases_helpers.py) — direct import
 - [tests/writer_fence_helpers.py](../../../../../../tests/writer_fence_helpers.py) — direct import
 

@@ -19,7 +19,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
-  - "src/learnloop/curriculum/path_v3.py"
+  - "src/learnloop/daily_plan/adherence/wrap_up.py"
   - "src/learnloop/db/records.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/facet_projection.py"
@@ -97,7 +97,7 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
-- `src/learnloop/curriculum/path_v3.py`
+- `src/learnloop/daily_plan/adherence/wrap_up.py`
 - `src/learnloop/db/stores/facet_projection.py`
 - `src/learnloop/hints/state.py`
 
@@ -139,6 +139,7 @@ None found by exact static reference scan.
 - `tests/test_canonical_projection_fold_skip.py`
 - `tests/test_coverage_rollup.py`
 - `tests/test_deferred_regrade.py`
+- `tests/test_demonstrated_needs_certification_not_a_number.py`
 - `tests/test_diagnosis_pipeline.py`
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_facet_belief_successor.py`
@@ -146,7 +147,6 @@ None found by exact static reference scan.
 - `tests/test_facet_state_write_on_change.py`
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_km2_sim_gates.py`
-- `tests/test_km2_write_path.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

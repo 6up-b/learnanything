@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/IgnitionLaunchCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/IgnitionLaunchCard.tsx) |
-| Source lines | 246 |
+| Source lines | 247 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,14 +54,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface IgnitionStepData` — interface, line 6
-- `export interface FreshStartData` — interface, line 17
-- `export interface IgnitionLaunchCardProps` — interface, line 23
-- `export function IgnitionLaunchCard(` — function, line 39
+- `export interface IgnitionStepData` — interface, line 8
+- `export interface FreshStartData` — interface, line 18
+- `export interface IgnitionLaunchCardProps` — interface, line 24
+- `export function IgnitionLaunchCard(` — function, line 40
 
 ## Internal implementation anchors
 
-- `const handleKeyDown = (event: KeyboardEvent<HTMLElement>)` — const, line 54
+- `const handleKeyDown = (event: KeyboardEvent<HTMLElement>)` — const, line 55
 
 ## Who imports or calls it
 
@@ -69,6 +69,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/screens/TodayScreen|src/screens/TodayScreen.tsx]] — import-or-re-export: `IgnitionLaunchCard`, `IgnitionStepData`; references `IgnitionLaunchCard`, `IgnitionStepData`
+- [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `IgnitionLaunchCard`, `IgnitionStepData`; references `IgnitionLaunchCard`, `IgnitionStepData`
 - [[Reference/Desktop/TypeScript/screens/today/useAdherenceSurface|src/screens/today/useAdherenceSurface.ts]] — import-or-re-export: `FreshStartData`, `IgnitionStepData`; references `FreshStartData`, `IgnitionStepData`
 
 ## Dependencies

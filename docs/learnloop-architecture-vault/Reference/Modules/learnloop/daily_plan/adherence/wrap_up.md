@@ -47,39 +47,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/adherence/wrap_up.py](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py) |
-| Source lines | 168 |
+| Source lines | 169 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `build_wrap_up_summary(connection: sqlite3.Connection, today: date | datetime | str, *, session_id: str | None=None, now: datetime | str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 40) — Compute the honest whole-library stability wrap-up and Peak-End receipts (read-only).
-
-### Module constants
-
-- `SOLID_RETRIEVABILITY_THRESHOLD` ([src/learnloop/daily_plan/adherence/wrap_up.py](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 18)
-- `SHARP_CORRECTNESS_THRESHOLD` ([src/learnloop/daily_plan/adherence/wrap_up.py](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 19)
+- `build_wrap_up_summary(connection: sqlite3.Connection, today: date | datetime | str, *, session_id: str | None=None, now: datetime | str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 39) — Compute the honest whole-library stability wrap-up and Peak-End receipts (read-only).
 
 ### Explicit exports
 
 `__all__` declares:
 
-- `SHARP_CORRECTNESS_THRESHOLD`
-- `SOLID_RETRIEVABILITY_THRESHOLD`
 - `build_wrap_up_summary`
 
 ## Internal implementation anchors
 
-- `_coerce_day(value: date | datetime | str) -> date` ([source](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 22)
-- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 30)
+- `_coerce_day(value: date | datetime | str) -> date` ([source](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 21)
+- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/wrap_up.py), line 29)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]] — imports `SHARP_CORRECTNESS_THRESHOLD`, `SOLID_RETRIEVABILITY_THRESHOLD`, `build_wrap_up_summary`
+- [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]] — imports `build_wrap_up_summary`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `build_wrap_up_summary`; statically calls `build_wrap_up_summary`
 
 ## Dependencies
@@ -88,11 +81,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `parse_utc`; calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers|learnloop.daily_plan.adherence.cliffhangers]] — imports `latest_cliffhanger`; calls `latest_cliffhanger`
-- [[Reference/Modules/learnloop/scheduling/fsrs|learnloop.scheduling.fsrs]] — imports `module`; calls `retrievability`
+- [[Reference/Modules/learnloop/goals/certification|learnloop.goals.certification]] — imports `DEMONSTRATED_CREDIT`
+- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `is_assisted`; calls `is_assisted`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `datetime`, `sqlite3`, `typing`
+- Standard library: `__future__`, `datetime`, `json`, `sqlite3`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -108,6 +102,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_demonstrated_needs_certification_not_a_number.py](../../../../../../../tests/test_demonstrated_needs_certification_not_a_number.py) — direct import
+  - `test_the_wrap_up_counts_solid_by_the_schedule_and_receipts_by_certification`
 - [tests/test_wb3_adherence_and_practice.py](../../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count`
 

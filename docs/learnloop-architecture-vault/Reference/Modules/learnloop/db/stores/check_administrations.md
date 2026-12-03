@@ -135,6 +135,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/inline_hold_helpers.py](../../../../../../../tests/inline_hold_helpers.py) — direct import
+- [tests/test_compare_table_quotes_and_provenance.py](../../../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
+  - `test_a_cell_refreshed_during_the_check_comes_back_veiled`
+  - `test_pad_get_veils_the_quote_a_check_veils_and_only_that_one`
 - [tests/test_reader_rd7a_inline_checks.py](../../../../../../../tests/test_reader_rd7a_inline_checks.py) — direct import
   - `test_no_prompt_leaves_when_the_veils_cannot_be_recorded`
 - [tests/test_wb3_source_flow.py](../../../../../../../tests/test_wb3_source_flow.py) — direct import

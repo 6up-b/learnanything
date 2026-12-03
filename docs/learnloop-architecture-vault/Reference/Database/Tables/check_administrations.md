@@ -121,6 +121,7 @@ None found by exact static reference scan.
 - `tests/inline_hold_helpers.py`
 - `tests/reader_rd7a_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_compare_table_quotes_and_provenance.py`
 - `tests/test_reader_rd7_fix_migration.py`
 - `tests/test_reader_rd7_unlocated_marker.py`
 - `tests/test_reader_rd7a_inline_checks.py`

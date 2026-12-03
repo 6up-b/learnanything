@@ -46,24 +46,21 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/path_v3.py](../../../../../../src/learnloop/curriculum/path_v3.py) |
-| Source lines | 747 |
+| Source lines | 697 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `dependency_trace(connection: sqlite3.Connection, goal_id: str, target_lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 314) — Compute asymmetric upstream blockers and downstream unlocks for ``target_lo_id`` in ``goal_id`` (RP3).
-- `compute_pass2_eligibility(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, now: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 533) — Check whether Pass 2 (Contrast & Transfer) is unlocked for ``(extraction_id, section_id)``.
-- `get_pass_state(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, now: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 610) — Read current Timeful pass state (Pass 1 pre-questions + Pass 2 eligibility) for a section.
-- `record_pass1_complete(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, pre_questions: list[Any] | None=None, completed_at: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 662) — Record Pass 1 completion (and optional pre-questions) in ``reading_path_section_passes``.
+- `dependency_trace(connection: sqlite3.Connection, goal_id: str, target_lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 265) — Compute asymmetric upstream blockers and downstream unlocks for ``target_lo_id`` in ``goal_id`` (RP3).
+- `compute_pass2_eligibility(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, now: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 483) — Check whether Pass 2 (Contrast & Transfer) is unlocked for ``(extraction_id, section_id)``.
+- `get_pass_state(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, now: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 560) — Read current Timeful pass state (Pass 1 pre-questions + Pass 2 eligibility) for a section.
+- `record_pass1_complete(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, pre_questions: list[Any] | None=None, completed_at: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 612) — Record Pass 1 completion (and optional pre-questions) in ``reading_path_section_passes``.
 
 ### Module constants
 
-- `PASS2_MIN_DAYS` ([src/learnloop/curriculum/path_v3.py](../../../../../../src/learnloop/curriculum/path_v3.py), line 21)
-- `_COLD_PASS_THRESHOLD` ([src/learnloop/curriculum/path_v3.py](../../../../../../src/learnloop/curriculum/path_v3.py), line 24)
-- `_UNAIDED` ([src/learnloop/curriculum/path_v3.py](../../../../../../src/learnloop/curriculum/path_v3.py), line 26)
-- `_UNAIDED_MARKS` ([src/learnloop/curriculum/path_v3.py](../../../../../../src/learnloop/curriculum/path_v3.py), line 27)
+- `PASS2_MIN_DAYS` ([src/learnloop/curriculum/path_v3.py](../../../../../../src/learnloop/curriculum/path_v3.py), line 20)
 
 ### Explicit exports
 
@@ -77,15 +74,14 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 30)
-- `_rows_as_dicts(connection: sqlite3.Connection, sql: str, params: tuple[Any, ...]=()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 38)
-- `_safe_json_list(raw: Any) -> list[Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 51)
-- `_sigmoid(x: float) -> float` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 63)
-- `_lo_readiness_map(connection: sqlite3.Connection, *, vault: Any=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 71) — Classify each known LO as 'demonstrated' | 'in_progress' | 'untested' purely from SQLite/vault.
-- `_read_sections_set(connection: sqlite3.Connection) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 136) — Sections with observed reading progress in SQLite.
-- `_build_dependency_graph(connection: sqlite3.Connection, goal_id: str | None, *, vault: Any=None) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, dict[str, Any]], dict[str, str]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 159) — Build directed prereq -> dependent adjacency maps, primary sections, and LO titles.
-- `_fetch_section_passes(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 430)
-- `_find_sibling_sections_read(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 462) — Find distinct sibling or downstream sections read besides ``(extraction_id, section_id)``.
+- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 23)
+- `_rows_as_dicts(connection: sqlite3.Connection, sql: str, params: tuple[Any, ...]=()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 31)
+- `_safe_json_list(raw: Any) -> list[Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 44)
+- `_lo_readiness_map(connection: sqlite3.Connection, *, vault: Any=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 56) — Classify each known LO as 'demonstrated' | 'in_progress' | 'untested' purely from SQLite/vault.
+- `_read_sections_set(connection: sqlite3.Connection) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 87) — Sections with observed reading progress in SQLite.
+- `_build_dependency_graph(connection: sqlite3.Connection, goal_id: str | None, *, vault: Any=None) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, dict[str, Any]], dict[str, str]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 110) — Build directed prereq -> dependent adjacency maps, primary sections, and LO titles.
+- `_fetch_section_passes(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 380)
+- `_find_sibling_sections_read(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 412) — Find distinct sibling or downstream sections read besides ``(extraction_id, section_id)``.
 
 ## Who imports or calls it
 
@@ -99,11 +95,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `UNAIDED_TYPES`
+- [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] — imports `certified_facets`, `lo_facets`; calls `certified_facets`, `lo_facets`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `datetime`, `json`, `math`, `sqlite3`, `typing`, `uuid`
+- Standard library: `__future__`, `collections`, `datetime`, `json`, `sqlite3`, `typing`, `uuid`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -118,6 +114,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_demonstrated_needs_certification_not_a_number.py](../../../../../../tests/test_demonstrated_needs_certification_not_a_number.py) — direct import
+  - `test_a_certified_lo_is_demonstrated_everywhere`
+  - `test_one_right_answer_on_your_own_is_not_demonstrated_without_certification`
 - [tests/test_wb3_path_and_km.py](../../../../../../tests/test_wb3_path_and_km.py) — direct import
   - `test_a_helped_attempt_is_never_shown_as_demonstrated_cold`
   - `test_dependency_trace_returns_upstream_blockers_and_downstream_unlocks`

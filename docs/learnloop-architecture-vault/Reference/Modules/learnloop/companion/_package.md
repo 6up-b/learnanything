@@ -49,7 +49,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/companion/__init__|learnloop.companion]] | [[Reference/Modules/learnloop/companion/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/companion/asks|learnloop.companion.asks]] | [[Reference/Modules/learnloop/companion/asks#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]] | [[Reference/Modules/learnloop/companion/history#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] | [[Reference/Modules/learnloop/companion/hunch#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
+| [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] | [[Reference/Modules/learnloop/companion/hunch#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/companion/search|learnloop.companion.search]] | [[Reference/Modules/learnloop/companion/search#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 
 ## Cross-package dependencies

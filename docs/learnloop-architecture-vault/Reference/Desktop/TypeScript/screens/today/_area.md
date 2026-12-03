@@ -34,19 +34,19 @@ No nested ownership area.
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
-| [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|CalmDailyRings.tsx]] | `ACTIVE` | Implements the `CalmDailyRings` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 2 |
+| [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|CalmDailyRings.tsx]] | `ACTIVE` | Implements the `CalmDailyRings` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|ContinueLessonCard.tsx]] | `ACTIVE` | Implements the `ContinueLessonCard` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/DailyPlanView|DailyPlanView.tsx]] | `ACTIVE` | Implements the `DailyPlanView` routed desktop screen and coordinates its learner-facing workflow state. | 9 | 2 |
-| [[Reference/Desktop/TypeScript/screens/today/IgnitionLaunchCard|IgnitionLaunchCard.tsx]] | `ACTIVE` | Implements the `IgnitionLaunchCard` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 2 |
+| [[Reference/Desktop/TypeScript/screens/today/IgnitionLaunchCard|IgnitionLaunchCard.tsx]] | `ACTIVE` | Implements the `IgnitionLaunchCard` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/LessonOfferBlock|LessonOfferBlock.tsx]] | `ACTIVE` | Implements the `LessonOfferBlock` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/LessonOfferPage|LessonOfferPage.tsx]] | `ACTIVE` | Implements the `LessonOfferPage` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/LessonSuggestionCard|LessonSuggestionCard.tsx]] | `ACTIVE` | Implements the `LessonSuggestionCard` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 2 |
 | [[Reference/Desktop/TypeScript/screens/today/QuestionInProgress|QuestionInProgress.tsx]] | `ACTIVE` | Implements the `QuestionInProgress` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 2 |
 | [[Reference/Desktop/TypeScript/screens/today/SomethingElse|SomethingElse.tsx]] | `ACTIVE` | Implements the `SomethingElse` routed desktop screen and coordinates its learner-facing workflow state. | 8 | 6 |
-| [[Reference/Desktop/TypeScript/screens/today/TodayPlace|TodayPlace.tsx]] | `ACTIVE` | Implements the `TodayPlace` routed desktop screen and coordinates its learner-facing workflow state. | 27 | 1 |
-| [[Reference/Desktop/TypeScript/screens/today/ZeroSighWrapUp|ZeroSighWrapUp.tsx]] | `ACTIVE` | Implements the `ZeroSighWrapUp` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 2 |
+| [[Reference/Desktop/TypeScript/screens/today/TodayPlace|TodayPlace.tsx]] | `ACTIVE` | Implements the `TodayPlace` routed desktop screen and coordinates its learner-facing workflow state. | 31 | 1 |
+| [[Reference/Desktop/TypeScript/screens/today/ZeroSighWrapUp|ZeroSighWrapUp.tsx]] | `ACTIVE` | Implements the `ZeroSighWrapUp` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/reentry|reentry.ts]] | `ACTIVE` | Provides `reentryRefreshers`, `reentryRefresherLine` within the desktop's TypeScript/screens/today ownership area. | 1 | 1 |
-| [[Reference/Desktop/TypeScript/screens/today/useAdherenceSurface|useAdherenceSurface.ts]] | `ACTIVE` | Provides `AdherenceLaunchSurface`, `PracticeDeferralResult`, `parseHumaneStreak`, `parseLaunchSurface` and related exports within the desktop's TypeScript/screens/today ownership area. | 6 | 3 |
+| [[Reference/Desktop/TypeScript/screens/today/useAdherenceSurface|useAdherenceSurface.ts]] | `ACTIVE` | Provides `AdherenceLaunchSurface`, `PracticeDeferralResult`, `parseHumaneStreak`, `parseLaunchSurface` and related exports within the desktop's TypeScript/screens/today ownership area. | 6 | 4 |
 
 ## Modification guidance
 

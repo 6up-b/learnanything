@@ -50,56 +50,56 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py) |
-| Source lines | 684 |
+| Source lines | 694 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CompareTableCreateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 78)
-- `class CompareTableAddSourceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 89)
-- `class CompareTableAddRowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 101)
-- `class CompareTableRefreshCellInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 112)
-- `pad_compare_table_create_handler(ctx: SidecarContext, params: CompareTableCreateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 123)
-- `pad_compare_table_add_source_handler(ctx: SidecarContext, params: CompareTableAddSourceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 145)
-- `pad_compare_table_add_row_handler(ctx: SidecarContext, params: CompareTableAddRowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 168)
-- `pad_compare_table_refresh_cell_handler(ctx: SidecarContext, params: CompareTableRefreshCellInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 190)
-- `class SpokenTranscribeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 214)
-- `pad_spoken_transcribe_handler(ctx: SidecarContext, params: SpokenTranscribeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 230)
-- `class PadExportInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 266)
-- `pad_export_markdown_handler(ctx: SidecarContext, params: PadExportInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 272)
-- `class PadSyncCreateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 286)
-- `class PadSyncUnlinkInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 296)
-- `pad_sync_create_handler(ctx: SidecarContext, params: PadSyncCreateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 304)
-- `pad_sync_unlink_handler(ctx: SidecarContext, params: PadSyncUnlinkInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 323)
-- `class PadLensListInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 341)
-- `class PadLensStageInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 345)
-- `class PadLensSaveInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 352)
-- `class PadLensDetectInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 360)
-- `pad_lens_list_handler(ctx: SidecarContext, params: PadLensListInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 366)
-- `pad_lens_save_handler(ctx: SidecarContext, params: PadLensSaveInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 373)
-- `pad_lens_detect_patterns_handler(ctx: SidecarContext, params: PadLensDetectInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 390)
-- `class SalienceDropInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 403)
-- `class SalienceListInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 415)
-- `class SaliencePromoteInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 422)
-- `pad_salience_drop_handler(ctx: SidecarContext, params: SalienceDropInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 434)
-- `pad_salience_list_handler(ctx: SidecarContext, params: SalienceListInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 452)
-- `pad_salience_promote_handler(ctx: SidecarContext, params: SaliencePromoteInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 465)
-- `eval_sandbox_code(code: str, *, timeout_seconds: float=3.0) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 612) — Safely evaluate bounded local Python / NumPy / SymPy code in an isolated subprocess.
-- `class SandboxEvalInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 665)
-- `notebook_sandbox_eval_handler(ctx: SidecarContext, params: SandboxEvalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 671) — Transient bounded local Python/NumPy/SymPy evaluation for the ``alt+shift+x`` ephemeral sandbox.
+- `class CompareTableCreateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 85)
+- `class CompareTableAddSourceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 96)
+- `class CompareTableAddRowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 108)
+- `class CompareTableRefreshCellInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 120)
+- `pad_compare_table_create_handler(ctx: SidecarContext, params: CompareTableCreateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 131)
+- `pad_compare_table_add_source_handler(ctx: SidecarContext, params: CompareTableAddSourceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 152)
+- `pad_compare_table_add_row_handler(ctx: SidecarContext, params: CompareTableAddRowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 174)
+- `pad_compare_table_refresh_cell_handler(ctx: SidecarContext, params: CompareTableRefreshCellInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 195)
+- `class SpokenTranscribeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 224)
+- `pad_spoken_transcribe_handler(ctx: SidecarContext, params: SpokenTranscribeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 240)
+- `class PadExportInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 276)
+- `pad_export_markdown_handler(ctx: SidecarContext, params: PadExportInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 282)
+- `class PadSyncCreateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 296)
+- `class PadSyncUnlinkInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 306)
+- `pad_sync_create_handler(ctx: SidecarContext, params: PadSyncCreateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 314)
+- `pad_sync_unlink_handler(ctx: SidecarContext, params: PadSyncUnlinkInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 333)
+- `class PadLensListInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 351)
+- `class PadLensStageInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 355)
+- `class PadLensSaveInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 362)
+- `class PadLensDetectInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 370)
+- `pad_lens_list_handler(ctx: SidecarContext, params: PadLensListInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 376)
+- `pad_lens_save_handler(ctx: SidecarContext, params: PadLensSaveInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 383)
+- `pad_lens_detect_patterns_handler(ctx: SidecarContext, params: PadLensDetectInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 400)
+- `class SalienceDropInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 413)
+- `class SalienceListInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 425)
+- `class SaliencePromoteInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 432)
+- `pad_salience_drop_handler(ctx: SidecarContext, params: SalienceDropInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 444)
+- `pad_salience_list_handler(ctx: SidecarContext, params: SalienceListInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 462)
+- `pad_salience_promote_handler(ctx: SidecarContext, params: SaliencePromoteInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 475)
+- `eval_sandbox_code(code: str, *, timeout_seconds: float=3.0) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 622) — Safely evaluate bounded local Python / NumPy / SymPy code in an isolated subprocess.
+- `class SandboxEvalInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 675)
+- `notebook_sandbox_eval_handler(ctx: SidecarContext, params: SandboxEvalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 681) — Transient bounded local Python/NumPy/SymPy evaluation for the ``alt+shift+x`` ephemeral sandbox.
 
 ### Module constants
 
 - `LOG` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 40)
 - `PADS_V3_RPCS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 42)
 - `PADS_V3_PHONE_RPCS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 60)
-- `_ALLOWED_IMPORTS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 495)
-- `_FORBIDDEN_NAMES` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 499)
-- `_MAX_CODE_CHARS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 503)
-- `_MAX_STDOUT_CHARS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 504)
-- `_SANDBOX_RUNNER` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 530)
+- `_ALLOWED_IMPORTS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 505)
+- `_FORBIDDEN_NAMES` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 509)
+- `_MAX_CODE_CHARS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 513)
+- `_MAX_STDOUT_CHARS` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 514)
+- `_SANDBOX_RUNNER` ([src/learnloop_sidecar/handlers/pads_v3.py](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 540)
 
 ### Explicit exports
 
@@ -112,7 +112,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_settle_if_open(ctx: SidecarContext, vault: Any, repository: Any, block_ids: list[str]) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 63)
-- `_validate_sandbox_ast(code: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 507)
+- `_table_reply(repository: Any, out: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 75)
+- `_validate_sandbox_ast(code: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/pads_v3.py), line 517)
 
 ## Who imports or calls it
 
@@ -127,7 +128,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/desks/protocol|learnloop.desks.protocol]] — imports `ProtocolError`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `PadNotFound`
-- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `module`; calls `add_row`, `add_source`, `create_from_compare`, `refresh_cell`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `module`; calls `add_row`, `add_source`, `create_from_compare`, `refresh_cell`, `veiled_for_open_check`
 - [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] — imports `module`; calls `settle_blocks`
 - [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]] — imports `module`; calls `export_distilled_pad`
 - [[Reference/Modules/learnloop/pads/lenses|learnloop.pads.lenses]] — imports `module`; calls `detect_repeated_patterns`, `list_lenses`, `save_lens`

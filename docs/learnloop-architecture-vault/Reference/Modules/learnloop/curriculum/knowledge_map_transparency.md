@@ -46,24 +46,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/knowledge_map_transparency.py](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py) |
-| Source lines | 812 |
+| Source lines | 810 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `progress_summary(connection: sqlite3.Connection, days: int=7, *, vault: Any=None, now: str | None=None, limit: int=4) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 112) — Compute the calm top strip ``Recently Moved to ●`` items + pending cold check count.
-- `delta_snapshot(connection: sqlite3.Connection, window_days: int=7, *, vault: Any=None, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 325) — Compute before-depth at ``now - window_days`` vs.
-- `capability_receipts(connection: sqlite3.Connection, facet_or_lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 583) — Ordered capability receipt timeline for a facet or learning object (spec §5 KM).
-- `dependency_cone(connection: sqlite3.Connection, lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 687) — Compute upstream prerequisite cone and downstream unlock cone IDs for ``lo_id`` (or a facet ID).
-
-### Module constants
-
-- `_COLD_PASS_THRESHOLD` ([src/learnloop/curriculum/knowledge_map_transparency.py](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 19)
-- `_CERTIFIED_CREDIT` ([src/learnloop/curriculum/knowledge_map_transparency.py](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 20)
-- `_UNAIDED` ([src/learnloop/curriculum/knowledge_map_transparency.py](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 21)
-- `_UNAIDED_MARKS` ([src/learnloop/curriculum/knowledge_map_transparency.py](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 22)
+- `certified_facets(connection: sqlite3.Connection) -> dict[str, str]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 62) — Each certified facet (a capability with the canonical demonstrated credit, ``goals.certification``) and when it last moved.
+- `lo_facets(vault: Any=None) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 80) — Each LO's facets from its blueprints (empty without a vault).
+- `progress_summary(connection: sqlite3.Connection, days: int=7, *, vault: Any=None, now: str | None=None, limit: int=4) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 130) — Compute the calm top strip ``Recently Moved to ●`` items + pending cold check count.
+- `delta_snapshot(connection: sqlite3.Connection, window_days: int=7, *, vault: Any=None, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 304) — Compute before-depth at ``now - window_days`` vs.
+- `capability_receipts(connection: sqlite3.Connection, facet_or_lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 577) — Ordered capability receipt timeline for a facet or learning object (spec §5 KM).
+- `dependency_cone(connection: sqlite3.Connection, lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 685) — Compute upstream prerequisite cone and downstream unlock cone IDs for ``lo_id`` (or a facet ID).
 
 ### Explicit exports
 
@@ -76,26 +71,28 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 25)
-- `_rows_as_dicts(connection: sqlite3.Connection, sql: str, params: tuple[Any, ...]=()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 33)
-- `_safe_json(raw: Any, default: Any) -> Any` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 46)
-- `_sigmoid(x: float) -> float` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 58)
-- `_is_cold_pass(row: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 66)
-- `_title_for(entity_id: str, vault: Any=None) -> str` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 75)
-- `_lo_facets_map(vault: Any=None) -> tuple[dict[str, set[str]], dict[str, set[str]]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 87) — Return ``(lo_to_facets, facet_to_los)`` from vault blueprints when available.
-- `_attempt_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 229) — Every attempt, oldest first, with its surprise row's posterior delta when there is one.
-- `_facet_canonical_state(connection: sqlite3.Connection, cutoff_iso: str, facet_ids: set[str], current_demo: set[str], before_demo: set[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 256) — The facets' current recall from ``facet_recall_state`` (returned), and their certification from ``facet_capability_evidence`` (added to the demonstrated sets); every facet seen joins ``facet_ids``.
-- `_beta_depth(stats: list[float] | None) -> float` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 301)
-- `_delta_entry(entity_id: str, vault: Any, before: float, current: float, was_demo: bool, now_demo: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 311)
-- `_receipt_indexes(connection: sqlite3.Connection, target: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], set[str], dict[str, dict[str, Any]], set[str]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 464) — What a receipt timeline joins its attempts to: the pad submissions (all, and by attempt), the spoken blocks, the check administrations by attempt, and the attempts whose trace exercised ``target``.
-- `_attempt_stage(row: dict[str, Any], pad_sub: dict[str, Any] | None, is_spoken: bool) -> tuple[str, str, str]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 513) — An attempt's place on the receipt timeline: its stage, symbol and label.
-- `_standalone_submission_receipts(all_pad_subs: list[dict[str, Any]], seen_submission_ids: set[str], spoken_block_ids: set[str], target: str, related_los: set[str], vault: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 532) — Pad submissions with no attempt row on the timeline yet (a teach-back still being graded), when they name a practice item of the target.
+- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 21)
+- `_rows_as_dicts(connection: sqlite3.Connection, sql: str, params: tuple[Any, ...]=()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 29)
+- `_safe_json(raw: Any, default: Any) -> Any` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 42)
+- `_sigmoid(x: float) -> float` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 54)
+- `_lo_certified_at(facets: set[str], certified: dict[str, str]) -> str | None` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 86)
+- `_title_for(entity_id: str, vault: Any=None) -> str` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 93)
+- `_lo_facets_map(vault: Any=None) -> tuple[dict[str, set[str]], dict[str, set[str]]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 105) — Return ``(lo_to_facets, facet_to_los)`` from vault blueprints when available.
+- `_attempt_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 208) — Every attempt, oldest first, with its surprise row's posterior delta when there is one.
+- `_facet_canonical_state(connection: sqlite3.Connection, cutoff_iso: str, facet_ids: set[str], current_demo: set[str], before_demo: set[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 235) — The facets' current recall from ``facet_recall_state`` (returned), and their certification from ``facet_capability_evidence`` (added to the demonstrated sets); every facet seen joins ``facet_ids``.
+- `_beta_depth(stats: list[float] | None) -> float` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 280)
+- `_delta_entry(entity_id: str, vault: Any, before: float, current: float, was_demo: bool, now_demo: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 290)
+- `_receipt_indexes(connection: sqlite3.Connection, target: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], set[str], dict[str, dict[str, Any]], set[str]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 441) — What a receipt timeline joins its attempts to: the pad submissions (all, and by attempt), the spoken blocks, the check administrations by attempt, and the attempts whose trace exercised ``target``.
+- `_attempt_stage(row: dict[str, Any], pad_sub: dict[str, Any] | None, is_spoken: bool) -> tuple[str, str, str]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 490) — An attempt's place on the receipt timeline: its stage, symbol and label.
+- `_certification_receipt(target: str, certified_at: str, related_los: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 505)
+- `_standalone_submission_receipts(all_pad_subs: list[dict[str, Any]], seen_submission_ids: set[str], spoken_block_ids: set[str], target: str, related_los: set[str], vault: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 526) — Pad submissions with no attempt row on the timeline yet (a teach-back still being graded), when they name a practice item of the target.
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/curriculum/path_v3|learnloop.curriculum.path_v3]] — imports `certified_facets`, `lo_facets`; statically calls `certified_facets`, `lo_facets`
 - [[Reference/Modules/learnloop_sidecar/handlers/knowledge_map_v3|learnloop_sidecar.handlers.knowledge_map_v3]] — imports `capability_receipts`, `delta_snapshot`, `dependency_cone`, `progress_summary`; statically calls `capability_receipts`, `delta_snapshot`, `dependency_cone`, `progress_summary`
 
 ## Dependencies
@@ -103,7 +100,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `UNAIDED_TYPES`, `is_assisted`; calls `is_assisted`
+- [[Reference/Modules/learnloop/goals/certification|learnloop.goals.certification]] — imports `DEMONSTRATED_CREDIT`
+- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `is_assisted`; calls `is_assisted`
 
 ### Platform and third-party dependencies
 
@@ -116,12 +114,16 @@ Use this module in context through:
 
 - [[Build a Study Map]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/knowledge_map_v3|learnloop_sidecar.handlers.knowledge_map_v3]].
+Static participation evidence comes from [[Reference/Modules/learnloop/curriculum/path_v3|learnloop.curriculum.path_v3]], [[Reference/Modules/learnloop_sidecar/handlers/knowledge_map_v3|learnloop_sidecar.handlers.knowledge_map_v3]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/test_demonstrated_needs_certification_not_a_number.py](../../../../../../tests/test_demonstrated_needs_certification_not_a_number.py) — direct import
+  - `test_a_certified_lo_is_demonstrated_everywhere`
+  - `test_an_unhelped_wrong_answer_is_not_worked_with_help`
+  - `test_one_right_answer_on_your_own_is_not_demonstrated_without_certification`
 - [tests/test_wb3_path_and_km.py](../../../../../../tests/test_wb3_path_and_km.py) — direct import
   - `test_a_helped_attempt_is_never_shown_as_demonstrated_cold`
   - `test_knowledge_map_transparency_projections_deterministic`

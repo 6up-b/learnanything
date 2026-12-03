@@ -125,7 +125,7 @@ For system intent, use [[Learning System]], [[State and Persistence]].
 ### Packages that import this package
 
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 23 static module edges
-- [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 19 static module edges
+- [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 18 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 14 static module edges
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 14 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 13 static module edges
@@ -147,6 +147,7 @@ For system intent, use [[Learning System]], [[State and Persistence]].
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 2 static module edges
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 2 static module edges
 - [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] — 1 static module edge
+- [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] — 1 static module edge
 - [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] — 1 static module edge
 - [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] — 1 static module edge
 - [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 1 static module edge
@@ -171,8 +172,8 @@ flowchart LR
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_learner["learnloop.learner"]
     n_learnloop_attempts["learnloop.attempts"]
-    n_learnloop_curriculum["learnloop.curriculum"]
     n_learnloop_vault["learnloop.vault"]
+    n_learnloop_curriculum["learnloop.curriculum"]
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_ops["learnloop.ops"]
     n_learnloop_cli["learnloop.cli"]
@@ -184,8 +185,8 @@ flowchart LR
     center -->|19| n_learnloop_learner
     n_learnloop_attempts -->|14| center
     center -->|5| n_learnloop_attempts
-    n_learnloop_curriculum -->|19| center
     center -->|19| n_learnloop_vault
+    n_learnloop_curriculum -->|18| center
     n_learnloop_scheduling -->|13| center
     center -->|4| n_learnloop_scheduling
     n_learnloop_ops -->|14| center

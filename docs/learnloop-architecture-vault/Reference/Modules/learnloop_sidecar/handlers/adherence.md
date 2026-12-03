@@ -50,36 +50,36 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py) |
-| Source lines | 283 |
+| Source lines | 291 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class LaunchSurfaceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 67)
-- `class SetPauseDayInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 72)
-- `class SetCliffhangerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 79)
-- `class AmbientThreadInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 86)
-- `class WrapUpSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 91)
-- `class DeferNotNowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 96)
-- `class RecordReactionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 102)
-- `class MotivationAnchorInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 107)
-- `class OverlayLearnerStepInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 114)
-- `adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 124)
-- `adherence_set_pause_day(ctx: SidecarContext, params: SetPauseDayInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 139)
-- `adherence_set_cliffhanger(ctx: SidecarContext, params: SetCliffhangerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 157)
-- `adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 174)
-- `adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 183)
-- `practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 192)
-- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 208)
-- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 219)
-- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 234)
+- `class LaunchSurfaceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 68)
+- `class SetPauseDayInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 73)
+- `class SetCliffhangerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 80)
+- `class AmbientThreadInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 87)
+- `class WrapUpSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 92)
+- `class DeferNotNowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 97)
+- `class RecordReactionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 103)
+- `class MotivationAnchorInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 108)
+- `class OverlayLearnerStepInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 116)
+- `adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 126)
+- `adherence_set_pause_day(ctx: SidecarContext, params: SetPauseDayInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 140)
+- `adherence_set_cliffhanger(ctx: SidecarContext, params: SetCliffhangerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 158)
+- `adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 175)
+- `adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 184)
+- `practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 193)
+- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 216)
+- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 227)
+- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 242)
 
 ### Module constants
 
-- `ADHERENCE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 38)
-- `ADHERENCE_PHONE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 50)
+- `ADHERENCE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 39)
+- `ADHERENCE_PHONE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 51)
 
 ### Explicit exports
 
@@ -99,7 +99,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_today_iso(explicit: str | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 61)
+- `_today_iso(explicit: str | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 62)
 
 ## Who imports or calls it
 
@@ -126,6 +126,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `versioned`; calls `versioned`
 - [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`
+- [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `skip_deferred_in_plan`; calls `skip_deferred_in_plan`
 - [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `method`; calls `method`
 
 ### Platform and third-party dependencies

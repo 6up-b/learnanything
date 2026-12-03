@@ -242,6 +242,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_rpcs_are_registered`
 - [tests/test_compare_sources_keep.py](../../../../../tests/test_compare_sources_keep.py) — direct import
   - `test_every_registered_handler_reading_source_objects_is_pinned`
+- [tests/test_compare_table_quotes_and_provenance.py](../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
 - [tests/test_daily_loop_lo_lifecycle_serving.py](../../../../../tests/test_daily_loop_lo_lifecycle_serving.py) — direct import
 - [tests/test_daily_loop_reader_retire.py](../../../../../tests/test_daily_loop_reader_retire.py) — direct import
   - `test_sidecar_retire_takes_the_card_out_of_today`
@@ -333,6 +334,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_v3_carried.py](../../../../../tests/test_mobile_v3_carried.py) — direct import
   - `test_an_items_own_hint_revealed_on_the_phone_records_the_phones_surface_and_the_desktops_stays_practice`
 - [tests/test_mobile_v4_plan.py](../../../../../tests/test_mobile_v4_plan.py) — direct import
+- [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
 - [tests/test_notebook_rpcs.py](../../../../../tests/test_notebook_rpcs.py) — direct import
   - `test_an_owner_is_a_pad_or_a_lesson`
   - `test_params_refuse_an_extra_field`
