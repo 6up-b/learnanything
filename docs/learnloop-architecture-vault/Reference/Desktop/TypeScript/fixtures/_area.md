@@ -39,6 +39,7 @@ Deterministic renderer fixtures used to demonstrate or restore known states.
 | [[Reference/Desktop/TypeScript/fixtures/readerIntentContract|readerIntentContract.ts]] | `ACTIVE` | Exposes deterministic `readerIntentContract` fixture data for a reproducible desktop scenario. | 1 | 0 |
 | [[Reference/Desktop/TypeScript/fixtures/readerRenderView|readerRenderView.ts]] | `ACTIVE` | Exposes deterministic `readerRenderView` fixture data for a reproducible desktop scenario. | 1 | 0 |
 | [[Reference/Desktop/TypeScript/fixtures/retryRequests|retryRequests.ts]] | `ACTIVE` | Exposes deterministic `retryRequests` fixture data for a reproducible desktop scenario. | 1 | 0 |
+| [[Reference/Desktop/TypeScript/fixtures/settings|settings.ts]] | `ACTIVE` | Exposes deterministic `settings` fixture data for a reproducible desktop scenario. | 1 | 0 |
 
 ## Modification guidance
 

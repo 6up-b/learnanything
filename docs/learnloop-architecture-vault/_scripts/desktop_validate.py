@@ -244,8 +244,9 @@ def main() -> int:
     # ZeroSighWrapUp, useAdherenceSurface), on a main already at 438 with 24 vitest-support files.
     # Progress in words and the jargon sweep: app/goalWords.ts, app/progressWords.ts, components/ProgressWords.tsx
     # (entry-reachable) and fixtures/learnerText.ts (vitest-support).
-    if len(ts_sources) != 467:
-        errors.append(f"source inventory drift: expected 467 TypeScript/TSX files, found {len(ts_sources)}")
+    # Settings cleared: fixtures/settings.ts (vitest-support).
+    if len(ts_sources) != 468:
+        errors.append(f"source inventory drift: expected 468 TypeScript/TSX files, found {len(ts_sources)}")
     if len(rust_sources) != 6:
         errors.append(f"source inventory drift: expected 6 authored Rust modules, found {len(rust_sources)}")
     for path in sorted(expected - actual):
@@ -372,7 +373,8 @@ def main() -> int:
         # RD-retire's loose ends: fixtures/desks/realApp.tsx. RD-retire phase 2, step 2: fixtures/deskShellStub.tsx and
         # fixtures/readerRenderView.ts.
         # The jargon sweep: fixtures/learnerText.ts (the learner-text scan the deny-list and nouns tests share).
-        "vitest-support": 25,
+        # Settings cleared: fixtures/settings.ts (a filled Settings payload for the Settings screen's tests).
+        "vitest-support": 26,
         "native-entry-reachable": 6,
     }
     if dict(activation_counts) != expected_activation_counts:
@@ -382,7 +384,7 @@ def main() -> int:
     status_counts: dict[str, int] = defaultdict(int)
     for info in audited_infos.values():
         status_counts[info.refactor_status] += 1
-    if dict(status_counts) != {"ACTIVE": 473}:
+    if dict(status_counts) != {"ACTIVE": 474}:
         errors.append(f"lifecycle classification drift requires review: {dict(status_counts)}")
 
     link_errors, wikilinks, fragments, markdown_links = validate_links(sorted(actual))

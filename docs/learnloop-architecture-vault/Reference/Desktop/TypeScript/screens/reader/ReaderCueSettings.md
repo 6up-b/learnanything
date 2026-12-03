@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/ReaderCueSettings.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/ReaderCueSettings.tsx) |
-| Source lines | 81 |
+| Source lines | 85 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ReaderCueSettings(` — function, line 14
+- `export function ReaderCueSettings(` — function, line 15
 
 ## Internal implementation anchors
 
-- `let alive = true` — let, line 26
-- `const choose = async (density: CueDensity)` — const, line 38
+- `let alive = true` — let, line 28
+- `const choose = async (density: CueDensity)` — const, line 40
 
 ## Who imports or calls it
 
@@ -74,6 +74,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CueDensity`, `ReaderCuePreferencesDto`
+- [[Reference/Desktop/TypeScript/components/PlainParts|src/components/PlainParts.tsx]] — import-or-re-export; imports `RefusalLine`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/components/ui|src/components/ui.tsx]] — import-or-re-export; imports `SectionHeader`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/AddSource.tsx](../../../../../../apps/learnloop-tauri/src/components/AddSource.tsx) |
-| Source lines | 331 |
+| Source lines | 349 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -62,7 +62,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function pastExamKeptLine(title: string): string` — function, line 209
 - `export function useAddSource(` — function, line 214
 - `export function AddPopover(` — function, line 260
-- `export function DropOverlay()` — function, line 308
+- `export function DropOverlay()` — function, line 326
 
 ## Internal implementation anchors
 

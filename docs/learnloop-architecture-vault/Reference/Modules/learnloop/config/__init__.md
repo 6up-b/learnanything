@@ -457,6 +457,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_self_attributed_misconceptions.py](../../../../../../tests/test_self_attributed_misconceptions.py) — direct import
 - [tests/test_settings_sidecar.py](../../../../../../tests/test_settings_sidecar.py) — direct import
   - `test_detect_provider_capabilities_network_cache_and_unavailable`
+  - `test_get_settings_reports_the_daily_spending_limit_read_only`
   - `test_new_vault_inherits_ai_routes_but_existing_vault_is_untouched`
   - `test_update_ai_settings_materializes_openrouter_grading_profile`
   - `test_update_ai_settings_materializes_openrouter_video_profile`

@@ -142,4 +142,10 @@ Before, a refused save in Settings went to the shell: in the simple shell to the
 
 ## Checks
 
-Listed in the step's report: typecheck, the touched and deny-list vitest files, the whole desktop vitest suite once, the frontend build, the affected pytest files in chunks, `ruff check`, `lint-imports --no-cache`, `scripts/check_gate_partition.py`, the vault's references regenerated with a second run changing nothing and the four validators. The phone's suite was not run: nothing under `apps/learnloop-mobile` changed and its scan does not read the files touched here.
+- `npm run typecheck` (desktop) clean; the phone's `npm run typecheck` clean (it reads the shared `api/dto.ts`, which gained an optional field).
+- The whole desktop vitest suite once: 446 files, 4668 tests passed. `npm run frontend:build` built.
+- `scripts/affected_tests.py --base e35c6e3d21` (762 files) with the gate's named files, 768 in all, in eight chunks at `-n 4`: 15,090 passed, 47 skipped, 5 xfailed, none failed.
+- `ruff check` clean; `lint-imports --no-cache`: 55 contracts kept; `scripts/check_gate_partition.py`: 35,956 collected (landing 35,890 + arc_close 66).
+- The vault's references regenerated after the last source commit; a second run changed nothing; the four validators exit 0.
+
+The phone's vitest suite was not run: nothing under `apps/learnloop-mobile` changed, and its scan does not read the files touched here.
