@@ -3,7 +3,8 @@
 The author names its rubric's criteria and its question's surface family, and a name can carry the answer
 (``eigenvalue_is_four``). Until the check is served those names are the question's content: the ordinary ledger (the
 ``admitted`` event), the sealed store's open index and every other table and vault file carry server-assigned names or
-counts only, and the sealed question itself still grades by its own criteria.
+counts only, and the sealed question itself still grades by its own criteria. The author's predictions follow the
+renaming, so each hypothesis still predicts failure on the criterion it named.
 """
 
 from __future__ import annotations
@@ -40,7 +41,17 @@ def _carries(value: Any) -> list[str]:
 
 
 def test_the_authors_labels_stay_inside_the_seal(tmp_path, monkeypatch):
+    from learnloop.followup_run import admission
+
     force_arm(monkeypatch, "generated")
+    gated: list[Any] = []
+    real_gate = admission.gated_item
+
+    def gate(vault: Any, repository: Any, probe: Any, **kwargs: Any) -> Any:
+        gated.append(probe)
+        return real_gate(vault, repository, probe, **kwargs)
+
+    monkeypatch.setattr(admission, "gated_item", gate)
     lesson = DelayedLesson(tmp_path, [plan_turn], author=LabelledAuthor())
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     lesson.run_jobs()
@@ -71,3 +82,12 @@ def test_the_authors_labels_stay_inside_the_seal(tmp_path, monkeypatch):
     rubric = json.loads(sealed_json)["payload"]["grading_rubric"]["criteria"]
     assert [criterion["description"] for criterion in rubric] == ["A criterion.", "A criterion."]
     assert len({criterion["id"] for criterion in rubric}) == 2 and not _carries(rubric)
+    # The predictions follow the renaming: each hypothesis still predicts failure on the criterion the author meant
+    # (its second, ``eigenvalue_is_four``, now ``c2``), in the authored predictions and in the failing map alike.
+    [probe] = gated
+    ids = [criterion.id for criterion in probe.authored.criteria]
+    assert ids == ["c1", "c2"]
+    assert probe.authored.predictions and all(prediction.fails_criteria == ["c2"]
+                                              for prediction in probe.authored.predictions)
+    assert probe.failing and all(values == ("c2",) for values in probe.failing.values())
+    assert not _carries([prediction.model_dump() for prediction in probe.authored.predictions])

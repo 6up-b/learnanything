@@ -14,7 +14,9 @@ Each case is tracked by its own label and origin: a case that answered is told f
 must answer are pinned, so a reader that raises proves nothing and fails the walk. Each model path has a positive
 control (tutor Q&A on an ordinary item from each origin, AD's audit of an ordinary item) that must reach the model,
 so a silent model path is not mistaken for a safe one. The opened state shows the question on the device that took
-it (the walk is not blind), and once answered the inspector shows the key.
+it (the walk is not blind), never its key or rubric, and once answered the inspector shows the key. The opened check
+is also served through the practice session (which starts the approach map's background build) and worked in steps
+(Check my work and help as jobs), each beside an ordinary item whose same calls reach their models.
 """
 
 from __future__ import annotations
@@ -306,6 +308,8 @@ def test_a_delayed_checks_question_key_and_rubric_reach_no_reader_until_answered
         # only there (the walk is not blind to an item door that shows it).
         shown = _dispatch(_sidecar(lesson), "open_queue_item", {"practice_item_id": check.item_id}, phone=False)
         assert "error" not in shown and "ZQSEALEDQUESTION" in json.dumps(shown), shown
+        # Held for an assessment as an exam item is: its own door shows the question, never its key or rubric.
+        assert not {"ZQSEALEDKEY", "ZQSEALEDRUBRIC"} & set(_carries(shown)), _carries(shown)
         other = _dispatch(_sidecar(lesson), "open_queue_item", {"practice_item_id": check.item_id}, phone=True)
         assert "error" in other and not _carries(other)
     assert not seen, f"the delayed check reached: {seen}"
@@ -345,3 +349,62 @@ def test_the_plan_does_not_preview_a_published_checks_question(walked):
         plan = _dispatch(_sidecar(lesson), "get_daily_plan", {}, phone=phone)
         assert "error" not in plan and check.item_id in json.dumps(plan)
         assert not _carries(plan)
+
+
+def _job_done(ctx: Any, response: dict[str, Any]) -> dict[str, Any]:
+    """A help job's last state (Check my work and help run as jobs; the walk waits for each)."""
+
+    import time
+
+    result = response["result"]
+    deadline = time.monotonic() + 30
+    while result.get("state") not in {"done", "failed", "cancelled"} and time.monotonic() < deadline:
+        time.sleep(0.05)
+        result = _dispatch(ctx, "workbench.help_job", {"job_id": result["jobId"]}, phone=False)["result"]
+    return result
+
+
+@pytest.mark.parametrize("walked", ["opened"], indirect=True)
+def test_an_opened_checks_sessioned_serve_and_its_steps_send_nothing_to_a_model(walked):
+    """The opened check's own serve through the practice session (which starts the approach map's background build)
+    shows its question and neither its key nor its rubric, and Work in Steps on it sends nothing to Check my work or
+    the hint writer; the same calls on an ordinary item reach their models, so the walk is not blind to them."""
+
+    from learnloop.hints.map_builder import wait_for_background_builds
+
+    lesson, check, _state = walked
+    ctx = _sidecar(lesson)
+    maps, checks = RecordingModel(), RecordingModel()
+    ctx.approach_map_client = maps
+    ctx.workbench_check_client = checks
+    outcomes: dict[str, dict[str, Any]] = {}
+    for target in (check.item_id, "pi_eig_1"):
+        session = _dispatch(ctx, "start_session", {"energy": "medium"}, phone=False)["result"]["sessionId"]
+        served = _dispatch(ctx, "get_practice_item", {"practice_item_id": target, "session_id": session}, phone=False)
+        assert "error" not in served, served
+        wait_for_background_builds()
+        opened = _dispatch(ctx, "workbench.open", {
+            "origin": "practice", "entry": "practice_screen", "practiceItemId": target, "practiceSessionId": session,
+            "stemMd": lesson.vault().practice_items[target].prompt}, phone=False)
+        assert "error" not in opened, opened
+        steps = opened["result"]["session"]["sessionId"]
+        saved = _dispatch(ctx, "workbench.save_step", {"sessionId": steps, "clientIdempotencyKey": f"s-{target}",
+                                                       "op": "add", "bodyMd": "The vector (1, 0) is stretched."},
+                          phone=False)
+        assert "error" not in saved, saved
+        outcomes[target] = {"served": served,
+                            "check": _dispatch(ctx, "workbench.check", {"session_id": steps}, phone=False),
+                            "help": _dispatch(ctx, "workbench.request_help", {"session_id": steps}, phone=False)}
+    held = outcomes[check.item_id]
+    assert "ZQSEALEDQUESTION" in json.dumps(held["served"])
+    assert not {"ZQSEALEDKEY", "ZQSEALEDRUBRIC"} & set(_carries(held["served"]))
+    for name in ("check", "help"):
+        code = (held[name].get("error") or {}).get("data", {}).get("code")
+        assert code == "assessment_held", (name, held[name])
+    ordinary = outcomes["pi_eig_1"]
+    assert "error" not in ordinary["check"], ordinary["check"]
+    _job_done(ctx, ordinary["check"])
+    wait_for_background_builds()
+    assert checks.prompts, "Check my work on an ordinary item reached its model"
+    assert maps.prompts, "an ordinary item's sessioned serve started its approach map, which reached its model"
+    assert not _carries(maps.prompts) and not _carries(checks.prompts)
