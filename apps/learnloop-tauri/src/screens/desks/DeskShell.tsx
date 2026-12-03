@@ -359,7 +359,8 @@ function keyAfterLast(blocks: Array<{ blockId: string; positionKey: string }>): 
 
 function threadTitle(thread: CompanionExchange[]): string {
   const last = thread[thread.length - 1];
-  if (!last) return "nothing asked yet";
+  // The closed tab shows "◇ companion · <this> c" in 230 px: with nothing asked the whole label must fit.
+  if (!last) return "nothing asked";
   return last.question.length > 40 ? `${last.question.slice(0, 39)}…` : last.question;
 }
 
