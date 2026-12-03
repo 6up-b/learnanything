@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@t
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AddSourceResultDto } from "../api/dto";
 import { findJargon } from "../copy/denyList";
-import { AddSourceBox, addedItemDestination, pastExamKeptLine, useAddSource } from "./AddSource";
+import { AddPopover, AddSourceBox, addedItemDestination, pastExamKeptLine, useAddSource } from "./AddSource";
 
 const { api, openDialog } = vi.hoisted(() => ({
   api: { addSource: vi.fn() },
@@ -165,4 +165,15 @@ describe("UX-5: a past exam or problem set is kept in the Library, never opened 
     expect(line).toBe("\u201c18.06 Linear Algebra, Exam 1\u201d is in your Library as a past exam. It doesn't open in the Reader, and LearnLoop doesn't write questions from it.");
     expect(findJargon(line)).toEqual([]);
   });
+});
+
+it("the Add panel names its own way to close", () => {
+  const onClose = vi.fn();
+  render(<AddPopover onClose={onClose} onAdd={vi.fn()} busy={false} message={null} />);
+  const dialog = screen.getByRole("dialog", { name: "Add to your library" });
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(dialog.contains(close)).toBe(true);
+  expect(close.textContent).toContain("esc");
+  fireEvent.click(close);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

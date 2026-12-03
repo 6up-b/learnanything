@@ -298,6 +298,24 @@ export function AddPopover({
           boxShadow: "0 12px 32px rgba(0,0,0,0.35)"
         }}
       >
+        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 10px 0" }}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            style={{
+              background: "none",
+              border: "none",
+              color: COLOR.textFaint,
+              cursor: "pointer",
+              fontFamily: FONT_MONO,
+              fontSize: 11,
+              padding: 0
+            }}
+          >
+            esc ✕
+          </button>
+        </div>
         <AddSourceBox onAdd={onAdd} busy={busy} message={message} autoFocus />
       </div>
     </div>
