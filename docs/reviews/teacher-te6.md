@@ -1,7 +1,12 @@
 # Teacher v2 · TE6: generated delayed retention checks
 
 Branch `teacher/te6-generated-delayed-checks`, cut from `a3831d1d48` (head tag mvp-0.77, migration head 276). Algorithm
-tag **mvp-0.80** (reserved; record `docs/reviews/algorithm-mvp-0.80.md`), migration **278** (277 is another branch's).
+tag **mvp-0.80** (reserved; record `docs/reviews/algorithm-mvp-0.80.md`), migration **279** (renumbered in review
+round 3: 278 is another branch's, landing first).
+
+**Since review round 3 a generated question is sealed, not a parked item, until its serve** (section "Review round 3:
+the sealed store" below). The sections before it describe the first design and its fix round; where they say the
+question is persisted, parked or refused by a door before its serve, round 3's section replaces them.
 Spec: `docs/specs/spec_teacher_v2.md` §7.2-§7.3 and §14's TE6 row. Retention only: the transfer commitment is TE6b,
 RO5's own generated questions are RO5's, and the offer's learned `cold_completion_probability` is mvp-0.62's (§14 does
 not put it in TE6; TE6 only pools its generated regime apart, below).
@@ -231,3 +236,116 @@ written at an answer (`detail.at = "answer"`) or by the worker (`"worker"`).
 
 **Not verified here:** the desktop's submit handler end to end (the attempts path is), MCP's `today` (no question
 text; `learning_context` reads the shared withholding, matrix LC), a live plan transport (a double of its retry policy).
+
+## Review round 3: the sealed store (2026-12-02)
+
+The Codex Astra verify review (`d3e2ed78de`, "do not land") was read whole. Its blocker: tutor Q&A loads an arbitrary
+delayed item and sends its question, key and rubric, and adaptive difficulty's background feature audit sends a
+reserved item's content (its protection set omits delayed reservations); and the protection matrix's `S` cells for the
+delayed rows are not proof (each asks a narrower question; they pass with the reservation removed). Adding a check at
+each door had failed twice, so the orchestrator decided a redesign of that class; the rest got a normal fix.
+
+### The design
+
+- **Sealed, not persisted.** The author job (`followup_run.lesson_delayed`) runs FG1's checks without writing
+  (`admission.gated_item`: reserved questions, the instance gate, never-before-seen, no repeat of a sealed check) and
+  seals the question in `lesson_delayed_sealed` (migration 279, RAW_LEDGER, append-only, writer-fenced) in the
+  transaction of its `admitted` event and the read of the lesson's close. A separate table, not the receipt: the
+  receipt ledger is append-only per event and read by the lesson view, the brief and delivery; the content needs a
+  store with exactly three readers and one row per check. Columns: the item id (fixed here), the check's key,
+  the LO, the surface family, the identity revision, `digests_json` (hashes only) and `sealed_json` (the practice
+  item's payload and its family link).
+- **Three readers, by construction and by census.** `db.stores.lesson_delayed_sealed.sealed_content` is called by
+  `teacher.delayed_generated._screen_and_commit` (the screen) and `scheduling.lesson_delayed_serve.publish_due` (the
+  serve step); `insert` by `followup_run.lesson_delayed._seal` (the author). Everything else may call only `index`,
+  `reserved_digests`, `any_sealed` and `present` (ids, the LO, the surface family, hashes). The census
+  (`tests/test_lesson_delayed_sealed_census.py`) parses every module under `src/` and fails on a fourth call site (by
+  module alias, imported name or `getattr`), and on SQL naming the table or the content column outside the store; its
+  own self-test shows it finds a planted reader. AD's guard does not classify the table, so no AD operation may read it.
+- **Materialised at serve.** On or after its date, the first serving build of Today (`scheduler._due_queue` with
+  `serving=True`: the plan's build, the session queue, the TUI) publishes it before its reads: FG1's identity
+  (`lesson_delayed`) and the parking family link in the transaction that records the ledger's new `served` event (the
+  event first, so a racing build publishes nothing twice), then the item's file and its inactive state row with the
+  content hash state sync stamps (`followup_serve.publish`, the order the mint always used: a crash leaves an
+  identity with no file, which the next build repairs from the seal, never a file with no identity, which sync would
+  activate). From then the existing rules for a served, unanswered cold item apply, and `followup_serve.delayed_access`
+  still governs published-unopened (`reserved`), opened (`served_unanswered`), answered and withdrawn. A read build
+  never publishes (it lists no sealed check). A check exposed since its commitment is recorded `exposed` at the serve
+  and never published; a missing, uncertain or failed-screen check is never published, and its seal is read only by
+  the screen that failed it (nothing returns its text; `index` is the inspection path).
+- **Identity.** The item id is fixed when sealed: the `admitted`, `ready`, `served` and `exposed` events, the Check
+  once commitment's target, the attempt and replay all name it, before and after it exists as a file. The landing's
+  draw and forecast name no item for a generated check, as before.
+- **Rebuild.** The seal is a raw input (a rebuild cannot recreate a model's question); a rebuild before the date
+  writes no file, identity or state row (the walk's storage scan and
+  `test_a_rebuild_neither_publishes_a_sealed_check_early_nor_loses_a_served_one`), and after the serve a rebuild and
+  a sync reproduce the parked item's state row exactly. The rebuild writes nothing into the seal or the ledger
+  (the evidence test's raw-row comparison now includes the seal).
+- **Duplicates without text.** An author is refused an echo of a sealed question through the one shared apparatus:
+  `practice_leakage.reserved_questions` carries `SealedDigests` (hashes of each waiting check's word shingles,
+  distinctive numbers and whole stem, less what an ordinary item already shows), and `reserved_findings` hashes the
+  candidate's own shingles, numbers and stem-length windows (findings name the candidate's words). The instance
+  gate's repeat rule also refuses a sealed check's id, surface family or prompt hash (`admission._sealed_repeats`).
+  Both read hashes, never the sealed text; the delayed author's own "existing prompts" never held it.
+- **Receipts and export.** The author's model calls keep no prompt or answer text on their receipts
+  (`ai.execution.withhold_receipt_text`; hashes, usage, status and budget kept). The dataset export leaves the table
+  out of its rendered inventory (`CAPTURE_EXCLUDED_TABLES`); the export's snapshot and every backup carry it, as they
+  carry the database.
+- **FG1 §4.2** (the `lesson_delayed` origin) is amended to this lifecycle; the writer fence covers the seal's insert.
+  No upgrade path from the old storage: the tag never landed.
+
+### Why each door is safe by construction
+
+Before its serve there is no item: no file in the vault, no `practice_item_state` row, no identity or family link, no
+search, embedding or receipt row holding its words. Every reader that lists, searches, embeds, renders, exports or
+prompts with items reads the vault's files or its tables, and neither holds the question; the only table that does
+has three named readers. So the review's doors need no rule of their own: tutor Q&A (it loads `vault.practice_items`),
+AD's feature audit and slot pool (vault items and the plan's pool), the inspector, `find_practice` and search, the
+facet dossiers (what is embedded), the dataset export, the learning context, MCP's tools, the phone host and the
+teacher's prompts have nothing to send. `tests/test_teacher_te6_sealed_walk.py` checks it end to end with a sentinel
+in the stem, key and rubric: the sentinel is in no vault file and no table but the seal, and in nothing those readers
+return or send to a model (each reader asserted to have answered, so a raising one proves nothing); once served and
+answered, the inspector shows the key, so the walk is not blind. Its first run found two real copies the door design
+had: the author's receipts and the export's JSONL of RAW_LEDGER tables (TE6-V2, TE6-V3), both fixed.
+
+**The matrix's delayed rows.** `6.delayed-reserved` (ready, sealed) and `6.delayed-withdrawn` (failed its screen,
+sealed for good) are now `-` in every column: there is no item for an item surface to ask about, and their safety is
+the census and the walk, not a cell. A new row `6.delayed-published` (published by its serve, not opened) answers as
+`6.delayed-served` does; `served` and `answered` keep their cells: from the serve on, the existing rules for a served
+cold item apply (PK/SS/SE/CO/DV/PF/EX/EH ask their own questions, as for `6.cold-task`; KY is the serializer every
+served item has; the item door and `delayed_access` keep the question closed until the answer).
+
+### The remaining findings
+
+| Finding | Verdict | Fix | Fail-first |
+|---|---|---|---|
+| R1 (blocker) | holds | the sealed store above (TE6-V1, V2, V3) | the walk failed on receipts and export before their fixes |
+| R3 (retry screens again) | holds | `screen_and_commit` re-reads under the write lock and never screens a screened check; the receipt keeps the screen inputs for every generated check | 2 tests failed first |
+| R4/N1 (own self-grade) | holds | the answer's retry key and trace exempt exactly its own disclosure; a reader with no answer leaves a disclosure on the check's own item to the answer's transaction (no worker withdrawal) | 2 tests failed first |
+| N2 (per-row threshold) | holds | sum over the whole window against the house threshold, the committing lesson's own displays excluded | failed first; a one-small-reveal control |
+| R5 (paraphrase) | holds, stopped | verified (`2t` is measurable, shares no bracketed object, overlaps nothing): the stand-in cannot decide paraphrase; no tuned number added, `uncertain` stays strict, every missing or uncertain check is visible (N3); ledger TE6-R5b | — |
+| R8 (inline answer after upgrade) | holds | the answer's reference reads the landing's committed draw, none below the tag | failed first |
+| N3 (UI promise) | holds | DTO with state, reason, nullable date; `LessonView` words every state in plain language | vitest (imports the new renderer) + a pytest on the view |
+| N4 (unbounded answer read) | holds | `answer_after(until=…, known=…)`, the reading's instant and the ledger's availability rule | failed first (failure turned pending) |
+| R11b | narrowed | raw/receipt rows explained (ledger TE6-R11b): `mastery_seed_inputs` is a harness artefact, `derived_state_rebuilds` the receipt, the activity catalogue a real pre-existing backfill; DERIVED rewrites not investigated | — |
+
+### Judgment calls (for the owner)
+
+1. **The serve is the first serving build of Today on or after the date**, not the item door's first open: Today is
+   built from vault items, so a check must exist as one to be listed. The window from that build to the answer is a
+   published, parked item under the existing served-cold rules (the item door's own-check rule, `delayed_access`,
+   the burn at first open); a sessionless serving build (the TUI) publishes too. A read build never does.
+2. **The `served` ledger event** marks the publish; FG1's `served` burn still marks the first open on a device.
+3. **Duplicates by hashes**: exact stem containment, word shingles and distinctive numbers, the reserved apparatus's
+   own rules over hashes (no new number). A paraphrase of a sealed question is not caught, as it was not before.
+4. **The author's receipts keep no text** (a crash after the answer cannot be recovered from the receipt; the job's
+   next run writes it again, on the plan route).
+5. **A disclosure on the check's own item with no answer to judge it** is left to the answer: the worker and the
+   doors never withdraw a check over its own pending self-grade.
+
+### Not verified here
+
+The desktop's submit handler end to end for a published check (the attempts path is tested); a live plan transport;
+the phone host as a running process (its methods are the sidecar registry's, walked in-process with a phone origin).
+The `test_migrations.py` contiguity test fails on this branch alone (278 absent) until 278 lands; the head fixture
+must then be rebuilt once more on main's 278 file, with 279 re-applied.

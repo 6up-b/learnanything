@@ -1357,10 +1357,71 @@ with a fail-first test (record `docs/reviews/teacher-te6.md`, "Review fix round"
   registry, so `registry audit` was unclean (8 failures in `tests/test_registry_audit.py` and
   `tests/test_grading_cli.py`, which the first TE6 commit's targeted run left out). Fix: one prior and one structural
   entry in `params/parameter_registry.py`.
-- **TE6-R11b (open; deadline: before teacher v2's arc closes; not TE6's own).** In the TE6 test harness a full
-  rebuild after one Check once answer rewrites five DERIVED tables (`ad_attempt_trace`, `ad_state`,
+- **TE6-R11b (open, narrowed; deadline: before teacher v2's arc closes; not TE6's own).** In the TE6 test harness a
+  full rebuild after one Check once answer rewrites five DERIVED tables (`ad_attempt_trace`, `ad_state`,
   `hypothesis_recurrence_state`, `learning_object_mastery`, `subject_identifiability_watermarks`) and writes rows into
   seven raw/receipt tables (the activity catalogue's five, `derived_state_rebuilds`, `mastery_seed_inputs`), for a
-  vault item's check exactly as for a generated one. Not investigated: it may be the harness's direct
-  `apply_attempt` (no submit path) or a real rebuild-equivalence gap. The TE6 test pins that a generated check adds
-  nothing to it.
+  vault item's check exactly as for a generated one. The raw/receipt part, settled in review round 3 by a probe on
+  the harness with no answer at all (each step's table diff, then a second rebuild): `mastery_seed_inputs` is a
+  harness artefact (state sync writes it on every load; the harness never synced, and after one sync the rebuild
+  writes none); `derived_state_rebuilds` is the rebuild's own receipt, by design; the activity catalogue
+  (`activity_families`, `activity_family_versions`, `activity_cards`, `activity_card_versions`, `activity_surfaces`)
+  and `outcome_schemas`/`outcome_schema_versions` are real: the rebuild's first replayer
+  (`rebuild_orchestrator._run_activity_substrate` → `compat.activity_backfill.backfill_activity_substrate`) ensures
+  a default practice family, card and surface for every vault item that has none, which no live path wrote for an
+  item never administered. Idempotent (a second rebuild writes only its receipt), but it is a rebuild writing
+  RAW_LEDGER rows, against the owner's rule. Open: whether live should ensure them at item creation (state sync) or
+  the backfill should move out of the rebuild; and the five DERIVED rewrites, not investigated. The TE6 test pins
+  that a generated check adds nothing to it.
+
+### TE6 review round 3: the sealed store (2026-12-02)
+
+Found by the Codex Astra verify review of TE6 (`d3e2ed78de`: do not land) and by this round's own walk test; each
+verified against the code and fixed with a fail-first test (record `docs/reviews/teacher-te6.md`, "Review round 3").
+
+- **TE6-V1 (fixed by redesign; the review's blocker).** Tutor Q&A (an arbitrary delayed item's question, key and
+  rubric in its practice context) and adaptive difficulty's background feature audit (its protection set omits
+  delayed reservations) sent a reserved check's content to a model; the protection matrix's `S` cells for the
+  delayed rows proved nothing about the reservation. Class: a reserved question existed as an ordinary practice item
+  and every door had to remember to refuse it. Fix: a generated question is sealed (`lesson_delayed_sealed`,
+  migration 279) until the serving build on its date publishes it; exactly three call sites read the content
+  (census `tests/test_lesson_delayed_sealed_census.py`); `tests/test_teacher_te6_sealed_walk.py` walks the readers.
+- **TE6-V2 (fixed; found by the walk).** The author's model-call receipts kept the question, key and rubric
+  (`model_call_receipts.output_text`, and the correction's prompt in `input_text`), readable by every receipt reader
+  and the dataset export. Fix: `ai.execution.withhold_receipt_text()` around the author's call (hashes, usage, status
+  and budget kept; a receipt checkpoint is never written without its text).
+- **TE6-V3 (fixed; found by the walk).** The dataset export rendered every RAW_LEDGER table as JSONL, so the sealed
+  table would have been exported word for word. Fix: `lesson_delayed_sealed` joins `CAPTURE_EXCLUDED_TABLES`
+  (it travels in the export's snapshot and in backups, as the database does).
+- **TE6-R3b (fixed).** A job retried across the close read the admitted check as still being written, then the
+  close's receipt after the close screened it, and screened it again against no lesson (the receipt kept its screen
+  inputs only while a check was being written). Fix: `screen_and_commit` re-reads the check under the write lock and
+  never screens a screened one; the receipt keeps the screen inputs for every generated check. Tests:
+  `test_a_retry_that_read_the_check_before_the_close_never_screens_it_again`,
+  `test_the_receipt_keeps_the_screen_inputs_of_every_generated_check`.
+- **TE6-N1 (fixed).** The self-grade disclosure of the exact frozen, unchanged submission counted as an exposure of
+  the check (the answer recorded primed), and a worker pass could withdraw the pending check over it. Fix: the
+  answer's retry key and trace go into the exposure rule, which exempts exactly its own disclosure
+  (`serve_eligibility.is_own_disclosure`); a reader with no answer leaves a disclosure on the check's own item to the
+  answer's transaction. Tests: `test_the_self_grade_of_the_frozen_unchanged_submission_is_not_an_exposure`,
+  `test_an_answer_edited_after_the_key_was_shown_is_exposed`.
+- **TE6-N2 (fixed).** While the committing lesson was open, reveals were filtered row by row at the house threshold
+  (two 0.2 reveals on sibling items never exposed the check). Fix: summed over the whole window against the same
+  threshold, the committing lesson's own displays still excluded. Tests:
+  `test_exposure_while_the_lesson_is_open_is_cumulative_over_the_window` and its one-small-reveal control.
+- **TE6-R8b (fixed).** Answering an inline check after the upgrade recomputed the node's cold reference under the
+  new tag (a generated draw for a node landed below it). Fix: the answer's reference reads the draw the landing
+  committed, none for a node landed below the tag. Test:
+  `test_an_inline_check_answered_after_the_upgrade_keeps_the_predecessors_allocation`.
+- **TE6-N3 (fixed).** The close card said "A cold check comes ..." for every listed check, so a missing (all
+  single-digit keys of a numeric subject screen uncertain) or exposed one read as a promise, and a check with no
+  date showed none. Fix: the DTO carries state, reason and a nullable date; the renderer words each state.
+  Tests: `apps/learnloop-tauri/src/screens/LessonView.delayedChecks.test.tsx`,
+  `test_an_uncertain_check_is_in_the_lesson_view_as_missing_with_its_reason`.
+- **TE6-N4 (fixed).** A lifecycle reading as of T found a later answer (`answer_after` unbounded), turning an
+  earlier exposed failure into pending. Fix: the read is bounded by the reading's instant under the attempt ledger's
+  availability rule. Test: `test_a_later_answer_never_changes_an_earlier_delivery_reading`.
+- **TE6-R5b (recorded, not fixed; owner's call).** A semantic paraphrase (the derivative of `x²` taught as `2x`, the
+  check asking it of `t` with key `2t`) passes the lexical stand-in. It cannot decide paraphrase; no tuned number
+  was added. `uncertain` stays strict and every uncertain or missing check is visible (TE6-N3); the Decider's reveal
+  judgment closes it when it lands.

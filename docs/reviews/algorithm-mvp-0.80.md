@@ -4,8 +4,8 @@ The successor of mvp-0.79 for teacher v2 TE6 (spec `docs/specs/spec_teacher_v2.m
 `docs/reviews/teacher-te6.md`). Built on mvp-0.77 under its reserved name while mvp-0.78 (WB3) and mvp-0.79 (K9.17)
 landed first; merged onto them with one constant (`DELAYED_GENERATED_ALGORITHM_VERSION` in `algorithm_versions.py`,
 read through `delayed_generated_on`) last in `SUCCESSOR_CHAIN`, one upgrade row (`ops/upgrades.py`: an idempotent
-projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migration 278
-(`278_teacher_te6_delayed_generated.sql`) on 277. Below the tag every answer and every stored byte is mvp-0.79's.
+projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migration 279
+(`279_teacher_te6_delayed_generated.sql`; 278 is another branch's). Below the tag every answer and every stored byte is mvp-0.79's.
 
 ## What changes at the tag
 
@@ -21,9 +21,16 @@ projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migrat
   stays the one each forecast read), and its receipt entry carries `source: generated`, its date, its draw and its
   state at the close. A vault draw whose item was gone by the close is generated (`draw.fallback = vault_item_gone`).
   The transfer check is unchanged (TE6b).
-- **The generated question** is authored by FG1's operation (job kind `lesson_delayed`), admitted with source
-  `lesson_delayed`, screened against the whole lesson, and served only as its own Check once on or after its date
-  (record, "The doors").
+- **The generated question** is authored by FG1's operation (job kind `lesson_delayed`) and **sealed**
+  (`lesson_delayed_sealed`: no practice item, file or state row holds it), screened against the whole lesson from
+  the seal, and published as an ordinary parked item with source `lesson_delayed` by the first serving build of
+  Today on or after its date (ledger event `served`), then served only as its own Check once (record, "Review round
+  3: the sealed store"). Stored meaning: the seal's rows, the `served` event, the receipt's `delayed_screen` for every
+  generated check, and the author's model-call receipts without prompt or answer text.
+- **Exposure** (`attempts.delayed_check_exposure.topic_exposure`): from the commitment; while the committing lesson
+  is open, the other reveals on the item or the LO summed over the window against the house threshold; the answer's
+  own self-grade disclosure (its exact frozen trace) never counts; a reading as of an instant sees only answers known
+  by then.
 - **The lesson-weight fit learns δ_gen**, the generated checks' difficulty offset (prior N(0, 0.5²) on the logit
   scale, basis simulation, centred on no difference; an 81-point grid over ±4 prior sds, numerical resolution). A
   generated check's cold answer is read with δ̂_gen (the posterior mean before it, prequential) added to its
@@ -42,11 +49,12 @@ projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migrat
 
 ## The upgrade
 
-`Link(mvp-0.80, idempotent_projection)`: only lessons whose nodes land after the upgrade draw a generated check, and
+`Link(mvp-0.80, idempotent_projection)`: only lessons whose nodes land after the upgrade draw a generated check (an
+inline check answered after the upgrade reads its node's landing draw, none for a node landed before it), and
 δ_gen reads only a generated check's answer, which no vault below the tag has. No stored check, forecast, attempt or
 receipt is reinterpreted, and the rebuild reproduces the same derived rows (the offset row is written only once a
-generated answer exists). Migration 278 widens two CHECKs (rebuilds, rows kept) and adds one empty table; it is
-applied by the vault's normal migration step before the activation.
+generated answer exists). Migration 279 widens two CHECKs (rebuilds, rows kept) and adds two empty tables (the
+ledger and the seal); it is applied by the vault's normal migration step before the activation.
 
 ## Both sides, tested
 
