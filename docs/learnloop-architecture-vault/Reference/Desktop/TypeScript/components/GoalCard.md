@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/GoalCard.tsx](../../../../../../apps/learnloop-tauri/src/components/GoalCard.tsx) |
-| Source lines | 126 |
+| Source lines | 121 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,21 +54,20 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function goalStanding(goal: GoalDto): string | null` — function, line 21
-- `export function goalDate(goal: GoalDto): string | null` — function, line 30
-- `export function GoalCard(` — function, line 57
+- `export function goalStanding(goal: GoalDto): string | null` — function, line 16
+- `export function goalDate(goal: GoalDto): string | null` — function, line 25
+- `export function GoalCard(` — function, line 52
 
 ## Internal implementation anchors
 
-- `const STANDING_WORDS: Record<string, string> =` — const, line 14
-- `const report = goal.report` — const, line 22
-- `const attainment = report.attainmentFraction ?? report.onTrackFraction ?? null` — const, line 24
-- `const at = Date.parse(goal.dueAt)` — const, line 32
-- `const link: CSSProperties =` — const, line 37
-- `const action: CSSProperties =` — const, line 47
-- `let cancelled = false` — let, line 79
-- `const parts = [goal.title, goalDate(goal), goalStanding(goal)].filter(Boolean)` — const, line 94
-- `const examReady = Boolean(onTakeExam && exam && exam.poolItemCount > 0)` — const, line 95
+- `const report = goal.report` — const, line 17
+- `const attainment = report.attainmentFraction ?? report.onTrackFraction ?? null` — const, line 19
+- `const at = Date.parse(goal.dueAt)` — const, line 27
+- `const link: CSSProperties =` — const, line 32
+- `const action: CSSProperties =` — const, line 42
+- `let cancelled = false` — let, line 74
+- `const parts = [goal.title, goalDate(goal), goalStanding(goal)].filter(Boolean)` — const, line 89
+- `const examReady = Boolean(onTakeExam && exam && exam.poolItemCount > 0)` — const, line 90
 
 ## Who imports or calls it
 
@@ -83,7 +82,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `ExamStatusSnapshot`, `GoalDto`
-- [[Reference/Desktop/TypeScript/components/GoalBanner|src/components/GoalBanner.tsx]] — import-or-re-export; imports `GoalBanner`, `statusOf`
+- [[Reference/Desktop/TypeScript/app/goalWords|src/app/goalWords.ts]] — import-or-re-export; imports `standingOf`
+- [[Reference/Desktop/TypeScript/components/GoalBanner|src/components/GoalBanner.tsx]] — import-or-re-export; imports `GoalBanner`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 
 ### Assets, platform, and third-party dependencies
@@ -100,6 +100,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/components/GoalBanner.plainWords.test.tsx](../../../../../../apps/learnloop-tauri/src/components/GoalBanner.plainWords.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_goals.py](../../../../../../tests/test_sidecar_goals.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_exams.py](../../../../../../tests/test_sidecar_exams.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_goal_projection.py](../../../../../../tests/test_goal_projection.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

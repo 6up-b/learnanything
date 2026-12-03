@@ -43,6 +43,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/app/checkGate|checkGate.tsx]] | `ACTIVE` | Provides `CheckGateState`, `checkGateOf`, `CheckOpenGate` within the desktop's TypeScript/app ownership area. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/app/checkHandoff|checkHandoff.ts]] | `ACTIVE` | Provides `CheckHandoff`, `STOP_AND_TEACH_LABEL`, `TEACH_AFTER_CHECK_LABEL`, `TUTOR_AFTER_CHECK_LABEL` and related exports within the desktop's TypeScript/app ownership area. | 2 | 6 |
 | [[Reference/Desktop/TypeScript/app/dailyPlan|dailyPlan.ts]] | `ACTIVE` | Provides `aboutMinutes`, `minutesPerDay`, `wholeMinutes`, `dailyPlanKey` and related exports within the desktop's TypeScript/app ownership area. | 6 | 11 |
+| [[Reference/Desktop/TypeScript/app/goalWords|goalWords.ts]] | `ACTIVE` | Provides `GoalStanding`, `standingOf`, `wholeDays`, `perDay` and related exports within the desktop's TypeScript/app ownership area. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/app/intentCheck|intentCheck.ts]] | `ACTIVE` | Provides `readerTargetForRestoration` within the desktop's TypeScript/app ownership area. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/app/keyScope|keyScope.ts]] | `ACTIVE` | Provides `keyScope` within the desktop's TypeScript/app ownership area. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/app/keyboard|keyboard.ts]] | `ACTIVE` | Centralizes keyboard-target and shortcut guards shared by desktop interactions. | 0 | 4 |
@@ -54,6 +55,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/app/practiceFeedback|practiceFeedback.ts]] | `ACTIVE` | Provides `simplePracticeFeedback`, `unestablishedRepairCopy`, `Verdict`, `VERDICT_TEXT` and related exports within the desktop's TypeScript/app ownership area. | 2 | 8 |
 | [[Reference/Desktop/TypeScript/app/practiceOffer|practiceOffer.ts]] | `ACTIVE` | Provides `ProposalOrigin`, `PracticeOffer`, `schedulerCandidateForServe`, `planPresentationForServe` and related exports within the desktop's TypeScript/app ownership area. | 0 | 3 |
 | [[Reference/Desktop/TypeScript/app/presentedBlocks|presentedBlocks.ts]] | `ACTIVE` | Provides `presentedBlocks` within the desktop's TypeScript/app ownership area. | 1 | 1 |
+| [[Reference/Desktop/TypeScript/app/progressWords|progressWords.ts]] | `ACTIVE` | Provides `MovedOnYourOwn`, `ProgressSummaryRead`, `ProgressWordsInput`, `ProgressLine` and related exports within the desktop's TypeScript/app ownership area. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/app/readerCheck|readerCheck.ts]] | `ACTIVE` | Provides `ReaderReturn`, `returnsToReader`, `keepReaderReturn`, `readerCheckOffer` within the desktop's TypeScript/app ownership area. | 3 | 2 |
 | [[Reference/Desktop/TypeScript/app/readerWorkbench|readerWorkbench.ts]] | `ACTIVE` | Provides `ReaderWorkbenchOrigin`, `workbenchReturn`, `readerTargetBack`, `sessionAfterWorkbenchSubmit` and related exports within the desktop's TypeScript/app ownership area. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/app/recentVaults|recentVaults.ts]] | `ACTIVE` | Persists and normalizes the renderer's recent-vault list. | 0 | 3 |

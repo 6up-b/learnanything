@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py) |
-| Source lines | 340 |
+| Source lines | 362 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,7 +61,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `model_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 202) — ``(why, why_kind)`` of a block the mixture chose, by the component that drew it.
 - `objective_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 236) — ``(why, why_kind)`` of a block the objective's mix chose (RO4), by the component that drew it: the LLM policy as the mixture's LLM; the numeric policy's estimate (``computed``); staged's rule and the floor as before.
 - `rationale_guard(rationale: str | None, evidence_ids: Sequence[str], card_evidence_ids: Sequence[str] | set[str] | frozenset[str], *, max_sentences: int=3) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 258) — Why the LLM's rationale may not be shown, or None when it may (plan §7 guards).
-- `mixture_details(summary: Mapping[str, Any], *, propensity: Any, decision_ref: str | None) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 287) — The ``details`` line of a block decided under the mixture: plain words, then the receipt.
+- `mixture_details(summary: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 293) — The ``details`` line of a block decided under the mixture, in plain words only.
+- `mixture_workings(summary: Mapping[str, Any], *, propensity: Any, decision_ref: str | None) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 324) — The workings behind :func:`mixture_details`: the pick's chance, the answers cited by reference and the CLI receipt; None when there are none.
 
 ### Module constants
 
@@ -103,6 +104,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `WHY_VERSION`
 - `jargon_in`
 - `mixture_details`
+- `mixture_workings`
 - `model_why`
 - `rationale_guard`
 - `sentence`
@@ -113,7 +115,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_is_ref(label: str) -> bool` ([source](../../../../../../src/learnloop/router/why.py), line 287) — An evidence label that is a stored reference (``attempt:01M7V…``), not words: a reference has no space.
 
 ## Who imports or calls it
 
@@ -123,7 +125,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/daily_plan/objective_chooser|learnloop.daily_plan.objective_chooser]] — imports `module`; statically calls `objective_why`, `rationale_guard`
 - [[Reference/Modules/learnloop/daily_plan/router_chooser|learnloop.daily_plan.router_chooser]] — imports `module`; statically calls `model_why`, `rationale_guard`, `sentence`, `stop_code`
 - [[Reference/Modules/learnloop/daily_plan/staged_frame|learnloop.daily_plan.staged_frame]] — imports `module`; statically calls `sentence`, `stop_code`, `topic_phrase`
-- [[Reference/Modules/learnloop/daily_plan/view|learnloop.daily_plan.view]] — imports `DETAILS_STAGED`, `mixture_details`; statically calls `mixture_details`
+- [[Reference/Modules/learnloop/daily_plan/view|learnloop.daily_plan.view]] — imports `DETAILS_STAGED`, `mixture_details`, `mixture_workings`; statically calls `mixture_details`, `mixture_workings`
 - [[Reference/Modules/learnloop/router_objective/choose|learnloop.router_objective.choose]] — imports `module`; statically calls `objective_why`, `rationale_guard`, `sentence`
 
 ## Dependencies
@@ -172,6 +174,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_why_the_staged_chooser_writes_on_a_plan_is_plain`
   - `test_reason_codes_follow_the_lane_and_its_items`
   - `test_the_deny_list_catches_the_internal_terms`
+  - `test_the_details_carry_no_reference_or_command_and_the_workings_carry_them`
   - `test_the_details_line_is_plain`
   - `test_topic_phrases_name_one_two_or_many_topics`
 

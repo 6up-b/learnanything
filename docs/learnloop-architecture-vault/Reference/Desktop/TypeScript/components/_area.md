@@ -61,8 +61,8 @@ Reusable learner-facing controls and composite interaction surfaces.
 | [[Reference/Desktop/TypeScript/components/DockedAsk|DockedAsk.tsx]] | `ACTIVE` | Provides the reusable `DockedAsk` interaction surface used by one or more desktop workflows. | 1 | 2 |
 | [[Reference/Desktop/TypeScript/components/FacetIdentityPanel|FacetIdentityPanel.tsx]] | `ACTIVE` | Provides the reusable `FacetIdentityPanel` interaction surface used by one or more desktop workflows. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/components/FacetInspector|FacetInspector.tsx]] | `ACTIVE` | Provides the reusable `FacetInspector` interaction surface used by one or more desktop workflows. | 7 | 1 |
-| [[Reference/Desktop/TypeScript/components/GoalBanner|GoalBanner.tsx]] | `ACTIVE` | Provides the reusable `GoalBanner` interaction surface used by one or more desktop workflows. | 8 | 2 |
-| [[Reference/Desktop/TypeScript/components/GoalCard|GoalCard.tsx]] | `ACTIVE` | Provides the reusable `GoalCard` interaction surface used by one or more desktop workflows. | 4 | 1 |
+| [[Reference/Desktop/TypeScript/components/GoalBanner|GoalBanner.tsx]] | `ACTIVE` | Provides the reusable `GoalBanner` interaction surface used by one or more desktop workflows. | 9 | 3 |
+| [[Reference/Desktop/TypeScript/components/GoalCard|GoalCard.tsx]] | `ACTIVE` | Provides the reusable `GoalCard` interaction surface used by one or more desktop workflows. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/components/GoalReviewCard|GoalReviewCard.tsx]] | `ACTIVE` | Provides the reusable `GoalReviewCard` interaction surface used by one or more desktop workflows. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/components/GoalTrajectoryChart|GoalTrajectoryChart.tsx]] | `ACTIVE` | Provides the reusable `GoalTrajectoryChart` interaction surface used by one or more desktop workflows. | 2 | 1 |
 | [[Reference/Desktop/TypeScript/components/GoalWizard|GoalWizard.tsx]] | `ACTIVE` | Provides the reusable `GoalWizard` interaction surface used by one or more desktop workflows. | 4 | 3 |
@@ -87,6 +87,7 @@ Reusable learner-facing controls and composite interaction surfaces.
 | [[Reference/Desktop/TypeScript/components/PlanFallbackOffer|PlanFallbackOffer.tsx]] | `ACTIVE` | Provides the reusable `PlanFallbackOffer` interaction surface used by one or more desktop workflows. | 4 | 1 |
 | [[Reference/Desktop/TypeScript/components/PlanReadingBanner|PlanReadingBanner.tsx]] | `ACTIVE` | Provides the reusable `PlanReadingBanner` interaction surface used by one or more desktop workflows. | 4 | 1 |
 | [[Reference/Desktop/TypeScript/components/ProbeBlockResult|ProbeBlockResult.tsx]] | `ACTIVE` | Provides the reusable `ProbeBlockResult` interaction surface used by one or more desktop workflows. | 8 | 2 |
+| [[Reference/Desktop/TypeScript/components/ProgressWords|ProgressWords.tsx]] | `ACTIVE` | Provides the reusable `ProgressWords` interaction surface used by one or more desktop workflows. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/components/ProvenancePanel|ProvenancePanel.tsx]] | `ACTIVE` | Provides the reusable `ProvenancePanel` interaction surface used by one or more desktop workflows. | 3 | 2 |
 | [[Reference/Desktop/TypeScript/components/QuestionQueue|QuestionQueue.tsx]] | `ACTIVE` | Provides the reusable `QuestionQueue` interaction surface used by one or more desktop workflows. | 7 | 2 |
 | [[Reference/Desktop/TypeScript/components/QuickAddDialog|QuickAddDialog.tsx]] | `ACTIVE` | Provides the reusable `QuickAddDialog` interaction surface used by one or more desktop workflows. | 11 | 3 |
@@ -115,7 +116,7 @@ Reusable learner-facing controls and composite interaction surfaces.
 | [[Reference/Desktop/TypeScript/components/quickAddConsent|quickAddConsent.ts]] | `ACTIVE` | Provides shared `quickAddConsent` state or utility behavior for desktop components. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/components/scrollWithin|scrollWithin.ts]] | `ACTIVE` | Provides shared `scrollWithin` state or utility behavior for desktop components. | 0 | 8 |
 | [[Reference/Desktop/TypeScript/components/sourceTail|sourceTail.ts]] | `ACTIVE` | Provides shared `sourceTail` state or utility behavior for desktop components. | 0 | 3 |
-| [[Reference/Desktop/TypeScript/components/term|term.tsx]] | `ACTIVE` | Provides the reusable `term` interaction surface used by one or more desktop workflows. | 0 | 182 |
+| [[Reference/Desktop/TypeScript/components/term|term.tsx]] | `ACTIVE` | Provides the reusable `term` interaction surface used by one or more desktop workflows. | 0 | 183 |
 | [[Reference/Desktop/TypeScript/components/ui|ui.tsx]] | `ACTIVE` | Provides the reusable `ui` interaction surface used by one or more desktop workflows. | 3 | 23 |
 | [[Reference/Desktop/TypeScript/components/useSourceFileDrop|useSourceFileDrop.ts]] | `ACTIVE` | Provides shared `useSourceFileDrop` state or utility behavior for desktop components. | 1 | 5 |
 

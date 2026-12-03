@@ -661,6 +661,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_resolve_self_tag_weight_only_fires_for_in_set_non_fatal_label`
 - [tests/test_self_grade.py](../../../../../../tests/test_self_grade.py) — direct import
   - `test_practice_item_detail_displays_source_name_instead_of_id`
+- [tests/test_sidecar_goals.py](../../../../../../tests/test_sidecar_goals.py) — direct import
+  - `test_goal_report_names_each_skill_by_its_title_not_its_id`
 - [tests/test_source_refs.py](../../../../../../tests/test_source_refs.py) — direct import
   - `test_file_source_ref_uses_original_imported_filename`
   - `test_youtube_source_ref_uses_title_captured_during_ingest`

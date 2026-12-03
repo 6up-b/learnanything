@@ -65,12 +65,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const hist = valid.filter((p)` — const, line 36
 - `const last = hist[hist.length - 1] ?? valid[valid.length - 1]` — const, line 37
 - `const parts: string[] = []` — const, line 38
-- `let ready = `predicted recall now $` — let, line 43
+- `let ready = `likely to recall $` — let, line 43
 - `const decayPts = valid.filter((p)` — const, line 47
 - `const anyDecay = valid.some((p)` — const, line 48
 - `const dueT = dueAt && !Number.isNaN(Date.parse(dueAt)) ? Date.parse(dueAt) : null` — const, line 49
 - `const end = decayPts[decayPts.length - 1]` — const, line 51
-- `let s = `if nothing is practiced, decay projects $` — let, line 52
+- `let s = `with no more practice, about $` — let, line 52
 - `const valid = series.filter((p)` — const, line 73
 - `const hist = valid .filter((p)` — const, line 74
 - `const decay = valid .filter((p)` — const, line 91
