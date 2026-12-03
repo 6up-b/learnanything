@@ -3064,6 +3064,16 @@ describe("WB3 daily adherence on the simple Today", () => {
     await waitFor(() => expect(props.onBeginSession).toHaveBeenCalledTimes(1));
   });
 
+  it("a first evening's empty day shows the rings but no wrap-up (nothing was done to wrap up)", async () => {
+    const wrapUp = vi.fn(async () => ({ version: 1, today: "2026-10-26", contextLine: "Clean pause point", peakReceipts: [], cliffhangerPrompt: "Handle for tomorrow?" }));
+    apis(dto(emptyPlan()), { adherenceLaunchSurface: vi.fn(async () => SURFACE), adherenceWrapUpSummary: wrapUp });
+    show();
+    expect(await screen.findByTestId("today-adherence-band")).toBeTruthy();
+    await flush();
+    expect(screen.queryByTestId("zero-sigh-wrap-up")).toBeNull();
+    expect(wrapUp).not.toHaveBeenCalled();
+  });
+
   it("below the tag (the surface off) shows nothing of it", async () => {
     apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => ({ ...SURFACE, enabled: false })) });
     show();

@@ -751,8 +751,9 @@ export function TodayPlace({
   const [wrapUpDismissed, setWrapUpDismissed] = useState(false);
   const loadWrapUp = adherence.loadWrapUp;
   useEffect(() => {
-    if (adherenceOn && done) void loadWrapUp(session?.sessionId ?? null);
-  }, [adherenceOn, done, loadWrapUp, session?.sessionId]);
+    // A day that planned nothing (a first evening) has nothing to wrap up.
+    if (adherenceOn && done && !emptyDay) void loadWrapUp(session?.sessionId ?? null);
+  }, [adherenceOn, done, emptyDay, loadWrapUp, session?.sessionId]);
   function startIgnition(step: IgnitionStepData) {
     if (step.kind === "plan_next" && plan && !done && !waiting) {
       void begin();
@@ -1286,7 +1287,7 @@ export function TodayPlace({
                 onOpenFullPlan={() => setList(true)}
               />
             ) : null}
-            {done && !wrapUpDismissed && adherence.wrapUpSummary ? (
+            {done && !emptyDay && !wrapUpDismissed && adherence.wrapUpSummary ? (
               <ZeroSighWrapUp
                 summary={adherence.wrapUpSummary}
                 evergreenRevisit={adherence.surface.evergreenRevisit}
