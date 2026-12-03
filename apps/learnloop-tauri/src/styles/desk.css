@@ -101,6 +101,9 @@
   --purple-text: #5b4a9a;
   --cyan: #1f7f8f;
   --green: #2f7a45;
+  /* The pen's strike red; the shell's #e07e7e is too light to read on paper. */
+  --red: #a83a2b;
+  --wash-red: #f8e4e0;
   --wash-amber: #fbeedc;
   --wash-amber-strong: #f6e2c6;
   --wash-purple: #efeaf9;
