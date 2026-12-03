@@ -376,6 +376,7 @@ def undo_creation(root: Path, repository: Repository, gap: Mapping[str, Any], *,
 def record_belief(
     vault: LoadedVault, repository: Repository, *, text: LearnerText, statement: str,
     matched: Mapping[str, Any] | None, clock: Clock | None = None,
+    capture_id: str | None = None,
 ) -> ActionOutcome:
     """A sighting on the matched entry, or a new holding-pen candidate.
 
@@ -415,12 +416,20 @@ def record_belief(
     candidate_id = new_ulid()
 
     def candidate() -> None:
+        from learnloop.db.stores.input_captures import require
+        from learnloop.db.stores.write_provenance import WriteRecord
+        from learnloop.diagnosis.text_gaps.capture import enabled
         from learnloop.diagnosis.text_gaps.provenance import reading_record
 
         # Diagnosis input provenance: the statement is the reading's, so it
         # records what the reading's writer read.
         with repository.connection() as connection:
-            provenance = reading_record(connection, text)
+            if capture_id is not None:
+                provenance = require(connection, capture_id).record
+            elif enabled(vault):
+                provenance = WriteRecord.incomplete("gap_reading_capture_unrecorded")
+            else:
+                provenance = reading_record(connection, text)
         repository.insert_misconception_candidate(
             id=candidate_id,
             learning_object_id=anchor,
@@ -432,6 +441,7 @@ def record_belief(
             mechanism=None,
             provenance=provenance,
             provenance_writer="gap_reader",
+            provenance_capture_id=capture_id,
             clock=clock,
         )
 

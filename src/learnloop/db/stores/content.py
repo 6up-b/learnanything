@@ -99,7 +99,7 @@ class ContentStoreMixin:
 
     @staticmethod
     def _record_text_provenance(connection: Any, kind: str, record_id: str, text: Any, record: Any,
-                                writer: str, clock: Clock | None) -> None:
+                                writer: str, clock: Clock | None, *, capture_id: str | None = None) -> None:
         """One write-time provenance row for a text this transaction writes
         (diagnosis input provenance), when its writer passed a record."""
 
@@ -108,7 +108,7 @@ class ContentStoreMixin:
         from learnloop.db.stores.write_provenance import record_text_write
 
         record_text_write(connection, kind=kind, record_id=record_id, text=text, writer=writer, record=record,
-                          clock=clock)
+                          clock=clock, capture_id=capture_id)
 
     # --- Today queue invalidation (migration 117) ------------------------------
 

@@ -814,7 +814,7 @@ def _belief(
             **detail, "reason": "ambiguous", "same": [subject.id for subject in same]})
     outcome = actions.record_belief(
         vault, repository, text=text, statement=reading.belief_statement,
-        matched=dict(same[0].scope) if same else None, clock=clock,
+        matched=dict(same[0].scope) if same else None, clock=clock, capture_id=reading.capture_id,
     )
     outcome.detail = {**detail, **outcome.detail}
     return outcome
@@ -897,6 +897,9 @@ def process_learner_text(
     clock: Clock | None = None,
     progress: Mapping[str, Any] | None = None,
     save_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    owner_guard: Callable[[], None] | None = None,
+    capture_owner_id: str | None = None,
+    capture_owner_revision: str = "direct",
 ) -> dict[str, Any] | None:
     """Read, match, act and log one learner text; returns its ledger row.
 
@@ -934,19 +937,34 @@ def process_learner_text(
 
     now_iso = utc_now_iso(clock)
     from learnloop.ai.execution import gate_model_requests
+    from learnloop.diagnosis.text_gaps.capture import scope as capture_scope
 
     # A note's reading runs under its own request gate (Codex review F3): consent,
     # the link and protection are read again before every request and before the
     # row is written.
     gate = NoteGate(root, repository, text) if note else None
-    with budget.receipts(repository, text.subject_key), \
+    with capture_scope(repository, vault, text, owner_guard=owner_guard, owner_id=capture_owner_id,
+                       owner_revision=capture_owner_revision, clock=clock), \
+            budget.receipts(repository, text.subject_key), \
             gate_model_requests(gate) if gate is not None else nullcontext():
         outcome, reading, decider, chooser, kind = _read_and_act(
             root, vault, repository, text, budget=budget, clients=clients, now_iso=now_iso, clock=clock,
             state=state, checkpoint=checkpoint)
+
+    def before_write() -> None:
+        if owner_guard is not None:
+            owner_guard()
+        if reading is not None and reading.capture_id:
+            from learnloop.diagnosis.text_gaps.capture import validate_reference
+
+            validate_reference(repository.connection(), reading.capture_id,
+                               owner_id=capture_owner_id or text.subject_key,
+                               algorithm_version=vault.config.algorithms.algorithm_version)
+        if gate is not None:
+            gate.check("writing the gap")
+
     return _log(root, repository, text, outcome, reading=reading, decider=decider, chooser=chooser, kind=kind,
-                budget=budget, now_iso=now_iso, clock=clock,
-                before_write=(lambda: gate.check("writing the gap")) if gate is not None else None)
+                budget=budget, now_iso=now_iso, clock=clock, before_write=before_write)
 
 
 def _read_and_act(
@@ -965,6 +983,9 @@ def _read_and_act(
     reading, decider, chooser, kind = _decide(
         repository, text, vault, budget=budget, clients=clients, progress=state, checkpoint=checkpoint,
     )
+    from learnloop.diagnosis.text_gaps.capture import validate_reading
+
+    validate_reading(reading)
     resumed = _resume(root, vault, repository, text, budget=budget, clients=clients, now_iso=now_iso,
                       clock=clock, progress=state, checkpoint=checkpoint)
     if resumed is not None:

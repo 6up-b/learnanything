@@ -32,6 +32,7 @@ from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import learner_gaps as store
+from learnloop.db.writer_fence import writing_under
 from learnloop.substrate.passage_spans import write_through_gap
 from learnloop.db.stores import provenance as decision_store
 from learnloop.diagnosis.text_gaps.contract import (
@@ -500,6 +501,10 @@ def calls_today(repository: Repository, *, clock: Clock | None = None) -> int:
         return store.pipeline_calls_since(connection, day)
 
 
+class GapLeaseLost(RuntimeError):
+    """The paid reading belongs to a worker that no longer owns publication."""
+
+
 def process_next_gap_job(
     root: Path,
     repository: Repository,
@@ -591,6 +596,10 @@ def process_next_gap_job(
     if text is None:
         return skip("nothing to read", None)
 
+    def owner_guard() -> None:
+        if not store.holds_job(repository.connection(), job_id, owner=owner, epoch=epoch):
+            raise GapLeaseLost(job_id)
+
     def save_progress(payload: Mapping[str, Any]) -> None:
         payload = dict(payload)
         if "markers" not in payload and text.markers:
@@ -599,11 +608,13 @@ def process_next_gap_job(
             # a retry that reuses that reading keeps them, whatever the text
             # says now.
             payload["markers"] = dict(text.markers)
+        with repository.atomic():
+            owner_guard()
+            if not store.save_job_payload(repository.connection(), job_id, payload, owner=owner, epoch=epoch,
+                                          now=utc_now_iso(clock)):
+                raise GapLeaseLost(job_id)
         progress.clear()
         progress.update(payload)
-        with repository.atomic():
-            store.save_job_payload(repository.connection(), job_id, payload, owner=owner, epoch=epoch,
-                                   now=utc_now_iso(clock))
 
     # A figure prediction's reading runs under the one figure gate (RW5a):
     # before each of its physical requests (the reader, the Decider, any
@@ -619,11 +630,16 @@ def process_next_gap_job(
             # The live path's own per-text budget (as process_learner_text
             # builds it), asking ``cancelled`` before each request it admits.
             budget = TextBudget.for_text(vault, cancelled=cancelled) if cancelled is not None else None
-        with gate_model_requests(figure_gate) if figure_gate is not None else nullcontext():
+        with writing_under(repository.sqlite_path, vault.config.algorithms.algorithm_version), \
+                gate_model_requests(figure_gate) if figure_gate is not None else nullcontext():
             row = process_learner_text(
                 root, repository, text, clients=clients, budget=budget, clock=clock,
-                progress=dict(progress), save_progress=save_progress,
+                progress=dict(progress), save_progress=save_progress, owner_guard=owner_guard,
+                capture_owner_id=job_id, capture_owner_revision=str(epoch),
             )
+    except GapLeaseLost:
+        outcome.state = "lease_lost"
+        return outcome
     except FiguresChanged as exc:
         # Released with its checkpoint, attempt refunded: the next run reads
         # it as main would (switched off, it has nothing to read).

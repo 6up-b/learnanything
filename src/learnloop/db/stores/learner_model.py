@@ -737,6 +737,7 @@ class LearnerModelStoreMixin:
         severity: float = 0.0,
         provenance: Any = None,
         provenance_writer: str = "misconception_candidate",
+        provenance_capture_id: str | None = None,
         clock: Clock | None = None,
     ) -> str:
         """Insert a holding-pen candidate. ``provenance`` records what its
@@ -778,7 +779,7 @@ class LearnerModelStoreMixin:
                 ),
             )
             self._record_text_provenance(connection, "candidate", candidate_id, statement, provenance,
-                                         provenance_writer, clock)
+                                         provenance_writer, clock, capture_id=provenance_capture_id)
             connection.commit()
         return candidate_id
 

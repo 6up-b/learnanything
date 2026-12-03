@@ -1099,6 +1099,9 @@ WB3_ALGORITHM_VERSION = "mvp-0.78"
 # Built on mvp-0.77 under its reserved name while mvp-0.78 landed first; the successor of mvp-0.78.
 REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
 
+# Reserved for capture-backed provenance; the chain must not admit it before all producers and activation exist.
+DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION = "mvp-0.80"
+
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
 # every gate below is "this tag or any later one". A successor appends its tag

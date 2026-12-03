@@ -352,21 +352,37 @@ def stuck_texts(repository: Repository, source: StuckTextSource | None = None) -
 
 def stuck_text_for(
     repository: Repository, attempt_id: str, source: StuckTextSource | None = None,
+    *, connection: Any = None,
 ) -> StuckText | None:
     """One attempt's non-empty stuck text, or None."""
 
     source = source or DEFAULT_STUCK_SOURCE
-    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+    if connection is not None:
         lookup = getattr(source, "stuck_text", None)
         if lookup is not None:
             return lookup(connection, attempt_id)
         return next((row for row in source.stuck_texts(connection) if row.attempt_id == attempt_id), None)
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        return stuck_text_for(repository, attempt_id, source, connection=connection)
 
 
 def stuck_answer_text(
     vault: LoadedVault, repository: Repository, attempt_id: str, source: StuckTextSource | None = None,
 ) -> LearnerText | None:
-    found = stuck_text_for(repository, attempt_id, source)
+    from dataclasses import replace
+
+    from learnloop.db.stores.write_provenance import read_snapshot
+    from learnloop.diagnosis.text_gaps.capture import enabled, reader_fragments
+
+    if not enabled(vault):
+        return _stuck_answer_text(vault, repository, attempt_id, source)
+    with repository.connection() as connection, read_snapshot(connection):
+        text = _stuck_answer_text(vault, repository, attempt_id, source, connection=connection)
+        return replace(text, capture_fragments=reader_fragments(connection, text)) if text is not None else None
+
+
+def _stuck_answer_text(vault, repository, attempt_id, source, *, connection=None):
+    found = stuck_text_for(repository, attempt_id, source, connection=connection)
     if found is None:
         return None
     item = vault.practice_items.get(found.practice_item_id)

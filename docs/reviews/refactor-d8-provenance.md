@@ -1,7 +1,8 @@
 # D8 provenance implementation work — incomplete
 
-2026-12-03. Base and unchanged tip: `bbecc8da7b36e86e635a01c3ac596d70f1bff151`.
-No commits were made; the orchestrator owns staging and commits. This is **not a completed D8 landing**.
+2026-12-03. Part 1 was developed from `bbecc8da7b36e86e635a01c3ac596d70f1bff151`; the orchestrator committed it
+at `4ab79cae2bccd59aab38f8c2ce0bab2bba374844`, the unchanged tip for the part 2 continuation below.
+The worker made no commits; the orchestrator owns staging and commits. This is **not a completed D8 landing**.
 The six owner defaults are accepted. None was reopened or replaced by a switch.
 
 Number reservation on this checkout: successor `mvp-0.80`; capture migration **279**.
@@ -255,3 +256,174 @@ Do not merge this as completed D8.
 Scratch cleanup: the shell rejected a recursive force-delete command before executing it. Inspection showed all
 five scratch directories were empty; `rmdir` removed those specific directories successfully. No permission
 escalation or force-delete workaround was used.
+
+## Part 2 continuation — prepared gap reader, not a completed landing
+
+2026-12-03. Tip remains the committed part 1 identified at the top. No staging or commits were attempted.
+The implementation stopped **within item 1**, after the stuck-answer reader/candidate slice and its worker
+ownership checks. The rest of item 1 and items 2–6 remain implementation work; they are not blocked by the
+sandbox. Do not install the successor based on these results.
+
+### Built per requested item
+
+| Item | Status | Built in this continuation | Remaining |
+|---|---|---|---|
+| 1. Producers | Partly | Prepared stuck-answer source/reader adapter, common capture before the reader call, exact operation-prompt comparison, checkpointed capture reference on both kind routes, candidate reference in the output transaction, job ownership checks and retained writer binding | Inline/snapshot diagnosis; grade/regrade and joint/offline C4; prerequisite drafter and its file publication; deterministic copies/materialization; full source/question/item revision inventory; physical transport corrections/wrappers and snapshot selection |
+| 2. Successor/release | Not done | Reserved the single algorithm constant, using the allocation already recorded above | Chain entry, upgrade/test rows, capture-backed release and mandatory-output schema enforcement. The constant is deliberately absent from the chain; latest/defaults did not move |
+| 3. Activation/history | Partly, inherited only | No additional implementation | Complete/partial/missing receipt certification matrix, original titles/replaced contracts/nested C4, custom reconstruction-then-projection activation and crash recovery. Part 1 still labels every historical write incomplete |
+| 4. Integrity/rebuild | Partly, inherited only | Re-ran the existing explicit-reference rebuild guards | Doctor; detection of missing mandatory but unbound successor outputs; exceptional causal interpretation/raw-write branches; live repair workflow |
+| 5. Payloads/EP2 | Partly, inherited only | No additional implementation | Dispatch/receipt/export linkage and EP2 packet reference. The helper remains insufficient: no second ledger was introduced |
+| 6. Matrix | Partly | Real worker checkpoint/retry on both kind routes; reclaimed lease at two points; worker straddling a fence advance; cross-job capture rejection; capture-persistence failure; output transaction rollback and retry; predecessor guard/default/identity checks | Full design matrix, especially actual successor release, transport corrections, drafter reuse, F3 barriers/cycles, snapshot parity, activation/recovery, numerical/shadow acceptance and size/latency measurements |
+
+### What the prepared adapter does
+
+- `text_gaps/capture.py` delegates persistence/rendering to `capture_context`. The source takes the stuck-answer
+  payload, original answer closure and expanded grading stamps in one read snapshot. The source's loaded topic
+  names become `NamedFragment` values; rendering consumes those exact values. Item prompts, answer text and names
+  retain their own source identities and value hashes. Unknown answer contracts get an explicit incomplete reason.
+- `read_text` dispatches the returned operation prompt. `GapReading` serializes its capture id only when one exists,
+  so old checkpoint JSON does not gain a null field. Both the ordinary chooser and Tier-1 use this function. A retry
+  reuses the checkpoint's capture without calling `reading_record` or paying for another reading.
+- Candidate insertion passes the reference into the existing text-write store. A failure after the provenance
+  insertion rolls back both candidate and gap while retaining the pre-dispatch capture and reading checkpoint.
+  Reference validation checks the logical job, purpose and loaded algorithm before actions and again inside
+  publication. Earlier lease epochs of the same job remain reusable; another job's capture is refused.
+- The real worker now checks ownership inside checkpoint and publication transactions. It returns `lease_lost`
+  without publishing when another worker reclaims the lease. Its pipeline stays bound to the tag it originally
+  loaded even if another load happens during the provider call; writer-fence refusal propagates.
+- Unaccounted reader sources produce an explicitly incomplete capture. This is not full source coverage.
+  Missing captures on old externally supplied readings produce an incomplete candidate record in the prepared
+  branch; the mandatory-successor-output policy still needs to decide/implement the appropriate live repair door.
+
+### Judgments and deviations to read first
+
+1. **No successor is active.** The prepared adapter's predicate uses the reserved constant and `successors_from`
+   only when the constant is in the chain. It is false for every currently admitted vault. The new worker tests
+   substitute that predicate to exercise the adapter at the existing tag; they are not successor activation or
+   release tests. No public setting or kill switch was added.
+2. Lease and stale-writer corrections apply to current tags too: they restore the existing worker contract that a
+   reclaimed worker publishes nothing. This is an intentional behavior correction, not a no-behavior-change claim.
+   Prerequisite content files are still written earlier in the action path; their transactional/ownership work is
+   outstanding and is not covered by the candidate/gap assertions.
+3. The prompt proof covers the exact bytes handed to `execute_structured_operation`. It does **not** establish
+   final physical requests, provider wrappers, schema repairs, nested correction calls or snapshot file bytes.
+   Those must return through the common boundary before activation. The producer inventory is not clean yet.
+4. `validate_reference` refuses a checkpoint captured under another algorithm; there is no automatic stale-checkpoint
+   live repair/re-read implementation yet. This must be completed with the upgrade-straddling retry matrix.
+5. No claim is made that the six requested items, or even all of item 1, are complete. The design's historical
+   certification and EP2 requirements have not been weakened or replaced; they remain open. This continuation did
+   not reach the requested completion scope.
+
+### Fail-first evidence and assertion policy
+
+All pytest commands below used the isolated environment documented in part 1 and
+`python -m pytest -q -n 1 -p no:cacheprovider`, one pytest command at a time.
+
+| Explicit selection | Before implementation | Failure |
+|---|---|---|
+| `tests/test_gap_capture_publication.py` (original two parameters) | `2 failed in 2.29s` | Both a lease lost during the reader call and a lease lost just before publication still committed a gap |
+| `tests/test_gap_reader_capture.py` (initial adapter tests) | `1 error in 0.86s` | The adapter module did not exist |
+| `tests/test_gap_reader_capture.py tests/test_gap_capture_publication.py` (cross-job check added) | `1 failed, 5 passed in 2.38s` | A transplanted checkpoint completed under another job |
+
+The stale-writer test was added after the worker scope fix; it is a regression check, not an independently observed
+fail-first result. The capture-persistence and publication-rollback tests were also added after the basic adapter.
+One initial invocation of the original two-parameter publication file did not retain its asynchronous tool result;
+its outcome is unknown and is not counted as evidence. The recorded fail-first invocation above supplies the result.
+No killed run was observed.
+
+No existing assertion or xfail changed. All assertions added here check publication, retained inputs, actual prompt
+bytes, ownership, rollback or paid-call reuse. The original predecessor F2/F3 characterizations and strict release
+xfails remain. No identity/default pin was regenerated or changed.
+
+### Commands and results
+
+The following are the exact selections after the common pytest prefix above. Counts overlap; do not sum them as
+unique tests. The final new tests number nine (six reader cases, including the two route parameters, and three
+publication cases).
+
+```sh
+tests/test_gap_capture_publication.py tests/test_learner_text_gaps_rereview.py
+```
+
+`21 passed in 4.25s` after the ownership fix.
+
+```sh
+tests/test_gap_reader_capture.py tests/test_gap_capture_publication.py tests/test_learner_text_gaps_rereview.py
+```
+
+`23 passed in 4.44s` after the initial reader integration.
+
+```sh
+tests/test_identity_pins.py
+```
+
+`371 passed in 16.99s`; no identity moved.
+
+```sh
+tests/test_gap_reader_capture.py tests/test_gap_capture_publication.py tests/test_learner_text_gaps.py tests/test_learner_text_gaps_review.py tests/test_learner_text_gaps_rereview.py
+```
+
+`85 passed in 10.13s` after the cross-job reference check.
+
+```sh
+tests/test_gap_reader_capture.py tests/test_gap_capture_publication.py tests/test_input_capture_context.py tests/test_input_capture_store.py tests/test_input_capture_rebuild.py tests/test_effective_defaults_golden.py tests/test_architecture.py tests/test_test_layout.py
+```
+
+`61 passed in 47.81s` before the final publication-rollback case was added.
+
+```sh
+tests/test_gap_reader_capture.py tests/test_gap_capture_publication.py tests/test_learner_text_gaps_flow.py tests/test_learner_text_gaps_composition.py tests/test_identity_pins.py tests/test_effective_defaults_golden.py tests/test_writer_fence_scopes.py tests/test_diagnosis_input_provenance_landing.py::test_off_f2_a_belief_from_a_renamed_generated_topic_is_withheld tests/test_diagnosis_input_provenance_landing.py::test_on_f2_a_belief_from_a_renamed_generated_topic_is_withheld tests/test_diagnosis_input_provenance_landing.py::test_off_f3_a_summary_over_a_regraded_c4_history_attempt_is_withheld tests/test_diagnosis_input_provenance_landing.py::test_on_f3_a_summary_over_a_regraded_c4_history_attempt_is_withheld
+```
+
+Final result: `429 passed, 2 xfailed in 71.73s (0:01:11)`. The xfails are the unchanged predecessor release defects.
+This includes all nine new cases, identity/default checks and the worker-scope checks.
+
+`lint-imports --no-cache`: `Contracts: 55 kept, 0 broken.`
+
+```sh
+ruff check src/learnloop/algorithm_versions.py src/learnloop/db/stores/content.py src/learnloop/db/stores/learner_model.py src/learnloop/diagnosis/text_gaps/actions.py src/learnloop/diagnosis/text_gaps/capture.py src/learnloop/diagnosis/text_gaps/contract.py src/learnloop/diagnosis/text_gaps/jobs.py src/learnloop/diagnosis/text_gaps/judges.py src/learnloop/diagnosis/text_gaps/pipeline.py src/learnloop/diagnosis/text_gaps/sources.py tests/test_gap_capture_publication.py tests/test_gap_reader_capture.py
+```
+
+Final result: `All checks passed!` The lint commands also used the isolated environment. `git diff --check` passed.
+
+### Not run and the exact stopping point
+
+- Resume item 1 with the prerequisite drafter and its checkpoint/file publication, then inline/snapshot diagnosis,
+  grading/regrading/joint/offline C4 and deterministic copies. Finish full revision/transport/selection handling
+  before any successor chain or release change. Then perform items 2–6 as listed above.
+- No new tests used the stale migration-head fixture. It remains untouched. The fixture must be rebuilt by the
+  orchestrator before `test_migrations.py::test_repository_carries_a_fixture_at_the_current_migration_head`,
+  `test_attempt_application_order_migration.py::test_it_adds_the_table_and_changes_nothing_else`, and the six
+  `test_rebuild_orchestrator.py` cases named in part 1 can be accepted. Their assertions were not relaxed.
+- Socket/browser/bubblewrap-dependent tests are **not runnable here**. The MCP transport tests were not run.
+  No live model, owner-vault, source-copy shadow acceptance or performance census was run.
+- No new migration, fixture, generated reference, CLAUDE.md, golden or identity-pin edit. No new upgrade test row,
+  full upgrade walk, doctor or EP2 verification. No claim of numerical equivalence across the unbuilt successor.
+
+### Changed and new files, grouped for the orchestrator
+
+Prepared reader/candidate capture (no activation):
+
+- `src/learnloop/algorithm_versions.py` — reserved constant only.
+- `src/learnloop/diagnosis/text_gaps/capture.py` — new adapter, scoped owner and reference validation.
+- `src/learnloop/diagnosis/text_gaps/contract.py` — source fragments and optional checkpoint capture reference.
+- `src/learnloop/diagnosis/text_gaps/sources.py` — source-snapshot preparation for stuck answers.
+- `src/learnloop/diagnosis/text_gaps/judges.py` — reader dispatches the boundary's returned prompt.
+- `src/learnloop/diagnosis/text_gaps/actions.py` — candidate consumes the reading's frozen reference.
+- `src/learnloop/diagnosis/text_gaps/pipeline.py` — adapter scope, checkpoint handoff and publication validation.
+- `src/learnloop/db/stores/content.py`, `src/learnloop/db/stores/learner_model.py` — carry the reference into the
+  existing text-write row.
+- `tests/test_gap_reader_capture.py` — new real-worker capture/retry/rollback tests.
+
+Worker ownership correction:
+
+- `src/learnloop/diagnosis/text_gaps/jobs.py` — checkpoint ownership, publication callback and loaded-tag scope;
+  the pipeline file above carries the callback into the transaction.
+- `tests/test_gap_capture_publication.py` — new real lease and stale-worker regressions.
+
+Record and ledger:
+
+- `docs/reviews/refactor-d8-provenance.md`, `docs/reviews/refactor-bug-ledger.md`.
+
+Final cleanup: all four isolated scratch subdirectories were empty and were removed with `rmdir`, followed by
+their parent. The final diff check passed, and the tip still matches the part 1 commit above.

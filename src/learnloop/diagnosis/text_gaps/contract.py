@@ -140,6 +140,7 @@ class GapReading:
     #: Diagnosis readings: the diagnoser's own picks (validated refs).
     prerequisite_refs: tuple[str, ...] = ()
     registry_match: Mapping[str, Any] | None = None
+    capture_id: str | None = None
 
     @classmethod
     def from_gap(cls, gap: LearnerGap | Mapping[str, Any], **extra: Any) -> "GapReading":
@@ -169,6 +170,7 @@ class GapReading:
             "prompt_version": self.prompt_version, "status": self.status,
             "prerequisite_refs": list(self.prerequisite_refs),
             "registry_match": dict(self.registry_match) if self.registry_match is not None else None,
+            **({"capture_id": self.capture_id} if self.capture_id is not None else {}),
         }
 
     @classmethod
@@ -180,6 +182,7 @@ class GapReading:
             prompt_version=str(data.get("prompt_version") or ""), status=str(data.get("status") or "ok"),
             prerequisite_refs=tuple(str(ref) for ref in data.get("prerequisite_refs") or ()),
             registry_match=dict(data["registry_match"]) if data.get("registry_match") is not None else None,
+            capture_id=data.get("capture_id"),
         )
 
     def names(self, kind: str) -> bool:
@@ -222,6 +225,7 @@ class LearnerText:
     #: What the Decider and the stuck-text reader see besides the text (the
     #: item's prompt, the LO title, a note title). Never an answer key.
     context: Mapping[str, Any] = field(default_factory=dict)
+    capture_fragments: tuple[Any, ...] = ()
     #: Facts about what the text carried when it was built, recorded on its
     #: job when the reading is done and never sent to a model (Reader RW5a
     #: fix round 3: whether a figure prediction's reading read its "what

@@ -365,11 +365,13 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
     """One isolated call naming the gap in a stuck answer; ``failed`` on refusal or error."""
 
     from learnloop.ai.spend import SpendLimitExceeded
+    from learnloop.diagnosis.text_gaps.capture import reader_request
 
     model = producer_label(client)
     route = READER_ROUTE
     budget.register_llm(route, client)
-    prompt = reader_prompt(text)
+    captured = reader_request(text)
+    prompt = captured.request if captured is not None else reader_prompt(text)
     version = reader_version(text)
     try:
         with budget.request(route, READER_PURPOSE, input_tokens=estimate_tokens(prompt)):
@@ -380,7 +382,8 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
         return GapReading("none", judge="llm", judge_model=model, prompt_version=version, status="refused")
     except Exception:  # noqa: BLE001 - a failed reading falls back to the grounded rule
         return GapReading("none", judge="llm", judge_model=model, prompt_version=version, status="failed")
-    return GapReading.from_gap(gap, judge="llm", judge_model=model, prompt_version=version)
+    return GapReading.from_gap(gap, judge="llm", judge_model=model, prompt_version=version,
+                               capture_id=captured.capture_id if captured is not None else None)
 
 
 # -- "is it needed for this item?" ---------------------------------------------------------
