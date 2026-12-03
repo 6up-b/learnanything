@@ -89,7 +89,7 @@ None found by exact static reference scan.
 
 ### Direct SQL writers
 
-- `src/learnloop/scheduling/kinship_feature.py`
+None found by exact static reference scan.
 
 ### Upstream callers of the repository access surface
 
@@ -100,7 +100,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
-No table-specific test contains the table name or a detected repository method call. The schema/role invariants are still pinned by `tests/test_migrations.py` and `tests/test_table_roles.py`.
+- `tests/test_open_world_gate.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

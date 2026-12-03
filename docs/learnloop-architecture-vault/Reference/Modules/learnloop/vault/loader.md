@@ -2026,7 +2026,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_second_build_appends_only_its_own_chapter`
 - [tests/test_keep_local_retired.py](../../../../../../tests/test_keep_local_retired.py) — direct import
   - `test_a_book_carrying_the_retired_choice_gets_its_questions_built`
-- [tests/test_kinship_feature.py](../../../../../../tests/test_kinship_feature.py) — direct import
 - [tests/test_km2_sim_gates.py](../../../../../../tests/test_km2_sim_gates.py) — direct import
 - [tests/test_km2_write_path.py](../../../../../../tests/test_km2_write_path.py) — direct import
   - `test_rebuild_uses_presented_contract_after_live_target_change`

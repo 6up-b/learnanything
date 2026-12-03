@@ -80,8 +80,6 @@ The authoritative system-level explanation remains in [[Learning System]], [[Con
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/cli/registry|learnloop.cli.registry]] — imports `module`; statically calls `link_coverage_certificate`, `promote`, `promotion_evidence_from_certificate`, `store_certificate`
-- [[Reference/Modules/learnloop/scheduling/kinship_feature|learnloop.scheduling.kinship_feature]] — imports `module`; statically calls `promote`, `promotion_evidence_from_sweep_report`
-- [[Reference/Modules/learnloop/scheduling/shadow_components|learnloop.scheduling.shadow_components]] — imports `module`; statically calls `PromotionEvidence`, `store_promotion_evidence`
 - [[Reference/Modules/learnloop/sim/certify|learnloop.sim.certify]] — imports `Certificate`, `certificate_from_sweep_report`; statically calls `certificate_from_sweep_report`
 
 ## Dependencies
@@ -104,7 +102,7 @@ Use this module in context through:
 
 - [[Rebuild and Shadow Compare]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/registry|learnloop.cli.registry]], [[Reference/Modules/learnloop/scheduling/kinship_feature|learnloop.scheduling.kinship_feature]], [[Reference/Modules/learnloop/scheduling/shadow_components|learnloop.scheduling.shadow_components]], [[Reference/Modules/learnloop/sim/certify|learnloop.sim.certify]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/registry|learnloop.cli.registry]], [[Reference/Modules/learnloop/sim/certify|learnloop.sim.certify]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

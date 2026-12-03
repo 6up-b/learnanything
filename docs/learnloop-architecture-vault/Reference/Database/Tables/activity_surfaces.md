@@ -140,7 +140,6 @@ Indexes and uniqueness:
 - `tests/test_contamination_report.py`
 - `tests/test_familiarity.py`
 - `tests/test_item_authoring.py`
-- `tests/test_kinship_feature.py`
 - `tests/test_laddered_stems.py`
 - `tests/test_library_ask_review.py`
 - `tests/test_p2_leakage_suite.py`

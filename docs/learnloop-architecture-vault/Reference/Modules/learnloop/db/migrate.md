@@ -191,6 +191,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_deliverable_curriculum_migration.py](../../../../../../tests/test_deliverable_curriculum_migration.py) — direct import
   - `test_228_is_c0bs_migration_classified_with_no_derived_table`
 - [tests/test_depth_transition.py](../../../../../../tests/test_depth_transition.py) — direct import
+- [tests/test_drop_dead_table_remainder_migration.py](../../../../../../tests/test_drop_dead_table_remainder_migration.py) — direct import
+  - `test_a_row_in_any_family_table_refuses_the_upgrade_and_leaves_the_file_byte_identical`
+  - `test_an_empty_family_is_dropped_and_nothing_else_changes`
+  - `test_an_older_database_with_a_row_is_refused_before_any_earlier_migration_applies`
+  - `test_the_head_fixture_holds_it_in_rollback_mode_without_the_tables`
 - [tests/test_drop_dead_tables_migration.py](../../../../../../tests/test_drop_dead_tables_migration.py) — direct import
   - `test_a_row_in_any_family_table_refuses_the_upgrade_and_leaves_the_file_byte_identical`
   - `test_an_empty_family_is_dropped_and_nothing_else_changes`

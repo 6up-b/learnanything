@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py) |
-| Source lines | 308 |
+| Source lines | 198 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `EVALUATION` |
@@ -56,31 +56,25 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 65)
-  - `as_map(self) -> dict[str, float]` (line 71; public)
-- `predict_components(candidate: Any, *, goal_weight: float=1.0) -> ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 79) — Deterministic pre-administration predictions for one candidate.
-- `record_shadow_predictions(repository: Repository, *, decision_id: str | None, snapshot_hash: str, predictions: ComponentPredictions, model_version: str='shadow_components_v0', clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 101) — Log each predictive component + the composed selector as ZERO-authority shadow predictions.
-- `class PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 137)
-  - `__bool__(self) -> bool` (line 142; internal)
-- `promote_component(repository: Repository, *, component: str, report: Any, incumbent_log_loss: float, margin: float=COMPONENT_PROMOTION_MARGIN, clock: Clock | None=None) -> PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 146) — Consider one predictive component for promotion.
-- `promote_action_chooser(*_args: Any, **_kwargs: Any) -> PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 212) — STRUCTURAL GUARD (U-025 §7.4).
-- `component_events(repository: Repository, component: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 242)
-- `open_composed_selector_horizon(repository: Repository, *, horizon_days: int=COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 257) — Register (idempotent) the time-box after which unpromoted composed-selector telemetry retires.
-- `retire_expired_telemetry(repository: Repository, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 285) — Retire any open composed-selector horizon whose ``retires_at`` has passed.
+- `class ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 51)
+  - `as_map(self) -> dict[str, float]` (line 57; public)
+- `predict_components(candidate: Any, *, goal_weight: float=1.0) -> ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 65) — Deterministic pre-administration predictions for one candidate.
+- `record_shadow_predictions(repository: Repository, *, decision_id: str | None, snapshot_hash: str, predictions: ComponentPredictions, model_version: str='shadow_components_v0', clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 87) — Log each predictive component + the composed selector as ZERO-authority shadow predictions.
+- `class PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 123)
+  - `__bool__(self) -> bool` (line 128; internal)
+- `promote_action_chooser(*_args: Any, **_kwargs: Any) -> PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 132) — STRUCTURAL GUARD (U-025 §7.4).
+- `open_composed_selector_horizon(repository: Repository, *, horizon_days: int=COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 147) — Register (idempotent) the time-box after which unpromoted composed-selector telemetry retires.
+- `retire_expired_telemetry(repository: Repository, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 175) — Retire any open composed-selector horizon whose ``retires_at`` has passed.
 
 ### Module constants
 
-- `PREDICTIVE_COMPONENTS` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 37)
-- `MONOLITHIC_CHOOSER_PROMOTABLE` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 45)
-- `COMPONENT_PROMOTION_MARGIN` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 49)
-- `COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 53)
-- `PROMOTION_EVIDENCE_PATH` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 56)
+- `MONOLITHIC_CHOOSER_PROMOTABLE` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 35)
+- `COMPONENT_PROMOTION_MARGIN` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 38)
+- `COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 42)
 
 ## Internal implementation anchors
 
-- `_margin_value_hash(margin: float) -> str` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 206)
-- `_append_component_event(repository: Repository, component: str, kind: str, detail: Mapping[str, Any], evidence_id: str | None, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 222)
-- `_parse(iso: str) -> datetime` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 307)
+- `_parse(iso: str) -> datetime` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 197)
 
 ## Who imports or calls it
 
@@ -96,9 +90,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
-- [[Reference/Modules/learnloop/params/sensitivity_certificates|learnloop.params.sensitivity_certificates]] — imports `module`; calls `PromotionEvidence`, `store_promotion_evidence`
 - [[Reference/Modules/learnloop/scheduling/controller_store|learnloop.scheduling.controller_store]] — imports `module`; calls `persist_shadow_prediction`
-- [[Reference/Modules/learnloop/substrate/activities|learnloop.substrate.activities]] — imports `canonical_hash`; calls `canonical_hash`
 
 ### Platform and third-party dependencies
 
@@ -116,9 +108,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_shadow_components.py](../../../../../../tests/test_shadow_components.py) — direct import
-  - `test_component_promotion_emits_u022_evidence_and_feeds_inputs_only`
-  - `test_component_promotion_refuses_when_not_beating_incumbent`
-  - `test_component_promotion_refuses_without_enough_evidence`
   - `test_composed_selector_telemetry_is_time_boxed`
   - `test_monolithic_action_chooser_has_no_promotion_path`
   - `test_monolithic_action_chooser_refuses_even_a_wide_margin_report`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/controller_store.py](../../../../../../src/learnloop/scheduling/controller_store.py) |
-| Source lines | 459 |
+| Source lines | 397 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -69,9 +69,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `shadow_predictions_for_decision(repository: Repository, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 330)
 - `persist_experiment_assignment(repository: Repository, *, experiment_id: str, decision_id: str | None, unit_kind: str, unit_id: str | None, variant: str, propensity: float, seed: str, draw: float | None, epsilon_margin: float | None, near_equivalent: bool, design: str, grade: str, candidate_refs: Any=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 348) — Write one randomization assignment with its true propensity (§9.3).
 - `assignments_for_experiment(repository: Repository, experiment_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 388)
-- `open_outcome_window(repository: Repository, *, decision_id: str | None, assignment_id: str | None, candidate_ref: str | None, commitment_id: str | None, card_ref: str | None, anchor_kind: str, anchor_ref: str | None, due_at: str | None, hypothesis_grade: bool, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 405)
-- `resolve_outcome_window(repository: Repository, window_id: str, *, outcome: Mapping[str, Any], status: str='resolved', clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 437)
-- `outcome_window_row(repository: Repository, window_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 454)
 
 ## Internal implementation anchors
 
@@ -83,7 +80,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/scheduling/controller_snapshot|learnloop.scheduling.controller_snapshot]] — imports `module`; statically calls `bulk_commitment_rows`, `bulk_exposure_events`, `upsert_snapshot`
-- [[Reference/Modules/learnloop/scheduling/randomization_layer|learnloop.scheduling.randomization_layer]] — imports `module`; statically calls `open_outcome_window`, `persist_experiment_assignment`
+- [[Reference/Modules/learnloop/scheduling/randomization_layer|learnloop.scheduling.randomization_layer]] — imports `module`; statically calls `persist_experiment_assignment`
 - [[Reference/Modules/learnloop/scheduling/shadow_components|learnloop.scheduling.shadow_components]] — imports `module`; statically calls `persist_shadow_prediction`
 - [[Reference/Modules/learnloop/scheduling/staged_policy|learnloop.scheduling.staged_policy]] — imports `module`; statically calls `append_block_event`, `create_attention_block`, `decision_by_receipt_key`, `persist_decision`, `persist_shadow_prediction`
 
@@ -120,7 +117,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_epsilon_tiebreak_is_inert_when_not_near_equivalent`
   - `test_epsilon_tiebreak_randomizes_near_equivalents_with_logged_propensity`
   - `test_micro_randomize_only_on_reversible`
-  - `test_outcome_window_anchored_to_next_spaced_cold_review`
 - [tests/test_staged_policy.py](../../../../../../tests/test_staged_policy.py) — direct import
   - `test_decision_persists_snapshot_decision_candidates_and_block`
   - `test_legacy_comparator_is_logged_but_not_authority`
