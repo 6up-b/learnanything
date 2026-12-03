@@ -1432,6 +1432,63 @@ verified against the code and fixed with a fail-first test (record `docs/reviews
   check asking it of `t` with key `2t`) passes the lexical stand-in. It cannot decide paraphrase; no tuned number
   was added. `uncertain` stays strict and every uncertain or missing check is visible (TE6-N3); the Decider's reveal
   judgment closes it when it lands.
+
+### TE6 review round 4: the published check (2026-12-03)
+
+Found by the Codex Astra verify review of TE6 at `88b7636f76` ("do not land", D1-D10); the orchestrator's rulings
+decided which are fixed. Each fixed row's test failed before its fix (record, "Review round 4").
+
+- **TE6-D1 (accepted, not fixed; owner's call).** The Library's raw SQLite browser (`sqlite_table`, `sqlite_exec`)
+  reads `lesson_delayed_sealed.sealed_json` before the date. Accepted under the proportionate protection bar: a
+  learner who opens the raw database browser is going out of their way to spoil their own check, as every ordinary
+  item's key is a readable vault file. The browser lists every table from `sqlite_master` (not a curated list), so
+  leaving the table out would need new machinery: nothing changed.
+- **TE6-D2 (accepted, not fixed; owner's call).** The dataset export's `snapshot.sqlite` carries the seal, as every
+  backup carries the database. Accepted under the same bar (unpacking an export's snapshot); the rendered files carry
+  nothing (the walk scans them).
+- **TE6-D7 (accepted, not fixed; owner's call).** The seal's open `digests_json` holds unsalted hashes, so a
+  low-entropy key (`125`, `0.25`) can be recovered by enumeration. Accepted under the same bar (brute-forcing a hash).
+- **TE6-D3 (fixed).** An author's criterion ids and surface suffix (which can name the answer) were copied into the
+  ordinary `admitted` event and the seal's open index. Fix: the job renames them before admission (`c1`, `c2`...;
+  a job-hash surface family); the event keeps the count. Test: `test_teacher_te6_opaque_metadata.py`.
+- **TE6-D4 (fixed; the blocker).** From its serve to its answer the check is an ordinary item file, and tutor Q&A
+  (practice and feedback context, a bound Reader ask, the opening) sent its stem, key and rubric; AD's protection
+  was exam-only, so its audit, forecasts and serve inputs could read it; hints, the explanation, the printed copy,
+  teach-back and figures took it by id. Fix: one decision (`followup_serve.delayed_access`) at three places: tutor
+  Q&A refuses before building any context (`tutor_qa.refuse_withheld_check`), AD's predicate adds
+  `content_withheld_ids` (its tables classified PREDICATE), and every sidecar method that takes an item id is
+  refused a withheld check before its handler unless reviewed open (`registry.method` wraps it;
+  `delayed_check_doors.DELAYED_CHECK_OPEN_METHODS`). Matrix: `AD` for `6.delayed-published` and `6.delayed-served` S -> W.
+  Tests: `test_teacher_te6_published_doors.py`, the three-state walk.
+- **TE6-D5 (fixed).** An edited answer sent after the check's own key was shown, but after the display's routine
+  coverage lapsed, was persisted cold; a recorded `exposed` was not honoured at the answer. Fix: any reveal on the
+  check's own item since the commitment counts with no lapse (only the exact frozen submission's own disclosure is
+  exempt); a recorded `exposed` is terminal in the answer's transaction. Tests in
+  `test_teacher_te6_retry_and_exposure.py`.
+- **TE6-D6 (fixed).** The serve step read the check before its claim and wrote `served` over an exposure the worker
+  recorded meanwhile; a lost file could be repaired after one. Fix: the claim reloads lifecycle, withdrawal and
+  exposure in its transaction; the file step reloads them and writes under the lock. Tests in
+  `test_teacher_te6_publication.py`.
+- **TE6-D8 (fixed).** A sealed check whose LO left the vault raised in the serve step on every build, aborting
+  Today. Fix: checked before the claim; recorded `missing` (`content_gone`, worded in the lesson view), withdrawn if
+  already served; one check's failure is logged by id and kind and never stops the build. Tests in
+  `test_teacher_te6_publication.py`.
+- **TE6-D9 (fixed).** A malformed author answer's validation error, chained under `AIInvalidOutput`, quoted the
+  draft into the worker's logged traceback. Fix: the job raises `AuthorFailed(kind)` outside the handler; the worker
+  records the kind. Test: `test_teacher_te6_author_failures.py` (log capture at DEBUG over every logger).
+- **TE6-D10 (fixed; test).** The walk tracked success by method name across origins, had no positive control for
+  AD (whose audit never reached its unpriced recording model), counted MCP errors as answers and walked one state.
+  Fix: `test_teacher_te6_delayed_check_walk.py` (three states, per case and origin, controls for both model paths).
+  Run against the source before TE6-D4, it found the tutor's and AD's prompts and, through the tutor's question, an
+  assessment contract snapshot holding the check in the export's `assessment_contract_versions.jsonl`.
+- **TE6-D4b (open; deadline: the orchestrator's scope decision, before TE6 lands).** Found by the three-state walk:
+  the daily plan's item rows (`daily_plan.view._item_row`, `prompt_preview`) show a published, unopened check's
+  question (not its key or rubric) on the desktop and the phone, before its own door opens it; the TUI's Today
+  (`tui/screens/today.py`) builds the same preview. Not fixed: it is a list reader, not a door the shared decision
+  covers, and covering it means one more per-reader condition (the orchestrator's stop rule). Under the
+  proportionate bar the harm is low (the question the learner is about to be asked, no key). Fail-first:
+  `test_the_plan_does_not_preview_a_published_checks_question` (strict xfail).
+
 ## Reader workbench v3 visual comparison and persona walk (2026-12-02)
 
 Found by the visual comparison and persona walks of workbench v3 (record

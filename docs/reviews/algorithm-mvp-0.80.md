@@ -30,7 +30,14 @@ projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migrat
 - **Exposure** (`attempts.delayed_check_exposure.topic_exposure`): from the commitment; while the committing lesson
   is open, the other reveals on the item or the LO summed over the window against the house threshold; the answer's
   own self-grade disclosure (its exact frozen trace) never counts; a reading as of an instant sees only answers known
-  by then.
+  by then. Any other reveal on the check's own item since the commitment exposes it, with no routine-display coverage
+  lapse and no threshold; an `exposed` already recorded is terminal in the answer's transaction (review round 4,
+  TE6-D5). A sealed check the vault can no longer hold at its serve is `missing` with `content_gone` (TE6-D8).
+- **Stored names** (review round 4, TE6-D3): a generated check's criteria are `c1`, `c2`... in the author's order and
+  its surface family `followup_<template>_delayed_<job hash>`; the `admitted` event's `criteria` is a count.
+- **Model inputs** (TE6-D4): from its serve to its answer a check is withheld from tutor Q&A, from AD's predicate
+  (no audit, forecast or serve inputs) and from every sidecar method that takes an item id but the item door and
+  the steps of answering it.
 - **The lesson-weight fit learns δ_gen**, the generated checks' difficulty offset (prior N(0, 0.5²) on the logit
   scale, basis simulation, centred on no difference; an 81-point grid over ±4 prior sds, numerical resolution). A
   generated check's cold answer is read with δ̂_gen (the posterior mean before it, prequential) added to its

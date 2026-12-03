@@ -349,3 +349,86 @@ The desktop's submit handler end to end for a published check (the attempts path
 the phone host as a running process (its methods are the sidecar registry's, walked in-process with a phone origin).
 The `test_migrations.py` contiguity test fails on this branch alone (278 absent) until 278 lands; the head fixture
 must then be rebuilt once more on main's 278 file, with 279 re-applied.
+
+## Review round 4: the published check (2026-12-03)
+
+The Codex Astra verify review of round 3 (`88b7636f76`, "do not land", D1-D10) was read whole. The orchestrator's
+rulings: the proportionate protection bar applies (block only on realistic learner-visible harm or wrong evidence);
+D1, D2 and D7 are recorded, not fixed; D3-D6 and D8-D10 are fixed, each with a test that failed before its fix (the
+log is kept beside the branch's scratch notes; each row below names its test). Ledger rows TE6-D1 to TE6-D10, and
+TE6-D4b (open).
+
+### Accepted under the proportionate bar (owner's calls)
+
+- **D1, the Library's raw SQLite browser** (`sqlite_table`, `sqlite_exec`) reads the seal's content before the date.
+  A learner who opens the raw database browser goes out of their way to spoil their own check, as every ordinary
+  item's key is a readable vault file. The browser lists every table from `sqlite_master` (it is not a curated list),
+  so leaving the seal out would need new machinery; nothing changed.
+- **D2, the export's `snapshot.sqlite`** carries the seal as every backup carries the database (unpacking a snapshot
+  is the same choice). The export's rendered files carry nothing; the walk scans them in all three states.
+- **D7, the seal's open digests** are unsalted hashes, so a low-entropy key can be enumerated (brute-forcing a hash).
+
+### D4: one decision at the doors of a published check (the blocker)
+
+From its serve to its answer a check is an ordinary item file, so any door that loads an item by id can load it.
+`followup_serve.delayed_access` (reserved, served-unanswered, withdrawn: content withheld; answered: shown) is asked
+at three places, no door keeping a rule of its own:
+
+- **Tutor Q&A** (`tutor_qa.refuse_withheld_check`): `ask_question` refuses a practice or feedback item, and a bound
+  Reader ask's item, before anything is written or sent; `_build_context` asks again for every context it assembles
+  (the opening, and any later builder).
+- **AD's predicate** (`adaptive_difficulty.protection.protection`) adds `content_withheld_ids`, so the feature audit,
+  the forecasters, serve inputs and history cards never read a withheld check. Its inputs are classified PREDICATE in
+  AD's guard (`generated_probe_items`, `generated_probe_burns`, `lesson_delayed_checks`; their columns in
+  `column_classes`), so the read is allowed inside an AD operation's predicate scope only. The matrix row's `AD=S`
+  had asked the exam predicate alone; `6.delayed-published` and `6.delayed-served` are now `W` there.
+- **Every sidecar method that takes an item id** (`practice_item_id`, `item_id`) is wrapped at registration
+  (`registry.method`) to run `delayed_check_doors.refuse_withheld_delayed_check` before its handler: refused
+  (`generated_probe_reserved`, or `generated_probe_closed` once withdrawn) unless it is reviewed open
+  (`delayed_check_doors.DELAYED_CHECK_OPEN_METHODS`, each with why: the item door itself, the answer and its draft and
+  self-grade record, scheduling steps, the learner's own threads and step sessions), or, once the check is opened,
+  the learner's own step work beside it (`workbench.open`, `workbench.bind`; their Ask is tutor Q&A, which refuses).
+  Every host dispatches through the registry (the desktop's loop and the phone host's workers), and a method added
+  later starts refused. The census: `test_every_method_that_takes_an_item_is_refused_a_withheld_check_unless_reviewed`
+  pins both open sets, checks every such method carries the wrap, and names the model doors among the refused.
+
+Tests: `tests/test_teacher_te6_published_doors.py` (tutor, AD with a control that reaches its model, four RPCs
+through the dispatcher, the census, and the answered state that shows it again) in the published and opened states.
+
+**A door the decision does not cover (stopped, TE6-D4b).** The three-state walk found the daily plan's item rows
+(`daily_plan.view._item_row`'s `prompt_preview`, desktop and phone; the TUI's Today builds the same) showing a
+published, unopened check's question (not its key or rubric). It is a list reader, not an id door, so covering it is
+one more per-reader condition: left for the orchestrator, recorded as a strict xfail.
+
+### The other fixes
+
+| Finding | Fix | Fail-first |
+|---|---|---|
+| D3 (labels leave the seal) | the job renames the authored criteria `c1`, `c2`... and the surface family after the job's hash before admission (`followup_run.lesson_delayed._server_named`); the `admitted` event keeps the count | `test_teacher_te6_opaque_metadata.py`: an author's `eigenvalue_is_four` was in `lesson_delayed_checks` and its family in the seal's index |
+| D5 (own key lapses) | any reveal on the check's own item since the commitment exposes it, with no routine coverage lapse; only the exact frozen submission's own disclosure is exempt; a recorded `exposed` is terminal in the answer's transaction (`attempts.delayed_check_exposure`) | two tests in `test_teacher_te6_retry_and_exposure.py` (an edit sent two days on; a worker's recorded exposure then a lapsed display): both persisted the answer cold |
+| D6 (publication races) | the claim reloads lifecycle, withdrawal and exposure in its transaction; the file step reloads them and writes holding the lock, from the snapshot it checked (`write_parked_file(from_snapshot=True)`) | three tests in `test_teacher_te6_publication.py`, the worker's exposure injected before the step's first or second transaction: published over it, or repaired a lost file after it |
+| D8 (a removed LO breaks Today) | checked before the claim (`lesson_delayed_serve.unpublishable`); recorded `missing` with `content_gone` (withdrawn if already served), worded in the lesson view; one check's failure is logged by id and kind and never stops the build | two tests in `test_teacher_te6_publication.py`: the build raised `Unknown Learning Object`, and an injected failure aborted Today |
+| D9 (tracebacks quote the draft) | the job raises `AuthorFailed(kind)` outside the handler (no chained error); the worker records the kind | `test_teacher_te6_author_failures.py`, log capture at DEBUG over every logger: the validator's error quoted the draft |
+| D10 (the walk overstated) | `test_teacher_te6_delayed_check_walk.py` replaces the sealed walk: three states; each case per origin through the dispatcher, told answered, refused or reached-the-model; pinned must-answer cases; a control on each model path (AD's recording model is on the plan transport: the old walk's unpriced one was never sent anything, so its AD case was blind); MCP errors are not answers; the opened check shows its question on the desktop only | run against the source before D4: the tutor's and AD's prompts, and an assessment contract snapshot the tutor's question wrote, in the export |
+
+**Also**: the retry test patches no private name (it hands the public `screen_and_commit` the check read before the
+close); the round-3 test file is `test_teacher_te6_retry_and_exposure.py`; three comments no longer say a node
+"landed"; the structure golden is main's again (2351, 184, 467), its reason lines removed. The census names the serve
+step's reader `lesson_delayed_serve._publish` (it moved out of `publish_due`).
+
+### Judgment calls (for the owner)
+
+1. **D5's scope**: no lapse for reveals on the check's own item. A sibling's key shown on the LO keeps the house
+   rule's coverage (about a day): removing it LO-wide would expose most checks of a learner who practises the topic
+   in the wait. Say if the ruling meant LO-wide.
+2. **The open methods**: workbench steps on an opened check are allowed (the Check once screen opens them; refusing
+   would break Work in Steps on a check), as are the plan pick, skip and deferral (the plan serves through the door).
+   Hints, the explanation, the printed copy, teach-back, figures, rung variants and the tutor are refused on a
+   check until it is answered.
+3. **`content_gone`** is one reason for a missing LO, subject or invalid item (the detail names which).
+
+### Not verified here
+
+A live plan transport; the desktop app; the phone host as a running process (walked in-process through the
+dispatcher with a phone origin); concurrency between processes (the races are injected before each transaction in
+one process). TE6-D4b is open.
