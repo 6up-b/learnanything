@@ -102,7 +102,8 @@ def hold_out(repository: Repository, *unit_ids: str) -> None:
 
 def prompt_context(prompt: str) -> dict[str, Any]:
     start = prompt.index("{", prompt.index("prompt_version"))
-    return json.loads(prompt[start:])["context"]
+    # A correction request appends its instruction after the JSON: read the first object only.
+    return json.JSONDecoder().raw_decode(prompt[start:])[0]["context"]
 
 
 class CoverageJudgeFake(StructuredClientFake):
