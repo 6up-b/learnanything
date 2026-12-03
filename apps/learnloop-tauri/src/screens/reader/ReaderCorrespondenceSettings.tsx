@@ -7,6 +7,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { CorrespondencePreferencesDto } from "../../api/dto";
 import { invalidate } from "../../api/queryCache";
+import { RefusalLine } from "../../components/PlainParts";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { errorMessage } from "../../errors";
 import { MeaningLabel } from "./voices";
@@ -30,6 +31,7 @@ export function ReaderCorrespondenceSettings({
 }) {
   const [prefs, setPrefs] = useState<CorrespondencePreferencesDto | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     Promise.resolve()
@@ -46,13 +48,14 @@ export function ReaderCorrespondenceSettings({
   const show = async (input: { sourceId?: string; hideSource?: boolean; hideEverywhere?: boolean }) => {
     if (busy) return;
     setBusy(true);
+    setRefused(null);
     try {
       setPrefs(await api.readerSetCorrespondencePreferences(input));
       // The Reader reads the line's preferences from its prompt contract.
       invalidate({ key: ["reader_prompt_contract"] });
       onToast(CORRESPONDENCE_SETTINGS_COPY.shown);
     } catch (error) {
-      onToast(errorMessage(error));
+      setRefused(errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -62,7 +65,7 @@ export function ReaderCorrespondenceSettings({
     color: COLOR.amberLink, textDecoration: "underline", textUnderlineOffset: 2,
   };
   return (
-    <div data-correspondence-settings="" style={{ ...rowStyle, borderBottom: "none", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+    <div data-correspondence-settings="" data-setting="" style={{ ...rowStyle, borderBottom: "none", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
       <span style={labelStyle}>{CORRESPONDENCE_SETTINGS_COPY.label}</span>
       {prefs.hideEverywhere ? (
         <span style={{ display: "inline-flex", gap: 8, alignItems: "baseline" }}>
@@ -84,6 +87,7 @@ export function ReaderCorrespondenceSettings({
           </button>
         </span>
       ))}
+      <RefusalLine text={refused} />
     </div>
   );
 }

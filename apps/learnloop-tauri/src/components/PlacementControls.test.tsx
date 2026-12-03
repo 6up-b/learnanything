@@ -53,7 +53,7 @@ it("offers 'I know this' and the never-prompted quick check on an LO being learn
   api.placementSelfReport.mockResolvedValue({});
   const props = section(base);
   expect(screen.queryByText(ASSUMED_LABEL)).toBeNull();
-  expect(screen.getByText("learning: practice is the placement")).toBeTruthy();
+  expect(screen.getByText("being learned: your answers show where you stand")).toBeTruthy();
   await act(async () => {
     fireEvent.click(screen.getByText("✓ I know this"));
   });
@@ -94,7 +94,7 @@ it("'I know this' on a card reports the card's LO, then moves on", async () => {
 it("labels a checked LO as maintenance and still offers 'I don't know this'", async () => {
   api.placementSelfReport.mockResolvedValue({});
   section({ ...base, intent: "maintenance", intentReason: "check_passed", lastOutcome: "passed" });
-  expect(screen.getByText("its first review passed: in maintenance, the rest of its new items are skipped")).toBeTruthy();
+  expect(screen.getByText("its first review passed: now it only comes back for review, and its other new questions are skipped")).toBeTruthy();
   expect(screen.queryByText("✓ I know this")).toBeNull();
   await act(async () => {
     fireEvent.click(screen.getByText("✗ I don't know this"));
@@ -106,7 +106,7 @@ it("says why a first review short of full marks kept the LO in maintenance (owne
   const maintained = { ...base, intent: "maintenance" as const, intentReason: "check_passed" as const, lastOutcome: "passed" as const };
   section({ ...maintained, outcomeReason: "slip" });
   expect(
-    screen.getByText("its first review slipped, not a knowledge gap: in maintenance, the rest of its new items are skipped")
+    screen.getByText("its first review slipped, not a knowledge gap: now it only comes back for review, and its other new questions are skipped")
   ).toBeTruthy();
   cleanup();
   section({ ...maintained, outcomeReason: "item_contract" });
@@ -119,10 +119,10 @@ it("says why a first review short of full marks kept the LO in maintenance (owne
   expect(screen.getByText(/thrown by how it was presented, not a knowledge gap/)).toBeTruthy();
   cleanup();
   section({ ...maintained, outcomeReason: "clean" });
-  expect(screen.getByText("its first review passed: in maintenance, the rest of its new items are skipped")).toBeTruthy();
+  expect(screen.getByText("its first review passed: now it only comes back for review, and its other new questions are skipped")).toBeTruthy();
   cleanup();
   section({ ...maintained, outcomeReason: "slip", awaitingDiagnosis: true });
-  expect(screen.getByText("in maintenance; waiting for the diagnosis of your last answer before deciding")).toBeTruthy();
+  expect(screen.getByText("it only comes back for review; waiting for the diagnosis of your last answer before deciding")).toBeTruthy();
   cleanup();
   section({
     ...base, assumed: true, label: ASSUMED_LABEL, source: "self_report", firstReviewDue: "2026-10-26T12:00:00Z",

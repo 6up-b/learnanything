@@ -345,7 +345,7 @@ export function PathView({
                 data-gp-tab={tabId}
                 onClick={() => setTab(tabId)}
               >
-                {tabId === "spine" ? "Spine" : tabId === "dag" ? "DAG" : "Trace"}
+                {tabId === "spine" ? "Spine" : tabId === "dag" ? "Dependencies" : "Trace"}
               </button>
             ))}
           </div>

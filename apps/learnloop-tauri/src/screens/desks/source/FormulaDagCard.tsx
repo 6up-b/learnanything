@@ -196,7 +196,7 @@ export function FormulaDagCard({
 
   return (
     <section
-      aria-label={rootVeiled ? "FormulaDAG veiled during cold check" : `FormulaDAG: ${dag.title ?? "Equation dependencies"}`}
+      aria-label={rootVeiled ? "formula map veiled during cold check" : `formula map: ${dag.title ?? "Equation dependencies"}`}
       data-formula-dag=""
       data-root-veiled={rootVeiled ? "true" : "false"}
       style={{
@@ -220,7 +220,7 @@ export function FormulaDagCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ color: COLOR.amber, fontWeight: 600 }}>◇ FormulaDAG</span>
+          <span style={{ color: COLOR.amber, fontWeight: 600 }}>◇ formula map</span>
           <span style={{ color: COLOR.textDim }}>
             {rootVeiled ? "veiled during cold check" : (dag.title ?? "equation dependencies")}
           </span>
@@ -235,7 +235,7 @@ export function FormulaDagCard({
         {onClose ? (
           <button
             type="button"
-            aria-label="Collapse FormulaDAG"
+            aria-label="Collapse the formula map"
             onClick={onClose}
             style={{
               border: 0,

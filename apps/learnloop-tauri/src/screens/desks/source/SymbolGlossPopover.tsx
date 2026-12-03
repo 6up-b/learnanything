@@ -153,7 +153,7 @@ export function SymbolGlossPopover({
                 cursor: "pointer",
               }}
             >
-              FormulaDAG ▾
+              formula map ▾
             </button>
           ) : null}
           {onJump ? (

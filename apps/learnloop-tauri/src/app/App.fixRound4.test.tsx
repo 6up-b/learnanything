@@ -417,7 +417,7 @@ describe("the simple shell's chrome is key-isolated (item 1)", () => {
     const tools = within(list()).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? "");
     expect(tools.length).toBeGreaterThan(5);
     await sweep(
-      tools.filter((name) => name !== "Mistake history").map((name) => ({ name, get: () => within(list()).getByRole("button", { name }) })),
+      tools.filter((name) => name !== "Changes to LearnLoop's picture of you").map((name) => ({ name, get: () => within(list()).getByRole("button", { name }) })),
       () => undefined,
       async () => {
         if (!screen.queryByRole("navigation", { name: "Under the hood" })) await press({ key: "0", altKey: true });

@@ -159,7 +159,7 @@ it("with the sidecar down the steps stay in the window", async () => {
   api.workbenchSaveStep.mockRejectedValue({ code: "sidecar_unavailable", message: "down" });
   render(<Workbench {...props()} />);
   await typeStep(1, "kept here");
-  expect(await screen.findByText("sidecar unreachable — keeping your steps here; they'll save when it's back", undefined, { timeout: 3000 })).toBeTruthy();
+  expect(await screen.findByText("LearnLoop's background service isn't answering — keeping your steps here; they'll save when it's back", undefined, { timeout: 3000 })).toBeTruthy();
   expect(stepBox(1).value).toBe("kept here");
 });
 

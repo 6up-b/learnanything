@@ -160,6 +160,8 @@ export interface SettingsIngestDto {
   /** The engines ("auto" resolved through the vault) under which an import with a page range is refused. */
   pdfEnginesRefusingPageRanges: PdfEngine[];
   providerLimits: IngestProviderLimitsDto;
+  /** `[ingest.cost_pause]`, read-only: the daily spending limit (null: none) and the cost above which a build asks first. */
+  costPause?: { dailyCapUsd: number | null; thresholdUsd: number };
 }
 
 // One judgment route (router spec §6.2): who would receive learner text and
@@ -4982,6 +4984,8 @@ export interface GoalAtRiskFacetDto {
   learningObjectId: string;
   learningObjectTitle: string;
   facetId: string;
+  /** The skill's own title (absent from an older sidecar, or null when it has none): the report shows it, never the id. */
+  facetTitle?: string | null;
   label: "unexamined" | "uncertain" | "known_gap" | "solid";
   currentRecall: number | null;
   projectedRecall: number | null;
@@ -8417,8 +8421,10 @@ export interface PlanBlockDto {
   chosenBy: string;
   why: string;
   whyKind: string | null;
-  /** Router R2a: the receipts behind the why ("details"), or null. */
+  /** Router R2a: the plain reasons behind the why ("details"), or null. */
   whyDetails?: string | null;
+  /** The workings one step further (the pick's chance, answers cited by reference, the CLI receipt), or null. */
+  whyWorkings?: string | null;
   /** Router objective RO4: the decision whose trace the why offers on demand (absent below the tag). */
   objectiveDecisionId?: string | null;
   fallback: boolean;

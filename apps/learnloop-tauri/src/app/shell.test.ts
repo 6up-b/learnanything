@@ -100,7 +100,7 @@ describe("Under the hood", () => {
       ["Subjects & topics", "Registry"],
       ["Concept graph editor", "Graph · edit"],
       ["Analyst views", "Graph · knowledge field"],
-      ["Mistake history", "Review · learnloop diff"],
+      ["Changes to LearnLoop's picture of you", "Review · learnloop diff"],
       ["Calibration", "calibrate"],
       ["System health", "Maintain"],
       ["Data", "SQLite browser"],

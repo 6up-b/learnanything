@@ -191,14 +191,14 @@ describe("simple (the default)", () => {
     await launch();
     await press({ key: "0", altKey: true });
     await screen.findByTestId("maintain-stub");
-    fireEvent.click(screen.getByRole("button", { name: "Mistake history" }));
+    fireEvent.click(screen.getByRole("button", { name: "Changes to LearnLoop's picture of you" }));
     fireEvent.click(await screen.findByTestId("review-stub"));
     expect(screen.queryByTestId("review-stub")).toBeNull();
     await press({ key: "1", altKey: true });
     await screen.findByTestId("today-place-stub");
     fireEvent.click(screen.getByRole("button", { name: "⋯" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Under the hood" }));
-    expect(await screen.findByRole("button", { name: "open mistake history" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "open the changes" })).toBeTruthy();
     expect(screen.queryByTestId("review-stub")).toBeNull();
   });
 

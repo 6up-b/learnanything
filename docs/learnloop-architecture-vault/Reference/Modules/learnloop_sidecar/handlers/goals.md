@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/goals.py](../../../../../../src/learnloop_sidecar/handlers/goals.py) |
-| Source lines | 722 |
+| Source lines | 731 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -61,19 +61,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class UpdateGoalStatusInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 88)
 - `class UpdateGoalIntentInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 93)
 - `class GoalFeasibilityInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 98)
-- `goals_list(ctx: SidecarContext, params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 320)
-- `get_goal_report(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 330)
-- `get_goal_report_series(ctx: SidecarContext, params: GoalSeriesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 345)
-- `goal_feasibility(ctx: SidecarContext, params: GoalFeasibilityInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 377) — Wizard live read: projected standing of a not-yet-created goal.
-- `get_forecast_track_record(ctx: SidecarContext, params: ForecastTrackRecordInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 433)
-- `get_overconfidence_list(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 441) — F5 overconfidence list (§4.3): Ready-high / Demonstrated-false facets.
-- `get_reentry_summary(ctx: SidecarContext, params: OptionalGoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 453) — F7 welcome-back diff (§4.4): survival-first re-entry summary for a goal.
-- `get_decay_pressure(ctx: SidecarContext, params: OptionalGoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 483) — F7 no-goal fallback (§4.5): facets ranked by soonest target crossing.
-- `create_goal(ctx: SidecarContext, params: CreateGoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 499)
-- `class GenerateStarterPracticeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 616)
-- `generate_starter_practice(ctx: SidecarContext, params: GenerateStarterPracticeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 622) — Author practice for named learning objects that have none yet.
-- `update_goal_status(ctx: SidecarContext, params: UpdateGoalStatusInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 667)
-- `update_goal_intent(ctx: SidecarContext, params: UpdateGoalIntentInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 691) — Add, replace, or clear a learner's larger purpose after creation.
+- `goals_list(ctx: SidecarContext, params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 329)
+- `get_goal_report(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 339)
+- `get_goal_report_series(ctx: SidecarContext, params: GoalSeriesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 354)
+- `goal_feasibility(ctx: SidecarContext, params: GoalFeasibilityInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 386) — Wizard live read: projected standing of a not-yet-created goal.
+- `get_forecast_track_record(ctx: SidecarContext, params: ForecastTrackRecordInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 442)
+- `get_overconfidence_list(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 450) — F5 overconfidence list (§4.3): Ready-high / Demonstrated-false facets.
+- `get_reentry_summary(ctx: SidecarContext, params: OptionalGoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 462) — F7 welcome-back diff (§4.4): survival-first re-entry summary for a goal.
+- `get_decay_pressure(ctx: SidecarContext, params: OptionalGoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 492) — F7 no-goal fallback (§4.5): facets ranked by soonest target crossing.
+- `create_goal(ctx: SidecarContext, params: CreateGoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 508)
+- `class GenerateStarterPracticeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 625)
+- `generate_starter_practice(ctx: SidecarContext, params: GenerateStarterPracticeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 631) — Author practice for named learning objects that have none yet.
+- `update_goal_status(ctx: SidecarContext, params: UpdateGoalStatusInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 676)
+- `update_goal_intent(ctx: SidecarContext, params: UpdateGoalIntentInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 700) — Add, replace, or clear a learner's larger purpose after creation.
 
 ### Module constants
 
@@ -86,10 +86,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_find_goal(vault: LoadedVault, goal_id: str) -> Goal` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 108)
 - `_nearest_active_goal(vault: LoadedVault) -> Goal | None` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 115) — The active goal with the nearest due date (ties -> higher priority).
 - `_latest_exam_dto(repository: Repository, goal: Goal) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 130)
-- `_report_dto(vault: LoadedVault, report: GoalReport, *, include_facets: bool, repository: Repository | None=None, goal: Goal | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 140)
-- `_practicable_item_count(vault: LoadedVault, goal: Goal, repository: Repository | None) -> int | None` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 247) — Active, non-exam-reserved Practice Items inside the goal's scope.
-- `_goal_dto(vault: LoadedVault, goal: Goal, report: GoalReport | None, repository: Repository | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 285)
-- `_slugify(title: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 493)
+- `_facet_title(vault: LoadedVault, facet_id: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 140) — The skill's registered title, or None: the goal report's list shows a title, never the id.
+- `_report_dto(vault: LoadedVault, report: GoalReport, *, include_facets: bool, repository: Repository | None=None, goal: Goal | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 148)
+- `_practicable_item_count(vault: LoadedVault, goal: Goal, repository: Repository | None) -> int | None` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 256) — Active, non-exam-reserved Practice Items inside the goal's scope.
+- `_goal_dto(vault: LoadedVault, goal: Goal, report: GoalReport | None, repository: Repository | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 294)
+- `_slugify(title: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/goals.py), line 502)
 
 ## Who imports or calls it
 

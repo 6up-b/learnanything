@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/shell.ts](../../../../../../apps/learnloop-tauri/src/app/shell.ts) |
-| Source lines | 176 |
+| Source lines | 177 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -64,30 +64,30 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type UthToolId = | "ingest" | "proposals" | "registry" | "graph-editor" | "analyst" | "mistakes" | "calibration" | "maintain" | "data" | "files" | "inspector" | "spend"` — type, line 62
 - `export interface UthTool` — interface, line 76
 - `export const UTH_TOOLS: ReadonlyArray<UthTool> = [` — const, line 86
-- `export function visibleUthTools(): UthTool[]` — function, line 102
-- `export function isTabTool(tool: UthToolId): tool is "ingest" | "proposals" | "registry" | "maintain"` — function, line 109
-- `export function uthTool(id: UthToolId): UthTool` — function, line 113
-- `export function uthToolOfTab(tab: TopTab, current: UthToolId): UthToolId` — function, line 119
-- `export function rememberPlace(place: Place | "underhood"): void` — function, line 149
-- `export function rememberedPlace(): Place | "underhood" | null` — function, line 153
-- `export function rememberTool(tool: UthToolId): void` — function, line 158
-- `export function rememberedTool(): UthToolId` — function, line 162
-- `export function rememberBook(vaultRoot: string, sourceId: string | null): void` — function, line 169
-- `export function rememberedBook(vaultRoot: string): string | null` — function, line 173
+- `export function visibleUthTools(): UthTool[]` — function, line 103
+- `export function isTabTool(tool: UthToolId): tool is "ingest" | "proposals" | "registry" | "maintain"` — function, line 110
+- `export function uthTool(id: UthToolId): UthTool` — function, line 114
+- `export function uthToolOfTab(tab: TopTab, current: UthToolId): UthToolId` — function, line 120
+- `export function rememberPlace(place: Place | "underhood"): void` — function, line 150
+- `export function rememberedPlace(): Place | "underhood" | null` — function, line 154
+- `export function rememberTool(tool: UthToolId): void` — function, line 159
+- `export function rememberedTool(): UthToolId` — function, line 163
+- `export function rememberBook(vaultRoot: string, sourceId: string | null): void` — function, line 170
+- `export function rememberedBook(vaultRoot: string): string | null` — function, line 174
 
 ## Internal implementation anchors
 
 - `const UNDER_THE_HOOD_TABS: ReadonlySet<TopTab> = new Set<TopTab>(["ingest", "proposals", "registry", "maintain", "underhood"])` — const, line 39
-- `const TAB_TOOLS: ReadonlySet<UthToolId> = new Set<UthToolId>(["ingest", "proposals", "registry", "maintain"])` — const, line 107
-- `const PLACE_KEY = "learnloop.place"` — const, line 126
-- `const TOOL_KEY = "learnloop.underhood.tool"` — const, line 127
-- `const BOOK_KEY_PREFIX = "learnloop.reader.book:"` — const, line 128
-- `function read(key: string): string | null` — function, line 130
-- `function write(key: string, value: string): void` — function, line 138
-- `const value = read(PLACE_KEY)` — const, line 154
-- `const value = read(TOOL_KEY)` — const, line 163
-- `const tool = visibleUthTools().find((candidate)` — const, line 164
-- `const value = read(BOOK_KEY_PREFIX + vaultRoot)` — const, line 174
+- `const TAB_TOOLS: ReadonlySet<UthToolId> = new Set<UthToolId>(["ingest", "proposals", "registry", "maintain"])` — const, line 108
+- `const PLACE_KEY = "learnloop.place"` — const, line 127
+- `const TOOL_KEY = "learnloop.underhood.tool"` — const, line 128
+- `const BOOK_KEY_PREFIX = "learnloop.reader.book:"` — const, line 129
+- `function read(key: string): string | null` — function, line 131
+- `function write(key: string, value: string): void` — function, line 139
+- `const value = read(PLACE_KEY)` — const, line 155
+- `const value = read(TOOL_KEY)` — const, line 164
+- `const tool = visibleUthTools().find((candidate)` — const, line 165
+- `const value = read(BOOK_KEY_PREFIX + vaultRoot)` — const, line 175
 
 ## Who imports or calls it
 

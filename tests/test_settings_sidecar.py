@@ -242,6 +242,21 @@ def test_get_settings_reports_ingest_budgets_and_provider_limits(tmp_path, monke
     assert limits["contextTokens"] is None
 
 
+def test_get_settings_reports_the_daily_spending_limit_read_only(tmp_path, monkeypatch):
+    # The book card's "Paused — today's AI budget is used" opens Settings, which must say the limit it hit.
+    monkeypatch.setenv("LEARNLOOP_CONFIG_DIR", str(tmp_path / "global"))
+    vault_root = tmp_path / "vault"
+    create_basic_vault(vault_root)
+    config = load_config(vault_root / "learnloop.toml")
+
+    settings = _settings_rpc(vault_root, ("get_settings", {}))[0]["result"]
+
+    assert settings["ingest"]["costPause"] == {
+        "dailyCapUsd": config.ingest.cost_pause.daily_cap_usd,
+        "thresholdUsd": config.ingest.cost_pause.threshold_usd,
+    }
+
+
 def test_update_ingest_settings_persists_budgets_and_provider_limits(tmp_path, monkeypatch):
     monkeypatch.setenv("LEARNLOOP_CONFIG_DIR", str(tmp_path / "global"))
     vault_root = tmp_path / "vault"

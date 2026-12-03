@@ -137,6 +137,14 @@ def _latest_exam_dto(repository: Repository, goal: Goal) -> dict[str, Any] | Non
     }
 
 
+def _facet_title(vault: LoadedVault, facet_id: str) -> str | None:
+    """The skill's registered title, or None: the goal report's list shows a title, never the id."""
+
+    facet = vault.evidence_facets.get(vault.canonical_facet_id(str(facet_id)))
+    title = str(getattr(facet, "title", "") or "").strip() if facet is not None else ""
+    return title or None
+
+
 def _report_dto(
     vault: LoadedVault,
     report: GoalReport,
@@ -207,6 +215,7 @@ def _report_dto(
                     else facet.learning_object_id
                 ),
                 "facet_id": facet.facet_id,
+                "facet_title": _facet_title(vault, facet.facet_id),
                 "label": facet.label,
                 "current_recall": facet.current_recall,
                 "projected_recall": facet.projected_recall,

@@ -30,6 +30,7 @@ import { PendingStrip } from "../components/graphedit/PendingStrip";
 import { GeometryPreview } from "../components/graphedit/GeometryPreview";
 import { SyllabusColumn, type ReorderPrompt } from "../components/graphedit/SyllabusColumn";
 import { screenLeavesKey } from "../app/keymap";
+import { ProgressWords } from "../components/ProgressWords";
 
 const NODE_W = 200;
 const NODE_H = 36;
@@ -40,10 +41,10 @@ const PAD = 24;
 type Relation = "prerequisite" | "confusable_with" | "related" | "part_of";
 
 const RELATION_STYLE: Record<Relation, { stroke: string; dash: string; label: string; marker: string }> = {
-  prerequisite: { stroke: COLOR.amber, dash: "0", label: "prereq", marker: "arrow" },
-  confusable_with: { stroke: COLOR.red, dash: "4 4", label: "confusable", marker: "arrow-red" },
+  prerequisite: { stroke: COLOR.amber, dash: "0", label: "comes first", marker: "arrow" },
+  confusable_with: { stroke: COLOR.red, dash: "4 4", label: "confused with", marker: "arrow-red" },
   related: { stroke: COLOR.cyan, dash: "1 4", label: "related", marker: "arrow-cyan" },
-  part_of: { stroke: COLOR.green, dash: "8 2 1 2", label: "part_of", marker: "arrow-green" }
+  part_of: { stroke: COLOR.green, dash: "8 2 1 2", label: "part of", marker: "arrow-green" }
 };
 
 function relationStyle(relation: string) {
@@ -52,6 +53,13 @@ function relationStyle(relation: string) {
 
 function conceptPillColor(type: string): PillColor {
   return type === "misconception" ? "red" : type === "procedure" ? "green" : type === "skill" ? "amber" : "purple";
+}
+
+// A concept's kind as the map shows it outside details: a misconception is a mix-up (glossary §9); the other kinds
+// add nothing a learner needs to read, so they show only under details.
+function conceptKindWords(type: string, details: boolean): string {
+  if (details) return type;
+  return type === "misconception" ? "mix-up" : "";
 }
 
 function masteryColor(mastery: number): string {
@@ -155,8 +163,18 @@ function edgeMidpoint(source: Position, target: Position): Position {
 
 type GraphView = "map" | "knowledge";
 
-export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) => void; onError: (message: string) => void }) {
+export function GraphScreen({
+  onInspect,
+  onError,
+  simple = false
+}: {
+  onInspect: (id: string) => void;
+  onError: (message: string) => void;
+  /** The simple shell: the map's machinery (the field, edits, the goal overlay, numbers, ids) waits behind details. */
+  simple?: boolean;
+}) {
   const [view, setView] = useState<GraphView>("map");
+  const [details, setDetails] = useState(!simple);
   // The concept graph is read through the query cache: returning to this tab
   // repaints the last graph at once and revalidates in the background. A
   // minute of freshness keeps the full-vault-walk RPC off the serialised
@@ -409,7 +427,9 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
         fontSize: 12
       }}
     >
-      {(["map", "knowledge"] as const).map((id) => (
+      {!details ? (
+        <span style={{ color: COLOR.text, padding: "3px 0" }}>Connections</span>
+      ) : (["map", "knowledge"] as const).map((id) => (
         <button
           key={id}
           type="button"
@@ -423,13 +443,33 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
             cursor: "pointer"
           }}
         >
-          {id === "map" ? "concept map" : "knowledge field"}
+          {id === "map" ? "connections" : "knowledge field"}
         </button>
       ))}
+      <span style={{ flex: 1 }} />
+      {simple ? (
+        <button
+          type="button"
+          aria-expanded={details}
+          onClick={() => {
+            setDetails((open) => {
+              if (open) {
+                setView("map");
+                setEditMode(false);
+                setGoalOverlay(false);
+                cancelGesture();
+              }
+              return !open;
+            });
+          }}
+          style={{ background: "transparent", border: "none", color: COLOR.amberLink, font: "inherit", padding: "3px 8px", cursor: "pointer" }}
+        >
+          details {details ? "▾" : "▸"}
+        </button>
+      ) : null}
       {/* Edit mode is only meaningful on the concept-map view. */}
-      {view === "map" ? (
+      {view === "map" && details ? (
         <>
-          <span style={{ flex: 1 }} />
           <button
             type="button"
             onClick={() => {
@@ -457,6 +497,7 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
   if (view === "knowledge") {
     return (
       <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+        <ProgressWords />
         {viewToggle}
         <KnowledgeMapView onInspect={onInspect} onError={onError} />
       </div>
@@ -466,8 +507,9 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
   if (!snapshot) {
     return (
       <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+        <ProgressWords />
         {viewToggle}
-        <div style={{ padding: 30, color: COLOR.textFaint, fontSize: 13 }}>loading concept graph…</div>
+        <div style={{ padding: 30, color: COLOR.textFaint, fontSize: 13 }}>Drawing your map…</div>
       </div>
     );
   }
@@ -477,6 +519,7 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
 
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+      <ProgressWords />
       {viewToggle}
       <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
         {/* Canvas */}
@@ -513,25 +556,26 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
 
           <div style={{ position: "sticky", top: 0, marginBottom: 8, zIndex: 4, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <span style={{ color: COLOR.amber, fontSize: 13 }}>concept-graph</span>{" "}
-              <Meta>{snapshot.subjects.join(", ") || "all subjects"}</Meta>
+              <span style={{ color: COLOR.amber, fontSize: 13 }}>{details ? "concept graph" : "How your topics connect"}</span>{" "}
+              {/* Subject ids are for details (glossary §9: a subject shows only in details and filters). */}
+              {details ? <Meta>{snapshot.subjects.join(", ") || "all subjects"}</Meta> : null}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 12 }}>
-              {goalOverlay ? (
+              {details && goalOverlay ? (
                 <span>
                   {goalError ? (
                     <Faint>goal: {goalError}</Faint>
                   ) : goalScope ? (
                     <span style={{ color: COLOR.textDim }}>
-                      goal: <span style={{ color: COLOR.amber }}>{goalScope.title}</span> —{" "}
-                      <span style={{ color: COLOR.amber }}>{goalScope.atRiskCount}</span> at risk /{" "}
-                      {goalScope.total}
+                      goal: <span style={{ color: COLOR.amber }}>{goalScope.title}</span>:{" "}
+                      <span style={{ color: COLOR.amber }}>{goalScope.atRiskCount}</span> of {goalScope.total} need work
                     </span>
                   ) : (
                     <Faint>goal: loading…</Faint>
                   )}
                 </span>
               ) : null}
+              {details ? (
               <button
                 type="button"
                 onClick={() => setGoalOverlay((on) => !on)}
@@ -545,10 +589,11 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
                   cursor: "pointer"
                 }}
               >
-                goal overlay
+                mark my goal's topics
               </button>
+              ) : null}
               <span>
-                <Faint>tab/shift+tab</Faint> <Dim>walk concepts</Dim>
+                <Faint>tab/shift+tab</Faint> <Dim>{details ? "walk concepts" : "move between ideas"}</Dim>
               </span>
             </div>
           </div>
@@ -792,7 +837,7 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
                 >
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{concept.title}</span>
                   <span style={{ fontSize: 10, color: isMisc ? COLOR.red : isSelected ? COLOR.amber : COLOR.textFaint, marginLeft: 6, fontStyle: "italic" }}>
-                    {concept.type}
+                    {conceptKindWords(concept.type, details)}
                   </span>
                 </div>
               );
@@ -891,7 +936,7 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
           />
         </div>
 
-        <ConceptDetail concept={selectedConcept} edges={snapshot.edges} onInspect={onInspect} />
+        <ConceptDetail concept={selectedConcept} edges={snapshot.edges} conceptTitle={conceptTitle} details={details} onInspect={onInspect} />
 
         {editMode ? (
           <SyllabusColumn
@@ -925,7 +970,7 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
         />
       ) : null}
 
-      <Legend counts={snapshot.counts} />
+      <Legend counts={snapshot.counts} details={details} />
 
       <KeyBar
         keys={[
@@ -939,7 +984,7 @@ export function GraphScreen({ onInspect, onError }: { onInspect: (id: string) =>
   );
 }
 
-function Legend({ counts }: { counts: ConceptGraphSnapshot["counts"] }) {
+function Legend({ counts, details }: { counts: ConceptGraphSnapshot["counts"]; details: boolean }) {
   return (
     <div
       style={{
@@ -954,7 +999,7 @@ function Legend({ counts }: { counts: ConceptGraphSnapshot["counts"] }) {
         flexWrap: "wrap"
       }}
     >
-      <Faint>edge types:</Faint>
+      <Faint>{details ? "edge types:" : "lines:"}</Faint>
       {(Object.keys(RELATION_STYLE) as Relation[]).map((relation) => {
         const style = RELATION_STYLE[relation];
         return (
@@ -967,9 +1012,11 @@ function Legend({ counts }: { counts: ConceptGraphSnapshot["counts"] }) {
         );
       })}
       <span style={{ flex: 1 }} />
-      <Faint>
-        {counts.concepts} concepts · {counts.edges} edges · {counts.misconceptions} misconception{counts.misconceptions === 1 ? "" : "s"}
-      </Faint>
+      {details ? (
+        <Faint>
+          {counts.concepts} concepts · {counts.edges} edges · {counts.misconceptions} misconception{counts.misconceptions === 1 ? "" : "s"}
+        </Faint>
+      ) : null}
     </div>
   );
 }
@@ -981,10 +1028,15 @@ const DETAIL_WIDTH_MAX = 720;
 function ConceptDetail({
   concept,
   edges,
+  conceptTitle,
+  details,
   onInspect
 }: {
   concept: ConceptGraphNode | null;
   edges: ConceptGraphEdge[];
+  conceptTitle: (id: string) => string;
+  /** Ids, kinds, numbers and counts show only under details. */
+  details: boolean;
   onInspect: (id: string) => void;
 }) {
   const [width, setWidth] = useState(() => {
@@ -1038,7 +1090,7 @@ function ConceptDetail({
     return (
       <div style={{ position: "relative", width, flexShrink: 0, borderLeft: `1px solid ${COLOR.border}`, background: COLOR.bg, padding: "16px 18px", color: COLOR.textFaint, fontSize: 13 }}>
         {resizeHandle}
-        no concept selected
+        {details ? "no concept selected" : "Pick an idea on the map to see its topics."}
       </div>
     );
   }
@@ -1049,14 +1101,18 @@ function ConceptDetail({
     <div style={{ position: "relative", width, flexShrink: 0, minWidth: 0, borderLeft: `1px solid ${COLOR.border}`, background: COLOR.bg }}>
       {resizeHandle}
       <div className="ll-scroll" style={{ height: "100%", overflowY: "auto", padding: "16px 18px", fontSize: 13, overflowWrap: "break-word" }}>
-      <div style={{ fontSize: 11, color: COLOR.textFaint, marginBottom: 4 }}>
-        <EntityLink id={concept.id} onInspect={onInspect}>
-          {concept.id}
-        </EntityLink>
-      </div>
+      {details ? (
+        <div style={{ fontSize: 11, color: COLOR.textFaint, marginBottom: 4 }}>
+          <EntityLink id={concept.id} onInspect={onInspect}>
+            {concept.id}
+          </EntityLink>
+        </div>
+      ) : null}
       <div style={{ fontSize: 15, fontWeight: 600, color: COLOR.text }}>{concept.title}</div>
       <div style={{ marginTop: 4, display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Pill color={conceptPillColor(concept.type)}>{concept.type}</Pill>
+        {conceptKindWords(concept.type, details) ? (
+          <Pill color={conceptPillColor(concept.type)}>{conceptKindWords(concept.type, details)}</Pill>
+        ) : null}
         {concept.aliases.map((alias) => (
           <Pill key={alias} color="slate">
             {alias}
@@ -1066,55 +1122,71 @@ function ConceptDetail({
 
       {concept.description ? <div style={{ marginTop: 12, color: COLOR.text, lineHeight: 1.55 }}>{concept.description}</div> : null}
 
-      <SectionHeader>Edges</SectionHeader>
+      <SectionHeader>{details ? "Edges" : "Connections"}</SectionHeader>
       <div style={{ display: "grid", gap: 4 }}>
         {incoming.map((edge) => (
           <div key={`in-${edge.id}`} style={{ display: "flex", gap: 8, alignItems: "baseline", fontSize: 12 }}>
             <span style={{ color: relationStyle(edge.relationType).stroke, width: 78, flexShrink: 0 }}>← {relationStyle(edge.relationType).label}</span>
-            <Dim style={{ minWidth: 0, overflowWrap: "anywhere" }}>{edge.source}</Dim>
+            <Dim style={{ minWidth: 0, overflowWrap: "anywhere" }}>{details ? edge.source : conceptTitle(edge.source)}</Dim>
           </div>
         ))}
         {outgoing.map((edge) => (
           <div key={`out-${edge.id}`} style={{ display: "flex", gap: 8, alignItems: "baseline", fontSize: 12 }}>
             <span style={{ color: relationStyle(edge.relationType).stroke, width: 78, flexShrink: 0 }}>→ {relationStyle(edge.relationType).label}</span>
-            <Dim style={{ minWidth: 0, overflowWrap: "anywhere" }}>{edge.target}</Dim>
+            <Dim style={{ minWidth: 0, overflowWrap: "anywhere" }}>{details ? edge.target : conceptTitle(edge.target)}</Dim>
           </div>
         ))}
-        {incoming.length === 0 && outgoing.length === 0 ? <Faint>no edges</Faint> : null}
+        {incoming.length === 0 && outgoing.length === 0 ? <Faint>{details ? "no edges" : "none yet"}</Faint> : null}
       </div>
 
-      <SectionHeader>Learning objects · mastery estimates</SectionHeader>
+      <SectionHeader>{details ? "Learning objects · mastery estimates" : "Topics"}</SectionHeader>
       {concept.learningObjects.length === 0 ? <Faint>none</Faint> : null}
       {concept.learningObjects.map((lo) => (
         <div
           key={lo.id}
-          style={{ display: "grid", gridTemplateColumns: "1fr 80px 40px", gap: 8, alignItems: "center", padding: "6px 0", borderTop: `1px solid ${COLOR.border}`, fontSize: 12 }}
+          style={{ display: "grid", gridTemplateColumns: details ? "1fr 80px 40px" : "1fr", gap: 8, alignItems: "center", padding: "6px 0", borderTop: `1px solid ${COLOR.border}`, fontSize: 12 }}
         >
           <span>
             <div style={{ color: COLOR.text }}>{lo.title}</div>
-            <EntityLink id={lo.id} onInspect={onInspect}>
-              <Meta>{lo.id}</Meta>
-            </EntityLink>
+            {details ? (
+              <EntityLink id={lo.id} onInspect={onInspect}>
+                <Meta>{lo.id}</Meta>
+              </EntityLink>
+            ) : (
+              // The topic's own card holds "I know this" and "Check what I already know" (F28: once only behind its id).
+              <span
+                role="button"
+                data-testid="progress-topic-open"
+                onClick={() => onInspect(lo.id)}
+                style={{ color: COLOR.amberLink, cursor: "pointer", fontSize: 11 }}
+              >
+                I know this · Check what I already know ▸
+              </span>
+            )}
           </span>
-          {lo.mastery == null ? (
+          {!details ? null : lo.mastery == null ? (
             <Faint>—</Faint>
           ) : (
             <BlockBar value={lo.mastery} width={8} color={masteryColor(lo.mastery)} />
           )}
-          <Dim style={{ textAlign: "right" }}>{lo.mastery == null ? "" : lo.mastery.toFixed(2)}</Dim>
+          {details ? <Dim style={{ textAlign: "right" }}>{lo.mastery == null ? "" : lo.mastery.toFixed(2)}</Dim> : null}
         </div>
       ))}
 
-      <SectionHeader>State</SectionHeader>
-      <div style={{ display: "grid", gap: 4, fontSize: 12 }}>
-        <div>
-          <Faint>practice items</Faint> <Dim>{concept.practiceItemCount}</Dim>
-        </div>
-        <div>
-          <Faint>open error events</Faint>{" "}
-          <span style={{ color: concept.openErrorEventCount > 0 ? COLOR.red : COLOR.green }}>{concept.openErrorEventCount}</span>
-        </div>
-      </div>
+      {details ? (
+        <>
+          <SectionHeader>State</SectionHeader>
+          <div style={{ display: "grid", gap: 4, fontSize: 12 }}>
+            <div>
+              <Faint>questions</Faint> <Dim>{concept.practiceItemCount}</Dim>
+            </div>
+            <div>
+              <Faint>mistakes not yet resolved</Faint>{" "}
+              <span style={{ color: concept.openErrorEventCount > 0 ? COLOR.red : COLOR.green }}>{concept.openErrorEventCount}</span>
+            </div>
+          </div>
+        </>
+      ) : null}
       </div>
     </div>
   );

@@ -597,7 +597,7 @@ export function useWorkbenchSession(
   // write that cannot land stops the switch, and editing resumes.
   const flushForTransition = useCallback(async () => {
     if (readOnly) return;
-    await persist("the vault was not switched");
+    await persist("the library was not switched");
   }, [persist, readOnly]);
   useEffect(() => {
     if (readOnly) return undefined;

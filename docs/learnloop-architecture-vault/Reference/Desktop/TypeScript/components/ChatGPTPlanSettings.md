@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/ChatGPTPlanSettings.tsx](../../../../../../apps/learnloop-tauri/src/components/ChatGPTPlanSettings.tsx) |
-| Source lines | 328 |
+| Source lines | 334 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,33 +54,33 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ChatGPTPlanSettings(` — function, line 42
+- `export function ChatGPTPlanSettings(` — function, line 43
 
 ## Internal implementation anchors
 
 - `const POLL_MS = 1000` — const, line 18
 - `async function openExternal(url: string)` — function, line 20
 - `function stateLine(plan: ChatGPTPlanDto):` — function, line 25
-- `const notify = useRef(` — const, line 56
-- `const watched = useRef<string | null>(null)` — const, line 61
-- `const attemptId = plan.attempt?.id ?? null` — const, line 65
-- `const waiting = plan.attempt?.status === "waiting"` — const, line 66
-- `let active = true` — let, line 71
-- `let reported = false` — let, line 72
-- `const timer = setInterval(()` — const, line 73
-- `const attempt = plan.attempt` — const, line 90
-- `const run = async (label: string, action: ()` — const, line 100
-- `const next = await action()` — const, line 103
-- `const signIn = async ()` — const, line 114
-- `const next = await run("signin", ()` — const, line 115
-- `const manageUsage = ()` — const, line 125
-- `const granted = plan.openrouterGrantedTasks ?? []` — const, line 131
-- `const stopOpenRouter = ()` — const, line 132
-- `const line = stateLine(plan)` — const, line 138
-- `const needsSignIn = plan.state === "signed_out" || plan.state === "plan_usage_disabled" || plan.state === "store_error"` — const, line 139
-- `const continueStyle =` — const, line 140
-- `const linkStyle =` — const, line 150
-- `const uses = [ ...profile.routes, ...(profile.activeProvider ? ["active provider"] : []), ...(profile.fallbackProvider ? ["fallback"] : []) ]` — const, line 258
+- `const notify = useRef(` — const, line 60
+- `const watched = useRef<string | null>(null)` — const, line 65
+- `const attemptId = plan.attempt?.id ?? null` — const, line 69
+- `const waiting = plan.attempt?.status === "waiting"` — const, line 70
+- `let active = true` — let, line 75
+- `let reported = false` — let, line 76
+- `const timer = setInterval(()` — const, line 77
+- `const attempt = plan.attempt` — const, line 94
+- `const run = async (label: string, action: ()` — const, line 104
+- `const next = await action()` — const, line 107
+- `const signIn = async ()` — const, line 118
+- `const next = await run("signin", ()` — const, line 119
+- `const manageUsage = ()` — const, line 129
+- `const granted = plan.openrouterGrantedTasks ?? []` — const, line 135
+- `const stopOpenRouter = ()` — const, line 136
+- `const line = stateLine(plan)` — const, line 142
+- `const needsSignIn = plan.state === "signed_out" || plan.state === "plan_usage_disabled" || plan.state === "store_error"` — const, line 143
+- `const continueStyle =` — const, line 144
+- `const linkStyle =` — const, line 154
+- `const uses = [ ...profile.routes, ...(profile.activeProvider ? ["active provider"] : []), ...(profile.fallbackProvider ? ["fallback"] : []) ]` — const, line 262
 
 ## Who imports or calls it
 

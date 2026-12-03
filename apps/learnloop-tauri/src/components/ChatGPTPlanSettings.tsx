@@ -24,10 +24,11 @@ async function openExternal(url: string) {
 
 function stateLine(plan: ChatGPTPlanDto): { text: string; color: string } {
   switch (plan.state) {
+    // The account is named once, on its own row beside "sign out".
     case "ready":
-      return { text: `signed in as ${plan.email ?? "your ChatGPT account"} · plan usage enabled`, color: COLOR.green };
+      return { text: "signed in · LearnLoop can use your plan", color: COLOR.green };
     case "plan_usage_disabled":
-      return { text: `signed in as ${plan.email ?? "your account"} · plan usage not granted`, color: COLOR.amber };
+      return { text: "signed in · plan usage not granted: continue with ChatGPT to allow it", color: COLOR.amber };
     case "usage_exhausted":
       return { text: `usage limit reached · paused until ${plan.pausedUntil ?? "later"}`, color: COLOR.red };
     case "not_eligible":
@@ -43,10 +44,13 @@ export function ChatGPTPlanSettings({
   plan: initial,
   styles,
   onToast,
-  onError
+  onError,
+  details = true
 }: {
   plan: ChatGPTPlanDto;
   styles: SettingsStyles;
+  /** Settings' details: the plan's profiles, the routes they serve and the config words. */
+  details?: boolean;
   onToast: (message: string) => void;
   onError: (message: string) => void;
 }) {
@@ -161,8 +165,8 @@ export function ChatGPTPlanSettings({
     <section aria-label="ChatGPT plan">
       <div style={styles.row}>
         <span style={styles.label}>
-          status
-          <div style={styles.hint}>use your ChatGPT plan for routed AI requests</div>
+          ChatGPT plan
+          <div style={styles.hint}>lets LearnLoop's AI work count toward your ChatGPT plan</div>
         </span>
         <span style={{ flex: 1, color: line.color, fontSize: 11 }}>{line.text}</span>
       </div>
@@ -209,7 +213,7 @@ export function ChatGPTPlanSettings({
           <>
             <span style={{ flex: 1, color: COLOR.textFaint, fontSize: 11 }}>
               {plan.email ?? "signed in"}
-              {plan.secretStore ? ` · saved in ${plan.secretStore === "keyring" ? "the OS keyring" : "a private file"}` : ""}
+              {plan.secretStore ? ` · sign-in kept in ${plan.secretStore === "keyring" ? "your system's keyring" : "a private file on this computer"}` : ""}
             </span>
             <button
               type="button"
@@ -240,8 +244,8 @@ export function ChatGPTPlanSettings({
             <div style={styles.hint}>chosen while ChatGPT was unavailable</div>
           </span>
           <span style={{ flex: 1, fontSize: 11 }}>
-            OpenRouter is standing in for ChatGPT for the rest of this session ({granted.join(", ")}); it charges
-            your OpenRouter account.
+            OpenRouter is standing in for ChatGPT for the rest of this session{details ? ` (${granted.join(", ")})` : ""};
+            it charges your OpenRouter account.
           </span>
           <button
             type="button"
@@ -254,7 +258,7 @@ export function ChatGPTPlanSettings({
         </div>
       ) : null}
 
-      {plan.profiles.map((profile) => {
+      {details ? plan.profiles.map((profile) => {
         const uses = [
           ...profile.routes,
           ...(profile.activeProvider ? ["active provider"] : []),
@@ -271,13 +275,15 @@ export function ChatGPTPlanSettings({
             </span>
           </div>
         );
-      })}
+      }) : null}
 
       <div style={{ ...styles.row, borderBottom: "none" }}>
         <span style={styles.hint}>
-          Signs in once for this computer; the sign-in stays in your LearnLoop config folder, never in a vault.
-          Route a task to a chatgpt_plan profile in learnloop.toml (see `learnloop ai status chatgpt --vault …`).
-          This is separate from any LearnLoop charges: requests on a chatgpt_plan route count toward your ChatGPT plan.
+          You sign in once on this computer; the sign-in stays in LearnLoop's settings here, never in your library.
+          What LearnLoop asks ChatGPT counts toward your ChatGPT plan, not toward any LearnLoop charge.
+          {details
+            ? " Route a task to a chatgpt_plan profile in learnloop.toml (see `learnloop ai status chatgpt --vault …`)."
+            : ""}
         </span>
       </div>
 
@@ -310,7 +316,7 @@ export function ChatGPTPlanSettings({
           >
             <strong style={{ color: COLOR.text, fontSize: 14 }}>You're using your ChatGPT plan</strong>
             <span style={{ color: COLOR.textDim, fontSize: 12, lineHeight: 1.5 }}>
-              AI requests that LearnLoop routes to a chatgpt_plan profile use your ChatGPT plan. You can manage
+              LearnLoop's AI work that is set to use ChatGPT now counts toward your ChatGPT plan. You can manage
               usage in ChatGPT settings.
             </span>
             <button

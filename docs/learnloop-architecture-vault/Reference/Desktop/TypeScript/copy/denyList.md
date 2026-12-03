@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/copy/denyList.ts](../../../../../../apps/learnloop-tauri/src/copy/denyList.ts) |
-| Source lines | 77 |
+| Source lines | 78 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] |
 | Refactor status | `ACTIVE` |
@@ -56,12 +56,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export interface DenyTerm` — interface, line 7
 - `export const DENY_TERMS: readonly DenyTerm[] = [` — const, line 19
-- `export function findJargon(text: string, exemptions: Record<string, string> =` — function, line 72
+- `export function findJargon(text: string, exemptions: Record<string, string> =` — function, line 73
 
 ## Internal implementation anchors
 
 - `function term(name: string, plain: string, pattern?: RegExp): DenyTerm` — function, line 15
-- `const allowed = new Set(Object.keys(exemptions).map((name)` — const, line 73
+- `const allowed = new Set(Object.keys(exemptions).map((name)` — const, line 74
 
 ## Who imports or calls it
 

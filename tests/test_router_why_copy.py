@@ -41,6 +41,22 @@ def test_the_details_line_is_plain():
     assert why.jargon_in(why.DETAILS_STAGED) == []
 
 
+def test_the_details_carry_no_reference_or_command_and_the_workings_carry_them():
+    # UX audit F32: why?'s details showed "This pick had a 47% chance. Based on attempt:01M7V…; Receipt: learnloop
+    # router log --decision 01M7V…". The plain reasons stay; the chance, cited references and receipt go one step on.
+    summary = {"decided_by": "mixture", "drawn_component": "llm", "fallback_reasons": {"decider": "timeout"},
+               "evidence_labels": ["attempt:01M7VQX2Z8", "your answer on Bases on 2026-10-12 (correct)"]}
+    details = why.mixture_details(summary)
+    assert details == ("LearnLoop's two models and the plan's usual rule were weighed. This time the second model's "
+                       "pick was drawn. The first model didn't answer in time, so its share went to the usual rule. "
+                       "Based on your answer on Bases on 2026-10-12 (correct).")
+    assert "attempt:" not in details and "learnloop " not in details and "%" not in details
+    assert why.mixture_workings(summary, propensity=0.47, decision_ref="01M7VQX2Z9") == (
+        "This pick had a 47% chance. Answers cited: attempt:01M7VQX2Z8. Receipt: learnloop router log --decision "
+        "01M7VQX2Z9")
+    assert why.mixture_workings({"decided_by": "not_ready"}, propensity=1.0, decision_ref=None) is None
+
+
 def test_the_deny_list_catches_the_internal_terms():
     for text in ("maintain: 2 reviews past their 90% recall target", "a probe on this LO", "EVSI says so",
                  "the staged rule", "propensity 0.4", "the Decider picked it", "items due today", "the lane",

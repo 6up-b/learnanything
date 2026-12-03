@@ -185,7 +185,7 @@ WEIGHED_DETAILS = "LearnLoop's two models and the plan's usual rule were weighed
 NOT_READY_DETAILS = "LearnLoop's models aren't set up, so the plan's usual rule chose; no model was asked."
 ONLY_RULE_DETAILS = "Only the plan's usual rule may pick this block, so no model was asked."
 SINGLE_OPTION_DETAILS = "There was only one sensible option, so no model was asked."
-HIDDEN_RATIONALE_DETAILS = "The model's own words are kept with the receipt."
+HIDDEN_RATIONALE_DETAILS = "The model's own words weren't shown; LearnLoop keeps them with this pick."
 MODEL_NAMES: Mapping[str, str] = {"decider": "first model", "llm": "second model"}
 FALLBACK_REASONS: Mapping[str, str] = {
     "timeout": "didn't answer in time",
@@ -284,8 +284,17 @@ def rationale_guard(
     return None
 
 
-def mixture_details(summary: Mapping[str, Any], *, propensity: Any, decision_ref: str | None) -> str:
-    """The ``details`` line of a block decided under the mixture: plain words, then the receipt."""
+def _is_ref(label: str) -> bool:
+    """An evidence label that is a stored reference (``attempt:01M7V…``), not words: a reference has no space."""
+
+    return not any(ch.isspace() for ch in label)
+
+
+def mixture_details(summary: Mapping[str, Any]) -> str:
+    """The ``details`` line of a block decided under the mixture, in plain words only.
+
+    The workings (the pick's chance, answers cited by reference, the CLI receipt) are :func:`mixture_workings`, one
+    step further: shown here they put raw ids and a terminal command in front of the learner (UX audit F32)."""
 
     lines: list[str] = []
     status = summary.get("decided_by")
@@ -304,16 +313,28 @@ def mixture_details(summary: Mapping[str, Any], *, propensity: Any, decision_ref
             words = FALLBACK_REASONS.get(str(reason))
             if words and name in MODEL_NAMES:
                 lines.append(f"The {MODEL_NAMES[name]} {words}, so its share went to the usual rule.")
-        if isinstance(propensity, (int, float)) and not isinstance(propensity, bool) and 0 < propensity < 1:
-            lines.append(f"This pick had a {max(1, round(100 * float(propensity)))}% chance.")
         if summary.get("rationale_hidden"):
             lines.append(HIDDEN_RATIONALE_DETAILS)
-    evidence = [str(label) for label in summary.get("evidence_labels") or () if label]
+    evidence = [str(label) for label in summary.get("evidence_labels") or () if label and not _is_ref(str(label))]
     if evidence:
         lines.append("Based on " + "; ".join(evidence) + ".")
+    return " ".join(lines)
+
+
+def mixture_workings(summary: Mapping[str, Any], *, propensity: Any, decision_ref: str | None) -> str | None:
+    """The workings behind :func:`mixture_details`: the pick's chance, the answers cited by reference and the CLI
+    receipt; None when there are none."""
+
+    lines: list[str] = []
+    if (summary.get("decided_by") not in ("not_ready", "irreversible", "single_option")
+            and isinstance(propensity, (int, float)) and not isinstance(propensity, bool) and 0 < propensity < 1):
+        lines.append(f"This pick had a {max(1, round(100 * float(propensity)))}% chance.")
+    refs = [str(label) for label in summary.get("evidence_labels") or () if label and _is_ref(str(label))]
+    if refs:
+        lines.append("Answers cited: " + "; ".join(refs) + ".")
     if decision_ref:
         lines.append(f"Receipt: learnloop router log --decision {decision_ref}")
-    return " ".join(lines)
+    return " ".join(lines) or None
 
 
 __all__ = [
@@ -330,6 +351,7 @@ __all__ = [
     "WHY_VERSION",
     "jargon_in",
     "mixture_details",
+    "mixture_workings",
     "model_why",
     "rationale_guard",
     "sentence",

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/SettingsScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/SettingsScreen.tsx) |
-| Source lines | 1029 |
+| Source lines | 1141 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,68 +54,73 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const PALETTE_STORAGE_KEY = "learnloop.palette"` — const, line 72
-- `export function SettingsOverlay(` — function, line 101
-- `export function SettingsScreen(` — function, line 144
+- `export const PALETTE_STORAGE_KEY = "learnloop.palette"` — const, line 75
+- `export function SettingsOverlay(` — function, line 108
+- `export function SettingsScreen(` — function, line 151
 
 ## Internal implementation anchors
 
-- `const USE_CASES: Array<` — const, line 27
-- `const TRANSCRIPTION_PROVIDERS = [` — const, line 40
-- `const OPENROUTER_TRANSCRIPTION_MODEL_SUGGESTION = "google/gemini-2.5-flash"` — const, line 44
-- `const OPENROUTER_VIDEO_MODEL_SUGGESTION = "google/veo-3.1"` — const, line 46
-- `function isNewInteger(draft: number | null, current: number): draft is number` — function, line 49
-- `const ANIMATION_RENDERER_OPTIONS = [` — const, line 52
-- `const ANIMATION_QUALITY_OPTIONS = [` — const, line 56
-- `const BUDGET_ROWS: Array<` — const, line 64
-- `const PALETTES = [` — const, line 73
-- `function applyPalette(palette: string)` — function, line 81
-- `type UseCaseDraft =` — type, line 91
-- `type SettingsScreenProps =` — type, line 93
-- `const settingsQuery = useCachedQuery(["get_settings"], ()` — const, line 154
-- `const settings: SettingsDto | null = settingsQuery.data ?? null` — const, line 158
-- `const acceptSettings = useCallback((next: SettingsDto)` — const, line 179
-- `const providerByName = useMemo(()` — const, line 187
-- `const map = new Map<string,` — const, line 188
-- `const providerOptions = useMemo( ()` — const, line 195
-- `const currentForUseCase = useCallback( (useCase: (typeof USE_CASES)[number]): UseCaseDraft` — const, line 205
-- `const routed = settings?.ai.routing[useCase.primaryRoute] ?? (useCase.fallbackRoute ? settings?.ai.routing[useCase.fallbackRoute] : undefined) ?? settings?.ai.activeProvider ?? "codex"` — const, line 207
-- `const model = providerByName.get(routed)?.model ?? providerByName.get("openrouter")?.model ?? ""` — const, line 213
-- `const draftFor = (useCase: (typeof USE_CASES)[number]): UseCaseDraft` — const, line 221
-- `const applyUseCase = async (useCase: (typeof USE_CASES)[number])` — const, line 224
-- `const draft = draftFor(useCase)` — const, line 225
-- `const choice: UseCaseChoiceInput =` — const, line 231
-- `const result = await api.updateAiSettings(` — const, line 235
-- `const next =` — const, line 238
-- `const saveKey = async (value: string)` — const, line 250
-- `const result = await api.setOpenrouterApiKey(value)` — const, line 255
-- `const saveBudgets = async ()` — const, line 269
-- `const budgets: Partial<IngestBudgetsDto> =` — const, line 271
-- `const result = await api.updateIngestSettings(` — const, line 277
-- `const rowStyle =` — const, line 294
-- `const labelStyle =` — const, line 303
-- `const hintStyle =` — const, line 304
-- `const inputStyle =` — const, line 305
-- `const buttonStyle = (enabled: boolean)` — const, line 314
-- `const envOverride = settings.ai.envProviderOverride` — const, line 334
-- `const budgetsDirty = BUDGET_ROWS.some((` — const, line 335
-- `const draft = budgetDrafts[field]` — const, line 337
-- `const budgetsInvalid = BUDGET_ROWS.some((` — const, line 342
-- `const draft = budgetDrafts[field]` — const, line 344
-- `const transcriptionProvider = transcriptionProviderDraft ?? settings.ingest.transcriptionProvider` — const, line 351
-- `const transcriptionDirty = (transcriptionProviderDraft !== null && transcriptionProviderDraft !== settings.ingest.transcriptionProvider) || (transcriptionModelDraft !== null && transcriptionModelDraft !== settings.ingest.transcriptionModel) || (transcriptionU…` — const, line 352
-- `const draft = draftFor(useCase)` — const, line 387
-- `const current = currentForUseCase(useCase)` — const, line 388
-- `const isManual = useCase.id === "grading" && manualGrading && !drafts[useCase.id]` — const, line 389
-- `const dirty = !isManual && (draft.provider !== current.provider || (draft.provider === "openrouter" && draft.model !== current.model))` — const, line 390
-- `const canApply = dirty && busy === null && (draft.provider !== "openrouter" || draft.model.trim().length > 0)` — const, line 392
-- `const options = useCase.id === "grading" ? [...providerOptions, "manual"] : providerOptions` — const, line 394
-- `const model = transcriptionModelDraft ?? settings.ingest.transcriptionModel` — const, line 621
-- `const slug = videoModelDraft.trim()` — const, line 794
-- `const saved = settings.ingest.budgets[field]` — const, line 920
-- `const draft = budgetDrafts[field]` — const, line 922
-- `const value = draft ?? saved` — const, line 923
-- `const invalid = !Number.isFinite(value) || value < min || value > max` — const, line 924
+- `const USE_CASES: Array<` — const, line 30
+- `const TRANSCRIPTION_PROVIDERS = [` — const, line 43
+- `const OPENROUTER_TRANSCRIPTION_MODEL_SUGGESTION = "google/gemini-2.5-flash"` — const, line 47
+- `const OPENROUTER_VIDEO_MODEL_SUGGESTION = "google/veo-3.1"` — const, line 49
+- `function isNewInteger(draft: number | null, current: number): draft is number` — function, line 52
+- `const ANIMATION_RENDERER_OPTIONS = [` — const, line 55
+- `const ANIMATION_QUALITY_OPTIONS = [` — const, line 59
+- `const BUDGET_ROWS: Array<` — const, line 67
+- `const PALETTES = [` — const, line 76
+- `function applyPalette(palette: string)` — function, line 84
+- `type UseCaseDraft =` — type, line 94
+- `type SettingsScreenProps =` — type, line 96
+- `const DOLLARS = (usd: number)` — const, line 106
+- `const settingsQuery = useCachedQuery(["get_settings"], ()` — const, line 162
+- `const settings: SettingsDto | null = settingsQuery.data ?? null` — const, line 166
+- `const classic = activeShell() === "classic"` — const, line 186
+- `const details = classic || detailsOpen` — const, line 188
+- `const refuse = useCallback((at: string)` — const, line 192
+- `const said = (at: string)` — const, line 193
+- `const acceptSettings = useCallback((next: SettingsDto)` — const, line 197
+- `const providerByName = useMemo(()` — const, line 201
+- `const map = new Map<string,` — const, line 202
+- `const providerOptions = useMemo( ()` — const, line 209
+- `const currentForUseCase = useCallback( (useCase: (typeof USE_CASES)[number]): UseCaseDraft` — const, line 219
+- `const routed = settings?.ai.routing[useCase.primaryRoute] ?? (useCase.fallbackRoute ? settings?.ai.routing[useCase.fallbackRoute] : undefined) ?? settings?.ai.activeProvider ?? "codex"` — const, line 221
+- `const model = providerByName.get(routed)?.model ?? providerByName.get("openrouter")?.model ?? ""` — const, line 227
+- `const draftFor = (useCase: (typeof USE_CASES)[number]): UseCaseDraft` — const, line 235
+- `const applyUseCase = async (useCase: (typeof USE_CASES)[number])` — const, line 238
+- `const draft = draftFor(useCase)` — const, line 239
+- `const choice: UseCaseChoiceInput =` — const, line 245
+- `const result = await api.updateAiSettings(` — const, line 250
+- `const next =` — const, line 253
+- `const saveKey = async (value: string)` — const, line 265
+- `const result = await api.setOpenrouterApiKey(value)` — const, line 271
+- `const saveBudgets = async ()` — const, line 287
+- `const budgets: Partial<IngestBudgetsDto> =` — const, line 289
+- `const result = await api.updateIngestSettings(` — const, line 296
+- `const rowStyle =` — const, line 313
+- `const labelStyle =` — const, line 322
+- `const hintStyle =` — const, line 323
+- `const inputStyle =` — const, line 324
+- `const buttonStyle = (enabled: boolean)` — const, line 333
+- `const envOverride = settings.ai.envProviderOverride` — const, line 360
+- `const budgetsDirty = BUDGET_ROWS.some((` — const, line 361
+- `const draft = budgetDrafts[field]` — const, line 363
+- `const budgetsInvalid = BUDGET_ROWS.some((` — const, line 368
+- `const draft = budgetDrafts[field]` — const, line 370
+- `const transcriptionProvider = transcriptionProviderDraft ?? settings.ingest.transcriptionProvider` — const, line 377
+- `const transcriptionDirty = (transcriptionProviderDraft !== null && transcriptionProviderDraft !== settings.ingest.transcriptionProvider) || (transcriptionModelDraft !== null && transcriptionModelDraft !== settings.ingest.transcriptionModel) || (transcriptionU…` — const, line 378
+- `const draft = draftFor(useCase)` — const, line 591
+- `const current = currentForUseCase(useCase)` — const, line 592
+- `const isManual = useCase.id === "grading" && manualGrading && !drafts[useCase.id]` — const, line 593
+- `const dirty = !isManual && (draft.provider !== current.provider || (draft.provider === "openrouter" && draft.model !== current.model))` — const, line 594
+- `const canApply = dirty && busy === null && (draft.provider !== "openrouter" || draft.model.trim().length > 0)` — const, line 596
+- `const options = useCase.id === "grading" ? [...providerOptions, "manual"] : providerOptions` — const, line 598
+- `const model = transcriptionModelDraft ?? settings.ingest.transcriptionModel` — const, line 733
+- `const slug = videoModelDraft.trim()` — const, line 924
+- `const saved = settings.ingest.budgets[field]` — const, line 1058
+- `const draft = budgetDrafts[field]` — const, line 1060
+- `const value = draft ?? saved` — const, line 1061
+- `const invalid = !Number.isFinite(value) || value < min || value > max` — const, line 1062
 
 ## Who imports or calls it
 
@@ -132,11 +137,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `AnimationRenderer`, `IngestBudgetField`, `IngestBudgetsDto`, `RuntimeHealth`, `SettingsDto`, `UseCaseChoiceInput`
 - [[Reference/Desktop/TypeScript/api/queryTags|src/api/queryTags.ts]] — import-or-re-export; imports `TAG`
 - [[Reference/Desktop/TypeScript/api/useCachedQuery|src/api/useCachedQuery.ts]] — import-or-re-export; imports `useCachedQuery`
+- [[Reference/Desktop/TypeScript/app/algoConfig|src/app/algoConfig.ts]] — import-or-re-export; imports `activeShell`
 - [[Reference/Desktop/TypeScript/components/ChatGPTPlanSettings|src/components/ChatGPTPlanSettings.tsx]] — import-or-re-export; imports `ChatGPTPlanSettings`
 - [[Reference/Desktop/TypeScript/components/CommandOverlayFrame|src/components/CommandOverlayFrame.tsx]] — import-or-re-export; imports `CommandOverlayFrame`
 - [[Reference/Desktop/TypeScript/components/NativeMediaSettings|src/components/NativeMediaSettings.tsx]] — import-or-re-export; imports `NativeMediaSettings`
-- [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`, `TermCheckbox`, `TermSelect`
+- [[Reference/Desktop/TypeScript/components/PlainParts|src/components/PlainParts.tsx]] — import-or-re-export; imports `DetailsToggle`, `RefusalLine`
+- [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`, `TermSelect`
 - [[Reference/Desktop/TypeScript/components/ui|src/components/ui.tsx]] — import-or-re-export; imports `SectionHeader`
+- [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`
 - [[Reference/Desktop/TypeScript/screens/practice/HelpStyleSettings|src/screens/practice/HelpStyleSettings.tsx]] — import-or-re-export; imports `HelpStyleSettings`
 - [[Reference/Desktop/TypeScript/screens/reader/HiddenNotesSettings|src/screens/reader/HiddenNotesSettings.tsx]] — import-or-re-export; imports `HiddenNotesSettings`
 - [[Reference/Desktop/TypeScript/screens/reader/NotesGapsSettings|src/screens/reader/NotesGapsSettings.tsx]] — import-or-re-export; imports `NotesGapsSettings`
@@ -157,6 +165,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/SettingsScreen.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/SettingsScreen.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/SettingsScreen.plainWords.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/SettingsScreen.plainWords.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_maintenance_feed.py](../../../../../../tests/test_maintenance_feed.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_doctor.py](../../../../../../tests/test_doctor.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_desktop_rpc_contract.py](../../../../../../tests/test_desktop_rpc_contract.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

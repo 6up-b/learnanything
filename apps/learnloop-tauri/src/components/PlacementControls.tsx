@@ -31,15 +31,15 @@ function day(iso: string | null | undefined): string {
 // Owner decision 2026-10-12: a review short of full marks keeps the topic in
 // maintenance unless the diagnosis finds a knowledge gap. Honest labels for why.
 const MAINTENANCE_LABEL: Record<string, string> = {
-  slip: "its first review slipped, not a knowledge gap: in maintenance, the rest of its new items are skipped",
+  slip: "its first review slipped, not a knowledge gap: now it only comes back for review, and its other new questions are skipped",
   item_contract:
-    "its first review missed what the question expected, not a knowledge gap: in maintenance, the rest of its new items are skipped",
+    "its first review missed what the question expected, not a knowledge gap: now it only comes back for review, and its other new questions are skipped",
   interaction_context:
-    "its first review was thrown by how it was presented, not a knowledge gap: in maintenance, the rest of its new items are skipped",
+    "its first review was thrown by how it was presented, not a knowledge gap: now it only comes back for review, and its other new questions are skipped",
   unassessed:
-    "its first review took a route the grader could not check: in maintenance, the rest of its new items are skipped"
+    "its first review took a route the grader could not check: now it only comes back for review, and its other new questions are skipped"
 };
-const MAINTENANCE_PASSED = "its first review passed: in maintenance, the rest of its new items are skipped";
+const MAINTENANCE_PASSED = "its first review passed: now it only comes back for review, and its other new questions are skipped";
 const AWAITING_DIAGNOSIS = "waiting for the diagnosis of your last answer before deciding";
 
 /** "I know this" on a practice card: assumes the card's LO known (not tested). */
@@ -141,7 +141,7 @@ export function PlacementSection({
       ) : placement.intent === "maintenance" ? (
         <Faint>
           {placement.awaitingDiagnosis
-            ? `in maintenance; ${AWAITING_DIAGNOSIS}`
+            ? `it only comes back for review; ${AWAITING_DIAGNOSIS}`
             : (placement.outcomeReason && MAINTENANCE_LABEL[placement.outcomeReason]) || MAINTENANCE_PASSED}
         </Faint>
       ) : (
@@ -156,7 +156,7 @@ export function PlacementSection({
                 ? placement.outcomeReason === "knowledge_gap"
                   ? "a later review showed a knowledge gap, so this is back to learning"
                   : "a later review missed, so this is back to learning"
-                : "learning: practice is the placement"}
+                : "being learned: your answers show where you stand"}
         </Faint>
       )}
       <div style={{ display: "flex", gap: 14, marginTop: 8, flexWrap: "wrap" }}>

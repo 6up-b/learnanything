@@ -890,7 +890,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
         </div>
       );
     }
-    if (proposal && !gutter) gutter = mark("proposal", "◇", "ll proposal");
+    if (proposal && !gutter) gutter = mark("proposal", "◇", "AI-written");
     const question = block.kind === "text" && block.provenance === "learner" && block.bodyMd.trim().endsWith("?");
     const emits = isLearnersWords(block)
       || blockKind === "spoken"

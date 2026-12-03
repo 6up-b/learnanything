@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/practice/HelpStyleSettings.tsx](../../../../../../../apps/learnloop-tauri/src/screens/practice/HelpStyleSettings.tsx) |
-| Source lines | 75 |
+| Source lines | 79 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/practice/_area|TypeScript/screens/practice]] |
 | Refactor status | `ACTIVE` |
@@ -54,13 +54,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function HelpStyleSettings(` — function, line 14
+- `export function HelpStyleSettings(` — function, line 15
 
 ## Internal implementation anchors
 
-- `const adaptive = algoConfig().adaptiveHints` — const, line 23
-- `const choose = async (next: HelpStyle)` — const, line 27
-- `const saved = await api.setHelpStyle(next)` — const, line 31
+- `const adaptive = algoConfig().adaptiveHints` — const, line 24
+- `const choose = async (next: HelpStyle)` — const, line 29
+- `const saved = await api.setHelpStyle(next)` — const, line 34
 
 ## Who imports or calls it
 
@@ -76,6 +76,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `HelpStyle`
 - [[Reference/Desktop/TypeScript/app/algoConfig|src/app/algoConfig.ts]] — import-or-re-export; imports `algoConfig`, `setAdaptiveHelpStyle`
+- [[Reference/Desktop/TypeScript/components/PlainParts|src/components/PlainParts.tsx]] — import-or-re-export; imports `RefusalLine`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/components/ui|src/components/ui.tsx]] — import-or-re-export; imports `SectionHeader`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`

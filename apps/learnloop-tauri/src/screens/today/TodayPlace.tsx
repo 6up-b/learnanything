@@ -262,6 +262,13 @@ function PlanWhy({ data }: { data: DailyPlanDto }) {
                   <details style={{ marginTop: 2 }}>
                     <summary style={{ cursor: "pointer" }}>details ▸</summary>
                     {row.whyDetails}
+                    {/* The chance, the cited references and the command line are one step further (F32). */}
+                    {row.whyWorkings ? (
+                      <details data-testid="today-why-workings" style={{ marginTop: 2 }}>
+                        <summary style={{ cursor: "pointer" }}>more ▸</summary>
+                        {row.whyWorkings}
+                      </details>
+                    ) : null}
                   </details>
                 ) : null}
               </li>

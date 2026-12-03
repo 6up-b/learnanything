@@ -106,3 +106,13 @@ export const quietLine: CSSProperties = {
   fontSize: 12,
   lineHeight: 1.6
 };
+
+/** A refusal said beside the control that was refused (a message at the top of a scrolled page is out of sight). */
+export function RefusalLine({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <div role="alert" style={{ color: COLOR.red, fontFamily: FONT_MONO, fontSize: 11, padding: "4px 0 6px" }}>
+      {text}
+    </div>
+  );
+}

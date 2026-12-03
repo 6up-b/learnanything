@@ -89,7 +89,8 @@ export const UTH_TOOLS: ReadonlyArray<UthTool> = [
   { id: "registry", title: "Subjects & topics", was: "Registry", keywords: ["registry", "subjects"] },
   { id: "graph-editor", title: "Concept graph editor", was: "Graph · edit", keywords: ["graph", "edit", "edges", "prerequisites"] },
   { id: "analyst", title: "Analyst views", was: "Graph · knowledge field", keywords: ["terrain", "strata", "well", "facets", "knowledge field"] },
-  { id: "mistakes", title: "Mistake history", was: "Review · learnloop diff", keywords: ["review", "diff", "errors", "misconceptions"] },
+  // F16: this is the ledger of what LearnLoop came to believe about you and why, not a history of your mistakes.
+  { id: "mistakes", title: "Changes to LearnLoop's picture of you", was: "Review · learnloop diff", keywords: ["review", "diff", "errors", "misconceptions", "mistake history"] },
   { id: "calibration", title: "Calibration", was: "calibrate", keywords: ["calibrate", "calibration", "probe"] },
   { id: "maintain", title: "System health", was: "Maintain", keywords: ["maintain", "health", "conflicts", "adjudicate", "backfill"] },
   { id: "data", title: "Data", was: "SQLite browser", keywords: ["sqlite", "database", "state.sqlite", "sql"] },

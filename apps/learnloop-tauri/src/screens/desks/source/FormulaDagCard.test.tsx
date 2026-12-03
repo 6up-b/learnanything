@@ -147,7 +147,7 @@ describe("SymbolGlossPopover", () => {
     expect(screen.getByText("● demonstrated")).toBeTruthy();
     expect(deskEventBus.getRecentSymbolLookups()).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: /FormulaDAG/ }));
+    fireEvent.click(screen.getByRole("button", { name: /formula map/i }));
     expect(onOpenDag).toHaveBeenCalledWith(entry);
     fireEvent.click(screen.getByRole("button", { name: "jump" }));
     expect(onJump).toHaveBeenCalledWith("sp_10_3");

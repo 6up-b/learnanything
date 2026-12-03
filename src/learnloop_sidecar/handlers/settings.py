@@ -195,6 +195,12 @@ def _settings_payload(ctx: SidecarContext) -> dict[str, Any]:
             # The engines under which an import with a page range is refused.
             "pdf_engines_refusing_page_ranges": pdf_engines_refusing_page_ranges(config),
             "provider_limits": _provider_limits(config),
+            # Read-only: the book card's "Paused — today's AI budget is used"
+            # opens Settings, which says the limit that paused it.
+            "cost_pause": {
+                "daily_cap_usd": config.ingest.cost_pause.daily_cap_usd,
+                "threshold_usd": config.ingest.cost_pause.threshold_usd,
+            },
         },
         "animation": {
             "enabled": config.animation.enabled,

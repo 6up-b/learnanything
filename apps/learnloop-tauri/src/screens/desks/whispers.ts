@@ -36,7 +36,7 @@ export const WHISPER_CATALOG: Readonly<Record<WhisperId, MechanicWhisper>> = {
   },
   repeated_notation_ask: {
     id: "repeated_notation_ask",
-    text: "Tip: hover any symbol for an inline gloss & FormulaDAG.",
+    text: "Tip: hover any symbol for an inline gloss & formula map.",
     autoDismissMs: WHISPER_AUTO_DISMISS_MS,
   },
 };

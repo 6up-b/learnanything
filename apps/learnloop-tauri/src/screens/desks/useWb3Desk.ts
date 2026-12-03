@@ -963,7 +963,7 @@ export function useWb3Desk({
   const toggleSkimMode = useCallback(
     (extractionId: string | null, sectionId?: string | null): boolean => {
       if (!extractionId) {
-        toast("Focus a source window to toggle faceted skim mode (s).");
+        toast("Focus a source window to toggle skim highlights (s).");
         return false;
       }
       const nextOn = !skimEnabledRef.current[extractionId];

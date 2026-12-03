@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/DailyPlanView.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/DailyPlanView.tsx) |
-| Source lines | 520 |
+| Source lines | 521 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -56,12 +56,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export function PlanSplitLine(` — function, line 51
 - `export function PlanBlockLine(` — function, line 78
-- `export function ObjectiveTrace(` — function, line 112
-- `export function PlanHeadline(` — function, line 143
-- `export function PlanReentryPanel(` — function, line 153
-- `export interface DailyPlanViewProps` — interface, line 200
-- `export function DailyPlanView(` — function, line 228
-- `export function PlanDone(` — function, line 446
+- `export function ObjectiveTrace(` — function, line 113
+- `export function PlanHeadline(` — function, line 144
+- `export function PlanReentryPanel(` — function, line 154
+- `export interface DailyPlanViewProps` — interface, line 201
+- `export function DailyPlanView(` — function, line 229
+- `export function PlanDone(` — function, line 447
 
 ## Internal implementation anchors
 
@@ -71,31 +71,31 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const actionButton = (primary = false): CSSProperties` — const, line 40
 - `const total = Math.max(plan.blockCountEstimate, block.ordinal)` — const, line 80
 - `const label = block.reading ? `reading $` — const, line 81
-- `const open = async ()` — const, line 115
-- `const result = await api.routerObjectiveExplain(decisionId)` — const, line 117
-- `const names = reentry.slippedNames.length ? ` ($` — const, line 154
-- `function BlockItems(` — function, line 168
-- `const next = block.items.find((item)` — const, line 169
-- `const current = item === next` — const, line 173
-- `const finished = item.state === "done" || item.state === "skipped"` — const, line 174
-- `const plan = data.plan` — const, line 248
-- `const done = plan ? plan.status !== "open" : false` — const, line 249
-- `const current = plan?.blocks.find((block)` — const, line 250
-- `const waiting = !done && !current && plan?.waiting ? plan.waiting : null` — const, line 252
-- `const onKey = (event: KeyboardEvent)` — const, line 255
-- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 257
-- `const choices = plan.minuteChoices` — const, line 271
-- `const index = choices.indexOf(plan.rememberedMinutes)` — const, line 272
-- `const next = choices[Math.max(0, Math.min(choices.length - 1, (index < 0 ? 0 : index) + (event.key === "ArrowLeft" ? -1 : 1)))]` — const, line 273
-- `const day = data.day` — const, line 282
-- `const streak = data.streak` — const, line 283
-- `const upcoming = plan.projected[0] ?? null` — const, line 284
-- `const selected = minutes === plan.rememberedMinutes` — const, line 298
-- `const next = current.items.find((item)` — const, line 365
-- `const plan = data.plan!` — const, line 467
-- `const empty = (day?.plannedItems ?? 0) === 0 && (day?.readingBlocks ?? 0) === 0` — const, line 468
-- `const reentry = plan.kind === "reentry"` — const, line 469
-- `const title = empty ? "Nothing due today" : reentry ? "Re-entry done. Keep going?" : "Today complete"` — const, line 470
+- `const open = async ()` — const, line 116
+- `const result = await api.routerObjectiveExplain(decisionId)` — const, line 118
+- `const names = reentry.slippedNames.length ? ` ($` — const, line 155
+- `function BlockItems(` — function, line 169
+- `const next = block.items.find((item)` — const, line 170
+- `const current = item === next` — const, line 174
+- `const finished = item.state === "done" || item.state === "skipped"` — const, line 175
+- `const plan = data.plan` — const, line 249
+- `const done = plan ? plan.status !== "open" : false` — const, line 250
+- `const current = plan?.blocks.find((block)` — const, line 251
+- `const waiting = !done && !current && plan?.waiting ? plan.waiting : null` — const, line 253
+- `const onKey = (event: KeyboardEvent)` — const, line 256
+- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 258
+- `const choices = plan.minuteChoices` — const, line 272
+- `const index = choices.indexOf(plan.rememberedMinutes)` — const, line 273
+- `const next = choices[Math.max(0, Math.min(choices.length - 1, (index < 0 ? 0 : index) + (event.key === "ArrowLeft" ? -1 : 1)))]` — const, line 274
+- `const day = data.day` — const, line 283
+- `const streak = data.streak` — const, line 284
+- `const upcoming = plan.projected[0] ?? null` — const, line 285
+- `const selected = minutes === plan.rememberedMinutes` — const, line 299
+- `const next = current.items.find((item)` — const, line 366
+- `const plan = data.plan!` — const, line 468
+- `const empty = (day?.plannedItems ?? 0) === 0 && (day?.readingBlocks ?? 0) === 0` — const, line 469
+- `const reentry = plan.kind === "reentry"` — const, line 470
+- `const title = empty ? "Nothing due today" : reentry ? "Re-entry done. Keep going?" : "Today complete"` — const, line 471
 
 ## Who imports or calls it
 

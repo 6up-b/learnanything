@@ -3,19 +3,14 @@
 // "Probability midterm · 14 Nov · on track" -- with Practise for this goal and,
 // when its held-out exam is ready, Practice exam. GoalBanner's numbers, the
 // track record and the forecasts are behind details ▸ (the banner itself,
-// unchanged). The standing reads the banner's own rule (statusOf), so the
+// unchanged). The standing reads the banner's own rule (standingOf), so the
 // card and the banner can never disagree.
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../api/client";
 import type { ExamStatusSnapshot, GoalDto } from "../api/dto";
-import { GoalBanner, statusOf } from "./GoalBanner";
+import { GoalBanner } from "./GoalBanner";
+import { standingOf } from "../app/goalWords";
 import { COLOR, FONT_MONO } from "./term";
-
-const STANDING_WORDS: Record<string, string> = {
-  "ON TRACK": "on track",
-  "CLOSING IN": "getting there",
-  BEHIND: "needs more practice"
-};
 
 /** "on track", "getting there" or "needs more practice"; null with no report. */
 export function goalStanding(goal: GoalDto): string | null {
@@ -23,7 +18,7 @@ export function goalStanding(goal: GoalDto): string | null {
   if (!report || report.total <= 0) return null;
   const attainment = report.attainmentFraction ?? report.onTrackFraction ?? null;
   if (attainment === null) return null;
-  return STANDING_WORDS[statusOf(attainment).label] ?? null;
+  return standingOf(attainment);
 }
 
 /** "14 Nov", or null for an open-ended goal. */

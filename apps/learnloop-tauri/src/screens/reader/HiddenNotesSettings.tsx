@@ -8,6 +8,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { HiddenNoteDto } from "../../api/dto";
+import { RefusalLine } from "../../components/PlainParts";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { errorMessage } from "../../errors";
 import { MeaningLabel } from "./voices";
@@ -37,6 +38,7 @@ export function HiddenNotesSettings({
 }) {
   const [hidden, setHidden] = useState<HiddenNoteDto[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     Promise.resolve()
@@ -53,6 +55,7 @@ export function HiddenNotesSettings({
   const showAgain = async (entry: HiddenNoteDto) => {
     if (busy) return;
     setBusy(true);
+    setRefused(null);
     try {
       await api.notesDecide({ linkId: entry.linkId, choice: "keep" });
       setHidden((current) => (current ?? []).filter((other) => other.linkId !== entry.linkId));
@@ -61,7 +64,7 @@ export function HiddenNotesSettings({
       // (Codex review F4), and keeping that only lifts the hide.
       onToast(entry.learningObjectId ? HIDDEN_NOTES_COPY.shownByModel : HIDDEN_NOTES_COPY.shownByYou);
     } catch (error) {
-      onToast(errorMessage(error));
+      setRefused(errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -71,7 +74,7 @@ export function HiddenNotesSettings({
     color: COLOR.amberLink, textDecoration: "underline", textUnderlineOffset: 2,
   };
   return (
-    <div data-hidden-notes-settings="" style={{ ...rowStyle, borderBottom: "none", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+    <div data-hidden-notes-settings="" data-setting="" style={{ ...rowStyle, borderBottom: "none", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
       <span style={labelStyle}>{HIDDEN_NOTES_COPY.label}</span>
       {hidden.map((entry) => (
         <span key={entry.linkId} data-hidden-note={entry.linkId} style={{ display: "inline-flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
@@ -94,6 +97,7 @@ export function HiddenNotesSettings({
           </button>
         </span>
       ))}
+      <RefusalLine text={refused} />
     </div>
   );
 }

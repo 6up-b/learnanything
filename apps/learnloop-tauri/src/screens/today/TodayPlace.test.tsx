@@ -59,7 +59,8 @@ function block(overrides: Partial<PlanBlockDto> = {}): PlanBlockDto {
     chosenBy: "lane_quota",
     why: "maintain: 2 reviews past their 90% recall target (Eigenvalues)",
     whyKind: "computed",
-    whyDetails: "Receipt: learnloop router card --decision d1",
+    whyDetails: "Picked by the plan's usual rule; no model was asked.",
+    whyWorkings: "Receipt: learnloop router card --decision d1",
     fallback: false,
     estMinutes: 7.4,
     status: "current",
@@ -498,12 +499,29 @@ describe("the plan as one sentence and Enter (3.1)", () => {
     expect(why.textContent).toContain("about 13 min for keeping what you know");
     expect(why.textContent).toContain("about 4 min for fixing mix-ups");
     expect(why.textContent).toContain("Continue §5.4 Mixtures: new: the next section of Probability");
-    expect(why.textContent).toContain("Receipt: learnloop router card --decision d1");
+    expect(why.textContent).toContain("Picked by the plan's usual rule; no model was asked.");
     await waitFor(() => expect(why.textContent).toContain("expected recall today 87%"));
     await press({ key: "?" });
     expect(screen.queryByTestId("today-why")).toBeNull();
     await press({ key: "?" });
     expect(screen.getByTestId("today-why")).toBeTruthy();
+  });
+
+  // F32 (returner-1 #4, twocourses-1 #20): why?'s details showed "Based on attempt:01M7V…; Receipt: learnloop router
+  // log --decision …". The details now say the reasons in words; the chance, references and command are one step on.
+  it("why?'s details carry no id or command; the workings are one step further, under more", async () => {
+    apis(dto(body({ blocks: [block({ whyWorkings: "This pick had a 47% chance. Answers cited: attempt:01M7V. Receipt: learnloop router log --decision 01M7W" })] })));
+    show();
+    await screen.findByTestId("today-sentence");
+    fireEvent.click(screen.getByRole("button", { name: /why\?/ }));
+    const why = await screen.findByTestId("today-why");
+    const workings = within(why).getByTestId("today-why-workings");
+    expect(workings.querySelector("summary")?.textContent).toBe("more ▸");
+    expect(workings.textContent).toContain("Receipt: learnloop router log --decision 01M7W");
+    const details = why.querySelector("details")!;
+    const outside = (details.textContent ?? "").replace(workings.textContent ?? "", "");
+    expect(outside).toContain("Picked by the plan's usual rule; no model was asked.");
+    expect(outside).not.toMatch(/attempt:|learnloop router|%/);
   });
 
   it("Begin ↵ with no session starts one for the plan's minutes and serves its first step, as Start's begin does", async () => {

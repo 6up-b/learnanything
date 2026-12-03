@@ -81,7 +81,7 @@ const REFUSED: Record<string, string> = {
   being_answered_in_today: "this check is being answered in Today",
   nothing_to_serve: "nothing can be asked for this check right now · it comes back later",
   not_due: "this check isn't due yet",
-  below_tag: "checks here arrive with the next update of your vault",
+  below_tag: "checks here arrive with the next update of your library",
   submission_in_flight: "your answer is being sent",
 };
 

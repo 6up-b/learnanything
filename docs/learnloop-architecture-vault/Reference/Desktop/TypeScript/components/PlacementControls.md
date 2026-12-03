@@ -64,7 +64,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const linkStyle = (inactive: boolean)` — const, line 16
 - `function day(iso: string | null | undefined): string` — function, line 27
 - `const MAINTENANCE_LABEL: Record<string, string> =` — const, line 33
-- `const MAINTENANCE_PASSED = "its first review passed: in maintenance, the rest of its new items are skipped"` — const, line 42
+- `const MAINTENANCE_PASSED = "its first review passed: now it only comes back for review, and its other new questions are skipped"` — const, line 42
 - `const AWAITING_DIAGNOSIS = "waiting for the diagnosis of your last answer before deciding"` — const, line 43
 - `const run = async ()` — const, line 60
 - `const report = async (value: PlacementReport)` — const, line 103
@@ -100,6 +100,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/components/PlacementControls.test.tsx](../../../../../../apps/learnloop-tauri/src/components/PlacementControls.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/components/InspectorLearnerParts.plainWords.test.tsx](../../../../../../apps/learnloop-tauri/src/components/InspectorLearnerParts.plainWords.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

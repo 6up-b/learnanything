@@ -127,7 +127,7 @@ export const DESK_BINDINGS: readonly DeskBinding[] = [
   { id: "reading.prev-pad", keys: "ctrl+shift+tab", label: "previous pad", chord: { key: "Tab", ctrl: true, shift: true }, action: { kind: "nextPad", direction: -1 }, scopes: READING },
   bare("reading.path", "p", "your path", "p", { kind: "path" }, READING),
   { id: "reading.path-expand", keys: "shift+p", label: "expand reading path", chord: { key: "P", shift: true }, action: { kind: "pathExpand" }, scopes: READING },
-  bare("reading.skim", "s", "toggle faceted skim mode", "s", { kind: "skimMode" }, READING),
+  bare("reading.skim", "s", "toggle skim highlights", "s", { kind: "skimMode" }, READING),
   bare("reading.clip", "a", "add selection to clip accumulator", "a", { kind: "clipAccumulate" }, READING),
   bare("reading.salience", "*", "drop salience mark", "*", { kind: "salienceMark" }, READING),
   bare("reading.spoken", "v", "record spoken explain-back", "v", { kind: "spokenExplainBack" }, READING),

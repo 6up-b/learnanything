@@ -3893,7 +3893,7 @@ export function ScopedSource({
               onClick={() => setSurface((s) => (s === "pdf" ? "text" : "pdf"))}
               style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.amberLink, textDecoration: "underline", textUnderlineOffset: 2, cursor: "pointer" }}
             >
-              {surface === "pdf" ? "extracted text →" : "original pdf →"}
+              {surface === "pdf" ? "the text →" : "original pdf →"}
             </span>
           ) : null}
           {progress.placeApproximate ? (
@@ -4321,10 +4321,10 @@ export function ScopedSource({
                       }}
                       style={{ alignSelf: "flex-start", border: 0, background: "transparent", color: COLOR.amberLink, fontFamily: FONT_MONO, fontSize: 10, padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2 }}
                     >
-                      extracted text unreliable — view original →
+                      the text may be misread here — view the original →
                     </button>
                   ) : (
-                    <Faint style={{ fontSize: 10 }}>extracted text unreliable — view original region</Faint>
+                    <Faint style={{ fontSize: 10 }}>the text may be misread here — see the original page</Faint>
                   )
                 ) : null}
                 </>)}

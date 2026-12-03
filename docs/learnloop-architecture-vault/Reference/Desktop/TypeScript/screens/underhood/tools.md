@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/underhood/tools.tsx](../../../../../../../apps/learnloop-tauri/src/screens/underhood/tools.tsx) |
-| Source lines | 147 |
+| Source lines | 148 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/underhood/_area|TypeScript/screens/underhood]] |
 | Refactor status | `ACTIVE` |

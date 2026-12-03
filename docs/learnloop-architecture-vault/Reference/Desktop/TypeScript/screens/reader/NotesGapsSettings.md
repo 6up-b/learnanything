@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/NotesGapsSettings.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/NotesGapsSettings.tsx) |
-| Source lines | 70 |
+| Source lines | 74 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,15 +54,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const NOTES_GAPS_COPY =` — const, line 15
-- `export function NotesGapsSettings(` — function, line 23
+- `export const NOTES_GAPS_COPY =` — const, line 16
+- `export function NotesGapsSettings(` — function, line 24
 
 ## Internal implementation anchors
 
-- `let alive = true` — let, line 35
-- `const checked = Boolean(notes.gaps)` — const, line 47
-- `const choose = async (next: boolean)` — const, line 48
-- `const saved = await api.notesSetGaps(` — const, line 52
+- `let alive = true` — let, line 37
+- `const checked = Boolean(notes.gaps)` — const, line 49
+- `const choose = async (next: boolean)` — const, line 50
+- `const saved = await api.notesSetGaps(` — const, line 55
 
 ## Who imports or calls it
 
@@ -78,6 +78,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `NotesContractDto`
 - [[Reference/Desktop/TypeScript/api/queryCache|src/api/queryCache.ts]] — import-or-re-export; imports `invalidate`
+- [[Reference/Desktop/TypeScript/components/PlainParts|src/components/PlainParts.tsx]] — import-or-re-export; imports `RefusalLine`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `TermCheckbox`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`
 - [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]] — import-or-re-export; imports `MeaningLabel`

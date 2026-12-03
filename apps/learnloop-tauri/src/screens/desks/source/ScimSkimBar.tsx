@@ -70,7 +70,7 @@ export function ScimSkimBar({
   return (
     <div
       role="toolbar"
-      aria-label="Scim faceted skim mode"
+      aria-label="Skim highlights"
       data-scim-skim-bar=""
       style={{
         display: "flex",

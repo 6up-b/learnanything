@@ -123,7 +123,7 @@ it("serves the next item of the block on Next and hands it to the shell", async 
 it("hands a new block to the plan view without serving it", async () => {
   peekStep = { ...NEXT, boundary: true };
   const callbacks = show();
-  expect(await screen.findByText("next block")).toBeTruthy();
+  expect(await screen.findByText("next in today's plan")).toBeTruthy();
   await act(async () => { fireEvent.keyDown(window, { key: "Enter" }); });
   await waitFor(() => expect(callbacks.onPlanStep).toHaveBeenCalledOnce());
   expect(callbacks.onPlanStep.mock.calls[0][0]).toMatchObject({ boundary: true });
