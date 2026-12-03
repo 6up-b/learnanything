@@ -89,7 +89,7 @@ it("the default view is in plain words: no ids, decimals, field or overlay until
   const { container } = await showProgress();
   const text = container.textContent ?? "";
   expect(findJargon(text)).toEqual([]);
-  expect(text).not.toMatch(/lo_eigen_compute|mis_eigen_zero|0\.62|knowledge field|goal overlay|open error events|concept-graph|edges/);
+  expect(text).not.toMatch(/lo_eigen_compute|mis_eigen_zero|linear_algebra|0\.62|knowledge field|goal overlay|open error events|concept-graph|edges/);
   // A connection names the idea, never its id; a misconception is a mix-up.
   expect(screen.getAllByText("Determinants").length).toBeGreaterThan(0);
   expect(screen.getAllByText("mix-up").length).toBeGreaterThan(0);

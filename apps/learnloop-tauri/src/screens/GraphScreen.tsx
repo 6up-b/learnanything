@@ -557,7 +557,8 @@ export function GraphScreen({
           <div style={{ position: "sticky", top: 0, marginBottom: 8, zIndex: 4, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <span style={{ color: COLOR.amber, fontSize: 13 }}>{details ? "concept graph" : "How your topics connect"}</span>{" "}
-              <Meta>{snapshot.subjects.join(", ") || "all subjects"}</Meta>
+              {/* Subject ids are for details (glossary §9: a subject shows only in details and filters). */}
+              {details ? <Meta>{snapshot.subjects.join(", ") || "all subjects"}</Meta> : null}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 12 }}>
               {details && goalOverlay ? (
