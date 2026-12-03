@@ -432,3 +432,112 @@ step's reader `lesson_delayed_serve._publish` (it moved out of `publish_due`).
 A live plan transport; the desktop app; the phone host as a running process (walked in-process through the
 dispatcher with a phone origin); concurrency between processes (the races are injected before each transaction in
 one process). TE6-D4b is open.
+
+## Round 5: delayed checks as exam items (2026-12-03)
+
+Owner's decision (Dec 3): "Treat delayed checks as exam items, so all help is refused; revise the design screens
+accordingly to be flexible across both usages." Four rounds had each found another door through which a check's key
+or rubric reached the learner or a model, because TE6 guarded doors with its own predicate. The design is
+`docs/reviews/teacher-te6-exam-class-design.md` (written before the code); this section records what was built.
+
+### How membership works
+
+- **One fact.** `exam_material.held_items(repository)` / `held_item(repository, id)`: an unreleased exam-pool row
+  (`exam`) or a lesson's delayed check from its serve to its answer, for good once withdrawn unanswered (`check`). One
+  SQL reading (`db.stores.assessment_hold`), over raw rows only; `followup_serve.delayed_access` reads the check's
+  lifecycle state from the same store for the item door. Nothing is stored to start or end membership: the
+  attempt's row, written in `apply_attempt`'s transaction, ends it; the pool's release ends an exam item's. No exam
+  stratum, sitting, score or stored exam attempt changes (a check is never an `exam_pool_items` row), so the design's
+  stop condition did not apply.
+- **The existing exam readers read it**: learner protection (a held check is withheld as exam material, so the
+  authors' reserved questions refuse an echo of it), AD's predicate, the cold administration and its retrieval note
+  (`instructional.policy.cold_administration_open`, `cold_notes`), figure prebuilds, compare methods, facet dossiers,
+  the inspector's suggestions. Exam semantics (strata, reservations, ownership, the pick and the session serve) keep
+  reading `reserved_exam_pool_item_ids()`.
+
+### What was removed
+
+`delayed_access.content_withheld_ids` and `may_show`; AD's extra line; learner protection's delayed block; the
+inspector's own hidden set; the tutor's `DelayedCheckWithheld`/`refuse_withheld_check` (now the class's
+`HeldForAssessment`/`refuse_held_item`). `learnloop_sidecar/delayed_check_doors.py` became the class's sidecar door,
+`assessment_doors.py`: the same default-closed wrap at registration, asked of an exam item and a check alike, with one
+reviewed list of administration methods (`submit_exam_answer` joined it; `record_self_grade_disclosure` and
+`practice.record_hint_reveal` left it, since a held item is never self-graded and has no hint to reveal).
+
+### Gaps of the class, closed in it (both kinds)
+
+| Gap | Before | Now |
+|---|---|---|
+| Help by id on an exam item (hints, explanation, printed copy, figures, teach-back, rung variants, tutor) | an exam item was protected only by never being served outside its sitting | refused by the sidecar's door (`assessment_held`) |
+| Tutor Q&A | an exam item went out "cold", stem, key and rubric included | refused before anything is written or sent |
+| Approach map on open (round 4's finding) | built in the background on the check's sessioned serve | `map_builder` refuses a held item (and asks again under its claim) |
+| Check my work, hint, bridge, example in steps (round 4's finding) | the job named the item through its session, past the id door | `workbench_help` refuses on every help job and at delivery; `workbench.check.run_check` and `hints.service.request_hint` refuse in the core |
+| Item detail | key, rubric and hints in every served item's DTO | none for a held item (`assessmentHold` says why) |
+| Self-grade | the key shown before the answer was recorded | refused; grader down: `grading_unavailable_held`, the answer kept in its draft |
+| D4b (plan preview) | the question (no key) in the plan's rows | unchanged: an exam item is never in the plan, so the class has no rule to inherit; recorded as it is (strict xfail) |
+
+The census, `tests/test_assessment_hold_census.py`: (1) every module under `src/` that reads an item's key or rubric
+and renders or sends a model prompt is classified (asks the class itself, is reached only through a named function
+that does, or is reviewed as never seeing a held item), with a self-test on planted modules; (2) every sidecar method
+that takes an item id dispatches through the door, and exactly the reviewed administration methods are open, for an
+exam item, a published check and an opened one.
+
+### Screens
+
+One component for both usages: `HeldNotice` (desktop `components/HeldNotice.tsx`, words in `copy/heldNotice.ts`, the
+server's refusal text word for word, pinned by a test that reads `exam_material.py`). "This is a check: no hints,
+tutor or worked help. Help comes back once you answer." / "This is an exam: ... once you finish it." The practice
+screen shows it in place of the Check once banner and offers no Hint, Ask, book page or help ladder for a held item;
+the exam screen's "no hints · no tutor" line is the same component; the phone shows the same words and no Hint.
+Work in Steps stays open on an opened check (its help is refused by the server).
+
+### The matrix
+
+The delayed rows equal `6.exam-reserved` where the hold decides: LP, AP, AD, LC, RF (already), CO (S -> W), AS
+(newly asked: R), KY (W; its adapter now reads the key and rubric themselves, not their field names). They differ
+where each kind has its own administration (PK, SS: an exam item is refused by the pick and the session serve; FD: a
+check opens only as its own Check once) and on the span columns a generated check has no answer for. The exam row
+gained AS R and KY W (gaps closed).
+
+### The round-4 regressions
+
+- **Lock order** (`lesson_delayed_serve`): the file step takes the vault lock, then its database transaction, and
+  still writes inside it (a test fails if another writer can get in while the file is written, or if the vault lock
+  is not held then).
+- **Transient snapshot**: `content_gone` only when a fresh reading under the vault lock, with no unreadable file,
+  agrees; otherwise nothing is recorded, a served check keeps its administration, and the next build retries.
+
+### D10 and D3
+
+The walk's opened state asserts the check's own door shows its question and neither key nor rubric; a new case
+serves it through a practice session (the approach map's background build) and works it in steps (Check my work and
+help), beside an ordinary item whose same calls reach their models. D3's test records what the job hands the
+admission gate and asserts each prediction names the renamed criterion.
+
+### Fail-first
+
+Each behaviour change ran failing first (logs kept beside the branch's scratch notes):
+`test_assessment_hold.py` (35 failed: no class, tutor sent the exam item, the door refused an exam item nothing, the
+detail carried the key, the approach map built, Check my work and self-grade ran); the three publication tests (no
+vault lock at the file step; `missing` recorded from a moment's unreadable file, twice); the walk's sessioned case
+(the served detail carried the key and the rubric); D3's test (with the prediction remapping removed); the desktop
+practice screen and phone tests (no notice, the Check once banner shown), the exam screen test (its own line).
+
+### Judgment calls (for the owner)
+
+1. **The sidecar's per-method door stays, as the class's.** The exam class had no door for help by id; without it
+   every help method would need a rule of its own (the per-door pattern four rounds failed with). It is now asked of
+   exam items too, so an exam item's inspector detail and help by id are refused while its pool is reserved.
+2. **A held item is never self-graded.** The self-grade shows the key before the answer is recorded; an exam answer
+   waits for its grader, and so does a check now (`grading_unavailable_held`, retryable, the draft kept).
+3. **A withdrawn check stays held for good** (`generated_probe_closed` at the door): it was never answered, and it is
+   never served again.
+4. **The owner's rubric-maintenance command** (`learnloop grading method-phrasing`) and the offline review harness
+   read keys and prompt a model without asking the class: reviewed in the census as no learner door.
+5. **`LessonView`'s `content_gone` words** no longer say "vault" (main's jargon sweep scans the lesson view).
+
+### Not verified here
+
+A live plan transport; the desktop app and the phone as running processes (the screens by vitest, the sidecar
+in-process through its dispatcher); concurrency between processes (the lock order and the in-transaction write are
+checked in one process, by the lock holder and a second connection's `BEGIN IMMEDIATE`).

@@ -59,8 +59,8 @@ The class is **held for an assessment**: an item whose question an assessment ho
 |---|---|---|
 | exam item: unreleased `exam_pool_items` row | yes (`exam`) | at the pool's release (unchanged) |
 | delayed check, sealed (before its serve) | no item exists: nothing to hold (the sealed store's census) | — |
-| delayed check, published, unopened (`reserved`) | yes (`delayed_check`) | at the answer |
-| delayed check, opened, unanswered (`served_unanswered`) | yes (`delayed_check`) | at the answer |
+| delayed check, published, unopened (`reserved`) | yes (`check`) | at the answer |
+| delayed check, opened, unanswered (`served_unanswered`) | yes (`check`) | at the answer |
 | delayed check, answered | no: its feedback shows key and rubric | — |
 | delayed check, withdrawn after its serve (exposed, missing `content_gone`, retired) | yes, for good: it is never served again and was never answered, so nothing reopens it | never |
 | delayed check missing or exposed before its serve | no item exists | — |

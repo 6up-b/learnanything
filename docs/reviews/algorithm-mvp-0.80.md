@@ -35,9 +35,14 @@ projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migrat
   TE6-D5). A sealed check the vault can no longer hold at its serve is `missing` with `content_gone` (TE6-D8).
 - **Stored names** (review round 4, TE6-D3): a generated check's criteria are `c1`, `c2`... in the author's order and
   its surface family `followup_<template>_delayed_<job hash>`; the `admitted` event's `criteria` is a count.
-- **Model inputs** (TE6-D4): from its serve to its answer a check is withheld from tutor Q&A, from AD's predicate
-  (no audit, forecast or serve inputs) and from every sidecar method that takes an item id but the item door and
-  the steps of answering it.
+- **Held as an exam item is** (TE6-D4, review round 5; owner, 2026-12-03): from its serve to its answer (for good once
+  withdrawn) a check is a member of the exam class, `exam_material.held_items`: no model context, AD input, help door,
+  approach map, Check my work or key-bearing detail, and it is graded, never self-graded (`grading_unavailable_held`
+  keeps the answer in its draft while the grader is down). Membership is derived from raw rows (the identity, its
+  burns, the attempts, the delayed-check ledger, the exam pool), never stored, so nothing is written to start or end
+  it and replay reads the same; no exam stratum, sitting, score or stored exam attempt changes. The same class now also
+  refuses help on an exam item by id and keeps its key out of the item detail (it was never served outside its
+  sitting, so no stored evidence changes).
 - **The lesson-weight fit learns δ_gen**, the generated checks' difficulty offset (prior N(0, 0.5²) on the logit
   scale, basis simulation, centred on no difference; an 81-point grid over ±4 prior sds, numerical resolution). A
   generated check's cold answer is read with δ̂_gen (the posterior mean before it, prequential) added to its
