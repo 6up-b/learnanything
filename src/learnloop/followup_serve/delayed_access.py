@@ -5,8 +5,9 @@ A delayed retention check is a cold measurement only while nobody has seen its q
 administration. Every door that serves, lists, inspects, serializes or puts an item's text into a model's prompt asks
 this module, never its own reading of the ledger:
 
-* :data:`RESERVED`: admitted and not served yet (being written, screened, or ready and waiting for its date). Only
-  its own Check once opens it; nothing shows its question or key.
+* :data:`RESERVED`: published by its serve (``scheduling.lesson_delayed_serve``) and not opened yet. Only its own
+  Check once opens it; nothing shows its question or key. Before its serve it is sealed: no item, no identity, and
+  nothing for this decision to answer (None).
 * :data:`SERVED`: served once (a ``served`` burn) and not answered: open on the device that took it; nothing else
   shows it.
 * :data:`ANSWERED`: an attempt exists. Its feedback may show the question and key; it is never served again, on any

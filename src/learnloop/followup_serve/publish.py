@@ -9,7 +9,7 @@ stays parked), never a file with neither, which state sync would activate as an 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from typing import Any
 
 from learnloop.clock import Clock
@@ -46,14 +46,11 @@ def write_parked_file(vault: Any, repository: Repository, payload: Mapping[str, 
 
 def publish_parked(vault: Any, repository: Repository, payload: Mapping[str, Any], *, family: Mapping[str, Any],
                    revision: str, source: str, workflow_id: str | None = None, episode_id: str | None = None,
-                   clock: Clock | None = None, with_identity: Callable[[], None] | None = None) -> Any:
-    """Identity and family link (with ``with_identity``'s writes in the same transaction), then the file."""
+                   clock: Clock | None = None) -> Any:
+    """Identity and family link, then the file (FG1's mint)."""
 
-    with repository.atomic():
-        register_parked(repository, family=family, revision=revision, source=source, workflow_id=workflow_id,
-                        episode_id=episode_id, clock=clock)
-        if with_identity is not None:
-            with_identity()
+    register_parked(repository, family=family, revision=revision, source=source, workflow_id=workflow_id,
+                    episode_id=episode_id, clock=clock)
     return write_parked_file(vault, repository, payload, clock=clock)
 
 

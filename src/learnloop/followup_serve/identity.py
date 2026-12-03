@@ -40,9 +40,9 @@ SERVED = "served"
 RETIRED = "retired"
 #: Teacher TE2 (migration 248): a lesson's probe, reserved for its lesson until served (no workflow owns it).
 LESSON_SOURCE = "lesson"
-#: Teacher TE6 (migration 279): a lesson's generated delayed retention check, reserved for its check from admission to
-#: its serve or expiry. No door opens it but its own Check once, on or after its date
-#: (``teacher.delayed_generated.serve_refusal``), which burns it at first serve.
+#: Teacher TE6 (migration 279): a lesson's generated delayed retention check, given this identity when its serve
+#: publishes it (until then it is sealed and no item exists). No door opens it but its own Check once, on or after its
+#: date (``scheduling.lesson_delayed.serve_refusal``), which burns it at first open.
 LESSON_DELAYED_SOURCE = delayed_access.SOURCE
 #: The sources no workflow owns that a door never opens: each is served only by its own lesson's path.
 LESSON_OWNED_SOURCES = (LESSON_SOURCE, LESSON_DELAYED_SOURCE)
