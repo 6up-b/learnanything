@@ -93,14 +93,15 @@ const LAUNCH_SURFACE = {
   headline: "Check why the KL term drops in §10.1.2",
   headlineSource: "cliffhanger",
   eventAnchor: "Right after morning coffee",
+  // A sidecar from before the fix named a question and its stem here; the client must open neither by id.
   ignitionStep: {
-    kind: "re3_setup_only",
-    title: "60s Setup-Only warm-up · ELBO",
+    kind: "plan_next",
+    title: "One warm-up question from today's plan",
     ctaLabel: "Start 60s Ignition",
-    estimatedSeconds: 60,
+    estimatedSeconds: 90,
     penFree: true,
     practiceItemId: "pi_elbo_1",
-    prompt: "Write only the first symbolic move for decomposing log p(X)."
+    prompt: null
   },
   rings: {
     day: "2026-11-25",
@@ -307,10 +308,12 @@ afterEach(() => {
 describe("TodayScreen WB3 adherence wiring", () => {
   it("mounts CalmDailyRings + IgnitionLaunchCard from adherenceLaunchSurface and wires pause toggle & ignition CTA", async () => {
     const onOpenPractice = vi.fn();
+    const onGotoReader = vi.fn();
     render(
       <TodayScreen
         session={null}
         algorithmVersion="wb3"
+        onGotoReader={onGotoReader}
         onOpenPractice={onOpenPractice}
         onOpenPrimedPractice={vi.fn()}
         onAsk={vi.fn()}
@@ -341,9 +344,11 @@ describe("TodayScreen WB3 adherence wiring", () => {
       expect(screen.getByTestId("humane-streak-label").textContent).toBe("8-day streak · 2 rest days paused");
     });
 
-    // Ignition CTA launches the setup-only warm-up item.
+    // The Ignition CTA never opens a question by id outside the router: with no plan and an empty list it opens
+    // the desk.
     fireEvent.click(screen.getByTestId("start-ignition-btn"));
-    expect(onOpenPractice).toHaveBeenCalledWith("pi_elbo_1", null);
+    expect(onOpenPractice).not.toHaveBeenCalled();
+    expect(onGotoReader).toHaveBeenCalled();
   });
 
   it("mounts ZeroSighWrapUp on session end and saves tomorrow's cliffhanger handle", async () => {

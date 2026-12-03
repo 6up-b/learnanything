@@ -409,8 +409,9 @@ def test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count(conn: sqlite
     assert surface["enabled"] is True
     assert surface["headline"] == "Check sign of KL term in eq. (10.3)"
     assert surface["headline_source"] == "cliffhanger"
-    assert surface["ignition_step"]["kind"] == "re3_setup_only"
-    assert surface["ignition_step"]["practice_item_id"] != "lib_9"
+    # The router picks the plan's first question when the step is pressed; the card names none.
+    assert surface["ignition_step"]["kind"] == "plan_next"
+    assert surface["ignition_step"]["practice_item_id"] is None
     assert surface["evergreen_revisit"] is not None
     assert surface["evergreen_revisit"]["age_days"] >= 14
     assert surface["evergreen_revisit"]["estimated_seconds"] == 90

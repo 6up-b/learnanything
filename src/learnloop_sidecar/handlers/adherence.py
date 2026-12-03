@@ -129,7 +129,6 @@ def adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) ->
             connection,
             vault.config,
             today,
-            vault=vault,
             planned_recall_target=params.planned_recall_target,
         )
     return versioned(payload)

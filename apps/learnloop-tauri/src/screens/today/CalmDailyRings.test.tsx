@@ -79,13 +79,12 @@ describe("CalmDailyRings", () => {
 
 describe("IgnitionLaunchCard", () => {
   const step: IgnitionStepData = {
-    kind: "re3_setup_only",
-    title: "60s Setup-Only warm-up · ELBO",
+    kind: "plan_next",
+    title: "One warm-up question from today's plan",
     ctaLabel: "Start 60s Ignition",
-    estimatedSeconds: 60,
+    estimatedSeconds: 90,
     penFree: true,
-    practiceItemId: "pi_1",
-    prompt: "Write only the first symbolic move for decomposing log p(X)."
+    prompt: null
   };
 
   it("displays cliffhanger headline, Fresh-Start banner, and launches on click or Enter", () => {

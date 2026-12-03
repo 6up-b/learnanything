@@ -761,11 +761,9 @@ export function TodayScreen({
     await loadAdherenceWrapUp(session?.sessionId ?? null);
   }, [loadAdherenceWrapUp, session?.sessionId]);
 
+  // The step never opens a question by id: the plan's next step (or the list's head, with its candidate) is the
+  // router's pick, recorded as served; only with neither does it open the desk.
   const handleStartIgnition = (step: IgnitionStepData) => {
-    if (step.practiceItemId) {
-      openPractice(step.practiceItemId, null);
-      return;
-    }
     if (step.kind === "desk_resume" && onGotoReader) {
       onGotoReader();
       return;

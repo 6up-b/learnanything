@@ -50,29 +50,11 @@ function waitingRoomKindOf(practiceMode: string | null | undefined): WaitingRoom
 }
 
 function buildWaitingRoomCandidates(
-  launchSurface: LaunchSurfaceDto | null,
   plan: PhonePlanDto["plan"] | null | undefined,
   deferredIds: ReadonlySet<string>
 ): WaitingRoomCandidate[] {
   const candidates: WaitingRoomCandidate[] = [];
   const seen = new Set<string>();
-  const ignition = launchSurface?.ignitionStep;
-  if (
-    ignition &&
-    ignition.kind === "re3_setup_only" &&
-    ignition.practiceItemId &&
-    !deferredIds.has(ignition.practiceItemId)
-  ) {
-    seen.add(ignition.practiceItemId);
-    candidates.push({
-      id: ignition.practiceItemId,
-      title: ignition.title,
-      prompt: ignition.prompt ?? ignition.title,
-      kind: "re3_setup_only",
-      estimatedSeconds: ignition.estimatedSeconds,
-      penFree: ignition.penFree
-    });
-  }
   for (const block of plan?.blocks ?? []) {
     for (const item of block.items ?? []) {
       const id = item.practiceItemId;
@@ -172,8 +154,8 @@ export function PlanToday({
     };
   }, [sessionId]);
   const waitingRoomItems = useMemo(
-    () => buildWaitingRoomCandidates(launchSurface, query.data?.plan, deferredIds),
-    [launchSurface, query.data?.plan, deferredIds]
+    () => buildWaitingRoomCandidates(query.data?.plan, deferredIds),
+    [query.data?.plan, deferredIds]
   );
   // First questions arrive (P11): an empty day says why, in the desktop's words for the same states (the shared
   // `todayCause`), read from the books' lines as the Read tab gets them. Today's list is not read here, so a book's
@@ -246,9 +228,9 @@ export function PlanToday({
   }
 
   function handleStartIgnition() {
-    const itemId = launchSurface?.ignitionStep.practiceItemId ?? null;
+    // No item: the plan's next step, chosen and recorded by the router.
     if (onStartIgnition) {
-      onStartIgnition(itemId);
+      onStartIgnition(null);
       return;
     }
     if (session) onNext();

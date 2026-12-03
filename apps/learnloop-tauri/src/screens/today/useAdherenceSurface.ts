@@ -172,7 +172,7 @@ function parseIgnitionStep(raw: unknown): IgnitionStepData | null {
   if (!obj) return null;
   const rawKind = asString(obj.kind);
   const kind: IgnitionStepData["kind"] =
-    rawKind === "re3_setup_only" || rawKind === "desk_resume" || rawKind === "quick_reflection"
+    rawKind === "plan_next" || rawKind === "desk_resume" || rawKind === "quick_reflection"
       ? rawKind
       : "quick_reflection";
   return {
@@ -181,7 +181,6 @@ function parseIgnitionStep(raw: unknown): IgnitionStepData | null {
     ctaLabel: asString(pick(obj, "ctaLabel", "cta_label")) ?? "Start 60s Ignition",
     estimatedSeconds: asNumber(pick(obj, "estimatedSeconds", "estimated_seconds"), 60),
     penFree: asBool(pick(obj, "penFree", "pen_free"), true),
-    practiceItemId: asString(pick(obj, "practiceItemId", "practice_item_id")),
     prompt: asString(obj.prompt),
     deskId: asString(pick(obj, "deskId", "desk_id"))
   };

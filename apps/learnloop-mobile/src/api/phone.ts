@@ -209,13 +209,13 @@ export interface CliffhangerDto {
   readonly createdAt: string;
 }
 
+/** The step names no question: `plan_next` is the plan's next step, served through the router when pressed. */
 export interface IgnitionStepDto {
-  readonly kind: "re3_setup_only" | "desk_resume" | "quick_reflection";
+  readonly kind: "plan_next" | "desk_resume" | "quick_reflection";
   readonly title: string;
   readonly ctaLabel: string;
   readonly estimatedSeconds: number;
   readonly penFree: boolean;
-  readonly practiceItemId: string | null;
   readonly prompt: string | null;
   readonly templateKind: string | null;
   readonly deskId: string | null;
