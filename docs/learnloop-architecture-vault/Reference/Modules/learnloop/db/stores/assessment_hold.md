@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.assessment_hold` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Which items an assessment holds, read once: the one SQL reading behind ``exam_material.held_items``.
+`learnloop.db.stores.assessment_hold` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: A lesson's delayed check's lifecycle state, read once: the reading behind both the item door (``followup_serve.delayed_access``) and the class of items an assessment holds (``exam_material.held_items``, which adds the exam pool's reservations).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,47 +48,43 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/assessment_hold.py](../../../../../../../src/learnloop/db/stores/assessment_hold.py) |
-| Source lines | 103 |
+| Source lines | 76 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `delayed_check_states(connection: Any, item_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 40) — ``{item id: state}`` for the lesson delayed checks among ``item_ids`` (every one when None).
-- `held_items(connection: Any, item_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 81) — ``{item id: kind}`` for the held items among ``item_ids`` (every one when None): :data:`EXAM` or :data:`DELAYED_CHECK`.
+- `delayed_check_states(connection: Any, item_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 35) — ``{item id: state}`` for the lesson delayed checks among ``item_ids`` (every one when None).
 
 ### Module constants
 
-- `DELAYED_SOURCE` ([src/learnloop/db/stores/assessment_hold.py](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 23)
-- `HELD_STATES` ([src/learnloop/db/stores/assessment_hold.py](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 26)
+- `DELAYED_SOURCE` ([src/learnloop/db/stores/assessment_hold.py](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 18)
+- `HELD_STATES` ([src/learnloop/db/stores/assessment_hold.py](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 21)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `ANSWERED`
-- `DELAYED_CHECK`
 - `DELAYED_SOURCE`
-- `EXAM`
 - `HELD_STATES`
 - `RESERVED`
 - `SERVED`
 - `WITHDRAWN`
 - `delayed_check_states`
-- `held_items`
 
 ## Internal implementation anchors
 
-- `_present(connection: Any, table: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 29)
-- `_wanted(item_ids: Iterable[str] | None) -> list[str] | None` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 34)
+- `_present(connection: Any, table: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 24)
+- `_wanted(item_ids: Iterable[str] | None) -> list[str] | None` ([source](../../../../../../../src/learnloop/db/stores/assessment_hold.py), line 29)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `module`; statically calls `held_items`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `module`; statically calls `delayed_check_states`
 - [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]] — imports `module`; statically calls `delayed_check_states`
 
 ## Dependencies

@@ -47,22 +47,22 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py) |
-| Source lines | 203 |
+| Source lines | 202 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 36) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
-- `unpublishable(vault: Any, payload: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 86) — Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or None.
-- `unsettled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 162) — Whether the snapshot's loader could not read some vault file (or saw the vault change while it read).
+- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 37) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
+- `unpublishable(vault: Any, payload: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 87) — Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or None.
+- `unsettled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 163) — Whether the snapshot's loader could not read some vault file (or saw the vault change while it read).
 
 ### Module constants
 
-- `LOG` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 31)
-- `PUBLISH_PURPOSE` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 33)
-- `_UNREADABLE_SUFFIXES` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 159)
+- `LOG` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 32)
+- `PUBLISH_PURPOSE` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 34)
+- `_UNREADABLE_SUFFIXES` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 160)
 
 ### Explicit exports
 
@@ -73,11 +73,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_current(repository: Any, check: LD.DelayedCheck) -> LD.DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 62)
-- `_still_ready(repository: Any, check: LD.DelayedCheck | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 66) — Ready and not withdrawn (retired, missing or exposed), as the ledgers read now.
-- `_write_event(repository: Any, check: LD.DelayedCheck, event: str, *, reason: str | None=None, detail: dict[str, Any], clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 76)
-- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None, clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 107)
-- `_record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 171) — Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault lock, still cannot hold its question; withdraw its identity if it was served and not answered.
+- `_current(repository: Any, check: LD.DelayedCheck) -> LD.DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 63)
+- `_still_ready(repository: Any, check: LD.DelayedCheck | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 67) — Ready and not withdrawn (retired, missing or exposed), as the ledgers read now.
+- `_write_event(repository: Any, check: LD.DelayedCheck, event: str, *, reason: str | None=None, detail: dict[str, Any], clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 77)
+- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None, clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 108)
+- `_record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 170) — Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault lock, still cannot hold its question; withdraw its identity if it was served and not answered.
 
 ## Who imports or calls it
 

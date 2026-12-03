@@ -18,7 +18,6 @@ source_paths:
   - "migrations/023_exam_pool.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
-  - "src/learnloop/db/stores/assessment_hold.py"
   - "src/learnloop/db/stores/goals.py"
   - "src/learnloop/goals/exam_pool.py"
   - "src/learnloop/content/authoring/practice_generation.py"
@@ -90,7 +89,6 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
-- `src/learnloop/db/stores/assessment_hold.py`
 - `src/learnloop/db/stores/goals.py`
 
 ### Direct SQL writers

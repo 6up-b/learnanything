@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/sources/exam_material.py](../../../../../../../src/learnloop/content/sources/exam_material.py) |
-| Source lines | 1828 |
+| Source lines | 1838 |
 | Owning package | [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -112,7 +112,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `serve_refusals(vault: Any, repository: Any, items: Iterable[Any], *, surface: str) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1696) — ``{item id: why}`` for the items among ``items`` a serve on ``surface`` refuses: reserved for a goal's held-out exam (:data:`EXAM_RESERVED`, whatever ``goals.held_out_selection`` says), or made from the material the surface's row of :data:`SURFACE_SETS` withholds (:data:`HELD_OU…
 - `exam_reserved(repository: Any, item_id: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1715) — Whether the item is reserved for a goal's held-out exam (an unreleased exam-pool row).
 - `held_items(repository: Any, item_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1732) — ``{item id: kind}``: the items an assessment holds until its administration ends (owner, 2026-12-03: a lesson's delayed check is held as an exam item is).
-- `held_item(repository: Any, item_id: str | None) -> str | None` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1749) — The kind of hold on one item (:func:`held_items`), or None.
+- `held_item(repository: Any, item_id: str | None) -> str | None` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1759) — The kind of hold on one item (:func:`held_items`), or None.
 
 ### Module constants
 
@@ -349,7 +349,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/content/sources/role_authority|learnloop.content.sources.role_authority]] — imports `ASSESSMENT_ONLY_ROLES`, `is_scope_only_role`
 - [[Reference/Modules/learnloop/content/synthesis/source_unit_selection|learnloop.content.synthesis.source_unit_selection]] — imports `effective_unit_spans`; calls `effective_unit_spans`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
-- [[Reference/Modules/learnloop/db/stores/assessment_hold|learnloop.db.stores.assessment_hold]] — imports `module`; calls `held_items`
+- [[Reference/Modules/learnloop/db/stores/assessment_hold|learnloop.db.stores.assessment_hold]] — imports `module`; calls `delayed_check_states`
 - [[Reference/Modules/learnloop/db/stores/source_block_fts|learnloop.db.stores.source_block_fts]] — imports `UnitRow`, `extraction_units`, `source_extraction_ids`; calls `extraction_units`, `source_extraction_ids`
 - [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `shown_items`; calls `shown_items`
 - [[Reference/Modules/learnloop/ingest/locators|learnloop.ingest.locators]] — imports `parse_block_span`; calls `parse_block_span`
