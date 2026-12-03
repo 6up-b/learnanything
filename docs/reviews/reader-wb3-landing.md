@@ -105,7 +105,10 @@ Fixed here, fail-first:
   `tests/test_wb3_path_and_km.py::test_a_helped_attempt_is_never_shown_as_demonstrated_cold` (failed for all three
   attempt types before the fix).
 
-Listed for the orchestrator, ranked (ledger rows WB3-2..WB3-6 where they are bugs):
+Listed for the orchestrator, ranked (ledger rows WB3-2..WB3-6 where they are bugs). **Taken by the fix round
+(2026-12-03, `docs/reviews/reader-wb3-fix-round.md`):** items 1 to 5 fixed, each with a fail-first test, none
+needing an algorithm tag; item 6's 0.8 and 0.85 replaced by the canonical certification and assisted tests (the
+spec's own product numbers and two display constants left, with the reasons there); items 7 and 8 unchanged.
 
 1. WB3-2: the Today Ignition step serves outside the router and shows a stem. `daily_plan/adherence/ignition.py`
    `_select_ignition_step` (the `practice_item_state` query, due first then lowest retrievability) picks an item by

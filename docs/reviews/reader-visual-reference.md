@@ -385,3 +385,14 @@ RD7-56 (b).
 
 **Sanity run of the desk harness on main** (the same fresh build, every run): 234 passed, 0 failed, display math included.
 
+
+## Decided departures (2026-12-03)
+
+Two departures from the mockup are the owner's: the one paper for the book and the pads (`#f7f5f0` where the
+mockup's pads are `#fdfdfc`; owner, 2026-11-24) and the flat merged pad tab with no fillets at
+`tabs=distance,pad=2,padf=0.4` (owner, 2026-12-03: "I like the flat look for now"). `visual_reference.py`'s `DECIDED`
+names them: their rows stay in `findings__<stage>.json` with a `decided` field and the summary counts them as
+"decided", not as findings (RD4: 4 paper rows and the 7 fillet rows; RD8 and RD9: 4 paper rows each). The reference
+is not recaptured: it stays the mockup, so a later decision to restore either look needs no new capture. Spec §10's
+"distance fillets" for RD4 is superseded by the flat merge while the decision stands
+(`docs/reviews/reader-wb3-fix-round.md`).
