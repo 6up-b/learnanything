@@ -1288,6 +1288,13 @@ owner moves one to a later step.
 | WB3-5 | Landing review (emission provenance) | A `compare_table` row whose `prompt_provenance` is missing is stored as `learner` (`pads/compare_table._normalize_rows`, `add_row`'s default), and learner prompts are emitted as the learner's words: a client that forgets the field turns a model-written prompt into learner text in `learner_text_gaps`. | none yet | Default to `model` (or refuse a missing provenance) and have the desktop send it explicitly. | open |
 | WB3-6 | Landing review (cold blindness by client flag) | `practice.motivation_anchor` returns the originating question or excerpt whenever the client says `answered=true`; the server does not check that an attempt on the item exists. | none yet | Read `answered` from the attempt ledger. | open |
 
+## Refactor J3 (the second dead-table family, migration 278)
+
+| Id | Found in | Bug | Fail-first test | Fix | Status |
+|---|---|---|---|---|---|
+| J3-1 | `tests/test_drop_dead_table_remainder_migration.py:_rows` | The new retained-row comparison assumed every SQLite table has `rowid`; FTS storage includes WITHOUT ROWID tables, so the preservation test failed before exercising the migration. | `test_an_empty_family_is_dropped_and_nothing_else_changes` initially raised `OperationalError: no such column: rowid`. | Compare row multisets with `Counter`, preserving duplicate counts without requiring a storage-specific ordering column. | Fixed |
+| J3-2 | Landing review (`src/learnloop/sim/kinship_admission.py`) | Removing `kinship_feature.run_admission_gate` left the admission sim with no importer anywhere (src, scripts, apps, tests, registries, dynamic imports), still named in an import-linter ignore, and its docstring pointing at the removed `kinship_feature._default_judge`. | none: an unreached module has no behaviour to fail; the proof is the caller search and `lint-imports` after the ignore went. | The module and its `pyproject.toml` ignore are deleted; the two registered constants that lost their consumers stay (the parameter manifest hash covers every registered entry), with comments saying so. | Fixed |
+
 ## From teacher TE6 (2026-12-01)
 
 - **TE6-1 (open; deadline: the next vault-reference landing).** Two of the architecture vault's validators fail at the

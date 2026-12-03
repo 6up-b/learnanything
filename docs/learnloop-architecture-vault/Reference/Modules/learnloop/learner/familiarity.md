@@ -90,8 +90,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/reader/reader_dialogue|learnloop.reader.reader_dialogue]] — imports `module`; statically calls `propagate_tutor_exposure`
-- [[Reference/Modules/learnloop/scheduling/kinship_feature|learnloop.scheduling.kinship_feature]] — imports `module`; statically calls `familiarity_projection_v1`, `warmth_score`
-- [[Reference/Modules/learnloop/sim/kinship_admission|learnloop.sim.kinship_admission]] — imports `module`; statically calls `warmth_score`
 - [[Reference/Modules/learnloop/substrate/surface_mint|learnloop.substrate.surface_mint]] — imports `module`; statically calls `familiarity_projection_v1`
 
 ## Dependencies
@@ -113,7 +111,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/reader/reader_dialogue|learnloop.reader.reader_dialogue]], [[Reference/Modules/learnloop/scheduling/kinship_feature|learnloop.scheduling.kinship_feature]], [[Reference/Modules/learnloop/sim/kinship_admission|learnloop.sim.kinship_admission]], [[Reference/Modules/learnloop/substrate/surface_mint|learnloop.substrate.surface_mint]].
+Static participation evidence comes from [[Reference/Modules/learnloop/reader/reader_dialogue|learnloop.reader.reader_dialogue]], [[Reference/Modules/learnloop/substrate/surface_mint|learnloop.substrate.surface_mint]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -134,7 +132,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_warmth_is_monotone_in_exposure_features`
 - [tests/test_item_fingerprints.py](../../../../../../tests/test_item_fingerprints.py) — direct import
   - `test_keys_use_the_077_namespaces_and_never_mix_them`
-- [tests/test_kinship_feature.py](../../../../../../tests/test_kinship_feature.py) — direct import
 - [tests/test_laddered_stems.py](../../../../../../tests/test_laddered_stems.py) — direct import
   - `test_different_stems_are_untouched_by_the_rule`
   - `test_same_column_co_clusters_even_when_the_features_are_cold`

@@ -223,10 +223,11 @@ def test_a_vault_at_218_without_214_gets_it(tmp_path) -> None:
     from tests.reader_section_completion_migration_helpers import SECTION_END_ALTERED_TABLES
     from tests.probe_router_stop_migration_helpers import ROUTER_STOP_ALTERED_TABLES
     # Refactor J2's 260 drops five dead tables, then the Reader workbench's 266 rebuilds three gap tables.
+    from tests.drop_dead_table_remainder_migration_helpers import J3_DROPPED_OBJECTS
     from tests.drop_dead_tables_migration_helpers import J2_DROPPED_OBJECTS
     from tests.reader_rd4_migration_helpers import RD4_ALTERED_TABLES
     from tests.teacher_te6_migration_helpers import TE6_REBUILT
 
     TE6_ALTERED_TABLES = frozenset(TE6_REBUILT)
 
-    assert {name for name in before if before[name] != after.get(name)} - J2_DROPPED_OBJECTS == EPOCH_STAMPED | V3_ALTERED_TABLES | RE0_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | RD4_ALTERED_TABLES | TE6_ALTERED_TABLES
+    assert {name for name in before if before[name] != after.get(name)} - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS) == EPOCH_STAMPED | V3_ALTERED_TABLES | RE0_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | RD4_ALTERED_TABLES | TE6_ALTERED_TABLES

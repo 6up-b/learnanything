@@ -12,7 +12,6 @@ import pytest
 
 from learnloop.clock import FrozenClock
 from learnloop.db.repositories import Repository
-from learnloop.scheduling import kinship_feature as kf
 from learnloop.scheduling import open_world_gate as owg
 from learnloop.params import parameter_registry as pr
 from learnloop.vault.loader import load_vault
@@ -70,7 +69,15 @@ def test_gate_is_currently_not_met_blocked_by_kernel_admission(wired):
 
 def test_condition_six_clears_only_after_kernel_admission(wired):
     vault, repo = wired
-    kf.run_admission_gate(repo, clock=CLOCK)  # admit the soft-kinship feature
+    with repo.connection() as connection:
+        connection.execute(
+            "INSERT INTO familiarity_kernel_models "
+            "(id, model_kind, version, content_hash, status, feature_schema_version, created_at) "
+            "VALUES ('historical-model', 'heuristic_llm_judged', 'kinship_heuristic_v1', "
+            "'historical-hash', 'simulation_validated', 'kinship_feature_v1', ?)",
+            (NOW.isoformat(),),
+        )
+        connection.commit()
     report = owg.evaluate_gate(vault, repo)
     met = {c.key: c.met for c in report.conditions}
     assert met["dispersion_interleaving_kernel_shadow_audit"] is True

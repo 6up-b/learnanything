@@ -9,17 +9,35 @@ from, as they were then.
 
 ## Teacher TE6's generated delayed checks (migration 279), `teacher/te6-generated-delayed-checks`, 2026-12-02
 
-Upgraded in place (no rename; base: origin/main's tracked 277 file, blob `d301ffa66f`) by the B1 procedure below:
+Upgraded in place (no rename) on main's 278 file (refactor J3's, blob `b2885c8dbb`, below) by the B1 procedure below:
 `279_teacher_te6_delayed_generated.sql` (`followup_generation_jobs.kind` and `generated_probe_items.source` gain
 `lesson_delayed`, each table rebuilt with its index and append-only triggers recreated; the new append-only RECEIPT
 table `lesson_delayed_checks` and the new append-only RAW_LEDGER table `lesson_delayed_sealed`, each with its index,
 its no-update and no-delete triggers and its writer-fence insert trigger) applied through
-`learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 277 file, outside the checkout, under
+`learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 278 file, outside the checkout, under
 `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[279]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
 `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file removed and
-the copy written into its place with `backup_database`, no companion files. Both rebuilt tables were empty here; the
-only table whose rows changed is `schema_migrations` (gains 279). The file is 8,126,464 bytes. Numbered 279 because
-278 is another branch's, landing first: when it lands, this file is rebuilt once more on main's 278 file.
+the copy written into its place with `backup_database`, no companion files. Compared with the 278 file: fourteen
+objects added (the two tables, their four autoindexes, two indexes, four append-only triggers and two writer-fence
+triggers), none removed, and the only changed definitions are the two rebuilt tables'. Both rebuilt tables were empty
+here; the only table whose rows changed is `schema_migrations` (gains 279). The file stays 8,097,792 bytes (1,977
+pages of 4,096, 19 of them on the freelist). The branch first built 279 on the 277 file; this rebuild on 278 replaces
+that one.
+
+## Refactor J3 (migration 278), `refactor/j3-table-drops`, 2026-12-02
+
+Upgraded in place (base: origin/main's tracked 277 file at `cbcb52eead`, blob `d301ffa66f`, the same blob as the
+branch's) by the B1 procedure below: `278_drop_dead_table_remainder.sql` (drops six empty tables no code reads or
+writes any more: `controller_outcome_windows`, `familiarity_kernel_events`, `familiarity_kernel_features`,
+`shadow_component_events`, `source_exam_profiles` and `lapse_episodes`; the upgrade refuses a database in which any
+of them holds a row) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy outside the
+checkout under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[278]` only; `wal_checkpoint(TRUNCATE)`
+(0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok and `foreign_key_check` empty; the tracked
+file removed and the copy written into its place with `backup_database`, no companion files. Compared with the 277
+file: twenty-five objects removed (the six tables, their ten autoindexes and their nine indexes), none added, no
+remaining object's definition changed, and the only table whose rows changed is `schema_migrations` (gains 278). The
+six tables were empty here. The file stays 8,097,792 bytes (1,977 pages of 4,096, 29 of them on the freelist, as
+nothing in the procedure vacuums).
 
 ## Reader Workbench v3, FormulaDAG & Daily Adherence (migration 277), `feat/workbench-v3-adherence`, 2026-12-01
 

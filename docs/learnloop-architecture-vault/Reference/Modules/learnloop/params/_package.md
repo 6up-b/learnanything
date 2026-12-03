@@ -47,8 +47,8 @@ For system intent, use [[Learning System]], [[Configuration]].
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/params/__init__|learnloop.params]] | [[Reference/Modules/learnloop/params/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/params/fitted_params|learnloop.params.fitted_params]] | [[Reference/Modules/learnloop/params/fitted_params#^module-purpose|purpose]] | `ACTIVE` | 26 | 7 |
-| [[Reference/Modules/learnloop/params/parameter_registry|learnloop.params.parameter_registry]] | [[Reference/Modules/learnloop/params/parameter_registry#^module-purpose|purpose]] | `ACTIVE` | 6 | 45 |
-| [[Reference/Modules/learnloop/params/sensitivity_certificates|learnloop.params.sensitivity_certificates]] | [[Reference/Modules/learnloop/params/sensitivity_certificates#^module-purpose|purpose]] | `ACTIVE` | 4 | 1 |
+| [[Reference/Modules/learnloop/params/parameter_registry|learnloop.params.parameter_registry]] | [[Reference/Modules/learnloop/params/parameter_registry#^module-purpose|purpose]] | `ACTIVE` | 6 | 44 |
+| [[Reference/Modules/learnloop/params/sensitivity_certificates|learnloop.params.sensitivity_certificates]] | [[Reference/Modules/learnloop/params/sensitivity_certificates#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 
 ## Cross-package dependencies
 
@@ -63,7 +63,7 @@ For system intent, use [[Learning System]], [[Configuration]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 7 static module edges
+- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 5 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 4 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 4 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 4 static module edges
@@ -97,7 +97,7 @@ flowchart LR
     n_learnloop_substrate["learnloop.substrate"]
     n_learnloop_goals["learnloop.goals"]
     n_learnloop_scheduling_intent["learnloop.scheduling.intent"]
-    n_learnloop_scheduling -->|7| center
+    n_learnloop_scheduling -->|5| center
     center -->|1| n_learnloop_scheduling
     n_learnloop_attempts -->|4| center
     n_learnloop_cli -->|4| center

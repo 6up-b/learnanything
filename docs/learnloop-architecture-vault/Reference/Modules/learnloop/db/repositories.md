@@ -1704,7 +1704,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_k1_remediation_cold_reservation.py](../../../../../../tests/test_k1_remediation_cold_reservation.py) — direct import
   - `test_below_mvp_0_64_the_routine_due_queue_withholds_a_cold_item_only_while_its_check_is_pending`
 - [tests/test_k1_serve_door_reservation.py](../../../../../../tests/test_k1_serve_door_reservation.py) — direct import
-- [tests/test_kinship_feature.py](../../../../../../tests/test_kinship_feature.py) — direct import
 - [tests/test_km2_canonical.py](../../../../../../tests/test_km2_canonical.py) — direct import
   - `test_cycle_creating_merge_rejected`
   - `test_merge_chain_canonicalizes_transitively`

@@ -186,7 +186,6 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("contrast_pair_servings", TableRole.RECEIPT),
     ("controller_candidates", TableRole.WORKFLOW),
     ("controller_decisions", TableRole.RECEIPT),
-    ("controller_outcome_windows", TableRole.WORKFLOW),
     ("controller_ownership", TableRole.WORKFLOW),
     ("controller_ownership_events", TableRole.RECEIPT),
     ("controller_shadow_predictions", TableRole.RECEIPT),
@@ -307,8 +306,6 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("failure_triage_events", TableRole.RECEIPT),
     ("failure_triage_routes", TableRole.RAW_LEDGER),
     ("false_remediation_adjudications", TableRole.RAW_LEDGER),
-    ("familiarity_kernel_events", TableRole.RECEIPT),
-    ("familiarity_kernel_features", TableRole.RECEIPT),
     ("familiarity_kernel_models", TableRole.RAW_LEDGER),
     # Reader workbench RW5a (migration 216; spec §8.4, W1): a learner's
     # prediction on a figure, its observed readout and the optional "what
@@ -427,7 +424,6 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("field_signal_receipts", TableRole.RECEIPT),
     ("placement_quick_checks", TableRole.WORKFLOW),
     ("placement_quick_check_items", TableRole.WORKFLOW),
-    ("lapse_episodes", TableRole.WORKFLOW),
     ("learner_claims", TableRole.RAW_LEDGER),
     # Teacher TE1 (migration 234; spec_teacher_v1 §18.1): the lesson ledger
     # (lessons, their turns and plans: append-only, a lesson closes once), the
@@ -707,7 +703,6 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # replay never reads it.
     ("session_handoffs", TableRole.RECEIPT),
     ("sessions", TableRole.WORKFLOW),
-    ("shadow_component_events", TableRole.RECEIPT),
     # Captured feature vectors; their generating inputs are not durably logged.
     ("soft_kinship_features", TableRole.RAW_LEDGER),
     ("source_annotation_anchor_segments", TableRole.RAW_LEDGER),
@@ -734,7 +729,6 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("source_document_assets", TableRole.RAW_LEDGER),
     ("source_document_blocks", TableRole.RAW_LEDGER),
     ("source_document_units", TableRole.RAW_LEDGER),
-    ("source_exam_profiles", TableRole.COMPAT),
     # Canonical sources S1: imports of textbook exercises (paid outputs and
     # their import lifecycle; never re-run on rebuild).
     ("source_exercise_imports", TableRole.WORKFLOW),

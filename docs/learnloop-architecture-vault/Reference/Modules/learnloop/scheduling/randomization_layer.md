@@ -47,44 +47,43 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py) |
-| Source lines | 421 |
+| Source lines | 392 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 82) — The result of one randomization draw (persisted; propensity logged first).
-  - `as_dict(self) -> dict[str, Any]` (line 100; public)
-- `grade_for(*, reversible: bool, commitment_unit: bool, carryover_modeled: bool) -> str` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 118) — The experiment grade (§9.3 label enforcement).
-- `is_near_equivalent(values: Sequence[float], margin: float=EPSILON_TIE_MARGIN) -> bool` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 132) — True when the top-2 feasible values fall within ``margin`` fraction of the top (the ε near-equivalence test).
-- `tied_set(refs: Sequence[str], values: Sequence[float], margin: float=EPSILON_TIE_MARGIN) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 160) — The refs :func:`epsilon_tiebreak` randomizes over when the top is near-equivalent (sorted).
-- `epsilon_tiebreak(repository: Repository | None, *, experiment_id: str, refs: Sequence[str], values: Sequence[float], seed: str, decision_id: str | None=None, reversible: bool=True, margin: float=EPSILON_TIE_MARGIN, clock: Clock | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 188) — ε tie-break among feasible candidates (§9.3).
-- `micro_randomize(repository: Repository | None, *, experiment_id: str, variants: Sequence[str], seed: str, reversible: bool, decision_id: str | None=None, clock: Clock | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 239) — Micro-randomize among REVERSIBLE near-equivalent variants (MRT, §9.3).
-- `commitment_parallel_assign(repository: Repository | None, *, experiment_id: str, commitment_id: str, variants: Sequence[str], seed: str, carryover_modeled: bool, clock: Clock | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 280) — Assign a COMMITMENT to a variant for a durable intervention (§9.3).
-- `model_mixture(*, experiment_id: str, support: Sequence[str], staged_ref: str, distributions: Mapping[str, Mapping[str, float] | None], weights: Mapping[str, float], epsilon: float, seed: str, decision_id: str | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 318) — The ``model_mixture`` design (router R2b): reversible candidates only.
-- `open_outcome_window(repository: Repository, *, decision_id: str | None, assignment: Assignment | None, card_ref: str | None, commitment_id: str | None=None, candidate_ref: str | None=None, anchor_kind: str='administration_committed', anchor_ref: str | None=None, next_spaced_cold_review_at: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 351) — Open a delayed outcome window anchored to the NEXT SPACED COLD REVIEW (§9.3).
-- `feature_overlap_propensities(refs: Sequence[str], tied: Sequence[str], overlap: Sequence[str], q: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 380) — ``π(i) = (1 - q)·1[i∈T]/|T| + q·1[i∈O]/|O|`` (``q = 0`` when ``O`` is empty): exact.
-- `reading_dose_propensities(feasible: Sequence[str], base: Mapping[str, float], floor: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 393) — ``π(v) = (1 - k·ε)·base(v) + ε`` over the ``k`` feasible variants (its own floor ``ε``).
-- `draw_from(propensities: Mapping[str, float], u: float) -> str` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 412) — Invert the propensities' CDF over the variants in sorted order.
+- `class Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 80) — The result of one randomization draw (persisted; propensity logged first).
+  - `as_dict(self) -> dict[str, Any]` (line 98; public)
+- `grade_for(*, reversible: bool, commitment_unit: bool, carryover_modeled: bool) -> str` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 116) — The experiment grade (§9.3 label enforcement).
+- `is_near_equivalent(values: Sequence[float], margin: float=EPSILON_TIE_MARGIN) -> bool` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 130) — True when the top-2 feasible values fall within ``margin`` fraction of the top (the ε near-equivalence test).
+- `tied_set(refs: Sequence[str], values: Sequence[float], margin: float=EPSILON_TIE_MARGIN) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 158) — The refs :func:`epsilon_tiebreak` randomizes over when the top is near-equivalent (sorted).
+- `epsilon_tiebreak(repository: Repository | None, *, experiment_id: str, refs: Sequence[str], values: Sequence[float], seed: str, decision_id: str | None=None, reversible: bool=True, margin: float=EPSILON_TIE_MARGIN, clock: Clock | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 186) — ε tie-break among feasible candidates (§9.3).
+- `micro_randomize(repository: Repository | None, *, experiment_id: str, variants: Sequence[str], seed: str, reversible: bool, decision_id: str | None=None, clock: Clock | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 237) — Micro-randomize among REVERSIBLE near-equivalent variants (MRT, §9.3).
+- `commitment_parallel_assign(repository: Repository | None, *, experiment_id: str, commitment_id: str, variants: Sequence[str], seed: str, carryover_modeled: bool, clock: Clock | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 278) — Assign a COMMITMENT to a variant for a durable intervention (§9.3).
+- `model_mixture(*, experiment_id: str, support: Sequence[str], staged_ref: str, distributions: Mapping[str, Mapping[str, float] | None], weights: Mapping[str, float], epsilon: float, seed: str, decision_id: str | None=None) -> Assignment` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 316) — The ``model_mixture`` design (router R2b): reversible candidates only.
+- `feature_overlap_propensities(refs: Sequence[str], tied: Sequence[str], overlap: Sequence[str], q: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 351) — ``π(i) = (1 - q)·1[i∈T]/|T| + q·1[i∈O]/|O|`` (``q = 0`` when ``O`` is empty): exact.
+- `reading_dose_propensities(feasible: Sequence[str], base: Mapping[str, float], floor: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 364) — ``π(v) = (1 - k·ε)·base(v) + ε`` over the ``k`` feasible variants (its own floor ``ε``).
+- `draw_from(propensities: Mapping[str, float], u: float) -> str` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 383) — Invert the propensities' CDF over the variants in sorted order.
 
 ### Module constants
 
-- `RANDOMIZATION_LAYER_VERSION` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 54)
-- `EPSILON_TIE_MARGIN` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 60)
-- `PROPENSITY_FLOOR` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 67)
-- `_GRADES` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 69)
-- `MODEL_MIXTURE` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 70)
-- `FEATURE_OVERLAP` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 71)
-- `READING_DOSE` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 72)
-- `ADMISSIBLE_DESIGNS` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 73)
+- `RANDOMIZATION_LAYER_VERSION` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 52)
+- `EPSILON_TIE_MARGIN` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 58)
+- `PROPENSITY_FLOOR` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 65)
+- `_GRADES` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 67)
+- `MODEL_MIXTURE` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 68)
+- `FEATURE_OVERLAP` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 69)
+- `READING_DOSE` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 70)
+- `ADMISSIBLE_DESIGNS` ([src/learnloop/scheduling/randomization_layer.py](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 71)
 
 ## Internal implementation anchors
 
-- `_seed_int(seed: str) -> int` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 77)
-- `_tied_set(refs: Sequence[str], values: Sequence[float], margin: float) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 146)
-- `_uniform_propensity(repository: Repository | None, n: int, *, floor: float, clock: Clock | None) -> tuple[float, bool]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 166) — The uniform draw's true propensity 1/n, and whether it is below the dormant propensity floor: a thin support, bind-logged (U-022), never clamped (data capture A8: every design here draws uniformly over all n, so a clamped number would be false).
-- `_thin(detail: dict[str, Any], thin_support: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 184)
+- `_seed_int(seed: str) -> int` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 75)
+- `_tied_set(refs: Sequence[str], values: Sequence[float], margin: float) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 144)
+- `_uniform_propensity(repository: Repository | None, n: int, *, floor: float, clock: Clock | None) -> tuple[float, bool]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 164) — The uniform draw's true propensity 1/n, and whether it is below the dormant propensity floor: a thin support, bind-logged (U-022), never clamped (data capture A8: every design here draws uniformly over all n, so a clamped number would be false).
+- `_thin(detail: dict[str, Any], thin_support: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/randomization_layer.py), line 182)
 
 ## Who imports or calls it
 
@@ -105,7 +104,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/params/parameter_registry|learnloop.params.parameter_registry]] — imports `module`; calls `record_bind`
 - [[Reference/Modules/learnloop/router/mixture|learnloop.router.mixture]] — imports `module`; calls `component_distributions`, `draw`, `effective_weights`
-- [[Reference/Modules/learnloop/scheduling/controller_store|learnloop.scheduling.controller_store]] — imports `module`; calls `open_outcome_window`, `persist_experiment_assignment`
+- [[Reference/Modules/learnloop/scheduling/controller_store|learnloop.scheduling.controller_store]] — imports `module`; calls `persist_experiment_assignment`
 
 ### Platform and third-party dependencies
 
@@ -140,7 +139,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_grade_for_enforcement`
   - `test_is_near_equivalent_margin`
   - `test_micro_randomize_only_on_reversible`
-  - `test_outcome_window_anchored_to_next_spaced_cold_review`
   - `test_the_tie_break_above_twenty_candidates_logs_one_over_n`
 - [tests/test_teacher_te1b_rereview_fixes.py](../../../../../../tests/test_teacher_te1b_rereview_fixes.py) — direct import
   - `test_staged_mode_draws_the_target_by_the_epsilon_tiebreak`

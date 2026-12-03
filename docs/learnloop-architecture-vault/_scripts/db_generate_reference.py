@@ -156,10 +156,8 @@ PURPOSE_OVERRIDES: dict[str, str] = {
     "source_revisions": "Records immutable revisions of canonical sources and their content identity.",
     "source_document_blocks": "Stores normalized block-level source IR produced by an extraction run.",
     "source_document_units": "Stores normalized semantic units assembled from source blocks.",
-    "source_exam_profiles": "Retains a dormant proposed cache of aggregated exam profiles; retirement remains owner-gated.",
     "source_locator_schemes": "Retains dormant locator-to-scheme detection state; retirement remains owner-gated.",
     "controller_shadow_predictions": "Stores non-authoritative controller predictions; a schema CHECK fixes authority to 'none'.",
-    "shadow_component_events": "Records the lifecycle of deliberately firewalled shadow scoring components.",
     "queue_state": "Stores the mutable practice queue head and its workflow position.",
     "sessions": "Tracks learning-session lifecycle state.",
     "session_checkpoints": "Tracks recoverable checkpoints within a learning session.",
@@ -183,8 +181,6 @@ STATUS_OVERRIDES: dict[str, tuple[str, str]] = {
     "practice_item_state": ("active-historical-seam", "Still read and written while activity_card_state is only a partial successor."),
     "hypothesis_sets": ("active", "The probe paths write locked hypothesis sets and read them back. Rebuild preserves these raw records. The collection dataset and adjudication evidence keep their existing scope."),
     "controller_shadow_predictions": ("dormant-shadow", "Executable telemetry only; schema-enforced authority is always none."),
-    "shadow_component_events": ("dormant-shadow", "Deliberately firewalled component lifecycle telemetry."),
-    "source_exam_profiles": ("dormant-owner-gated", "No live caller was established; telemetry and owner review gate any retirement."),
     "source_locator_schemes": ("dormant-owner-gated", "No live caller was established; telemetry and owner review gate any retirement."),
 }
 

@@ -18,7 +18,6 @@ source_paths:
   - "migrations/077_familiarity_namespace.sql"
   - "src/learnloop/db/stores/activity.py"
   - "src/learnloop/learner/familiarity.py"
-  - "src/learnloop/scheduling/kinship_feature.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -86,7 +85,6 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/learner/familiarity.py`
-- `src/learnloop/scheduling/kinship_feature.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

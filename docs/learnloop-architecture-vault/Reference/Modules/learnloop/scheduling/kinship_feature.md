@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.kinship_feature` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 step 5 (DESCOPED, U-026) -- the heuristic LLM-judged soft-kinship FEATURE behind a planted-learner sim ADMISSION GATE (spec_p4_controller_and_scale §8; design §B step 5, §F).
+`learnloop.scheduling.kinship_feature` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Read the historical kernel admission state for the open-world CLI gate.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py) |
-| Source lines | 525 |
+| Source lines | 43 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `DORMANT` |
@@ -56,38 +56,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class KinshipScore` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 76)
-  - `as_dict(self) -> dict[str, Any]` (line 94; public)
-- `ensure_model(repository: Repository, *, version: str=DEFAULT_MODEL_VERSION, scope: Mapping[str, Any] | None=None, consent: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 185) — Create (idempotent) the immutable kernel MODEL artifact row and its opening 'shadow' event.
-- `familiarity_kernel_content_hash(version: str) -> str` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 229)
-- `model_row(repository: Repository, model_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 238)
-- `active_model_id(repository: Repository, *, version: str=DEFAULT_MODEL_VERSION) -> str | None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 246)
-- `score_kinship(repository: Repository, *, subject_surface_id: str, kin_surface_id: str | None, model_id: str | None=None, judge: Judge | None=None, bounds: Mapping[str, Any] | None=None, p1_conservative_discount: float=0.9, clock: Clock | None=None) -> KinshipScore` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 256) — Compute + cache the kinship feature for one (subject, kin) surface pair.
-- `cached_feature(repository: Repository, *, model_id: str, subject_surface_id: str, kin_surface_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 355)
-- `is_admitted(repository: Repository, *, model_id: str | None=None) -> bool` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 376) — True iff the kernel model has passed its sim admission gate (status ``simulation_validated``).
-- `consulted_discount(repository: Repository, *, subject_surface_id: str, kin_surface_id: str | None, p1_conservative_discount: float, model_id: str | None=None) -> float` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 389) — The independent-evidence discount a CONSUMER is allowed to act on.
-- `class AdmissionOutcome` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 430)
-  - `__bool__(self) -> bool` (line 435; internal)
-- `run_admission_gate(repository: Repository, *, model_id: str | None=None, sim_report: Any=None, scenario: Mapping[str, Any] | None=None, clock: Clock | None=None) -> AdmissionOutcome` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 439) — Consume a planted-learner (repeat-vs-fresh) sim report and, if it shows the feature moves the discount correctly WITHOUT flipping a scheduling/certification decision, admit the model to ``simulation_validated`` (the only status a sim can grant, §8.4).
+- `model_row(repository: Repository, model_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 15)
+- `active_model_id(repository: Repository, *, version: str=DEFAULT_MODEL_VERSION) -> str | None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 23)
+- `is_admitted(repository: Repository, *, model_id: str | None=None) -> bool` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 33) — True iff the kernel model has passed its sim admission gate (status ``simulation_validated``).
 
 ### Module constants
 
-- `KERNEL_MODEL_KIND` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 48)
-- `KERNEL_FEATURE_SCHEMA_VERSION` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 49)
-- `DEFAULT_MODEL_VERSION` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 50)
-- `ADMISSION_MIN_DISCOUNT_SHIFT` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 56)
-- `ADMISSION_PARAM_PATH` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 57)
-- `LIVE_ACTIVATION_ENABLED` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 67)
-- `DEFAULT_BOUNDS` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 112)
+- `DEFAULT_MODEL_VERSION` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 9)
+- `ADMISSION_MIN_DISCOUNT_SHIFT` ([src/learnloop/scheduling/kinship_feature.py](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 12)
 
 ## Internal implementation anchors
 
-- `_clamp(value: float, lo: float, hi: float) -> float` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 119)
-- `_default_judge(subject_features: Mapping[str, Any], kin_features: Mapping[str, Any], bounds: Mapping[str, Any]) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 123) — Deterministic stub judge: derive kinship from the SHARED strength of the two P1 soft-kinship vectors (element-wise min over the union, exactly P1's pairwise-warmth rule -- both surfaces must strongly exhibit the same feature).
-- `_features_for(repository: Repository, surface_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 155)
-- `_hard_colliding(repository: Repository, subject: str, kin: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 162) — The kernel scores only NON-hard-colliding surfaces (§8.1).
-- `_cache_feature(repository: Repository, model_id: str, score: KinshipScore, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 338)
-- `_append_kernel_event(repository: Repository, model_id: str, kind: str, detail: Mapping[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/kinship_feature.py), line 508)
+No private top-level function or class definition is declared in this file.
 
 ## Who imports or calls it
 
@@ -100,17 +80,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
-- [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
-- [[Reference/Modules/learnloop/learner/familiarity|learnloop.learner.familiarity]] — imports `module`; calls `familiarity_projection_v1`, `warmth_score`
-- [[Reference/Modules/learnloop/params/sensitivity_certificates|learnloop.params.sensitivity_certificates]] — imports `module`; calls `promote`, `promotion_evidence_from_sweep_report`
-- [[Reference/Modules/learnloop/sim/kinship_admission|learnloop.sim.kinship_admission]] — imports `run_admission_sim`; calls `run_admission_sim`
-- [[Reference/Modules/learnloop/substrate/activities|learnloop.substrate.activities]] — imports `canonical_hash`; calls `canonical_hash`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `dataclasses`, `json`, `typing`
+- Standard library: `__future__`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -123,17 +97,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-- [tests/test_kinship_feature.py](../../../../../../tests/test_kinship_feature.py) — direct import
-  - `test_admission_emits_u022_promotion_evidence_and_only_reaches_sim_validated`
-  - `test_admission_refuses_when_feature_does_not_move_the_discount`
-  - `test_feature_conditions_only_on_pre_administration_info`
-  - `test_firewall_does_real_work_warm_pair_would_move_discount_if_enabled`
-  - `test_firewall_feature_is_consulted_by_nothing_even_after_admission`
-  - `test_kernel_cannot_override_a_hard_collision`
-  - `test_null_kin_self_feature_is_deduped`
-  - `test_out_of_scope_falls_back_to_p1_never_zero`
-- [tests/test_open_world_gate.py](../../../../../../tests/test_open_world_gate.py) — direct import
-  - `test_condition_six_clears_only_after_kernel_admission`
+No test imports this module directly. These tests exercise a direct production consumer:
+
+- [tests/test_open_world_gate.py](../../../../../../tests/test_open_world_gate.py) — imports consumer [[Reference/Modules/learnloop/scheduling/open_world_gate|learnloop.scheduling.open_world_gate]]
 
 ## Modification guidance
 

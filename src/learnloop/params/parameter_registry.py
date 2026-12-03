@@ -1424,10 +1424,9 @@ _reg_const("staged_policy:SHORT_SESSION_MAX_MINUTES", "threshold", owner="staged
            "5-15 min bounds); one completed activity completes the session. Reuses the 5-min "
            "attention-block lower bound.")
 
-# P4 step 5 (descoped, U-026) -- the soft-kinship feature admission threshold. The sim
-# admission gate IS its sensitivity certificate (design §E: "kinship-feature admission
-# thresholds -- simulation_validated after the sim gate"). The planted-misgrade / sim
-# machinery gates its promotion; until admitted, the feature is consulted by nothing.
+# The soft-kinship feature's admission threshold. The feature, its admission gate and the
+# sim that certified it are gone; the entry stays because the vault's parameter manifest
+# hash covers every registered entry, so removing it would move that hash on every vault.
 _reg_const("kinship_feature:ADMISSION_MIN_DISCOUNT_SHIFT", "threshold", owner="kinship_feature",
            rationale="§8.4 minimum independent-evidence-discount SHIFT the repeat-vs-fresh "
            "planted-learner admission sim must demonstrate the feature moves (in the correct "
@@ -1436,10 +1435,9 @@ _reg_const("kinship_feature:ADMISSION_MIN_DISCOUNT_SHIFT", "threshold", owner="k
            gate=PLANTED_MISGRADE_GATE)
 
 # P4 step 6 (descoped, U-025) -- shadow predictive components. Two heuristics: the
-# predeclared prequential improvement margin an individual component must beat its
-# incumbent by, and the composed-selector telemetry time-box. Neither orders a live
-# action; a promoted component feeds staged-policy INPUTS only, and the composed selector
-# is never promoted at n=1 (structural guard, §7.4).
+# component promotion margin (its promotion writer is gone; the entry stays because the
+# parameter manifest hash covers every registered entry) and the composed-selector
+# telemetry time-box, which state sync still applies. Neither orders a live action.
 _reg_const("shadow_components:COMPONENT_PROMOTION_MARGIN", "threshold", owner="shadow_components",
            rationale="§7.4 predeclared prequential (log-loss) margin a predictive component "
            "must beat its incumbent estimate by before promotion is considered; a component "

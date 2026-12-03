@@ -1557,7 +1557,6 @@ ignore_imports = [
     "learnloop.sim.diagnostic_validation -> learnloop.diagnosis.probe_instance_generation",
     "learnloop.sim.diagnostic_validation -> learnloop.substrate.state_sync",
     "learnloop.sim.grader_confusion -> learnloop.diagnosis.robust_composition",
-    "learnloop.sim.kinship_admission -> learnloop.learner.familiarity",
     "learnloop.sim.metrics -> learnloop.learner.facet_diagnostics",
     "learnloop.sim.metrics -> learnloop.learner.mastery",
     "learnloop.sim.runner -> learnloop.attempts.attempts",

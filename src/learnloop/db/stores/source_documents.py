@@ -49,12 +49,6 @@ def _decode_unit_inventory(row: sqlite3.Row) -> dict[str, Any]:
     return payload
 
 
-def _decode_exam_profile(row: sqlite3.Row) -> dict[str, Any]:
-    payload = dict(row)
-    payload["profile"] = _loads(payload.pop("profile_json", None), {})
-    return payload
-
-
 def _decode_document_block(row: sqlite3.Row) -> DocumentBlock:
     return DocumentBlock(
         span_id=row["span_id"],
@@ -989,50 +983,6 @@ class SourceDocumentStoreMixin:
                         {"text": name, "unit_id": unit_id, "refs": [row["id"], mention.get("mention_id", "")]}
                     )
         return candidates
-
-    # ------------------------------------------------------------------
-    # Contested legacy state.  Keep these APIs attached until owner-vault
-    # telemetry has proved the tables empty (S6.1a must precede S6.1c).
-    # ------------------------------------------------------------------
-
-    def upsert_exam_profile(
-        self,
-        *,
-        id: str,
-        scope_kind: str,
-        scope_id: str,
-        profile_hash: str,
-        profile: Mapping[str, Any],
-        clock: Clock | None = None,
-    ) -> None:
-        now = utc_now_iso(clock)
-        with self.connection() as connection:
-            connection.execute(
-                """
-                INSERT INTO source_exam_profiles(
-                  id, scope_kind, scope_id, profile_hash, profile_json, created_at
-                )
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT(scope_kind, scope_id, profile_hash) DO UPDATE SET
-                  profile_json = excluded.profile_json
-                """,
-                (id, scope_kind, scope_id, profile_hash, _json(dict(profile)), now),
-            )
-            connection.commit()
-
-    def get_exam_profile(
-        self, scope_kind: str, scope_id: str
-    ) -> dict[str, Any] | None:
-        with self.connection() as connection:
-            row = connection.execute(
-                """
-                SELECT * FROM source_exam_profiles
-                 WHERE scope_kind = ? AND scope_id = ?
-                 ORDER BY created_at DESC LIMIT 1
-                """,
-                (scope_kind, scope_id),
-            ).fetchone()
-        return _decode_exam_profile(row) if row is not None else None
 
     # ------------------------------------------------------------------
     # --- ING M5: provenance, manifests, write-ahead apply intents -----------

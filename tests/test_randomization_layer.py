@@ -3,8 +3,7 @@
 Covers: randomization is inert unless genuinely near-equivalent (the ε margin); every
 draw logs seed + true propensity BEFORE selection; MRT only on reversible candidates;
 commitment-level parallel randomization for durable interventions; hypothesis-grade
-labelling for unmodeled carryover; outcome windows anchored to the next spaced cold
-review; the dormant propensity floor bind-logs a thin support, and the logged propensity
+labelling for unmodeled carryover; the dormant propensity floor bind-logs a thin support, and the logged propensity
 is the true 1/n (data capture A8).
 """
 
@@ -94,26 +93,6 @@ def test_grade_for_enforcement():
     # Fits neither reversible-MRT nor commitment-parallel-with-carryover -> hypothesis-grade.
     assert RL.grade_for(reversible=False, commitment_unit=False, carryover_modeled=False) == "hypothesis_grade"
     assert RL.grade_for(reversible=False, commitment_unit=True, carryover_modeled=False) == "hypothesis_grade"
-
-
-def test_outcome_window_anchored_to_next_spaced_cold_review(tmp_path):
-    repo = _repo(tmp_path)
-    unmodeled = RL.commitment_parallel_assign(
-        repo, experiment_id="cp3", commitment_id="cm3", variants=["A", "B"], seed="s",
-        carryover_modeled=False, clock=CLOCK)
-    window_id = RL.open_outcome_window(
-        repo, decision_id=None, assignment=unmodeled, card_ref="card1",
-        commitment_id="cm3", next_spaced_cold_review_at="2026-06-01T00:00:00Z", clock=CLOCK)
-    row = store.outcome_window_row(repo, window_id)
-    assert row["horizon_kind"] == "next_spaced_cold_review"
-    assert row["due_at"] == "2026-06-01T00:00:00Z"
-    assert row["status"] == "pending"
-    # An unmodeled-carryover assignment stamps the window hypothesis-grade.
-    assert row["hypothesis_grade"] == 1
-
-    store.resolve_outcome_window(repo, window_id, outcome={"cold_review": "recalled"}, clock=CLOCK)
-    resolved = store.outcome_window_row(repo, window_id)
-    assert resolved["status"] == "resolved"
 
 
 def test_a_thin_support_logs_the_true_propensity_and_is_flagged(tmp_path):

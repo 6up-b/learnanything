@@ -107,6 +107,7 @@ None found by exact static reference scan.
 - `tests/test_decision_records_migration.py`
 - `tests/test_decision_records_retention.py`
 - `tests/test_doctor.py`
+- `tests/test_drop_dead_table_remainder_migration.py`
 - `tests/test_exam_protection_identity.py`
 - `tests/test_figure_requests_migration.py`
 - `tests/test_figures_migration.py`

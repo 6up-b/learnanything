@@ -36,7 +36,6 @@ def test_doctor_clean_fresh_vault(tmp_path):
     assert report.error_count == 0
     assert report.warning_count == 0
     assert report.deprecated_table_row_counts == {
-        "source_exam_profiles": 0,
         "source_locator_schemes": 0,
     }
     assert report.as_dict()["deprecated_table_row_counts"] == (
@@ -51,14 +50,6 @@ def test_doctor_escalates_nonempty_deprecated_tables_without_mutating_them(tmp_p
     with repository.connection() as connection:
         connection.execute(
             """
-            INSERT INTO source_exam_profiles(
-              id, scope_kind, scope_id, profile_hash, profile_json, created_at
-            ) VALUES ('profile', 'source_set', 'set', 'hash', '{}', ?)
-            """,
-            (NOW_ISO,),
-        )
-        connection.execute(
-            """
             INSERT INTO source_locator_schemes(locator, scheme, detected_at)
             VALUES ('page:1', 'page', ?)
             """,
@@ -68,7 +59,6 @@ def test_doctor_escalates_nonempty_deprecated_tables_without_mutating_them(tmp_p
     report = run_doctor(vault_root)
 
     assert report.deprecated_table_row_counts == {
-        "source_exam_profiles": 1,
         "source_locator_schemes": 1,
     }
     deprecated = [
@@ -77,7 +67,6 @@ def test_doctor_escalates_nonempty_deprecated_tables_without_mutating_them(tmp_p
         if issue.code == "sqlite:deprecated_table_not_empty"
     ]
     assert {issue.entity_id for issue in deprecated} == {
-        "source_exam_profiles",
         "source_locator_schemes",
     }
     assert all(issue.severity == "warning" for issue in deprecated)
