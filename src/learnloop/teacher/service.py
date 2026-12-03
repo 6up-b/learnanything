@@ -1485,11 +1485,15 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                     clock=clock)
         reference = None
         if retained is not None:
+            # The node landed before this answer: its reference reads the draw its landing committed (none for a
+            # node landed below TE6's tag), never a draw taken now under a tag its forecast was not made at.
+            committed = DG.check_of(repository, state.lesson_id, node_id)
             reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
                                           exclude=_lesson_shown(vault, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
-                                          prior_nodes=_landed_before(state, node_id))
+                                          prior_nodes=_landed_before(state, node_id),
+                                          draw=(committed.draw or None) if committed is not None else None)
         mass = CK.check_mass(vault, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
                              item=item, as_of=as_of, p_teacher_retained=(retained or {}).get("p"), family=family,
                              reference=reference)
@@ -3012,10 +3016,11 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
         # TE2-log: the episode ids by kind, the minutes and the placement forecasts (absent off: TE1's receipt).
         **episode_fields,
         **te2_fields,
-        # TE6: a question still being written is screened when it lands, against what this lesson displayed (absent
-        # otherwise); the job reads it here instead of the lesson's journal.
+        # TE6: what this lesson displayed, for every generated check (absent when it has none): a question still being
+        # written is screened against it when it lands, and a job retried across the close reads the same inputs the
+        # close's screen read, never an empty lesson. The job reads it here instead of the lesson's journal.
         **({"delayed_screen": _delayed_screen(state, recap, shown_items)}
-           if any(entry.get("state") == DG.BEING_WRITTEN for entry in delayed_checks) else {}),
+           if any(entry.get("source") == DG.GENERATED for entry in delayed_checks) else {}),
     }
 
 

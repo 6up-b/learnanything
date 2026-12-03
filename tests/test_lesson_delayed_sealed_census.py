@@ -26,7 +26,7 @@ PERMITTED: dict[str, frozenset[str]] = {
     "insert": frozenset({"src/learnloop/followup_run/lesson_delayed.py::_seal"}),
     # The screen that vets it, and the serve step that publishes it.
     "sealed_content": frozenset({
-        "src/learnloop/teacher/delayed_generated.py::screen_and_commit",
+        "src/learnloop/teacher/delayed_generated.py::_screen_and_commit",
         "src/learnloop/scheduling/lesson_delayed_serve.py::publish_due",
     }),
 }

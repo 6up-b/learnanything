@@ -260,6 +260,18 @@ def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expos
     pass its Check once commitment and ``ready``, else the check is ``missing`` with the gate and the question stays
     sealed for good (only a ``ready`` check is ever served). Returns the state."""
 
+    with repository.atomic():
+        # Read again under the write lock: a caller's check may be stale (a job retried across the close read it as
+        # still being written, and the close screened it since). A check screened once is never screened again.
+        current = check_of(repository, check.lesson_id, check.node_id, check.purpose)
+        if current is None or {READY, MISSING, EXPOSED} & set(current.events):
+            return current.recorded_state()[0] if current is not None else MISSING
+        return _screen_and_commit(vault, repository, current, exposure=exposure, due=due, dated_by=dated_by,
+                                  clock=clock)
+
+
+def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str,
+                       dated_by: Any, clock: Clock | None) -> str:
     from learnloop.curriculum import commitments as C
     from learnloop.db.stores import lesson_delayed_sealed as sealed
     from learnloop.teacher.delayed import DEPTH_PRESET, VIA
