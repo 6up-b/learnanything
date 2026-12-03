@@ -27,7 +27,7 @@ PERMITTED: dict[str, frozenset[str]] = {
     # The screen that vets it, and the serve step that publishes it.
     "sealed_content": frozenset({
         "src/learnloop/teacher/delayed_generated.py::_screen_and_commit",
-        "src/learnloop/scheduling/lesson_delayed_serve.py::publish_due",
+        "src/learnloop/scheduling/lesson_delayed_serve.py::_publish",
     }),
 }
 #: The store's names any reader may use: ids, the LO, the surface family and hashes, never a word of the question.

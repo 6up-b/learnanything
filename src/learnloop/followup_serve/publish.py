@@ -29,15 +29,19 @@ def register_parked(repository: Repository, *, family: Mapping[str, Any], revisi
 
 
 def write_parked_file(vault: Any, repository: Repository, payload: Mapping[str, Any], *,
-                      clock: Clock | None = None) -> Any:
+                      clock: Clock | None = None, from_snapshot: bool = False) -> Any:
     """The item's file and its inactive state row, stamped with the content hash state sync would stamp (so a
-    rebuild reproduces the row). Returns the loaded item."""
+    rebuild reproduces the row). Returns the loaded item.
+
+    ``from_snapshot``: resolve the item's learning object and subject from ``vault`` as loaded, not from a fresh load
+    of every vault file. A caller that writes while holding the database's write lock passes it, having checked that
+    the snapshot can hold the item: the lock is held only as long as the write itself."""
 
     from learnloop.vault.hashes import practice_item_hash
     from learnloop.vault.models import PracticeItem
     from learnloop.vault.writer import upsert_practice_item
 
-    upsert_practice_item(vault.root, dict(payload), clock=clock)
+    upsert_practice_item(vault.root, dict(payload), clock=clock, loaded_vault=vault if from_snapshot else None)
     item = PracticeItem.model_validate(dict(payload))
     repository.upsert_practice_item_state(str(payload["id"]), active=False, content_hash=practice_item_hash(item),
                                           clock=clock)

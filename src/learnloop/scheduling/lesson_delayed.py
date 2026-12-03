@@ -34,6 +34,8 @@ STATES = (BEING_WRITTEN, READY, MISSING, EXPOSED, ANSWERED)
 VAULT_ITEM_GONE = "vault_item_gone"
 #: A question still not written when its day has passed.
 NOT_WRITTEN_BY_ITS_DATE = "not_written_by_its_date"
+#: A sealed question the vault can no longer hold when its day comes (its learning object or subject is gone).
+CONTENT_GONE = "content_gone"
 
 
 @dataclass
@@ -328,7 +330,7 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
 
 
 __all__ = [
-    "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "DelayedCheck", "EXPOSED", "GENERATED", "MISSING",
+    "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "CONTENT_GONE", "DelayedCheck", "EXPOSED", "GENERATED", "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "SERVED", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
     "check_of", "checks", "current_state", "due_items", "due_now", "lifecycle", "record_exposures",
     "exposure_since", "past", "serve_refusal", "state", "write_event",
