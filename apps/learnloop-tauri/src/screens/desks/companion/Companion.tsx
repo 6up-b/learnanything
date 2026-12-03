@@ -460,7 +460,9 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
               <button type="button" aria-label="stop asking about the selection" title="Clear selection" onClick={props.onClearChip}>✕</button>
             </div>
           ) : null}
-          {tab === "tutor" && !props.cannotAsk && !hunchSkipped && !pendingHunch ? (
+          {/* A hunch is asked for only once there is a question to have one about: before that it would sit over the
+              thread, asking about nothing. */}
+          {tab === "tutor" && !props.cannotAsk && !hunchSkipped && !pendingHunch && draft.trim() ? (
             <div className="wb3-hunch-wrap" style={{ padding: "0 10px 6px" }}>
               <PreRevealHunchBox
                 isFactualLookup={isFactualLookupQuestion(draft)}

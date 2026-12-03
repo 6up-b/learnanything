@@ -553,18 +553,16 @@ describe("DeskShell WB3 integration", () => {
       spanId: "fx_w_book_s1",
     });
 
-    // Open Companion and fill both question and pre-reveal hunch
+    // Open Companion: nothing is asked yet, so no hunch is asked for (WB3V-6); typing the question brings it.
     act(() => {
       fireEvent.keyDown(window, { key: "C", code: "KeyC", shiftKey: true });
     });
+    const askInput = await screen.findByLabelText("ask about this");
+    expect(screen.queryByTestId("pre-reveal-hunch-box")).toBeNull();
+    fireEvent.change(askInput, { target: { value: "Why does temperature scale logits?" } });
     const hunchInput = await screen.findByTestId("pre-reveal-hunch-input");
     fireEvent.change(hunchInput, { target: { value: "Higher temperature flattens the weights." } });
     fireEvent.keyDown(hunchInput, { key: "Enter" });
-    expect(screen.getByTestId("pending-hunch-chip")).toBeTruthy();
-
-    const askInput = screen.getByLabelText("ask about this");
-    fireEvent.change(askInput, { target: { value: "Why does temperature scale logits?" } });
-    fireEvent.keyDown(askInput, { key: "Enter" });
 
     await waitFor(() => expect(companionAsk).toHaveBeenCalled());
     expect(companionAsk).toHaveBeenCalledWith(
