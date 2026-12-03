@@ -51,6 +51,12 @@ describe("AddSourceBox", () => {
     expect(openDialog).toHaveBeenCalledWith(expect.objectContaining({ multiple: true }));
   });
 
+  // F18: walkers did not know "arXiv id"; the box says what one looks like.
+  it("says what an arXiv paper's number looks like", () => {
+    render(<AddSourceBox onAdd={vi.fn()} />);
+    expect(screen.getByRole("textbox", { name: "Paste a link" }).getAttribute("placeholder")).toBe("https://… or an arXiv number like 2401.01234");
+  });
+
   it("keeps every choice under More options", () => {
     const onAdd = vi.fn();
     render(<AddSourceBox onAdd={onAdd} />);

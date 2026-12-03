@@ -289,7 +289,7 @@ export function QuickAddDialog({
                       setRangeImported(false);
                     }}
                     onKeyDown={(e) => e.stopPropagation()}
-                    placeholder="paste a URL, arXiv id, PDF path, or .md/.txt/.vtt/.srt/.mp3/.wav"
+                    placeholder="paste a link, an arXiv number like 2401.01234, a PDF path, or .md/.txt/.vtt/.srt/.mp3/.wav"
                     style={{ width: "100%", background: "transparent", color: COLOR.text, border: "none", outline: "none", fontFamily: FONT_MONO, fontSize: 13 }}
                   />
                 </div>

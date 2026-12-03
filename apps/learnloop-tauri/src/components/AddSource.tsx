@@ -136,7 +136,7 @@ export function AddSourceBox({
           ref={inputRef}
           aria-label="Paste a link"
           value={link}
-          placeholder="https://… or an arXiv id"
+          placeholder="https://… or an arXiv number like 2401.01234"
           onChange={(event) => setLink(event.target.value)}
           onKeyDown={onKeyDown}
           style={{

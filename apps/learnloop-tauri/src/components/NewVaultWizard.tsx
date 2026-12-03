@@ -591,7 +591,7 @@ function StepFirstSource({
           <input
             value={source}
             onChange={(e) => onSource(e.target.value)}
-            placeholder="paste a URL, arXiv id, PDF path, YouTube link, or .md / .txt / .vtt / .srt path"
+            placeholder="paste a link, an arXiv number like 2401.01234, a PDF path, a YouTube link, or .md / .txt / .vtt / .srt path"
             style={{ width: "100%", background: "transparent", color: COLOR.text, border: "none", outline: "none", fontFamily: FONT_MONO, fontSize: 13 }}
             autoFocus
           />
