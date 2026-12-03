@@ -1,11 +1,26 @@
 # Migration-head fixture
 
-**Holds migration 277 (`277_wb3_reader_workbench_v3_and_adherence.sql`), the head.** The directory's name carries no number (since
+**Holds migration 278 (`278_drop_dead_table_remainder.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
+
+## Refactor J3 (migration 278), `refactor/j3-table-drops`, 2026-12-02
+
+Upgraded in place (base: origin/main's tracked 277 file at `cbcb52eead`, blob `d301ffa66f`, the same blob as the
+branch's) by the B1 procedure below: `278_drop_dead_table_remainder.sql` (drops six empty tables no code reads or
+writes any more: `controller_outcome_windows`, `familiarity_kernel_events`, `familiarity_kernel_features`,
+`shadow_component_events`, `source_exam_profiles` and `lapse_episodes`; the upgrade refuses a database in which any
+of them holds a row) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy outside the
+checkout under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[278]` only; `wal_checkpoint(TRUNCATE)`
+(0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok and `foreign_key_check` empty; the tracked
+file removed and the copy written into its place with `backup_database`, no companion files. Compared with the 277
+file: twenty-five objects removed (the six tables, their ten autoindexes and their nine indexes), none added, no
+remaining object's definition changed, and the only table whose rows changed is `schema_migrations` (gains 278). The
+six tables were empty here. The file stays 8,097,792 bytes (1,977 pages of 4,096, 29 of them on the freelist, as
+nothing in the procedure vacuums).
 
 ## Reader Workbench v3, FormulaDAG & Daily Adherence (migration 277), `feat/workbench-v3-adherence`, 2026-12-01
 
