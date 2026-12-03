@@ -398,14 +398,20 @@ CURSOR_REGIONS = frozenset({"pen_text_cursor"})
 # The measured facts of one region: every computed colour, the type, the box model and the bounding box.
 MEASURE_JS = r"""
 (regions) => {
-  const hex = (v) => v.replace(/rgba?\(([^)]+)\)/g, (_, body) => {
+  const h = (n) => Math.round(n).toString(16).padStart(2, '0');
+  // A colour computed through color-mix() serializes as color(srgb r g b [/ a]), channels in 0..1, not as rgb():
+  // without this the same colour reads as a difference from the mockup's hex.
+  const hex = (v) => v.replace(/color\(srgb ([^)]+)\)/g, (_, body) => {
+    const p = body.split(/[\s\/]+/).filter(Boolean).map(Number);
+    const a = p.length > 3 ? p[3] : 1;
+    return '#' + h(p[0] * 255) + h(p[1] * 255) + h(p[2] * 255) + (a < 1 ? h(a * 255) : '');
+  }).replace(/rgba?\(([^)]+)\)/g, (_, body) => {
     const p = body.split(/[\s,\/]+/).filter(Boolean).map(Number);
-    const h = (n) => Math.round(n).toString(16).padStart(2, '0');
     const a = p.length > 3 ? p[3] : 1;
     return '#' + h(p[0]) + h(p[1]) + h(p[2]) + (a < 1 ? h(a * 255) : '');
   });
   const effOpacity = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return Math.round(o * 1000) / 1000; };
-  const effBackground = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return hex(b); } return null; };
+  const effBackground = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== 'transparent' && hex(b) !== '#00000000') return hex(b); } return null; };
   // Shown means on screen and not faded out: both pages keep some hidden controls at opacity 0.
   const visible = (e, anyOpacity = false) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && (anyOpacity || effOpacity(e) > 0.01); };
@@ -943,16 +949,24 @@ CHECK_INLINE = "[data-check-card='inline']"
 CHECK_ANSWER = "p_k - 1 if k = y, else p_k. The log undoes the exp in the softmax, so"
 
 
+CHECK_HOST = "[data-desk-window='fx_w_book'] [data-span-id='fx_ext_softmax_s5_1']"
+
+
+async def check_now_at_host(page: Page, block: str) -> None:
+    """The due check's one marker is the desk's, at no window and no passage (RD7-56 (b)): its "check now" opens the
+    card at the host passage, so the host is brought into view first, as the desk harness does."""
+    await page.locator("[data-check-marker]").wait_for(timeout=8000)
+    await page.locator(CHECK_HOST).evaluate(f"(p) => p.scrollIntoView({{ block: '{block}' }})")
+    await wait(page, 600)
+    await page.click("[data-check-marker] >> text=check now")
+    await page.wait_for_selector(CHECK_INLINE, timeout=8000)
+
+
 async def check_inline_open(page: Page, *, companion: bool) -> None:
     """The pads beside the book, the book at its due check's closed marker, "check now", an answer typed (the
     reference's card holds one), and the companion at its dock when the reference shows it."""
     await pads_beside_book(page)
-    marker = page.locator("[data-desk-window='fx_w_book'] [data-check-marker]")
-    await marker.wait_for(timeout=8000)
-    await marker.evaluate("(m) => m.scrollIntoView({ block: 'start' })")
-    await wait(page, 600)
-    await page.click("[data-desk-window='fx_w_book'] [data-check-marker] >> text=check now")
-    await page.wait_for_selector(CHECK_INLINE, timeout=8000)
+    await check_now_at_host(page, "start")
     await page.fill(f"{CHECK_INLINE} textarea", CHECK_ANSWER)
     if companion:
         await page.click("[data-desk-window='fx_w_book'] .desk-pane-head .t")
@@ -1008,11 +1022,7 @@ async def d_check_pen_veil(page: Page) -> None:
     opens at the host passage, not centred near the top as in the reference."""
     await pads_beside_book(page)
     await page.locator('[data-pad-tab="fx_pad_hand"]').click()
-    marker = page.locator("[data-desk-window='fx_w_book'] [data-check-marker]")
-    await marker.wait_for(timeout=8000)
-    await marker.evaluate("(m) => m.scrollIntoView({ block: 'center' })")
-    await page.click("[data-desk-window='fx_w_book'] [data-check-marker] >> text=check now")
-    await page.wait_for_selector(CHECK_INLINE, timeout=8000)
+    await check_now_at_host(page, "center")
     await page.locator(f"{CHECK_INLINE} textarea").evaluate("(t) => t.blur()")
     await keys(page, "Alt+p")
     await wait(page, 900)

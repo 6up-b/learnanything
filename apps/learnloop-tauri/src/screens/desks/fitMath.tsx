@@ -50,6 +50,21 @@ export function fitDisplayMath(root: HTMLElement): Array<"fits" | "scaled" | "sc
 /** A container whose display math is fitted: on render, when the web fonts are ready and on resize. */
 export function FitMath({ children, className, as: Tag = "div" }: { children: ReactNode; className?: string; as?: "div" | "span" }) {
   const ref = useRef<HTMLElement | null>(null);
+  useFitDisplayMath(ref);
+  return <Tag ref={ref as never} className={`desk-math${className ? ` ${className}` : ""}`}>{children}</Tag>;
+}
+
+/** A book passage's words in a source window, display math fitted like every other container's. It keeps the
+ *  book's own equation layout (centred), so it does not take `.desk-math`; `data-passage-text` is what an open
+ *  check and the selection read as the source's own words. Refitted when its text changes, not on every render:
+ *  a long book has hundreds of passages and re-renders as the learner scrolls. */
+export function FitPassageMath({ text, children }: { text: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useFitDisplayMath(ref, [text]);
+  return <div ref={ref} data-passage-text="">{children}</div>;
+}
+
+function useFitDisplayMath(ref: { current: HTMLElement | null }, deps?: readonly unknown[]): void {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -70,6 +85,5 @@ export function FitMath({ children, className, as: Tag = "div" }: { children: Re
       observer?.disconnect();
       mutations?.disconnect();
     };
-  });
-  return <Tag ref={ref as never} className={`desk-math${className ? ` ${className}` : ""}`}>{children}</Tag>;
+  }, deps);
 }

@@ -23,6 +23,7 @@ import type { CorrespondentFigureDto, CorrespondentSectionDto, FigurePassageDto,
 import { COLOR, Card, FONT_MONO, Faint, Pill, TermSelect } from "../../../components/term";
 import { MarkdownMath } from "../../../render/MarkdownMath";
 import { MathMacrosProvider } from "../../../render/mathMacros";
+import { FitPassageMath } from "../fitMath";
 import { youtubeVideoId } from "../../../components/sourceTail";
 import { readerDisplaysBlock } from "../../../render/readerBlockPolicy";
 import { PdfReaderPane, type PdfReaderPaneHandle, type TagMenuRequest } from "../../../components/PdfReaderPane";
@@ -4304,9 +4305,9 @@ export function ScopedSource({
                     (everything else in the passage, its marks and notes, is held). The old Reader is never shown
                     while a check is open. */}
                 {windowed ? (
-                  <div data-passage-text="">
+                  <FitPassageMath text={block.markdown}>
                     <MarkdownMath value={block.markdown} />
-                  </div>
+                  </FitPassageMath>
                 ) : <MarkdownMath value={block.markdown} />}
                 {block.health.status === "failed" ? (
                   pdfView && !offline && block.spanId ? (
