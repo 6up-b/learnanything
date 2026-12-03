@@ -1302,7 +1302,29 @@ def _teacher_goal_contract(visuals: bool, episodes: bool, *, prompt: bool, carri
     return compute
 
 
+def _diagnosis_input_capture_identity():
+    from learnloop.db.stores.input_captures import Capture
+    from learnloop.db.stores.write_provenance import Inputs, WriteRecord
+
+    capture = Capture.build(
+        owner_kind="diagnosis_job", owner_id="synthetic-job", owner_revision="request", purpose="diagnosis",
+        basis="captured_at_context_build", algorithm_version="synthetic-policy", builder_version="builder-v1",
+        prompt_version="prompt-v1", cutoff={"policy": "history_v1"}, fragments=[],
+        dependencies={"nodes": [], "edges": []}, record=WriteRecord(Inputs.of(answers={"answer": "contract"})),
+        rendering={"request": {"sha256": "synthetic-hash", "bytes": 3, "payload_state": "missing"}},
+    )
+    capture.validate()
+    return capture.id, capture.semantic_hash
+
+
 IDENTITY_SITES: tuple[IdentitySite, ...] = (
+    IdentitySite(
+        "D8-input-capture", "immutable context capture identity",
+        ("src/learnloop/db/stores/input_captures.py::Capture.build",
+         "src/learnloop/db/stores/input_captures.py::Capture.validate"),
+        "diagnosis_input_captures primary and owner keys",
+        "a retry would create another capture or reject previously recorded evidence",
+        {"capture": _diagnosis_input_capture_identity}),
     IdentitySite(
         "TE5", "teacher topic offer prompt and provider schema",
         ("src/learnloop/teacher/service.py::_prompt", "src/learnloop/teacher/service.py::wire_model"),

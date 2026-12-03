@@ -772,6 +772,11 @@ def rebuild_all_derived_state(
     """
 
     validate_replayer_registry()
+    from learnloop.db.stores.input_captures import validate_references
+
+    # A projection cannot repair missing model input. Validate before any replay writer can append raw evidence.
+    with repository.connection() as connection:
+        validate_references(connection)
     raw_attempts = repository.list_all_attempts()
     requested = set(learning_object_ids or ())
     raw_attempt_ids = {

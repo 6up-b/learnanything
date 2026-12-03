@@ -764,8 +764,10 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # Diagnosis input provenance (migration 205, spec_mcp_frontend_c1 §4.8):
     # what each model-written text was written from, recorded by its writer
     # in the transaction that wrote it. Append-only captured state with no
-    # external lossless source; replay never reads or clears it.
+    # external lossless source; rebuild may validate its references but never owns or clears it.
     ("text_write_provenance", TableRole.RAW_LEDGER),
+    # Frozen context evidence survives replay; no projection owns or clears it.
+    ("diagnosis_input_captures", TableRole.RAW_LEDGER),
     ("trace_exercised_facets", TableRole.RAW_LEDGER),
     ("unresolved_cause_factors", TableRole.WORKFLOW),
     ("vault_epigraphs", TableRole.RAW_LEDGER),

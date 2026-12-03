@@ -28,6 +28,10 @@ CONTENT = "content"
 
 #: table -> (metadata columns, content columns), space-separated.
 _CLASSES: dict[str, tuple[str, str]] = {
+    "diagnosis_input_captures": (
+        "id owner_kind owner_id owner_revision purpose basis algorithm_version capture_version "
+        "builder_version prompt_version semantic_hash recorded_at",
+        "cutoff_json fragments_json dependencies_json record_json rendering_json"),
     "activity_administrations": (
         "id surface_id card_version_id family_id purpose administration_snapshot_hash "
         "target_contract_version_id target_support_hash grader_model_version_id "

@@ -1,0 +1,341 @@
+"""Immutable context evidence. SQL lives here; renderers never write their own ledger.
+
+Payload hashes describe bytes that existed at capture time. They do not imply
+that those bytes remain available in an optional model receipt.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass
+from typing import Any, Mapping
+
+from learnloop.db.stores.write_provenance import WriteRecord
+from learnloop.db.writer_fence import require_current
+
+CAPTURE_VERSION = "diagnosis_input_capture_v1"
+REFERENCE_VERSION = "write_provenance_capture_v1"
+BASES = frozenset({"captured_at_context_build", "legacy_reconstructed", "no_context_recorded"})
+
+
+class CaptureIntegrityError(RuntimeError):
+    """Recorded evidence is missing or inconsistent; only a live repair may replace it."""
+
+
+def canonical(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def digest(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class Capture:
+    id: str
+    owner_kind: str
+    owner_id: str
+    owner_revision: str
+    purpose: str
+    basis: str
+    algorithm_version: str
+    capture_version: str
+    builder_version: str
+    prompt_version: str
+    cutoff_json: str
+    fragments_json: str
+    dependencies_json: str
+    record_json: str
+    rendering_json: str
+    semantic_hash: str
+
+    @classmethod
+    def build(
+        cls, *, owner_kind: str, owner_id: str, owner_revision: str, purpose: str, basis: str,
+        algorithm_version: str, builder_version: str, prompt_version: str,
+        cutoff: Mapping[str, Any], fragments: list[dict[str, Any]], dependencies: Mapping[str, Any],
+        record: WriteRecord, rendering: Mapping[str, Any],
+    ) -> Capture:
+        if basis not in BASES:
+            raise ValueError(f"unknown capture basis: {basis}")
+        if not all((owner_kind, owner_id, owner_revision, purpose, algorithm_version, builder_version)):
+            raise ValueError("capture owner and policy identities must be nonempty")
+        # Dependency traversal order is not presentation order and cannot mint another retry identity.
+        dependencies = dict(dependencies)
+        for key in ("nodes", "edges"):
+            members = {canonical(member): member for member in dependencies.get(key, [])}
+            dependencies[key] = [members[value] for value in sorted(members)]
+        values = dict(
+            owner_kind=owner_kind, owner_id=owner_id, owner_revision=owner_revision, purpose=purpose, basis=basis,
+            algorithm_version=algorithm_version, capture_version=CAPTURE_VERSION,
+            builder_version=builder_version, prompt_version=prompt_version, cutoff_json=canonical(cutoff),
+            fragments_json=canonical(fragments), dependencies_json=canonical(dependencies),
+            record_json=canonical(record.as_json()), rendering_json=canonical(rendering),
+        )
+        semantic_hash = digest(canonical(values))
+        identity = digest(canonical([CAPTURE_VERSION, owner_kind, owner_id, owner_revision, purpose, semantic_hash]))
+        return cls(id=identity, semantic_hash=semantic_hash, **values)
+
+    def validate(self) -> None:
+        if self.capture_version != CAPTURE_VERSION:
+            raise CaptureIntegrityError("unsupported capture version; live repair required")
+        values = asdict(self)
+        values.pop("id")
+        values.pop("semantic_hash")
+        identity = digest(canonical([
+            self.capture_version, self.owner_kind, self.owner_id, self.owner_revision, self.purpose,
+            self.semantic_hash,
+        ]))
+        if digest(canonical(values)) != self.semantic_hash or identity != self.id:
+            raise CaptureIntegrityError("capture identity conflicts with its bytes; live repair required")
+
+    @property
+    def record(self) -> WriteRecord:
+        return WriteRecord.from_json(json.loads(self.record_json))
+
+    @property
+    def capture_bytes(self) -> int:
+        return len(canonical(asdict(self)).encode("utf-8"))
+
+
+_COLUMNS = tuple(Capture.__dataclass_fields__)
+
+
+def get(connection: Any, capture_id: str) -> Capture | None:
+    row = connection.execute(
+        f"SELECT {', '.join(_COLUMNS)} FROM diagnosis_input_captures WHERE id = ?", (capture_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    capture = Capture(**dict(zip(_COLUMNS, row, strict=True)))
+    capture.validate()
+    return capture
+
+
+def require(connection: Any, capture_id: str) -> Capture:
+    capture = get(connection, capture_id)
+    if capture is None:
+        raise CaptureIntegrityError(f"missing mandatory capture {capture_id}; live repair required")
+    return capture
+
+
+def insert(connection: Any, capture: Capture, *, recorded_at: str) -> str:
+    """Caller owns the transaction, including its job ownership check."""
+    require_current(connection)
+    capture.validate()
+    existing = get(connection, capture.id)
+    if existing is not None:
+        if existing != capture:
+            raise CaptureIntegrityError("conflicting capture bytes; live repair required")
+        return capture.id
+    columns = (*_COLUMNS, "recorded_at")
+    connection.execute(
+        f"INSERT INTO diagnosis_input_captures ({', '.join(columns)}) "
+        f"VALUES ({', '.join('?' for _ in columns)})",
+        (*[getattr(capture, column) for column in _COLUMNS], recorded_at),
+    )
+    return capture.id
+
+
+def resolve(connection: Any, capture_id: str, selection: list[str] | None = None) -> WriteRecord:
+    """Resolve only frozen entries, never current content or grading heads."""
+    capture = require(connection, capture_id)
+    if selection is None:
+        return capture.record
+    fragments = {fragment["id"]: fragment for fragment in json.loads(capture.fragments_json)}
+    if not selection:
+        return WriteRecord.incomplete("capture_selection_empty")
+    record = WriteRecord()
+    for fragment_id in selection:
+        if fragment_id not in fragments:
+            raise CaptureIntegrityError("capture selection names an absent fragment; live repair required")
+        record = record.join(WriteRecord.from_json(fragments[fragment_id].get("record")))
+    return record
+
+
+def resolve_references(connection: Any, capture_id: str | None, selection_json: str | None) -> WriteRecord:
+    record = resolve(connection, capture_id) if capture_id else WriteRecord()
+    try:
+        selections = json.loads(selection_json or "[]")
+    except (ValueError, TypeError) as error:
+        raise CaptureIntegrityError("unreadable capture selection; live repair required") from error
+    if not isinstance(selections, list) or (not capture_id and not selections):
+        raise CaptureIntegrityError("missing mandatory capture reference; live repair required")
+    for selection in selections:
+        if not isinstance(selection, dict) or set(selection) != {"capture_id", "fragments"}:
+            raise CaptureIntegrityError("invalid capture selection; live repair required")
+        fragments = selection["fragments"]
+        if not isinstance(fragments, list) or not all(isinstance(value, str) for value in fragments):
+            raise CaptureIntegrityError("invalid fragment selection; live repair required")
+        record = record.join(resolve(connection, selection["capture_id"], fragments))
+    return record
+
+
+def legacy_for_write(connection: Any, row_id: str) -> Capture | None:
+    row = connection.execute(
+        "SELECT id FROM diagnosis_input_captures WHERE owner_kind = 'legacy_text_write' AND owner_id = ?",
+        (row_id,),
+    ).fetchone()
+    return require(connection, row[0]) if row else None
+
+
+def reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str) -> int:
+    """Activation only: retain old evidence verbatim, with unknowns labelled.
+
+    An old complete bit cannot establish shown names or transitive revisions.
+    No current content lookup or model call can recover that missing evidence.
+    """
+    from learnloop.db.stores.write_provenance import _decode
+
+    cursor = connection.execute("SELECT * FROM text_write_provenance ORDER BY id")
+    columns = [column[0] for column in cursor.description]
+    rows = [dict(zip(columns, row, strict=True)) for row in cursor]
+    added = 0
+    for row in rows:
+        if row["provenance_version"] == REFERENCE_VERSION or legacy_for_write(connection, row["id"]):
+            continue
+        record = _decode(row).join(WriteRecord.incomplete("legacy_shown_names_unknown"),
+                                   WriteRecord.incomplete("legacy_dependency_revision_unknown"))
+        capture = Capture.build(
+            owner_kind="legacy_text_write", owner_id=row["id"], owner_revision="recorded", purpose=row["kind"],
+            basis="legacy_reconstructed", algorithm_version=algorithm_version, builder_version="legacy_decoder_v1",
+            prompt_version="unknown", cutoff={"basis": "unknown"}, fragments=[],
+            dependencies={"nodes": [{"kind": "text_write_provenance", "id": row["id"],
+                                      "identity": digest(canonical(["legacy_text_write", row["id"]])),
+                                      "payload_hash": digest(canonical(row)),
+                                      "original_evidence": row, "shown_names": None,
+                                      "transitive_revisions": None}], "edges": []},
+            record=record, rendering={"request": {"payload_state": "missing", "sha256": None, "bytes": None}},
+        )
+        insert(connection, capture, recorded_at=recorded_at)
+        added += 1
+    for (attempt_id,) in connection.execute(
+        "SELECT id FROM practice_attempts AS a WHERE NOT EXISTS "
+        "(SELECT 1 FROM text_write_provenance AS p WHERE (p.kind = 'grading' AND p.record_id = a.id) "
+        "OR (p.kind = 'diagnosis' AND EXISTS (SELECT 1 FROM attempt_diagnoses AS d "
+        "WHERE d.id = p.record_id AND d.attempt_id = a.id))) "
+        "AND NOT EXISTS (SELECT 1 FROM diagnosis_input_captures AS c "
+        "WHERE c.owner_kind = 'legacy_attempt' AND c.owner_id = a.id) ORDER BY id"
+    ).fetchall():
+        capture = Capture.build(
+            owner_kind="legacy_attempt", owner_id=attempt_id, owner_revision="recorded", purpose="inventory",
+            basis="no_context_recorded", algorithm_version=algorithm_version, builder_version="legacy_decoder_v1",
+            prompt_version="unknown", cutoff={"basis": "unknown"}, fragments=[], dependencies={"nodes": [], "edges": []},
+            record=WriteRecord.incomplete("no_context_recorded"),
+            rendering={"request": {"payload_state": "missing", "sha256": None, "bytes": None}},
+        )
+        insert(connection, capture, recorded_at=recorded_at)
+        added += 1
+    return added
+
+
+def validate_references(connection: Any) -> None:
+    """Read-only rebuild/doctor guard: missing successor inputs require a live repair.
+
+    Run before projection writes. This guard never reconstructs or appends a raw row.
+    """
+    if connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'diagnosis_input_captures'"
+    ).fetchone() is None:
+        return
+    for capture_id, selection in connection.execute(
+        "SELECT capture_id, capture_selection_json FROM text_write_provenance WHERE provenance_version = ?",
+        (REFERENCE_VERSION,),
+    ):
+        resolve_references(connection, capture_id, selection)
+
+
+def payload_report(capture: Capture, payload: str | None) -> dict[str, Any]:
+    """Compare retained receipt bytes; absent/mismatched payloads stay missing."""
+    expected = json.loads(capture.rendering_json).get("request", {})
+    exact = payload is not None and digest(payload) == expected.get("sha256") \
+        and len(payload.encode("utf-8")) == expected.get("bytes")
+    return {"capture_id": capture.id, "state": "exact" if exact else "missing",
+            "sha256": expected.get("sha256"), "bytes": expected.get("bytes")}
+
+
+def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecord, dict[str, Any]]:
+    """Expand legacy edges without replacing an unknown revision by today's head.
+
+    Capture-backed origins contribute their frozen graph directly. A legacy
+    receipt proves an edge, but never the child's grading revision. Traversal
+    keeps cycle edges while visiting each immutable node identity only once.
+    """
+    from learnloop.db.stores.write_provenance import Inputs, _decode
+
+    record = original
+    pending = [("grading", key) for key in original.inputs.answers]
+    pending += list(original.derived_from)
+    nodes: dict[str, dict[str, Any]] = {}
+    edges: dict[str, dict[str, Any]] = {}
+    visited: set[str] = set()
+    while pending:
+        kind, source_id = pending.pop()
+        cursor = connection.execute(
+            "SELECT * FROM text_write_provenance WHERE kind = ? AND record_id = ? ORDER BY created_at, id",
+            (kind, source_id),
+        )
+        columns = [column[0] for column in cursor.description]
+        rows = [dict(zip(columns, row, strict=True)) for row in cursor]
+        node = {"kind": kind, "id": source_id, "contracts": list(record.inputs.answers.get(source_id, (None,)))
+                if kind == "grading" else None, "provenance_row_ids": [row["id"] for row in rows],
+                "payload_hash": digest(canonical(rows)) if rows else None,
+                "basis": "recorded_claim" if rows else "unknown"}
+        key = digest(canonical(node))
+        if key in visited:
+            continue
+        visited.add(key)
+        nodes[key] = {"identity": key, **node}
+        for row in rows:
+            if row["provenance_version"] == REFERENCE_VERSION:
+                part = resolve_references(connection, row["capture_id"], row["capture_selection_json"])
+                record = record.join(part)
+                capture_ids = ([row["capture_id"]] if row["capture_id"] else []) + [
+                    selection["capture_id"] for selection in json.loads(row["capture_selection_json"] or "[]")]
+                for capture_id in capture_ids:
+                    edge = {"from_kind": kind, "from_id": source_id, "to_id": capture_id, "kind": "capture"}
+                    edges[canonical(edge)] = edge
+                    capture = require(connection, capture_id)
+                    graph = json.loads(capture.dependencies_json)
+                    for frozen_node in graph.get("nodes", []):
+                        nodes[frozen_node.get("identity") or digest(canonical(frozen_node))] = frozen_node
+                    for frozen_edge in graph.get("edges", []):
+                        edges[canonical(frozen_edge)] = frozen_edge
+            else:
+                part = _decode(row)
+                record = record.join(part, WriteRecord.incomplete("legacy_dependency_revision_unknown"))
+                for dependency in part.derived_from:
+                    edge = {"from_kind": kind, "from_id": source_id, "to_kind": dependency[0],
+                            "to_id": dependency[1], "kind": "derived_text"}
+                    edges[canonical(edge)] = edge
+                    pending.append(dependency)
+                pending.extend(("grading", answer) for answer in part.inputs.answers)
+        if kind != "grading":
+            if not rows:
+                record = record.join(WriteRecord.incomplete(f"dependency_missing:{kind}:{source_id}"))
+            continue
+        # Exact captures already describe their C4 edges. Old id-only receipts must remain labelled unknown.
+        if rows and all(row["provenance_version"] == REFERENCE_VERSION for row in rows):
+            continue
+        receipts = connection.execute(
+            "SELECT id, c4_history_attempt_ids_json FROM diagnostic_augmentation_receipts WHERE attempt_id = ? "
+            "ORDER BY created_at, id", (source_id,),
+        ).fetchall()
+        for receipt_id, history_json in receipts:
+            record = record.join(WriteRecord.incomplete("legacy_dependency_revision_unknown"))
+            try:
+                history = json.loads(history_json)
+                if not isinstance(history, list) or not all(isinstance(value, str) for value in history):
+                    raise ValueError("invalid C4 ids")
+            except (ValueError, TypeError):
+                record = record.join(WriteRecord.incomplete("legacy_dependency_receipt_unreadable"))
+                continue
+            for child in history:
+                if child not in record.inputs.answers:
+                    record = record.with_inputs(Inputs.of(answers={child: None}))
+                edge = {"from_kind": kind, "from_id": source_id, "to_kind": "grading", "to_id": child,
+                        "kind": "c4", "receipt_id": receipt_id, "revision": None}
+                edges[canonical(edge)] = edge
+                pending.append(("grading", child))
+    return record, {"nodes": [nodes[key] for key in sorted(nodes)], "edges": [edges[key] for key in sorted(edges)]}

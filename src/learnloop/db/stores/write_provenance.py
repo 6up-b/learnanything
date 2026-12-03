@@ -313,6 +313,8 @@ def record_text_write(
     text: Any,
     writer: str,
     record: WriteRecord,
+    capture_id: str | None = None,
+    capture_selection: list[dict[str, Any]] | None = None,
     created_at: str | None = None,
     clock: Clock | None = None,
 ) -> str | None:
@@ -327,6 +329,20 @@ def record_text_write(
     if not _table(connection, "text_write_provenance"):
         return None
     row_id = new_ulid()
+    if capture_id is not None or capture_selection:
+        from learnloop.db.stores.input_captures import REFERENCE_VERSION, canonical, resolve_references
+
+        selection_json = canonical(capture_selection) if capture_selection else None
+        resolve_references(connection, capture_id, selection_json)
+        connection.execute(
+            "INSERT INTO text_write_provenance(id, kind, record_id, text_sha256, writer, complete, "
+            "incomplete_reasons_json, inputs_json, derived_from_json, provenance_version, created_at, "
+            "capture_id, capture_selection_json) VALUES (?, ?, ?, ?, ?, 0, ?, '{}', '[]', ?, ?, ?, ?)",
+            (row_id, kind, str(record_id), text_sha256(text), str(writer),
+             '["capture_reference_required"]', REFERENCE_VERSION, created_at or utc_now_iso(clock),
+             capture_id, selection_json),
+        )
+        return row_id
     row = record.as_row()
     connection.execute(
         "INSERT INTO text_write_provenance(id, kind, record_id, text_sha256, writer, complete, "
@@ -353,19 +369,38 @@ def _decode(row: Mapping[str, Any]) -> WriteRecord:
     return WriteRecord(inputs=inputs, complete=bool(row["complete"]), missing=missing, derived_from=derived)
 
 
-def stored_record(connection: Any, kind: str, record_id: str) -> StoredRecord | None:
+def stored_record(connection: Any, kind: str, record_id: str, *, capture_only: bool = False) -> StoredRecord | None:
     """The union of every row written for one text, or None when none was."""
 
     if not record_id or not _table(connection, "text_write_provenance"):
         return None
-    rows = [dict(zip(_COLUMNS, row, strict=True)) for row in connection.execute(
-        f"SELECT {', '.join(_COLUMNS)} FROM text_write_provenance WHERE kind = ? AND record_id = ? "
+    capture_schema = _table(connection, "diagnosis_input_captures")
+    columns = (*_COLUMNS, "id", "provenance_version", "capture_id", "capture_selection_json") if capture_schema else _COLUMNS
+    rows = [dict(zip(columns, row, strict=True)) for row in connection.execute(
+        f"SELECT {', '.join(columns)} FROM text_write_provenance WHERE kind = ? AND record_id = ? "
         "ORDER BY created_at, id",
         (str(kind), str(record_id)),
     )]
     if not rows:
         return None
-    record = _decode(rows[0]).join(*(_decode(row) for row in rows[1:]))
+    def decode(row: Mapping[str, Any]) -> WriteRecord:
+        if capture_schema:
+            from learnloop.db.stores.input_captures import (
+                REFERENCE_VERSION, CaptureIntegrityError, legacy_for_write, resolve_references,
+            )
+
+            if row["provenance_version"] == REFERENCE_VERSION:
+                try:
+                    return resolve_references(connection, row["capture_id"], row["capture_selection_json"])
+                except CaptureIntegrityError:
+                    # Delivery withholds corrupt evidence; doctor/rebuild reports the required live repair.
+                    return WriteRecord.incomplete("mandatory_capture_integrity_failure")
+            if capture_only:
+                legacy = legacy_for_write(connection, row["id"])
+                return legacy.record if legacy else WriteRecord.incomplete("capture_reference_required")
+        return WriteRecord.incomplete("capture_reference_required") if capture_only else _decode(row)
+
+    record = decode(rows[0]).join(*(decode(row) for row in rows[1:]))
     return StoredRecord(record=record, text_sha256=rows[-1]["text_sha256"], rows=len(rows),
                         writers=tuple(dict.fromkeys(str(row["writer"]) for row in rows)))
 

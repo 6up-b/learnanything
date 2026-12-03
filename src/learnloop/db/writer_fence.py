@@ -93,6 +93,12 @@ REFUSAL = (
 #: an interpretation's head even when it adds no evidence), and the first completion of a Reader section (the first
 #: ``completed_at`` and its cause are kept for good) (276).
 GUARDED: tuple[tuple[str, str], ...] = (
+    ("diagnosis_input_captures", "INSERT"),
+    ("text_write_provenance", "INSERT"),
+    ("attempt_diagnoses", "INSERT"),
+    ("learner_text_gaps", "INSERT"),
+    ("misconception_candidates", "INSERT"),
+
     ("practice_attempts", "INSERT"),
     ("grading_evidence", "INSERT"),
     ("attempt_surprise", "INSERT"),
