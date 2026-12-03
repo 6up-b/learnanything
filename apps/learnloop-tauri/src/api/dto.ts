@@ -1,4 +1,5 @@
 import type { SourceCategory } from "./sourceKinds";
+import type { AssessmentHoldDto } from "../copy/heldNotice";
 export type IsoTimestamp = string;
 export type Ulid = string;
 
@@ -1037,7 +1038,11 @@ export interface PracticeItemDetail {
    *  the learner to ANSWER must render `presentation` instead. */
   prompt: string;
   presentation: ItemPresentationDto;
-  expectedAnswer: string | Record<string, unknown>;
+  /** Set when an assessment holds the item (an exam item, a lesson's later check until it is answered): it then
+   *  carries no key, rubric or hints, and no help is offered (copy/heldNotice). Absent from an older sidecar. */
+  assessmentHold?: AssessmentHoldDto | null;
+  /** Null for an item an assessment holds: graded, never self-graded, so no key reaches the screen before. */
+  expectedAnswer: string | Record<string, unknown> | null;
   difficulty: number | null;
   hints: string[];
   hintPolicy: {
