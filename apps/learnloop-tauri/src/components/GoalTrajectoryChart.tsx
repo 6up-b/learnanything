@@ -32,16 +32,16 @@ export function trajectorySummary(
   targetRecall?: number
 ): string {
   const valid = series.filter((p) => !Number.isNaN(Date.parse(p.at)));
-  if (valid.length === 0) return "Not enough history yet to draw a trajectory.";
+  if (valid.length === 0) return "Not enough history yet to draw how this goal has gone.";
   const hist = valid.filter((p) => !p.projection);
   const last = hist[hist.length - 1] ?? valid[valid.length - 1];
   const parts: string[] = [];
   if (last?.demonstratedCount != null && last.total != null) {
-    parts.push(`Demonstrated ${last.demonstratedCount} of ${last.total} facets`);
+    parts.push(`On your own: ${last.demonstratedCount} of ${last.total} skills`);
   }
   if (last?.readyMean != null) {
-    let ready = `predicted recall now ${pctText(last.readyMean)}`;
-    if (targetRecall != null) ready += `, target ${pctText(targetRecall)}`;
+    let ready = `likely to recall ${pctText(last.readyMean)} now`;
+    if (targetRecall != null) ready += `, aiming for ${pctText(targetRecall)}`;
     parts.push(ready);
   }
   const decayPts = valid.filter((p) => p.projection && p.projectedReadyMean != null);
@@ -49,11 +49,11 @@ export function trajectorySummary(
   const dueT = dueAt && !Number.isNaN(Date.parse(dueAt)) ? Date.parse(dueAt) : null;
   if (anyDecay && decayPts.length > 0) {
     const end = decayPts[decayPts.length - 1];
-    let s = `if nothing is practiced, decay projects ${pctText(end.projectedReadyMean)}`;
+    let s = `with no more practice, about ${pctText(end.projectedReadyMean)}`;
     if (dueT != null) s += ` by the due date in ${Math.max(0, daysBetween(Date.now(), dueT))} days`;
     parts.push(s);
   } else {
-    parts.push("no decay projection — not enough retrievability history");
+    parts.push("no forecast of forgetting yet: not enough history");
   }
   return parts.join("; ") + ".";
 }
@@ -83,7 +83,7 @@ export function GoalTrajectoryChart({
   if (hist.length < 2) {
     return (
       <div style={{ fontSize: 11, color: COLOR.textFaint, fontFamily: FONT_MONO, padding: "8px 0" }}>
-        not enough history yet — trajectory appears after a couple of sessions
+        not enough history yet: this chart appears after a couple of sessions
       </div>
     );
   }
@@ -166,8 +166,8 @@ export function GoalTrajectoryChart({
 
         {/* ── demonstrated lane ── */}
         <text x={padL} y={demoTop - 0} dominantBaseline="hanging" fill={COLOR.textFaint} fontFamily={FONT_MONO} fontSize={9} letterSpacing={0.5}>
-          DEMONSTRATED
-        </text>
+          ON YOUR OWN
+          </text>
         <line x1={padL} y1={demoBot} x2={padL + plotW} y2={demoBot} stroke={COLOR.border} strokeWidth={1} />
         <path d={demoPath} fill="none" stroke={COLOR.green} strokeWidth={1.5} />
         {hist.map((p, i) => {
@@ -180,7 +180,7 @@ export function GoalTrajectoryChart({
               {stepDown ? (
                 // ▽ glyph marks a correction (a step down) — not color alone.
                 <path d={`M ${x - 3.5} ${y - 8} L ${x + 3.5} ${y - 8} L ${x} ${y - 2.5} Z`} fill={COLOR.pink} stroke={COLOR.pink} strokeWidth={0.5}>
-                  <title>correction — demonstrated count dropped to {p.demonstrated}</title>
+                  <title>a correction: the count on your own dropped to {p.demonstrated}</title>
                 </path>
               ) : null}
             </g>
@@ -192,7 +192,7 @@ export function GoalTrajectoryChart({
 
         {/* ── ready lane ── */}
         <text x={padL} y={readyTop - 10} fill={COLOR.textFaint} fontFamily={FONT_MONO} fontSize={9} letterSpacing={0.5}>
-          READY (predicted recall)
+          LIKELY TO RECALL
         </text>
         <line x1={padL} y1={readyBot} x2={padL + plotW} y2={readyBot} stroke={COLOR.border} strokeWidth={1} />
 
@@ -201,7 +201,7 @@ export function GoalTrajectoryChart({
           <>
             <line x1={padL} y1={readyY(targetRecall)} x2={padL + plotW} y2={readyY(targetRecall)} stroke={COLOR.greenSoft} strokeWidth={1} strokeDasharray="2 3" opacity={0.6} />
             <text x={padL + plotW + 3} y={readyY(targetRecall) + 3} fill={COLOR.greenSoft} fontFamily={FONT_MONO} fontSize={9}>
-              tgt {pctText(targetRecall)}
+              aim {pctText(targetRecall)}
             </text>
           </>
         ) : null}
@@ -237,10 +237,10 @@ export function GoalTrajectoryChart({
       {/* model-coverage disclosure caption */}
       <div style={{ marginTop: 4, fontSize: 10, color: COLOR.textFaint, fontFamily: FONT_MONO, lineHeight: 1.5 }}>
         {showProjection
-          ? `dotted line: do-nothing decay · estimated from ${decayEstimated} of ${decayEstimated + heldFlat} facets; ${heldFlat} held flat — not enough history.`
+          ? `dotted line: with no more practice · estimated from ${decayEstimated} of ${decayEstimated + heldFlat} skills; ${heldFlat} have too little history to say.`
           : heldFlat > 0
-            ? `no decay projection — ${heldFlat} facets held flat, not enough retrievability history yet.`
-            : "no decay projection yet."}
+          ? `no forecast of forgetting yet: ${heldFlat} ${heldFlat === 1 ? "skill has" : "skills have"} too little history.`
+          : "no forecast of forgetting yet."}
       </div>
 
       {/* text equivalent for screen readers (spec §4.13) */}

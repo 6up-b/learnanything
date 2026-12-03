@@ -1,9 +1,10 @@
-// Motivating goal banner for the top of TodayScreen. Renders immediately from the
+// Motivating goal banner for the top of TodayScreen, and the goal card's details. Renders immediately from the
 // goalsList summary (report is embedded on GoalDto) and streams in the trajectory
 // chart (get_goal_report_series) + at-risk facet checklist (get_goal_report, lazy
 // on expand). Two honest progress axes: attainment (mastery-blended predicted
 // recall vs target) and certification (evidence-mass coverage), plus earned work,
-// attempts-remaining pace, countdown urgency, and certification milestones.
+// attempts-remaining pace, countdown urgency, and certification milestones, all
+// said in the glossary's words (app/goalWords.ts).
 // Degrades quietly: series/report errors render as small dim text, and every
 // dual-axis field is optional-read so a stale sidecar falls back to the legacy
 // on-track rendering.
@@ -16,21 +17,14 @@ import { Waiting } from "./Waiting";
 import { WAITING_COPY } from "../copy/waiting";
 import { mintVisitId } from "./ClaimSurface";
 import { TrackRecordView } from "./TrackRecordView";
-import { BlockBar, COLOR, Faint, FONT_MONO, measurementStateLabel, Pill } from "./term";
+import { BlockBar, COLOR, Faint, FONT_MONO, Pill } from "./term";
+import { SKILL_STATE_WORDS, dueWords, goalPaceSentence, partialCauseSentence, skillActionWords, standingOf, type GoalStanding } from "../app/goalWords";
 
 function daysUntil(dueAt: string | null): number | null {
   if (!dueAt) return null;
   const due = Date.parse(dueAt);
   if (Number.isNaN(due)) return null;
   return Math.ceil((due - Date.now()) / 86_400_000);
-}
-
-function dueLabel(dueAt: string | null): string {
-  const d = daysUntil(dueAt);
-  if (d == null) return "open-ended";
-  if (d < 0) return `${-d}d OVERDUE`;
-  if (d === 0) return "due today";
-  return `due in ${d}d`;
 }
 
 // Countdown urgency ramp: relaxed → amber → pink → red as the due date nears.
@@ -43,64 +37,27 @@ function dueTone(dueAt: string | null): string {
   return COLOR.textDim;
 }
 
+const STANDING_COLOR: Record<GoalStanding, string> = {
+  "on track": COLOR.green,
+  "getting there": COLOR.amber,
+  "needs more practice": COLOR.pink
+};
+
 export function statusOf(attainment: number | null): { label: string; color: string } {
-  const f = attainment ?? 0;
-  if (f >= 0.97) return { label: "ON TRACK", color: COLOR.green };
-  if (f >= 0.8) return { label: "CLOSING IN", color: COLOR.amber };
-  return { label: "BEHIND", color: COLOR.pink };
+  const label = standingOf(attainment);
+  return { label, color: STANDING_COLOR[label] };
 }
 
-function actionOf(label: GoalAtRiskFacetDto["label"]): string {
-  if (label === "known_gap") return "repair";
-  if (label === "solid") return "review";
-  return "probe";
-}
+// How the "likely to recall" number was come by (Meas §B2), said after it; a measured one needs no word.
+const READY_HOW: Record<string, string> = {
+  measured: "",
+  inferred: " (estimated from related answers)",
+  claimed: " (from what you said you know, not checked)",
+  unknown: " (a guess: nothing answered yet)"
+};
 
 const pct = (value: number | null | undefined): string =>
   value == null ? "—" : `${Math.round(value * 100)}%`;
-
-const capitalize = (s: string): string => (s.length ? s[0].toUpperCase() + s.slice(1) : s);
-
-// The honest pace sentence (spec §4.2). Qualifying-attempt debt, projected against the
-// learner's recent rate — with every edge state (zero pace, passed due date, unknowable
-// remaining work) said out loud. Days, never minutes; "roughly", never a precise date.
-function buildPaceSentence(report: GoalReportSummaryDto, pace: GoalPaceDto, dueAt: string | null): string {
-  const remaining = report.attemptsRemaining ?? pace.attemptsRemaining;
-  const partial = report.attemptsRemainingIsPartial === true;
-  const dLeft = pace.daysLeft;
-  const overdue = (daysUntil(dueAt) ?? 0) < 0;
-
-  if (remaining == null) {
-    return "the remaining work isn't fully knowable yet — some facets have no practice items, so there's no attempt count to project.";
-  }
-  if (remaining === 0) {
-    return "all facets certified — hold the line until the due date.";
-  }
-
-  const head = `≈ ${remaining} qualifying attempts outstanding${partial ? ", at least" : ""}`;
-  // Until the numerator is qualification-scoped the copy must say "recent activity".
-  const paceNoun = pace.paceKind === "qualifying" ? "goal pace" : "recent activity";
-
-  const allow =
-    dLeft == null
-      ? "the due date is open-ended"
-      : overdue
-        ? `the due date passed ${Math.abs(dLeft)} ${Math.abs(dLeft) === 1 ? "day" : "days"} ago`
-        : `the due date allows ${dLeft} ${dLeft === 1 ? "day" : "days"}`;
-
-  // Zero recent pace: no rate to project — never fabricate a completion horizon.
-  if (pace.attemptsLast14d <= 0 || pace.attemptsPerDay <= 0) {
-    return `${head} — no goal practice in 14 days, so no pace to project. ${capitalize(allow)}.`;
-  }
-
-  const days = Math.max(1, Math.ceil(remaining / pace.attemptsPerDay));
-  const verdict = overdue
-    ? "Behind — past due."
-    : pace.onPace
-      ? "On pace."
-      : `Behind pace — ${pace.neededPerDay ?? "?"}/day needed.`;
-  return `${head} — at your recent ${paceNoun} of ${pace.attemptsPerDay}/day that's roughly ${days} ${days === 1 ? "day" : "days"}; ${allow}. ${verdict}`;
-}
 
 /** How long is left, as the end of a sentence; null for an open-ended goal. */
 function dueSentence(dueAt: string | null): string | null {
@@ -328,7 +285,7 @@ export function GoalBanner({
   const attainment = report?.attainmentFraction ?? report?.onTrackFraction ?? null;
   // Nothing checked yet: the zero counts below are not a verdict, so the report says what is true instead.
   const emptySentence = emptyGoalSentence(goal);
-  const status = emptySentence ? { label: "NOT STARTED", color: COLOR.textDim } : statusOf(attainment);
+  const status = emptySentence ? { label: "not started", color: COLOR.textDim } : statusOf(attainment);
   const targetPct = Math.round(goal.targetRecall * 100);
   const tone = goal.dueAt ? dueTone(goal.dueAt) : status.color;
 
@@ -353,7 +310,6 @@ export function GoalBanner({
   const showExamButton = Boolean(examWanted && exam && exam.poolItemCount > 0);
   const examDeferred = Boolean(examWanted && !showExamButton && exam?.reservationDeferred);
   const examUncovered = exam?.uncoveredFacets ?? [];
-  const examUncoveredShown = examUncovered.slice(0, 3);
   const paceOverdue = (daysUntil(goal.dueAt) ?? 0) < 0;
   const paceZero = pace != null && (pace.attemptsLast14d <= 0 || pace.attemptsPerDay <= 0);
   const paceRemaining = report?.attemptsRemaining ?? pace?.attemptsRemaining ?? null;
@@ -370,7 +326,7 @@ export function GoalBanner({
   // report.activeForecasts.pace and the planning-override claim references it
   // directly; otherwise the ref falls back to a goal-scoped one, labeled as such.
   const paceForecast = report?.activeForecasts?.pace ?? null;
-  const paceSentence = report && pace ? buildPaceSentence(report, pace, goal.dueAt) : null;
+  const paceSentence = report && pace ? goalPaceSentence(report, pace, goal.dueAt) : null;
 
   async function saveIntent() {
     if (intentSaving) return;
@@ -454,7 +410,7 @@ export function GoalBanner({
             <div style={{ marginTop: 3, color: COLOR.textDim, fontSize: 11, lineHeight: 1.4 }}>
               {goal.resolvedQuestSentence}
               <span style={{ marginLeft: 7, color: COLOR.textFaint, fontFamily: FONT_MONO, fontSize: 10 }}>
-                {goal.questBasis === "explicit_intent" ? "your intent" : "derived"}
+                {goal.questBasis === "explicit_intent" ? "your words" : "LearnLoop's summary"}
               </span>
             </div>
           ) : null}
@@ -506,7 +462,7 @@ export function GoalBanner({
             whiteSpace: "nowrap"
           }}
         >
-          {dueLabel(goal.dueAt)}
+          {dueWords(goal.dueAt)}
         </span>
       </div>
 
@@ -560,17 +516,17 @@ export function GoalBanner({
               {report == null
                 ? "no report yet"
                 : hasDualAxis
-                  ? `predicted recall ${pct(report.predictedRecallMean)} · target ${targetPct}%`
-                  : `${report.onTrackCount}/${report.total} facets ≥ ${targetPct}%`}
+                  ? `likely to recall ${pct(report.predictedRecallMean)} now · aiming for ${targetPct}%`
+                  : `${report.onTrackCount} of ${report.total} skills at ${targetPct}% or more`}
             </span>
             {certDelta != null && certDelta > 0 ? (
               <span style={{ fontFamily: FONT_MONO, fontSize: 12, color: COLOR.green }}>
-                ▲ +{certDelta} certified this week
+                ▲ {certDelta} more on your own this week
               </span>
             ) : attainDelta != null && Math.abs(attainDelta) >= 0.01 ? (
               <span style={{ fontFamily: FONT_MONO, fontSize: 12, color: attainDelta > 0 ? COLOR.green : COLOR.pink }}>
                 {attainDelta > 0 ? "▲" : "▼"} {attainDelta > 0 ? "+" : ""}
-                {Math.round(attainDelta * 100)}pp this week
+                {Math.round(attainDelta * 100)} points this week
               </span>
             ) : null}
           </div>
@@ -579,10 +535,10 @@ export function GoalBanner({
           <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 10 }}>
             <BlockBar value={attainment ?? 0} width={28} color={status.color} />
             <span style={{ fontFamily: FONT_MONO, fontSize: 13, color: COLOR.text }}>{pct(attainment)}</span>
-            <Faint style={{ fontSize: 11 }}>toward target</Faint>
+            <Faint style={{ fontSize: 11 }}>of the way to the aim</Faint>
           </div>
 
-          {/* coverage bar (certified / examined / untouched); all zeros before anything is checked */}
+          {/* coverage bar (on your own / tried / not tried yet); all zeros before anything is checked */}
           {hasDualAxis && report && !emptySentence ? (
             <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <SegmentBar
@@ -592,8 +548,8 @@ export function GoalBanner({
                 width={28}
               />
               <Faint style={{ fontSize: 11, fontFamily: FONT_MONO }}>
-                {report.certifiedCount ?? 0} certified · {Math.max((report.examinedCount ?? 0) - (report.certifiedCount ?? 0), 0)} examined ·{" "}
-                {Math.max(report.total - (report.examinedCount ?? 0), 0)} untouched
+                {report.certifiedCount ?? 0} on your own · {Math.max((report.examinedCount ?? 0) - (report.certifiedCount ?? 0), 0)} tried ·{" "}
+                {Math.max(report.total - (report.examinedCount ?? 0), 0)} not tried yet
               </Faint>
             </div>
           ) : null}
@@ -601,10 +557,10 @@ export function GoalBanner({
           {/* earned progress; the empty goal's sentence says its one count */}
           {hasDualAxis && report && !emptySentence ? (
             <div style={{ marginTop: 10, fontSize: 11, color: COLOR.textFaint, fontFamily: FONT_MONO }}>
-              {pace ? `${pace.attemptsLogged} attempts` : null}
+              {pace ? `${pace.attemptsLogged} ${pace.attemptsLogged === 1 ? "answer" : "answers"}` : null}
               {pace ? " · " : null}
-              {report.examinedCount ?? 0}/{report.total} facets examined · {report.certifiedCount ?? 0} certified
-              {report.latestExam?.score != null ? ` · last exam ${pct(report.latestExam.score)}` : null}
+              {report.examinedCount ?? 0} of {report.total} skills tried · {report.certifiedCount ?? 0} on your own
+              {report.latestExam?.score != null ? ` · last practice exam ${pct(report.latestExam.score)}` : null}
             </div>
           ) : null}
 
@@ -644,26 +600,7 @@ export function GoalBanner({
                 (atRisk
                   ? atRisk.filter((f) => f.attemptsIsLowerBound === true).length
                   : null);
-              const causes: string[] = [];
-              if (unreachable != null && unreachable > 0) {
-                causes.push(
-                  `${unreachable} facet${unreachable === 1 ? "" : "s"} cannot yet be certified at the capability the goal requires`
-                );
-              }
-              if (noSupply != null && noSupply > 0) {
-                causes.push(
-                  `${noSupply} facet${noSupply === 1 ? "" : "s"} have no usable practice items yet — create practice so they can count`
-                );
-              }
-              if (lowerBound != null && lowerBound > 0) {
-                causes.push(
-                  `${lowerBound} facet${lowerBound === 1 ? "" : "s"} have enough evidence mass but remain below target`
-                );
-              }
-              const message =
-                causes.length > 0
-                  ? `${causes.join("; ")}.`
-                  : "Remaining practice is only a lower bound; open the at-risk facets for details.";
+              const message = partialCauseSentence({ unreachable, noSupply, lowerBound });
               return (
                 <div style={{ marginTop: 6, fontSize: 11, color: COLOR.pink, fontFamily: FONT_MONO }}>
                   ⚠ {message}
@@ -718,18 +655,18 @@ export function GoalBanner({
                     {n}
                   </button>
                 ))}
-                <span>study days/week</span>
+                <span>study days a week</span>
               </div>
               {scenarioDays != null ? (
                 <div style={{ marginTop: 6, color: COLOR.cyan }}>
-                  your scenario — {scenarioDays} days/week at ~{pace.attemptsPerDay}/study-day →{" "}
+                  your what-if: {scenarioDays} days a week at about {pace.attemptsPerDay} a study day →{" "}
                   {(() => {
                     const projected = Math.max(1, Math.ceil((paceRemaining as number) / (pace.attemptsPerDay * (scenarioDays / 7))));
                     return `roughly ${projected} ${projected === 1 ? "day" : "days"}`;
                   })()}
-                  {pace.daysLeft != null ? `; the due date allows ${pace.daysLeft} ${pace.daysLeft === 1 ? "day" : "days"}` : ""}.
+                  {pace.daysLeft != null ? `; ${pace.daysLeft} ${pace.daysLeft === 1 ? "day is" : "days are"} left before the due date` : ""}.
                   <Faint style={{ display: "block", marginTop: 2, fontSize: 10 }}>
-                    your what-if, not a system forecast{overrideSaved ? " · saved to your forecast ledger" : ""}
+                    your what-if, not LearnLoop's forecast{overrideSaved ? " · saved" : ""}
                   </Faint>
                 </div>
               ) : null}
@@ -753,7 +690,7 @@ export function GoalBanner({
                 animation: "llGoalCertPulse 2.4s ease-out 1"
               }}
             >
-              ▲ {celebrateCount === 1 ? "facet certified" : `${celebrateCount} facets certified`} — {report?.certifiedCount ?? 0} total
+              ▲ {celebrateCount === 1 ? "1 more skill on your own" : `${celebrateCount} more skills on your own`} ({report?.certifiedCount ?? 0} so far)
             </div>
           ) : null}
 
@@ -764,7 +701,7 @@ export function GoalBanner({
                 onClick={() => setExpanded((v) => !v)}
                 style={{ fontSize: 12, color: COLOR.amberLink, cursor: "pointer", fontFamily: FONT_MONO }}
               >
-                {expanded ? "▾" : "▸"} to do: {atRiskCount} {atRiskCount === 1 ? "facet" : "facets"} need work
+                {expanded ? "▾" : "▸"} to do: {atRiskCount} {atRiskCount === 1 ? "skill needs" : "skills need"} work
               </span>
               {expanded ? (
                 <div style={{ marginTop: 6, fontSize: 12, color: COLOR.textDim, lineHeight: 1.7 }}>
@@ -781,14 +718,19 @@ export function GoalBanner({
                           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 80 }}>
                             {f.learningObjectTitle}
                           </span>
-                          <Pill color="slate">{f.facetId}</Pill>
+                          {/* The skill's own title; its id is never shown (glossary §9), only on hover. */}
+                          {f.facetTitle && f.facetTitle !== f.facetId ? (
+                            <span title={f.facetId} style={{ color: COLOR.textFaint, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 60 }}>
+                              {f.facetTitle}
+                            </span>
+                          ) : null}
                           {/* KM3 §9.6 display rule: a goal surface leads with
                               Demonstrated (direct evidence), then the Ready
                               prediction — never blended into one number. */}
                           {f.demonstrated ? (
-                            <Pill color="green">demonstrated</Pill>
-                          ) : (
-                            <Pill color="slate">not demonstrated</Pill>
+                            <Pill color="green">on your own</Pill>
+                            ) : (
+                            <Pill color="slate">not yet on your own</Pill>
                           )}
                           {f.evidenceMass != null ? (
                             <BlockBar value={Math.min(f.evidenceMass / 0.5, 1)} width={6} color={f.certified ? COLOR.green : COLOR.amber} />
@@ -799,15 +741,15 @@ export function GoalBanner({
                               which it is; it gates nothing. */}
                           <Faint style={{ fontFamily: FONT_MONO, fontSize: 11, whiteSpace: "nowrap" }}>
                             {(f.ready ?? f.predictedAtHorizon) != null
-                              ? `${measurementStateLabel(f.measurementState)} ready ${pct(f.ready ?? f.predictedAtHorizon)}`
-                              : f.label}
+                              ? `likely to recall ${pct(f.ready ?? f.predictedAtHorizon)}${READY_HOW[f.measurementState ?? "unknown"] ?? ""}`
+                              : SKILL_STATE_WORDS[f.label] ?? f.label}
                           </Faint>
                           <Faint style={{ fontFamily: FONT_MONO, fontSize: 11, whiteSpace: "nowrap" }}>
                             {f.attemptsToCertify == null
-                              ? "needs items"
+                              ? "no questions yet"
                               : f.attemptsToCertify > 0
-                                ? `≈${f.attemptsToCertify} att.`
-                                : actionOf(f.label)}
+                              ? `about ${f.attemptsToCertify} ${f.attemptsToCertify === 1 ? "answer" : "answers"}`
+                              : skillActionWords(f.label)}
                           </Faint>
                         </div>
                       ))}
@@ -825,10 +767,10 @@ export function GoalBanner({
               <button
                 type="button"
                 onClick={onPracticeAtRisk}
-                title="goal items are floored in your normal queue — practicing now covers them"
+                title="this goal's questions are already part of today's plan; practising now covers them"
                 style={btnStyle(COLOR.amber)}
               >
-                practice at-risk facets ↵
+                practise what needs work ↵
               </button>
             ) : emptyGoalCanPractise(goal) ? (
               // The same action; before anything is checked every topic is still to do, and "at-risk" claims a check.
@@ -842,7 +784,7 @@ export function GoalBanner({
               </button>
             ) : examDeferred ? (
               <span
-                title="a practice exam is held out of your normal queue — it needs spare coverage before it can reserve one"
+                title={`a practice exam uses questions kept out of your normal practice; it needs spare questions on each skill before it can keep some aside${examUncovered.length ? ` (${examUncovered.join(", ")})` : ""}`}
                 style={{
                   ...btnStyle(COLOR.textFaint),
                   cursor: "default",
@@ -853,15 +795,12 @@ export function GoalBanner({
                   maxWidth: 460
                 }}
               >
-                exam not ready — {exam?.reservableCandidateCount ?? 0} reservable item
-                {(exam?.reservableCandidateCount ?? 0) === 1 ? "" : "s"}
-                {examUncoveredShown.length
-                  ? `; no held-out coverage yet for: ${examUncoveredShown.join(", ")}${
-                      examUncovered.length > examUncoveredShown.length
-                        ? ` +${examUncovered.length - examUncoveredShown.length} more`
-                        : ""
-                    }`
-                  : "; no held-out coverage yet"}
+                practice exam not ready: {exam?.reservableCandidateCount ?? 0}{" "}
+                {(exam?.reservableCandidateCount ?? 0) === 1 ? "question" : "questions"} could be kept aside
+                {/* The skills are counted, not named by their ids (the ids are in the hover). */}
+                {examUncovered.length
+                  ? `; none kept aside yet for ${examUncovered.length} ${examUncovered.length === 1 ? "skill" : "skills"}`
+                  : "; none kept aside yet"}
               </span>
             ) : null}
             <span style={{ flex: 1 }} />
@@ -874,7 +813,7 @@ export function GoalBanner({
         {/* right: trajectory chart */}
         <div style={{ flex: "0 0 auto", minWidth: 260 }}>
           <div style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: "0.14em", textTransform: "uppercase", fontFamily: FONT_MONO, marginBottom: 4 }}>
-            trajectory · demonstrated + ready lanes
+            over time · on your own, and likely to recall
           </div>
           {seriesError ? (
             <Faint style={{ color: COLOR.red, fontSize: 11 }}>{seriesError}</Faint>

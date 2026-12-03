@@ -4982,6 +4982,8 @@ export interface GoalAtRiskFacetDto {
   learningObjectId: string;
   learningObjectTitle: string;
   facetId: string;
+  /** The skill's own title (absent from an older sidecar, or null when it has none): the report shows it, never the id. */
+  facetTitle?: string | null;
   label: "unexamined" | "uncertain" | "known_gap" | "solid";
   currentRecall: number | null;
   projectedRecall: number | null;

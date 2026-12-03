@@ -116,7 +116,7 @@ it("UX-8: no answers and no due date: says nothing is checked yet and what will 
     "Nothing has been checked for this goal yet. None of the topics in your books is part of it so far: add or read a book that covers it, and its questions will count here."
   );
   expect(findJargon(line)).toEqual([]);
-  expect(screen.getByTestId("goal-status").textContent).toBe("NOT STARTED");
+  expect(screen.getByTestId("goal-status").textContent).toBe("not started");
   // Nothing to practise: no button that only answers "Nothing for this goal is ready to practise yet."
   expect(screen.queryByRole("button", { name: /practi[sc]e/i })).toBeNull();
 });
@@ -131,7 +131,7 @@ it("UX-8: no answers with a due date: says nothing is checked yet and how long i
     "Nothing has been checked for this goal yet. None of the topics in your books is part of it so far: add or read a book that covers it, and its questions will count here. It is due in 22 days."
   );
   expect(findJargon(line)).toEqual([]);
-  expect(screen.getByTestId("goal-status").textContent).toBe("NOT STARTED");
+  expect(screen.getByTestId("goal-status").textContent).toBe("not started");
 });
 
 it("UX-8: topics in scope but no answers yet: says answering is what starts it, and offers practice when there is some", () => {
@@ -164,7 +164,7 @@ it("UX-8: answers but nothing checked: counts the answers and says which kind co
   expect(screen.queryByRole("button", { name: /practi[sc]e/i })).toBeNull();
 });
 
-it("UX-8: everything examined and certified keeps its sentence, its standing and its action (unchanged)", () => {
+it("UX-8: everything examined and certified keeps its sentence, its standing and its action", () => {
   show(
     goal(
       "2026-12-09T18:00:00Z",
@@ -176,9 +176,10 @@ it("UX-8: everything examined and certified keeps its sentence, its standing and
     )
   );
   expect(screen.queryByTestId("goal-empty-state")).toBeNull();
-  expect(screen.getByText("all facets certified — hold the line until the due date.")).toBeTruthy();
-  expect(screen.getByTestId("goal-status").textContent).toBe("ON TRACK");
-  expect(screen.getByRole("button", { name: "practice at-risk facets ↵" })).toBeTruthy();
+  // The same three things, in the glossary's words since the jargon sweep (ux-progress-words-and-jargon.md).
+  expect(screen.getByText("Every skill in this goal is shown on your own: keep it fresh until the due date.")).toBeTruthy();
+  expect(screen.getByTestId("goal-status").textContent).toBe("on track");
+  expect(screen.getByRole("button", { name: "practise what needs work ↵" })).toBeTruthy();
 });
 
 // UX-17 (UX journey audit part 2, project-1 #24-27): a goal whose topics exist but have no questions yet said

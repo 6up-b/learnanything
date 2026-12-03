@@ -86,6 +86,21 @@ def test_goal_report_lists_at_risk_facets(ctx):
     assert keys == sorted(keys)
 
 
+def test_goal_report_names_each_skill_by_its_title_not_its_id(ctx):
+    from learnloop.vault.models import EvidenceFacet
+
+    vault, _repository = ctx.require_vault()
+    entries = _call(ctx, "get_goal_report", {"goalId": "goal_linear_algebra_ml"})["report"]["atRisk"]
+    assert entries
+    # A skill with no registered title has none in the report (the id is never offered as one).
+    untitled = [entry for entry in entries if not getattr(vault.evidence_facets.get(entry["facetId"]), "title", None)]
+    assert untitled and all(entry["facetTitle"] is None for entry in untitled)
+    named = entries[0]["facetId"]
+    vault.evidence_facets[named] = EvidenceFacet(id=named, title="Projecting onto a line")
+    entries = _call(ctx, "get_goal_report", {"goalId": "goal_linear_algebra_ml"})["report"]["atRisk"]
+    assert [entry["facetTitle"] for entry in entries if entry["facetId"] == named] == ["Projecting onto a line"]
+
+
 def test_create_goal_writes_yaml_and_reloads(ctx):
     created = _call(
         ctx,
