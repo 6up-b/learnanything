@@ -14,7 +14,7 @@ from contextlib import closing
 from typing import Any
 
 from learnloop.attempts.attempts import COLD_FOLLOWUP_TASK_KINDS
-from learnloop.content.sources.exam_material import exam_reserved
+from learnloop.content.sources.exam_material import held_item
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
 from learnloop.source_retrieval.policy import ITEM_BOUND_CONTEXTS, CallerContext, PolicyRefused, derive_policy
@@ -26,24 +26,24 @@ from learnloop.vault.models import LoadedVault
 WINDOW_CLOSING_CORRECTNESS = 0.999
 
 
-#: A caller note: the item is reserved for a goal's held-out exam.
+#: A caller note: an assessment holds the item (a goal's held-out exam, or a lesson's delayed check).
 EXAM_RESERVED_NOTE = "exam_reserved"
 
 
 def cold_administration_open(repository: Repository, item_id: str | None) -> bool:
     """Whether ``item_id`` is reserved by an open cold follow-up task, by a live
     remediation episode that chose it as its cold item (its task does not exist
-    until the primed attempt), or for a goal's held-out exam.
+    until the primed attempt), or held for an assessment.
 
-    An item reserved for a held-out exam is a cold administration until its
-    pool is released (exam protection, 2026-10-13): nothing is retrieved,
-    compared or proposed for it, and the tutor grounds in nothing, exactly as
-    for an open cold check (the one exam predicate,
-    ``content.sources.exam_material.exam_reserved``)."""
+    An item held for an assessment (reserved for a held-out exam until its pool
+    is released, or a lesson's delayed check from its serve to its answer: the
+    one class, ``content.sources.exam_material.held_items``) is a cold
+    administration: nothing is retrieved, compared or proposed for it, exactly
+    as for an open cold check."""
 
     if not item_id:
         return False
-    if exam_reserved(repository, item_id) or item_id in repository.open_remediation_cold_item_ids():
+    if held_item(repository, item_id) or item_id in repository.open_remediation_cold_item_ids():
         return True
     for kind in sorted(COLD_FOLLOWUP_TASK_KINDS):
         for task in repository.open_followup_tasks_of_kind(kind):
@@ -77,9 +77,9 @@ def attempt_window_open(repository: Repository, item_id: str | None) -> bool | N
 
 
 def cold_notes(repository: Repository, item_id: str | None) -> tuple[str, ...]:
-    """Why a cold administration is open, when it is for the exam's sake."""
+    """Why a cold administration is open, when an assessment holds the item (nothing is retrieved for it)."""
 
-    return (EXAM_RESERVED_NOTE,) if exam_reserved(repository, item_id) else ()
+    return (EXAM_RESERVED_NOTE,) if held_item(repository, item_id) else ()
 
 
 def learning_objects_for_event(vault: LoadedVault, event: Mapping[str, Any]) -> tuple[str, ...]:

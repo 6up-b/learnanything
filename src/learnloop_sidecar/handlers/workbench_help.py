@@ -137,7 +137,22 @@ def _require(ctx: SidecarContext, session_id: str, *, bound: bool = True, open_:
         item = vault.practice_items.get(item_id) if item_id else None
         if item is None:
             raise SidecarError("not_bound", "Check my work and Help are available once setup finishes.")
+        _refuse_held(repository, item.id)
     return vault, repository, session, item
+
+
+def _refuse_held(repository: Any, item_id: str | None) -> None:
+    """No help of any kind on an item an assessment holds (``exam_material.held_items``: an exam item, a lesson's
+    delayed check until it is answered). Work in Steps itself stays open on an opened check: these are its help
+    jobs (Check my work, a hint, a bridge, an example), whose prompts carry the key and the rubric, and they name
+    the item through the session, never by an id the sidecar's door reads."""
+
+    from learnloop.content.sources.exam_material import HELD_REFUSALS, held_item
+    from learnloop_sidecar.assessment_doors import ASSESSMENT_HELD
+
+    kind = held_item(repository, item_id)
+    if kind is not None:
+        raise SidecarError(ASSESSMENT_HELD, HELD_REFUSALS[kind])
 
 
 def _start(ctx: SidecarContext, kind: str, session: dict[str, Any], item: Any,
@@ -427,6 +442,8 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
 
     try:
         _refuse_withheld_exercise(_vault, repository, _run(WB.session_row, repository, meta.session_id))
+        # A job asked before its item was held (published by its serve since) is never delivered.
+        _refuse_held(repository, meta.practice_item_id)
     except SidecarError:
         with job.lock:
             if not job.delivered:

@@ -54,7 +54,9 @@ from typing import Any, Callable, Mapping, Sequence
 
 from learnloop import confidence_events
 from learnloop.clock import Clock, parse_utc, utc_now_iso
-from learnloop.content.sources.exam_material import held_out_among, held_out_refusal, surface_material
+from learnloop.content.sources.exam_material import (
+    HELD_REFUSALS, held_item, held_out_among, held_out_refusal, surface_material,
+)
 from learnloop.ai.transport import OperationClient, execute_structured_operation
 from learnloop.tutor.ai_contracts import (
     READER_GOAL_SUFFIX,
@@ -379,20 +381,23 @@ class HeldOutMaterialRefused(TutorQAError):
     refused before anything is written or sent, with the learner-facing reason."""
 
 
-class DelayedCheckWithheld(TutorQAError):
-    """A question about a lesson's delayed check whose question and key no model sees yet (published or opened and
-    not answered, or withdrawn: ``followup_serve.delayed_access``): refused before anything is written or sent."""
+class HeldForAssessment(TutorQAError):
+    """A question about an item an assessment holds (``exam_material.held_items``: an exam item, or a lesson's delayed
+    check until it is answered): no help of any kind, so refused before anything is written or sent."""
+
+    def __init__(self, message: str, *, kind: str) -> None:
+        super().__init__(message)
+        self.kind = kind
 
 
-def refuse_withheld_check(repository: Repository, item: PracticeItem | None) -> None:
-    """Raise :class:`DelayedCheckWithheld` when ``item`` is a delayed check the one content-access decision withholds.
-    Every place this module puts an item's stem, key or rubric into a model's context asks it first."""
+def refuse_held_item(repository: Repository, item: PracticeItem | None) -> None:
+    """Raise :class:`HeldForAssessment` when an assessment holds ``item``. Every place this module puts an item's stem,
+    key or rubric into a model's context asks it first, so an exam item's question goes out no more than a check's
+    (it used to go out "cold", key and rubric included)."""
 
-    from learnloop.followup_serve import delayed_access
-
-    if item is not None and not delayed_access.may_show(repository, item.id):
-        raise DelayedCheckWithheld("This is a later cold check: answer it on your own first. The tutor can talk it "
-                                   "through once you have answered.")
+    kind = held_item(repository, item.id) if item is not None else None
+    if kind is not None:
+        raise HeldForAssessment(HELD_REFUSALS[kind], kind=kind)
 
 
 @dataclass(frozen=True)
@@ -896,9 +901,9 @@ def ask_question(
         item = vault.practice_items.get(practice_item_id)
         if item is None:
             raise TutorQAError(f"Practice item {practice_item_id} was not found.")
-        refuse_withheld_check(repository, item)
+        refuse_held_item(repository, item)
     if context == "reader" and reader_binding is not None:
-        refuse_withheld_check(repository, reader_binding.item)
+        refuse_held_item(repository, reader_binding.item)
     if context == "library":
         if note_id is None:
             raise TutorQAError("Library questions require note_id.")
@@ -2188,10 +2193,10 @@ def _build_context(
     ability reading (design A.2)."""
 
     # Every context that carries an item's stem, key or rubric is built here: a caller that skipped the question's own
-    # refusal (an opening, a later context) still sends nothing of a withheld delayed check.
-    refuse_withheld_check(repository, item)
+    # refusal (an opening, a later context) still sends nothing of an item an assessment holds.
+    refuse_held_item(repository, item)
     if reader_binding is not None:
-        refuse_withheld_check(repository, reader_binding.item)
+        refuse_held_item(repository, reader_binding.item)
     settings = vault.config.tutor_qa
     if context == "reader" and provided_source_spans is not None:
         # RW4a: a reader question grounded in the learner's pinned passages

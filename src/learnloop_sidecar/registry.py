@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from learnloop_sidecar.delayed_check_doors import ITEM_ID_FIELDS, refuse_withheld_delayed_check
+from learnloop_sidecar.assessment_doors import ITEM_ID_FIELDS, refuse_held_item
 from learnloop_sidecar.dto import EmptyParams, ParamsModel
 
 
@@ -23,17 +23,17 @@ METHOD_REGISTRY: dict[str, MethodSpec] = {}
 
 
 def _item_door(name: str, handler: Handler) -> Handler:
-    """``handler`` behind the delayed-check refusal (``delayed_check_doors``): a method that takes an
-    item id is refused a lesson's delayed check whose question no door shows yet, unless it is one of the methods
-    open to it, before anything it does. Every host dispatches through the registry, so no handler needs a rule of
-    its own and a method added later starts refused."""
+    """``handler`` behind the held-item door (``assessment_doors``): a method that takes an item id is refused an
+    item an assessment holds (an exam item, a lesson's delayed check until it is answered) unless it administers it,
+    before anything it does. Every host dispatches through the registry, so no handler needs a rule of its own and
+    a method added later starts refused."""
 
     @functools.wraps(handler)
     def guarded(ctx: Any, params: ParamsModel) -> dict[str, Any] | None:
-        refuse_withheld_delayed_check(ctx, name, params)
+        refuse_held_item(ctx, name, params)
         return handler(ctx, params)
 
-    guarded.refuses_withheld_delayed_checks = True  # type: ignore[attr-defined]
+    guarded.refuses_held_items = True  # type: ignore[attr-defined]
     return guarded
 
 

@@ -64,6 +64,7 @@ from learnloop.attempts.trace_evidence import (
     decide_elicitation,
     elicited_explanations_in,
 )
+from learnloop_sidecar.assessment_doors import ASSESSMENT_HELD
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, to_camel, versioned
 from learnloop_sidecar.errors import SidecarError
@@ -1405,6 +1406,18 @@ def submit_attempt(ctx: SidecarContext, params: SubmitAttemptInput) -> dict[str,
     return submit_attempt_on(ctx, params, entry_surface=practice_surface(ctx.request_origin))
 
 
+#: A held item's answer when its grader cannot answer now: kept in its draft, sent again later (never self-graded).
+GRADING_UNAVAILABLE_HELD = "grading_unavailable_held"
+
+
+def _assessment_hold(repository: Any, item_id: str) -> str | None:
+    """The kind of hold an assessment has on the item (``exam_material.held_items``), or None."""
+
+    from learnloop.content.sources.exam_material import held_item
+
+    return held_item(repository, item_id)
+
+
 def _refuse_phone_probe_answer(ctx: SidecarContext, probe_presentation_id: str | None) -> None:
     """Mobile v2 V3 (D3): a phone answers a probe's presentation only with ``phone_probes`` on and the vault at the
     successor's tag. Otherwise it never names one (V2, M2a's G10 by construction): refused as the host refuses it.
@@ -1445,6 +1458,10 @@ def submit_attempt_on(
     # before a handoff completes normally.
     require_owned_session(ctx, repository, params.session_id)
     item = _require_active_item(vault, params.practice_item_id)
+    assessment_hold = _assessment_hold(repository, item.id)
+    if assessment_hold is not None and params.self_grade is not None:
+        # A self-grade shows the key before the answer is recorded; an item an assessment holds is graded only.
+        raise SidecarError(ASSESSMENT_HELD, "This answer is graded for you, so there is nothing to grade yourself.")
     before = _latent_snapshot(vault, repository, params.practice_item_id)
     held = _held_read(repository, item)
     client_hints, attempt_type = _held_assistance(repository, item, params.hints_used, params.attempt_type,
@@ -1529,6 +1546,13 @@ def submit_attempt_on(
     unavailable_label = "AI grading"
     try:
         if self_grade is None:
+            if (not runtime.ready or client is None) and assessment_hold is not None:
+                # As an exam answer waits for its grader: the answer stays in its draft, nothing is recorded.
+                raise SidecarError(
+                    GRADING_UNAVAILABLE_HELD,
+                    "Grading isn't available right now. Your answer is kept: send it again in a little while.",
+                    retryable=True,
+                )
             if not runtime.ready or client is None:
                 raise SidecarError(
                     "grading_fallback_required",

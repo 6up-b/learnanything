@@ -196,10 +196,10 @@ def reference_hash(reference: Mapping[str, Any]) -> str:
 
 
 def _exam_item(vault: Any, repository: Repository, item: Any) -> bool:
-    from learnloop.content.sources.exam_material import exam_material, item_exam_status
+    from learnloop.content.sources.exam_material import exam_material, held_items, item_exam_status
 
     return item_exam_status(item, material=exam_material(vault, repository),
-                            reserved=repository.reserved_exam_pool_item_ids()) is not None
+                            reserved=held_items(repository)) is not None
 
 
 # ---------------------------------------------------------------------------

@@ -137,12 +137,14 @@ def _note_title(body: str) -> str | None:
 
 def _unshown_items(repository: Any) -> frozenset[str]:
     """Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a
-    workflow's probe, a lesson's), and a lesson's delayed check until it is answered (``delayed_access``). A
-    suggestion matches on the question's words, so listing one would answer "is this in the question?"."""
+    workflow's probe, a lesson's), and an item held for an assessment (``exam_material.held_items``: an exam item,
+    a lesson's delayed check until it is answered). A suggestion matches on the question's words, so listing one
+    would answer "is this in the question?"."""
 
-    from learnloop.followup_serve import delayed_access, identity
+    from learnloop.content.sources.exam_material import held_items
+    from learnloop.followup_serve import identity
 
-    return identity.door_sets(repository)[1] | delayed_access.content_withheld_ids(repository)
+    return identity.door_sets(repository)[1] | frozenset(held_items(repository))
 
 
 def _search_suggestions(vault: Any, query: str, *, hidden: frozenset[str] = frozenset()) -> list[dict[str, Any]]:

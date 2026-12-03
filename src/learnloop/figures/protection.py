@@ -456,8 +456,11 @@ def item_passages(vault: Any, repository: Repository, *,
     try:
         # The exam reason also names every item made from exam material, whose spans the span filter
         # already catches; a reserved item from a clean book has no such span, so its exercise and
-        # solution would pass both guards. The reservations themselves, not every exam item.
-        ids |= {str(item_id) for item_id in repository.reserved_exam_pool_item_ids()}
+        # solution would pass both guards. The holds themselves (an exam item, a lesson's delayed check until it
+        # is answered: ``exam_material.held_items``), not every exam item.
+        from learnloop.content.sources.exam_material import held_items
+
+        ids |= set(held_items(repository))
     except Exception:  # noqa: BLE001 - reservations that can't be read may hold anything: fail closed
         _LOG.warning("figures: the exam pools' reservations could not be read", exc_info=True)
         return None

@@ -341,6 +341,9 @@ def practice_item_detail(
     learning_object = vault.learning_object_for_item(item)
     if learning_object is None:
         raise SidecarError("not_found", f"{practice_item_id} references a missing Learning Object.")
+    from learnloop.content.sources.exam_material import held_item
+
+    hold = held_item(repository, item.id)
     scheduler = explain_practice_item(vault, repository, practice_item_id)
     rubric = _rubric_for_item(vault, item)
     max_points = rubric.max_points if rubric is not None else 4
@@ -417,9 +420,13 @@ def practice_item_detail(
             # anything ASKING the learner to answer must render `presentation`,
             # which carries the prompt as one of its blocks.
             "presentation": item_presentation(item),
-            "expected_answer": item.expected_answer,
+            # An item an assessment holds (an exam item, a lesson's delayed check until it is answered) carries no
+            # key, rubric or hints, as the exam's own snapshot never did: it is graded, never self-graded, and its
+            # screen offers no help (``assessment_hold`` says why).
+            "assessment_hold": {"kind": hold} if hold is not None else None,
+            "expected_answer": None if hold is not None else item.expected_answer,
             "difficulty": item.difficulty,
-            "hints": item.hints,
+            "hints": [] if hold is not None else item.hints,
             "hint_policy": {
                 "max_useful_hints": item.hint_policy.max_useful_hints,
                 "fsrs_rating_cap_by_hint": {str(k): v for k, v in item.hint_policy.fsrs_rating_cap_by_hint.items()},
@@ -427,7 +434,7 @@ def practice_item_detail(
                     str(k): v for k, v in item.hint_policy.mastery_alpha_dampening_by_hint.items()
                 },
             },
-            "rubric": rubric_dto(rubric),
+            "rubric": None if hold is not None else rubric_dto(rubric),
             "candidate_error_types": _candidate_error_types(vault, learning_object.concept),
             "tags": item.tags,
             "source_refs": [

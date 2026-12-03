@@ -165,10 +165,11 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
     (``content.sources.exam_material``: exam members and units, held-out
     units, the unreleased exam pools, and items whose own source is any of
     them, by ``item_exam_status``: the canonical exercise and every
-    provenance form, block locators and namespaced span ids included), live
-    assessment reservations, items an open cold check or a repair's cold
-    retry holds, a lesson's delayed check until it is answered
-    (``followup_serve.delayed_access``), and diagnostic probes. Any predicate that fails, or
+    provenance form, block locators and namespaced span ids included), items
+    held for an assessment (``exam_material.held_items``: an exam item, or a
+    lesson's delayed check until it is answered), live assessment
+    reservations, items an open cold check or a repair's cold retry holds,
+    and diagnostic probes. Any predicate that fails, or
     protection metadata that cannot be trusted (:func:`protection_issues`),
     makes the whole set unavailable (fail closed)."""
 
@@ -180,7 +181,8 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
     try:
         from learnloop.content.sources import exam_material as EM
 
-        reserved = frozenset(str(item_id) for item_id in repository.reserved_exam_pool_item_ids())
+        # Held for an assessment: an exam item, or a lesson's delayed check until it is answered (one class).
+        reserved = frozenset(EM.held_items(repository))
         for item_id in reserved:
             reasons.setdefault(item_id, WITHHELD_EXAM)
         for item_id in EM.held_out_items(vault, repository):
@@ -199,14 +201,6 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
                     reasons.setdefault(str(task["selected_item_id"]), WITHHELD_COLD)
         for cold_item in sorted(repository.open_remediation_cold_item_ids()):
             reasons.setdefault(cold_item, WITHHELD_COLD)
-        # A lesson's generated delayed check, whatever its mode (an ordinary short answer) and whether or not it was
-        # served: until it is answered it is reserved for its own check, and once withdrawn it is never shown. Reserved,
-        # not merely cold: an author's reserved questions (``practice_leakage.reserved_questions``) then refuse a
-        # question that echoes it, as they refuse one echoing an assessment's.
-        from learnloop.followup_serve.delayed_access import content_withheld_ids
-
-        for delayed_item in sorted(content_withheld_ids(repository)):
-            reasons.setdefault(delayed_item, WITHHELD_RESERVED)
         with repository.connection() as connection:
             if _table(connection, "probe_presentations"):
                 for row in connection.execute(
