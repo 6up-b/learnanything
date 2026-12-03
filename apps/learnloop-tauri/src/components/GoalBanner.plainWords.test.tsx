@@ -188,3 +188,13 @@ it("a passed due date and no recent practice are said plainly", async () => {
     )
   ).toBeTruthy();
 });
+
+it("days and rates read as whole days and one decimal, never the report's 20.42 (F6)", async () => {
+  const g = goal(report({ attemptsRemainingIsPartial: false, attemptsRemainingDetail: undefined, pace: pace({ daysLeft: 20.42, attemptsPerDay: 1.43, onPace: false, neededPerDay: 2.35 }) }));
+  render(<GoalBanner goals={[g]} onError={() => undefined} onPracticeAtRisk={() => undefined} onNewGoal={() => undefined} onGoalChanged={() => undefined} />);
+  expect(
+    screen.getByText(
+      "About 12 more answers on your own would get you there: at your recent pace on this goal of 1.4 a day, that's about 9 days, and 20 days are left before the due date. Behind pace: about 2.4 a day would be needed."
+    )
+  ).toBeTruthy();
+});

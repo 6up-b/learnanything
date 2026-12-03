@@ -18,7 +18,7 @@ import { WAITING_COPY } from "../copy/waiting";
 import { mintVisitId } from "./ClaimSurface";
 import { TrackRecordView } from "./TrackRecordView";
 import { BlockBar, COLOR, Faint, FONT_MONO, Pill } from "./term";
-import { SKILL_STATE_WORDS, dueWords, goalPaceSentence, partialCauseSentence, skillActionWords, standingOf, type GoalStanding } from "../app/goalWords";
+import { SKILL_STATE_WORDS, dueWords, goalPaceSentence, partialCauseSentence, perDay, skillActionWords, standingOf, wholeDays, type GoalStanding } from "../app/goalWords";
 
 function daysUntil(dueAt: string | null): number | null {
   if (!dueAt) return null;
@@ -659,12 +659,12 @@ export function GoalBanner({
               </div>
               {scenarioDays != null ? (
                 <div style={{ marginTop: 6, color: COLOR.cyan }}>
-                  your what-if: {scenarioDays} days a week at about {pace.attemptsPerDay} a study day →{" "}
+                  your what-if: {scenarioDays} days a week at about {perDay(pace.attemptsPerDay)} a study day →{" "}
                   {(() => {
                     const projected = Math.max(1, Math.ceil((paceRemaining as number) / (pace.attemptsPerDay * (scenarioDays / 7))));
                     return `roughly ${projected} ${projected === 1 ? "day" : "days"}`;
                   })()}
-                  {pace.daysLeft != null ? `; ${pace.daysLeft} ${pace.daysLeft === 1 ? "day is" : "days are"} left before the due date` : ""}.
+                  {pace.daysLeft != null ? `; ${wholeDays(pace.daysLeft)} ${wholeDays(pace.daysLeft) === 1 ? "day is" : "days are"} left before the due date` : ""}.
                   <Faint style={{ display: "block", marginTop: 2, fontSize: 10 }}>
                     your what-if, not LearnLoop's forecast{overrideSaved ? " · saved" : ""}
                   </Faint>

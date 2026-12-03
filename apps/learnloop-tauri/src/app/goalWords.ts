@@ -20,6 +20,16 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** Whole days for the words: the report keeps two decimals ("20.42 days", F6), a sentence says "20 days". */
+export function wholeDays(days: number): number {
+  return Math.round(days);
+}
+
+/** A rate a day for the words: one decimal at most ("1.4 a day"), whole from ten up. */
+export function perDay(rate: number): string {
+  return rate >= 10 ? String(Math.round(rate)) : String(Math.round(rate * 10) / 10);
+}
+
 function daysUntil(dueAt: string | null, now: number): number | null {
   if (!dueAt) return null;
   const due = Date.parse(dueAt);
@@ -45,7 +55,7 @@ export function dueWords(dueAt: string | null, now: number = Date.now()): string
 export function goalPaceSentence(report: GoalReportSummaryDto, pace: GoalPaceDto, dueAt: string | null, now: number = Date.now()): string {
   const remaining = report.attemptsRemaining ?? pace.attemptsRemaining;
   const partial = report.attemptsRemainingIsPartial === true;
-  const dLeft = pace.daysLeft;
+  const dLeft = pace.daysLeft == null ? null : wholeDays(pace.daysLeft);
   const overdue = (daysUntil(dueAt, now) ?? 0) < 0;
 
   if (remaining == null) {
@@ -74,8 +84,8 @@ export function goalPaceSentence(report: GoalReportSummaryDto, pace: GoalPaceDto
     ? "Behind: the due date has passed."
     : pace.onPace
       ? "On pace."
-      : `Behind pace: about ${pace.neededPerDay ?? "?"} a day would be needed.`;
-  return `${head}: at ${paceNoun} of ${pace.attemptsPerDay} a day, that's about ${plural(days, "day", "days")}, and ${allow}. ${verdict}`;
+      : `Behind pace: about ${pace.neededPerDay == null ? "?" : perDay(pace.neededPerDay)} a day would be needed.`;
+  return `${head}: at ${paceNoun} of ${perDay(pace.attemptsPerDay)} a day, that's about ${plural(days, "day", "days")}, and ${allow}. ${verdict}`;
 }
 
 /** Why the count of answers still needed is only "at least": each of the report's three causes, in words. */
