@@ -1,25 +1,25 @@
 # Migration-head fixture
 
-**Holds migration 278 (`278_teacher_te6_delayed_generated.sql`), the head.** The directory's name carries no number (since
+**Holds migration 279 (`279_teacher_te6_delayed_generated.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
 
-## Teacher TE6's generated delayed checks (migration 278), `teacher/te6-generated-delayed-checks`, 2026-12-02
+## Teacher TE6's generated delayed checks (migration 279), `teacher/te6-generated-delayed-checks`, 2026-12-02
 
 Upgraded in place (no rename; base: origin/main's tracked 277 file, blob `d301ffa66f`) by the B1 procedure below:
-`278_teacher_te6_delayed_generated.sql` (`followup_generation_jobs.kind` and `generated_probe_items.source` gain
+`279_teacher_te6_delayed_generated.sql` (`followup_generation_jobs.kind` and `generated_probe_items.source` gain
 `lesson_delayed`, each table rebuilt with its index and append-only triggers recreated; the new append-only RECEIPT
-table `lesson_delayed_checks` with its index, its no-update and no-delete triggers and its writer-fence insert trigger)
-applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 277 file, outside the
-checkout, under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[278]` only; `wal_checkpoint(TRUNCATE)`
-(0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file
-removed and the copy written into its place with `backup_database`, no companion files. Both rebuilt tables were empty
-here; the only table whose rows changed is `schema_migrations` (gains 278). The file is 8,105,984 bytes. (The branch's
-first build of 278 sat on 276 while 277 was another branch's; this one replaces it, rebuilt from main's 277 file when
-the branch merged origin/main.)
+table `lesson_delayed_checks` and the new append-only RAW_LEDGER table `lesson_delayed_sealed`, each with its index,
+its no-update and no-delete triggers and its writer-fence insert trigger) applied through
+`learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 277 file, outside the checkout, under
+`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[279]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+`journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file removed and
+the copy written into its place with `backup_database`, no companion files. Both rebuilt tables were empty here; the
+only table whose rows changed is `schema_migrations` (gains 279). The file is 8,126,464 bytes. Numbered 279 because
+278 is another branch's, landing first: when it lands, this file is rebuilt once more on main's 278 file.
 
 ## Reader Workbench v3, FormulaDAG & Daily Adherence (migration 277), `feat/workbench-v3-adherence`, 2026-12-01
 
