@@ -75,8 +75,10 @@ export function learnerText(source: string): Array<{ line: number; text: string 
   for (const match of code.matchAll(/(?<![=-])>([^<>{}]*[A-Za-z][^<>{}]*)(?=<[/A-Za-z]|\{)/g)) {
     // A type's closing `>` followed by more type is code, not text.
     if (/\[\]|\):|=>|\b(?:const|return|function)\b/.test(match[1])) continue;
-    // A comparison or a chain between two expressions is code too ("> 0 && render?.extractionId ? (").
-    if (/&&|\|\||\?\.|!==|===/.test(match[1])) continue;
+    // A comparison or a chain between two expressions is code too ("> 0 && render?.extractionId ? ("), and so is a
+    // type's `>;` running on into the next declaration's comment (an apostrophe in JSX text can hide that comment
+    // from the blanking above).
+    if (/&&|\|\||\?\.|!==|===/.test(match[1]) || /^\s*;|\/\*|\*\//.test(match[1])) continue;
     out.push({ line: lineAt(match.index ?? 0), text: match[1] });
   }
   // ...and the words after an expression, up to the closing tag ("{n}c</kbd> carry “{line}”</button>").
