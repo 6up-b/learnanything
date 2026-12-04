@@ -408,7 +408,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
     if params.session_id is not None:
         # "Not right now" is offered by the server's own predicate (the one its RPC refuses by), with what pressing
         # it does at this vault's tag.
-        from learnloop_sidecar.handlers.adherence import deferral_view
+        from learnloop_sidecar.deferral_view import deferral_view
 
         detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id))
     if params.session_id is not None:

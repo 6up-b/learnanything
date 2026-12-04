@@ -9,7 +9,6 @@ Registers:
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
 from typing import Any
 
 from pydantic import Field, model_validator
@@ -20,6 +19,7 @@ from learnloop.curriculum.knowledge_map_transparency import (
     dependency_cone,
     progress_summary,
 )
+from learnloop_sidecar.certification_crossings import certified_since
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.registry import method
@@ -59,20 +59,6 @@ class CapabilityReceiptsInput(ParamsModel):
 
 class DependencyConeInput(ParamsModel):
     lo_id: str = Field(min_length=1)
-
-
-def certified_since(vault: Any, repository: Any) -> Callable[[str, Iterable[str]], dict[str, dict[str, Any]]]:
-    """Certification crossings as the knowledge map and the wrap-up read them: the LOs demonstrated now that were not
-    at ``after``, each dated by its certifying attempt, from a replay of the grading ledger as it stood
-    (``reader.recap.demonstrated_since``), never from a ledger cell's last update."""
-
-    from learnloop.reader.recap import demonstrated_since
-
-    def read(after: str, lo_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
-        rows = demonstrated_since(vault, repository, list(lo_ids), after=after)
-        return {str(row["learning_object_id"]): row for row in rows}
-
-    return read
 
 
 @method("knowledge_map.progress_summary", ProgressSummaryInput)

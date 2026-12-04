@@ -23,7 +23,7 @@ from learnloop.db.repositories import Repository
 from learnloop.goals.goal_certification import lo_certification
 from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
-from learnloop_sidecar.handlers.knowledge_map_v3 import certified_since
+from learnloop_sidecar.certification_crossings import certified_since
 from tests.certain_grade_helpers import make_grade_certain
 from tests.goal_certification_any_of_helpers import COMP_A, LO_ID, _component, build_vault
 from tests.helpers import NOW

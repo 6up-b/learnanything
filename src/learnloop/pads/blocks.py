@@ -28,6 +28,7 @@ from learnloop.desks.content_ref import WireModel
 from learnloop.desks.protocol import OpConflict, OpRefused, apply_batch, run_op
 from learnloop.ids import new_ulid
 from learnloop.pads import ink as ink_core
+from learnloop.pads.veil_marks import carries_veil
 from learnloop.pads.submission import tags as submission_tags
 
 BlockKind = Literal["text", "note", "source_quote", "source_piece", "tutor_quote", "figure", "sketch", "cell", "ink",
@@ -523,24 +524,6 @@ def _successor(head: dict[str, Any], version_id: str, client_id: str, now: str, 
     return row
 
 
-def _carries_veil(payload: Any) -> bool:
-    """A payload with a check's veil in it: what a reader was shown during an open check, never a table to store
-    (storing it would put the placeholder over the source quotes for good)."""
-
-    from learnloop.pads.compare_table import VEILED_PLACEHOLDER
-
-    for row in (payload.get("rows") or []) if isinstance(payload, dict) else []:
-        if not isinstance(row, dict):
-            continue
-        cells = row.get("cells") if isinstance(row.get("cells"), dict) else {}
-        if row.get("veiled") is True or any(
-            isinstance(cell, dict) and (cell.get("veiled") is True or cell.get("summary") == VEILED_PLACEHOLDER)
-            for cell in cells.values()
-        ):
-            return True
-    return False
-
-
 def _set_table_cell(connection: Any, pad_id: str, client_id: str, op: SetTableCell, now: str,
                     heads: dict[str, str]) -> dict[str, Any]:
     head = _current_head(connection, pad_id, op.block_id, None)
@@ -645,7 +628,7 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
         return {"head_version_id": version_id}
     if isinstance(op, SetTableCell):
         return _set_table_cell(connection, pad_id, client_id, op, now, heads)
-    if isinstance(op, (EditBlock, TransformBlock)) and op.payload is not None and _carries_veil(op.payload):
+    if isinstance(op, (EditBlock, TransformBlock)) and op.payload is not None and carries_veil(op.payload):
         raise OpRefused("veiled_copy", "This table was shown with parts hidden during a check. Reopen it to edit it.")
     if isinstance(op, EditBlock):
         target_head = _current_head(connection, pad_id, op.block_id, None)

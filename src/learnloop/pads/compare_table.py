@@ -25,9 +25,9 @@ from learnloop.db.stores import pads as store
 from learnloop.desks.protocol import OpConflict, OpRefused
 from learnloop.ids import new_ulid
 from learnloop.pads.blocks import key_between
+from learnloop.pads.veil_marks import VEILED_PLACEHOLDER
 
 CellFiller = Callable[[str, str, str], dict[str, Any]]
-VEILED_PLACEHOLDER = "veiled during cold check"
 #: Who wrote a row's prompt. ``unknown`` is what a row that does not say gets: only ``learner`` is emitted as the
 #: learner's own words, so a missing value must never become ``learner``.
 PROMPT_PROVENANCES: tuple[str, ...] = ("learner", "model", "source", "unknown")

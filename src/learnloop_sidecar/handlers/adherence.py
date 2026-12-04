@@ -22,20 +22,17 @@ from pydantic import Field
 
 from learnloop.daily_plan.adherence.ambient import build_ambient_thread
 from learnloop.daily_plan.adherence.cliffhangers import MAX_CLIFFHANGER_CHARS, record_cliffhanger
-from learnloop.algorithm_versions import not_right_now_on
 from learnloop.daily_plan.adherence.deferrals import (
     NOT_DEFERRABLE,
     active_deferred_item_ids,
     checks_outlasted,
     defer_item,
-    deferral_refusal,
-    next_backoff_until,
 )
 from learnloop.daily_plan.adherence.ignition import build_launch_surface
 from learnloop.daily_plan.adherence.pause_days import compute_humane_streak, set_pause_day
 from learnloop.daily_plan.adherence.waiting_room import waiting_room_entries
 from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
-from learnloop.clock import SystemClock, utc_now_iso
+from learnloop.clock import SystemClock
 from learnloop.companion.hunch import get_motivation_anchor
 from learnloop.db.connection import connect
 from learnloop.diagnosis.remediation import withdraw_cold_measurement
@@ -44,6 +41,7 @@ from learnloop.attempts.reactions import record_attempt_reaction
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
+from learnloop_sidecar.deferral_view import deferral_view
 from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan, todays_planned_items
 from learnloop_sidecar.handlers.sessions import clear_checkpoint, require_owned_session
 from learnloop_sidecar.registry import method
@@ -203,31 +201,12 @@ def adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) ->
 def adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
     today = _today_iso(params.today)
-    from learnloop_sidecar.handlers.knowledge_map_v3 import certified_since
+    from learnloop_sidecar.certification_crossings import certified_since
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         summary = build_wrap_up_summary(connection, today, session_id=params.session_id,
                                         certified_since=certified_since(vault, repository))
     return versioned(summary)
-
-
-def deferral_view(vault: Any, repository: Any, practice_item_id: str) -> dict[str, Any]:
-    """What "Not right now" does for this item now, for the practice screen to offer it by: ``offered`` (the server's
-    own refusal predicate), ``lets_go`` (the deferral passes the question: the plan skips it and serving holds it,
-    from the tag; below it the screen keeps Skip beside it), ``ends_check_by`` (the earliest window of an open check
-    the deferral would end, so the control says so before it is pressed)."""
-
-    from learnloop.followup_serve.identity import is_generated_probe
-
-    item = vault.practice_items.get(practice_item_id)
-    lets_go = not_right_now_on(vault.config)
-    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        refusal = None if item is None else deferral_refusal(
-            connection, item, generated_probe=is_generated_probe(repository, practice_item_id))
-        ended = checks_outlasted(connection, practice_item_id, backoff_until=next_backoff_until(
-            connection, practice_item_id), now_iso=utc_now_iso()) if lets_go and refusal is None else []
-    return {"offered": item is not None and refusal is None, "refusal": refusal, "lets_go": lets_go,
-            "ends_check_by": ended[0]["expires_at"] if ended else None}
 
 
 def _settle_deferred_checkpoint(repository: Any, session_id: str, practice_item_id: str,
