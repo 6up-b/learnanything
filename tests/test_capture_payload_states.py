@@ -49,7 +49,10 @@ def test_the_request_is_exact_only_where_a_receipt_kept_its_bytes(tmp_path, kept
         if kept == "withheld":
             _receipt(connection, "call", None)
         elif kept == "other":
-            _receipt(connection, "call", SENT.replace("SVD", "QR"))  # same length, other bytes
+            other = SENT.replace("SVD", "QRD")
+            # Equal UTF-8 length, other bytes: only the hash can tell them apart.
+            assert len(other.encode("utf-8")) == len(SENT.encode("utf-8")) and other != SENT
+            _receipt(connection, "call", other)
         elif kept == "exact":
             _receipt(connection, "call", SENT)
         packet = input_captures.packet_detail(connection, capture_id)
