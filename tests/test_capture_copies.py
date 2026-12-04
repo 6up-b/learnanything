@@ -109,3 +109,78 @@ def test_replay_refuses_previously_unseen_hypothesis_before_raw_writes(tmp_path,
         with repository.atomic():
             causal_attribution.materialize_causal_episode(vault, repository, attempt_id=result.attempt_id, replay=True)
     assert snapshot() == before
+
+
+def _history_at_the_tag(tmp_path, *, kept):
+    """A diagnosis and its causes written by the predecessor (its call's prompt kept or not), then the upgrade:
+    the activation certifies them from that prompt, or freezes them labelled incomplete."""
+
+    from learnloop.clock import FrozenClock
+    from learnloop.db.repositories import Repository
+    from learnloop.ops.upgrades import upgrade
+    from tests.diagnosis_input_provenance_helpers import SVD_WRONG
+    from tests.helpers import NOW
+
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
+    client = ProvenanceFake()
+    submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
+    drain_jobs(vault, repository, client)
+    if not kept:
+        with repository.connection() as connection:
+            connection.execute("UPDATE model_call_receipts SET input_text = NULL WHERE purpose = 'diagnosis'")
+            connection.commit()
+    assert upgrade(paths.root, to=TAG, clock=FrozenClock(NOW)).upgraded
+    from learnloop.vault.loader import load_vault
+
+    repository = Repository(paths.sqlite_path)
+    with repository.connection() as connection:
+        (row_id, hypothesis_id) = connection.execute(
+            "SELECT id, record_id FROM text_write_provenance WHERE kind = 'hypothesis' ORDER BY id").fetchone()
+        frozen = input_captures.legacy_for_write(connection, row_id)
+    assert frozen.record.complete is kept
+    return load_vault(paths.root), repository, hypothesis_id, frozen
+
+
+@pytest.mark.parametrize("kept", [True, False])
+def test_promoting_a_historical_cause_carries_the_activation_s_frozen_record(tmp_path, kept):
+    """Upgrade, then the cause (a projected candidate) is promoted: the belief's statement speaks through the
+    capture the activation froze for its origin. Certified history is released; history frozen incomplete keeps
+    every label it was frozen with. Before, the copy read only explicit references and called a certified
+    historical origin uncaptured, so the promoted belief was held back."""
+
+    from learnloop.diagnosis.misconceptions import promote_candidate
+    from learnloop.learner_context import captured_write_provenance
+
+    vault, repository, hypothesis_id, frozen = _history_at_the_tag(tmp_path, kept=kept)
+    learning_object = repository.causal_hypothesis(hypothesis_id)["learning_object_id"]
+    candidate = next(row for row in repository.misconception_candidates_for_learning_object(learning_object)
+                     if hypothesis_id in (row.get("causal_hypothesis_ids") or [row["id"]]))
+    misconception_id = promote_candidate(vault, repository, candidate,
+                                         learning_object=vault.learning_objects[learning_object],
+                                         reason="independent_recurrence", clock=None)
+    with repository.connection() as connection:
+        released = captured_write_provenance(connection, "misconception", misconception_id)
+    assert released is not None and released.complete is kept
+    assert not any(reason.startswith("copy_origin_uncaptured") for reason in released.missing)
+    if not kept:
+        assert set(frozen.record.missing) <= set(released.missing)
+
+
+@pytest.mark.parametrize("kept", [True, False])
+def test_a_same_text_version_of_a_historical_cause_carries_the_activation_s_frozen_record(tmp_path, kept):
+    import inspect
+
+    from learnloop.learner_context import captured_write_provenance
+
+    _vault, repository, hypothesis_id, frozen = _history_at_the_tag(tmp_path, kept=kept)
+    old = repository.causal_hypothesis(hypothesis_id)
+    args = {key: old[key] for key in inspect.signature(repository.append_causal_hypothesis).parameters if key in old}
+    args["status"] = "retired"
+    new = repository.append_causal_hypothesis(**args)
+    assert new["id"] != old["id"]
+    with repository.connection() as connection:
+        row = connection.execute("SELECT capture_id, capture_selection_json FROM text_write_provenance "
+                                 "WHERE kind = 'hypothesis' AND record_id = ?", (new["id"],)).fetchone()
+        assert input_captures.resolve_references(connection, *row) == frozen.record
+        released = captured_write_provenance(connection, "hypothesis", new["id"])
+    assert released.complete is kept

@@ -343,24 +343,15 @@ class CapturedWriteRecord(WriteRecord):
 
 
 def carry_captures(connection: Any, kind: str, record_id: str, record: WriteRecord) -> WriteRecord:
-    """Carry exact source references when every origin row has frozen evidence."""
+    """Carry exact source references when every origin row has frozen evidence (its own capture, or the one the
+    capture tag's activation froze for a historical row: ``input_captures.origin_selections``)."""
     if not _table(connection, "diagnosis_input_captures"):
         return record
-    from learnloop.db.stores.input_captures import REFERENCE_VERSION, require
+    from learnloop.db.stores.input_captures import origin_selections
 
-    rows = connection.execute(
-        "SELECT provenance_version, capture_id, capture_selection_json FROM text_write_provenance "
-        "WHERE kind = ? AND record_id = ? ORDER BY created_at, id", (kind, record_id),
-    ).fetchall()
-    if not rows or any(row[0] != REFERENCE_VERSION for row in rows):
+    selections = origin_selections(connection, kind, record_id)
+    if selections is None:
         return record
-    selections = []
-    for _, capture_id, selection_json in rows:
-        if capture_id:
-            frozen = require(connection, capture_id)
-            selections.append({"capture_id": capture_id,
-                               "fragments": [fragment["id"] for fragment in json.loads(frozen.fragments_json)]})
-        selections.extend(json.loads(selection_json or "[]"))
     return CapturedWriteRecord(record.inputs, record.complete, record.missing, record.derived_from,
                                capture_selection=selections)
 

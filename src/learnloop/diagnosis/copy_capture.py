@@ -1,11 +1,10 @@
 """Deterministic text copies consume frozen origins, never a new model context."""
 
-import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 
 from learnloop.clock import utc_now_iso
-from learnloop.db.stores.input_captures import canonical, digest
+from learnloop.db.stores.input_captures import canonical, digest, origin_selections
 from learnloop.db.stores.write_provenance import CapturedWriteRecord, WriteRecord
 from learnloop.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context
 
@@ -32,21 +31,14 @@ def capture_copy(repository, vault, *, owner_id, text, record, refs, clock=None)
         fragments = []
         uncertainty = WriteRecord(complete=record.complete, missing=record.missing, derived_from=record.derived_from)
         for kind, source_id in refs:
-            rows = connection.execute(
-                "SELECT capture_id, capture_selection_json FROM text_write_provenance "
-                "WHERE kind = ? AND record_id = ? ORDER BY id", (kind, source_id),
-            ).fetchall()
-            if not rows:
+            selections = origin_selections(connection, kind, source_id)
+            if selections is None:
                 uncertainty = uncertainty.join(record, WriteRecord.incomplete(f"copy_origin_uncaptured:{kind}:{source_id}"))
-            for capture_id, selections in rows:
-                if not capture_id and not selections:
-                    uncertainty = uncertainty.join(record, WriteRecord.incomplete(f"copy_origin_uncaptured:{kind}:{source_id}"))
-                if capture_id:
-                    fragments.append(CapturedFragment(id=f"origin:{len(fragments)}", text=text, capture_id=capture_id))
-                for selection in json.loads(selections or "[]"):
-                    fragments.append(CapturedFragment(id=f"origin:{len(fragments)}", text=text,
-                                                       capture_id=selection["capture_id"],
-                                                       selection=tuple(selection["fragments"])))
+                continue
+            for selection in selections:
+                fragments.append(CapturedFragment(id=f"origin:{len(fragments)}", text=text,
+                                                   capture_id=selection["capture_id"],
+                                                   selection=tuple(selection["fragments"])))
         fragments.append(IdentityFragment(id="copy", text=text, record=uncertainty))
         return tuple(fragments)
 

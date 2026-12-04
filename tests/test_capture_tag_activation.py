@@ -91,7 +91,8 @@ def test_live_history_is_certified_from_its_retained_prompt_once_and_released_at
         frozen = {row_id: input_captures.legacy_for_write(connection, row_id) for row_id, _kind in rows}
         assert all(capture is not None and capture.basis == "legacy_reconstructed" for capture in frozen.values())
         (diagnosis,) = [frozen[row_id] for row_id, kind in rows if kind == "diagnosis"]
-        node = json.loads(diagnosis.dependencies_json)["nodes"][0]
+        (node,) = [node for node in json.loads(diagnosis.dependencies_json)["nodes"]
+                   if node["kind"] == "text_write_provenance"]
         assert diagnosis.record.complete and node["certification"]["proof"] == "retained_payload"
         assert json.loads(diagnosis.rendering_json)["request"]["payload_state"] == "exact"
         # Twice-run is a no-op: everything is frozen already.

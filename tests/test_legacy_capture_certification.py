@@ -133,6 +133,13 @@ def _frozen(connection, row_id):
     return input_captures.legacy_for_write(connection, row_id)
 
 
+def _row_node(frozen):
+    """The frozen row's own node (a certified write also names each item and topic it proved)."""
+
+    (node,) = [node for node in json.loads(frozen.dependencies_json)["nodes"] if node["kind"] == "text_write_provenance"]
+    return node
+
+
 def test_a_write_its_one_producing_call_proves_is_certified(connection):
     grading = _grading(connection)
     row = _diagnosis(connection)
@@ -140,7 +147,7 @@ def test_a_write_its_one_producing_call_proves_is_certified(connection):
     _reconstruct(connection)
     frozen = _frozen(connection, row)
     assert frozen.basis == "legacy_reconstructed" and frozen.record.complete
-    (node,) = json.loads(frozen.dependencies_json)["nodes"]
+    node = _row_node(frozen)
     assert node["certification"]["proof"] == "retained_payload"
     assert node["certification"]["receipt_ids"] == ["call_a"]
     assert json.loads(frozen.rendering_json)["request"]["payload_state"] == "exact"
@@ -181,7 +188,7 @@ def test_a_missing_partial_or_unbound_payload_leaves_the_write_labelled_incomple
     assert {"legacy_shown_names_unknown", "legacy_dependency_revision_unknown"} <= set(frozen.record.missing)
     assert json.loads(frozen.rendering_json)["request"]["payload_state"] == "missing"
     # The original row is kept verbatim as evidence, whatever the verdict.
-    (node,) = json.loads(frozen.dependencies_json)["nodes"]
+    node = _row_node(frozen)
     assert node["original_evidence"]["id"] == row and node["original_evidence"]["complete"] == 1
 
 
@@ -317,7 +324,7 @@ def test_a_grading_row_is_certified_by_its_own_evidence_rows_pin(connection, cas
     frozen = _frozen(connection, row)
     assert frozen.record.complete is certified
     if certified:
-        assert json.loads(frozen.dependencies_json)["nodes"][0]["certification"]["proof"] == "grading_transaction"
+        assert _row_node(frozen)["certification"]["proof"] == "grading_transaction"
 
 
 @pytest.mark.parametrize("origin_proven, in_output, certified", [

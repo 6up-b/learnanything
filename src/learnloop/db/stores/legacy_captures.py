@@ -465,6 +465,23 @@ def _payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]:
     return {"payload_state": "missing", "sha256": None, "bytes": None}
 
 
+def _proven_dependencies(verdict: _Verdict, evidence: str) -> list[dict[str, Any]]:
+    """For a certified write, one node per item and topic it read, whose revision is the certified row itself: a
+    copy of it inherits those revisions as it inherits an at-tag capture's (``input_capture.capture_context``).
+    An uncertified write names none, so every copy of it stays as unproven as it is."""
+
+    if not verdict.certified:
+        return []
+    inputs = verdict.record.inputs
+    nodes = []
+    for kind, ids in (("practice_item", inputs.items | inputs.solution_items), ("learning_object", inputs.topics)):
+        for dependency in sorted(ids):
+            value = {"kind": kind, "id": dependency, "revision": evidence, "payload_hash": evidence,
+                     "basis": "legacy_certified"}
+            nodes.append({"identity": digest(canonical(value)), **value})
+    return nodes
+
+
 def reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str) -> int:
     """Activation only: freeze every historical text write once, certified or labelled (module doc), and record
     the attempts no context-bearing write names as an inventory. Returns the captures added; a second run adds none.
@@ -485,11 +502,18 @@ def reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: 
                 "certification": {"certified": verdict.certified, **verdict.evidence},
                 "shown_names": "proven" if verdict.certified else None,
                 "transitive_revisions": "proven" if verdict.certified else None}
+        original = canonical(row)
+        # One fragment holding the frozen verdict, so a copy of this text selects it as it selects any capture's
+        # fragments (``input_captures.origin_selections``): an empty selection proves nothing.
+        fragment = {"id": "legacy_record", "source_kind": "text_write_provenance", "source_id": row["id"],
+                    "source_revision": None, "sha256": digest(original), "bytes": len(original.encode("utf-8")),
+                    "dependencies": [node["identity"]], "record": verdict.record.as_json()}
         capture = Capture.build(
             owner_kind="legacy_text_write", owner_id=row["id"], owner_revision="recorded", purpose=row["kind"],
             basis="legacy_reconstructed", algorithm_version=algorithm_version, builder_version="legacy_decoder_v2",
-            prompt_version="unknown", cutoff={"basis": "unknown"}, fragments=[],
-            dependencies={"nodes": [node], "edges": []}, record=verdict.record,
+            prompt_version="unknown", cutoff={"basis": "unknown"}, fragments=[fragment],
+            dependencies={"nodes": [node, *_proven_dependencies(verdict, node["payload_hash"])], "edges": []},
+            record=verdict.record,
             rendering={"request": _payload_state(connection, verdict)},
         )
         insert(connection, capture, recorded_at=recorded_at)

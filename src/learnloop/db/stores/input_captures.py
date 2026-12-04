@@ -179,6 +179,41 @@ def legacy_for_write(connection: Any, row_id: str) -> Capture | None:
     return require(connection, row[0]) if row else None
 
 
+def origin_selections(connection: Any, kind: str, record_id: str) -> list[dict[str, Any]] | None:
+    """Every frozen record one text speaks through, as selections of whole captures: an at-tag row's own capture
+    and selections, a historical row's activation capture (its labelled uncertainty with it). None when the text
+    has no row or a row has neither: a copy of it then has nothing frozen to carry.
+
+    The one resolver every copy of a text uses (a deterministic copy, a same-text version): reading only explicit
+    references would treat certified history as uncaptured, and reading the historical row itself would re-judge
+    it against today's rows."""
+
+    rows = connection.execute(
+        "SELECT id, provenance_version, capture_id, capture_selection_json FROM text_write_provenance "
+        "WHERE kind = ? AND record_id = ? ORDER BY created_at, id", (kind, record_id),
+    ).fetchall()
+    if not rows:
+        return None
+
+    def whole(capture_id: str) -> dict[str, Any]:
+        frozen = require(connection, capture_id)
+        return {"capture_id": capture_id,
+                "fragments": [fragment["id"] for fragment in json.loads(frozen.fragments_json)]}
+
+    selections: list[dict[str, Any]] = []
+    for row_id, version, capture_id, selection_json in rows:
+        if version == REFERENCE_VERSION:
+            if capture_id:
+                selections.append(whole(capture_id))
+            selections.extend(json.loads(selection_json or "[]"))
+            continue
+        legacy = legacy_for_write(connection, row_id)
+        if legacy is None:
+            return None
+        selections.append(whole(legacy.id))
+    return selections
+
+
 def validate_references(connection: Any) -> None:
     """Read-only rebuild/doctor guard: missing successor inputs require a live repair.
 
