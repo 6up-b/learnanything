@@ -736,11 +736,8 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
         # item, or one a "Check once" still holds, is never resurrected. The
         # task stays pending (nothing is written) and serves once intent
         # allows it again.
-        pending_followups = [
-            pending
-            for pending in pending_followups
-            if intent_view.withhold_reason(str(pending["practice_item_id"])) is None
-        ]
+        pending_followups = [pending for pending in pending_followups
+                             if intent_view.withhold_reason(str(pending["practice_item_id"])) is None]
     pending_followups = serving_exclusions.hold_deferred_followups(pending_followups, admission.reads.exclusions, withheld)
     if device_refusals is not None:
         # Mobile PR-6: the follow-up door again; the task stays pending for the desktop.
