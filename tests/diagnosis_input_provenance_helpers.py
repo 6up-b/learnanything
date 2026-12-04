@@ -193,3 +193,22 @@ def _question(world, question_id: str, *, context: str, item: str | None, attemp
 
 def _gap(context: dict[str, Any], gap_id: str) -> dict[str, Any]:
     return next(entry for entry in context["open_learner_text_gaps"] if entry["gap_id"] == gap_id)
+
+
+def forbid_captures(monkeypatch) -> None:
+    """Fail on any entry into the capture boundary: each producer binds ``capture_context`` at import, so the
+    patch goes on every bound name (patching only the defining module would miss them, or leak into a producer
+    first imported while it is patched)."""
+
+    import importlib
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("predecessor capture")
+
+    # Import every producer before patching any: one imported after the source is patched would bind the fake,
+    # and the undo would restore the fake.
+    modules = [importlib.import_module(name) for name in (
+        "learnloop.input_capture", "learnloop.attempts.input_capture", "learnloop.diagnosis.split.capture",
+        "learnloop.diagnosis.copy_capture", "learnloop.diagnosis.text_gaps.capture")]
+    for module in modules:
+        monkeypatch.setattr(module, "capture_context", forbidden)

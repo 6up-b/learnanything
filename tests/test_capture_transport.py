@@ -8,7 +8,7 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores import input_captures
 from learnloop.db.stores.write_provenance import WriteRecord
 from learnloop import input_capture
-from learnloop.diagnosis.input_capture import Fragment, capture_context
+from learnloop.input_capture import Fragment, capture_context
 
 
 def test_physical_and_corrected_requests_freeze_before_send(tmp_path):

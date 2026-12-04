@@ -9,8 +9,9 @@ from learnloop.algorithm_versions import (
     REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
 )
 
+from learnloop.db.repositories import Repository
 from learnloop.db.stores import input_captures
-from tests.diagnosis_input_provenance_helpers import ProvenanceFake
+from tests.diagnosis_input_provenance_helpers import ProvenanceFake, forbid_captures
 from tests.split_live_helpers import at, drain_jobs, split_vault, submit
 
 
@@ -61,12 +62,7 @@ def test_diagnosis_freezes_before_dispatch_and_publishes_reference(tmp_path, mon
 def test_predecessor_diagnosis_never_enters_capture_boundary(tmp_path, monkeypatch):
     _, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
 
-    def forbidden(*args, **kwargs):
-        pytest.fail("predecessor capture")
-
-    from learnloop import input_capture
-
-    monkeypatch.setattr(input_capture, "capture_context", forbidden)
+    forbid_captures(monkeypatch)
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
     drain_jobs(vault, repository, client)
@@ -236,6 +232,8 @@ def test_nested_producer_race_is_frozen_or_explicitly_incomplete(tmp_path, monke
 
     assert upgrade(paths.root, to=TAG).upgraded
     vault = load_vault(paths.root)
+    # A repository keeps the tag it was made under; the predecessor's would be refused by the fence from here on.
+    repository = Repository(paths.sqlite_path)
     current = submit(vault, repository, client, when=at(4))
     original = adapter.prepare
     seen = []

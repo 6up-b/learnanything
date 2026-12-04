@@ -152,6 +152,34 @@ def paired(first, second):
     return a
 
 
+_DIGEST = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+
+
+def _graph_order(value):
+    """Order an input capture's dependency nodes and edges by their content without digests.
+
+    The capture stores them as sets sorted by full content, and a node's identity digests minted ids, so the
+    stored order differs between the two id sequences. Minted ids keep their relative order in both (they are
+    monotonic), so content without the digests orders both runs alike; an edge sorts by the node it reaches.
+    """
+    if isinstance(value, list):
+        return [_graph_order(member) for member in value]
+    if not isinstance(value, dict):
+        return value
+    value = {key: _graph_order(member) for key, member in value.items()}
+    graph = value.get("dependencies_json")
+    if isinstance(graph, dict) and isinstance(graph.get("nodes"), list) and isinstance(graph.get("edges"), list):
+        def key(member):
+            return _DIGEST.sub("", json.dumps(member, sort_keys=True))
+        order = {node.get("identity"): key(node) for node in graph["nodes"] if isinstance(node, dict)}
+
+        def edge_key(edge):
+            return key({name: order.get(target, target) if name == "to" else target for name, target in edge.items()})
+        value["dependencies_json"] = {**graph, "nodes": sorted(graph["nodes"], key=key),
+                                      "edges": sorted(graph["edges"], key=edge_key)}
+    return value
+
+
 def recorded_twice(case, root):
     import pytest
 
@@ -166,7 +194,7 @@ def recorded_twice(case, root):
             pushed = pinned_draws.push(f"diagnosis-journey:{case}")
             try:
                 journey = run_case(case, path, patch)
-                records.append(_wall({"stages": journey.stages}, path))
+                records.append(_graph_order(_wall({"stages": journey.stages}, path)))
             finally:
                 if pushed:
                     pinned_draws.pop()

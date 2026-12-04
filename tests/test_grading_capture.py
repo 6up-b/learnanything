@@ -8,7 +8,7 @@ from learnloop.algorithm_versions import (
 )
 
 from learnloop.db.stores import input_captures
-from tests.diagnosis_input_provenance_helpers import ProvenanceFake
+from tests.diagnosis_input_provenance_helpers import ProvenanceFake, forbid_captures
 from tests.split_live_helpers import at, split_vault, submit
 
 
@@ -44,12 +44,7 @@ def test_blind_grade_capture_precedes_send_and_binds_epoch(tmp_path, monkeypatch
 
 def test_predecessor_grade_has_no_captures(tmp_path, monkeypatch):
     _, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
-    from learnloop import input_capture
-
-    def forbidden(*args, **kwargs):
-        raise AssertionError("predecessor capture")
-
-    monkeypatch.setattr(input_capture, "capture_context", forbidden)
+    forbid_captures(monkeypatch)
     submit(vault, repository, ProvenanceFake(), when=at(1), pipeline=False)
     with repository.connection() as connection:
         assert connection.execute("SELECT count(*) FROM diagnosis_input_captures").fetchone()[0] == 0
