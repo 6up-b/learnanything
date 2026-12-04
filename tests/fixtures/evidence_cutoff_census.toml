@@ -253,7 +253,7 @@ evidence = "the retrieval estimate's registry and failures"
 proof = "tests/test_diagnosis_journey_golden.py"
 
 [[reader]]
-caller = "src/learnloop/diagnosis/offline_review/runner.py::ReviewRun.stage_grades"
+caller = "src/learnloop/diagnosis/offline_review/runner.py::ReviewRun._grade_target"
 calls = "attempts_before"
 preset = "history_v1"
 mode = ""
