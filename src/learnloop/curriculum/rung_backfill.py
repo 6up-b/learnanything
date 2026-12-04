@@ -80,10 +80,15 @@ def backfill_item_rungs(
     schema_row = repository.task_feature_schema_version(schema_version_id) or {}
     schema_dims = json.loads(schema_row.get("dimensions_json") or "{}")
 
+    from learnloop.content.sources.exam_material import held_items
+
+    # The classifier's prompt carries each item's question and an excerpt of its key: never an item an assessment
+    # holds (its rungs are stamped by a later run, once the hold has ended).
+    held = held_items(repository)
     targets = [
         item
         for item in sorted(vault.practice_items.values(), key=lambda i: i.id)
-        if item.status == "active"
+        if item.status == "active" and item.id not in held
         and (not item.capability or not item.task_features)
         and (subject is None or subject in vault.subjects_for_item(item))
     ]

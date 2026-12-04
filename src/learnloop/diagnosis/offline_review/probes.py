@@ -41,7 +41,7 @@ LaTeX, functions or a conditional equation is "unchecked".
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Sequence
 
 from pydantic import Field
 
@@ -49,6 +49,7 @@ from learnloop.ai.schemas import WireModel
 from learnloop.ai.structured_contracts import Predicate, contract_of
 from learnloop.ai.transport import OperationClient, execute_structured_operation, render_structured_prompt
 from learnloop.attempts.grading import resolved_rubric
+from learnloop.content.sources.exam_material import held_items
 from learnloop.vault.models import LoadedVault, PracticeItem
 from learnloop.vault.required_method import presented_prompt
 from learnloop.attempts.answer_check import (  # moved to the attempts layer; re-exported
@@ -285,6 +286,17 @@ def is_reference_bearing(item: PracticeItem) -> bool:
     return bool(text.strip())
 
 
+def probe_items(vault: LoadedVault, repository: Any, item_ids: Sequence[str], *, limit: int) -> list[PracticeItem]:
+    """The items a probe stage drafts for, in order: reference-bearing, and never one an assessment holds (a probe
+    puts the item's key and rubric in the generator's prompt and the grader's). Membership is asked of the live
+    vault's ``repository``, not inferred from how the item's attempts were graded."""
+
+    held = held_items(repository, item_ids)
+    items = [vault.practice_items[item_id] for item_id in item_ids
+             if item_id not in held and is_reference_bearing(vault.practice_items[item_id])]
+    return items[:limit]
+
+
 __all__ = [
     "PROBES",
     "PROBE_PROMPT_VERSION",
@@ -296,6 +308,7 @@ __all__ = [
     "check_relations",
     "final_answer_check",
     "is_reference_bearing",
+    "probe_items",
     "paraphrase_prompt",
     "request_paraphrase",
     "request_synthetic_error",

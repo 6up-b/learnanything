@@ -71,6 +71,7 @@ from learnloop.content.authoring.practice_leakage import build_held_out_inventor
 from learnloop.content.sources.exam_material import (
     SCOPE_ONLY_REFUSAL,
     SourceSetsUnreadable,
+    held_item,
     reference_keys,
     scope_only_among,
     surface_exam_material,
@@ -1482,6 +1483,10 @@ def _resume_pending(root: Path, repository: Repository, vault: LoadedVault, row:
         claim_heartbeat(repository, claim, lease_seconds=CHECK_LEASE_SECONDS, interval=CHECK_HEARTBEAT_SECONDS),
     ):
         result, started_at = _ladder_for_item(vault, repository, item, clients=clients, clock=clock)
+    if result.skip_reason == HELD_FOR_ASSESSMENT:
+        # Not dropped: the check stays pending, and a later recovery runs it once the hold has ended.
+        release_check(repository, claim)
+        return HELD_FOR_ASSESSMENT
     if result.rung == "skipped":
         _clear_pending(repository, str(row["id"]), claim, clock=clock, key_status="model_answer",
                        verification_extra={"interrupted_check": dict(pending), "resume_skipped": result.skip_reason})
@@ -1582,8 +1587,16 @@ def verify_item_key(root: Path, repository: Repository, item_id: str, *, trigger
                                 import_id=import_id)
 
 
+#: A check deferred because an assessment holds the item: it stays pending and runs once the hold ends.
+HELD_FOR_ASSESSMENT = "held_for_assessment"
+
+
 def _ladder_for_item(vault: LoadedVault, repository: Repository, item: PracticeItem, *,
                      clients: Mapping[str, Any] | None, clock: Clock | None) -> tuple[LadderResult, str]:
+    # The ladder sends the item's statement to the solution matcher and its key to the reference checks: neither may
+    # carry an item an assessment holds (an exam item in its reserved pool, a delayed check before its answer).
+    if held_item(repository, item.id) is not None:
+        return LadderResult("model_answer", "skipped", skip_reason=HELD_FOR_ASSESSMENT), utc_now_iso(clock)
     canonical = getattr(item, "canonical_exercise", None)
     solution: dict[str, Any] = {"status": "none", "reason": "no canonical exercise to search"}
     if canonical is not None:
@@ -1623,7 +1636,8 @@ def _verify_item_key(root: Path, repository: Repository, vault: LoadedVault, ite
     elif import_id:
         with repository.connection() as connection:
             current = import_row(connection, import_id)
-        if current is not None and current["verification"].get("pending_check"):
+        if (current is not None and current["verification"].get("pending_check")
+                and result.skip_reason != HELD_FOR_ASSESSMENT):
             _clear_pending(repository, import_id, claim, clock=clock,
                            verification_extra={"check_skipped": result.skip_reason})
         else:

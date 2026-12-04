@@ -94,13 +94,18 @@ def plan_pfc(
 ) -> dict[str, Any]:
     """Seeded, LO-stratified reference-bearing items + owner-adjudicated answers."""
 
+    from learnloop.content.sources.exam_material import held_items
+
     rng = random.Random(seed)
+    # Both arms put the item's key in a model prompt (the generator's and the grader's): never an item an assessment
+    # holds.
+    held = held_items(repository)
     # Items whose reference has a checkable final answer come first: only
     # those can yield a deterministically verified alternative (a proof-style
     # reference never verifies), so the spend goes where E1 can count.
     tiers: tuple[dict[str, list[str]], dict[str, list[str]]] = ({}, {})
     for item_id, item in sorted(vault.practice_items.items()):
-        if item.status == "retired" or not is_reference_bearing(item):
+        if item.status == "retired" or item_id in held or not is_reference_bearing(item):
             continue
         tier = tiers[0] if checkable_reference(item) else tiers[1]
         tier.setdefault(item.learning_object_id, []).append(item_id)
@@ -123,7 +128,8 @@ def plan_pfc(
         if not isinstance(anchor, Mapping) or not str(anchor.get("quote") or "").strip():
             continue
         attempt = repository.fetch_practice_attempt(str(row["attempt_id"]))
-        if attempt is None or str(attempt.get("practice_item_id")) not in vault.practice_items:
+        if (attempt is None or str(attempt.get("practice_item_id")) not in vault.practice_items
+                or str(attempt.get("practice_item_id")) in held):
             continue
         real.append(str(row["attempt_id"]))
     return {"items": items, "real_attempts": list(dict.fromkeys(real)), "seed": seed}

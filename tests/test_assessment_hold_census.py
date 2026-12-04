@@ -5,8 +5,9 @@ Two censuses, each failing on a door added later that does not ask:
 
 * **Model prompts.** Every module under ``src/`` that reads a practice item's key or rubric and renders or sends a
   model prompt is listed here: it consults the class itself, is reached only through a named function that does, or
-  is reviewed with a precise reason or behavioural coverage. Known reachable gaps are recorded separately, never
-  described as safe exemptions. A new such module fails until it is classified.
+  is reviewed with a reason a test in this file checks. A new such module fails until it is classified.
+* **The grader.** Every module that builds the grader's prompt from an item of the vault asks the class, or grades
+  the learner's own answer in the item's administration (a reviewed listing), or never reads the vault's items.
 * **The sidecar's help doors.** Every registered method whose parameters name an item runs the class's door before
   its handler (``learnloop_sidecar.assessment_doors``), and exactly the reviewed administration methods are open to a
   held item, for an exam item and a delayed check alike (Work in Steps also on an opened check).
@@ -26,16 +27,21 @@ from tests.assessment_hold_helpers import ORDINARY, STATES, make_held
 ROOT = Path(__file__).resolve().parents[1]
 #: Reading a practice item's key or rubric.
 KEY_ATTRIBUTES = frozenset({"expected_answer", "grading_rubric"})
-KEY_CALLS = frozenset({"rubric_for_item"})
-#: Rendering or sending a model prompt (a structured prompt, the contract step, a typed client's ``run_*`` role).
-PROMPT_CALLS = frozenset({"render_structured_prompt", "checked_structured_call"})
+KEY_CALLS = frozenset({"rubric_for_item", "resolved_rubric"})
+#: Rendering or sending a model prompt (a structured prompt, the contract step, the shared structured operation, a typed
+#: client's ``run_*`` role).
+PROMPT_CALLS = frozenset({"render_structured_prompt", "checked_structured_call", "execute_structured_operation"})
 #: Asking the class.
 CLASS_READERS = frozenset({"held_item", "held_items", "refuse_held_item"})
 
 #: Modules that ask the class themselves.
 CONSULTS = {
+    "src/learnloop/content/authoring/source_exercise_import.py",
     "src/learnloop/content/proposals/method_phrasing.py",
+    "src/learnloop/content/proposals/proposals.py",
+    "src/learnloop/curriculum/rung_backfill.py",
     "src/learnloop/diagnosis/offline_review/planted.py",
+    "src/learnloop/diagnosis/offline_review/probes.py",
     "src/learnloop/hints/map_builder.py",
     "src/learnloop/practice_index/dossiers.py",
     "src/learnloop/tutor/tutor_qa.py",
@@ -47,41 +53,50 @@ CONSULTS = {
 VIA = {
     "src/learnloop/hints/writer.py": "learnloop.hints.service.request_hint",
 }
-#: Reviewed readers: authorization, exact data flow, or the behavioural test below.
+#: Reviewed readers: why each sends nothing of a held item, and the test in this file that checks it (a reason no test
+#: checks is how every earlier miss got in).
 REVIEWED = {
-    "src/learnloop/attempts/blind_grading.py": "authorized answer administration: the blind grader requires the key;"
-                                             " test_a_held_item_is_graded_never_self_graded and the retry tests",
-    "src/learnloop/content/authoring/exercise_authoring.py": "the rubric read is ExerciseAuthoredItem.grading_rubric in"
-        " author_exercises, a new model output converted to a new item; no existing PracticeItem key"
-        " or rubric is passed to the author (the AST census is module-wide)",
-    "src/learnloop/diagnosis/offline_review/probes.py": "stage_probes uses eligible_attempts: model-graded real"
-        " attempts only. A check's attempt ends its hold; exam reservation requires zero attempts. Even a partial"
-        " exam finish is excluded by the ai/codex metadata filter (test_offline_probes_exclude_partial_exam_finish)",
-    "src/learnloop/practice_index/retrieval.py": "test_reviewed_retrieval_admission_excludes_held: admission rejects"
-        " exam reservations and parked published checks before candidate context or reranking",
-    "src/learnloop/source_retrieval/compare.py": "test_reviewed_source_readers_refuse_held: caller_for reads"
-        " cold_notes; derive_policy refuses before comparison; key reads are local span-overlap exclusions",
-    "src/learnloop/source_retrieval/find_sources.py": "test_reviewed_source_readers_refuse_held: the caller-derived"
-        " cold_attempt policy returns before lookup or verification; key reads are local overlap exclusions",
-    "src/learnloop/teacher/service.py": "the sole rubric read is max_points after CK.grade_answer in _answer_check,"
-        " used to compute correctness for the administered answer, not placed in a teacher prompt; teacher"
-        " context uses its guarded SourceBook and shown_feedback; sealed delayed checks never enter a lesson",
+    "src/learnloop/attempts/blind_grading.py": (
+        "the grader itself: which existing items reach it is decided by its callers, each classified by",
+        "test_every_module_that_grades_an_existing_item_is_classified"),
+    "src/learnloop/attempts/grading.py": (
+        "the grader itself (as blind_grading.py)", "test_every_module_that_grades_an_existing_item_is_classified"),
+    "src/learnloop/attempts/grading_support.py": (
+        "the grader itself (as blind_grading.py)", "test_every_module_that_grades_an_existing_item_is_classified"),
+    "src/learnloop/diagnosis/diagnostic_gate.py": (
+        "the discrimination backfill reads rubrics for the simulated gate, run with no model; its model calls judge a"
+        " new proposal's own payload", "test_the_discrimination_backfill_runs_its_gate_without_a_model"),
+    "src/learnloop/diagnosis/misconceptions.py": (
+        "reads a rubric's criterion maxima to veto a claim, a local check that returns a bool",
+        "test_the_misconception_veto_reads_rubric_maxima_only"),
+    "src/learnloop/tutor/teach_back.py": (
+        "a teach-back is given only through its sidecar doors, which refuse a held item",
+        "test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administers_it"),
+    "src/learnloop/content/authoring/exercise_authoring.py": (
+        "reads a key or rubric only on the author's own new output, never an existing item's",
+        "test_exercise_authoring_reads_only_the_authors_own_output"),
+    "src/learnloop/practice_index/retrieval.py": (
+        "admission rejects held items before candidate context or reranking",
+        "test_reviewed_retrieval_admission_excludes_held"),
+    "src/learnloop/source_retrieval/compare.py": (
+        "the caller's cold policy refuses before any comparison or model call; its key reads are local overlaps",
+        "test_reviewed_source_readers_refuse_held"),
+    "src/learnloop/source_retrieval/find_sources.py": (
+        "the caller's cold policy returns before lookup or verification; its key reads are local overlaps",
+        "test_reviewed_source_readers_refuse_held"),
+    "src/learnloop/teacher/service.py": (
+        "reads a rubric only for the maximum points of an answer it already graded, never into a prompt",
+        "test_the_teacher_reads_a_rubric_only_to_score_an_answer_it_graded"),
 }
 
-#: Reachability established by tests below. Outside the four requested production fixes; tracked in the ledger.
-KNOWN_GAPS = {
-    "src/learnloop/content/authoring/source_exercise_import.py": "test_import_reverification_can_still_read_a_held_key:"
-        " _ladder_for_item verifies existing items too, and sends their keys to run_key_ladder",
-}
+
+def _callee(call: ast.Call) -> str:
+    func = call.func
+    return func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
 
 
 def _calls(tree: ast.AST) -> set[str]:
-    found: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            func = node.func
-            found.add(func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else "")
-    return found
+    return {_callee(node) for node in ast.walk(tree) if isinstance(node, ast.Call)}
 
 
 def _key_readers_that_prompt(base: Path = ROOT) -> dict[str, ast.AST]:
@@ -102,7 +117,7 @@ def _key_readers_that_prompt(base: Path = ROOT) -> dict[str, ast.AST]:
 
 def test_every_module_that_puts_a_key_or_rubric_in_a_prompt_is_classified():
     found = _key_readers_that_prompt()
-    listed = CONSULTS | set(VIA) | set(REVIEWED) | set(KNOWN_GAPS)
+    listed = CONSULTS | set(VIA) | set(REVIEWED)
     assert set(found) == listed, {"unclassified": sorted(set(found) - listed), "gone": sorted(listed - set(found))}
     for module in CONSULTS:
         assert _calls(found[module]) & CLASS_READERS, f"{module} does not ask the class"
@@ -113,6 +128,9 @@ def test_every_module_that_puts_a_key_or_rubric_in_a_prompt_is_classified():
         [function] = [node for node in ast.parse(Path(spec.origin).read_text(encoding="utf-8")).body
                       if isinstance(node, ast.FunctionDef) and node.name == name]
         assert _calls(function) & CLASS_READERS, f"{target} (the only way to {module}) does not ask the class"
+    tests = {name for name, value in globals().items() if name.startswith("test_") and callable(value)}
+    for module, (_reason, test) in REVIEWED.items():
+        assert test in tests, f"{module}'s reason names no test here: {test}"
 
 
 def test_the_census_finds_a_planted_reader(tmp_path):
@@ -197,43 +215,116 @@ def test_reviewed_source_readers_refuse_held(held):
     assert model.prompts == []
 
 
-def test_import_reverification_can_still_read_a_held_key(held, monkeypatch):
-    from learnloop.content.authoring import source_exercise_import as imports
-    from learnloop.content.sources.exam_material import held_item
+#: Building the grader's prompt (blind or joint) from an item of the vault: the item's key and rubric go to a model.
+GRADER_CALLS = frozenset({"blind_grading_context", "blind_context_from_grading_context", "build_grading_context",
+                          "request_blind_grading_proposal", "request_vault_grading_proposal"})
+#: Where the grader's builders live (they take whatever item their callers hand them).
+GRADER_ITSELF = {"src/learnloop/attempts/blind_grading.py", "src/learnloop/attempts/grading.py"}
+#: Grading the learner's own answer to the item, in the item's own administration: the one place a held item's key
+#: reaches a model (a held item is graded, never self-graded). The listing is reviewed; a new caller fails until
+#: classified, and every caller outside it asks the class (checked below).
+GRADES_ITS_ANSWER = {
+    "src/learnloop/attempts/regrade.py": "the deferred grading of a recorded answer to the item",
+    "src/learnloop/cli/exam.py": "an exam answer in its sitting",
+    "src/learnloop_sidecar/handlers/exams.py": "an exam answer in its sitting (submit_exam_answer)",
+    "src/learnloop/teacher/checks.py": "a lesson's own check or probe answered in the lesson",
+    "src/learnloop/tutor/teach_back.py": "a teach-back the learner gives; its doors refuse a held item (the door census)",
+}
+#: Never an item of the vault: the gold set's own items (checked below).
+GOLD_SET = {"src/learnloop/diagnosis/grading_hardcases.py"}
 
-    captured = []
 
-    def ladder(*args, **kwargs):
-        captured.append(kwargs["reference"])
-        return imports.LadderResult("model_answer", "skipped", skip_reason="recording double")
-
-    monkeypatch.setattr(imports, "run_key_ladder", ladder)
-    vault = held.lesson.vault()
-    imports._ladder_for_item(vault, held.lesson.repository, vault.practice_items[held.item_id],
-                            clients={}, clock=held.clock)
-    assert captured and held.key in captured[0]
-    assert held_item(held.lesson.repository, held.item_id) == held.kind
+def _grader_callers(base: Path = ROOT) -> dict[str, ast.AST]:
+    out: dict[str, ast.AST] = {}
+    for path in sorted((base / "src").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        if _calls(tree) & GRADER_CALLS:
+            out[str(path.relative_to(base))] = tree
+    return out
 
 
-def test_offline_probes_exclude_partial_exam_finish(tmp_path, monkeypatch):
-    from learnloop.attempts import post_attempt
-    from learnloop.clock import FrozenClock
-    from learnloop.content.sources.exam_material import held_item
-    from learnloop.diagnosis.offline_review.runner import eligible_attempts
-    from learnloop.goals.exam_session import finish_exam, record_exam_answer
-    from tests.exam_session_helpers import _grade, _reserved_and_started
-    from tests.helpers import NOW
+def test_every_module_that_grades_an_existing_item_is_classified():
+    found = _grader_callers()
+    classified = GRADER_ITSELF | set(GRADES_ITS_ANSWER) | GOLD_SET
+    consulting = {module for module, tree in found.items() if _calls(tree) & CLASS_READERS}
+    unclassified = set(found) - classified - consulting
+    assert not unclassified, f"a module builds the grader's prompt from a vault item without asking the class: {unclassified}"
+    assert classified <= set(found), {"gone": sorted(classified - set(found))}
+    # The maintenance and evaluation tools that grade vault items ask the class themselves.
+    assert {"src/learnloop/attempts/attempts.py", "src/learnloop/cli/ai_compare.py",
+            "src/learnloop/diagnosis/diagnostic_augmentation.py", "src/learnloop/diagnosis/offline_review/runner.py",
+            "src/learnloop/diagnosis/probe_audit.py", "src/learnloop/diagnosis/split/pfc_report.py",
+            "src/learnloop/diagnosis/taxonomy_regrade.py", "src/learnloop/ops/embedding_compare.py"} <= consulting
+    # The gold set's items are its own: the module never reads the vault's items.
+    for module in GOLD_SET:
+        assert not [node for node in ast.walk(found[module])
+                    if isinstance(node, ast.Attribute) and node.attr == "practice_items"], module
 
-    vault, repository, session = _reserved_and_started(tmp_path)
-    record_exam_answer(vault, repository, session["session_id"], "pi_exam_a", answer_md="Wrong", resolved_grade=_grade(0))
 
-    def interrupted(*args, **kwargs):
-        raise RuntimeError("interrupted pipeline")
+def test_the_grader_census_finds_a_planted_caller(tmp_path):
+    planted = tmp_path / "src" / "learnloop" / "planted.py"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("def f(vault, item, client):\n    return request_vault_grading_proposal(vault, client, item)\n")
+    (tmp_path / "src" / "learnloop" / "quiet.py").write_text("def g(item):\n    return item.expected_answer\n")
+    assert set(_grader_callers(tmp_path)) == {"src/learnloop/planted.py"}
 
-    monkeypatch.setattr(post_attempt, "run_exam_sitting_pipeline", interrupted)
-    with pytest.raises(RuntimeError, match="interrupted pipeline"):
-        finish_exam(vault, repository, session["session_id"], clock=FrozenClock(NOW))
-    attempt_id = repository.exam_answer(session["session_id"], "pi_exam_a")["attempt_id"]
-    assert attempt_id is not None and held_item(repository, "pi_exam_a") == "exam"
-    assert repository.fetch_attempt_feedback_metadata(attempt_id)["grading_source"] == "self"
-    assert "pi_exam_a" not in {row["practice_item_id"] for row in eligible_attempts(vault, repository)}
+
+def _key_reads(tree: ast.AST) -> list[ast.AST]:
+    """Every read of an item's key or rubric: the attributes, ``rubric_for_item`` and ``resolved_rubric``."""
+
+    reads: list[ast.AST] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in KEY_ATTRIBUTES and isinstance(node.ctx, ast.Load):
+            reads.append(node)
+        elif isinstance(node, ast.Call) and _callee(node) in KEY_CALLS | {"resolved_rubric"}:
+            reads.append(node)
+    return reads
+
+
+def _function(tree: ast.AST, name: str) -> ast.FunctionDef:
+    [function] = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == name]
+    return function
+
+
+def test_exercise_authoring_reads_only_the_authors_own_output():
+    tree = ast.parse((ROOT / "src/learnloop/content/authoring/exercise_authoring.py").read_text(encoding="utf-8"))
+    author = _function(tree, "author_exercises")
+    # ``result`` is the author's response, and the loop over its items is where every key or rubric is read.
+    assert any(isinstance(node, ast.Assign) and [ast.unparse(target) for target in node.targets] == ["result"]
+               and isinstance(node.value, ast.Call) and ast.unparse(node.value.func) == "request_exercise_authoring"
+               for node in ast.walk(author))
+    loops = [node for node in ast.walk(author) if isinstance(node, ast.For) and "result.items" in ast.unparse(node.iter)
+             and "entry" in ast.unparse(node.target)]
+    inside = {id(node) for loop in loops for node in ast.walk(loop)}
+    reads = _key_reads(tree)
+    assert reads and all(id(node) in inside for node in reads), [ast.unparse(node) for node in reads]
+    assert all(isinstance(node, ast.Attribute) and ast.unparse(node.value) == "entry" for node in reads)
+
+
+def test_the_teacher_reads_a_rubric_only_to_score_an_answer_it_graded():
+    tree = ast.parse((ROOT / "src/learnloop/teacher/service.py").read_text(encoding="utf-8"))
+    [read] = _key_reads(tree)
+    check = _function(tree, "_answer_check")
+    assert read in list(ast.walk(check))
+    # Only its maximum points, read after the grader graded the answer.
+    [use] = [node for node in ast.walk(check) if isinstance(node, ast.Call) and read in node.args]
+    assert ast.unparse(use.func) == "getattr" and ast.literal_eval(use.args[1]) == "max_points"
+    graded = [node for node in ast.walk(check) if isinstance(node, ast.Call) and ast.unparse(node.func) == "CK.grade_answer"]
+    assert graded and all(node.lineno < read.lineno for node in graded)
+
+
+def test_the_discrimination_backfill_runs_its_gate_without_a_model():
+    tree = ast.parse((ROOT / "src/learnloop/diagnosis/diagnostic_gate.py").read_text(encoding="utf-8"))
+    backfill = _function(tree, "backfill_discrimination_rows")
+    [gate] = [node for node in ast.walk(backfill) if isinstance(node, ast.Call) and _callee(node) == "run_discrimination_gate"]
+    assert "grading_client" not in {keyword.arg for keyword in gate.keywords}
+    reads = _key_reads(tree)
+    assert reads and all(node in list(ast.walk(backfill)) for node in reads), [ast.unparse(node) for node in reads]
+
+
+def test_the_misconception_veto_reads_rubric_maxima_only():
+    tree = ast.parse((ROOT / "src/learnloop/diagnosis/misconceptions.py").read_text(encoding="utf-8"))
+    veto = _function(tree, "_postdictive_trace_consistent")
+    reads = _key_reads(tree)
+    assert reads and all(node in list(ast.walk(veto)) for node in reads)
+    assert ast.unparse(veto.returns) == "bool" and not _calls(veto) & (PROMPT_CALLS | GRADER_CALLS)

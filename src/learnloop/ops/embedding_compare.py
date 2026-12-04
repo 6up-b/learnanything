@@ -584,10 +584,14 @@ class ValidAlternativeSuite:
                    "graded by the learner-blind grader; reports valid-alternative false rejection.")
 
     def load(self, vault: LoadedVault, request: CompareRequest) -> VAData:
+        from learnloop.content.sources.exam_material import held_items
+
         wanted = set(request.family_ids)
+        # Every item's key goes to the writer, the verifier and the grader: never one an assessment holds.
+        held = held_items(Repository.attach(VaultPaths(vault.root, vault.config).sqlite_path, read_only=True))
         items = []
         for item_id, item in sorted(vault.practice_items.items()):
-            if not item.family_id or item.status == "retired":
+            if not item.family_id or item.status == "retired" or item_id in held:
                 continue
             if wanted and item.family_id not in wanted:
                 continue

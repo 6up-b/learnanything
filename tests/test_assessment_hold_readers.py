@@ -223,3 +223,148 @@ def test_a_planted_prompt_is_refused_when_its_items_became_held_after_selection(
     with pytest.raises(PlantedCaseInvalid, match=held.item_id):
         refuse_held_candidates(held.lesson.repository, {held.item_id, ORDINARY})
     refuse_held_candidates(held.lesson.repository, {ORDINARY})
+
+
+def _recording_ladder(monkeypatch):
+    """The key ladder's model boundary, recorded: the reference (key) and statement it would send."""
+
+    from learnloop.content.authoring import source_exercise_import as imports
+
+    sent: list[str] = []
+
+    def ladder(*args, **kwargs):
+        sent.extend([kwargs["stem"], kwargs["reference"]])
+        return imports.LadderResult("model_answer", "skipped", skip_reason="recording double")
+
+    def solution(*args, **kwargs):
+        sent.append(kwargs["statement"])
+        return {"status": "none", "reason": "recording double"}
+
+    monkeypatch.setattr(imports, "run_key_ladder", ladder)
+    monkeypatch.setattr(imports, "find_book_solution", solution)
+    return sent
+
+
+def test_key_verification_sends_nothing_of_a_held_item(held, monkeypatch):
+    from learnloop.content.authoring.source_exercise_import import HELD_FOR_ASSESSMENT, verify_item_key
+
+    sent = _recording_ladder(monkeypatch)
+    root, repository = held.lesson.paths.root, held.lesson.repository
+    result = verify_item_key(root, repository, held.item_id, trigger="edit")
+    assert result["skip_reason"] == HELD_FOR_ASSESSMENT and result["check_id"] is None
+    assert sent == []
+    # An ordinary item's key still goes to the ladder.
+    verify_item_key(root, repository, ORDINARY, trigger="edit")
+    assert sent
+
+
+def test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end(held, monkeypatch):
+    from learnloop.clock import utc_now_iso
+    from learnloop.content.authoring import source_exercise_import as imports
+    from learnloop.db.stores.judgment_claims import CLAIMED
+    from learnloop.db.stores.source_service import import_row, insert_import
+    from learnloop.vault.hashes import reference_content_hash
+
+    sent = _recording_ladder(monkeypatch)
+    root, repository = held.lesson.paths.root, held.lesson.repository
+    content_hash = reference_content_hash(held.lesson.vault().practice_items[held.item_id])
+    pending = {"content_hash": content_hash, "trigger": "background"}
+    with repository.connection() as connection:
+        insert_import(connection, id="sei_held", created_at=utc_now_iso(), caller="reader", extraction_id="ext_x",
+                      span_ids=["b1"], status="written", practice_item_id=held.item_id, content_hash=content_hash,
+                      key_status="checking", verification={"pending_check": pending})
+    assert imports.resume_import(root, repository, "sei_held")["action"] == imports.HELD_FOR_ASSESSMENT
+    assert sent == []
+    with repository.connection() as connection:
+        assert import_row(connection, "sei_held")["verification"]["pending_check"] == pending
+    # Not dropped and not left claimed: the next recovery finds it, and its claim is free.
+    assert "sei_held" in imports.pending_import_checks(repository)
+    status, claim = imports.claim_check(repository, "sei_held", content_hash)
+    assert status == CLAIMED
+    imports.release_check(repository, claim)
+
+
+def test_an_offline_review_never_targets_or_probes_an_item_an_assessment_holds(tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    from learnloop.diagnosis.offline_review.probes import is_reference_bearing
+    from learnloop.diagnosis.offline_review.runner import ReviewOptions, eligible_attempts
+    from tests.diagnose_review_helpers import _run
+    from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
+
+    paths = build_diagnosis_vault(tmp_path / "vault")
+    vault, repository = seed_history(paths)
+    eligible = eligible_attempts(vault, repository)
+    # An item with model-graded attempts the review would target and probe, then held for an exam: membership, not
+    # how its attempts were graded, keeps it out (an interrupted exam finish leaves exactly this shape).
+    item_id = next(str(row["practice_item_id"]) for row in eligible
+                   if is_reference_bearing(vault.practice_items[str(row["practice_item_id"])]))
+    repository.insert_exam_pool_items([{"id": "epi_review", "goal_id": "goal_review", "practice_item_id": item_id,
+                                        "reserved_at": "2026-11-01T00:00:00Z"}])
+    options = ReviewOptions(sample_size=len(eligible), arms=("b",), planted_per_shape=0, generate_planted=False,
+                            judge=False, sweep=False, joint_repeat=False, repeat_subset=0, probe_items=len(eligible))
+    client, result = _run(paths, vault, tmp_path / "run", options=options)
+    assert result["status"] == "complete"
+    with closing(sqlite3.connect(tmp_path / "run" / "scratch.sqlite")) as connection:
+        targets = {row[0] for row in connection.execute("SELECT practice_item_id FROM review_targets")}
+        probed = {row[0] for row in connection.execute("SELECT practice_item_id FROM review_probes")}
+    assert targets and probed and item_id not in targets | probed
+    key = str(vault.practice_items[item_id].expected_answer)
+    assert not [prompt for prompt in client.prompts if item_id in prompt or key in prompt]
+
+
+def test_the_pfc_report_and_the_valid_alternative_suite_never_take_a_held_item(held, tmp_path):
+    from learnloop.diagnosis.split.pfc_report import plan_pfc
+    from learnloop.ops.embedding_compare import CompareRequest, ValidAlternativeSuite
+
+    vault = held.lesson.vault()
+    # Both read every reference-bearing item of the vault (no attempt needed): give each item a family, as the
+    # suite requires one.
+    for item_id, item in list(vault.practice_items.items()):
+        vault.practice_items[item_id] = item.model_copy(update={"family_id": f"fam_{item_id}", "status": "active"})
+    planned = plan_pfc(vault, held.lesson.repository, max_items=100)["items"]
+    assert held.item_id not in planned and ORDINARY in planned
+    suite = ValidAlternativeSuite().load(vault, CompareRequest(suite="valid_alternative", output_dir=tmp_path,
+                                                               max_items=100))
+    loaded = {row.item_id for row in suite.items}
+    assert held.item_id not in loaded and ORDINARY in loaded
+
+
+def test_the_rung_backfill_sends_nothing_of_a_held_item(held):
+    from learnloop.curriculum.rung_backfill import backfill_item_rungs
+    from tests.assessment_hold_helpers import Stopped
+
+    item = held.lesson.vault().practice_items[held.item_id]
+    # Without the class it would be classified: active, with no rung metadata.
+    assert item.status == "active" and not (item.capability and item.task_features)
+    model = RecordingModel()
+    with pytest.raises(Stopped):
+        backfill_item_rungs(held.lesson.paths.root, held.lesson.repository, model, dry_run=True)
+    assert model.prompts and not [prompt for prompt in model.prompts if held.key in prompt or held.item_id in prompt]
+
+
+def test_a_diagnostic_authoring_context_carries_no_held_source_item(held):
+    from learnloop.content.proposals.proposals import build_diagnostic_authoring_context
+
+    vault = held.lesson.vault()
+
+    def context(item_id: str) -> str:
+        need = {"id": "need_after_a_miss", "practice_item_id": item_id,
+                "learning_object_id": vault.practice_items[item_id].learning_object_id}
+        return repr(build_diagnostic_authoring_context(vault, held.lesson.repository, need))
+
+    assert held.key not in context(held.item_id) and held.item_id not in context(held.item_id)
+    assert vault.practice_items[ORDINARY].prompt[:40] in context(ORDINARY)
+
+
+def test_an_authoring_request_lists_no_held_item_among_the_existing_ones(held):
+    from learnloop.content.proposals.proposals import generate_authoring_proposal
+    from tests.assessment_hold_helpers import Stopped
+
+    model = RecordingModel()
+    with pytest.raises(Stopped):
+        generate_authoring_proposal(held.lesson.paths.root, model, instructions="Write one more question.")
+    [prompt] = model.prompts
+    assert ORDINARY in prompt
+    assert held.item_id not in prompt and held.key not in prompt

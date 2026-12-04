@@ -5,7 +5,7 @@ import hashlib
 import json
 from math import ceil
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Collection, Sequence
 
 from pydantic import ValidationError
 
@@ -28,6 +28,7 @@ from learnloop.content.proposals.ai_contracts import (
 from learnloop.content.proposals.create_ids import reserve_vault_create_ids
 from learnloop.ai.transport import execute_structured_operation
 from learnloop.db.repositories import Repository
+from learnloop.content.sources.exam_material import held_item, held_items
 from learnloop.db.stores.learner_model import MisconceptionRecord
 from learnloop.vault.repository import vault_repository
 from learnloop.ai.runs import finish_agent_run
@@ -175,6 +176,7 @@ def build_authoring_context(
     focus_concepts: list[str] | None = None,
     focus_facets: list[str] | None = None,
     note_filter: Callable[[str], bool] | None = None,
+    held: Collection[str] = frozenset(),
 ) -> AuthoringContext:
     """Assemble a deterministic authoring context from selected vault sources.
 
@@ -183,6 +185,9 @@ def build_authoring_context(
     excerpts/locators are included to avoid overloading the model.
     ``note_filter`` (default: every note in scope) is asked of each note's
     excerpt, as the context would carry it; a note it refuses is left out.
+    ``held`` (the items an assessment holds, ``exam_material.held_items``) is left out of the existing items the
+    author is shown: their questions never go to a model before their administration ends (an author echoing one
+    is refused on its own).
     """
 
     selected_subjects = sorted(subjects) if subjects else sorted(vault.subjects)
@@ -241,7 +246,7 @@ def build_authoring_context(
     practice_items = [
         {"id": item.id, "learning_object_id": item.learning_object_id, "prompt": _excerpt(item.prompt, 120)}
         for item in sorted(vault.practice_items.values(), key=lambda item: item.id)
-        if _in_scope(vault.subjects_for_item(item))
+        if _in_scope(vault.subjects_for_item(item)) and item.id not in held
     ]
     concepts = [
         {"id": concept_id, "title": concept.title}
@@ -574,6 +579,7 @@ def generate_authoring_proposal(
     vault = load_vault(root)
     repository = vault_repository(VaultPaths(vault.root, vault.config))
     context_vault = vault_view(vault, repository) if vault_view is not None else vault
+    held = frozenset(held_items(repository))
     context = build_authoring_context(
         context_vault,
         subjects=subjects,
@@ -583,10 +589,11 @@ def generate_authoring_proposal(
         focus_concepts=focus_concepts,
         focus_facets=focus_facets,
         note_filter=note_filter,
+        held=held,
     )
     contexts = [build_authoring_context(
         context_vault, note_ids=note_ids, source_refs=source_refs,
-        focus_concepts=focus_concepts, focus_facets=focus_facets, note_filter=note_filter,
+        focus_concepts=focus_concepts, focus_facets=focus_facets, note_filter=note_filter, held=held,
         **{key: value for key, value in part.items() if key != "topic_id"},
     ) for part in part_requests] if part_requests is not None else [context]
     checkpoints = repository if checkpoint_scope is not None or part_scopes is not None else None
@@ -836,7 +843,8 @@ def build_diagnostic_authoring_context(
         )
     source_item = vault.practice_items.get(str(target.source_practice_item_id or ""))
     source_block = None
-    if source_item is not None:
+    # The block carries the source item's question and key to the author: not while an assessment holds it.
+    if source_item is not None and held_item(repository, source_item.id) is None:
         expected = source_item.expected_answer
         source_block = {
             "id": source_item.id,
@@ -861,7 +869,8 @@ def build_diagnostic_authoring_context(
     )
     learning_object = vault.learning_objects.get(str(learning_object_id or ""))
     subjects = list(learning_object.subjects) if learning_object is not None else None
-    return build_authoring_context(vault, subjects=subjects, instructions=instructions)
+    return build_authoring_context(vault, subjects=subjects, instructions=instructions,
+                                   held=frozenset(held_items(repository)))
 
 
 def _diagnostic_proposal_item_row(

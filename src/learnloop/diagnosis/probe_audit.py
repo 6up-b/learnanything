@@ -486,6 +486,10 @@ def run_probe_regrade_checks(
         validate_codex_grading_proposal,
     )
 
+    from learnloop.content.sources.exam_material import held_items
+
+    # The re-grade puts the item's key in the grader's prompt: never an item an assessment holds.
+    held = held_items(repository)
     already_checked = {check["attempt_id"] for check in repository.probe_regrade_checks()}
     attempted = 0
     recorded = 0
@@ -503,7 +507,7 @@ def run_probe_regrade_checks(
             if attempt is None:
                 continue
             item = vault.practice_items.get(str(attempt["practice_item_id"]))
-            if item is None:
+            if item is None or item.id in held:
                 continue
             attempted += 1
             try:

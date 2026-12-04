@@ -49,6 +49,7 @@ from learnloop.attempts.grading import (
     resolved_rubric,
     validate_codex_grading_proposal,
 )
+from learnloop.content.sources.exam_material import held_item, held_items
 from learnloop.db.connection import connect
 from learnloop.db.copies import backup_database
 from learnloop.db.migrate import UPGRADE_SCRATCH_COPY, apply_migrations, upgrade_allowance
@@ -898,7 +899,10 @@ class ReviewRun:
         if self._rows("review_targets", kind="real"):
             return
         rows = {str(row["id"]): row for row in eligible_attempts(self.vault, self.repository, since=self.options.since)}
-        order = list(plan["sample"])
+        # Every later stage puts a target's item key in a model prompt (grades, diagnoses, judge, probes): an item an
+        # assessment holds in the live vault is never a target, however its attempt was graded.
+        held = held_items(self.source_repository, {str(row["practice_item_id"]) for row in rows.values()})
+        order = [attempt_id for attempt_id in plan["sample"] if str(rows[attempt_id]["practice_item_id"]) not in held]
         random.Random(self.options.seed + 1).shuffle(order)
         with self._write() as connection:
             for position, attempt_id in enumerate(order):
@@ -1649,8 +1653,7 @@ class ReviewRun:
         for target in targets:
             if target["practice_item_id"] not in seen:
                 seen.append(target["practice_item_id"])
-        items = [self.vault.practice_items[item_id] for item_id in seen if probing.is_reference_bearing(self.vault.practice_items[item_id])]
-        items = items[: self.options.probe_items]
+        items = probing.probe_items(self.vault, self.source_repository, seen, limit=self.options.probe_items)
         blind = {row["attempt_id"]: row["record"] for row in self._rows("review_blind_grades", purpose="primary", status="completed") if row.get("record")}
         # A probe is settled when it was graded or deliberately excluded
         # (unverified, invalid criterion, not wrong); a generation or grading
@@ -1664,16 +1667,21 @@ class ReviewRun:
                 return False, row
             return True, row
 
+        def held_now(item: PracticeItem) -> bool:
+            # Asked again before each probe: a hold that began during the stage (a check served meanwhile) stops the
+            # item's next prompt.
+            return held_item(self.source_repository, item.id) is not None
+
         for position, item in enumerate(items):
             self.progress(f"probes {position + 1}/{len(items)}")
             todo, previous = pending("valid_alternative", item.id)
-            if todo:
+            if todo and not held_now(item):
                 self._probe_valid_alternative(item, previous)
             todo, previous = pending("synthetic_error", item.id)
-            if todo:
+            if todo and not held_now(item):
                 self._probe_synthetic(item, previous)
             todo, previous = pending("paraphrase", item.id)
-            if todo:
+            if todo and not held_now(item):
                 source = next((target for target in targets if target["practice_item_id"] == item.id and target["attempt_id"] in blind), None)
                 if source is not None:
                     self._probe_paraphrase(item, source, blind[source["attempt_id"]], previous)

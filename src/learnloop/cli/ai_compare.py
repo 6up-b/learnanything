@@ -402,14 +402,19 @@ def select_targets(vault: LoadedVault, repository: Any, request: CompareRequest,
     needs one and has history before it.
     """
 
+    from learnloop.content.sources.exam_material import held_items
+
     store = store if store is not None else live_history_store(vault, repository)
     attempts = store.all_attempts()
     by_id = {attempt.attempt_id: attempt for attempt in attempts}
     targets = Targets()
+    # Every call puts the item's key or stem in a model prompt: never an item an assessment holds (an exam item keeps
+    # its hold past a recorded answer until its finish releases the pool).
+    held = held_items(repository)
 
     def gradeable(attempt: Any) -> bool:
-        return (attempt.practice_item_id in vault.practice_items and bool(attempt.learner_answer_md.strip())
-                and attempt.attempt_type not in _SKIPPED_ATTEMPT_TYPES)
+        return (attempt.practice_item_id in vault.practice_items and attempt.practice_item_id not in held
+                and bool(attempt.learner_answer_md.strip()) and attempt.attempt_type not in _SKIPPED_ATTEMPT_TYPES)
 
     if request.attempt_ids:
         for attempt_id in request.attempt_ids:
@@ -456,12 +461,13 @@ def select_targets(vault: LoadedVault, repository: Any, request: CompareRequest,
     if request.generation:
         for attempt_id in [*targets.grading, *([targets.diagnosis] if targets.diagnosis else [])]:
             item = vault.practice_items.get(by_id[attempt_id].practice_item_id)
-            if item is not None and item.learning_object_id in vault.learning_objects:
+            if item is not None and item.id not in held and item.learning_object_id in vault.learning_objects:
                 targets.generation_item = item.id
                 break
         if targets.generation_item is None:
             item = next((item for item in sorted(vault.practice_items.values(), key=lambda value: value.id)
-                         if item.status == "active" and item.learning_object_id in vault.learning_objects), None)
+                         if item.status == "active" and item.id not in held
+                         and item.learning_object_id in vault.learning_objects), None)
             targets.generation_item = item.id if item is not None else None
         if targets.generation_item is None:
             targets.notes.append("no active item with a learning object; generation skipped")

@@ -847,7 +847,12 @@ def run_planted_diagnostic_evaluation(
         diagnostician_provider, diagnostician_model
     )
     separated = generator_family != diagnostician_family
+    from learnloop.content.sources.exam_material import held_items
+
     selected_cases = list(cases) if cases is not None else cases_from_discrimination_profiles(vault)
+    # The generator and the diagnostician both read the item (stem, key, rubric): never one an assessment holds.
+    held = held_items(repository, {case.practice_item_id for case in selected_cases})
+    selected_cases = [case for case in selected_cases if case.practice_item_id not in held]
     evaluated_cases: list[PlantedDiagnosticCase] = []
     if separated:
         for case in selected_cases:
