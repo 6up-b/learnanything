@@ -92,3 +92,13 @@ Final local validation: `27 passed in 4.70s`; ruff: `All checks passed!`. Early 
 
 ## Results
 
+
+## Run of 2026-12-04 (orchestrator)
+
+Run on fresh backup-API copies of the owner's three vaults (upgraded on the copy to `mvp-0.79`, rollback mode), as
+of 2026-12-04, 7-day blocks, seed 20261204. Inputs unchanged. The counts went to the owner and are not tracked.
+
+**Verdict: insufficient evidence, on every copy and pooled.** No randomized cold check has yet been completed with
+a stored forecast, so the observation-model check has no observations; the dose arm has no assignments; the stop
+coin has a handful. None of the scoping note's candidate experiments is answerable today. The report is the
+instrument to rerun as use accumulates: nothing is built on top of it until its verdict changes.
