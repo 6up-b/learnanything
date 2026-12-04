@@ -140,6 +140,13 @@ def live_checkpoint(vault, repository, draft):
     return saved
 
 
+def restore_live(repository, saved, context, draft, *, sample_count):
+    """A live grade's paid run, its request, and the draft it publishes (:func:`first_admission`)."""
+
+    run, captured = restore_run(repository, saved, context, sample_count=sample_count)
+    return run, captured, first_admission(draft, saved)
+
+
 def first_admission(draft, saved):
     """The draft a recovered grade publishes: the retry's, with the submission's first admission stamp (the one
     the paid grade answered) in place of the one this try stamped again."""

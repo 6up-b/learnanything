@@ -93,7 +93,7 @@ def test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for
 
 
 def test_a_retried_teach_back_regrade_publishes_the_proposal_it_paid_for(tmp_path, monkeypatch):
-    from learnloop.attempts import regrade
+    from learnloop.attempts import input_capture
     from learnloop.attempts.regrade import regrade_attempt
 
     vault, repository, client, state = _conversation(tmp_path)
@@ -101,7 +101,7 @@ def test_a_retried_teach_back_regrade_publishes_the_proposal_it_paid_for(tmp_pat
     attempt_id = finished.attempt.attempt_id
     assert repository.latest_blind_grade_record(attempt_id) is None  # the vault door, not the practice door
     graded = client.grades
-    _fails_once(monkeypatch, regrade, "_publish_regrade")
+    _fails_once(monkeypatch, input_capture, "publish")
 
     def regrade_once():
         return regrade_attempt(vault, repository, repository.fetch_practice_attempt(attempt_id),

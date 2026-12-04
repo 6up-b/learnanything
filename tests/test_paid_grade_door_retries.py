@@ -106,7 +106,7 @@ def test_a_failed_cli_attempt_names_its_submission_and_resuming_it_records_the_p
 
     from typer.testing import CliRunner
 
-    import learnloop.cli as cli_module
+    from learnloop.cli import runtime
     from learnloop.algorithm_versions import DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG
     from learnloop.cli.app import app
     from tests.diagnosis_input_provenance_helpers import ProvenanceFake
@@ -114,7 +114,7 @@ def test_a_failed_cli_attempt_names_its_submission_and_resuming_it_records_the_p
 
     paths, _vault, _repository = split_vault(tmp_path, version=TAG)
     client = ProvenanceFake()
-    monkeypatch.setattr(cli_module, "_ready_provider_for_task", lambda *_a, **_k: ("fake", ReadyRuntime(), client))
+    monkeypatch.setattr(runtime, "ready_client_for_task", lambda *_a, **_k: ("fake", ReadyRuntime(), client))
     args = ["attempt", "pi_svd_compute_001", "--answer", "A = U Sigma V", "--criterion-points", "setup=0,result=0",
             "--json", "--no-diagnose", "--vault", str(paths.root)]
     before = _attempts(paths.sqlite_path)

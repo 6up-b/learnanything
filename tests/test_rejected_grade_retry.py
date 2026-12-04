@@ -44,7 +44,9 @@ def test_a_tui_retry_after_a_rejected_grade_asks_again_under_its_own_capture_and
 
     paths, _vault, repository = split_vault(tmp_path, version=TAG)
     client = RejectedThenValid()
-    monkeypatch.setattr(FeedbackScreen, "_grading_provider", lambda self: ("fake", ReadyRuntime(), client))
+    from learnloop.tui.screens import feedback
+
+    monkeypatch.setattr(feedback, "ready_client_for_task", lambda *_a, **_k: ("fake", ReadyRuntime(), client))
     before, requests_before = _attempts(repository), _requests(repository)
 
     async def scenario():

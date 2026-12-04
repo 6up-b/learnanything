@@ -2238,23 +2238,19 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    from learnloop.attempts.input_capture import (
-        first_admission, grade_request, live_checkpoint, publish, reject_run, restore_run, save_run,
-    )
+    from learnloop.attempts import input_capture as paid_grades
 
-    paid = live_checkpoint(vault, repository, draft)
+    paid = paid_grades.live_checkpoint(vault, repository, draft)
     if paid:
-        run, captured = restore_run(repository, paid, blind.context, sample_count=sample_count)
-        draft = first_admission(draft, paid)
+        run, captured, draft = paid_grades.restore_live(repository, paid, blind.context, draft, sample_count=sample_count)
     else:
-        with grade_request(vault, repository, blind.context, request_id=agent_run_id, clock=clock, rubric=rubric,
-                           assessment_contract_version_id=draft.assessment_contract_version_id) as captured:
+        with paid_grades.grade_request(vault, repository, blind.context, request_id=agent_run_id, clock=clock,
+                                       rubric=rubric, assessment_contract_version_id=draft.assessment_contract_version_id) as captured:
             run = request_blind_grading_run(
                 ai_client, blind.context, rubric=rubric, sample_count=sample_count,
                 **({"captured_prompt": captured.request} if captured else {}),
             )
-        # Publication can roll back independently of the paid answer and its original capture.
-        save_run(repository, draft, run, captured, sample_count=sample_count)
+        paid_grades.save_run(repository, draft, run, captured, sample_count=sample_count)
     try:
         validated = validate_blind_grading_proposal(
             run.proposal,
@@ -2275,7 +2271,7 @@ def _complete_blind_graded_attempt(
             rubric=rubric,
         )
     except GradingValidationError as exc:
-        reject_run(repository, draft, run, captured, sample_count=sample_count, reason=str(exc))
+        paid_grades.reject_run(repository, draft, run, captured, sample_count=sample_count, reason=str(exc))
         raise AttemptValidationError(str(exc)) from exc
     record = validated.as_record()
     # held-grade-evidence F1: the shortfall over the grade validation kept.
@@ -2344,7 +2340,7 @@ def _complete_blind_graded_attempt(
         # recorded with the grade.
         from learnloop.db.stores.write_provenance import record_grading
 
-        capture_id = publish(repository, captured, attempt_id=result.attempt_id, request_id=agent_run_id, clock=clock)
+        capture_id = paid_grades.publish(repository, captured, attempt_id=result.attempt_id, request_id=agent_run_id, clock=clock)
         record_grading(repository.connection(), attempt_id=result.attempt_id, writer="blind_grader", clock=clock,
                        capture_id=capture_id)
         # mvp-0.20 (review F4): the grader's route verdict and the rule's
