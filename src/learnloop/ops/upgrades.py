@@ -65,6 +65,7 @@ from learnloop.clock import Clock, utc_now_iso
 from learnloop.config import load_config
 from learnloop.db.stores.attempts import rank_legacy_attempts
 from learnloop.db.stores.grade_curves import snapshot_grade_curves
+from learnloop.db.stores.legacy_captures import reconstruct_legacy
 from learnloop.db.stores.practice_state import record_legacy_mastery_seeds
 from learnloop.db import writer_fence
 from learnloop.db.connection import connect
@@ -264,6 +265,36 @@ revised_probe_beliefs_then_rebuild = Activation(
 )
 
 
+def _legacy_inputs_then_project(
+    vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None,
+) -> None:
+    tag = vault.config.algorithms.algorithm_version
+    # First the predecessor's own replay, kept: from the tag on an ordinary rebuild writes no raw provenance and
+    # refuses to materialize an interpretation history never recorded, so whatever the predecessor's replay still
+    # appends (a hypothesis version of an old diagnosis never materialized) is appended here, as the predecessor
+    # appends it, before it is frozen. On a vault the predecessor already rebuilt this appends nothing.
+    vault.config.algorithms.algorithm_version = predecessor
+    try:
+        rebuild_all_derived_state(vault, repository, clock=clock)
+    finally:
+        vault.config.algorithms.algorithm_version = tag
+    with repository.connection() as connection:
+        reconstruct_legacy(connection, algorithm_version=tag, recorded_at=utc_now_iso(clock),
+                           titles={str(lo_id): str(lo.title) for lo_id, lo in vault.learning_objects.items()})
+    activate_p0_projection(vault, repository, from_version=predecessor, clock=clock)
+
+
+#: The capture tag: every text written before it is frozen once as an input capture (certified only where its
+#: retained prompt proves the names it showed and the revisions it read, else labelled incomplete with its row kept),
+#: after the predecessor's replay has appended what it still owed; then the idempotent projection, whose receipt
+#: commits with the captures. No model is called and nothing already derived is reinterpreted.
+legacy_diagnosis_inputs_then_projection = Activation(
+    "the historical text writes frozen as input captures, then its projection activation",
+    _legacy_inputs_then_project,
+    _projection_committed,
+)
+
+
 @dataclass(frozen=True)
 class Link:
     tag: str
@@ -340,7 +371,9 @@ UPGRADES: tuple[Link, ...] = (
     # released or replaced is read anew, so the episodes holding one believe otherwise and their stored misconception
     # marginals are persisted again; no raw row is rewritten.
     Link(REVISED_PROBE_READING_ALGORITHM_VERSION, revised_probe_beliefs_then_rebuild),
-    Link(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, idempotent_projection),
+    # Model-written text is released only by the capture of what its writer was shown: history is frozen once,
+    # certified where its retained prompt proves it and labelled incomplete elsewhere; nothing derived moves.
+    Link(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, legacy_diagnosis_inputs_then_projection),
 )
 
 

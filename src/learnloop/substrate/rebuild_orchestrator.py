@@ -26,7 +26,9 @@ from learnloop.db.table_roles import TableRole, tables_for_role
 from learnloop.learner.facet_diagnostics import coverage_denominator_version
 from learnloop.learner.identifiability import graph_identifiability_report
 from learnloop.learner.lesson_weight import rebuild_lesson_weight_state
-from learnloop.algorithm_versions import mastery_seed_on
+from learnloop.algorithm_versions import (
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, mastery_seed_on, successors_from,
+)
 from learnloop.learner.mastery import (
     initial_mastery_state_for_learning_object,
     live_seed_inputs,
@@ -772,11 +774,30 @@ def rebuild_all_derived_state(
     """
 
     validate_replayer_registry()
-    from learnloop.db.stores.input_captures import validate_references
+    from learnloop.db.stores.input_captures import integrity_problems, validate_references
+    from learnloop.db.stores.write_provenance import no_provenance_writes
 
+    captured = vault.config.algorithms.algorithm_version in successors_from(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION)
     # A projection cannot repair missing model input. Validate before any replay writer can append raw evidence.
     with repository.connection() as connection:
         validate_references(connection)
+        for problem in integrity_problems(connection, at_tag=captured):
+            logging.getLogger(__name__).warning("%s (run `learnloop doctor`)", problem)
+    # From the capture tag on replay reproduces what live recorded: a text-write record or an input capture it
+    # would append is refused (the integrity error names the live repair), never backfilled from today's rows.
+    with no_provenance_writes(captured):
+        return _rebuild_all_derived_state(vault, repository, learning_object_ids=learning_object_ids, clock=clock,
+                                          require_complete_attempt_coverage=require_complete_attempt_coverage)
+
+
+def _rebuild_all_derived_state(
+    vault: LoadedVault,
+    repository: Repository,
+    *,
+    learning_object_ids: list[str] | None,
+    clock: Clock | None,
+    require_complete_attempt_coverage: bool,
+) -> OrchestratedRebuildResult:
     raw_attempts = repository.list_all_attempts()
     requested = set(learning_object_ids or ())
     raw_attempt_ids = {

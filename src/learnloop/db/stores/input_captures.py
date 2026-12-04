@@ -11,16 +11,14 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any, Mapping
 
-from learnloop.db.stores.write_provenance import WriteRecord
+from learnloop.db.stores.write_provenance import (
+    CaptureIntegrityError, WriteRecord, refuse_provenance_write_in_replay,
+)
 from learnloop.db.writer_fence import require_current
 
 CAPTURE_VERSION = "diagnosis_input_capture_v1"
 REFERENCE_VERSION = "write_provenance_capture_v1"
 BASES = frozenset({"captured_at_context_build", "legacy_reconstructed", "no_context_recorded"})
-
-
-class CaptureIntegrityError(RuntimeError):
-    """Recorded evidence is missing or inconsistent; only a live repair may replace it."""
 
 
 def canonical(value: Any) -> str:
@@ -122,6 +120,7 @@ def require(connection: Any, capture_id: str) -> Capture:
 
 def insert(connection: Any, capture: Capture, *, recorded_at: str) -> str:
     """Caller owns the transaction, including its job ownership check."""
+    refuse_provenance_write_in_replay("a model input capture")
     require_current(connection)
     capture.validate()
     existing = get(connection, capture.id)
@@ -180,56 +179,6 @@ def legacy_for_write(connection: Any, row_id: str) -> Capture | None:
     return require(connection, row[0]) if row else None
 
 
-def reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str) -> int:
-    """Activation only: retain old evidence verbatim, with unknowns labelled.
-
-    An old complete bit cannot establish shown names or transitive revisions.
-    No current content lookup or model call can recover that missing evidence.
-    """
-    from learnloop.db.stores.write_provenance import _decode
-
-    cursor = connection.execute("SELECT * FROM text_write_provenance ORDER BY id")
-    columns = [column[0] for column in cursor.description]
-    rows = [dict(zip(columns, row, strict=True)) for row in cursor]
-    added = 0
-    for row in rows:
-        if row["provenance_version"] == REFERENCE_VERSION or legacy_for_write(connection, row["id"]):
-            continue
-        record = _decode(row).join(WriteRecord.incomplete("legacy_shown_names_unknown"),
-                                   WriteRecord.incomplete("legacy_dependency_revision_unknown"))
-        capture = Capture.build(
-            owner_kind="legacy_text_write", owner_id=row["id"], owner_revision="recorded", purpose=row["kind"],
-            basis="legacy_reconstructed", algorithm_version=algorithm_version, builder_version="legacy_decoder_v1",
-            prompt_version="unknown", cutoff={"basis": "unknown"}, fragments=[],
-            dependencies={"nodes": [{"kind": "text_write_provenance", "id": row["id"],
-                                      "identity": digest(canonical(["legacy_text_write", row["id"]])),
-                                      "payload_hash": digest(canonical(row)),
-                                      "original_evidence": row, "shown_names": None,
-                                      "transitive_revisions": None}], "edges": []},
-            record=record, rendering={"request": {"payload_state": "missing", "sha256": None, "bytes": None}},
-        )
-        insert(connection, capture, recorded_at=recorded_at)
-        added += 1
-    for (attempt_id,) in connection.execute(
-        "SELECT id FROM practice_attempts AS a WHERE NOT EXISTS "
-        "(SELECT 1 FROM text_write_provenance AS p WHERE (p.kind = 'grading' AND p.record_id = a.id) "
-        "OR (p.kind = 'diagnosis' AND EXISTS (SELECT 1 FROM attempt_diagnoses AS d "
-        "WHERE d.id = p.record_id AND d.attempt_id = a.id))) "
-        "AND NOT EXISTS (SELECT 1 FROM diagnosis_input_captures AS c "
-        "WHERE c.owner_kind = 'legacy_attempt' AND c.owner_id = a.id) ORDER BY id"
-    ).fetchall():
-        capture = Capture.build(
-            owner_kind="legacy_attempt", owner_id=attempt_id, owner_revision="recorded", purpose="inventory",
-            basis="no_context_recorded", algorithm_version=algorithm_version, builder_version="legacy_decoder_v1",
-            prompt_version="unknown", cutoff={"basis": "unknown"}, fragments=[], dependencies={"nodes": [], "edges": []},
-            record=WriteRecord.incomplete("no_context_recorded"),
-            rendering={"request": {"payload_state": "missing", "sha256": None, "bytes": None}},
-        )
-        insert(connection, capture, recorded_at=recorded_at)
-        added += 1
-    return added
-
-
 def validate_references(connection: Any) -> None:
     """Read-only rebuild/doctor guard: missing successor inputs require a live repair.
 
@@ -244,6 +193,49 @@ def validate_references(connection: Any) -> None:
         (REFERENCE_VERSION,),
     ):
         resolve_references(connection, capture_id, selection)
+
+
+#: The producers the capture boundary accounts for: from the tag each one captures before it calls the model and
+#: publishes its text with that capture. One of their rows without a capture (and with none the activation froze
+#: for it) is a mandatory capture gone missing; another writer's inline row is an unaccounted producer's, held back.
+MANDATORY_WRITERS = frozenset({
+    ("diagnosis", "diagnoser"),
+    ("grading", "blind_grader"),
+    ("grading", "regrade"),
+    ("learning_object", "prerequisite_drafter"),
+    ("candidate", "gap_reader"),
+})
+
+
+def integrity_problems(connection: Any, *, at_tag: bool) -> list[str]:
+    """What doctor reports and a rebuild warns of (read-only; nothing here reconstructs a capture): a capture
+    reference that no longer resolves, and, at the tag, a mandatory producer's text recorded without its capture.
+    Either needs a live repair (the text re-diagnosed or re-read), which records a new capture of its own."""
+
+    if connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'diagnosis_input_captures'"
+    ).fetchone() is None:
+        return []
+    problems = []
+    for kind, record_id, capture_id, selection in connection.execute(
+        "SELECT kind, record_id, capture_id, capture_selection_json FROM text_write_provenance "
+        "WHERE provenance_version = ? ORDER BY created_at, id", (REFERENCE_VERSION,),
+    ).fetchall():
+        try:
+            resolve_references(connection, capture_id, selection)
+        except CaptureIntegrityError as error:
+            problems.append(f"the {kind} text {record_id}: {error}")
+    if at_tag:
+        for row_id, kind, record_id, writer in connection.execute(
+            "SELECT p.id, p.kind, p.record_id, p.writer FROM text_write_provenance AS p "
+            "WHERE p.provenance_version != ? AND NOT EXISTS (SELECT 1 FROM diagnosis_input_captures AS c "
+            "WHERE c.owner_kind = 'legacy_text_write' AND c.owner_id = p.id) ORDER BY p.created_at, p.id",
+            (REFERENCE_VERSION,),
+        ).fetchall():
+            if (str(kind), str(writer)) in MANDATORY_WRITERS:
+                problems.append(f"the {kind} text {record_id} ({writer}, record {row_id}) has no input capture; "
+                                "live repair required")
+    return problems
 
 
 def payload_report(capture: Capture, payload: str | None) -> dict[str, Any]:
@@ -303,8 +295,17 @@ def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecor
                     for frozen_edge in graph.get("edges", []):
                         edges[canonical(frozen_edge)] = frozen_edge
             else:
-                part = _decode(row)
-                record = record.join(part, WriteRecord.incomplete("legacy_dependency_revision_unknown"))
+                frozen = legacy_for_write(connection, row["id"])
+                if frozen is not None:
+                    # The activation froze this row: certified from its retained payload, or labelled with
+                    # what stays unproven. Either way that verdict, never the row re-read against today.
+                    part = frozen.record
+                    record = record.join(part)
+                    edge = {"from_kind": kind, "from_id": source_id, "to_id": frozen.id, "kind": "legacy_capture"}
+                    edges[canonical(edge)] = edge
+                else:
+                    part = _decode(row)
+                    record = record.join(part, WriteRecord.incomplete("legacy_dependency_revision_unknown"))
                 for dependency in part.derived_from:
                     edge = {"from_kind": kind, "from_id": source_id, "to_kind": dependency[0],
                             "to_id": dependency[1], "kind": "derived_text"}
@@ -315,8 +316,11 @@ def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecor
             if not rows:
                 record = record.join(WriteRecord.incomplete(f"dependency_missing:{kind}:{source_id}"))
             continue
-        # Exact captures already describe their C4 edges. Old id-only receipts must remain labelled unknown.
-        if rows and all(row["provenance_version"] == REFERENCE_VERSION for row in rows):
+        # Exact captures already describe their C4 edges, and a certified historical grading had none to describe.
+        # Old id-only receipts must remain labelled unknown.
+        if rows and all(row["provenance_version"] == REFERENCE_VERSION
+                        or ((frozen := legacy_for_write(connection, row["id"])) is not None and frozen.record.complete)
+                        for row in rows):
             continue
         receipts = connection.execute(
             "SELECT id, c4_history_attempt_ids_json FROM diagnostic_augmentation_receipts WHERE attempt_id = ? "

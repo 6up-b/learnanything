@@ -8,6 +8,7 @@ import pytest
 from learnloop.db.connection import connect
 from learnloop.db.migrate import apply_migrations
 from learnloop.db.stores import input_captures as captures
+from learnloop.db.stores import legacy_captures
 from learnloop.db.stores.write_provenance import Inputs, WriteRecord
 from learnloop.db.table_roles import TableRole, role_for_table
 
@@ -112,8 +113,8 @@ def test_legacy_reconstruction_preserves_evidence_and_every_union_contribution(c
     old_id = record_text_write(connection, kind="diagnosis", record_id="diagnosis-a", text="summary",
                                writer="old-diagnoser", record=old)
     before = connection.execute("SELECT * FROM text_write_provenance").fetchall()
-    assert captures.reconstruct_legacy(connection, algorithm_version="synthetic", recorded_at="activation") == 1
-    assert captures.reconstruct_legacy(connection, algorithm_version="synthetic", recorded_at="retry") == 0
+    assert legacy_captures.reconstruct_legacy(connection, algorithm_version="synthetic", recorded_at="activation") == 1
+    assert legacy_captures.reconstruct_legacy(connection, algorithm_version="synthetic", recorded_at="retry") == 0
     assert connection.execute("SELECT * FROM text_write_provenance").fetchall() == before
     legacy = captures.legacy_for_write(connection, old_id)
     assert legacy.basis == "legacy_reconstructed"

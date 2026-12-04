@@ -63,6 +63,7 @@ from learnloop.ops.upgrades import (
     Link,
     frozen_grade_curves_then_rebuild,
     idempotent_projection,
+    legacy_diagnosis_inputs_then_projection,
     legacy_lifecycle_inputs_then_rebuild,
     legacy_mastery_seeds_then_rebuild,
     revised_probe_beliefs_then_rebuild,
@@ -102,7 +103,7 @@ EXPECTED_ACTIVATIONS = {
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION: idempotent_projection,
     WB3_ALGORITHM_VERSION: idempotent_projection,
     REVISED_PROBE_READING_ALGORITHM_VERSION: revised_probe_beliefs_then_rebuild,
-    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION: idempotent_projection,
+    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION: legacy_diagnosis_inputs_then_projection,
 }
 
 LINKS = pytest.mark.parametrize("link", UPGRADES, ids=lambda link: link.tag)

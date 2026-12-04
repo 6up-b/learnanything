@@ -305,6 +305,35 @@ class StoredRecord:
     writers: tuple[str, ...] = ()
 
 
+class CaptureIntegrityError(RuntimeError):
+    """Recorded evidence is missing or inconsistent; only a live repair may replace it."""
+
+
+class ProvenanceWriteInReplay(CaptureIntegrityError):
+    """A rebuild at the capture tag reached a write of input provenance: replay reproduces what live recorded and
+    never records a model input itself, so the missing record needs a live repair, not a backfill."""
+
+
+_NO_PROVENANCE_WRITES: ContextVar[bool] = ContextVar("no_provenance_writes", default=False)
+
+
+@contextmanager
+def no_provenance_writes(active: bool = True) -> Iterator[None]:
+    """Refuse every text-write record and input capture while this is open (an ordinary rebuild at the capture
+    tag). ``active`` False opens nothing, for a caller below the tag."""
+
+    token = _NO_PROVENANCE_WRITES.set(bool(active) or _NO_PROVENANCE_WRITES.get())
+    try:
+        yield
+    finally:
+        _NO_PROVENANCE_WRITES.reset(token)
+
+
+def refuse_provenance_write_in_replay(what: str) -> None:
+    if _NO_PROVENANCE_WRITES.get():
+        raise ProvenanceWriteInReplay(f"a rebuild cannot record {what}; live repair required")
+
+
 @dataclass(frozen=True)
 class CapturedWriteRecord(WriteRecord):
     """A live producer's reference and ownership check, consumed at insertion."""
@@ -355,6 +384,7 @@ def record_text_write(
 
     if kind not in KINDS:
         raise ValueError(f"unknown write-provenance kind {kind!r}")
+    refuse_provenance_write_in_replay(f"the inputs of a {kind} text")
     if isinstance(record, CapturedWriteRecord):
         if record.guard is not None:
             record.guard()

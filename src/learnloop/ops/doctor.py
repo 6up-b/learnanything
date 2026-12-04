@@ -249,6 +249,8 @@ def run_doctor(root: Path, *, fix_state: bool = False, ai: bool = False, ai_prov
         if _has_tables(database_tables, "practice_attempts", "activity_administrations", "activity_observations",
                        "raw_grade_events"):
             _check_answers_without_grade_record(vault, repository, issues, fix_state=fix_state)
+        if _has_tables(database_tables, "diagnosis_input_captures", "text_write_provenance"):
+            _check_input_captures(vault, repository, issues)
         if _has_tables(database_tables, "source_artifacts", "source_revisions", "source_extraction_runs"):
             _check_reread_state(vault, repository, database_tables, issues, fix_state=fix_state)
     _check_criterion_facet_maps(vault, issues)
@@ -493,6 +495,24 @@ def _check_database_state(
         _check_post_attempt_jobs(repository, issues)
     if _has_tables(database_tables, "source_block_fts", "source_document_blocks"):
         _check_source_block_fts(repository, issues)
+
+
+def _check_input_captures(vault: LoadedVault, repository: Repository, issues: list[HealthIssue]) -> None:
+    """A model-written text whose input capture is missing or broken (the capture tag's integrity rule): the text
+    stays stored and held back, and only a live repair (a re-diagnosis or a re-reading, which captures anew)
+    replaces it. Neither ``--fix-state`` nor a rebuild reconstructs one: what the model was shown is not on record."""
+
+    from learnloop.db.stores.input_captures import integrity_problems
+    from learnloop.input_capture import enabled
+
+    with repository.connection() as connection:
+        problems = integrity_problems(connection, at_tag=enabled(vault))
+    for problem in problems:
+        issues.append(_issue(
+            "error", "input_captures:integrity",
+            f"{problem[:1].upper()}{problem[1:]}: what the model was shown is not on record, so the text is held "
+            "back. Diagnose or read it again live to replace it; a rebuild never reconstructs it.",
+            repository.sqlite_path))
 
 
 def _check_answers_without_grade_record(
