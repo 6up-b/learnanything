@@ -2381,6 +2381,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_p2_leakage_suite.py](../../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_p3_journeys.py](../../../../../../tests/test_p3_journeys.py) — direct import
 - [tests/test_p4_tutor_tool_withhold.py](../../../../../../tests/test_p4_tutor_tool_withhold.py) — direct import
+- [tests/test_paid_result_recovery.py](../../../../../../tests/test_paid_result_recovery.py) — direct import
+  - `test_a_lesson_check_grade_is_kept_per_request_and_a_rubric_edit_is_a_new_request`
+  - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
+  - `test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request`
 - [tests/test_part_read_first_set.py](../../../../../../tests/test_part_read_first_set.py) — direct import
   - `test_a_learner_who_left_while_the_build_ran_gets_the_first_set_when_it_finishes`
   - `test_a_topic_with_no_citation_never_qualifies`
@@ -3536,6 +3540,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ensure_teach_back_item_authors_from_exact_source_and_active_quest`
   - `test_ensure_teach_back_item_mints_transfer_criterion`
   - `test_source_scoped_teach_back_does_not_reuse_lo_wide_card`
+- [tests/test_teach_back_paid_grade_recovery.py](../../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
+  - `test_a_teach_back_finish_retried_after_its_criteria_text_changed_never_records_the_old_grade`
 - [tests/test_teach_handoff_stop_settles.py](../../../../../../tests/test_teach_handoff_stop_settles.py) — direct import
   - `test_the_calibration_dialogue_s_stop_settles_its_committed_turns`
 - [tests/test_teacher_carried_questions.py](../../../../../../tests/test_teacher_carried_questions.py) — direct import

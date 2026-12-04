@@ -132,6 +132,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/diagnosis_input_provenance_helpers.py](../../../../../../../tests/diagnosis_input_provenance_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
 - [tests/mcp_world.py](../../../../../../../tests/mcp_world.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
 - [tests/test_followups_nov2_note_gap_unlinked.py](../../../../../../../tests/test_followups_nov2_note_gap_unlinked.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
+- [tests/test_gap_capture_publication.py](../../../../../../../tests/test_gap_capture_publication.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
 - [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
 - [tests/test_learner_text_gaps.py](../../../../../../../tests/test_learner_text_gaps.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
 - [tests/test_learner_text_gaps_rereview.py](../../../../../../../tests/test_learner_text_gaps_rereview.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
@@ -139,7 +140,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_mcp_c1a_narrow.py](../../../../../../../tests/test_mcp_c1a_narrow.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]]
 - [tests/figures_codex_review_helpers.py](../../../../../../../tests/figures_codex_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]]
 - [tests/figures_scope_redesign_helpers.py](../../../../../../../tests/figures_scope_redesign_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]]
-- [tests/learner_text_gaps_flow_helpers.py](../../../../../../../tests/learner_text_gaps_flow_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]]
 
 ## Modification guidance
 

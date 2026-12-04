@@ -47,20 +47,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/capture.py](../../../../../../../src/learnloop/diagnosis/split/capture.py) |
-| Source lines | 129 |
+| Source lines | 127 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class DiagnosisOwner` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 17)
-  - `freeze(self, *, purpose, read, render, prompt_version, cutoff)` (line 25; public)
-- `prepare(owner, store, assembled, manifest=None)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 35)
-- `selection(manifest, opened, capture_id)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 72)
-- `validate(connection, capture_id, selections, *, owner_id, algorithm_version)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 80)
-- `restore(owner, saved, payload)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 94)
-- `checkpoint(owner, result)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 122)
+- `class DiagnosisOwner` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 16)
+  - `freeze(self, *, purpose, read, render, prompt_version, cutoff)` (line 24; public)
+- `prepare(owner, store, assembled, manifest=None, *, render, prompt_version)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 34)
+- `selection(manifest, opened, capture_id)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 71)
+- `validate(connection, capture_id, selections, *, owner_id, algorithm_version)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 79)
+- `restore(owner, saved, payload, *, outcome_type)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 93)
+- `checkpoint(owner, result)` ([source](../../../../../../../src/learnloop/diagnosis/split/capture.py), line 120)
 
 ## Internal implementation anchors
 
@@ -79,13 +79,11 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `Fragment`, `NamedFragment`, `capture_context`; calls `Fragment`, `NamedFragment`, `capture_context`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `CaptureIntegrityError`, `canonical`, `digest`, `get`, `require`, `resolve_references`; calls `CaptureIntegrityError`, `canonical`, `digest`, `get`, `require`, `resolve_references`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `WriteRecord`
-- [[Reference/Modules/learnloop/diagnosis/split/contract|learnloop.diagnosis.split.contract]] — imports `diagnosis_prompt`, `diagnosis_prompt_version`; calls `diagnosis_prompt`, `diagnosis_prompt_version`
-- [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]] — imports `DiagnosisOutcome`; calls `DiagnosisOutcome`
 - [[Reference/Modules/learnloop/diagnosis/split/provenance|learnloop.diagnosis.split.provenance]] — imports `SNAPSHOT_OUTSIDE`, `SNAPSHOT_UNREPORTED`, `diagnosis_record`, `served_entries`; calls `diagnosis_record`, `served_entries`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `Fragment`, `NamedFragment`, `capture_context`; calls `Fragment`, `NamedFragment`, `capture_context`
 
 ### Platform and third-party dependencies
 

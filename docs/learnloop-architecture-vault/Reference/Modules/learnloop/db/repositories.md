@@ -1024,7 +1024,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
   - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
-  - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
+  - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
   - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
 - [tests/test_capture_transport.py](../../../../../../tests/test_capture_transport.py) — direct import
   - `test_capture_failure_prevents_physical_send`
@@ -1871,7 +1871,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_event_replay_equivalence_after_full_walk`
 - [tests/test_p2_leakage_suite.py](../../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_p3_journeys.py](../../../../../../tests/test_p3_journeys.py) — direct import
-- [tests/test_paid_grade_door_retries.py](../../../../../../tests/test_paid_grade_door_retries.py) — direct import
 - [tests/test_patch_applier.py](../../../../../../tests/test_patch_applier.py) — direct import
   - `test_accept_cli_all_flag_applies_every_pending_item`
   - `test_accept_cli_applies_and_show_proposal_includes_items`

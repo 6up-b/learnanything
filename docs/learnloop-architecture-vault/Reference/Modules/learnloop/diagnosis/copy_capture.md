@@ -75,10 +75,10 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `module`; calls `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `enabled`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `canonical`, `digest`, `origin_selections`, `require`; calls `canonical`, `digest`, `origin_selections`, `require`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CapturedWriteRecord`, `WriteRecord`; calls `CapturedWriteRecord`, `WriteRecord`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `module`; calls `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `enabled`
 
 ### Platform and third-party dependencies
 

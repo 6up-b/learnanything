@@ -48,47 +48,46 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py) |
-| Source lines | 539 |
+| Source lines | 537 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 486) — Activation only: freeze every historical text write once, certified or labelled (module doc), and record the attempts no context-bearing write names as an inventory.
+- `reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str, presented: Callable[[str, Any], str] | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 482) — Activation only: freeze every historical text write once, certified or labelled (module doc), and record the attempts no context-bearing write names as an inventory.
 
 ### Module constants
 
-- `UNKNOWN_NAMES` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 40)
-- `UNKNOWN_REVISIONS` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 41)
-- `_BODY_MARK` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 44)
-- `_GAP_OWNERS` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 46)
-- `_PRODUCERS` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 179)
-- `MODEL_WRITES` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 193)
+- `UNKNOWN_NAMES` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 42)
+- `UNKNOWN_REVISIONS` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 43)
+- `_BODY_MARK` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 46)
+- `_GAP_OWNERS` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 48)
+- `_PRODUCERS` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 181)
+- `MODEL_WRITES` ([src/learnloop/db/stores/legacy_captures.py](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 195)
 
 ## Internal implementation anchors
 
-- `_envelope(prompt: str, title: str) -> tuple[list[str], dict[str, Any]] | None` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 49) — The producer's header lines and JSON body, or None when the prompt is not that producer's structure.
-- `_context(payload: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 63)
-- `_dicts(value: Any)` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 68)
-- `_one_title(record: WriteRecord, title: Any) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 78) — A title field with no id beside it: it names the write's topic only when the write names exactly one.
-- `_one_question(record: WriteRecord, question: Any) -> dict[str, list[tuple[str, str | None]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 87) — A question field with no attempt beside it: it is the question of the write's answer only when it read one.
-- `_diagnosis_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 99)
-- `_diagnosis_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[tuple[str, str | None]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 110)
-- `_reader_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 122)
-- `_reader_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[tuple[str, str | None]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 127)
-- `_draft_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 131)
-- `_draft_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[tuple[str, str | None]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 136)
-- `_diagnosis_owners(connection: Any, record_id: str) -> tuple[set[str], list[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 141)
-- `_gap_owners(column: str) -> Callable[[Any, str], tuple[set[str], list[str]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 152)
-- `_space_collapsed(value: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 161)
-- `class _Producer` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 166)
-- `class _Verdict` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 197)
-- `_string_leaves(value: Any)` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 203)
-- `_output(text: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 214)
-- `class _Certifier` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 221)
-- `_payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 457) — The request a certified write was sent, from its one producing call's kept prompt (EP2's ``exact``); else ``missing``: no historical request is rebuilt from today's content.
-- `_proven_dependencies(verdict: _Verdict, evidence: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 469) — For a certified write, one node per item and topic it read, whose revision is the certified row itself: a copy of it inherits those revisions as it inherits an at-tag capture's (``input_capture.capture_context``).
+- `_envelope(prompt: str, title: str) -> tuple[list[str], dict[str, Any]] | None` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 51) — The producer's header lines and JSON body, or None when the prompt is not that producer's structure.
+- `_context(payload: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 65)
+- `_dicts(value: Any)` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 70)
+- `_one_title(record: WriteRecord, title: Any) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 80) — A title field with no id beside it: it names the write's topic only when the write names exactly one.
+- `_one_question(record: WriteRecord, question: Any) -> dict[str, list[Mapping[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 89) — A question field with no attempt beside it: it is the question of the write's answer only when it read one.
+- `_diagnosis_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 102)
+- `_diagnosis_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[Mapping[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 113)
+- `_reader_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 124)
+- `_reader_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[Mapping[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 129)
+- `_draft_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 133)
+- `_draft_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[Mapping[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 138)
+- `_diagnosis_owners(connection: Any, record_id: str) -> tuple[set[str], list[str]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 143)
+- `_gap_owners(column: str) -> Callable[[Any, str], tuple[set[str], list[str]]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 154)
+- `_space_collapsed(value: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 163)
+- `class _Producer` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 168)
+- `class _Verdict` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 199)
+- `_output(text: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 205)
+- `class _Certifier` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 212)
+- `_payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 453) — The request a certified write was sent, from its one producing call's kept prompt (EP2's ``exact``); else ``missing``: no historical request is rebuilt from today's content.
+- `_proven_dependencies(verdict: _Verdict, evidence: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 465) — For a certified write, one node per item and topic it read, whose revision is the certified row itself: a copy of it inherits those revisions as it inherits an at-tag capture's (``input_capture.capture_context``).
 
 ## Who imports or calls it
 
@@ -123,7 +122,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_capture_tag_activation.py](../../../../../../../tests/test_capture_tag_activation.py) — direct import
-  - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
+  - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
 - [tests/test_input_capture_store.py](../../../../../../../tests/test_input_capture_store.py) — direct import
   - `test_legacy_reconstruction_preserves_evidence_and_every_union_contribution`
 - [tests/test_legacy_capture_certification.py](../../../../../../../tests/test_legacy_capture_certification.py) — direct import

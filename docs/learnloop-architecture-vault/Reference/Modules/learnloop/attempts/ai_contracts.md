@@ -111,8 +111,8 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `GRADING_PROMPT_VERSION`, `GradingProposal`
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `ClarificationRequest`, `CriterionEvidence`, `DiscriminationProfileMatch`, `ErrorAttribution`, `ErrorHuntReport`, `ExercisedFacetObservation`, `FacetContrast`, `FirstDivergence`, `GradingContext`, `GradingProposal`, `RepairSuggestion`, `RepairVerificationRequest`, `RepairedTrace`; statically calls `ErrorAttribution`, `GradingProposal`, `RepairSuggestion`, `RepairedTrace`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `CriterionEvidence`, `GradingContext`, `GradingProposal`, `StuckGradingProposal`, `grading_prompt`; statically calls `CriterionEvidence`, `GradingContext`, `GradingProposal`, `grading_prompt`
-- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `ClarificationRequest`, `CriterionEvidence`, `DiscriminationProfileMatch`, `ErrorHuntReport`, `ExercisedFacetObservation`
-- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `GradingProposal`, `grading_prompt`, `grading_prompt_version`; statically calls `grading_prompt`, `grading_prompt_version`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `ClarificationRequest`, `CriterionEvidence`, `DiscriminationProfileMatch`, `ErrorHuntReport`, `ExercisedFacetObservation`, `grading_prompt`, `grading_prompt_version`; statically calls `grading_prompt`, `grading_prompt_version`
+- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `GradingProposal`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `GRADING_PROMPT_VERSION`
 - [[Reference/Modules/learnloop/diagnosis/ai_contracts|learnloop.diagnosis.ai_contracts]] — imports `GRADING_PROMPT_VERSION`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] — imports `GRADING_PROMPT_VERSION`, `GradingContext`, `GradingProposal`
@@ -143,7 +143,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]], [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]], [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] and 9 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]], [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]], [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]], [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] and 9 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

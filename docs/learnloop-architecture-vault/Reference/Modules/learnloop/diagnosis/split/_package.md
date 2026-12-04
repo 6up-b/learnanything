@@ -66,8 +66,8 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] | [[Reference/Modules/learnloop/diagnosis/split/capture#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
 | [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] | [[Reference/Modules/learnloop/diagnosis/split/card#^module-purpose|purpose]] | `ACTIVE` | 3 | 4 |
 | [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] | [[Reference/Modules/learnloop/diagnosis/split/context#^module-purpose|purpose]] | `ACTIVE` | 9 | 15 |
-| [[Reference/Modules/learnloop/diagnosis/split/contract|learnloop.diagnosis.split.contract]] | [[Reference/Modules/learnloop/diagnosis/split/contract#^module-purpose|purpose]] | `ACTIVE` | 6 | 10 |
-| [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]] | [[Reference/Modules/learnloop/diagnosis/split/diagnoser#^module-purpose|purpose]] | `ACTIVE` | 4 | 3 |
+| [[Reference/Modules/learnloop/diagnosis/split/contract|learnloop.diagnosis.split.contract]] | [[Reference/Modules/learnloop/diagnosis/split/contract#^module-purpose|purpose]] | `ACTIVE` | 5 | 10 |
+| [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]] | [[Reference/Modules/learnloop/diagnosis/split/diagnoser#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
 | [[Reference/Modules/learnloop/diagnosis/split/embeddings|learnloop.diagnosis.split.embeddings]] | [[Reference/Modules/learnloop/diagnosis/split/embeddings#^module-purpose|purpose]] | `ACTIVE` | 8 | 4 |
 | [[Reference/Modules/learnloop/diagnosis/split/figure_trace|learnloop.diagnosis.split.figure_trace]] | [[Reference/Modules/learnloop/diagnosis/split/figure_trace#^module-purpose|purpose]] | `ACTIVE` | 3 | 2 |
 | [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] | [[Reference/Modules/learnloop/diagnosis/split/history#^module-purpose|purpose]] | `ACTIVE` | 10 | 18 |
@@ -88,8 +88,8 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 22 static module edges
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 17 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 20 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 19 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 16 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 16 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 15 static module edges
@@ -124,8 +124,8 @@ This diagram compresses package-level static imports; edge labels are distinct m
 flowchart LR
     center["learnloop.diagnosis.split"]
     n_learnloop["learnloop"]
-    n_learnloop_diagnosis_offline_review["learnloop.diagnosis.offline_review"]
     n_learnloop_ai["learnloop.ai"]
+    n_learnloop_diagnosis_offline_review["learnloop.diagnosis.offline_review"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_attempts["learnloop.attempts"]
@@ -134,10 +134,10 @@ flowchart LR
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop -->|2| center
-    center -->|22| n_learnloop
+    center -->|20| n_learnloop
+    center -->|19| n_learnloop_ai
     n_learnloop_diagnosis_offline_review -->|13| center
     center -->|6| n_learnloop_diagnosis_offline_review
-    center -->|17| n_learnloop_ai
     center -->|16| n_learnloop_db
     center -->|16| n_learnloop_db_stores
     center -->|15| n_learnloop_attempts

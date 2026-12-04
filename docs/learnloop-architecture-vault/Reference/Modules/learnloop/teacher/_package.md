@@ -68,7 +68,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] | [[Reference/Modules/learnloop/teacher/actions#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] | [[Reference/Modules/learnloop/teacher/brief#^module-purpose|purpose]] | `ACTIVE` | 8 | 12 |
 | [[Reference/Modules/learnloop/teacher/carried|learnloop.teacher.carried]] | [[Reference/Modules/learnloop/teacher/carried#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] | [[Reference/Modules/learnloop/teacher/checks#^module-purpose|purpose]] | `ACTIVE` | 2 | 7 |
+| [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] | [[Reference/Modules/learnloop/teacher/checks#^module-purpose|purpose]] | `ACTIVE` | 2 | 8 |
 | [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] | [[Reference/Modules/learnloop/teacher/compaction#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]] | [[Reference/Modules/learnloop/teacher/contracts#^module-purpose|purpose]] | `ACTIVE` | 8 | 8 |
 | [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] | [[Reference/Modules/learnloop/teacher/delayed#^module-purpose|purpose]] | `ACTIVE` | 2 | 4 |
@@ -94,9 +94,9 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 30 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 20 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 15 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 13 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 12 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 11 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 6 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 5 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 4 static module edges
@@ -132,9 +132,9 @@ flowchart LR
     center["learnloop.teacher"]
     n_learnloop["learnloop"]
     n_learnloop_db_stores["learnloop.db.stores"]
+    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
     n_learnloop_ai["learnloop.ai"]
-    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_figures["learnloop.figures"]
     n_learnloop_learner["learnloop.learner"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
@@ -142,9 +142,9 @@ flowchart LR
     n_learnloop_scheduling["learnloop.scheduling"]
     center -->|30| n_learnloop
     center -->|20| n_learnloop_db_stores
+    center -->|15| n_learnloop_attempts
     center -->|13| n_learnloop_source_retrieval
     center -->|12| n_learnloop_ai
-    center -->|11| n_learnloop_attempts
     n_learnloop_figures -->|3| center
     center -->|4| n_learnloop_figures
     center -->|6| n_learnloop_learner

@@ -193,13 +193,13 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 101 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 98 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 59 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 58 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 25 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 26 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 23 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 23 static module edges
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 18 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 21 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 18 static module edges
 - [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 11 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 9 static module edges
@@ -273,11 +273,11 @@ flowchart LR
     n_learnloop_daily_plan["learnloop.daily_plan"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_followup_run["learnloop.followup_run"]
-    center -->|101| n_learnloop
+    center -->|98| n_learnloop
     center -->|59| n_learnloop_vault
     center -->|58| n_learnloop_db
     n_learnloop_attempts -->|22| center
-    center -->|25| n_learnloop_attempts
+    center -->|26| n_learnloop_attempts
     n_learnloop_sidecar_handlers -->|33| center
     n_learnloop_substrate -->|5| center
     center -->|23| n_learnloop_substrate

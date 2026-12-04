@@ -160,6 +160,7 @@ Database triggers:
 - `src/learnloop/attempts/coldness_receipt.py`
 - `src/learnloop/attempts/grade_resolution.py`
 - `src/learnloop/attempts/input_capture.py`
+- `src/learnloop/attempts/paid_grades.py`
 - `src/learnloop/attempts/regrade.py`
 - `src/learnloop/attempts/replay_reading.py`
 - `src/learnloop/cli/app.py`
@@ -173,7 +174,6 @@ Database triggers:
 - `src/learnloop/diagnosis/probe_episodes.py`
 - `src/learnloop/diagnosis/probe_evidence.py`
 - `src/learnloop/diagnosis/split/live.py`
-- `src/learnloop/learner/assessment_contracts.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

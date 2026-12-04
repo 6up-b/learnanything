@@ -204,6 +204,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `fit_presented_prompt`, `method_instruction`; statically calls `fit_presented_prompt`, `method_instruction`
 - [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]] — imports `method_phrase`, `method_targets`, `required_method_problems`; statically calls `method_phrase`, `method_targets`, `required_method_problems`
 - [[Reference/Modules/learnloop/ops/pf_publish|learnloop.ops.pf_publish]] — imports `inherit_required_method`; statically calls `inherit_required_method`
+- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `presented_prompt`
 - [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]] — imports `fit_presented_prompt`; statically calls `fit_presented_prompt`
 - [[Reference/Modules/learnloop/practice_index/evaluation|learnloop.practice_index.evaluation]] — imports `fit_presented_prompt`; statically calls `fit_presented_prompt`
 - [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] — imports `fit_presented_prompt`, `presented_prompt`; statically calls `fit_presented_prompt`, `presented_prompt`
@@ -239,7 +240,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]], [[Reference/Modules/learnloop/content/authoring/ai_contracts|learnloop.content.authoring.ai_contracts]], [[Reference/Modules/learnloop/content/authoring/exercise_authoring|learnloop.content.authoring.exercise_authoring]], [[Reference/Modules/learnloop/content/authoring/pf_contracts|learnloop.content.authoring.pf_contracts]], [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] and 44 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]], [[Reference/Modules/learnloop/content/authoring/ai_contracts|learnloop.content.authoring.ai_contracts]], [[Reference/Modules/learnloop/content/authoring/exercise_authoring|learnloop.content.authoring.exercise_authoring]], [[Reference/Modules/learnloop/content/authoring/pf_contracts|learnloop.content.authoring.pf_contracts]], [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] and 45 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -250,6 +251,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_method_explicit_question_records_the_contract_it_was_presented_with`
 - [tests/test_grading_hardcases.py](../../../../../../tests/test_grading_hardcases.py) — direct import
   - `test_cell_5_pairs_each_required_method_with_the_same_mathematics_without_one`
+- [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
+  - `test_a_contract_revision_is_established_only_by_every_field_it_retains_shown_whole`
 - [tests/test_method_explicit_landing.py](../../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_answered_question_is_the_pair_answered_prompt_renders`
 - [tests/test_method_phrasing_report.py](../../../../../../tests/test_method_phrasing_report.py) — direct import

@@ -72,7 +72,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `readable(self) -> bool` (line 383; public) — Complete, every input an id, and at least one input.
 - `no_write_provenance(_connection: Any, _kind: str, _record_id: str) -> None` ([source](../../../../../src/learnloop/learner_context.py), line 414) — No record for any text: the narrow rule (the kill switch's state).
 - `recorded_write_provenance(connection: Any, kind: str, record_id: str, *, capture_only: bool=False) -> WriteProvenance | None` ([source](../../../../../src/learnloop/learner_context.py), line 420) — THE source: the records writers keep (``db.stores.write_provenance``), every row for the text joined (each writer of a text recorded what it read).
-- `captured_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None` ([source](../../../../../src/learnloop/learner_context.py), line 452) — The source from the capture tag on: what a text's writer captured before it called the model (``learnloop.input_capture``), never the inline record a writer computed afterwards from rows that may have changed since it read them (the shown title of F2, the regraded C4 child of F3…
+- `captured_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None` ([source](../../../../../src/learnloop/learner_context.py), line 452) — The source from the capture tag on: what a text's writer captured before it called the model (``learnloop.ai.input_capture``), never the inline record a writer computed afterwards from rows that may have changed since it read them (the shown title of F2, the regraded C4 child of…
 - `default_provenance(vault: Any) -> ProvenanceSource` ([source](../../../../../src/learnloop/learner_context.py), line 461) — The vault's source.
 - `lo_alias(lo_id: str, key: bytes | None=None) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 497) — The opaque id that stands for a generated topic while its name is withheld: a keyed digest (HMAC-SHA256 with the vault's alias key), stable for one key, accepted back as a named id (:func:`resolve_scope`; the raw id is not).
 - `group_alias(group_key: str, key: bytes | None=None) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 507) — A recurrence group's key as shown: a keyed digest of the stored key (itself a digest of the root's statement, which a client that guessed the statement could recompute: Q13).
@@ -239,6 +239,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]] — imports `primed_only`; calls `primed_only`
 - [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `submitted_facts`; calls `submitted_facts`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
@@ -247,7 +248,6 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `stored_record`, `text_sha256`; calls `stored_record`, `text_sha256`
 - [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] — imports `plain_summary`; calls `plain_summary`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `DONE`, `diagnosis_status`; calls `diagnosis_status`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `ANSWER_UNRECORDED`, `PINS_UNREADABLE`, `PROTECTION_UNKNOWN`, `PastWork`, `QUESTION_UNRECORDED`, `SNAPSHOT_UNSETTLED`, `STEM_UNRECORDED`, `WITHHELD_COLD`, `WITHHELD_EXAM`, `WITHHELD_PROBE`, `WITHHELD_RESERVED`, `WITHHELD_SOLUTION_OPEN`, `WITHHELD_UNKNOWN_ITEM`, `WITHHELD_UNREADABLE`, `Withheld`, `attempt_result`, `hypothesis_answers`, `past_work_text`, `protection_issues`, `statement_text`, `withheld_items`; calls `PastWork`, `attempt_result`, `hypothesis_answers`, `past_work_text`, `statement_text`, `withheld_items`
 - [[Reference/Modules/learnloop/params/fitted_params|learnloop.params.fitted_params]] — imports `resolve_fsrs_weights`; calls `resolve_fsrs_weights`
 - [[Reference/Modules/learnloop/scheduling/fsrs|learnloop.scheduling.fsrs]] — imports `retrievability`; calls `retrievability`

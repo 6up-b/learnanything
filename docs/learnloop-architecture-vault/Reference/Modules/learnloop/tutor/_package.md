@@ -67,9 +67,9 @@ For system intent, use [[Learning System]], [[AI Architecture]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 15 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 14 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 14 static module edges
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 12 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 11 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 9 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 8 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 4 static module edges
@@ -129,10 +129,10 @@ flowchart LR
     n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_reader["learnloop.reader"]
     n_learnloop -->|1| center
-    center -->|15| n_learnloop
+    center -->|14| n_learnloop
     n_learnloop_sidecar_handlers -->|15| center
     center -->|14| n_learnloop_vault
-    center -->|12| n_learnloop_ai
+    center -->|11| n_learnloop_ai
     n_learnloop_learner -->|1| center
     center -->|9| n_learnloop_learner
     center -->|8| n_learnloop_db

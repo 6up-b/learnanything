@@ -183,6 +183,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mcp_world.py](../../../../../../../tests/mcp_world.py) — direct import
 - [tests/test_followups_nov2_note_gap_unlinked.py](../../../../../../../tests/test_followups_nov2_note_gap_unlinked.py) — direct import
   - `test_unlinked_is_never_a_learners_manual_reversal`
+- [tests/test_gap_capture_publication.py](../../../../../../../tests/test_gap_capture_publication.py) — direct import
+  - `test_lost_gap_lease_cannot_publish_candidate`
 - [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — direct import
   - `test_draft_capture_precedes_dispatch_and_is_reused_for_publication`
   - `test_stale_partial_draft_is_repaired_without_orphaning_files`

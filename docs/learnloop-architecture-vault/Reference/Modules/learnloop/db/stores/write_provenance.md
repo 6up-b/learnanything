@@ -48,71 +48,50 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py) |
-| Source lines | 942 |
+| Source lines | 711 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `text_sha256(text: Any) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 93) — The hash a record keeps of the text it covers (exactly as stored).
-- `source_ref(ref: Any) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 120) — A source ref as a record keeps it: where its text lies (extraction, spans, locator, revision, source), from a mapping or a vault model.
-- `class Inputs` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 145) — What a writer read (see the module doc).
-  - `of(cls, *, answers: Mapping[str, Any] | Iterable[tuple[str, Any]]=(), items: Iterable[Any]=(), solution_items: Iterable[Any]=(), topics: Iterable[Any]=(), sources: Iterable[Any]=(), questions: Mapping[str, Any] | Iterable[tuple[str, Any]]=()) -> Inputs` (line 158; public)
-  - `union(self, other: Inputs) -> Inputs` (line 191; public)
-  - `empty(self) -> bool` (line 209; public)
-  - `as_json(self) -> dict[str, Any]` (line 213; public)
-  - `from_json(cls, value: Any) -> Inputs` (line 224; public)
-- `class WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 239) — A writer's closed record: its inputs, whether it could account for everything it read (``complete``; ``missing`` names what it could not), and the derived texts whose records were folded in (``derived_from``).
-  - `incomplete(cls, reason: str, *, inputs: Inputs | None=None) -> WriteRecord` (line 250; public)
-  - `join(self, *others: WriteRecord) -> WriteRecord` (line 253; public)
-  - `with_inputs(self, inputs: Inputs) -> WriteRecord` (line 264; public)
-  - `as_json(self) -> dict[str, Any]` (line 267; public) — A JSON form (a job's progress keeps a record across retries).
-  - `from_json(cls, value: Any) -> WriteRecord` (line 274; public)
-  - `as_row(self) -> dict[str, Any]` (line 288; public)
-- `class StoredRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 298) — A text's provenance as stored: the union of every row written for it, and the hash of the text the LATEST row covers.
-- `class CaptureIntegrityError(RuntimeError)` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 308) — Recorded evidence is missing or inconsistent; only a live repair may replace it.
-- `class ProvenanceWriteInReplay(CaptureIntegrityError)` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 312) — A rebuild at the capture tag reached a write of input provenance: replay reproduces what live recorded and never records a model input itself, so the missing record needs a live repair, not a backfill.
-- `no_provenance_writes(active: bool=True) -> Iterator[None]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 321) — Refuse every text-write record and input capture while this is open (an ordinary rebuild at the capture tag).
-- `refuse_provenance_write_in_replay(what: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 332)
-- `class CapturedWriteRecord(WriteRecord)` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 338) — A live producer's reference and ownership check, consumed at insertion.
-- `carry_captures(connection: Any, kind: str, record_id: str, record: WriteRecord) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 345) — Carry exact source references when every origin row has frozen evidence (its own capture, or the one the capture tag's activation froze for a historical row: ``input_captures.origin_selections``).
-- `record_text_write(connection: Any, *, kind: str, record_id: str, text: Any, writer: str, record: WriteRecord, capture_id: str | None=None, capture_selection: list[dict[str, Any]] | None=None, created_at: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 359) — Append one record for one text write, on the writer's own connection (so it commits, or rolls back, with the text).
-- `stored_record(connection: Any, kind: str, record_id: str, *, capture_only: bool=False) -> StoredRecord | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 429) — The union of every row written for one text, or None when none was.
-- `attempt_items(connection: Any, attempt_ids: Iterable[Any]) -> dict[str, tuple[str | None, str | None]]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 468) — ``{attempt: (practice item, learning object)}`` for the attempts on record.
-- `pinned_contract_ids(connection: Any, items: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 483) — ``{attempt: contract version}`` for the attempts (``{attempt: item}``) graded against exactly one assessment contract of their own item: the only affirmative record of the revision an answer was graded against (``learner_protection.pinned_contracts`` reads the same rule).
-- `answer_inputs(connection: Any, attempt_ids: Iterable[Any], *, solution: bool=False) -> Inputs` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 514) — The inputs of reading these answers: each answer under its pinned contract (``None`` without one), its item (named whether or not its question was read, so its keys filter the text), its topic, and with ``solution`` the item's rubric and reference solution.
-- `grading_inputs(connection: Any, attempt_id: str, *, shown_history: Iterable[Any]=()) -> Inputs` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 564) — What one grading read: the answer under its contract, its item's question, rubric and reference solution, its topic, and the prior answers it was shown (C4).
-- `grading_in_progress(attempt_id: str, *, shown_history: Iterable[Any]=()) -> Iterator[None]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 582) — Declare the grading of ``attempt_id`` the caller is writing (with the C4 history its grader was shown) for the length of its transaction.
-- `grading_record(connection: Any, attempt_id: str) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 595) — What the grader(s) of ``attempt_id`` read, for a text written from their output: the grading being written now (:func:`grading_in_progress`) and the recorded gradings (every grading since migration 205 records one in its own transaction), else what the grading's own ledger estab…
-- `record_grading(connection: Any, *, attempt_id: str, writer: str, shown_history: Iterable[Any]=(), clock: Clock | None=None, capture_id: str | None=None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 627) — Record one grading of ``attempt_id`` in the grading's own transaction (call it on that transaction's connection, after the grade is written so its contract is pinned).
-- `grading_mark(identity: Mapping[str, Iterable[Any]] | None=None) -> str` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 662) — The identity of one attempt's grading as a reader saw it (``{part: values}``, :data:`_IDENTITY`); no rows at all is the ungraded mark.
-- `grading_marks(connection: Any, attempt_ids: Iterable[Any] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 672) — ``{attempt: grading_mark}`` as they stand now: for ``attempt_ids`` (every one, the ungraded mark when it has no grading), or with None for every attempt that has any grading row.
-- `read_snapshot(connection: Any) -> Iterator[Any]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 697) — One read transaction across the block, so every read in it sees one state of the database (codex re-review F3: a grading's payload and its identity are read together).
-- `attempt_statement_refs(connection: Any, attempt_id: str, *, diagnosis_id: str | None=None, every_diagnosis: bool=False) -> tuple[Ref, ...]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 719) — Where an attempt's error-event causes were written: its grading, and the diagnosis whose causal view lies over them (``diagnosis_id``), or with ``every_diagnosis`` every completed live diagnosis of the attempt (an unresolved-cause factor's candidate set was drawn from whichever…
-- `closure(connection: Any, refs: Iterable[Ref], *, texts: Mapping[Ref, Any] | None=None) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 740) — The joined records of the derived texts in ``refs`` (a writer that read them folds this into its own record).
-- `fold_topic_records(connection: Any, record: WriteRecord, *, titles: Mapping[str, Iterable[Any]] | None=None) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 768) — ``record`` with the record of every topic it names that has one of its own folded in (a generated topic: its name was drafted, so a text that read it read what it was drafted from).
-- `record_error_event_lineage(connection: Any, *, attempt_id: str, replaced: Iterable[Any], reminted: Iterable[Any], clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 825) — Record what a regrade did to ``attempt_id``'s error events (Q9): every event it retired (one of the attempt's events before the regrade that is gone after it) is replaced by each event it minted, or, when it minted none (codex review F4: the regrade found no error), by nothing:…
-- `replaced_error_event_attempts(connection: Any) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 853) — ``{retired error-event id: its attempt}`` for every event a regrade retired, re-minted or not (Q9): a belief listing one still names its answer.
-- `retired_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 864) — The listed ids a regrade retired with no replacement: the answer they belonged to has no error now (codex review F4).
-- `current_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> dict[str, tuple[str, ...]]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 880) — ``{listed id: the error events it stands for now}``: an event still on record stands for itself; a replaced one for the events that replaced it, followed through every later regrade (Q9).
+- `text_sha256(text: Any) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 107) — The hash a record keeps of the text it covers (exactly as stored).
+- `carry_captures(connection: Any, kind: str, record_id: str, record: WriteRecord) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 125) — Carry exact source references when every origin row has frozen evidence (its own capture, or the one the capture tag's activation froze for a historical row: ``input_captures.origin_selections``).
+- `record_text_write(connection: Any, *, kind: str, record_id: str, text: Any, writer: str, record: WriteRecord, capture_id: str | None=None, capture_selection: list[dict[str, Any]] | None=None, created_at: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 139) — Append one record for one text write, on the writer's own connection (so it commits, or rolls back, with the text).
+- `stored_record(connection: Any, kind: str, record_id: str, *, capture_only: bool=False) -> StoredRecord | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 198) — The union of every row written for one text, or None when none was.
+- `attempt_items(connection: Any, attempt_ids: Iterable[Any]) -> dict[str, tuple[str | None, str | None]]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 237) — ``{attempt: (practice item, learning object)}`` for the attempts on record.
+- `pinned_contract_ids(connection: Any, items: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 252) — ``{attempt: contract version}`` for the attempts (``{attempt: item}``) graded against exactly one assessment contract of their own item: the only affirmative record of the revision an answer was graded against (``learner_protection.pinned_contracts`` reads the same rule).
+- `answer_inputs(connection: Any, attempt_ids: Iterable[Any], *, solution: bool=False) -> Inputs` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 283) — The inputs of reading these answers: each answer under its pinned contract (``None`` without one), its item (named whether or not its question was read, so its keys filter the text), its topic, and with ``solution`` the item's rubric and reference solution.
+- `grading_inputs(connection: Any, attempt_id: str, *, shown_history: Iterable[Any]=()) -> Inputs` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 333) — What one grading read: the answer under its contract, its item's question, rubric and reference solution, its topic, and the prior answers it was shown (C4).
+- `grading_in_progress(attempt_id: str, *, shown_history: Iterable[Any]=()) -> Iterator[None]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 351) — Declare the grading of ``attempt_id`` the caller is writing (with the C4 history its grader was shown) for the length of its transaction.
+- `grading_record(connection: Any, attempt_id: str) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 364) — What the grader(s) of ``attempt_id`` read, for a text written from their output: the grading being written now (:func:`grading_in_progress`) and the recorded gradings (every grading since migration 205 records one in its own transaction), else what the grading's own ledger estab…
+- `record_grading(connection: Any, *, attempt_id: str, writer: str, shown_history: Iterable[Any]=(), clock: Clock | None=None, capture_id: str | None=None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 396) — Record one grading of ``attempt_id`` in the grading's own transaction (call it on that transaction's connection, after the grade is written so its contract is pinned).
+- `grading_mark(identity: Mapping[str, Iterable[Any]] | None=None) -> str` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 431) — The identity of one attempt's grading as a reader saw it (``{part: values}``, :data:`_IDENTITY`); no rows at all is the ungraded mark.
+- `grading_marks(connection: Any, attempt_ids: Iterable[Any] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 441) — ``{attempt: grading_mark}`` as they stand now: for ``attempt_ids`` (every one, the ungraded mark when it has no grading), or with None for every attempt that has any grading row.
+- `read_snapshot(connection: Any) -> Iterator[Any]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 466) — One read transaction across the block, so every read in it sees one state of the database (codex re-review F3: a grading's payload and its identity are read together).
+- `attempt_statement_refs(connection: Any, attempt_id: str, *, diagnosis_id: str | None=None, every_diagnosis: bool=False) -> tuple[Ref, ...]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 488) — Where an attempt's error-event causes were written: its grading, and the diagnosis whose causal view lies over them (``diagnosis_id``), or with ``every_diagnosis`` every completed live diagnosis of the attempt (an unresolved-cause factor's candidate set was drawn from whichever…
+- `closure(connection: Any, refs: Iterable[Ref], *, texts: Mapping[Ref, Any] | None=None) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 509) — The joined records of the derived texts in ``refs`` (a writer that read them folds this into its own record).
+- `fold_topic_records(connection: Any, record: WriteRecord, *, titles: Mapping[str, Iterable[Any]] | None=None) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 537) — ``record`` with the record of every topic it names that has one of its own folded in (a generated topic: its name was drafted, so a text that read it read what it was drafted from).
+- `record_error_event_lineage(connection: Any, *, attempt_id: str, replaced: Iterable[Any], reminted: Iterable[Any], clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 594) — Record what a regrade did to ``attempt_id``'s error events (Q9): every event it retired (one of the attempt's events before the regrade that is gone after it) is replaced by each event it minted, or, when it minted none (codex review F4: the regrade found no error), by nothing:…
+- `replaced_error_event_attempts(connection: Any) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 622) — ``{retired error-event id: its attempt}`` for every event a regrade retired, re-minted or not (Q9): a belief listing one still names its answer.
+- `retired_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 633) — The listed ids a regrade retired with no replacement: the answer they belonged to has no error now (codex review F4).
+- `current_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> dict[str, tuple[str, ...]]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 649) — ``{listed id: the error events it stands for now}``: an event still on record stands for itself; a replaced one for the events that replaced it, followed through every later regrade (Q9).
 
 ### Module constants
 
-- `PROVENANCE_VERSION` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 64)
-- `TEXT_KINDS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 67)
-- `GRADING` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 78)
-- `KINDS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 79)
-- `NO_RECORD` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 82)
-- `TEXT_CHANGED` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 83)
-- `GRADING_UNRECORDED` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 84)
-- `NAME_UNCOVERED` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 87)
-- `_CHUNK` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 90)
-- `_NO_PROVENANCE_WRITES` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 317)
-- `_COLUMNS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 415)
-- `_PENDING_GRADINGS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 578)
-- `_IDENTITY` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 649)
-- `UNIDENTIFIED_GRADING` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 659)
+- `PROVENANCE_VERSION` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 79)
+- `TEXT_KINDS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 82)
+- `GRADING` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 93)
+- `KINDS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 94)
+- `NO_RECORD` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 97)
+- `TEXT_CHANGED` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 98)
+- `GRADING_UNRECORDED` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 99)
+- `NAME_UNCOVERED` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 102)
+- `_CHUNK` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 104)
+- `_COLUMNS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 195)
+- `_PENDING_GRADINGS` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 347)
+- `_IDENTITY` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 418)
+- `UNIDENTIFIED_GRADING` ([src/learnloop/db/stores/write_provenance.py](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 428)
 
 ### Explicit exports
 
@@ -155,27 +134,24 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 101)
-- `_marks(values: Sequence[Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 107)
-- `_contracts(values: Iterable[Any]) -> tuple[str | None, ...]` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 111)
-- `_source_key(ref: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 116)
-- `_decode(row: Mapping[str, Any]) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 418)
-- `_has_model_grade(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 534)
-- `_c4_history(connection: Any, attempt_id: str) -> list[str] | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 546)
+- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 115)
+- `_marks(values: Sequence[Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 121)
+- `_has_model_grade(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 303)
+- `_c4_history(connection: Any, attempt_id: str) -> list[str] | None` ([source](../../../../../../../src/learnloop/db/stores/write_provenance.py), line 315)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `grading_in_progress`, `record_grading`; statically calls `grading_in_progress`, `record_grading`
-- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `Inputs`, `WriteRecord`, `answer_inputs`; statically calls `WriteRecord`, `answer_inputs`
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `WriteRecord`, `fold_topic_records`, `grading_marks`; statically calls `WriteRecord`, `fold_topic_records`, `grading_marks`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `grading_in_progress`; statically calls `grading_in_progress`
+- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `Inputs`, `WriteRecord`, `answer_inputs`, `record_grading`; statically calls `WriteRecord`, `answer_inputs`, `record_grading`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `grading_in_progress`, `record_error_event_lineage`, `record_grading`; statically calls `grading_in_progress`, `record_error_event_lineage`, `record_grading`
 - [[Reference/Modules/learnloop/confidence_events|learnloop.confidence_events]] — imports `read_snapshot`; statically calls `read_snapshot`
 - [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]] — imports `read_snapshot`; statically calls `read_snapshot`
 - [[Reference/Modules/learnloop/db/stores/causal|learnloop.db.stores.causal]] — imports `carry_captures`, `closure`, `record_text_write`, `stored_record`; statically calls `carry_captures`, `closure`, `record_text_write`, `stored_record`
 - [[Reference/Modules/learnloop/db/stores/content|learnloop.db.stores.content]] — imports `record_text_write`; statically calls `record_text_write`
-- [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `CaptureIntegrityError`, `Inputs`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`; statically calls `CaptureIntegrityError`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`
 - [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]] — imports `WriteRecord`, `_decode`; statically calls `_decode`
 - [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `pinned_contract_ids`; statically calls `pinned_contract_ids`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `attempt_statement_refs`, `closure`, `fold_topic_records`; statically calls `attempt_statement_refs`, `closure`, `fold_topic_records`
@@ -194,7 +170,6 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `read_snapshot`; statically calls `read_snapshot`
 - [[Reference/Modules/learnloop/figures/learner_state|learnloop.figures.learner_state]] — imports `Inputs`, `stored_record`; statically calls `Inputs`, `stored_record`
 - [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `Inputs`, `stored_record`, `text_sha256`; statically calls `Inputs`, `stored_record`, `text_sha256`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `WriteRecord`, `fold_topic_records`, `grading_marks`; statically calls `WriteRecord`, `fold_topic_records`, `grading_marks`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `read_snapshot`; statically calls `read_snapshot`
 - [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `stored_record`, `text_sha256`; statically calls `stored_record`, `text_sha256`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `pinned_contract_ids`; statically calls `pinned_contract_ids`
@@ -208,11 +183,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `CaptureIntegrityError`, `REFERENCE_VERSION`, `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`; calls `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`
+- [[Reference/Modules/learnloop/db/stores/provenance_records|learnloop.db.stores.provenance_records]] — imports `CaptureIntegrityError`, `CapturedWriteRecord`, `Inputs`, `ProvenanceWriteInReplay`, `Ref`, `StoredRecord`, `WriteRecord`, `_contracts`, `_decode`, `_source_key`, `no_provenance_writes`, `refuse_provenance_write_in_replay`, `source_ref`; calls `CapturedWriteRecord`, `Inputs`, `StoredRecord`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `contextvars`, `dataclasses`, `hashlib`, `json`, `typing`
+- Standard library: `__future__`, `collections`, `contextlib`, `contextvars`, `hashlib`, `json`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -222,7 +198,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]], [[Reference/Modules/learnloop/confidence_events|learnloop.confidence_events]], [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]] and 28 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]], [[Reference/Modules/learnloop/confidence_events|learnloop.confidence_events]] and 27 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -281,7 +257,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_answer_graded_against_another_items_contract_has_no_pinned_question`
 - [tests/test_legacy_capture_certification.py](../../../../../../../tests/test_legacy_capture_certification.py) — direct import
   - `test_a_c4_history_answer_is_never_certified_even_with_a_payload`
-  - `test_a_copy_is_certified_when_every_origin_is_and_its_words_are_in_that_origin_s_output`
+  - `test_a_copy_is_certified_only_when_its_words_are_a_proven_origin_s_own_text`
   - `test_a_grading_row_is_certified_by_its_own_evidence_rows_pin`
   - `test_a_learner_text_and_a_source_are_never_certified_by_origin_or_payload`
   - `test_a_write_its_one_producing_call_proves_is_certified`

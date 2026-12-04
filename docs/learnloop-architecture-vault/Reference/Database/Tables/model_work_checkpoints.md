@@ -21,12 +21,13 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/ai/execution.py"
   - "src/learnloop/ai/spend.py"
+  - "src/learnloop/attempts/paid_results.py"
   - "src/learnloop/content/facet_identity/judge.py"
   - "src/learnloop/content/pipeline/import_jobs.py"
   - "src/learnloop/daily_plan/router_teach_back.py"
-  - "src/learnloop/attempts/input_capture.py"
-  - "src/learnloop/cli/app.py"
   - "src/learnloop/db/stores/model_calls.py"
+  - "src/learnloop/field/classification.py"
+  - "src/learnloop/followup_run/contract_job.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -77,9 +78,11 @@ Indexes and uniqueness:
 
 ### Repository access surface
 
+- `Repository.checkpoints_under()`
 - `Repository.delete_checkpoint()`
 - `Repository.insert_checkpoint()`
 - `Repository.model_checkpoint()`
+- `Repository.update_checkpoint()`
 
 ### Direct SQL readers
 
@@ -94,8 +97,6 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/ai/execution.py`
-- `src/learnloop/attempts/input_capture.py`
-- `src/learnloop/cli/app.py`
 - `src/learnloop/daily_plan/router_teach_back.py`
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/field/classification.py`
@@ -106,13 +107,13 @@ Indexes and uniqueness:
 - `src/learnloop/source_retrieval/passage_cues.py`
 - `src/learnloop/teacher/checks.py`
 - `src/learnloop/teacher/service.py`
-- `src/learnloop/tutor/teach_back.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.
 
 ## Tests that define behavior
 
+- `tests/paid_result_helpers.py`
 - `tests/test_ad1_fix_round4.py`
 - `tests/test_ad1_fix_round5.py`
 - `tests/test_approach_maps.py`
@@ -132,7 +133,6 @@ Indexes and uniqueness:
 - `tests/test_practice_index_dossiers.py`
 - `tests/test_practice_index_find.py`
 - `tests/test_reader_rw3b_protection.py`
-- `tests/test_recurrence_benchmarks.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -179,6 +179,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_lost_gap_lease_cannot_publish_candidate`
 - [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — direct import
   - `test_lease_lost_during_draft_publishes_no_content_files`
+- [tests/test_gap_reader_capture.py](../../../../../../../tests/test_gap_reader_capture.py) — direct import
+  - `test_capture_checkpoint_cannot_be_transplanted_to_another_job`
+  - `test_checkpointed_reading_reuses_capture_after_title_changes`
+  - `test_stale_checkpoint_is_reread_as_a_recorded_live_repair`
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
   - `test_the_diagnosis_hypotheses_come_first_my_gap_first_then_the_learners_gaps`
 - [tests/test_learner_text_gaps.py](../../../../../../../tests/test_learner_text_gaps.py) — direct import

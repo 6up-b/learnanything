@@ -168,6 +168,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [[Reference/Modules/learnloop/ai/chatgpt_plan/routes|learnloop.ai.chatgpt_plan.routes]] — imports `plan_profiles`; calls `plan_profiles`
 - [[Reference/Modules/learnloop/ai/chatgpt_plan/session|learnloop.ai.chatgpt_plan.session]] — imports `PlanSession`; calls `PlanSession`
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `runtime_for_provider`; calls `runtime_for_provider`
 - [[Reference/Modules/learnloop/ai/runtime|learnloop.ai.runtime]] — imports `AIRuntimeReport`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `GradeChannelUnrecoverable`, `recover_grade_channel`; calls `recover_grade_channel`
@@ -195,7 +196,6 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/goals/goal_contracts|learnloop.goals.goal_contracts]] — imports `detect_contract_drift`; calls `detect_contract_drift`
 - [[Reference/Modules/learnloop/grading_epochs|learnloop.grading_epochs]] — imports `graded_more_than_once`; calls `graded_more_than_once`
 - [[Reference/Modules/learnloop/ingest/locators|learnloop.ingest.locators]] — imports `parse_block_span`; calls `parse_block_span`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/learner/calibration|learnloop.learner.calibration]] — imports `difficulty_miscalibration_flags`; calls `difficulty_miscalibration_flags`
 - [[Reference/Modules/learnloop/learner/capability_mapping|learnloop.learner.capability_mapping]] — imports `is_valid_capability`; calls `is_valid_capability`
 - [[Reference/Modules/learnloop/learner/contract_reachability|learnloop.learner.contract_reachability]] — imports `analyze_contract_reachability`; calls `analyze_contract_reachability`

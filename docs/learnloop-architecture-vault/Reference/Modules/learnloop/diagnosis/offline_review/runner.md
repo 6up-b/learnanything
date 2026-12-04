@@ -47,101 +47,105 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py) |
-| Source lines | 2097 |
+| Source lines | 2142 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReviewOptions` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 134)
-  - `__post_init__(self) -> None` (line 152; internal)
-  - `as_dict(self) -> dict[str, Any]` (line 160; public)
-  - `as_persisted(self) -> dict[str, Any]` (line 165; public) — Every field, the planted manifest included, for ``run.json``.
-  - `from_persisted(cls, payload: Mapping[str, Any]) -> 'ReviewOptions'` (line 171; public)
-  - `value_of(self, name: str) -> Any` (line 178; public) — A field, or ``settings.<field>``, by dotted name.
-- `class ReviewClients` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 187)
-- `route_profiles(vault: LoadedVault) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 206) — Each review route's configured provider, from config only (no client).
-- `resolve_review_clients(vault: LoadedVault) -> ReviewClients` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 233) — Ready clients for every review route; a missing one is a note, not an error.
-- `eligible_attempts(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 251) — Model-graded practice attempts with an error, an answer and a known item.
-- `data_check(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 301)
-- `select_sample(rows: Sequence[Mapping[str, Any]], size: int, seed: int) -> list[Mapping[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 315) — Stratified across LOs and time quartiles; deterministic for a seed.
-- `unavailable_arms(*, embedding_ready: bool, workspace_ready: bool) -> dict[str, str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 356) — Arms the routes cannot run, with the honest reason (§12.1).
-- `plan_review(vault: LoadedVault, repository: Repository, options: ReviewOptions, *, clients: ReviewClients | None=None, skip_arms: Mapping[str, str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 367) — Targets and a per-route call/token estimate.
-- `estimate_spend(plan: Mapping[str, Any], spend: ReviewSpend) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 501) — The plan's admission estimate per route; ``admissible`` false names why.
-- `class IncompatibleResume(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 560) — A resume would mix configurations within one run.
-  - `__init__(self, reasons: Sequence[str]) -> None` (line 563; internal)
-- `prompt_versions() -> dict[str, str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 568)
-- `vault_content_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 582) — What every grading and diagnosis context reads from the vault's files.
-- `decider_route_profile(vault: LoadedVault) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 602) — The Decider's settings a run prices and binds, from config only; None when links stay with the LLM.
-- `register_decider_route(spend: ReviewSpend, profile: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 624) — Price the Decider's route at its listed input price (no output allowance), as each request is.
-- `route_bindings(clients: ReviewClients, config: Any | None=None) -> dict[str, dict[str, Any] | None]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 638) — Per review route, the settings that change what its requests produce.
-- `run_binding(vault: LoadedVault, clients: ReviewClients) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 666)
-- `resume_options(persisted: Mapping[str, Any], options: ReviewOptions, explicit_options: Iterable[str] | None) -> ReviewOptions` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 675) — The run's persisted options; an explicit different value is refused.
-- `binding_mismatches(persisted: Mapping[str, Any] | None, current: Mapping[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 711) — Why ``current`` would mix with the run's recorded binding (empty = none).
-- `class ReviewRun` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 738) — One run directory: the scratch copy, its run row and the spend meter.
-  - `__init__(self, vault: LoadedVault, run_dir: Path, options: ReviewOptions, clients: ReviewClients, spend: ReviewSpend, *, progress: Callable[[str], None] | None=None) -> None` (line 741; internal)
-  - `plain_store(self) -> VaultHistoryStore` (line 763; public) — The scratch copy's history without blind overlays (loaded once).
-  - `open(self, source_sqlite: Path, *, binding: Mapping[str, Any] | None=None) -> None` (line 772; public)
-  - `_write(self) -> Iterator[sqlite3.Connection]` (line 840; internal)
-  - `_rows(self, table: str, *, order_by: str='rowid', **where: Any) -> list[dict[str, Any]]` (line 844; internal)
-  - `paid(self, route: str, purpose: str, *, stage: str, input_tokens: int, subject_id: str | None=None, arm: str | None=None, retry: bool=False) -> Iterator[None]` (line 852; public)
-  - `guard_for(self, route: str, *, stage: str, subject_id: str | None, arm: str | None) -> Callable[[str, int], Any]` (line 890; public)
-  - `stage_targets(self, plan: Mapping[str, Any]) -> None` (line 898; public)
-  - `_stage_done(self, name: str) -> bool` (line 923; internal)
-  - `_mark_stage(self, name: str) -> None` (line 927; internal)
-  - `stage_planted(self) -> None` (line 933; public)
-  - `_insert_case(self, case: PlantedCase) -> None` (line 941; internal) — Checkpoint one planted case (and its target) as soon as it exists.
-  - `_stage_planted(self) -> None` (line 977; internal)
-  - `planted_cases(self) -> dict[str, PlantedCase]` (line 1028; public)
-  - `target_answer(self, target: Mapping[str, Any], planted: Mapping[str, PlantedCase]) -> str` (line 1034; public)
-  - `blind_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, purpose: str, stage: str) -> dict[str, Any] | None` (line 1041; public) — Blind-grade one answer once; returns the validated record or None.
-  - `_grade_checkpoint(self, existing, attempt_id, purpose)` (line 1096; internal)
-  - `_diagnosis_checkpoint(self, done, target_id, arm)` (line 1126; internal)
-  - `_joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]` (line 1169; internal) — Today's C4 filter (same facet AND same surface family), as of the attempt.
-  - `joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str) -> tuple[GradingProposal | None, dict[str, Any] | None]` (line 1196; public) — Today's joint grader (C4 history, causal fields) on one answer.
-  - `real_store(self) -> VaultHistoryStore` (line 1262; public)
-  - `stage_grades(self) -> None` (line 1270; public)
-  - `_insert_diagnosis(self, target_id: str, arm: str, mode: str, *, status: str, proposal: Mapping[str, Any] | None, provider: str | None=None, model: str | None=None, prompt_version: str | None=None, outcome: DiagnosisOutcome | None=None, error: str | None=None) -> str` (line 1296; internal)
-  - `_retriever(self) -> EmbeddingHistoryRetriever | None` (line 1348; internal)
-  - `_sweep_store(self, case: PlantedCase, base: StaticHistoryStore, budget: int, real: VaultHistoryStore) -> StaticHistoryStore` (line 1358; internal) — Planted needles interleaved among real distractors sized to ``budget``.
-  - `stage_diagnoses(self) -> None` (line 1388; public)
-  - `_ledger_has(self, task: str, left_kind: str, left_id: str, pass_index: int, revision: str) -> bool` (line 1500; internal) — Whether this judgment pass ran on exactly these inputs (``revision``).
-  - `_judge_model(self) -> str` (line 1520; internal)
-  - `_links_tier1(self) -> bool` (line 1523; internal) — mvp-0.22 (Tier 1): the Decider judges pattern links, the LLM its fallback.
-  - `_append(self, connection: sqlite3.Connection, *, judge: str='llm', judge_model: str | None=None, **values: Any) -> None` (line 1528; internal)
-  - `_item_view(self, item: PracticeItem) -> dict[str, Any]` (line 1532; internal)
-  - `stage_judge(self) -> None` (line 1543; public)
-  - `_judge_links(self, target, rows, answer, item, planted, index) -> None` (line 1621; internal)
-  - `_judge_planted(self, target, rows, case: PlantedCase, item, answer, index) -> None` (line 1704; internal)
-  - `stage_probes(self) -> None` (line 1749; public)
-  - `_record_probe(self, probe: str, item: PracticeItem, *, status: str, known: float | None, maximum: float | None, blind_score: float | None, detail: Mapping[str, Any]) -> None` (line 1789; internal)
-  - `_persisted_draft(previous: Mapping[str, Any] | None, model: type) -> tuple[Any | None, str | None]` (line 1809; internal) — The draft and probe id of a drafted or grading-failed probe, for grading.
-  - `_generate(self, purpose: str, prompt: str, request: Callable[..., Any], subject: str, model: type) -> Any | None` (line 1819; internal)
-  - `_draft(self, probe: str, item: PracticeItem, previous: Mapping[str, Any] | None, model: type, purpose: str, prompt: Callable[[], str], request: Callable[[Any, str], Any], maximum: float, extra: Mapping[str, Any] | None=None) -> tuple[Any, str] | None` (line 1833; internal) — The probe's draft: a persisted one, else a new one checkpointed AT ONCE.
-  - `_probe_valid_alternative(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1866; internal)
-  - `_probe_synthetic(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1889; internal)
-  - `_probe_paraphrase(self, item: PracticeItem, target: Mapping[str, Any], original: Mapping[str, Any], previous: Mapping[str, Any] | None=None) -> None` (line 1915; internal)
-  - `finish(self, status: str) -> dict[str, Any]` (line 1935; public)
-- `run_review(vault: LoadedVault, *, source_sqlite: Path, run_dir: Path, options: ReviewOptions, clients: ReviewClients, caps: SpendCaps, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, progress: Callable[[str], None] | None=None, explicit_options: Iterable[str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 1960) — Run (or resume) every stage; returns the manifest and stage status.
+- `class ReviewOptions` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 137)
+  - `__post_init__(self) -> None` (line 155; internal)
+  - `as_dict(self) -> dict[str, Any]` (line 163; public)
+  - `as_persisted(self) -> dict[str, Any]` (line 168; public) — Every field, the planted manifest included, for ``run.json``.
+  - `from_persisted(cls, payload: Mapping[str, Any]) -> 'ReviewOptions'` (line 174; public)
+  - `value_of(self, name: str) -> Any` (line 181; public) — A field, or ``settings.<field>``, by dotted name.
+- `class ReviewClients` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 190)
+- `route_profiles(vault: LoadedVault) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 209) — Each review route's configured provider, from config only (no client).
+- `resolve_review_clients(vault: LoadedVault) -> ReviewClients` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 236) — Ready clients for every review route; a missing one is a note, not an error.
+- `eligible_attempts(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 254) — Model-graded practice attempts with an error, an answer and a known item.
+- `data_check(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 304)
+- `select_sample(rows: Sequence[Mapping[str, Any]], size: int, seed: int) -> list[Mapping[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 318) — Stratified across LOs and time quartiles; deterministic for a seed.
+- `unavailable_arms(*, embedding_ready: bool, workspace_ready: bool) -> dict[str, str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 359) — Arms the routes cannot run, with the honest reason (§12.1).
+- `plan_review(vault: LoadedVault, repository: Repository, options: ReviewOptions, *, clients: ReviewClients | None=None, skip_arms: Mapping[str, str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 370) — Targets and a per-route call/token estimate.
+- `estimate_spend(plan: Mapping[str, Any], spend: ReviewSpend) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 504) — The plan's admission estimate per route; ``admissible`` false names why.
+- `class IncompatibleResume(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 563) — A resume would mix configurations within one run.
+  - `__init__(self, reasons: Sequence[str]) -> None` (line 566; internal)
+- `prompt_versions() -> dict[str, str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 571)
+- `vault_content_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 585) — What every grading and diagnosis context reads from the vault's files.
+- `decider_route_profile(vault: LoadedVault) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 605) — The Decider's settings a run prices and binds, from config only; None when links stay with the LLM.
+- `register_decider_route(spend: ReviewSpend, profile: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 627) — Price the Decider's route at its listed input price (no output allowance), as each request is.
+- `route_bindings(clients: ReviewClients, config: Any | None=None) -> dict[str, dict[str, Any] | None]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 641) — Per review route, the settings that change what its requests produce.
+- `run_binding(vault: LoadedVault, clients: ReviewClients) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 669)
+- `resume_options(persisted: Mapping[str, Any], options: ReviewOptions, explicit_options: Iterable[str] | None) -> ReviewOptions` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 678) — The run's persisted options; an explicit different value is refused.
+- `binding_mismatches(persisted: Mapping[str, Any] | None, current: Mapping[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 714) — Why ``current`` would mix with the run's recorded binding (empty = none).
+- `class ReviewRun` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 741) — One run directory: the scratch copy, its run row and the spend meter.
+  - `__init__(self, vault: LoadedVault, run_dir: Path, options: ReviewOptions, clients: ReviewClients, spend: ReviewSpend, *, progress: Callable[[str], None] | None=None) -> None` (line 744; internal)
+  - `plain_store(self) -> VaultHistoryStore` (line 766; public) — The scratch copy's history without blind overlays (loaded once).
+  - `open(self, source_sqlite: Path, *, binding: Mapping[str, Any] | None=None) -> None` (line 775; public)
+  - `_write(self) -> Iterator[sqlite3.Connection]` (line 843; internal)
+  - `_rows(self, table: str, *, order_by: str='rowid', **where: Any) -> list[dict[str, Any]]` (line 847; internal)
+  - `paid(self, route: str, purpose: str, *, stage: str, input_tokens: int, subject_id: str | None=None, arm: str | None=None, retry: bool=False) -> Iterator[None]` (line 855; public)
+  - `guard_for(self, route: str, *, stage: str, subject_id: str | None, arm: str | None) -> Callable[[str, int], Any]` (line 893; public)
+  - `stage_targets(self, plan: Mapping[str, Any]) -> None` (line 901; public)
+  - `_stage_done(self, name: str) -> bool` (line 926; internal)
+  - `_mark_stage(self, name: str) -> None` (line 930; internal)
+  - `stage_planted(self) -> None` (line 936; public)
+  - `_insert_case(self, case: PlantedCase) -> None` (line 944; internal) — Checkpoint one planted case (and its target) as soon as it exists.
+  - `_stage_planted(self) -> None` (line 980; internal)
+  - `planted_cases(self) -> dict[str, PlantedCase]` (line 1031; public)
+  - `target_answer(self, target: Mapping[str, Any], planted: Mapping[str, PlantedCase]) -> str` (line 1037; public)
+  - `blind_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, purpose: str, stage: str) -> dict[str, Any] | None` (line 1044; public) — Blind-grade one answer once; returns the validated record or None.
+  - `_kept_grade(self, purpose: str, attempt_id: str, context: Any)` (line 1108; internal) — The answer's operation and, when a run's earlier pass paid for this request and did not write its row, the validated grade it kept (``learnloop.attempts.paid_results``).
+  - `_grade_request(self) -> dict[str, Any]` (line 1115; internal)
+  - `_validated_grade(self, paid: Any, validate: Any) -> Any` (line 1118; internal)
+  - `_keep_grade(self, op: Any, context: Any, proposal_json: dict[str, Any], captured: Any, attempt_id: str) -> None` (line 1125; internal)
+  - `_grade_checkpoint(self, existing, attempt_id, purpose)` (line 1131; internal)
+  - `_diagnosis_checkpoint(self, done, target_id, arm)` (line 1161; internal)
+  - `_joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]` (line 1204; internal) — Today's C4 filter (same facet AND same surface family), as of the attempt.
+  - `joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str) -> tuple[GradingProposal | None, dict[str, Any] | None]` (line 1231; public) — Today's joint grader (C4 history, causal fields) on one answer.
+  - `real_store(self) -> VaultHistoryStore` (line 1307; public)
+  - `stage_grades(self) -> None` (line 1315; public)
+  - `_insert_diagnosis(self, target_id: str, arm: str, mode: str, *, status: str, proposal: Mapping[str, Any] | None, provider: str | None=None, model: str | None=None, prompt_version: str | None=None, outcome: DiagnosisOutcome | None=None, error: str | None=None) -> str` (line 1341; internal)
+  - `_retriever(self) -> EmbeddingHistoryRetriever | None` (line 1393; internal)
+  - `_sweep_store(self, case: PlantedCase, base: StaticHistoryStore, budget: int, real: VaultHistoryStore) -> StaticHistoryStore` (line 1403; internal) — Planted needles interleaved among real distractors sized to ``budget``.
+  - `stage_diagnoses(self) -> None` (line 1433; public)
+  - `_ledger_has(self, task: str, left_kind: str, left_id: str, pass_index: int, revision: str) -> bool` (line 1545; internal) — Whether this judgment pass ran on exactly these inputs (``revision``).
+  - `_judge_model(self) -> str` (line 1565; internal)
+  - `_links_tier1(self) -> bool` (line 1568; internal) — mvp-0.22 (Tier 1): the Decider judges pattern links, the LLM its fallback.
+  - `_append(self, connection: sqlite3.Connection, *, judge: str='llm', judge_model: str | None=None, **values: Any) -> None` (line 1573; internal)
+  - `_item_view(self, item: PracticeItem) -> dict[str, Any]` (line 1577; internal)
+  - `stage_judge(self) -> None` (line 1588; public)
+  - `_judge_links(self, target, rows, answer, item, planted, index) -> None` (line 1666; internal)
+  - `_judge_planted(self, target, rows, case: PlantedCase, item, answer, index) -> None` (line 1749; internal)
+  - `stage_probes(self) -> None` (line 1794; public)
+  - `_record_probe(self, probe: str, item: PracticeItem, *, status: str, known: float | None, maximum: float | None, blind_score: float | None, detail: Mapping[str, Any]) -> None` (line 1834; internal)
+  - `_persisted_draft(previous: Mapping[str, Any] | None, model: type) -> tuple[Any | None, str | None]` (line 1854; internal) — The draft and probe id of a drafted or grading-failed probe, for grading.
+  - `_generate(self, purpose: str, prompt: str, request: Callable[..., Any], subject: str, model: type) -> Any | None` (line 1864; internal)
+  - `_draft(self, probe: str, item: PracticeItem, previous: Mapping[str, Any] | None, model: type, purpose: str, prompt: Callable[[], str], request: Callable[[Any, str], Any], maximum: float, extra: Mapping[str, Any] | None=None) -> tuple[Any, str] | None` (line 1878; internal) — The probe's draft: a persisted one, else a new one checkpointed AT ONCE.
+  - `_probe_valid_alternative(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1911; internal)
+  - `_probe_synthetic(self, item: PracticeItem, previous: Mapping[str, Any] | None=None) -> None` (line 1934; internal)
+  - `_probe_paraphrase(self, item: PracticeItem, target: Mapping[str, Any], original: Mapping[str, Any], previous: Mapping[str, Any] | None=None) -> None` (line 1960; internal)
+  - `finish(self, status: str) -> dict[str, Any]` (line 1980; public)
+- `run_review(vault: LoadedVault, *, source_sqlite: Path, run_dir: Path, options: ReviewOptions, clients: ReviewClients, caps: SpendCaps, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, progress: Callable[[str], None] | None=None, explicit_options: Iterable[str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 2005) — Run (or resume) every stage; returns the manifest and stage status.
 
 ### Module constants
 
-- `RUN_FILE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 114)
-- `STAGES_FILE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 115)
-- `SCRATCH_FILE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 116)
-- `REVIEW_VERSION` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 117)
-- `MAIN_ARMS` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 118)
-- `ARM_MODES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 119)
-- `DEFAULT_SWEEP_BUDGETS` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 120)
-- `MIN_SAMPLE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 121)
-- `_GRADED_SOURCES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 122)
-- `PROBE_SETTLED_STATUSES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 125)
-- `PROBE_DRAFT_STATUSES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 129)
-- `_JOINT_HISTORY_LIMIT` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 130)
-- `REVIEW_ROUTES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 196)
-- `_SUBSCRIPTION_PROFILE_TYPES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 203)
-- `DECIDER_ROUTE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 599)
+- `RUN_FILE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 117)
+- `STAGES_FILE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 118)
+- `SCRATCH_FILE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 119)
+- `REVIEW_VERSION` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 120)
+- `MAIN_ARMS` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 121)
+- `ARM_MODES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 122)
+- `DEFAULT_SWEEP_BUDGETS` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 123)
+- `MIN_SAMPLE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 124)
+- `_GRADED_SOURCES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 125)
+- `PROBE_SETTLED_STATUSES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 128)
+- `PROBE_DRAFT_STATUSES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 132)
+- `_JOINT_HISTORY_LIMIT` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 133)
+- `REVIEW_ROUTES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 199)
+- `_SUBSCRIPTION_PROFILE_TYPES` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 206)
+- `DECIDER_ROUTE` ([src/learnloop/diagnosis/offline_review/runner.py](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 602)
 
 ### Explicit exports
 
@@ -176,8 +180,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_placeholder_blind(item: PracticeItem, vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 343)
-- `_isolates(client: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 1955)
+- `_placeholder_blind(item: PracticeItem, vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 346)
+- `_isolates(client: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 2000)
 
 ## Who imports or calls it
 
@@ -197,15 +201,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInterrupted`, `AIProviderUnavailable`; calls `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `model_settings`; calls `model_settings`
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `module`; calls `enabled`
 - [[Reference/Modules/learnloop/ai/providers/decider|learnloop.ai.providers.decider]] — imports `resolved_decider_settings`; calls `resolved_decider_settings`
 - [[Reference/Modules/learnloop/ai/review_spend|learnloop.ai.review_spend]] — imports `RouteInfo`; calls `RouteInfo`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `provider_for_task`, `ready_client_for_task`; calls `provider_for_task`, `ready_client_for_task`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendCaps`, `SpendEstimate`, `SpendLimitExceeded`; calls `SpendEstimate`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `ISOLATED_TURN`, `READ_ONLY_WORKSPACE`
 - [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]] — imports `GRADING_PROMPT_VERSION`, `GradingProposal`, `grading_prompt`; calls `grading_prompt`
-- [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BLIND_GRADING_PROMPT_VERSION`, `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`; calls `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`
+- [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BLIND_GRADING_PROMPT_VERSION`, `BlindGradingProposal`, `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`; calls `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `GradingValidationError`, `build_grading_context`, `grading_context_hash`, `request_grading_proposal`, `resolved_rubric`, `validate_codex_grading_proposal`; calls `build_grading_context`, `grading_context_hash`, `request_grading_proposal`, `resolved_rubric`, `validate_codex_grading_proposal`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `capture_prompt`
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `grade_request`; calls `grade_request`
+- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `module`; calls `captured_request`, `find`, `keep`, `operation`, `revisions`
+- [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `module`; calls `published`, `reject`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/config/compat|learnloop.config.compat]] — imports `codex_profile_value`; calls `codex_profile_value`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
@@ -234,7 +242,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/diagnosis/split/settings|learnloop.diagnosis.split.settings]] — imports `DIAGNOSIS_PROMPT_VERSION`, `DiagnosisSettings`; calls `DiagnosisSettings`
 - [[Reference/Modules/learnloop/held_grades|learnloop.held_grades]] — imports `held_for_review_attempts`; calls `held_for_review_attempts`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `module`; calls `enabled`
 - [[Reference/Modules/learnloop/vault/hashes|learnloop.vault.hashes]] — imports `content_hash`; calls `content_hash`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`, `PracticeItem`
 - [[Reference/Modules/learnloop/vault/required_method|learnloop.vault.required_method]] — imports `presented_prompt`; calls `presented_prompt`
@@ -280,6 +287,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_offline_grade_checkpoint_carries_capture_without_changing_predecessor`
   - `test_offline_repair_audit_survives_failed_reread`
   - `test_unbound_offline_checkpoint_is_reread_and_repair_recorded`
+- [tests/test_paid_result_recovery.py](../../../../../../../tests/test_paid_result_recovery.py) — direct import
+  - `test_an_offline_review_grade_whose_row_was_not_written_is_restored_not_paid_again`
 - [tests/test_teacher_te0_fix_round2.py](../../../../../../../tests/test_teacher_te0_fix_round2.py) — direct import
   - `test_a_held_review_grade_reads_held_for_review_in_a_later_targets_history`
 - [tests/test_teacher_te0_review_fixes.py](../../../../../../../tests/test_teacher_te0_review_fixes.py) — direct import

@@ -93,8 +93,9 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `Capture`, `canonical`, `dependency_graph`, `digest`, `insert`, `pinned_payloads`, `require`, `resolve`; statically calls `canonical`, `dependency_graph`, `digest`, `insert`, `pinned_payloads`, `require`, `resolve`
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `CaptureIntegrityError`, `canonical`, `digest`, `require`; statically calls `CaptureIntegrityError`, `canonical`, `digest`, `require`
-- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `CaptureIntegrityError`
+- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `CaptureIntegrityError`, `require`; statically calls `CaptureIntegrityError`, `require`
 - [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]] — imports `Capture`, `REFERENCE_VERSION`, `canonical`, `digest`, `insert`, `legacy_for_write`, `resolve_references`; statically calls `canonical`, `digest`, `insert`, `legacy_for_write`, `resolve_references`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CaptureIntegrityError`, `REFERENCE_VERSION`, `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`; statically calls `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `CaptureIntegrityError`; statically calls `CaptureIntegrityError`
@@ -103,7 +104,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] — imports `CaptureIntegrityError`, `canonical`, `digest`, `get`, `require`, `resolve_references`; statically calls `CaptureIntegrityError`, `canonical`, `digest`, `get`, `require`, `resolve_references`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `require`; statically calls `require`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]] — imports `CaptureIntegrityError`, `canonical`, `dependency_graph`, `digest`, `get`, `require`; statically calls `CaptureIntegrityError`, `canonical`, `dependency_graph`, `digest`, `get`, `require`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `Capture`, `canonical`, `dependency_graph`, `digest`, `insert`, `pinned_payloads`, `require`, `resolve`; statically calls `canonical`, `dependency_graph`, `digest`, `insert`, `pinned_payloads`, `require`, `resolve`
 - [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]] — imports `integrity_problems`; statically calls `integrity_problems`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `integrity_problems`, `validate_references`; statically calls `integrity_problems`, `validate_references`
 
@@ -111,7 +111,7 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CaptureIntegrityError`, `Inputs`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`; calls `CaptureIntegrityError`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`
+- [[Reference/Modules/learnloop/db/stores/provenance_records|learnloop.db.stores.provenance_records]] — imports `CaptureIntegrityError`, `Inputs`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`; calls `CaptureIntegrityError`, `WriteRecord`, `_decode`, `refuse_provenance_write_in_replay`
 - [[Reference/Modules/learnloop/db/writer_fence|learnloop.db.writer_fence]] — imports `require_current`; calls `require_current`
 
 ### Platform and third-party dependencies
@@ -126,7 +126,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]], [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]], [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]], [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] and 8 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]], [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]], [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] and 8 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -146,7 +146,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_capture_tag_activation.py](../../../../../../../tests/test_capture_tag_activation.py) — direct import
   - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
-  - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
+  - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
+  - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
 - [tests/test_capture_transport.py](../../../../../../../tests/test_capture_transport.py) — direct import
   - `test_physical_and_corrected_requests_freeze_before_send`
   - `test_physical_envelope_includes_instructions_outside_input`

@@ -97,9 +97,9 @@ For system intent, use [[State and Persistence]], [[Configuration]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 42 static module edges
-- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 42 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 27 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 43 static module edges
+- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 43 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 26 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 21 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 19 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 14 static module edges
@@ -159,10 +159,10 @@ flowchart LR
     n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_config["learnloop.config"]
-    center -->|42| n_learnloop_ai
-    center -->|42| n_learnloop_vault
+    center -->|43| n_learnloop_ai
+    center -->|43| n_learnloop_vault
     n_learnloop -->|1| center
-    center -->|27| n_learnloop
+    center -->|26| n_learnloop
     center -->|21| n_learnloop_db
     center -->|19| n_learnloop_db_stores
     n_learnloop_cli -->|18| center

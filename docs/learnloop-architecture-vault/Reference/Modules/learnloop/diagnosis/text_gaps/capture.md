@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/capture.py](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py) |
-| Source lines | 343 |
+| Source lines | 341 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,19 +58,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class ReaderOwner` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 27)
 - `scope(repository, vault, text, *, owner_guard, owner_id, owner_revision, clock)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 40)
 - `reader_fragments(connection: Any, text: Any) -> tuple[Fragment, ...]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 52) — Read identities alongside the source payload, before the source snapshot closes.
-- `reader_request(text: Any) -> CapturedContext | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 92)
-- `validate_reference(connection, capture_id, *, owner_id, algorithm_version, purpose='learner_gap_reading')` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 132)
-- `validate_reading(reading)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 141)
-- `repair_checkpoint(vault, text, state, checkpoint)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 149) — A refused old reading is superseded by a fresh live read, never recertified.
-- `dispatch_requests(prepared)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 263)
-- `draft_request(vault, text, reading, context, provenance)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 275)
-- `draft_publication(created, *, root)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 326) — Keep the lease stable while publishing the checkpoint's files.
+- `reader_request(text: Any, *, reader_prompt, reader_version) -> CapturedContext | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 92)
+- `validate_reference(connection, capture_id, *, owner_id, algorithm_version, purpose='learner_gap_reading')` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 131)
+- `validate_reading(reading)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 140)
+- `repair_checkpoint(vault, text, state, checkpoint)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 148) — A refused old reading is superseded by a fresh live read, never recertified.
+- `dispatch_requests(prepared)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 262)
+- `draft_request(vault, text, reading, context, provenance, *, render)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 274)
+- `draft_publication(created, *, root)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 324) — Keep the lease stable while publishing the checkpoint's files.
 
 ## Internal implementation anchors
 
 - `_fragments(text, record, stamps=())` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 64)
-- `_draft_capture_current(ref, owner)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 201)
-- `_repair_partial_publication(vault, state, checkpoint, owner)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 214) — Finish the recorded output ids, retaining uncertainty about their old inputs.
+- `_draft_capture_current(ref, owner)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 200)
+- `_repair_partial_publication(vault, state, checkpoint, owner)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/capture.py), line 213) — Finish the recorded output ids, retaining uncertainty about their old inputs.
 
 ## Who imports or calls it
 
@@ -87,13 +87,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `CapturedContext`, `Fragment`, `IdentityFragment`, `NamedFragment`, `capture_context`, `capture_requests`, `module`; calls `Fragment`, `IdentityFragment`, `NamedFragment`, `capture_context`, `capture_requests`, `enabled`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `CaptureIntegrityError`, `canonical`, `dependency_graph`, `digest`, `get`, `require`; calls `CaptureIntegrityError`, `canonical`, `dependency_graph`, `digest`, `get`, `require`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `WriteRecord`, `grading_marks`; calls `WriteRecord`, `grading_marks`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/contract|learnloop.diagnosis.text_gaps.contract]] — imports `DRAFT_PROMPT_VERSION`, `DRAFT_PURPOSE`
-- [[Reference/Modules/learnloop/diagnosis/text_gaps/judges|learnloop.diagnosis.text_gaps.judges]] — imports `draft_prompt`, `reader_prompt`, `reader_version`; calls `draft_prompt`, `reader_prompt`, `reader_version`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `text_record`; calls `text_record`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `CapturedContext`, `Fragment`, `IdentityFragment`, `NamedFragment`, `capture_context`, `capture_requests`, `module`; calls `Fragment`, `IdentityFragment`, `NamedFragment`, `capture_context`, `capture_requests`, `enabled`
 - [[Reference/Modules/learnloop/vault_lock|learnloop.vault_lock]] — imports `vault_mutation_lock`; calls `vault_mutation_lock`
 
 ### Platform and third-party dependencies

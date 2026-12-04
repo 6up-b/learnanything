@@ -196,6 +196,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `label_retired`; statically calls `label_retired`
 - [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]] — imports `ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION`
 - [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]] — imports `SELECTED_FORECAST_VERSIONS`, `inline_guard_reads_first_grade`, `label_retired`; statically calls `inline_guard_reads_first_grade`, `label_retired`
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, `successors_from`; statically calls `successors_from`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `LESSON_WEIGHT_CURVE_VERSIONS`, `forecast_scoring_fixed`, `label_retired`, `mastery_facts_recorded`; statically calls `forecast_scoring_fixed`, `label_retired`, `mastery_facts_recorded`
 - [[Reference/Modules/learnloop/attempts/grade_resolution|learnloop.attempts.grade_resolution]] — imports `GRADE_CHANNEL_FIX_VERSIONS`
 - [[Reference/Modules/learnloop/attempts/lifecycle_inputs|learnloop.attempts.lifecycle_inputs]] — imports `LIFECYCLE_INPUTS_VERSIONS`, `lifecycle_inputs_on`; statically calls `lifecycle_inputs_on`
@@ -227,7 +228,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/figures/prefetch_ledger|learnloop.figures.prefetch_ledger]] — imports `FIGURE_WAIT_VERSIONS`
 - [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `probe_router_on`; statically calls `probe_router_on`
 - [[Reference/Modules/learnloop/goals/certification_cold_probe|learnloop.goals.certification_cold_probe]] — imports `evidence_reading_fixes_on`; statically calls `evidence_reading_fixes_on`
-- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, `successors_from`; statically calls `successors_from`
 - [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `inline_checks_on`; statically calls `inline_checks_on`
 - [[Reference/Modules/learnloop/learner/assessment_contracts|learnloop.learner.assessment_contracts]] — imports `KM_ALGORITHM_VERSION`, `P0_ALGORITHM_VERSION`, `REVEAL_LEDGER_ALGORITHM_VERSION`, `SELECTED_FORECAST_VERSIONS`
 - [[Reference/Modules/learnloop/learner/calibration|learnloop.learner.calibration]] — imports `label_retired`; statically calls `label_retired`
@@ -282,7 +282,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]], [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 60 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]], [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]], [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] and 60 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -404,7 +404,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
   - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
-  - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
+  - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
   - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
 - [tests/test_carried_valuation_lifecycle.py](../../../../../tests/test_carried_valuation_lifecycle.py) — direct import
   - `test_a_new_plan_stops_and_joins_the_carries_its_predecessors_left`
@@ -664,6 +664,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_paid_grade_door_retries.py](../../../../../tests/test_paid_grade_door_retries.py) — direct import
   - `test_a_failed_cli_attempt_names_its_submission_and_resuming_it_records_the_paid_grade`
   - `test_a_phone_retry_after_a_failed_publication_recovers_the_paid_grade`
+- [tests/test_paid_result_recovery.py](../../../../../tests/test_paid_result_recovery.py) — direct import
+  - `test_a_lesson_check_grade_is_kept_per_request_and_a_rubric_edit_is_a_new_request`
+  - `test_a_recovered_grade_is_dated_at_its_retry_when_a_later_attempt_was_already_observed`
+  - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
+  - `test_a_response_validation_refuses_is_kept_as_evidence_and_the_retry_asks_again`
+  - `test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request`
+  - `test_an_offline_review_grade_whose_row_was_not_written_is_restored_not_paid_again`
+  - `test_an_unchanged_retry_publishes_the_first_admission_s_grade_timing_and_instant`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
   - `test_joint_grades_replay_untouched_beside_blind_unverified_ones`
 - [tests/test_placement_diagnosis_decides.py](../../../../../tests/test_placement_diagnosis_decides.py) — direct import
