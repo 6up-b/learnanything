@@ -7,6 +7,7 @@ when optional tables are absent.
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable, Iterable, Mapping
 from datetime import timedelta
 import json
 import math
@@ -14,7 +15,8 @@ import sqlite3
 from typing import Any
 
 from learnloop.clock import parse_utc, utc_now_iso
-from learnloop.goals.certification import DEMONSTRATED_CREDIT
+from learnloop.goals.certification import is_demonstrated_credit
+from learnloop.goals.goal_certification import lo_certification
 from learnloop.substrate.intervention_outcomes import is_assisted
 
 
@@ -59,35 +61,53 @@ def _sigmoid(x: float) -> float:
     return z / (1.0 + z)
 
 
-def certified_facets(connection: sqlite3.Connection) -> dict[str, str]:
-    """Each certified facet (a capability with the canonical demonstrated credit, ``goals.certification``) and when
-    it last moved. "Demonstrated" on every WB3 surface is this: an answer's score never makes it, and neither does a
-    mastery mean, since only certification stands for cold passes on independent surfaces."""
+#: What the caller knows of certification crossings: ``(after, lo_ids)`` -> ``{lo_id: {"demonstrated_on",
+#: "attempt_id"}}``, the learning objects among ``lo_ids`` demonstrated now that were not at ``after``, each dated by
+#: its certifying attempt (``reader.recap.demonstrated_since``, which replays the grading ledger as it stood then).
+#: A ledger cell's ``updated_at`` moves with every later update, so it never dates a crossing. Injected by the sidecar:
+#: that replay lives above this package. Without it no crossing is claimed.
+CertifiedSince = Callable[[str, Iterable[str]], Mapping[str, Mapping[str, Any]]]
+#: ``after`` for "ever": every crossing a learning object has had.
+EVER = "1970-01-01T00:00:00Z"
 
-    if not _table_exists(connection, "facet_capability_evidence"):
-        return {}
+
+def _ledger_capabilities(connection: sqlite3.Connection, vault: Any) -> Callable[[str], set[str]]:
+    """``facet -> capabilities`` with the canonical demonstrated credit in the ledger now (``goals.certification``)."""
+
+    canonical = getattr(vault, "canonical_facet_id", str)
+    cells: dict[str, set[str]] = {}
+    if _table_exists(connection, "facet_capability_evidence"):
+        for row in _rows_as_dicts(connection,
+                                  "SELECT facet_id, capability, certification_credit FROM facet_capability_evidence"):
+            if is_demonstrated_credit(float(row["certification_credit"] or 0.0)):
+                cells.setdefault(str(canonical(str(row["facet_id"]))), set()).add(str(row["capability"]))
+    return lambda facet: cells.get(str(canonical(str(facet))), set())
+
+
+def demonstrated_learning_objects(connection: sqlite3.Connection, vault: Any = None) -> set[str]:
+    """The learning objects demonstrated now: ``goals.goal_certification.lo_certification`` over the ledger, so a
+    recipe's capabilities, its ``any_of`` alternatives (one clears the group) and its contract modalities hold, as
+    everywhere else "demonstrated" is read. An answer's score never makes it, nor a mastery mean. Without a vault (no
+    recipes to certify against) nothing is."""
+
+    if vault is None:
+        return set()
+    demonstrated = _ledger_capabilities(connection, vault)
     return {
-        str(row["facet_id"]): str(row["certified_at"])
-        for row in _rows_as_dicts(
-            connection,
-            "SELECT facet_id, MAX(updated_at) AS certified_at FROM facet_capability_evidence "
-            "WHERE certification_credit >= ? GROUP BY facet_id",
-            (DEMONSTRATED_CREDIT,),
-        )
+        lo_id for lo_id, lo in (getattr(vault, "learning_objects", {}) or {}).items()
+        if getattr(lo, "blueprints", None) and lo_certification(vault, None, lo, demonstrated=demonstrated).demonstrated
     }
+
+
+def _blueprint_los(vault: Any) -> list[str]:
+    return sorted(lo_id for lo_id, lo in (getattr(vault, "learning_objects", {}) or {}).items()
+                  if getattr(lo, "blueprints", None))
 
 
 def lo_facets(vault: Any = None) -> dict[str, set[str]]:
     """Each LO's facets from its blueprints (empty without a vault)."""
 
     return _lo_facets_map(vault)[0]
-
-
-def _lo_certified_at(facets: set[str], certified: dict[str, str]) -> str | None:
-    # An LO is demonstrated once every facet is: at the latest of their certifications.
-    if not facets or not facets <= set(certified):
-        return None
-    return max(certified[facet] for facet in facets)
 
 
 def _title_for(entity_id: str, vault: Any = None) -> str:
@@ -134,11 +154,13 @@ def progress_summary(
     vault: Any = None,
     now: str | None = None,
     limit: int = 4,
+    certified_since: CertifiedSince | None = None,
 ) -> dict[str, Any]:
     """Compute the calm top strip ``Recently Moved to ●`` items + pending cold check count.
 
-    Pure deterministic SQL over ``facet_capability_evidence``, ``practice_attempts``,
-    ``followup_tasks``, and ``check_administrations`` (zero model calls).
+    Moved to ● is a learning object whose certification crossed inside the window, dated by its certifying attempt
+    (``certified_since``); an answer's score alone never moves anything. Pending checks are SQL over
+    ``followup_tasks`` and ``check_administrations`` (zero model calls).
     """
 
     window = max(1, int(days))
@@ -149,18 +171,15 @@ def progress_summary(
     since_iso = (now_dt - timedelta(days=window)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     moved: dict[str, dict[str, Any]] = {}
-
-    # Recently certified facets: the one "demonstrated" (an answer's score alone never moves anything to ●).
-    for fid, moved_at in certified_facets(connection).items():
-        if moved_at < since_iso:
-            continue
-        moved[f"facet:{fid}"] = {
-            "id": fid,
-            "kind": "facet",
-            "title": _title_for(fid, vault),
-            "moved_at": moved_at,
-            "facet_id": fid,
-            "learning_object_id": None,
+    crossed = certified_since(since_iso, _blueprint_los(vault)) if certified_since is not None and vault else {}
+    for lo_id, crossing in crossed.items():
+        moved[f"lo:{lo_id}"] = {
+            "id": lo_id,
+            "kind": "lo",
+            "title": _title_for(lo_id, vault),
+            "moved_at": str(crossing["demonstrated_on"]),
+            "facet_id": None,
+            "learning_object_id": lo_id,
         }
 
     all_moved = sorted(
@@ -232,15 +251,9 @@ def _attempt_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]:
     )
 
 
-def _facet_canonical_state(
-    connection: sqlite3.Connection,
-    cutoff_iso: str,
-    facet_ids: set[str],
-    current_demo: set[str],
-    before_demo: set[str],
-) -> dict[str, float]:
-    """The facets' current recall from ``facet_recall_state`` (returned), and their certification from
-    ``facet_capability_evidence`` (added to the demonstrated sets); every facet seen joins ``facet_ids``."""
+def _facet_canonical_state(connection: sqlite3.Connection, facet_ids: set[str]) -> dict[str, float]:
+    """The facets' current recall from ``facet_recall_state`` (returned); every facet seen there or in the capability
+    ledger joins ``facet_ids``. Whether a facet is demonstrated is its learning objects' certification, not read here."""
 
     recall_current: dict[str, float] = {}
     if _table_exists(connection, "facet_recall_state"):
@@ -263,17 +276,9 @@ def _facet_canonical_state(
     if _table_exists(connection, "facet_capability_evidence"):
         for row in _rows_as_dicts(
             connection,
-            """
-            SELECT facet_id, certification_credit, updated_at
-            FROM facet_capability_evidence
-            """,
+            "SELECT DISTINCT facet_id FROM facet_capability_evidence",
         ):
-            fid = str(row["facet_id"])
-            facet_ids.add(fid)
-            if float(row["certification_credit"] or 0.0) >= DEMONSTRATED_CREDIT:
-                current_demo.add(fid)
-                if str(row["updated_at"]) <= cutoff_iso:
-                    before_demo.add(fid)
+            facet_ids.add(str(row["facet_id"]))
     return recall_current
 
 
@@ -307,12 +312,14 @@ def delta_snapshot(
     *,
     vault: Any = None,
     now: str | None = None,
+    certified_since: CertifiedSince | None = None,
 ) -> dict[str, Any]:
     """Compute before-depth at ``now - window_days`` vs. current depth per facet and LO.
 
-    Pure deterministic replay/query over ``practice_attempts``, ``attempt_surprise``,
-    ``learning_object_mastery``, ``facet_recall_state``, and ``facet_capability_evidence``.
-    Zero model calls.
+    Depth is a replay/query over ``practice_attempts``, ``attempt_surprise``, ``learning_object_mastery`` and
+    ``facet_recall_state``. Demonstrated is certification: an LO now by :func:`demonstrated_learning_objects`, before
+    the window unless its certification crossed inside it (``certified_since``; without it no move is claimed); a
+    facet when a demonstrated LO names it. Zero model calls.
     """
 
     window = max(1, int(window_days))
@@ -404,16 +411,18 @@ def delta_snapshot(
         if lo_str not in lo_before_depth and scores:
             lo_before_depth[lo_str] = sum(scores) / len(scores)
 
-    # Supplement facet current depth and certification from canonical tables.
-    facet_recall_current = _facet_canonical_state(connection, cutoff_iso, facet_ids, facet_current_demo,
-                                                  facet_before_demo)
-    # Demonstrated is certification only (certified_facets): an LO is demonstrated once every one of its facets is.
+    # Supplement facet current depth from canonical tables.
+    facet_recall_current = _facet_canonical_state(connection, facet_ids)
+    # Demonstrated is the LO's certification (its recipes, alternatives and capabilities), never a number here.
+    lo_current_demo |= demonstrated_learning_objects(connection, vault)
+    crossed = certified_since(cutoff_iso, sorted(lo_current_demo)) if certified_since is not None else {}
+    lo_before_demo |= lo_current_demo - set(crossed)
+    lo_ids |= lo_current_demo
     for lo_str, facets in lo_facets(vault).items():
-        if facets and facets <= facet_current_demo:
-            lo_ids.add(lo_str)
-            lo_current_demo.add(lo_str)
-        if facets and facets <= facet_before_demo:
-            lo_before_demo.add(lo_str)
+        if lo_str in lo_current_demo:
+            facet_current_demo |= facets
+        if lo_str in lo_before_demo:
+            facet_before_demo |= facets
 
     lo_entries = [
         _delta_entry(lo_str, vault, round(float(lo_before_depth.get(lo_str, 0.0)), 4),
@@ -579,12 +588,14 @@ def capability_receipts(
     facet_or_lo_id: str,
     *,
     vault: Any = None,
+    certified_since: CertifiedSince | None = None,
 ) -> dict[str, Any]:
     """Ordered capability receipt timeline for a facet or learning object (spec §5 KM).
 
     Shows progression such as ``worked with help`` -> ``demonstrated cold``, plus
-    ``teach_back``, ``spoken`` explain-back, and originating pad block deep links.
-    Zero model calls.
+    ``teach_back``, ``spoken`` explain-back, and originating pad block deep links. "Demonstrated cold" is a receipt
+    of its own, never an attempt's label: the target LO's certification (for a facet, the first of the demonstrated
+    LOs naming it), dated by its certifying attempt (``certified_since``). Zero model calls.
     """
 
     target = str(facet_or_lo_id).strip()
@@ -666,9 +677,10 @@ def capability_receipts(
 
     receipts.extend(_standalone_submission_receipts(all_pad_subs, seen_submission_ids, spoken_block_ids, target,
                                                     related_los, vault))
-    certified = certified_facets(connection)
-    certified_at = certified.get(target) or _lo_certified_at(lo_facets(vault).get(target, set()), certified)
-    if certified_at is not None:
+    demonstrated = sorted(demonstrated_learning_objects(connection, vault) & related_los)
+    crossings = certified_since(EVER, demonstrated) if certified_since is not None and demonstrated else {}
+    if crossings:
+        certified_at = min(str(crossing["demonstrated_on"]) for crossing in crossings.values())
         receipts.append(_certification_receipt(target, certified_at, related_los))
 
     receipts.sort(key=lambda item: (item["created_at"], item["receipt_id"]))

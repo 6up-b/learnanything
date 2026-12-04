@@ -201,10 +201,13 @@ def adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) ->
 
 @method("adherence.wrap_up_summary", WrapUpSummaryInput)
 def adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]:
-    _vault, repository = ctx.require_vault()
+    vault, repository = ctx.require_vault()
     today = _today_iso(params.today)
+    from learnloop_sidecar.handlers.knowledge_map_v3 import certified_since
+
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        summary = build_wrap_up_summary(connection, today, session_id=params.session_id)
+        summary = build_wrap_up_summary(connection, today, session_id=params.session_id,
+                                        certified_since=certified_since(vault, repository))
     return versioned(summary)
 
 

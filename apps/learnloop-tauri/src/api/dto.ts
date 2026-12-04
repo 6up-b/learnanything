@@ -10854,7 +10854,7 @@ export interface DeskApplyDto {
 
 export type PadKind = "running" | "named" | "problem" | "ink" | "lesson_additions";
 export type PadBlockKind = "text" | "note" | "source_quote" | "source_piece" | "tutor_quote" | "figure" | "sketch"
-  | "cell" | "ink" | "lifted" | "check_cell";
+  | "cell" | "ink" | "lifted" | "check_cell" | "compare_table";
 export type PadProvenance = "learner" | "source" | "tutor" | "learnloop" | "ink_transcription" | "learner_correction";
 
 export interface PadDto {

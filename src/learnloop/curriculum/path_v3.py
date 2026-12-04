@@ -14,7 +14,7 @@ from typing import Any
 import uuid
 
 from learnloop.clock import parse_utc, utc_now_iso
-from learnloop.curriculum.knowledge_map_transparency import certified_facets, lo_facets
+from learnloop.curriculum.knowledge_map_transparency import demonstrated_learning_objects
 
 #: Minimum cooldown (days) between Pass 1 completion and Pass 2 unlock (spec §2.4 RP4).
 PASS2_MIN_DAYS = 3
@@ -60,9 +60,10 @@ def _lo_readiness_map(
 ) -> dict[str, str]:
     """Classify each known LO as 'demonstrated' | 'in_progress' | 'untested' purely from SQLite/vault.
 
-    'demonstrated' is the vault's certification (every facet the LO's blueprints name certified,
-    :func:`certified_facets`), never an answer's score or a mastery mean: a single right answer, or a high mean with
-    no cold pass behind it, is 'in_progress'. Without the vault's LO-to-facet map nothing is demonstrated."""
+    'demonstrated' is the LO's certification (``goal_certification.lo_certification``: a recipe's capabilities, one
+    alternative of each ``any_of`` group, its contract modalities; :func:`demonstrated_learning_objects`), never an
+    answer's score or a mastery mean: a single right answer, a high mean with no cold pass behind it, or a facet
+    certified at another capability than the recipe asks is 'in_progress'. Without the vault nothing is demonstrated."""
 
     status: dict[str, str] = {}
     if _table_exists(connection, "practice_attempts"):
@@ -77,10 +78,8 @@ def _lo_readiness_map(
             "SELECT learning_object_id FROM learning_object_mastery WHERE evidence_count > 0",
         ):
             status[str(row["learning_object_id"])] = "in_progress"
-    certified = set(certified_facets(connection))
-    for lo_id, facets in lo_facets(vault).items():
-        if facets and facets <= certified:
-            status[lo_id] = "demonstrated"
+    for lo_id in demonstrated_learning_objects(connection, vault):
+        status[lo_id] = "demonstrated"
     return status
 
 

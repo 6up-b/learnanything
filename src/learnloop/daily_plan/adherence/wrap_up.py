@@ -7,15 +7,13 @@ demonstrated ``●`` Capability Receipts. Never writes evidence, FSRS, or master
 
 from __future__ import annotations
 
-import json
 import sqlite3
+from collections.abc import Callable, Iterable, Mapping
 from datetime import date, datetime
 from typing import Any
 
 from learnloop.daily_plan.adherence.cliffhangers import latest_cliffhanger
 from learnloop.clock import Clock, SystemClock, parse_utc
-from learnloop.goals.certification import DEMONSTRATED_CREDIT
-from learnloop.substrate.intervention_outcomes import is_assisted
 
 
 def _coerce_day(value: date | datetime | str) -> date:
@@ -36,6 +34,16 @@ def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
     )
 
 
+def wrap_up_window(connection: sqlite3.Connection, today: date, *, session_id: str | None, now: datetime) -> tuple[str, str]:
+    """The wrap-up's window: the session's own start and end (now while it is open), else the day."""
+
+    if session_id is not None and _table_exists(connection, "sessions"):
+        row = connection.execute("SELECT started_at, ended_at FROM sessions WHERE id = ?", (session_id,)).fetchone()
+        if row is not None and row[0]:
+            return str(row[0]), str(row[1] or now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    return f"{today.isoformat()}T00:00:00Z", f"{today.isoformat()}T23:59:59Z"
+
+
 def build_wrap_up_summary(
     connection: sqlite3.Connection,
     today: date | datetime | str,
@@ -43,8 +51,13 @@ def build_wrap_up_summary(
     session_id: str | None = None,
     now: datetime | str | None = None,
     clock: Clock | None = None,
+    certified_since: Callable[[str, Iterable[str]], Mapping[str, Mapping[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    """Compute the honest whole-library stability wrap-up and Peak-End receipts (read-only)."""
+    """Compute the honest whole-library stability wrap-up and Peak-End receipts (read-only).
+
+    ``certified_since(after, lo_ids)``: the learning objects among ``lo_ids`` demonstrated now that were not at
+    ``after``, each with ``demonstrated_on``, its certifying ``attempt_id`` and ``title`` (the sidecar's replay,
+    ``reader.recap.demonstrated_since``). Without it no ● receipt is claimed."""
 
     today_date = _coerce_day(today)
     today_iso = today_date.isoformat()
@@ -73,61 +86,44 @@ def build_wrap_up_summary(
 
     whole_library_solid_pct = round(100.0 * solid_count / evaluated) if evaluated > 0 else None
 
-    # Today's or session's attempts & Peak-End ● receipts: an unaided answer (the canonical test) on a facet that
-    # reached certification at or after it. A score alone never earns ●: certification stands for the cold passes.
+    # Today's or session's attempts & Peak-End ● receipts. A ● is a certification crossing inside the window, dated by
+    # its certifying attempt (``certified_since``: the grading ledger replayed as it stood); it names that attempt only
+    # when the attempt is one of this window's, and is a receipt of the learning object's own otherwise. An answer is
+    # never labelled by a certification it did not make (a failed earlier answer, a later pass on another item).
     session_attempts = 0
     peak_receipts: list[dict[str, Any]] = []
-    certified_at: dict[str, str] = {}
-    if _table_exists(connection, "facet_capability_evidence"):
-        certified_at = {
-            str(facet): str(moved)
-            for facet, moved in connection.execute(
-                "SELECT facet_id, MAX(updated_at) FROM facet_capability_evidence WHERE certification_credit >= ? "
-                "GROUP BY facet_id",
-                (DEMONSTRATED_CREDIT,),
-            ).fetchall()
-        }
+    window_start, window_end = wrap_up_window(connection, today_date, session_id=session_id, now=at_dt)
+    attempts: dict[str, tuple[Any, ...]] = {}
     if _table_exists(connection, "practice_attempts"):
-        columns = (
-            "SELECT id, practice_item_id, learning_object_id, concept, attempt_type, COALESCE(hints_used, 0), "
-            "COALESCE(primed, 0), evidence_facets_json, created_at FROM practice_attempts "
-        )
+        columns = "SELECT id, practice_item_id, learning_object_id, concept, created_at FROM practice_attempts "
+        excluded = "COALESCE(attempt_type, '') NOT IN ('skip', 'exam_evidence')"
         if session_id is not None:
             attempt_rows = connection.execute(
-                columns + "WHERE session_id = ? AND COALESCE(attempt_type, '') NOT IN ('skip', 'exam_evidence') "
-                "ORDER BY created_at DESC",
-                (session_id,),
+                columns + f"WHERE session_id = ? AND {excluded} ORDER BY created_at DESC", (session_id,),
             ).fetchall()
         else:
             attempt_rows = connection.execute(
-                columns + "WHERE substr(created_at, 1, 10) = ? "
-                "AND COALESCE(attempt_type, '') NOT IN ('skip', 'exam_evidence') ORDER BY created_at DESC",
-                (today_iso,),
+                columns + f"WHERE substr(created_at, 1, 10) = ? AND {excluded} ORDER BY created_at DESC", (today_iso,),
             ).fetchall()
         session_attempts = len(attempt_rows)
-        seen_concepts: set[str] = set()
-        for aid, item_id, lo_id, concept, attempt_type, hints_used, primed, facets_json, created_at in attempt_rows:
-            if is_assisted({"attempt_type": attempt_type, "hints_used": hints_used, "primed": primed}):
-                continue
-            try:
-                facets = [str(f) for f in json.loads(facets_json or "[]")]
-            except (TypeError, ValueError):
-                facets = []
-            if not any(certified_at.get(facet, "") >= str(created_at) for facet in facets):
-                continue
-            label = str(concept or lo_id or item_id)
-            if label in seen_concepts:
-                continue
-            seen_concepts.add(label)
-            peak_receipts.append({
-                "attempt_id": str(aid),
-                "practice_item_id": str(item_id),
-                "learning_object_id": lo_id,
-                "label": label,
-                "badge": "●",
-                "kind": "demonstrated_cold",
-                "created_at": str(created_at),
-            })
+        attempts = {str(row[0]): tuple(row) for row in attempt_rows}
+    window_los = sorted({str(row[2]) for row in attempts.values() if row[2]})
+    crossings = certified_since(window_start, window_los) if certified_since is not None and window_los else {}
+    for lo_id, crossing in sorted(crossings.items(), key=lambda pair: (str(pair[1]["demonstrated_on"]), pair[0])):
+        crossed_at = str(crossing["demonstrated_on"])
+        if crossed_at > window_end:
+            continue
+        own = attempts.get(str(crossing.get("attempt_id") or ""))
+        peak_receipts.append({
+            "receipt_id": f"rcpt_certified_{lo_id}",
+            "attempt_id": own[0] if own else None,
+            "practice_item_id": own[1] if own else None,
+            "learning_object_id": lo_id,
+            "label": str((own[3] if own else None) or crossing.get("title") or lo_id),
+            "badge": "●",
+            "kind": "demonstrated_cold" if own else "certified",
+            "created_at": crossed_at,
+        })
 
     hardest_share_pct = (
         max(1, round(100.0 * session_attempts / total_active))

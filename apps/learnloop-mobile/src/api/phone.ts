@@ -276,8 +276,10 @@ export interface SetCliffhangerResultDto {
 }
 
 export interface PeakReceiptDto {
-  readonly attemptId: string;
-  readonly practiceItemId: string;
+  readonly receiptId: string;
+  /** The answer that made the certification, when it is the window's own; null for the learning object's receipt. */
+  readonly attemptId: string | null;
+  readonly practiceItemId: string | null;
   readonly learningObjectId: string | null;
   readonly label: string;
   readonly badge: string;

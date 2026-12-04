@@ -45,9 +45,11 @@ def fake_vault(root: Path) -> Any:
         prerequisites=[],
         blueprints=[
             SimpleNamespace(
+                id="bp_1",
                 recipes=[
                     SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_kl_def", capability="recall")],
+                        id="r_1",
+                        all_of=[SimpleNamespace(facet="f_kl_def", capability="recall", modality="hard")],
                         any_of=[],
                         integration=None,
                     )
@@ -62,9 +64,11 @@ def fake_vault(root: Path) -> Any:
         prerequisites=[],
         blueprints=[
             SimpleNamespace(
+                id="bp_1",
                 recipes=[
                     SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_jensen", capability="recall")],
+                        id="r_1",
+                        all_of=[SimpleNamespace(facet="f_jensen", capability="recall", modality="hard")],
                         any_of=[],
                         integration=None,
                     )
@@ -79,9 +83,11 @@ def fake_vault(root: Path) -> Any:
         prerequisites=["c_kl", "c_jensen"],
         blueprints=[
             SimpleNamespace(
+                id="bp_1",
                 recipes=[
                     SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_elbo", capability="derive")],
+                        id="r_1",
+                        all_of=[SimpleNamespace(facet="f_elbo", capability="derive", modality="hard")],
                         any_of=[],
                         integration=None,
                     )
@@ -96,9 +102,11 @@ def fake_vault(root: Path) -> Any:
         prerequisites=["c_elbo"],
         blueprints=[
             SimpleNamespace(
+                id="bp_1",
                 recipes=[
                     SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_cavi", capability="apply")],
+                        id="r_1",
+                        all_of=[SimpleNamespace(facet="f_cavi", capability="apply", modality="hard")],
                         any_of=[],
                         integration=None,
                     )
@@ -162,3 +170,15 @@ def seed_path_sections(connection: Any) -> None:
             """,
             (rid, gid, depth, lo_id, ext_id, sec_id, label, ordinal, reason),
         )
+
+
+def ledger_crossings(**crossed: tuple[str, str]) -> Any:
+    """Stands in for the sidecar's ledger replay (``reader.recap.demonstrated_since``, the knowledge map's and the
+    wrap-up's ``certified_since``): ``lo_id=(demonstrated_on, attempt_id)``, reported for an ``after`` before it."""
+
+    def read(after: str, lo_ids: Any) -> dict[str, dict[str, Any]]:
+        wanted = set(lo_ids)
+        return {lo: {"learning_object_id": lo, "demonstrated_on": when, "attempt_id": attempt, "title": lo}
+                for lo, (when, attempt) in crossed.items() if lo in wanted and when > after}
+
+    return read

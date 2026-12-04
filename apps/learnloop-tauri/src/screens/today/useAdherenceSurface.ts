@@ -254,9 +254,12 @@ export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null {
       const attemptId = asString(pick(rec, "attemptId", "attempt_id"));
       const practiceItemId = asString(pick(rec, "practiceItemId", "practice_item_id"));
       const label = asString(rec.label);
-      if (!attemptId || !label) continue;
+      // A certification receipt need not name an attempt: it names one only when this session's answer made it.
+      const receiptId = asString(pick(rec, "receiptId", "receipt_id")) ?? attemptId;
+      if (!receiptId || !label) continue;
       peakReceipts.push({
-        attemptId,
+        receiptId,
+        attemptId: attemptId ?? null,
         practiceItemId: practiceItemId ?? "",
         label,
         badge: asString(rec.badge) ?? "●",

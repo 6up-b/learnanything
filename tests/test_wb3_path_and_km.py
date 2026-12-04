@@ -34,6 +34,7 @@ from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.wb3_path_km_helpers import fake_vault as _fake_vault
 from tests.wb3_path_km_helpers import make_vault_dir as _make_vault_dir
 from tests.wb3_path_km_helpers import seed_path_sections as _seed_path_sections
+from tests.wb3_path_km_helpers import ledger_crossings
 
 
 def _make_ctx(root: Path, repo: Repository) -> SidecarContext:
@@ -399,14 +400,14 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
         conn.commit()
 
         # 1. progress_summary
-        summary = progress_summary(conn, days=7, vault=vault, now=now_iso)
+        crossed = ledger_crossings(lo_elbo=("2026-11-23T10:00:00Z", "att_cold"))
+        summary = progress_summary(conn, days=7, vault=vault, now=now_iso, certified_since=crossed)
         assert summary["pending_cold_check_count"] == 1
-        moved_ids = {item["id"] for item in summary["moved_to_demonstrated"]}
-        assert "f_elbo" in moved_ids or "lo_elbo" in moved_ids
+        assert {item["id"] for item in summary["moved_to_demonstrated"]} == {"lo_elbo"}
 
         # 2. delta_snapshot (7d window -> att_old is before cutoff, att_cold is after cutoff)
-        delta_a = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso)
-        delta_b = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso)
+        delta_a = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso, certified_since=crossed)
+        delta_b = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso, certified_since=crossed)
         assert json.dumps(delta_a, sort_keys=True) == json.dumps(delta_b, sort_keys=True)
 
         lo_elbo_delta = next(x for x in delta_a["learning_objects"] if x["id"] == "lo_elbo")
@@ -420,7 +421,7 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
         assert f_elbo_delta["delta"] > 0
 
         # 3. capability_receipts (worked_with_help -> demonstrated_cold -> spoken teach-back with pad deep link)
-        rcpts = capability_receipts(conn, "f_elbo", vault=vault)
+        rcpts = capability_receipts(conn, "f_elbo", vault=vault, certified_since=crossed)
         stages = [r["stage"] for r in rcpts["receipts"]]
         # The cold answer is an answer on your own; "demonstrated cold" is the facet's certification, its own receipt.
         assert stages == ["worked_with_help", "attempted", "demonstrated_cold", "teach_back"]

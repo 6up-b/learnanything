@@ -9,6 +9,7 @@ Registers:
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from pydantic import Field, model_validator
@@ -60,6 +61,20 @@ class DependencyConeInput(ParamsModel):
     lo_id: str = Field(min_length=1)
 
 
+def certified_since(vault: Any, repository: Any) -> Callable[[str, Iterable[str]], dict[str, dict[str, Any]]]:
+    """Certification crossings as the knowledge map and the wrap-up read them: the LOs demonstrated now that were not
+    at ``after``, each dated by its certifying attempt, from a replay of the grading ledger as it stood
+    (``reader.recap.demonstrated_since``), never from a ledger cell's last update."""
+
+    from learnloop.reader.recap import demonstrated_since
+
+    def read(after: str, lo_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
+        rows = demonstrated_since(vault, repository, list(lo_ids), after=after)
+        return {str(row["learning_object_id"]): row for row in rows}
+
+    return read
+
+
 @method("knowledge_map.progress_summary", ProgressSummaryInput)
 def knowledge_map_progress_summary_handler(
     ctx: SidecarContext, params: ProgressSummaryInput
@@ -68,7 +83,8 @@ def knowledge_map_progress_summary_handler(
 
     vault, repository = ctx.require_vault()
     with repository.connection() as connection:
-        result = progress_summary(connection, days=params.days, vault=vault, limit=params.limit)
+        result = progress_summary(connection, days=params.days, vault=vault, limit=params.limit,
+                                  certified_since=certified_since(vault, repository))
     return versioned(result)
 
 
@@ -80,7 +96,8 @@ def knowledge_map_delta_snapshot_handler(
 
     vault, repository = ctx.require_vault()
     with repository.connection() as connection:
-        result = delta_snapshot(connection, window_days=params.window_days, vault=vault)
+        result = delta_snapshot(connection, window_days=params.window_days, vault=vault,
+                                certified_since=certified_since(vault, repository))
     return versioned(result)
 
 
@@ -92,7 +109,8 @@ def knowledge_map_capability_receipts_handler(
 
     vault, repository = ctx.require_vault()
     with repository.connection() as connection:
-        result = capability_receipts(connection, params.resolved_id, vault=vault)
+        result = capability_receipts(connection, params.resolved_id, vault=vault,
+                                     certified_since=certified_since(vault, repository))
     return versioned(result)
 
 

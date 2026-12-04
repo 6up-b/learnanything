@@ -143,7 +143,7 @@ describe("ZeroSighWrapUp", () => {
     hardestSharePct: 8,
     contextLine: "Today focused on your hardest 8%. Across your active library, ~91% of concepts remain solid.",
     peakReceipts: [
-      { attemptId: "att_1", practiceItemId: "pi_1", label: "ELBO decomposition", badge: "●", kind: "demonstrated_cold" }
+      { receiptId: "rcpt_certified_lo_elbo", attemptId: "att_1", practiceItemId: "pi_1", label: "ELBO decomposition", badge: "●", kind: "demonstrated_cold" }
     ],
     cliffhangerPrompt: "Handle for tomorrow?"
   };
