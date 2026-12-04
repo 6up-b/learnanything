@@ -805,18 +805,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             payload={ctPayload}
             editable={!paused}
             onEditYouCell={(rowId, colId, bodyMd) => {
-              const nextRows = (ctPayload.rows ?? []).map((row) =>
-                row.row_id === rowId
-                  ? { ...row, cells: { ...row.cells, [colId]: { ...(row.cells?.[colId] ?? {}), body_md: bodyMd } } }
-                  : row,
-              );
-              write(padId, [{
-                op: "edit_block",
-                blockId: block.blockId,
-                expectedHead: block.headVersionId,
-                versionId: host.mintId("ver"),
-                payload: { ...payload, rows: nextRows },
-              }]);
+              // Only the cell goes to the server: this copy of the table may be the veiled view of a check, and
+              // sending it whole would store the veil over the book's quotes.
+              write(padId, [{ op: "set_table_cell", blockId: block.blockId, rowId, colId, bodyMd, versionId: host.mintId("ver") }]);
             }}
             onOpenPassage={(extId, spanId, srcId) => host.openPassage(extId, spanId, undefined, srcId ?? null)}
           />

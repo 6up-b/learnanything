@@ -60,8 +60,9 @@ function cardFor(over: Partial<CheckCardDto> = {}): CheckCardDto {
 let mintCount = 0;
 const mint = (prefix: string) => `${prefix}_${++mintCount}`;
 
-function mount(over: Partial<CheckTransport> = {}, onPracticeSession = vi.fn()) {
+function mount(over: Partial<CheckTransport> = {}, onPracticeSession = vi.fn(), seed?: (server: FixtureDeskServer) => void) {
   const server = new FixtureDeskServer();
+  seed?.(server);
   const checkTransport: CheckTransport = {
     dueFor: vi.fn(async () => ({ version: 1, checks: [{ handle: "chk_due_1" }] })),
     begin: vi.fn(async () => cardFor()),
@@ -183,5 +184,34 @@ describe("an inline check on the desks", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "not now" })); });
     expect(checkTransport.abandon).toHaveBeenCalledWith({ administrationToken: "cad_open" });
     await waitFor(() => expect(document.querySelector('[data-check-card]')).toBeNull());
+  });
+});
+
+describe("a comparison table while a check opens and lifts", () => {
+  it("the pads holding one are read again when the protection changes, so a veiled copy never outlives the check", async () => {
+    const reads: string[] = [];
+    const { server } = mount({}, vi.fn(), (seeded) => {
+      seeded.applyPad({ clientId: "seed", seq: 1, padId: "fx_pad_running", ops: [{
+        op: "insert_block", blockId: "ct1", versionId: "ct1_v1", kind: "compare_table", provenance: "learner", positionKey: "z9",
+        bodyMd: "VI", payload: { columns: [{ col_id: "you", kind: "learner", title: "you" }], rows: [{ row_id: "r1", cells: { you: { body_md: "" } } }] },
+      }] });
+      const padGet = seeded.padGet.bind(seeded);
+      seeded.padGet = (padId: string) => {
+        reads.push(padId);
+        return padGet(padId);
+      };
+    });
+    expect(server).toBeTruthy();
+    await screen.findByText(/a cold check is due on this desk · on your own/);
+    await waitFor(() => expect(reads).toContain("fx_pad_running"));
+    const before = reads.filter((padId) => padId === "fx_pad_running").length;
+
+    fireEvent.click(screen.getByRole("button", { name: "check now" }));
+    await waitFor(() => expect(reads.filter((padId) => padId === "fx_pad_running").length).toBeGreaterThan(before));
+    const opened = reads.filter((padId) => padId === "fx_pad_running").length;
+    fireEvent.change(await screen.findByLabelText("your answer"), { target: { value: "p - onehot" } });
+    fireEvent.click(screen.getByRole("button", { name: "answer ↵" }));
+    await waitFor(() => expect(document.querySelector('[data-check-phase="answered"]')).toBeTruthy());
+    await waitFor(() => expect(reads.filter((padId) => padId === "fx_pad_running").length).toBeGreaterThan(opened));
   });
 });

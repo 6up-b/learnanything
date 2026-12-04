@@ -29,6 +29,11 @@ def _call(ctx: SidecarContext, name: str, params: dict[str, Any]) -> dict[str, A
 
 
 def _table(tmp_path):
+    ctx, repository, _batches = _table_with_batches(tmp_path)
+    return ctx, repository
+
+
+def _table_with_batches(tmp_path):
     paths, repository, batches = pad_vault(tmp_path)
     seed_reading(repository, source_id="src_bishop", revision_id="rev_b", extraction_id="ext_bishop",
                  spans=["s10"], texts={"s10": QUOTE})
@@ -49,7 +54,31 @@ def _table(tmp_path):
     )
     ctx = SidecarContext()
     ctx.load(paths.root)
-    return ctx, repository
+    return ctx, repository, batches
+
+
+def _veil_bishop(repository) -> str:
+    token = hold_open(repository, "commit_vi")
+    with repository.connection() as connection:
+        check_store.insert_veil_set(
+            connection, veil_set_id="vs1", token=token, commitment_id="commit_vi", kind="begin", method="test",
+            veiled=[{"extraction_id": "ext_bishop", "span_id": "s10"}], opened=[], now="2026-01-01T00:00:00Z",
+        )
+        connection.commit()
+    return token
+
+
+def _close(repository, token: str) -> None:
+    with repository.connection() as connection:
+        check_store.close(connection, token, state="abandoned", now="2026-01-01T00:05:00Z")
+        connection.commit()
+
+
+def _stored_cells(repository) -> dict[str, Any]:
+    from learnloop.db.stores import pad_reads
+
+    with repository.connection() as connection:
+        return pad_reads.head(connection, "ct1")["payload"]["rows"][0]["cells"]
 
 
 def _table_cells(ctx: SidecarContext) -> dict[str, Any]:
@@ -131,3 +160,58 @@ def test_a_cell_refreshed_during_the_check_comes_back_veiled(tmp_path):
 
     assert reply["cell"]["veiled"] is True
     assert "A fresh quote" not in str(reply)
+
+
+def test_the_learners_cell_written_after_a_veiled_view_keeps_the_source_cells(tmp_path):
+    # The desk read the table while the check was open (veiled), the check closed, then the learner typed in their
+    # own column: the stored table keeps the book's quote, never the veil the client's copy carried.
+    ctx, repository, batches = _table_with_batches(tmp_path)
+    token = _veil_bishop(repository)
+    veiled_view = next(b for b in _call(ctx, "pad.get", {"padId": PAD})["blocks"] if b["blockId"] == "ct1")
+    _close(repository, token)
+
+    reply = batches.pad(PAD, {"op": "set_table_cell", "block_id": "ct1", "row_id": "r1", "col_id": "you",
+                              "body_md": "Both factorize, and both lose covariance."})
+
+    assert reply["results"][0]["status"] == "ok"
+    cells = _stored_cells(repository)
+    assert cells["src_1"]["quote"] == QUOTE and cells["src_1"].get("veiled") is not True
+    assert cells["you"]["body_md"] == "Both factorize, and both lose covariance."
+    assert veiled_view["payload"]["rows"][0]["cells"]["src_1"]["veiled"] is True
+
+
+def test_a_whole_table_written_back_from_a_veiled_view_is_refused(tmp_path):
+    ctx, repository, batches = _table_with_batches(tmp_path)
+    token = _veil_bishop(repository)
+    veiled_view = next(b for b in _call(ctx, "pad.get", {"padId": PAD})["blocks"] if b["blockId"] == "ct1")
+    _close(repository, token)
+    payload = veiled_view["payload"]
+    payload["rows"][0]["cells"]["you"]["body_md"] = "typed over the veiled copy"
+
+    reply = batches.pad(PAD, {"op": "edit_block", "block_id": "ct1", "expected_head": veiled_view["headVersionId"],
+                              "payload": payload})
+
+    assert reply["results"][0]["status"] != "ok"
+    assert _stored_cells(repository)["src_1"]["quote"] == QUOTE
+
+
+def test_only_the_learners_own_column_is_patched(tmp_path):
+    _ctx, repository, batches = _table_with_batches(tmp_path)
+
+    reply = batches.pad(PAD, {"op": "set_table_cell", "block_id": "ct1", "row_id": "r1", "col_id": "src_1",
+                              "body_md": "rewriting the book"})
+
+    assert reply["results"][0]["status"] != "ok"
+    assert _stored_cells(repository)["src_1"]["quote"] == QUOTE
+
+
+def test_export_veils_what_pad_get_veils_in_both_formats(tmp_path):
+    ctx, repository = _table(tmp_path)
+    token = _veil_bishop(repository)
+
+    for fmt in ("markdown", "org"):
+        exported = _call(ctx, "pad.export_markdown", {"padId": PAD, "format": fmt})["content"]
+        assert QUOTE not in exported and "Product form" not in exported
+        assert "Drops covariance" in exported
+    _close(repository, token)
+    assert "Product form" in _call(ctx, "pad.export_markdown", {"padId": PAD, "format": "markdown"})["content"]

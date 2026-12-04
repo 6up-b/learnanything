@@ -222,6 +222,23 @@ export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string)
       }
       return replace(pads, padId, { ...state, pad: { ...state.pad, updatedAt: now } });
     }
+    case "set_table_cell": {
+      const block = state.blocks.find((each) => each.blockId === op.blockId);
+      if (!block) throw new PadOpRefusal("block_not_found", "Couldn’t find this line. Reopen the pad and try again.");
+      if (block.kind !== "compare_table") throw new PadOpRefusal("wrong_block_kind", "That block is not a comparison table.");
+      const table = block.payload as { columns?: { col_id?: string; kind?: string }[]; rows?: { row_id?: string; cells?: Record<string, Record<string, unknown>> }[] };
+      if (!(table.columns ?? []).some((column) => column.col_id === op.colId && column.kind === "learner")) {
+        throw new PadOpRefusal("not_your_cell", "Only your own column can be written here.");
+      }
+      if (!(table.rows ?? []).some((row) => row.row_id === op.rowId)) throw new PadOpRefusal("row_not_found", "This row was removed. Reopen the table.");
+      // Only the learner's cell changes here, as on the server; the rest of the copy stays what was shown.
+      const rows = (table.rows ?? []).map((row) => (row.row_id === op.rowId
+        ? { ...row, cells: { ...(row.cells ?? {}), [op.colId]: { ...(row.cells?.[op.colId] ?? {}), body_md: op.bodyMd } } }
+        : row));
+      const next: PadBlockDto = { ...block, headVersionId: op.versionId ?? `${block.blockId}~${now}`, payload: { ...block.payload, rows }, updatedAt: now,
+        submissions: block.submissions.map((submission) => ({ ...submission, current: false })) };
+      return replace(pads, padId, withBlock(state, next));
+    }
   }
 }
 

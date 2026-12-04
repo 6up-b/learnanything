@@ -3394,6 +3394,18 @@ export function DeskShell({
     return () => cancelAnimationFrame(handle);
   }, [checkHolding, checkDesk, visibleForCheck, ws, currentDeskId, overview, companionState.mode, status, lifecycles]);
   const openCheck = checkDesk.open();
+  // A comparison table is read through the check's veil (pad.get veils what an open check covers), so when the
+  // protection changes (a check opens, veils more, or lifts) the pads holding one are read again: a copy read under
+  // the veil never stays on screen after it lifts, and one read before never shows through a new veil.
+  const protectionKey = checkHolding && openCheck ? `${openCheck.card.administrationToken}:${openCheck.veiled.length}` : "";
+  const lastProtection = useRef(protectionKey);
+  useEffect(() => {
+    if (lastProtection.current === protectionKey) return;
+    lastProtection.current = protectionKey;
+    for (const [padId, pad] of Object.entries(store.pads)) {
+      if (pad.blocks.some((block) => block.kind === "compare_table")) void store.refreshPad(padId);
+    }
+  }, [protectionKey, store]);
   const checkInlineHere = Boolean(openCheck?.host && (desk?.slots.flat() ?? []).some((id) => {
     const content = ws?.windows[id]?.content;
     return content?.kind === "source" && content.extractionId === openCheck.host?.extractionId && !isPaused(lifecycles[id]?.state ?? "hidden");

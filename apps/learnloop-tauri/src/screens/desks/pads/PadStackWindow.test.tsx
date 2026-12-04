@@ -688,3 +688,28 @@ describe("the fix round (RD4 review)", () => {
     expect(toastsOf(host).some((text) => /held out/.test(text))).toBe(true);
   });
 });
+
+describe("a comparison table read under a check's veil", () => {
+  it("the learner's cell is sent alone: the veiled copy of the table is never written back", async () => {
+    const server = new FixtureDeskServer();
+    server.applyPad({ clientId: "seed", seq: 1, padId: "fx_pad_running", ops: [{
+      op: "insert_block", blockId: "ct1", versionId: "ct1_v1", kind: "compare_table", provenance: "learner", positionKey: "z9",
+      bodyMd: "VI", payload: {
+        columns: [{ col_id: "src_1", kind: "source", extraction_id: "ext_bishop", title: "Bishop" }, { col_id: "you", kind: "learner", title: "you" }],
+        rows: [{ row_id: "r1", prompt: "Factorization", prompt_provenance: "learner", cells: {
+          src_1: { veiled: true, quote: "", summary: "veiled during cold check", span_id: null }, you: { body_md: "" } } }],
+      },
+    }] });
+    const { flush } = mount({ server, padIds: ["fx_pad_running"] });
+    await flush();
+
+    const youBox = await screen.findByLabelText("Your synthesis for Factorization") as HTMLTextAreaElement;
+    fireEvent.change(youBox, { target: { value: "Both drop covariance." } });
+    fireEvent.blur(youBox);
+    await flush();
+
+    const sent = sentOps(server).filter((op) => op.op !== "insert_block" && "blockId" in op && op.blockId === "ct1");
+    expect(sent).toEqual([expect.objectContaining({ op: "set_table_cell", blockId: "ct1", rowId: "r1", colId: "you", bodyMd: "Both drop covariance." })]);
+    expect(JSON.stringify(sent)).not.toContain("veiled during cold check");
+  });
+});

@@ -10941,7 +10941,10 @@ export type PadOpDto =
   // The pen's barrel button: a tombstone over standing strokes of one ink block of this pad (RD8a).
   | { op: "erase_ink"; blockId: string; strokeIds: string[]; eraseId?: string;
       /** The version taking LearnLoop's reading off the line when every stroke is erased (client-minted). */
-      versionId?: string };
+      versionId?: string }
+  // The learner's own cell of a comparison table, patched onto the stored table: the client's copy may be a check's
+  // veiled view, so the whole table is never sent back.
+  | { op: "set_table_cell"; blockId: string; rowId: string; colId: string; bodyMd: string; versionId?: string };
 
 export interface PadApplyInput { clientId: string; seq: number; padId: string; ops: PadOpDto[] }
 export interface PadApplyDto {

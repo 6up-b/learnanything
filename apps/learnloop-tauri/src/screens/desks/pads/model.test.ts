@@ -145,3 +145,24 @@ describe("whose words", () => {
     expect(isLearnersWords(state.blocks[1])).toBe(false);
   });
 });
+
+describe("a comparison table's own cell", () => {
+  const table = (): Pads => applyPadOp(applyPadOp({}, "p", { op: "create_pad", kind: "named", title: "t" }, "2026-12-03T00:00:00Z"), "p", {
+    op: "insert_block", blockId: "ct", versionId: "ct_v1", kind: "compare_table", provenance: "learner", positionKey: "a0", payload: {
+      columns: [{ col_id: "src", kind: "source" }, { col_id: "you", kind: "learner" }],
+      rows: [{ row_id: "r1", cells: { src: { quote: "q" }, you: { body_md: "" } } }],
+    } }, "2026-12-03T00:00:00Z");
+
+  it("patches only the learner's cell, as the server does", () => {
+    const pads = applyPadOp(table(), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you", bodyMd: "mine", versionId: "ct_v2" }, "2026-12-03T00:01:00Z");
+    const payload = pads.p.blocks[0].payload as { rows: { cells: Record<string, Record<string, unknown>> }[] };
+    expect(payload.rows[0].cells.you.body_md).toBe("mine");
+    expect(payload.rows[0].cells.src.quote).toBe("q");
+    expect(pads.p.blocks[0].headVersionId).toBe("ct_v2");
+  });
+
+  it("refuses a source column", () => {
+    expect(() => applyPadOp(table(), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "src", bodyMd: "x" }, "2026-12-03T00:01:00Z"))
+      .toThrow(PadOpRefusal);
+  });
+});

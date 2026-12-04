@@ -15,6 +15,7 @@ evidence: the explicit exits are ``pads.emission`` (committed words to learner-t
 from __future__ import annotations
 
 from collections.abc import Callable
+import copy
 import re
 from typing import Annotated, Any, Literal, Union
 
@@ -179,15 +180,29 @@ class TransformBlock(_Op):
     provenance: Provenance | None = None
 
 
+class SetTableCell(_Op):
+    """The learner's own cell of a compare table (a ``› you`` column), patched onto the stored table. Every other cell
+    stays the server's: a client's copy of the table may be the veiled view of an open check, and writing that copy
+    back would store the veil over the source quotes. No expected head: the patch touches only this cell, so a newer
+    head elsewhere in the table is kept, not overwritten."""
+
+    op: Literal["set_table_cell"]
+    block_id: str = Field(min_length=1)
+    row_id: str = Field(min_length=1)
+    col_id: str = Field(min_length=1)
+    body_md: str
+    version_id: str | None = None
+
+
 PadOp = Annotated[
     Union[CreatePad, SetTitle, Keep, Unkeep, InsertBlock, EditBlock, RemoveBlock, MoveBlock, LiftOut, LinkAnchor,
-          UnlinkAnchor, EraseInk, TransformBlock],
+          UnlinkAnchor, EraseInk, TransformBlock, SetTableCell],
     Field(discriminator="op"),
 ]
 
 PAD_OPS: tuple[str, ...] = (
     "create_pad", "set_title", "keep", "unkeep", "insert_block", "edit_block", "remove_block", "move_block",
-    "lift_out", "link_anchor", "unlink_anchor", "erase_ink", "transform_block",
+    "lift_out", "link_anchor", "unlink_anchor", "erase_ink", "transform_block", "set_table_cell",
 )
 
 
@@ -508,6 +523,49 @@ def _successor(head: dict[str, Any], version_id: str, client_id: str, now: str, 
     return row
 
 
+def _carries_veil(payload: Any) -> bool:
+    """A payload with a check's veil in it: what a reader was shown during an open check, never a table to store
+    (storing it would put the placeholder over the source quotes for good)."""
+
+    from learnloop.pads.compare_table import VEILED_PLACEHOLDER
+
+    for row in (payload.get("rows") or []) if isinstance(payload, dict) else []:
+        if not isinstance(row, dict):
+            continue
+        cells = row.get("cells") if isinstance(row.get("cells"), dict) else {}
+        if row.get("veiled") is True or any(
+            isinstance(cell, dict) and (cell.get("veiled") is True or cell.get("summary") == VEILED_PLACEHOLDER)
+            for cell in cells.values()
+        ):
+            return True
+    return False
+
+
+def _set_table_cell(connection: Any, pad_id: str, client_id: str, op: SetTableCell, now: str,
+                    heads: dict[str, str]) -> dict[str, Any]:
+    head = _current_head(connection, pad_id, op.block_id, None)
+    if head["tombstone"]:
+        raise OpRefused("block_removed", "That block was removed.")
+    if head["kind"] != "compare_table":
+        raise OpRefused("wrong_block_kind", "That block is not a comparison table.")
+    payload = copy.deepcopy(head["payload"] or {})
+    column = next((col for col in payload.get("columns") or []
+                   if isinstance(col, dict) and str(col.get("col_id")) == op.col_id), None)
+    if column is None or column.get("kind") != "learner":
+        raise OpRefused("not_your_cell", "Only your own column can be written here.")
+    row = next((each for each in payload.get("rows") or []
+                if isinstance(each, dict) and str(each.get("row_id")) == op.row_id), None)
+    if row is None:
+        raise OpRefused("row_not_found", "This row was removed. Reopen the table.")
+    cells = row.setdefault("cells", {})
+    cells[op.col_id] = {**(cells.get(op.col_id) or {}), "body_md": op.body_md}
+    version_id = _version_id(connection, op.version_id)
+    store.insert_version(connection, _successor(head, version_id, client_id, now, payload=payload))
+    heads[op.block_id] = version_id
+    store.touch_pad(connection, pad_id, now)
+    return {"head_version_id": version_id}
+
+
 def _apply_anchor_or_ink_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str,
                             heads: dict[str, str]) -> dict[str, Any]:
     if isinstance(op, (LinkAnchor, UnlinkAnchor)):
@@ -585,6 +643,10 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
         heads[op.block_id] = version_id
         store.touch_pad(connection, pad_id, now)
         return {"head_version_id": version_id}
+    if isinstance(op, SetTableCell):
+        return _set_table_cell(connection, pad_id, client_id, op, now, heads)
+    if isinstance(op, (EditBlock, TransformBlock)) and op.payload is not None and _carries_veil(op.payload):
+        raise OpRefused("veiled_copy", "This table was shown with parts hidden during a check. Reopen it to edit it.")
     if isinstance(op, EditBlock):
         target_head = _current_head(connection, pad_id, op.block_id, None)
         if not target_head["tombstone"] and target_head["kind"] == "synced_ref":
