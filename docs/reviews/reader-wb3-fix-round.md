@@ -273,5 +273,5 @@ shadow rebuild of an owner vault (playbook step 7; the upgrade derives nothing, 
 visual comparison (its input is missing, above); a phone walk of the waiting room (its journey test runs the real
 phone app against the fake host); the packaged app. The harness ran with the real `HOME` (Playwright's browsers
 live there); it reads no LearnLoop config. Left for the owner: whether a deferral should hold a follow-up check at
-all (this round keeps the spec's hold, with the window rule above); the 15 pre-v3 class names that style nothing and
+all (this round keeps the spec's hold, with the window rule above); the 18 pre-v3 class names that style nothing and
 nothing reads (listed, frozen, to be removed when their files are next touched).
