@@ -1,15 +1,16 @@
 """"Not right now" settles everything the put-off question left behind, and is refused where a workflow has its own
 way out.
 
-Before: the deferral left the draft's checkpoint, so a restart restored the question straight into Practice; a check
-with a deadline was held past it and lapsed unseen (the follow-up door withheld it until its backoff, the expiry sweep
-ended it first); and a probe or a teach-back accepted the deferral through the `d` key and the classic button, with
-no server check, so a generated probe was held instead of abandoned by its own skip.
+Before: below the tag a deferral also cleared the session's checkpoint and settled its self-grade disclosure (a
+reveal written, later attempts primed) where the predecessor wrote the deferral's row alone; a queued or second
+window's save of the put-off draft could land after the deferral and restore the question on the next start; and a
+probe or a teach-back accepted the deferral through the `d` key and the classic button, with no server check, so a
+generated probe was held instead of abandoned by its own skip.
 """
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -17,12 +18,12 @@ import pytest
 import learnloop.clock as clock_module
 import learnloop_sidecar.handlers  # noqa: F401 -- populate METHOD_REGISTRY
 from learnloop.db.connection import connect
-from learnloop.db.repositories import Repository
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import METHOD_REGISTRY
+from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION
 from tests.helpers import create_daily_plan_vault
-from tests.ih2_lessons_compete_helpers import QUIET
+from tests.ih2_lessons_compete_helpers import NO_CHECKS
 from tests.router_model_fakes import never_stop_or_offer_draws
 
 DAY1 = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
@@ -53,7 +54,7 @@ def _iso(moment: datetime) -> str:
 def vault(tmp_path, monkeypatch):
     never_stop_or_offer_draws(monkeypatch)
     _at(monkeypatch, DAY1)
-    return create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=QUIET)
+    return create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=NO_CHECKS)
 
 
 def _served(ctx: SidecarContext) -> tuple[str, str]:
@@ -103,48 +104,89 @@ def test_a_newer_drafts_checkpoint_is_left_alone(vault):
     assert ctx.require_vault()[1].fetch_session_checkpoint(session_id) is not None
 
 
-def _check_task(root, item_id: str, *, expires_in: timedelta) -> str:
-    repository = Repository(root / "state.sqlite")
-    task = repository.create_followup_task(
-        kind="certification_cold_probe", case_kind="certification", case_ref=f"cert_{item_id}",
-        not_before=_iso(DAY1 - timedelta(hours=1)), selected_item_id=item_id, expires_at=_iso(DAY1 + expires_in),
-        learning_object_id="lo_extra",
-    )
-    return str(task["id"])
+def _disclose(ctx: SidecarContext, session_id: str, item_id: str, submission_id: str) -> None:
+    _call(ctx, "record_self_grade_disclosure", {"sessionId": session_id, "practiceItemId": item_id,
+                                                "submissionId": submission_id, "answerMd": "half an answer"})
 
 
-def _task_status(root, task_id: str) -> str:
+def _reveals(root) -> list[tuple]:
     with connect(root / "state.sqlite", read_only=True) as connection:
-        return str(connection.execute("SELECT status FROM followup_tasks WHERE id = ?", (task_id,)).fetchone()[0])
+        return [tuple(row) for row in connection.execute(
+            "SELECT practice_item_id, source_kind, amount, basis, attempt_id FROM reveal_events ORDER BY created_at, id")]
 
 
-def test_a_check_whose_window_closes_first_is_ended_and_the_control_says_so(vault):
+def _rows(root) -> dict[str, int]:
+    with connect(root / "state.sqlite", read_only=True) as connection:
+        tables = [str(row[0]) for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
+        return {table: connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in tables}
+
+
+@pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION])
+def test_below_the_tag_a_deferral_writes_its_row_and_nothing_else(tmp_path, monkeypatch, version):
+    never_stop_or_offer_draws(monkeypatch)
+    _at(monkeypatch, DAY1)
+    older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=NO_CHECKS, version=version)
+    ctx = _ctx(older.root)
+    session_id, item_id = _served(ctx)
+    _draft(ctx, session_id, item_id, "sub_1")
+    _disclose(ctx, session_id, item_id, "sub_1")
+    checkpoint = ctx.require_vault()[1].fetch_session_checkpoint(session_id)
+    before = _rows(older.root)
+
+    reply = _call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id,
+                                                  "submissionId": "sub_1"})
+
+    assert reply["draftCleared"] is False and reply["planSkipped"] is False
+    assert _rows(older.root) == {**before, "item_deferrals": before["item_deferrals"] + 1}
+    assert _ctx(older.root).require_vault()[1].fetch_session_checkpoint(session_id) == checkpoint
+
+
+def test_a_draft_that_showed_no_answer_is_cleared_without_a_reveal(vault):
     ctx = _ctx(vault.root)
-    session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
-    task_id = _check_task(vault.root, "pi_extra_1", expires_in=timedelta(hours=6))
+    session_id, item_id = _served(ctx)
+    _draft(ctx, session_id, item_id, "sub_1")
+    before = _reveals(vault.root)
 
-    served = _call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
-    assert served["notRightNow"]["endsCheckBy"] == _iso(DAY1 + timedelta(hours=6))
+    _call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id, "submissionId": "sub_1"})
 
-    reply = _call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
-
-    assert reply["endedChecks"] == [{"kind": "certification_cold_probe", "dueBy": _iso(DAY1 + timedelta(hours=6))}]
-    assert _task_status(vault.root, task_id) == "expired"
+    assert _reveals(vault.root) == before
 
 
-def test_a_check_with_time_left_after_the_backoff_is_held_and_comes_back_in_its_window(vault, monkeypatch):
+def test_a_draft_that_showed_its_answer_is_settled_as_skip_settles_it(tmp_path, monkeypatch):
+    never_stop_or_offer_draws(monkeypatch)
+    _at(monkeypatch, DAY1)
+    settled = {}
+    for action in ("skip", "defer"):
+        paths = create_daily_plan_vault(tmp_path / action, learning_objects=ITEMS, plan_toml=NO_CHECKS)
+        ctx = _ctx(paths.root)
+        session_id, item_id = _served(ctx)
+        _draft(ctx, session_id, item_id, "sub_1")
+        _disclose(ctx, session_id, item_id, "sub_1")
+        if action == "skip":
+            _call(ctx, "skip_practice_item", {"sessionId": session_id, "practiceItemId": item_id})
+        else:
+            _call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id,
+                                                  "submissionId": "sub_1"})
+        settled[action] = _reveals(paths.root)
+
+    assert settled["defer"] == settled["skip"] and len(settled["defer"]) == 1
+
+
+def test_a_save_of_the_put_off_draft_arriving_late_does_not_bring_it_back(vault):
     ctx = _ctx(vault.root)
-    session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
-    task_id = _check_task(vault.root, "pi_extra_1", expires_in=timedelta(days=5))
+    session_id, item_id = _served(ctx)
+    _draft(ctx, session_id, item_id, "sub_1")
+    _call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id, "submissionId": "sub_1"})
 
-    served = _call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
-    assert served["notRightNow"]["endsCheckBy"] is None
-    reply = _call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+    late = _call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": item_id,
+                                              "answerMd": "half an answer, typed on", "submissionId": "sub_1"})
 
-    assert reply["endedChecks"] == []
-    assert _task_status(vault.root, task_id) in ("pending", "served")
-    _at(monkeypatch, DAY1 + timedelta(days=reply["backoffDays"], hours=1))
-    assert _task_status(vault.root, task_id) in ("pending", "served")
+    assert late == {"ok": False, "status": "put_off"}
+    assert _ctx(vault.root).require_vault()[1].fetch_session_checkpoint(session_id) is None
+    # Opened again on purpose, the question drafts under a new key, kept as any draft is.
+    _draft(ctx, session_id, item_id, "sub_2")
+    assert ctx.require_vault()[1].fetch_session_checkpoint(session_id)["current_practice_item_id"] == item_id
 
 
 def test_a_generated_probe_is_not_put_off_and_the_screen_is_told(vault, monkeypatch):
@@ -168,7 +210,7 @@ def test_a_generated_probe_is_not_put_off_and_the_screen_is_told(vault, monkeypa
 def test_the_predicate_refuses_a_teach_back_a_microprobe_and_an_open_probe_presentation(tmp_path):
     from learnloop.daily_plan.adherence.deferrals import deferral_refusal
 
-    vault = create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=QUIET)
+    vault = create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=NO_CHECKS)
     with connect(vault.root / "state.sqlite") as connection:
         connection.execute("PRAGMA foreign_keys = OFF")
         connection.execute(

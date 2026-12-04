@@ -79,7 +79,7 @@ from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
 from learnloop.goals.exam_pool import reserved_item_ids
 from learnloop.scheduling import controller_ownership
-from learnloop.serve_eligibility import FollowupTask
+from learnloop.serve_eligibility import COLD_FOLLOWUP_TASK_KINDS, FollowupTask
 from learnloop.substrate.instrument_serving import unservable_reason
 from learnloop.vault.lifecycle import practice_item_servable
 
@@ -171,8 +171,14 @@ def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -
     """Items whose latest "Not right now" deferral is still inside its backoff at ``now_iso``, with no attempt
     since it. An attempt ends the deferral at once: the learner chose to answer it after all."""
 
+    return frozenset(learner_deferrals(connection, now_iso=now_iso))
+
+
+def learner_deferrals(connection: sqlite3.Connection, *, now_iso: str) -> dict[str, str]:
+    """:func:`learner_deferred_item_ids` with each item's deferral time (its latest deferral's ``created_at``)."""
+
     if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'item_deferrals'").fetchone() is None:
-        return frozenset()
+        return {}
     rows = connection.execute(
         "SELECT d.practice_item_id, d.created_at FROM item_deferrals AS d "
         "INNER JOIN (SELECT practice_item_id, MAX(rowid) AS max_rowid FROM item_deferrals GROUP BY practice_item_id) "
@@ -180,7 +186,7 @@ def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -
         "WHERE d.backoff_until > ?",
         (now_iso,),
     ).fetchall()
-    deferred: set[str] = set()
+    deferred: dict[str, str] = {}
     for item_id, deferred_at in rows:
         attempted = connection.execute(
             "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? "
@@ -188,22 +194,22 @@ def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -
             (str(item_id), str(deferred_at)),
         ).fetchone()
         if attempted is None:
-            deferred.add(str(item_id))
-    return frozenset(deferred)
+            deferred[str(item_id)] = str(deferred_at)
+    return deferred
 
 
 def hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingExclusions,
                             withheld: Callable[[str, str], None]) -> list[dict[str, Any]]:
-    """The follow-up door's "Not right now": a deferred item's open check is withheld too (a check is the same
-    question). The task is not changed here: it keeps the status the due read gave it (``served`` once due, as for
-    every due task) and its window, and is offered again when the backoff ends. That is inside its window: a
-    deferral whose backoff would outlast an open check's window ended that check when it was made
-    (``daily_plan.adherence.deferrals.checks_outlasted``), so nothing held here can lapse unseen."""
+    """The follow-up door's "Not right now": a deferred item's follow-up is withheld for the backoff, except a cold
+    measurement (a cold retry, a certification check). A check is never put off (``deferrals.NOT_DEFERRABLE``): one
+    due when the learner pressed refused the deferral, and one falling due later is served when it does, inside its
+    window, whatever the ordinary question's backoff. Nothing is written: a withheld task keeps the status the due
+    read gave it and is offered again when the backoff ends."""
 
     deferred = exclusions.learner_deferred_item_ids
     kept = []
     for task in pending:
-        if str(task["practice_item_id"]) in deferred:
+        if str(task["practice_item_id"]) in deferred and str(task.get("action_type") or "") not in COLD_FOLLOWUP_TASK_KINDS:
             withheld("learner_deferred", str(task["practice_item_id"]))
         else:
             kept.append(task)

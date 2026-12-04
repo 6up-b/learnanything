@@ -801,6 +801,8 @@ def save_practice_draft(ctx: SidecarContext, params: PracticeDraftCheckpoint) ->
     # refused before it binds anything (``session_moved``); the patch checks
     # again inside its own transaction.
     require_owned_session(ctx, repository, params.session_id)
+    if _put_off_draft(vault, repository, params):
+        return {"ok": False, "status": "put_off"}
     _bind_offer(repository, params, params.submission_id, entry_surface=_origin_bind_surface(ctx))
     patch_checkpoint(
         repository,
@@ -820,6 +822,29 @@ def save_practice_draft(ctx: SidecarContext, params: PracticeDraftCheckpoint) ->
         earlier_opened=params.earlier_opened if params.earlier_opened is True else KEEP_EARLIER_OPENED,
     )
     return {"ok": True}
+
+
+def _put_off_draft(vault, repository, params: PracticeDraftCheckpoint) -> bool:
+    """A save of a draft the learner put off with "Not right now": its retry key was first saved in this session at or
+    before a deferral of the item there, which cleared its checkpoint (from the tag). A save arriving after that (one
+    queued before the deferral, a second window) would restore the question on the next start, so it is refused. A
+    new opening of the item drafts under a new key, saved after the deferral, and is kept as any draft is."""
+
+    from learnloop.algorithm_versions import not_right_now_on
+
+    if not not_right_now_on(vault.config) or not params.submission_id:
+        return False
+    with repository.connection() as connection:
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'item_deferrals'").fetchone() is None:
+            return False
+        row = connection.execute(
+            "SELECT 1 FROM submission_intents AS intent INNER JOIN item_deferrals AS deferral "
+            "ON deferral.practice_item_id = intent.practice_item_id AND deferral.session_id = intent.session_id "
+            "WHERE intent.submission_id = ? AND intent.session_id = ? AND intent.practice_item_id = ? "
+            "AND intent.created_at <= deferral.created_at LIMIT 1",
+            (params.submission_id, params.session_id, params.practice_item_id),
+        ).fetchone()
+    return row is not None
 
 
 def _draft_marker(vault, params: PracticeDraftCheckpoint) -> Any:

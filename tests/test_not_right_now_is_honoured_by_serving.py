@@ -6,6 +6,7 @@ Continue served it again at once, and the scheduler's queue ranked it as before.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -21,7 +22,7 @@ from learnloop.db.connection import connect
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.helpers import create_daily_plan_vault
-from tests.ih2_lessons_compete_helpers import QUIET
+from tests.ih2_lessons_compete_helpers import NO_CHECKS
 from tests.router_model_fakes import never_stop_or_offer_draws
 
 DAY1 = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
@@ -52,7 +53,7 @@ def _queue_ids(ctx: SidecarContext, session_id: str) -> list[str]:
 @pytest.fixture
 def vault(tmp_path, monkeypatch):
     never_stop_or_offer_draws(monkeypatch)
-    return create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=QUIET)
+    return create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=NO_CHECKS)
 
 
 def test_continue_after_not_right_now_serves_another_question(vault, monkeypatch):
@@ -91,7 +92,7 @@ def _plan_events(root) -> list[tuple[str, str]]:
 ])
 def test_below_the_tag_a_deferral_changes_no_serving_and_no_plan(tmp_path, monkeypatch, version):
     never_stop_or_offer_draws(monkeypatch)
-    older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=QUIET, version=version)
+    older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=NO_CHECKS, version=version)
     _at(monkeypatch, DAY1)
     ctx = _ctx(older.root)
     session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
@@ -106,3 +107,46 @@ def test_below_the_tag_a_deferral_changes_no_serving_and_no_plan(tmp_path, monke
     again = _call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"]
     assert again.get("practiceItemId") == first["practiceItemId"]
     assert first["practiceItemId"] in _queue_ids(ctx, session_id)
+
+
+def test_after_the_upgrade_a_question_put_off_below_the_tag_is_not_served_from_the_stored_plan(tmp_path, monkeypatch):
+    from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
+    from tests.helpers import set_algorithm_version
+
+    never_stop_or_offer_draws(monkeypatch)
+    older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=NO_CHECKS,
+                                    version=REVISED_PROBE_READING_ALGORITHM_VERSION)
+    _at(monkeypatch, DAY1)
+    ctx = _ctx(older.root)
+    session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    first = _call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"]
+    _call(ctx, "practice.defer_not_now", {"practiceItemId": first["practiceItemId"], "sessionId": session_id})
+    events_before = _plan_events(older.root)
+
+    set_algorithm_version(older, NOT_RIGHT_NOW_ALGORITHM_VERSION)
+    _at(monkeypatch, DAY1 + timedelta(minutes=5))
+    upgraded = _ctx(older.root)
+    after = _call(upgraded, "next_plan_item", {"sessionId": session_id, "serve": True})["step"]
+
+    # The served, unanswered question is let go for its backoff; what the plan recorded before stays as it was.
+    assert after.get("practiceItemId") != first["practiceItemId"]
+    events_after = _plan_events(older.root)
+    assert events_after[:len(events_before)] == events_before
+    assert {"practice_item_id": first["practiceItemId"], "reason": "learner_deferred"} in [
+        json.loads(detail) for kind, detail in events_after[len(events_before):] if kind == "item_displaced"]
+
+
+def test_a_deferral_from_the_phone_with_no_session_holds_the_planned_question(vault, monkeypatch):
+    _at(monkeypatch, DAY1)
+    ctx = _ctx(vault.root)
+    session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    plan = _call(ctx, "get_daily_plan", {"sessionId": session_id})["plan"]
+    planned = [item["practiceItemId"] for block in plan["blocks"] for item in block["items"]]
+    assert planned
+
+    _call(ctx, "practice.defer_not_now", {"practiceItemId": planned[0]})
+
+    served = [_call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"].get("practiceItemId")]
+    assert planned[0] not in served
+    plan = _call(ctx, "get_daily_plan", {"sessionId": session_id})["plan"]
+    assert planned[0] not in [item["practiceItemId"] for block in plan["blocks"] for item in block["items"]]

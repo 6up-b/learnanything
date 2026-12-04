@@ -108,7 +108,7 @@ from learnloop.daily_plan.types import (
 from learnloop import provenance
 from learnloop.daily_plan import boundary_records
 from learnloop.daily_plan import measurement as objectives
-from learnloop.daily_plan import objective_job, plan_records
+from learnloop.daily_plan import objective_job, plan_records, put_off
 from learnloop.daily_plan.boundary_records import FAILURE_NOTE, wall_now
 from learnloop.data_capture import prefilter
 from learnloop.router_objective import ask_availability, decision_state
@@ -3996,6 +3996,7 @@ def _reconcile_changes(
     # check) applies to the plan's unserved items too; with intent changing
     # nothing this is None and reconciliation is DL1's.
     intent = intent_view(env) if any(item.served_at is None for item in open_items) else None
+    deferred = put_off.deferrals(env) if open_items else {}
     if open_items:
         earliest = min(item.planned_at for item in open_items)
         ids = sorted({item.practice_item_id for item in open_items})
@@ -4050,10 +4051,9 @@ def _reconcile_changes(
                 and practice_item_servable(vault, practice_item)
                 and unservable_reason(practice_item) is None
             )
-            if not servable:
-                writes.append(
-                    (item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": "no_longer_servable"})
-                )
+            displaced = "no_longer_servable" if not servable else put_off.reason(item, deferred, cold_items)
+            if displaced is not None:
+                writes.append((item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": displaced}))
                 item.displaced_at = now
                 continue
             if item.practice_item_id in generated_closed and (

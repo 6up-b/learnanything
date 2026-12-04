@@ -19,7 +19,7 @@ from learnloop.vault.yaml_io import read_yaml, write_yaml
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.helpers import create_daily_plan_vault
-from tests.ih2_lessons_compete_helpers import QUIET
+from tests.ih2_lessons_compete_helpers import NO_CHECKS
 from tests.router_model_fakes import never_stop_or_offer_draws
 
 DAY1 = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
@@ -35,7 +35,7 @@ def _call(ctx: SidecarContext, name: str, params: dict):
 def ctx(tmp_path, monkeypatch):
     never_stop_or_offer_draws(monkeypatch)
     monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: DAY1)
-    paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=QUIET)
+    paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=NO_CHECKS)
     # Every question is a one-minute spoken explain-back but one ordinary short answer of the same length.
     for item_path in paths.root.rglob("*.yaml"):
         item = read_yaml(item_path)
