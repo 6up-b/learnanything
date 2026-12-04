@@ -316,6 +316,45 @@ def test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end(held, m
     imports.release_check(repository, claim)
 
 
+def test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified(tmp_path, monkeypatch):
+    from datetime import timedelta
+
+    from learnloop.attempts.reveal_ledger import record_reveal_strict
+    from learnloop.clock import FrozenClock, utc_now_iso
+    from learnloop.content.authoring import source_exercise_import as imports
+    from learnloop.db.stores.source_service import import_row, insert_import
+    from learnloop.followup_serve import delayed_access
+    from learnloop.vault.hashes import reference_content_hash
+
+    held = make_held("published", tmp_path, monkeypatch)
+    # Exposed before its answer: the check is withdrawn, so it is held for good (never served or answered again).
+    record_reveal_strict(held.lesson.repository, practice_item_id=ORDINARY, source_kind="tutor_answer", amount=1.0,
+                         learning_object_id="lo_eigen", basis="test",
+                         clock=FrozenClock(held.clock.now() - timedelta(hours=1)))
+    from learnloop.followup_serve import identity
+    from learnloop.scheduling import lesson_delayed
+
+    assert lesson_delayed.serve_refusal(held.lesson.repository, held.item_id, clock=held.clock) \
+        == identity.GENERATED_PROBE_CLOSED
+    assert delayed_access.access(held.lesson.repository, held.item_id) == delayed_access.WITHDRAWN
+    sent = _recording_ladder(monkeypatch)
+    root, repository = held.lesson.paths.root, held.lesson.repository
+    content_hash = reference_content_hash(held.lesson.vault().practice_items[held.item_id])
+    with repository.connection() as connection:
+        insert_import(connection, id="sei_for_good", created_at=utc_now_iso(), caller="reader", extraction_id="ext_x",
+                      span_ids=["b1"], status="written", practice_item_id=held.item_id, content_hash=content_hash,
+                      key_status="checking", verification={"pending_check": {"content_hash": content_hash,
+                                                                              "trigger": "background"}})
+    assert imports.resume_import(root, repository, "sei_for_good")["action"] == imports.NOT_VERIFIED_HELD
+    assert sent == []
+    with repository.connection() as connection:
+        row = import_row(connection, "sei_for_good")
+    # A terminal, visible state: not verified, and why; never pending again, and the key was never checked.
+    assert "pending_check" not in row["verification"]
+    assert (row["key_status"], row["reason"]) == ("model_answer", imports.NOT_VERIFIED_HELD)
+    assert "sei_for_good" not in imports.pending_import_checks(repository, include_held=True)
+
+
 def test_an_offline_review_never_targets_or_probes_an_item_an_assessment_holds(tmp_path):
     import sqlite3
     from contextlib import closing

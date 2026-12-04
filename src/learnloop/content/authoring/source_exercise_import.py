@@ -90,6 +90,7 @@ from learnloop.db.stores.judgment_claims import (
     live_lease,
     release_claim,
 )
+from learnloop.db.stores import assessment_hold
 from learnloop.db.stores.judgments import append_judgment
 from learnloop.db.stores.source_block_fts import (
     MAX_REGION_BLOCKS,
@@ -1484,6 +1485,12 @@ def _resume_pending(root: Path, repository: Repository, vault: LoadedVault, row:
     ):
         result, started_at = _ladder_for_item(vault, repository, item, clients=clients, clock=clock)
     if result.skip_reason == HELD_FOR_ASSESSMENT:
+        if _held_for_good(repository, item.id):
+            # A check withdrawn unanswered is held for good: waiting would leave the import pending for ever, so it
+            # ends here, its key not verified and the reason recorded.
+            _clear_pending(repository, str(row["id"]), claim, clock=clock, key_status="model_answer",
+                           reason=NOT_VERIFIED_HELD, verification_extra={"interrupted_check": dict(pending)})
+            return NOT_VERIFIED_HELD
         # Not dropped: the check stays pending, and a later recovery runs it once the hold has ended.
         release_check(repository, claim)
         return HELD_FOR_ASSESSMENT
@@ -1589,6 +1596,18 @@ def verify_item_key(root: Path, repository: Repository, item_id: str, *, trigger
 
 #: A check deferred because an assessment holds the item: it stays pending and runs once the hold ends.
 HELD_FOR_ASSESSMENT = "held_for_assessment"
+#: An import's check ended unrun because its item is held for good (a delayed check withdrawn unanswered): the key
+#: stays the model's answer, not verified, and the import says why.
+NOT_VERIFIED_HELD = "not_verified_held_for_assessment"
+
+
+def _held_for_good(repository: Repository, item_id: str) -> bool:
+    """Whether the item's hold never ends: a lesson's delayed check withdrawn before its answer (an exam item's ends
+    at its pool's release)."""
+
+    with repository.connection() as connection:
+        state = assessment_hold.delayed_check_states(connection, [item_id]).get(item_id)
+    return state == assessment_hold.WITHDRAWN
 
 
 def _ladder_for_item(vault: LoadedVault, repository: Repository, item: PracticeItem, *,
