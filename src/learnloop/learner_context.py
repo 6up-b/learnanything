@@ -417,16 +417,20 @@ def no_write_provenance(_connection: Any, _kind: str, _record_id: str) -> None:
     return None
 
 
-def recorded_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None:
+def recorded_write_provenance(connection: Any, kind: str, record_id: str, *,
+                              capture_only: bool = False) -> WriteProvenance | None:
     """THE source: the records writers keep (``db.stores.write_provenance``),
     every row for the text joined (each writer of a text recorded what it
-    read). None when no writer recorded one."""
+    read). None when no writer recorded one. ``capture_only``: each row
+    speaks only through the input capture it references (a historical row
+    through the capture the tag's activation froze for it), so an inline
+    record alone is incomplete (:func:`captured_write_provenance`)."""
 
     from learnloop.db.stores.write_provenance import stored_record
 
     if kind not in DERIVED_KINDS:
         return None
-    stored = stored_record(connection, kind, str(record_id or ""))
+    stored = stored_record(connection, kind, str(record_id or ""), capture_only=capture_only)
     if stored is None:
         return None
     record, inputs = stored.record, stored.record.inputs
@@ -445,11 +449,26 @@ def recorded_write_provenance(connection: Any, kind: str, record_id: str) -> Wri
     )
 
 
-def default_provenance(vault: Any) -> ProvenanceSource:
-    """The vault's source: the recorded one only when the kill switch
-    ``diagnosis.chat_shows_recorded_text`` is on; off (the default since the
-    landing), or unreadable, none (the narrow rule)."""
+def captured_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None:
+    """The source from the capture tag on: what a text's writer captured before
+    it called the model (``learnloop.input_capture``), never the inline record
+    a writer computed afterwards from rows that may have changed since it read
+    them (the shown title of F2, the regraded C4 child of F3)."""
 
+    return recorded_write_provenance(connection, kind, record_id, capture_only=True)
+
+
+def default_provenance(vault: Any) -> ProvenanceSource:
+    """The vault's source. From the capture tag on, the captured one, whatever
+    ``diagnosis.chat_shows_recorded_text`` says: an unaccounted writer's text
+    has no capture and stays held back. Below the tag, the recorded one only
+    when that switch is on; off (the default since the landing), or
+    unreadable, none (the narrow rule)."""
+
+    from learnloop.input_capture import enabled
+
+    if enabled(vault):
+        return captured_write_provenance
     diagnosis = getattr(getattr(vault, "config", None), "diagnosis", None)
     return recorded_write_provenance if bool(getattr(diagnosis, "chat_shows_recorded_text", False)) \
         else no_write_provenance

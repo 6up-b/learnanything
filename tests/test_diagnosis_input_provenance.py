@@ -17,6 +17,9 @@ by default (docs/reviews/diagnosis-input-provenance.md, "Landing onto main").
 These tests cover the release path as an owner who turns it on has it: the
 read model is read with the switch on unless the vault's ``learnloop.toml``
 sets it (:func:`_switched_on`). The writers record either way.
+
+The switch decides only below the capture tag, so every vault here is at its predecessor (``OLD``):
+what the capture tag releases is ``tests/test_capture_backed_release.py``'s.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ from typing import Any
 
 import pytest
 
+from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION as OLD
 from learnloop.learner_context import (
     HELD_BACK,
     REVISION_UNKNOWN_BEHIND,
@@ -103,7 +107,7 @@ def test_a_recorded_diagnosis_is_released_once_its_question_cannot_be_answered_c
     correctly (the retrieval policy's rule for unlocking an item's own
     solution)."""
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     wrong = submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
     drain_jobs(vault, repository, client)
@@ -139,7 +143,7 @@ def _legacy_snapshot_vault(tmp_path):
     records, on a topic outside the diagnosed attempt's neighbourhood: only
     the whole-vault export shows it."""
 
-    paths, vault, repository = split_vault(tmp_path, seed=False, config='[diagnosis]\nhistory_mode = "snapshot"')
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD, config='[diagnosis]\nhistory_mode = "snapshot"')
     seed_attempt(vault, repository, attempt_id="att_legacy", item_id="pi_unrelated_001",
                  answer=f"I wrote: {LEGACY_KEY}", when=at(0.5), points={"correctness": 0},
                  error={"error_type": "conceptual_slip", "severity": 0.5, "evidence": "not prime",
@@ -342,7 +346,7 @@ def test_old_rows_stay_held_back_and_a_re_diagnosis_writes_recorded_ones(tmp_pat
 
     from learnloop.diagnosis.split.jobs import enqueue_diagnosis
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     wrong = submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
     submit(vault, repository, client, answer=SVD_RIGHT, when=at(2))
@@ -438,7 +442,7 @@ def test_a_regrade_keeps_the_ids_a_belief_lists_resolvable(tmp_path):
     from learnloop.diagnosis.split.history import AttemptRef
     from learnloop.diagnosis.split.live import live_history_store
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     wrong = submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
     old_events = [str(event["id"]) for event in repository.raw_error_events_for_attempt(wrong.attempt_id)]
@@ -525,7 +529,7 @@ def test_the_records_are_append_only_and_classified(tmp_path):
 
     assert TABLE_ROLES["text_write_provenance"] is TableRole.RAW_LEDGER
     assert TABLE_ROLES["error_event_lineage"] is TableRole.RAW_LEDGER
-    paths, _vault, repository = split_vault(tmp_path, seed=False)
+    paths, _vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     with repository.atomic():
         _wp().record_text_write(repository.connection(), kind="diagnosis", record_id="dg_x", text="t",
                                 writer="test", record=_wp().WriteRecord(_wp().Inputs.of(topics=["lo_svd_compute"])))
@@ -684,7 +688,7 @@ def test_f2_a_diagnosis_folds_a_generated_topic_only_under_the_name_it_was_shown
     back. Shown the recorded name, the summary is released as before."""
 
     config = 'history_mode = "snapshot"' if mode == "snapshot" else 'history_mode = "full"'
-    paths, _vault, repository = split_vault(tmp_path, seed=False, config=f"[diagnosis]\n{config}")
+    paths, _vault, repository = split_vault(tmp_path, seed=False, version=OLD, config=f"[diagnosis]\n{config}")
     _f2_generated_topic(paths, repository, concept=concept)
     if rewritten:
         _f2_rewrite_title(paths)
@@ -795,7 +799,7 @@ def test_f3_a_regrade_while_the_diagnoser_runs_never_certifies_what_it_was_shown
     diagnosis records what its context showed (frozen when the context was
     built), so it stays incomplete and its summary held back."""
 
-    paths, vault, repository = split_vault(tmp_path, seed=False, config='[diagnosis]\nhistory_mode = "full"')
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD, config='[diagnosis]\nhistory_mode = "full"')
     _f3_legacy_peer(vault, repository)
     vault = load_vault(paths.root)
     with repository.connection() as connection:
@@ -828,7 +832,7 @@ def test_f3_a_grading_replaced_after_the_history_was_read_is_unaccountable(tmp_p
     from learnloop.diagnosis.split.history import AttemptRef
     from learnloop.diagnosis.split.live import live_history_store
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     seed_attempt(vault, repository, attempt_id="att_peer", item_id=SVD_ITEM, answer="A = U Sigma, peer",
                  when=at(0.5), points={"setup": 0, "result": 0})
     store = live_history_store(load_vault(paths.root), repository)
@@ -868,7 +872,7 @@ def test_f4_a_regrade_to_no_errors_keeps_the_retired_events_answer(tmp_path):
     from learnloop.diagnosis.split.history import AttemptRef
     from learnloop.diagnosis.split.live import live_history_store
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     wrong = submit(vault, repository, ProvenanceFake(), answer=SVD_WRONG, when=at(1))
     old_events = [str(event["id"]) for event in repository.raw_error_events_for_attempt(wrong.attempt_id)]
     assert old_events
@@ -969,7 +973,7 @@ def test_f5_replay_never_reads_the_switch_or_the_records(tmp_path, monkeypatch):
     from learnloop.db.table_roles import TableRole, tables_for_role
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
     drain_jobs(vault, repository, client)
@@ -1028,7 +1032,7 @@ def test_rereview_f2_a_name_is_checked_although_a_text_read_already_folded_its_t
 
     from learnloop.clock import FrozenClock
 
-    paths, _vault, repository = split_vault(tmp_path, seed=False, config='[diagnosis]\nhistory_mode = "full"')
+    paths, _vault, repository = split_vault(tmp_path, seed=False, version=OLD, config='[diagnosis]\nhistory_mode = "full"')
     _f2_generated_topic(paths, repository, concept="singular_value_decomposition")
     vault = load_vault(paths.root)
     client = ProvenanceFake()
@@ -1148,7 +1152,7 @@ def test_rereview_f3_the_overlay_s_payload_is_validated_by_the_identity_captured
     from learnloop.diagnosis.split.history import AttemptRef
     from learnloop.diagnosis.split.live import live_history_store
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     peer = submit(vault, repository, ProvenanceFake(), answer=SVD_WRONG, when=at(1), pipeline=False)
     old_text = repository.latest_blind_grade_record(peer.attempt_id)["record"]["local_analysis_md"]
     assert old_text != "Correct."
@@ -1174,7 +1178,7 @@ def test_rereview_f3_a_regrade_after_the_job_captured_its_gradings_is_unaccounta
 
     import learnloop.diagnosis.split.jobs as jobs_module
 
-    paths, vault, repository = split_vault(tmp_path, seed=False, config='[diagnosis]\nhistory_mode = "full"')
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD, config='[diagnosis]\nhistory_mode = "full"')
     client = ProvenanceFake()
     peer = submit(vault, repository, client, answer="A = U Sigma, peer", when=at(0.5), pipeline=False)
     current = submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
@@ -1214,7 +1218,7 @@ def test_rereview_f3_a_grading_s_identity_covers_its_payload_contract_and_proven
     its recorded gradings and C4 receipts. ``read_snapshot`` leaves a
     connection as it found it."""
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     peer = submit(vault, repository, ProvenanceFake(), answer=SVD_WRONG, when=at(1), pipeline=False).attempt_id
     changes = [
         "UPDATE grading_evidence SET assessment_contract_version_id = NULL WHERE attempt_id = :a",
@@ -1265,7 +1269,7 @@ def test_rereview_f3_a_payload_its_caller_supplied_is_never_certified(tmp_path):
     from learnloop.diagnosis.split.history import VaultHistoryStore
     from learnloop.diagnosis.split.live import live_history_store
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     peer = submit(vault, repository, ProvenanceFake(), answer=SVD_WRONG, when=at(1), pipeline=False).attempt_id
     payload = dict(repository.latest_blind_grade_record(peer)["record"])
     reads = _dp().DiagnosisReads(attempts=(_dp().AttemptRead(peer, True),))

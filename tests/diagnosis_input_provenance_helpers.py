@@ -3,6 +3,8 @@ imports another (``tests/test_test_layout.py``; refactor step T1)."""
 
 from __future__ import annotations
 
+import json
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -11,7 +13,9 @@ from learnloop.vault.loader import load_vault
 
 from tests.diagnosis_fakes import ReviewFakeClient
 from tests.helpers import NOW_ISO
-from tests.mcp_world import LO, build_world, hold_att_held, no_model_calls
+from tests.mcp_world import (
+    LO, PEER, PEER_ANSWER, build_world, c4_receipt, generated_world, hold_att_held, no_model_calls, pinned_answer,
+)
 
 
 SVD_WRONG = "A = U Sigma V wrong"
@@ -75,9 +79,17 @@ class ProvenanceFake(ReviewFakeClient):
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
+    """The chat frontend's world at the capture tag's predecessor: the tests using it characterize the release
+    switch, which decides only below that tag."""
+
+    from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
+    from tests.helpers import set_algorithm_version
+
     no_model_calls(monkeypatch)
     hold_att_held(monkeypatch)
-    return build_world(tmp_path / "w")
+    built = build_world(tmp_path / "w")
+    set_algorithm_version(built.paths, REVISED_PROBE_READING_ALGORITHM_VERSION)
+    return built
 
 
 def _solve_pi_own(world, attempt_id: str = "att_own_solved", at_iso: str = "2026-09-30T09:00:00Z") -> None:
@@ -212,3 +224,84 @@ def forbid_captures(monkeypatch) -> None:
         "learnloop.diagnosis.copy_capture", "learnloop.diagnosis.text_gaps.capture")]
     for module in modules:
         monkeypatch.setattr(module, "capture_context", forbidden)
+
+
+#: The final verify's two reopened findings: F2 renames a generated topic, F3 summarizes over a regraded C4 child.
+RENAMED = "Parity, renamed by a writer that recorded nothing"
+SUMMARY = "The learner drops the sign of a cofactor."
+
+
+def _f2_belief_from_a_renamed_topic(world) -> str:
+    """F2's reproduction. A generated topic's drafter recorded its safe
+    title; a writer that records nothing renames it; a stuck answer on it is
+    read with the new title in its context (``sources.stuck_answer_text``),
+    and the gap reader's belief statement repeats that title. Returns the
+    candidate's id."""
+
+    from learnloop.diagnosis.text_gaps.actions import record_belief
+    from learnloop.diagnosis.text_gaps.contract import LearnerText
+    from learnloop.vault.yaml_io import read_yaml, write_yaml
+
+    safe = generated_world(world)["safe"]
+    _record_drafted(world, safe, "att_own", "pi_own")
+    path = world.paths.learning_object_path("linear-algebra", safe)
+    lo = read_yaml(path)
+    lo["title"] = RENAMED
+    write_yaml(path, lo)
+    vault = load_vault(world.root)
+    text = LearnerText(source_kind="stuck_answer", source_id="att_own", text="stuck", context_judge="gap_reader",
+                       created_at=NOW_ISO, subject_id="linear-algebra", anchor_learning_object_ids=(safe,),
+                       practice_item_id="pi_own", attempt_id="att_own",
+                       context={"surface": "stuck_answer", "learning_objects": [RENAMED]})
+    outcome = record_belief(vault, world.repository, text=text, statement=f"Thinks {RENAMED} needs no sign rule",
+                            matched=None)
+    with world.repository.atomic():
+        for write in outcome.writes:
+            write()
+    return str(outcome.target_id)
+
+
+def _f3_summary_over_a_c4_history_regraded_before_the_freeze(world) -> str:
+    """F3's reproduction. ``PEER`` (A) is a legacy joint model grading with
+    no record and a C4 receipt naming ``att_b`` (B). The history store's
+    grading marks are captured while B pins ``acv_own``; before the freeze
+    B's evidence is replaced by evidence pinning ``acv_own_v2`` with its
+    grading record. The diagnosis of ``att_own`` shown A is frozen and
+    persisted as the job persists it. Returns the diagnosis id."""
+
+    from learnloop.diagnosis.split.jobs import record_diagnosis_reads
+    from learnloop.diagnosis.split.provenance import frozen_record
+
+    pinned_answer(world, PEER, PEER_ANSWER, "2026-09-21T09:00:00Z")
+    pinned_answer(world, "att_b", "B_WORDS_3307 the cofactor sign alternates", "2026-09-20T09:00:00Z")
+    with world.repository.connection() as connection:
+        connection.execute("UPDATE grading_evidence SET agent_run_id = 'run_joint_peer' WHERE attempt_id = ?",
+                           (PEER,))
+        c4_receipt(connection, PEER, ["att_b"])
+        connection.commit()
+    with world.repository.connection() as connection:
+        shown = _wp().grading_marks(connection)
+    store = SimpleNamespace(repository=world.repository, grading_marks=lambda: dict(shown))
+    with world.repository.connection() as connection:
+        connection.execute(
+            "INSERT INTO assessment_contract_versions(id, practice_item_id, contract_hash, contract_json, "
+            "schema_version, created_at) VALUES ('acv_own_v2', 'pi_own', 'h_own_v2', ?, 1, ?)",
+            (json.dumps({"prompt": "PINNED_PROMPT_V2 explain cofactor expansion", "expected_answer": "V2 KEY"}),
+             NOW_ISO))
+        connection.execute("UPDATE grading_evidence SET superseded_at = ? WHERE attempt_id = 'att_b'", (NOW_ISO,))
+        connection.execute(
+            "INSERT INTO grading_evidence(id, attempt_id, criterion_id, points_awarded, grader_tier, created_at, "
+            "assessment_contract_version_id) VALUES ('ge_att_b_v2', 'att_b', 'correct', 0, 1, ?, 'acv_own_v2')",
+            (NOW_ISO,))
+        connection.commit()
+    with world.repository.atomic():
+        _wp().record_grading(world.repository.connection(), attempt_id="att_b", writer="blind_grader")
+    record = frozen_record(store, _own_reads(shown=(_dp().AttemptRead(PEER, True),)))
+    proposal = {"analysis_md": SUMMARY}
+    with world.repository.atomic():
+        record_diagnosis_reads(world.repository, diagnosis_id="dg_f3", proposal=proposal, record=record)
+        world.repository.insert_attempt_diagnosis(
+            diagnosis_id="dg_f3", attempt_id="att_own", diagnosis_prompt_version="test", mode="live",
+            history_mode="full", status="completed", proposal=proposal, causal_view=None, validation_report=None,
+            receipt=None)
+    return "dg_f3"

@@ -12,17 +12,17 @@ from contextlib import contextmanager
 import json
 from typing import Any, Callable, Mapping
 
+from learnloop.algorithm_versions import DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, successors_from
 from learnloop.db.stores.input_captures import Capture, canonical, dependency_graph, digest, insert
 from learnloop.db.stores.write_provenance import WriteRecord, fold_topic_records, grading_marks
 
 
 def enabled(vault: Any) -> bool:
-    from learnloop import algorithm_versions
+    """The vault is at the capture tag or later. A vault with no readable tag is not (a caller with no vault, a
+    reader handed a bare config): it keeps the predecessor's paths, which capture and release nothing new."""
 
-    tag = algorithm_versions.DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION
-    return tag in algorithm_versions.SUCCESSOR_CHAIN and vault.config.algorithms.algorithm_version in (
-        algorithm_versions.successors_from(tag)
-    )
+    tag = getattr(getattr(getattr(vault, "config", None), "algorithms", None), "algorithm_version", None)
+    return tag in successors_from(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION)
 
 
 @dataclass(frozen=True)

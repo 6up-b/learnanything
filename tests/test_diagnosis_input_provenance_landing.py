@@ -17,6 +17,10 @@ writers still record. With the switch on, the branch's release behaviour
 holds. The reopened reproductions stay withheld with the switch off; with it
 on they are released today, which the follow-up ("one context capture
 point") fixes, so their switch-on cases are strict xfails.
+
+That follow-up is the capture tag, and the switch decides only below it: every vault here is at the
+predecessor (``OLD``), so these are the predecessor's characterizations, known failures included. The
+tag's own release is ``tests/test_capture_backed_release.py``'s.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ import anyio
 import pytest
 from mcp import Client
 
+from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION as OLD
 from learnloop import learner_protection as protection
 from learnloop.config.schema import LearnLoopConfig
 from learnloop.content.sources import exam_material as EM
@@ -46,19 +51,22 @@ from learnloop.remote.runtime import RemoteRuntime
 from learnloop.vault.loader import load_vault
 from learnloop_mcp.server import build_server
 from tests.diagnosis_split_helpers import at
-from tests.helpers import NOW_ISO
-from tests.mcp_world import LO, PEER, PEER_ANSWER, c4_receipt, generated_world, payload_text, pinned_answer
+from tests.helpers import NOW_ISO, set_algorithm_version
+from tests.mcp_world import LO, payload_text
 from tests.split_live_helpers import drain_jobs, split_vault, submit
 from tests.diagnosis_input_provenance_helpers import (
     SVD_RIGHT,
     SVD_WRONG,
     ProvenanceFake,
+    RENAMED,
+    SUMMARY,
     _belief,
     _diagnose,
+    _f2_belief_from_a_renamed_topic,
+    _f3_summary_over_a_c4_history_regraded_before_the_freeze,
     _dp,
     _misconception_from,
     _own_reads,
-    _record_drafted,
     _rows,
     _solve_pi_own,
     _trace,
@@ -67,7 +75,6 @@ from tests.diagnosis_input_provenance_helpers import (
 )
 from tests.reread_safety_landing_helpers import _protect_the_first_reading, reread_world  # noqa: F401 -- a fixture
 
-SUMMARY = "The learner drops the sign of a cofactor."
 STATEMENT = "Thinks the sign of a cofactor never changes"
 MOMENT = datetime(2026, 10, 1, 12, 0, tzinfo=UTC)
 ALIAS_KEY = b"landing-alias-key"
@@ -172,7 +179,7 @@ def test_off_the_live_pipeline_records_and_chat_withholds_until_the_switch_is_on
     the summary and the cause stay held back in chat, after the question is
     answered too. On, they are shown (the branch's behaviour)."""
 
-    paths, vault, repository = split_vault(tmp_path, seed=False)
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     assert vault.config.diagnosis.chat_shows_recorded_text is False
     client = ProvenanceFake()
     wrong = submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
@@ -204,37 +211,6 @@ F2_REASON = ("final verify F2 (reopened): the stuck-answer gap reader's reading_
              "topic's record without checking the title it showed; fixed by the one-capture-point follow-up")
 F3_REASON = ("final verify F3 (reopened): a legacy joint grading's C4 history attempt escapes the freeze's "
              "grading validation; fixed by the one-capture-point follow-up")
-RENAMED = "Parity, renamed by a writer that recorded nothing"
-
-
-def _f2_belief_from_a_renamed_topic(world) -> str:
-    """F2's reproduction. A generated topic's drafter recorded its safe
-    title; a writer that records nothing renames it; a stuck answer on it is
-    read with the new title in its context (``sources.stuck_answer_text``),
-    and the gap reader's belief statement repeats that title. Returns the
-    candidate's id."""
-
-    from learnloop.diagnosis.text_gaps.actions import record_belief
-    from learnloop.diagnosis.text_gaps.contract import LearnerText
-    from learnloop.vault.yaml_io import read_yaml, write_yaml
-
-    safe = generated_world(world)["safe"]
-    _record_drafted(world, safe, "att_own", "pi_own")
-    path = world.paths.learning_object_path("linear-algebra", safe)
-    lo = read_yaml(path)
-    lo["title"] = RENAMED
-    write_yaml(path, lo)
-    vault = load_vault(world.root)
-    text = LearnerText(source_kind="stuck_answer", source_id="att_own", text="stuck", context_judge="gap_reader",
-                       created_at=NOW_ISO, subject_id="linear-algebra", anchor_learning_object_ids=(safe,),
-                       practice_item_id="pi_own", attempt_id="att_own",
-                       context={"surface": "stuck_answer", "learning_objects": [RENAMED]})
-    outcome = record_belief(vault, world.repository, text=text, statement=f"Thinks {RENAMED} needs no sign rule",
-                            matched=None)
-    with world.repository.atomic():
-        for write in outcome.writes:
-            write()
-    return str(outcome.target_id)
 
 
 def _candidate(context: dict[str, Any], candidate_id: str) -> dict[str, Any]:
@@ -259,52 +235,6 @@ def test_on_f2_a_belief_from_a_renamed_generated_topic_is_withheld(world):
     _switch_on(world.root)
     entry = _candidate(_read(world.root, world.repository), candidate_id)
     assert entry["statement"] is None
-
-
-def _f3_summary_over_a_c4_history_regraded_before_the_freeze(world) -> str:
-    """F3's reproduction. ``PEER`` (A) is a legacy joint model grading with
-    no record and a C4 receipt naming ``att_b`` (B). The history store's
-    grading marks are captured while B pins ``acv_own``; before the freeze
-    B's evidence is replaced by evidence pinning ``acv_own_v2`` with its
-    grading record. The diagnosis of ``att_own`` shown A is frozen and
-    persisted as the job persists it. Returns the diagnosis id."""
-
-    from learnloop.diagnosis.split.jobs import record_diagnosis_reads
-    from learnloop.diagnosis.split.provenance import frozen_record
-
-    pinned_answer(world, PEER, PEER_ANSWER, "2026-09-21T09:00:00Z")
-    pinned_answer(world, "att_b", "B_WORDS_3307 the cofactor sign alternates", "2026-09-20T09:00:00Z")
-    with world.repository.connection() as connection:
-        connection.execute("UPDATE grading_evidence SET agent_run_id = 'run_joint_peer' WHERE attempt_id = ?",
-                           (PEER,))
-        c4_receipt(connection, PEER, ["att_b"])
-        connection.commit()
-    with world.repository.connection() as connection:
-        shown = _wp().grading_marks(connection)
-    store = SimpleNamespace(repository=world.repository, grading_marks=lambda: dict(shown))
-    with world.repository.connection() as connection:
-        connection.execute(
-            "INSERT INTO assessment_contract_versions(id, practice_item_id, contract_hash, contract_json, "
-            "schema_version, created_at) VALUES ('acv_own_v2', 'pi_own', 'h_own_v2', ?, 1, ?)",
-            (json.dumps({"prompt": "PINNED_PROMPT_V2 explain cofactor expansion", "expected_answer": "V2 KEY"}),
-             NOW_ISO))
-        connection.execute("UPDATE grading_evidence SET superseded_at = ? WHERE attempt_id = 'att_b'", (NOW_ISO,))
-        connection.execute(
-            "INSERT INTO grading_evidence(id, attempt_id, criterion_id, points_awarded, grader_tier, created_at, "
-            "assessment_contract_version_id) VALUES ('ge_att_b_v2', 'att_b', 'correct', 0, 1, ?, 'acv_own_v2')",
-            (NOW_ISO,))
-        connection.commit()
-    with world.repository.atomic():
-        _wp().record_grading(world.repository.connection(), attempt_id="att_b", writer="blind_grader")
-    record = frozen_record(store, _own_reads(shown=(_dp().AttemptRead(PEER, True),)))
-    proposal = {"analysis_md": SUMMARY}
-    with world.repository.atomic():
-        record_diagnosis_reads(world.repository, diagnosis_id="dg_f3", proposal=proposal, record=record)
-        world.repository.insert_attempt_diagnosis(
-            diagnosis_id="dg_f3", attempt_id="att_own", diagnosis_prompt_version="test", mode="live",
-            history_mode="full", status="completed", proposal=proposal, causal_view=None, validation_report=None,
-            receipt=None)
-    return "dg_f3"
 
 
 def test_off_f3_a_summary_over_a_regraded_c4_history_attempt_is_withheld(world):
@@ -354,6 +284,7 @@ def test_rule_4_and_identity_bound_marks_reach_rule_c_through_learner_protection
     back throughout."""
 
     world, span = reread_world
+    set_algorithm_version(world.paths, OLD)
     _diagnose(world, "dg_reread", "The learner reads the diagonal as the trace.",
               _own_reads(shown=(_dp().AttemptRead("att_reread", False),)))
     passage = {"ref_type": "canonical_source", "ref_id": "src_book", "extraction_id": "ext_book_r2",
