@@ -109,9 +109,9 @@ def test_replay_never_reads_the_switch(tmp_path):
 
     root = tmp_path / "head"
     copy_tree_with_databases(HEAD, root)
-    from tests.helpers import _set_algorithm_version_at
+    from tests.helpers import head_vault_at_latest
 
-    _set_algorithm_version_at(root, LATEST_ALGORITHM_VERSION)
+    head_vault_at_latest(root)
     repository = Repository(root / "state.sqlite")
     derived = set(tables_for_role(TableRole.DERIVED))
 

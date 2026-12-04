@@ -273,7 +273,13 @@ def test_an_earlier_workbench_trace_counts_its_item_and_leaves_the_record_incomp
     from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
     from tests.learner_blindness_relax_helpers import _assembled
 
+    from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
+    from tests.helpers import set_algorithm_version
+
     paths = build_diagnosis_vault(tmp_path / "vault")
+    # The inline record's completeness is the predecessor's; from the capture tag, history seeded without the tag's
+    # activation is labelled in its captures, so the base record is incomplete there for that reason alone.
+    set_algorithm_version(paths, REVISED_PROBE_READING_ALGORITHM_VERSION)
     vault, repository = seed_history(paths)
     base = _assembled(vault, repository, None)
     rows = base.blocks["history"]

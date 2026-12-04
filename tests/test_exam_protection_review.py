@@ -559,17 +559,16 @@ def test_replay_never_reads_the_switch(tmp_path):
     switch on and off leave every DERIVED table the same."""
 
 
-    from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
     from learnloop.db.copies import copy_tree_with_databases
     from learnloop.db.repositories import Repository
     from learnloop.db.table_roles import TableRole, tables_for_role
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
-    from tests.helpers import _set_algorithm_version_at
+    from tests.helpers import head_vault_at_latest
 
     head = MIGRATION_HEAD_FIXTURE
     root = tmp_path / "head"
     copy_tree_with_databases(head, root)
-    _set_algorithm_version_at(root, LATEST_ALGORITHM_VERSION)
+    head_vault_at_latest(root)
     repository = Repository(root / "state.sqlite")
     derived = sorted(tables_for_role(TableRole.DERIVED))
 

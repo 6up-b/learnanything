@@ -491,6 +491,21 @@ def pin_old_basic_vault(paths: VaultPaths) -> VaultPaths:
     return VaultPaths(vault.root, vault.config)
 
 
+def head_vault_at_latest(root: Path) -> None:
+    """The migration-head fixture copied at ``root``, brought to the latest tag the way a vault reaches it: put at
+    the latest tag's predecessor, then upgraded through the latest tag's own activation. Setting the latest tag on
+    it directly skips what that activation does to its history (the capture tag's freezes it), and a rebuild there
+    refuses rather than make it up."""
+
+    from learnloop.algorithm_versions import SUCCESSOR_CHAIN
+    from learnloop.ops.upgrades import upgrade
+
+    _set_algorithm_version_at(root, SUCCESSOR_CHAIN[-2])
+    result = upgrade(root, to=SUCCESSOR_CHAIN[-1], clock=FrozenClock(NOW))
+    if not result.upgraded:
+        raise AssertionError(f"the head fixture did not upgrade: {result.problems}")
+
+
 def _set_algorithm_version_at(root: Path, version: str) -> None:
     toml_path = root / "learnloop.toml"
     text = toml_path.read_text(encoding="utf-8")

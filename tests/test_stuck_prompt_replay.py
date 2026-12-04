@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
+from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION
 from learnloop.ai import transport as transport_module
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
 from learnloop.attempts.stuck import stuck_answers
@@ -241,7 +241,9 @@ def test_a_joint_stuck_reading_survives_rebuild_with_no_model_call(tmp_path, mon
 
     from tests.joint_grading_helpers import review_fake_joint_proposal, write_joint_graded_attempt
 
-    _paths, vault, repository = split_vault(tmp_path, version=LATEST_ALGORITHM_VERSION)
+    # A joint grade exists only as history written before the capture tag (no door grades jointly): at the tag a
+    # rebuild refuses to materialize an interpretation live never recorded, so this history is the predecessor's.
+    _paths, vault, repository = split_vault(tmp_path, version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     reading = {"attempts_answer": False, "describes_confusion": True, "confusion_quote": "where Sigma comes from"}
 
     def confused(context):

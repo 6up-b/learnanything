@@ -12,6 +12,7 @@ import pytest
 
 from learnloop.db.migrate import UPGRADE_TEST_HELPER, applied_versions, apply_migrations, discover_migrations, upgrade_allowance
 from learnloop.db.table_roles import TABLE_ROLES, TableRole
+from tests.input_capture_migration_helpers import INPUT_CAPTURE_ADDED_OBJECTS
 from tests.helpers import MIGRATION_HEAD_FIXTURE
 from tests.reader_rd4_migration_helpers import APPEND_ONLY, RD4_ADDED_OBJECTS, RD4_REBUILT, TABLES, undo_266
 
@@ -87,12 +88,16 @@ def test_it_adds_its_objects_rebuilds_three_tables_and_keeps_every_row(tmp_path)
         assert {table: _rows(connection, table) for table in RD4_REBUILT} == kept
         assert all(row[0] == "ltg_2" for row in connection.execute(
             "SELECT r.gap_id FROM learner_text_gap_reversals AS r JOIN learner_text_gaps AS g ON g.id = r.gap_id"))
+    # The capture migration, later than this one, fences learner_text_gaps, which this one rebuilds: reapplied out
+    # of order on the head it drops that trigger, so the later migration's objects are its own tests' to check.
+    later = INPUT_CAPTURE_ADDED_OBJECTS
     assert set(after) - set(before) == RD4_ADDED_OBJECTS
-    assert set(before) - set(after) == set()
-    assert {name for name in before if before[name] != after[name]} == set(RD4_REBUILT)
+    assert set(before) - set(after) - later == set()
+    assert {name for name in before if name in after and before[name] != after[name]} == set(RD4_REBUILT)
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as head:
         expected = {row[0]: row[1] for row in head.execute("SELECT name, sql FROM sqlite_master")}
-    assert {name: after[name] for name in after} == expected
+    assert {name: after[name] for name in after} == {name: sql for name, sql in expected.items()
+                                                    if name not in later or name in after}
 
 
 def _head_copy(tmp_path: Path) -> sqlite3.Connection:

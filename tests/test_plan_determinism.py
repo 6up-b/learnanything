@@ -460,20 +460,19 @@ def test_replay_never_reads_the_switch(tmp_path):
 
     from datetime import UTC as _UTC
 
-    from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
     from learnloop.clock import FrozenClock
     from learnloop.daily_plan.engine import staged_plans_deterministic
     from learnloop.db.connection import connect
     from learnloop.db.table_roles import TableRole, tables_for_role
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 
-    from tests.helpers import _set_algorithm_version_at
+    from tests.helpers import head_vault_at_latest
 
     head = MIGRATION_HEAD_FIXTURE
     clock = FrozenClock(datetime(2026, 10, 14, 12, 0, tzinfo=_UTC))
     root = tmp_path / "head"
     copy_tree_with_databases(head, root)
-    _set_algorithm_version_at(root, LATEST_ALGORITHM_VERSION)
+    head_vault_at_latest(root)
     repository = Repository(root / "state.sqlite")
     derived = sorted(tables_for_role(TableRole.DERIVED))
 

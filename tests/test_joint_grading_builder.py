@@ -16,6 +16,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
 from learnloop.attempts.ai_contracts import GradingProposal, StuckGradingProposal
 from learnloop.attempts.attempts import (
     AttemptDraft,
@@ -121,7 +122,10 @@ def _history(tmp_path, write, *, pipeline=True):
     """Grade ANSWERS jointly, then regrade jointly a self-graded answer, the
     first joint one and the stuck one; ``write`` is the builders."""
 
-    _paths, vault, repository = split_vault(tmp_path)
+    # Joint grades exist only as history written before the capture tag (no door grades jointly): at the tag a
+    # regrade's replay refuses to materialize an interpretation live never recorded, so this history is the
+    # predecessor's.
+    _paths, vault, repository = split_vault(tmp_path, version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     attempt_ids = []
     for minute, (item_id, answer, stuck, proposal) in enumerate(ANSWERS):
         clock = FrozenClock(at(20 + minute))
@@ -202,7 +206,7 @@ GOLDEN_TABLES = (
 def _builder_rows(tmp_path) -> dict[str, list[list]]:
     """The grading-record rows the builders add (the seeded history's aside)."""
 
-    _paths, _vault, repository = split_vault(tmp_path / "seed")
+    _paths, _vault, repository = split_vault(tmp_path / "seed", version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     before = _tables(repository)
     built = _tables(_history(tmp_path / "built", BUILDERS, pipeline=False))
     return {name: built.get(name, [])[len(before.get(name, [])):] for name in GOLDEN_TABLES}

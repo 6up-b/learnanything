@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from contextlib import closing
 
+from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
 from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
 from learnloop.attempts.regrade import regrade_attempt
 from learnloop.clock import FrozenClock
@@ -68,7 +69,9 @@ def test_the_renumbered_migration_and_its_table_role():
 
 
 def test_the_provenance_record_the_diagnosis_and_its_forecasts_commit_as_one_transaction(tmp_path, monkeypatch):
-    paths, vault, repository = split_vault(tmp_path)
+    # The inline record's completeness is the predecessor's shape; from the capture tag it is the capture's, and
+    # history seeded without the tag's activation is labelled there.
+    paths, vault, repository = split_vault(tmp_path, version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     client = ReviewFakeClient()
     diagnosed = submit(vault, repository, client, answer=WRONG, when=at(20))
     observed: dict = {}

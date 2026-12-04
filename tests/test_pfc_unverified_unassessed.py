@@ -23,6 +23,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
 from learnloop.algorithm_versions import DIAGNOSIS_SPLIT_ALGORITHM_VERSION, successors_from
 from learnloop.attempts.attempts import fsrs_rating_for_attempt
 from learnloop.attempts.grading_support import (
@@ -316,7 +317,9 @@ def test_joint_grades_replay_untouched_beside_blind_unverified_ones(tmp_path):
     failure) replays exactly as graded, while the blind one keeps its assessed
     grade."""
 
-    _paths, vault, repository = split_vault(tmp_path)
+    # A joint grade exists only as history written before the capture tag (no door grades jointly): at the tag a
+    # rebuild refuses to materialize an interpretation live never recorded, so this history is the predecessor's.
+    _paths, vault, repository = split_vault(tmp_path, version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     blind = submit(vault, repository, _PartialWithoutAttribution(), answer=VERIFYING_ANSWER)
     # Graded jointly (no door grades jointly now: written as stored history).
     joint = write_joint_answer(vault, repository, item_id="pi_svd_compute_002", answer="B = U Sigma V nope")

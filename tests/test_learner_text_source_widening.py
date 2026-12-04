@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.input_capture_migration_helpers import INPUT_CAPTURE_ADDED_OBJECTS
 from learnloop.db.connection import connect
 from learnloop.db.migrate import (
     UPGRADE_TEST_HELPER,
@@ -119,7 +120,9 @@ def _upgrade(tmp_path: Path) -> tuple[Path, dict[str, list[tuple]], dict[str, li
     for table, shape in columns.items():
         assert _columns(database, table) == shape  # the same columns, types, defaults and keys
     for table, names in objects.items():
-        assert _objects(database, table) == names  # every index and trigger is back
+        # Every index and trigger is back; the capture migration's writer fence on learner_text_gaps, added later on
+        # the way to the head, is its own tests' to check.
+        assert {key for key in _objects(database, table) if key[1] not in INPUT_CAPTURE_ADDED_OBJECTS} == names
     return database, before, after
 
 

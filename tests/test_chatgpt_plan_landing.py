@@ -26,6 +26,7 @@ import json
 
 import pytest
 
+from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
 from learnloop.ai.chatgpt_plan.session import PlanSession
 from learnloop.ai.providers.chatgpt_plan import ChatGPTPlanProviderClient
 from learnloop.clock import FrozenClock
@@ -76,7 +77,10 @@ def _members(values) -> set:
 def test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts(
     server, tmp_path, monkeypatch
 ):
-    paths, vault, repository = split_vault(tmp_path, config='[diagnosis]\nhistory_mode = "snapshot"')
+    # The record's inline columns are the predecessor's shape; from the capture tag the record is the capture's
+    # (tests/test_split_diagnosis_capture.py), and history seeded without the tag's activation is labelled there.
+    paths, vault, repository = split_vault(tmp_path, config='[diagnosis]\nhistory_mode = "snapshot"',
+                                           version=REVISED_PROBE_READING_ALGORITHM_VERSION)
     wrong = submit(vault, repository, ReviewFakeClient(), answer=WRONG, when=at(20))
 
     server.default_reply = lambda body: Reply(events=_diagnosis_answer(body))
