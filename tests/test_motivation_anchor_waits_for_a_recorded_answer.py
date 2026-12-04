@@ -169,3 +169,27 @@ def test_a_direct_open_with_another_draft_in_progress_withholds_it(conn: sqlite3
     conn.execute("UPDATE session_checkpoints SET focus_block_state_json = ? WHERE session_id = 'ps_1'",
                  ('{"practice": {"submissionId": "sub_answered"}}',))
     assert get_motivation_anchor(conn, "item_quest", attempt_id="att_1") is not None
+
+
+def test_an_ended_sessions_leftover_draft_never_withholds_it(conn: sqlite3.Connection) -> None:
+    # A draft left in a session that starting afresh ended: nobody can return to it, so it serves nothing.
+    _attempt(conn, "att_1", "item_quest", "2026-11-25T10:00:00Z")
+    conn.execute("UPDATE practice_attempts SET submission_id = 'sub_answered' WHERE id = 'att_1'")
+    conn.execute("INSERT INTO sessions (id, started_at, ended_at) VALUES ('ps_old', '2026-11-24T09:00:00Z', "
+                 "'2026-11-24T09:30:00Z')")
+    conn.execute(
+        "INSERT INTO session_checkpoints (session_id, current_practice_item_id, current_answer, focus_block_state_json, "
+        "updated_at) VALUES ('ps_old', 'item_quest', '', ?, '2026-11-24T09:20:00Z')",
+        ('{"practice": {"submissionId": "sub_left_behind"}}',),
+    )
+
+    assert get_motivation_anchor(conn, "item_quest", attempt_id="att_1") is not None
+
+
+def test_the_newest_answer_is_the_ledgers_newest_not_the_last_row_written(conn: sqlite3.Connection) -> None:
+    # An earlier answer written after a later one (an import, a copy): the ledger's order decides, not row numbers.
+    _attempt(conn, "att_later", "item_quest", "2026-11-25T10:05:00Z")
+    _attempt(conn, "att_earlier", "item_quest", "2026-11-25T10:00:00Z")
+
+    assert get_motivation_anchor(conn, "item_quest", attempt_id="att_later") is not None
+    assert get_motivation_anchor(conn, "item_quest", attempt_id="att_earlier") is None
