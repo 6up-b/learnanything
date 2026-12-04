@@ -116,12 +116,14 @@ Stays (TE6's own, not doors):
 4. **Model context and AD** need no new code: they read the class (section 4).
 
 The census (`tests/test_assessment_hold_census.py`) fails when a module under `src/` that sends a model request reads a
-practice item's key or rubric (`expected_answer`, `rubric_for_item`) without consulting the class, outside a reviewed
-list (the grader and its administration paths, the authors that write items, the screen that never sees a published
-item), and pins the sidecar door's reviewed open list.
+practice item's key or rubric (`expected_answer`, `grading_rubric`, `rubric_for_item`, `resolved_rubric`) without
+consulting the class, outside a reviewed list whose every reason names a test that checks it; when a module builds
+the grader's prompt from a vault item without consulting the class, outside the reviewed administration paths; and
+it pins the sidecar door's reviewed open list (round 6).
 
 **D4b (Today's plan preview).** The class does not hide exam stems in the plan: an exam item is never in it. The
-preview of a published check's question (never its key or rubric) stays recorded as it is (strict xfail, TE6-D4b).
+preview of a published check's question (never its key or rubric) stays: decided by the owner on 2026-12-04
+(TE6-D4b, pinned by a behaviour test on the desktop, the phone and the TUI).
 
 ## 6. Answering a held item
 

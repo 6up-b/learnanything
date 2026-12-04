@@ -42,7 +42,10 @@ projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migrat
   burns, the attempts, the delayed-check ledger, the exam pool), never stored, so nothing is written to start or end
   it and replay reads the same; no exam stratum, sitting, score or stored exam attempt changes. The same class now also
   refuses help on an exam item by id and keeps its key out of the item detail (it was never served outside its
-  sitting, so no stored evidence changes).
+  sitting, so no stored evidence changes). Round 6: every other reader asks the same fact. A held item's imported
+  key is re-verified only once its hold ends (its import's check stays pending), and the owner's maintenance and
+  evaluation tools leave held items out; neither writes or reinterprets stored evidence. Today's plan keeps a
+  published check's question preview, never its key or rubric (TE6-D4b, owner, 2026-12-04).
 - **The lesson-weight fit learns δ_gen**, the generated checks' difficulty offset (prior N(0, 0.5²) on the logit
   scale, basis simulation, centred on no difference; an 81-point grid over ±4 prior sds, numerical resolution). A
   generated check's cold answer is read with δ̂_gen (the posterior mean before it, prequential) added to its
