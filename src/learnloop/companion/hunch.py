@@ -144,35 +144,78 @@ def _item_eligibility_from_vault(vault: Any | None, practice_item_id: str) -> tu
     return user_authored, goal_linked, resolved_goal
 
 
+#: Every serving of an item, by the identity its answer consumes: (table, identity column, time column, the attempt
+#: column naming the identity it answered, extra condition). A serving at or after the answer that is not the
+#: answer's own is a serving the answer does not answer; a tie in the second counts as one (it never shows early).
+_SERVINGS: tuple[tuple[str, str, str, str, str], ...] = (
+    ("plan_presentations", "id", "served_at", "plan_presentation_id", ""),
+    ("scheduler_slate_candidates", "id", "created_at", "scheduler_candidate_id", " AND was_returned = 1"),
+    ("probe_presentations", "id", "COALESCE(served_at, created_at)", "probe_presentation_id", ""),
+)
+
+
 def answered_this_serving(connection: sqlite3.Connection, practice_item_id: str, attempt_id: str | None) -> bool:
-    """Whether the vault holds ``attempt_id`` as the learner's answer to the current serving of the item: an attempt
-    on this item (a skip is no answer), its newest, and no plan serving of the item since. The client's word is
-    not enough: the anchor quotes where the question came from, so before an answer it would be a hint."""
+    """Whether the vault holds ``attempt_id`` as the learner's answer to the current serving of the item. The
+    client's word is not enough: the anchor quotes where the question came from, so before an answer it is a hint.
+
+    The answer: an attempt on this item (a skip is no answer), the item's newest by insertion order. The serving it
+    answers is bound by identity: no plan presentation, queue offer, probe presentation or inline administration of
+    the item at or after the answer other than the one the attempt consumed; no protected administration of the item
+    unanswered now (an open inline check, a probe presentation still selected or served); and no direct open in
+    progress (a session's checkpoint drafting this item under another retry key than the answer's)."""
 
     if not attempt_id or not _table_exists(connection, "practice_attempts"):
         return False
     row = connection.execute(
-        "SELECT created_at FROM practice_attempts WHERE id = ? AND practice_item_id = ? "
-        "AND COALESCE(attempt_type, '') <> 'skip'",
+        "SELECT rowid, created_at, plan_presentation_id, scheduler_candidate_id, probe_presentation_id, submission_id "
+        "FROM practice_attempts WHERE id = ? AND practice_item_id = ? AND COALESCE(attempt_type, '') <> 'skip'",
         (str(attempt_id), practice_item_id),
     ).fetchone()
     if row is None:
         return False
-    answered_at = str(row[0])
-    newer = connection.execute(
-        "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at > ? AND id <> ? LIMIT 1",
-        (practice_item_id, answered_at, str(attempt_id)),
-    ).fetchone()
-    if newer is not None:
+    rowid, answered_at, own_submission = row[0], str(row[1]), row[5]
+    own = {"plan_presentation_id": row[2], "scheduler_candidate_id": row[3], "probe_presentation_id": row[4]}
+    if connection.execute(
+        "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND rowid > ? LIMIT 1", (practice_item_id, rowid),
+    ).fetchone() is not None:
         return False
-    if _table_exists(connection, "plan_presentations"):
-        served_again = connection.execute(
-            "SELECT 1 FROM plan_presentations WHERE practice_item_id = ? AND served_at > ? LIMIT 1",
-            (practice_item_id, answered_at),
-        ).fetchone()
-        if served_again is not None:
+    for table, identity, at, attempt_column, extra in _SERVINGS:
+        if _table_exists(connection, table) and connection.execute(
+            f"SELECT 1 FROM {table} WHERE practice_item_id = ? AND {at} >= ? AND {identity} IS NOT ?{extra} LIMIT 1",
+            (practice_item_id, answered_at, own[attempt_column]),
+        ).fetchone() is not None:
             return False
-    return True
+    if _table_exists(connection, "probe_presentations") and connection.execute(
+        "SELECT 1 FROM probe_presentations WHERE practice_item_id = ? AND status IN ('selected', 'served') LIMIT 1",
+        (practice_item_id,),
+    ).fetchone() is not None:
+        return False
+    if _table_exists(connection, "check_administrations") and connection.execute(
+        "SELECT 1 FROM check_administrations WHERE practice_item_id = ? "
+        "AND (state = 'open' OR (opened_at >= ? AND attempt_id IS NOT ?)) LIMIT 1",
+        (practice_item_id, answered_at, str(attempt_id)),
+    ).fetchone() is not None:
+        return False
+    return not _drafting_elsewhere(connection, practice_item_id, own_submission)
+
+
+def _drafting_elsewhere(connection: sqlite3.Connection, practice_item_id: str, own_submission: Any) -> bool:
+    # A direct open records no presentation; its draft does: a checkpoint on this item under another retry key is
+    # a serving of it still unanswered.
+    if not _table_exists(connection, "session_checkpoints"):
+        return False
+    for (focus_json,) in connection.execute(
+        "SELECT focus_block_state_json FROM session_checkpoints WHERE current_practice_item_id = ?", (practice_item_id,),
+    ):
+        try:
+            focus = json.loads(focus_json or "{}")
+        except (TypeError, ValueError):
+            focus = {}
+        practice = focus.get("practice") if isinstance(focus, dict) else None
+        key = (practice.get("submissionId") or practice.get("submission_id")) if isinstance(practice, dict) else None
+        if key is None or key != own_submission:
+            return True
+    return False
 
 
 def get_motivation_anchor(
