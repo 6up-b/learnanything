@@ -176,3 +176,74 @@ the footer.
   see; it only shows a card, but the contract's intent says the plan never reads them.
 - Source and test edits were mostly made with exact-pattern Python replacements (each asserting its match count)
   rather than the Edit tool; the diff is the record of what changed.
+
+## 10. Review fix round (2026-12-03 to 12-04)
+
+The adversarial review of this round (verdict: land after fixes; 6 blockers, 4 majors, 1 minor) refuted §1's and
+§3's "no tag" claim. Each finding was read in the code first; none was wrong. Ledger rows WB3R-1 to WB3R-11 (and
+WB3F-1, closed). Fail-first evidence: each new or changed test was run against this branch's tip before the round
+(`716289ab35`, its `src` and `tests` extracted outside the worktree and run with the worktree's environment; for the
+frontend, the tip's version of the changed source files put in place for one vitest run and restored), and failed
+there on the behaviour (a refused keyword at the tip was replaced by a run without it where the tip had no such
+parameter, so the failure shows the tip's behaviour, not a signature).
+
+| # | Finding | Outcome | Commit | Fail-first |
+|---|---|---|---|---|
+| 1 | Serving semantics changed under existing tags | **Fixed.** The successor `NOT_RIGHT_NOW_ALGORITHM_VERSION` (its record is the `algorithm-*.md` for that tag, the one doc that writes the tag): serving's hold (`serving_exclusions._learner_deferred`, the routine gate and the follow-up door) and the plan's skip on a deferral read it; below it (mvp-0.77, mvp-0.78, mvp-0.79 tested) a deferral writes its row and nothing else, as on origin/main: no `item_skipped`, Continue serves the same question, Today's list keeps it, and the practice screen keeps Skip beside "Not right now" (`^s` skips) | `64271ea725`, `71ba1a4288` | `test_not_right_now_is_honoured_by_serving.py`: 3 failed below the tag (the plan skipped) |
+| 2 | A veiled table overwrote its source | **Fixed.** A "you" cell is its own pad op (`set_table_cell`), patched onto the stored table (only a learner column); an `edit_block`/`transform_block` payload carrying a veil is refused; the desks read every pad holding a table again when protection changes (a check opens, veils more, lifts) | `f15bf65f1f` | `test_compare_table_quotes_and_provenance.py` (3 failed: the op unknown, the veiled write-back accepted); `PadStackWindow.test.tsx`, `pads/model.test.ts` (3 failed), `checks/deskChecks.test.tsx` (1 failed: no read after the check) |
+| 3 | Export bypassed the veil | **Fixed.** `pad.export_markdown` (Markdown and Org) reads a table through `veiled_for_open_check` | `f15bf65f1f` | same file (export, both formats: the veiled summary exported) |
+| 4 | The anchor proved "answered sometime" | **Fixed.** `answered_this_serving` binds to the attempt's own serving identities (plan presentation, queue offer, probe presentation, inline administration, retry key); any other serving of the item at or after the answer (a tie counts) withholds it, as does an open protected administration (inline check, probe presentation selected or served), a direct open drafting the item under another key, or a newer attempt by insertion order | `355c256352` | `test_motivation_anchor_waits_for_a_recorded_answer.py` (7 failed) |
+| 5 | Phone waiting room (WB3F-1) | **Fixed.** `adherence.launch_surface` carries `waitingRoom`: today's open planned questions of a micro-drill kind (by practice mode; no default kind), at most 90 s, not put off, named by id, title, kind and estimate, never the stem. The phone lists those and opens one through `plan_learner_pick` (recorded, a randomized check served cold as any plan serve); the phone's contract file for the pick is new | `a7455c759c` | `test_waiting_room_offers_planned_drills_without_stems.py` (3 failed); `Today.plan.test.tsx` (1 failed: the stem shown, no pick) |
+| 6 | Deferred question restored after restart | **Fixed** at every tag (it changes no admission, record or measurement; the screen already dropped the draft locally at every tag): the deferral clears this item's checkpoint under its retry key, the session owner checked, in the deferral's one transaction with the plan's skip and the checks it ends | `71ba1a4288` | `test_not_right_now_settles_its_question.py` (checkpoint kept) |
+| 7 | "Canonical certification" predicate | **Fixed.** `demonstrated_learning_objects` is `goal_certification.lo_certification` over the ledger (capabilities, one alternative per `any_of`, contract modalities); the path's blockers and the map read it; a facet is demonstrated in the map's delta when a demonstrated LO names it | `70d5276594` | `test_demonstrated_needs_certification_not_a_number.py` (derive cleared on recall; the alternative did not clear) |
+| 8 | Deferred follow-ups expiring | **Fixed** (disposition below) | `71ba1a4288` | `test_not_right_now_settles_its_question.py` (2 failed) |
+| 9 | Probes accepting deferral | **Fixed.** One predicate, `deferrals.deferral_refusal` (a teach-back, a generated probe, a microprobe, an item with a probe presentation selected or served): the RPC refuses with it (`not_deferrable`, at every tag: a refusal changes no admission), `get_practice_item` carries it as `notRightNow`, and the practice screen's every control (the button, `d`, `^s`) and `deferNotNow` read one `canDefer` | `71ba1a4288` | `test_not_right_now_settles_its_question.py` (2 failed); `AdherenceWiring.test.tsx` (5 failed) |
+| 10 | Wrap-up receipts | **Fixed.** A ● is a certification crossing inside the window (the session's start to end), from the grading ledger replayed as it stood (`reader.recap.demonstrated_since`, injected by the sidecar as `certified_since`); it names the attempt only when the certifying attempt is the window's, and is the learning object's own receipt otherwise. The map's strip, delta and receipts date certification the same way (never a ledger cell's `updated_at`) | `70d5276594` | `test_demonstrated_needs_certification_not_a_number.py` (4 failed); `test_wrap_up_receipts_follow_certification_crossings.py` (end to end through the real replay: the session's unproven answer labelled at the tip) |
+| 11 | CSS test overclaimed | **Fixed.** Conditional literals read (a compared value or a glued fragment is not a class); a class counts as a rule's subject or its parent marker (never inside `:not`/`:has`, never a rule without declarations); two WB3 classes it now saw had no rule (the table's column headers, styled); the pre-v3 exemptions are 20 (five conditional ones were never seen), each with its files and its use, a claimed hook checked | `3c00f9b0e5` | `deskClassRules.test.ts` with the tip's stylesheet (the two header classes) |
+| 12 | Weak tests | **Strengthened.** Below the tag the plan's events and Continue are checked, not only the queue (item 1); the anchor tests cover queue, inline, probe, direct and same-second servings (item 4); Ignition's test counts every table's rows around reading the card (nothing written) and pressing it (one presentation) | `71ba1a4288`, `355c256352`, `569ea80c63` | — |
+
+**Item 8's disposition: a deferral past a check's window ends the check, recorded, never moved.** The existing
+accounting for a skipped randomized check resolves it as skipped and counts it in noncompletion; the playbook's
+2026-10-17 rule ends a cold measurement that can no longer be taken with a typed disposition rather than re-timing
+it. So at the tag a deferral whose backoff would outlast an open cold retry's or certification check's window ends
+that check at once through `remediation.withdraw_cold_measurement(..., declined_by_learner=True)`: a cold retry
+records `right_censored_expired` (a genuine opportunity not taken, the outcome the expiry sweep writes, now with
+`stage = "deferral"` and the reason) and its final receipt, and releases its reservation; a certification check
+expires, which its rate reads as unmeasured. Both are counted where expiries already are. The learner is told before
+pressing: the control reads "Not right now (d): ends this check" when it would end one (`notRightNow.endsCheckBy`),
+and the reply lists `endedChecks`. A check with time left after the backoff is held and comes back inside its
+window. "Stays pending" is gone: `hold_deferred_followups` says the task keeps the status the due read gave it.
+
+**The tag.** `NOT_RIGHT_NOW_ALGORITHM_VERSION`, the next free on this checkout; written in docs only in its own
+algorithm record (another unlanded branch may claim the same number: renumbering is the constant, that record's
+name and the goldens). Upgrade row `idempotent_projection` (a deferral still in its backoff at the upgrade holds
+its item from then on). No migration, no kill switch.
+
+**Pins moved.** Nine identity pins, each only by the default tag a new vault's config carries: `A1-A4.manifest_hash.init`,
+`C3.boundary.init`, `C3.boundary_offer.init`, `C3b.chooser`, `C3b.chooser_offer`, `C3b.start_key`,
+`C3b.start_key_offer`, `C5.init`, `C6.init` (with `LATEST_ALGORITHM_VERSION` set back one tag, all 370 hold);
+regenerated with `--write`. Goldens: `effective_defaults.toml` (the tag line), `placement_stored_misses.json` (the
+vault's tag in its report). The chain-position pins of 48 test files shift one place.
+
+**Edits made by script** (exact-pattern replacements, each asserting its match count, then the diff read): the
+chain-position shift over 48 test files; the fake vault's recipe ids and modalities; several test and frontend
+rewrites in this round (`deskClassRules.test.ts` among them). Source edits were otherwise made with the editor.
+
+**Desk harness** (`scripts/desk_harness/run.py`, every runner, a fresh build of the harness page): **243 passed,
+0 failed**, as before this round.
+
+**Visual comparison: not run.** What is missing is the one input the harness's documented command needs:
+`visual_reference.py --ref <the private reference directory>`. The reference is untracked by design (built from the
+owner's vaults, it shows book text; `reader-visual-reference.md` §1: "Ask the orchestrator for its location"), and
+neither the tracked records nor this round's brief name its path; the filesystem was not searched for it. No count
+is derived here. What this round changes on screen that the comparison measures: the comparison table's column
+headers (two rules), the practice screen's controls (Skip beside "Not right now" below the tag, the "ends this check"
+wording) and the phone's waiting room (no stem); the reference has no region for any of them.
+
+**Persona walks** (`scripts/ux_walk`, faked routes, `routes.json` `live: []` in both; walk directories deleted
+afterwards):
+
+| Persona | Steps | Checked | Found |
+|---|---|---|---|
+| Exam student (`established`, at the new tag) | 9 | "Start 60s Ignition" served the plan's question with "Not right now (d)" and no Skip; a draft typed, then "Not right now": back on Today the plan no longer lists that question; the vault holds the deferral and one `item_skipped`, and no session checkpoint (item 6); Begin served another question; Today's full list leaves the deferred question out (items 1, 6, 9) | nothing new |
+| Beginner (`fresh`) | 8 | the empty first evening shows the rings and no launch card or wrap-up; after the AI OK the walk's fake model found no topics, so no question was reached (as in the earlier walk) | nothing new |
