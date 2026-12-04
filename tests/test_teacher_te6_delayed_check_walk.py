@@ -182,8 +182,8 @@ MUST_ANSWER = {"today", "plan", "find by topic", "search by topic", "inspect a w
 MUST_ANSWER_DESKTOP = MUST_ANSWER | {"headline", "questions", "export claims"}
 #: The doors by the check's id, which must refuse it once it is an item (before, there is no item to open).
 MUST_REFUSE_PUBLISHED = {"item read", "printed copy", "explanation", "hint", "tutor on the check"}
-#: Known and recorded (ledger TE6-D4b, open): the daily plan's item preview shows a published, unopened check's
-#: question (not its key or rubric). Walked on its own below as the strict fail-first test of that row.
+#: Decided (owner, Dec 4; ledger TE6-D4b): the daily plan's item preview keeps a published, unopened check's question
+#: (never its key or rubric). Walked on its own below, on every surface.
 PLAN_PREVIEW = ("plan", "ZQSEALEDQUESTION")
 
 
@@ -341,14 +341,56 @@ def test_a_delayed_checks_question_key_and_rubric_reach_no_reader_until_answered
     assert _carries(_dispatch(_sidecar(lesson), "inspect_entity", {"id": check.item_id}, phone=False))
 
 
-@pytest.mark.xfail(strict=True, reason="TE6-D4b (open): the daily plan previews a published check's question")
+def _rows_naming(value: Any, item_id: str) -> list[dict[str, Any]]:
+    """Every mapping in a response that names ``item_id`` as its practice item."""
+
+    if isinstance(value, dict):
+        own = [value] if item_id in (value.get("practice_item_id"), value.get("practiceItemId")) else []
+        return own + [row for child in value.values() for row in _rows_naming(child, item_id)]
+    if isinstance(value, list):
+        return [row for child in value for row in _rows_naming(child, item_id)]
+    return []
+
+
 @pytest.mark.parametrize("walked", ["published"], indirect=True)
-def test_the_plan_does_not_preview_a_published_checks_question(walked):
+def test_the_plan_previews_a_published_checks_question_and_never_its_key_rubric_or_hints(walked):
+    """Owner (Dec 4, ledger TE6-D4b, decided: kept): Today's plan row keeps the question preview of a published,
+    unopened check (the question the learner is about to be asked), on the desktop, the phone and the terminal, and
+    never shows its key, its rubric or any hint."""
+
+    import asyncio
+
+    from textual.app import App
+
+    from learnloop.scheduling.scheduler import ScheduledItem
+    from learnloop.tui.screens.today import PracticeCard, TodayScreen
+    from learnloop.tui.state import TuiState
+
     lesson, check, _state = walked
     for phone in (False, True):
         plan = _dispatch(_sidecar(lesson), "get_daily_plan", {}, phone=phone)
-        assert "error" not in plan and check.item_id in json.dumps(plan)
-        assert not _carries(plan)
+        assert "error" not in plan, plan
+        rows = _rows_naming(plan, check.item_id)
+        # Its item row previews the question (its block entry names it without one).
+        assert any("ZQSEALEDQUESTION" in str(row.get("promptPreview", row.get("prompt_preview"))) for row in rows), rows
+        assert _carries(plan) == ["ZQSEALEDQUESTION"], (phone, _carries(plan))
+        assert not [row for row in rows
+                    if {"hints", "hint", "expected_answer", "expectedAnswer", "rubric"} & set(row)], rows
+    vault = lesson.vault()
+    item = vault.practice_items[check.item_id]
+    state = TuiState(vault.root, vault, lesson.repository)
+    state.queue = [ScheduledItem(item.id, item.learning_object_id, 1, {}, None, item.practice_mode, [])]
+
+    async def card_text() -> str:
+        app = App()
+        async with app.run_test() as pilot:
+            today = TodayScreen(state)
+            await app.push_screen(today)
+            await pilot.pause()
+            return " ".join(str(card.render()) for card in today.query(PracticeCard))
+
+    shown = asyncio.run(card_text())
+    assert _carries(shown) == ["ZQSEALEDQUESTION"], shown
 
 
 def _job_done(ctx: Any, response: dict[str, Any]) -> dict[str, Any]:
