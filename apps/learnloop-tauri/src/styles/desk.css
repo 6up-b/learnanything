@@ -879,6 +879,8 @@
 .desk-pads .wb3-ct-grid th, .desk-pads .wb3-ct-grid td { border: 1px solid var(--desk-rule); padding: 4px 6px; vertical-align: top; text-align: left; }
 .desk-pads .wb3-ct-grid thead th { font-weight: 500; color: var(--desk-ink2); font-size: 10.5px; background: #faf7f0; }
 .desk-pads .wb3-ct-col-point { width: 22%; }
+.desk-pads .wb3-ct-grid thead .wb3-ct-col-src { color: var(--desk-ink2); }
+.desk-pads .wb3-ct-grid thead .wb3-ct-col-you { color: var(--desk-amber-ink); }
 .desk-pads .wb3-ct-prompt { font-weight: 500; color: #2a2825; }
 .desk-pads .wb3-ct-cell-src { font: 13px/1.5 var(--desk-book); }
 .desk-pads .wb3-ct-quote { font-style: italic; color: #3b3832; }
