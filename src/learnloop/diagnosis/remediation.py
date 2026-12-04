@@ -1380,6 +1380,7 @@ def withdraw_cold_measurement(
     decision: Mapping[str, Any] | None = None,
     stage: str = "serve",
     release_reservation: bool = True,
+    declined_by_learner: bool = False,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
     """Withdraw an open cold measurement its selected surface can no longer
@@ -1402,6 +1403,12 @@ def withdraw_cold_measurement(
     * a ``certification_cold_probe`` expires, the existing door for a probe
       whose claim no longer stands (``_cancel_stale_probes``); its rate reads
       it as unmeasured.
+
+    ``declined_by_learner``: the check was servable and the learner put it off
+    past its window ("Not right now"); a cold retry then records
+    ``right_censored_expired`` (a genuine opportunity not taken, as the expiry
+    sweep does) with this ``stage`` and ``reason``, at once instead of after
+    the window has run out unseen.
 
     One transaction; idempotent (the outcome's content id, the expiry's
     status guard). Returns the task as it now stands, or None when it was not
@@ -1428,9 +1435,12 @@ def withdraw_cold_measurement(
 
             context = task.get("context")
             context = context if isinstance(context, Mapping) else {}
+            # A learner who declines a check that was servable leaves a genuine opportunity untaken: ordinary
+            # right-censoring, as the expiry sweep records for one never taken (spec §4.3).
+            outcome = "right_censored_expired" if declined_by_learner else WITHDRAWN_COLD_RETRY_OUTCOME
             recorded = record_causal_cold_outcome(
                 repository,
-                outcome=WITHDRAWN_COLD_RETRY_OUTCOME,
+                outcome=outcome,
                 followup_task_id=str(task["id"]),
                 remediation_episode_id=str(task.get("remediation_episode_id") or "") or None,
                 case_kind=str(task.get("case_kind") or "") or None,
@@ -1440,10 +1450,10 @@ def withdraw_cold_measurement(
                 ),
                 repair_class_id=str(context.get("repair_class_id") or "") or None,
                 hypothesis_ids=[str(value) for value in context.get("hypothesis_ids") or []],
-                # The surface stopped being an independent opportunity before
-                # it was administered (spec §4.3: only a genuine one
+                # Otherwise the surface stopped being an independent opportunity
+                # before it was administered (spec §4.3: only a genuine one
                 # right-censors).
-                servable_opportunity=False,
+                servable_opportunity=declined_by_learner,
                 detail={
                     "stage": stage,
                     "reason": reason,
@@ -1467,7 +1477,7 @@ def withdraw_cold_measurement(
                         evaluation=evaluate_final_coldness(
                             vault, repository, task=task, cold_attempt_id=None, clock=clock
                         ),
-                        outcome=WITHDRAWN_COLD_RETRY_OUTCOME,
+                        outcome=outcome,
                         clock=clock,
                     )
                 except Exception:  # pragma: no cover - receipts must not fail a serve

@@ -406,6 +406,12 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
 
         detail["eligibility"] = eligibility_dto(eligibility)
     if params.session_id is not None:
+        # "Not right now" is offered by the server's own predicate (the one its RPC refuses by), with what pressing
+        # it does at this vault's tag.
+        from learnloop_sidecar.handlers.adherence import deferral_view
+
+        detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id))
+    if params.session_id is not None:
         # Daily-loop DL2: a due "Check once" is served cold (Reader §9.3 item
         # 10): the banner, help never blocked with its consequence stated, and
         # a header that locates nothing until feedback. Absent otherwise.

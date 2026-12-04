@@ -12,7 +12,12 @@ import pytest
 
 import learnloop.clock as clock_module
 import learnloop_sidecar.handlers  # noqa: F401 -- populate METHOD_REGISTRY
-from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION
+from learnloop.algorithm_versions import (
+    PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
+    WB3_ALGORITHM_VERSION,
+)
+from learnloop.db.connection import connect
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.helpers import create_daily_plan_vault
@@ -75,16 +80,29 @@ def test_todays_list_leaves_a_deferred_question_out_until_its_backoff_ends(vault
     assert head in _queue_ids(_ctx(vault.root), session_id)
 
 
-def test_below_wb3_a_deferral_changes_no_serving(tmp_path, monkeypatch):
+def _plan_events(root) -> list[tuple[str, str]]:
+    with connect(root / "state.sqlite", read_only=True) as connection:
+        return [(str(kind), str(detail)) for kind, detail in connection.execute(
+            "SELECT kind, COALESCE(detail_json, '') FROM attention_block_events ORDER BY created_at, event_ordinal")]
+
+
+@pytest.mark.parametrize("version", [
+    PROBE_ROUTER_FIXES_ALGORITHM_VERSION, WB3_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION,
+])
+def test_below_the_tag_a_deferral_changes_no_serving_and_no_plan(tmp_path, monkeypatch, version):
     never_stop_or_offer_draws(monkeypatch)
-    older = create_daily_plan_vault(
-        tmp_path / "older", learning_objects=ITEMS, plan_toml=QUIET, version=PROBE_ROUTER_FIXES_ALGORITHM_VERSION
-    )
+    older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=QUIET, version=version)
     _at(monkeypatch, DAY1)
     ctx = _ctx(older.root)
     session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
-    head = _queue_ids(ctx, session_id)[0]
+    first = _call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"]
+    events_before = _plan_events(older.root)
 
-    _call(ctx, "practice.defer_not_now", {"practiceItemId": head, "sessionId": session_id})
+    _call(ctx, "practice.defer_not_now", {"practiceItemId": first["practiceItemId"], "sessionId": session_id})
 
-    assert head in _queue_ids(ctx, session_id)
+    # The plan is as the deferral found it: nothing skipped, nothing advanced, and Continue serves the same question.
+    assert _plan_events(older.root) == events_before
+    assert not any(kind == "item_skipped" for kind, _detail in _plan_events(older.root))
+    again = _call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"]
+    assert again.get("practiceItemId") == first["practiceItemId"]
+    assert first["practiceItemId"] in _queue_ids(ctx, session_id)

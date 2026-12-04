@@ -8,6 +8,7 @@ import type {
   AttemptResultDto,
   AttemptType,
   CandidateErrorTypeDto,
+  NotRightNowDto,
   PracticeItemDetail,
   ProbeBlockEndDto,
   ProbeContractDto,
@@ -132,6 +133,13 @@ function activeProbeContract(contract: ProbeContractDto): ProbeContractDto | nul
     throw new Error("The diagnostic safety contract was incomplete. Retry before answering.");
   }
   return contract;
+}
+
+/** "Not right now" in words: when it would end an open check whose window closes first, it says so before it is
+ *  pressed (the check is recorded as not taken, never moved past its window). */
+export function notRightNowLabel(view: NotRightNowDto | null, options: { key?: boolean } = {}): string {
+  const key = options.key === false ? "" : " (d)";
+  return view?.endsCheckBy ? `Not right now${key}: ends this check` : `Not right now${key}`;
 }
 
 export function PracticeScreen({
@@ -779,6 +787,17 @@ export function PracticeScreen({
 
   const practiceReady = item !== null && probeLoadState === "ready";
   const probeActive = Boolean(probe?.active && probe.presentationId);
+  // The one "Not right now" predicate: every control (the button, `d`, `^s`) and deferNotNow itself read it. The
+  // server's own refusal comes first (a probe or a teach-back keeps its own way out; the RPC refuses by the same
+  // predicate); a probe this screen holds open, or a self-grade under way, is not put off either.
+  const notRightNow = item?.notRightNow ?? null;
+  const canDefer = deferAvailable && Boolean(notRightNow?.offered) && !isTeachBack && !probeActive && !selfGradeVisible;
+  // Below the tag a deferral lets go of nothing (the plan serves the question again), so Skip stays beside it.
+  const deferReplacesSkip = canDefer && Boolean(notRightNow?.letsGo);
+  const deferKeys = [
+    ...(canDefer ? [{ key: "d", label: "not right now" }] : []),
+    ...(deferReplacesSkip ? [] : [{ key: "^s", label: "skip" }]),
+  ];
   useEffect(() => setRefusal(null), [practiceItemId, probeActive]);
   const interactionReady = practiceReady && committedRecovery === null && !vaultChanging && !sessionMoved;
 
@@ -1032,9 +1051,9 @@ export function PracticeScreen({
         if (!isTeachBack) pressStuck();
       } else if (ctrl && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        // Where "Not right now" is offered it is the one way past a question (the owner's word over "Skip"), so
-        // the old skip key puts it off too.
-        if (deferAvailable && !isTeachBack && !probeActive && !selfGradeVisible) void deferNotNow();
+        // Where "Not right now" lets go of the question it is the one way past it (the owner's word over "Skip"),
+        // so the old skip key puts it off too.
+        if (deferReplacesSkip) void deferNotNow();
         else void skip();
       } else if (
         !ctrl &&
@@ -1042,9 +1061,7 @@ export function PracticeScreen({
         !event.shiftKey &&
         event.key.toLowerCase() === "d" &&
         !isTypingTarget(event.target) &&
-        !isTeachBack &&
-        !selfGradeVisible &&
-        deferAvailable
+        canDefer
       ) {
         event.preventDefault();
         void deferNotNow();
@@ -1505,13 +1522,16 @@ export function PracticeScreen({
   }
 
   async function deferNotNow() {
-    if (!item || !interactionReady || deferring || submitting || !deferAvailable) return;
+    if (!item || !interactionReady || deferring || submitting || !canDefer) return;
     const deferredIdentity = { practiceItemId: item.id, submissionId: submissionId.current };
     setDeferring(true);
     try {
+      // The server settles this draft's checkpoint with the deferral (only under this retry key), so a restart
+      // never restores the question put off.
       const raw = await api.practiceDeferNotNow({
         practiceItemId: item.id,
-        sessionId: session.sessionId
+        sessionId: session.sessionId,
+        submissionId: submissionId.current
       });
       if (!mountedRef.current) return;
       const result = parseDeferralResult(raw);
@@ -2334,16 +2354,16 @@ export function PracticeScreen({
                 {!probeActive && !selfGradeVisible ? (
                   <QuietAction onClick={() => openAsk()} disabled={submitting}>Ask</QuietAction>
                 ) : null}
-                {!selfGradeVisible && !(deferAvailable && !probeActive) ? (
+                {!selfGradeVisible && !deferReplacesSkip ? (
                   <QuietAction onClick={() => void skip()} disabled={submitting || deferring}>Skip</QuietAction>
                 ) : null}
-                {!selfGradeVisible && deferAvailable && !probeActive ? (
+                {canDefer ? (
                   <QuietAction
                     onClick={() => void deferNotNow()}
                     disabled={submitting || deferring}
-                    ariaLabel="Not right now (d)"
+                    ariaLabel={notRightNowLabel(notRightNow)}
                   >
-                    Not right now (d)
+                    {notRightNowLabel(notRightNow)}
                   </QuietAction>
                 ) : null}
                 <span style={{ flex: 1 }} />
@@ -2364,7 +2384,7 @@ export function PracticeScreen({
                   <span className="queue-title">I'm stuck</span>
                 </button>
               ) : null}
-              {!selfGradeVisible && deferAvailable ? (
+              {canDefer ? (
                 <button
                   className="queue-row"
                   type="button"
@@ -2373,7 +2393,7 @@ export function PracticeScreen({
                   disabled={submitting || deferring}
                 >
                   <span className="queue-hotkey">d</span>
-                  <span className="queue-title">Not right now</span>
+                  <span className="queue-title">{notRightNowLabel(notRightNow, { key: false })}</span>
                 </button>
               ) : null}
               {ratingTap && !isTeachBack ? (
@@ -2552,7 +2572,7 @@ export function PracticeScreen({
         ...(probeActive || (onYourOwnCheck && !coldTakeStep) || (item.hints.length === 0 && !adaptive) ? []
           : [adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" }]),
         { key: "^d", label: "I'm stuck" },
-        ...(deferAvailable && !probeActive ? [{ key: "d", label: "not right now" }] : [{ key: "^s", label: "skip" }]),
+        ...deferKeys,
         // Reader CA2 (§7.6): in steps the key asks about the focused step.
         ...(probeActive ? [] : [{ key: "?", label: panelOn && stepsMode ? "ask about this step" : "ask" }]),
         { key: "esc", label: "back" }
@@ -2569,7 +2589,7 @@ export function PracticeScreen({
         { key: "^enter", label: "submit" },
         adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" },
         { key: "^d", label: "I'm stuck" },
-        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : [{ key: "^s", label: "skip" }]),
+        ...deferKeys,
         { key: "?", label: "ask tutor" },
         { key: "esc", label: "today" }
       ]} />

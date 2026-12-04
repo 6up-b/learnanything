@@ -1066,6 +1066,18 @@ export interface PracticeItemDetail {
   /** Daily-loop DL2: present only when this session serve is a due "Check
    *  once" (a check on your own; Reader §9.3 item 10). */
   intentCheck?: IntentCheckDto;
+  /** What "Not right now" does for this serve (session serves only). */
+  notRightNow?: NotRightNowDto;
+}
+
+/** "Not right now" for one serve: offered by the server's own predicate (a probe or a teach-back keeps its own way
+ *  out); `letsGo` when the deferral passes the question (the plan skips it and serving holds it), else Skip stays
+ *  beside it; `endsCheckBy` when it would end an open check whose window closes before the deferral does. */
+export interface NotRightNowDto {
+  offered: boolean;
+  refusal: "probe" | "teach_back" | null;
+  letsGo: boolean;
+  endsCheckBy: string | null;
 }
 
 // ── Daily-loop DL2: intent (spec_daily_loop_v1.md §5) ─────────────────────────

@@ -186,7 +186,8 @@ const SAMPLE_ITEM: PracticeItemDetail = {
   evidenceWeights: {},
   rubric: { maxPoints: 4, criteria: [{ id: "c1", description: "Correct identity", points: 4 }], fatalErrors: [] },
   mastery: { mean: 0.6, variance: 0.1 },
-  elicitation: null
+  elicitation: null,
+  notRightNow: { offered: true, refusal: null, letsGo: true, endsCheckBy: null }
 } as unknown as PracticeItemDetail;
 
 const SAMPLE_FEEDBACK: FeedbackBundle = {
@@ -440,7 +441,8 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     });
     expect(api.practiceDeferNotNow).toHaveBeenCalledWith({
       practiceItemId: "pi_elbo_1",
-      sessionId: "s_1"
+      sessionId: "s_1",
+      submissionId: expect.any(String)
     });
     expect(first.onBack).toHaveBeenCalledOnce();
 
@@ -468,6 +470,60 @@ describe("PracticeScreen WB3 deferral wiring", () => {
       "Deferred 3× — rewrite, attach to a passage/goal, or retire?"
     );
     expect(third.onBack).not.toHaveBeenCalled();
+  });
+
+  it("below the tag, where a deferral lets nothing go, Skip stays beside it and ^s skips", async () => {
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: true, refusal: null, letsGo: false, endsCheckBy: null } });
+    api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Not right now (d)" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+    expect(api.skipPracticeItem).toHaveBeenCalledOnce();
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+  });
+
+  it("no control, button or key puts off what the server refuses (a probe, a teach-back)", async () => {
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "probe", letsGo: true, endsCheckBy: null } });
+    api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "d" });
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    expect(api.skipPracticeItem).toHaveBeenCalledOnce();
+  });
+
+  it("during an open probe presentation the bare d key puts nothing off", async () => {
+    api.getProbeContract.mockResolvedValue({
+      version: 1, active: true, presentationId: "pp_1", forcedAttemptType: "diagnostic_probe",
+      restrictions: { hintsDisabled: true, askTutorDisabled: true, workedExampleDisabled: true, answerRevealDisabled: true, feedbackDeferred: true }
+    });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "d" });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
+  });
+
+  it("says before it is pressed when it would end a check whose window closes first", async () => {
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: true, refusal: null, letsGo: true, endsCheckBy: "2026-10-12T15:00:00Z" } });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    expect(screen.getByRole("button", { name: "Not right now (d): ends this check" })).toBeTruthy();
   });
 });
 

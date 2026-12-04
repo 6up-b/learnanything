@@ -5349,7 +5349,7 @@ def advance_with_context(
     assert record is not None
     record = reconcile(env, record)
     if skip_practice_item_id:
-        record = _skip(env, record, skip_practice_item_id)
+        record = skip_planned_item(env, record, skip_practice_item_id)
     if not record.is_open:
         return record, _done_step(record), None
     # One scheduler build per call: follow-up detection, the boundary decision
@@ -6016,7 +6016,7 @@ def _serve(env: PlanEnv, block: PlannedBlock, item: PlannedItem, *, candidate_id
         return presentation_id
 
 
-def _skip(env: PlanEnv, record: PlanRecord, practice_item_id: str) -> PlanRecord:
+def skip_planned_item(env: PlanEnv, record: PlanRecord, practice_item_id: str) -> PlanRecord:
     target = next(
         (item for item in record.items() if item.practice_item_id == practice_item_id and not item.resolved),
         None,
@@ -6769,7 +6769,7 @@ __all__ = [
     "remembered_minutes",
     "review_population",
     "set_minutes",
-    "simulate_blocks",
+    "simulate_blocks", "skip_planned_item",
     "staged_plans_deterministic",
     "stop_today",
     "unregister_plan_decision_logger",

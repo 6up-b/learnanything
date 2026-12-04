@@ -175,12 +175,70 @@ def active_deferred_item_ids(
     return set(learner_deferred_item_ids(connection, now_iso=now_iso))
 
 
+#: Why "Not right now" is not offered, in the learner's words. A probe and a teach-back keep their own ways out: a
+#: generated probe's skip abandons it (it is single-use), a probe presentation ends with its episode, and a teach-back
+#: conversation is left from its own screen; a deferral would hold the item behind the workflow's back instead.
+NOT_DEFERRABLE: dict[str, str] = {
+    "probe": "This short check is part of a diagnosis: skip it to leave it.",
+    "teach_back": "A teach-back is left from its own screen.",
+}
+
+
+def deferral_refusal(connection: sqlite3.Connection, item: Any, *, generated_probe: bool) -> str | None:
+    """Why ``item`` cannot be put off with "Not right now" (a key of :data:`NOT_DEFERRABLE`), or None.
+
+    The one predicate: the server refuses the deferral with it and the practice screen offers the control by it.
+    ``generated_probe``: the item is a generated probe (the follow-up workflow's own record)."""
+
+    mode = str(getattr(item, "practice_mode", "") or "")
+    if mode == "teach_back":
+        return "teach_back"
+    if generated_probe or mode == "diagnostic_microprobe":
+        return "probe"
+    if _table_exists(connection, "probe_presentations") and connection.execute(
+        "SELECT 1 FROM probe_presentations WHERE practice_item_id = ? AND status IN ('selected', 'served') LIMIT 1",
+        (str(item.id),),
+    ).fetchone() is not None:
+        return "probe"
+    return None
+
+
+def next_backoff_until(connection: sqlite3.Connection, practice_item_id: str, *, now: datetime | str | None = None,
+                       clock: Clock | None = None) -> str:
+    """When a deferral made now would end (:func:`defer_item`'s own arithmetic)."""
+
+    now_value = _now_dt(now, clock)
+    days = backoff_days_for_count(_prior_deferrals_in_run(connection, practice_item_id) + 1)
+    return (now_value + timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def checks_outlasted(connection: sqlite3.Connection, practice_item_id: str, *, backoff_until: str,
+                     now_iso: str) -> list[dict[str, Any]]:
+    """The open follow-up checks (a cold retry or a certification check) on the item whose window closes before a
+    deferral's backoff ends: held for the backoff, they could only lapse unseen. Each is a measurement, so a deferral
+    ends it with its disposition instead (the learner declined it), as a skipped randomized check is resolved skipped
+    rather than moved. A window already closed is the expiry sweep's, not the deferral's."""
+
+    if not _table_exists(connection, "followup_tasks"):
+        return []
+    rows = connection.execute(
+        "SELECT id, kind, expires_at FROM followup_tasks WHERE selected_item_id = ? AND status IN ('pending', 'served') "
+        "AND expires_at IS NOT NULL AND expires_at <= ? AND expires_at >= ? ORDER BY expires_at, id",
+        (practice_item_id, backoff_until, now_iso),
+    ).fetchall()
+    return [{"id": str(row[0]), "kind": str(row[1]), "expires_at": str(row[2])} for row in rows]
+
+
 __all__ = [
     "BACKOFF_SCHEDULE_DAYS",
+    "NOT_DEFERRABLE",
     "TRIAGE_STATES",
     "TRIAGE_THRESHOLD",
     "active_deferred_item_ids",
     "backoff_days_for_count",
+    "checks_outlasted",
     "defer_item",
+    "deferral_refusal",
     "latest_deferral",
+    "next_backoff_until",
 ]

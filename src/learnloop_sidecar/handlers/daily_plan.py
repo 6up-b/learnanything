@@ -46,6 +46,7 @@ from learnloop.daily_plan.engine import (
     prefetch_boundary,
     reading_ended,
     set_minutes,
+    skip_planned_item,
     stop_today,
 )
 from learnloop.daily_plan.headline import today_headline
@@ -577,20 +578,26 @@ def next_plan_item(ctx: SidecarContext, params: NextPlanItemInput) -> dict[str, 
     return result
 
 
-def skip_deferred_in_plan(ctx: SidecarContext, session_id: str, practice_item_id: str) -> None:
-    """"Not right now" on a plan's question: the plan skips it as its own skip link does (the session's owner is
-    checked first, as for any plan write), so the next Continue serves something else."""
+def plan_env_for_write(ctx: SidecarContext, session_id: str) -> PlanEnv | None:
+    """The plan's environment for a write naming ``session_id`` (its owner checked, as for any plan write), or None
+    when the plan is off. Built before the caller's transaction: building it may start the plan's background work."""
 
     required = _require(ctx, session_id, writes=True)
-    if required is None:
-        return
-    _vault, _repository, env = required
+    return None if required is None else required[2]
+
+
+def skip_deferred_in_plan(env: PlanEnv, practice_item_id: str) -> bool:
+    """"Not right now" on a plan's question: the plan skips it as its own skip link does, so the next Continue serves
+    something else. Only the skip is written here (inside the caller's transaction); the next read decides the next
+    step. A deferral never builds a plan that is not there. Whether a planned question was skipped."""
+
     record = get_or_create_today(env, create=False)
     if record is None or not record.is_open:
-        return
-    # The plan's own skip (next_plan_item's skipPracticeItemId): the item resolves as skipped and the read names
-    # the next step without serving it; a deferral never builds a plan that is not there.
-    advance_with_context(env, serve=False, skip_practice_item_id=practice_item_id)
+        return False
+    if not any(item.practice_item_id == practice_item_id and not item.resolved for item in record.items()):
+        return False
+    skip_planned_item(env, record, practice_item_id)
+    return True
 
 
 @method("plan_something_else_options", PlanSomethingElseOptionsInput)

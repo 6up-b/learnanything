@@ -22,18 +22,28 @@ from pydantic import Field
 
 from learnloop.daily_plan.adherence.ambient import build_ambient_thread
 from learnloop.daily_plan.adherence.cliffhangers import MAX_CLIFFHANGER_CHARS, record_cliffhanger
-from learnloop.daily_plan.adherence.deferrals import defer_item
+from learnloop.algorithm_versions import not_right_now_on
+from learnloop.daily_plan.adherence.deferrals import (
+    NOT_DEFERRABLE,
+    checks_outlasted,
+    defer_item,
+    deferral_refusal,
+    next_backoff_until,
+)
 from learnloop.daily_plan.adherence.ignition import build_launch_surface
 from learnloop.daily_plan.adherence.pause_days import compute_humane_streak, set_pause_day
 from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
-from learnloop.clock import SystemClock
+from learnloop.clock import SystemClock, utc_now_iso
 from learnloop.companion.hunch import get_motivation_anchor
 from learnloop.db.connection import connect
+from learnloop.diagnosis.remediation import withdraw_cold_measurement
 from learnloop.figures.overlay_step import OverlayStepError, build_learner_step_overlay
 from learnloop.attempts.reactions import record_attempt_reaction
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
+from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan
+from learnloop_sidecar.handlers.sessions import clear_checkpoint, require_owned_session
 from learnloop_sidecar.registry import method
 
 ADHERENCE_RPCS: tuple[str, ...] = (
@@ -98,6 +108,9 @@ class DeferNotNowInput(ParamsModel):
     practice_item_id: str = Field(min_length=1, max_length=200)
     session_id: str | None = None
     triage_resolution: Literal["pending", "rewritten", "linked", "retired"] | None = None
+    # The draft's retry key on the practice screen: the session's checkpoint is settled only while it still holds
+    # this item's draft under this key (a newer item's draft is never cleared).
+    submission_id: str | None = Field(default=None, max_length=200)
 
 
 class RecordReactionInput(ParamsModel):
@@ -189,26 +202,76 @@ def adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -
     return versioned(summary)
 
 
+def deferral_view(vault: Any, repository: Any, practice_item_id: str) -> dict[str, Any]:
+    """What "Not right now" does for this item now, for the practice screen to offer it by: ``offered`` (the server's
+    own refusal predicate), ``lets_go`` (the deferral passes the question: the plan skips it and serving holds it,
+    from the tag; below it the screen keeps Skip beside it), ``ends_check_by`` (the earliest window of an open check
+    the deferral would end, so the control says so before it is pressed)."""
+
+    from learnloop.followup_serve.identity import is_generated_probe
+
+    item = vault.practice_items.get(practice_item_id)
+    lets_go = not_right_now_on(vault.config)
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        refusal = None if item is None else deferral_refusal(
+            connection, item, generated_probe=is_generated_probe(repository, practice_item_id))
+        ended = checks_outlasted(connection, practice_item_id, backoff_until=next_backoff_until(
+            connection, practice_item_id), now_iso=utc_now_iso()) if lets_go and refusal is None else []
+    return {"offered": item is not None and refusal is None, "refusal": refusal, "lets_go": lets_go,
+            "ends_check_by": ended[0]["expires_at"] if ended else None}
+
+
+def _settle_deferred_checkpoint(repository: Any, session_id: str, practice_item_id: str,
+                                submission_id: str | None) -> bool:
+    # The put-off question's draft goes with it: left in the checkpoint, a restart restores the question straight into
+    # Practice. Only this item's draft under this retry key: a newer item's draft saved meanwhile stays.
+    checkpoint = repository.fetch_session_checkpoint(session_id)
+    if checkpoint is None or checkpoint.get("current_practice_item_id") != practice_item_id:
+        return False
+    focus = checkpoint.get("focus_block_state")
+    practice = focus.get("practice") if isinstance(focus, dict) else None
+    saved = (practice.get("submissionId") or practice.get("submission_id")) if isinstance(practice, dict) else None
+    if submission_id is not None and saved is not None and saved != submission_id:
+        return False
+    return clear_checkpoint(repository, session_id)
+
+
 @method("practice.defer_not_now", DeferNotNowInput)
 def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]:
-    _vault, repository = ctx.require_vault()
+    vault, repository = ctx.require_vault()
+    item_id = params.practice_item_id
+    view = deferral_view(vault, repository, item_id)
+    if view["refusal"] is not None:
+        raise SidecarError("not_deferrable", NOT_DEFERRABLE[view["refusal"]], details={"reason": view["refusal"]})
+    plan_env = None
+    if view["lets_go"] and params.session_id:
+        from learnloop_sidecar.handlers.daily_plan import plan_env_for_write
+
+        plan_env = plan_env_for_write(ctx, params.session_id)
+    ended: list[dict[str, Any]] = []
     try:
-        with repository.connection() as connection:
-            deferral = defer_item(
-                connection,
-                params.practice_item_id,
-                session_id=params.session_id,
-                triage_resolution=params.triage_resolution,
-            )
+        # One transaction: the deferral, the checks it ends, the plan's skip and the draft's checkpoint commit
+        # together or not at all, under the session owner checked inside it.
+        with repository.atomic():
+            if params.session_id:
+                require_owned_session(ctx, repository, params.session_id)
+            with repository.connection() as connection:
+                deferral = defer_item(connection, item_id, session_id=params.session_id,
+                                      triage_resolution=params.triage_resolution)
+                outlasted = (checks_outlasted(connection, item_id, backoff_until=deferral["backoff_until"],
+                                              now_iso=deferral["created_at"]) if view["lets_go"] else [])
+            for task in outlasted:
+                if withdraw_cold_measurement(vault, repository, task["id"], reason="learner_deferred_past_window",
+                                             stage="deferral", declined_by_learner=True) is not None:
+                    ended.append({"kind": task["kind"], "due_by": task["expires_at"]})
+            deferral["plan_skipped"] = (skip_deferred_in_plan(plan_env, item_id) if plan_env is not None else False)
+            deferral["draft_cleared"] = (
+                _settle_deferred_checkpoint(repository, params.session_id, item_id, params.submission_id)
+                if params.session_id else False)
     except ValueError as exc:
         raise SidecarError("validation_error", str(exc)) from exc
-    if params.session_id:
-        # The plan's open block lets go of the question it served, as its skip does, or Continue serves it again at
-        # once ("Not right now" is the practice screen's one way past a question). From mvp-0.78 serving also
-        # withholds the item for its backoff (serving_exclusions).
-        from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan
-
-        skip_deferred_in_plan(ctx, params.session_id, params.practice_item_id)
+    deferral["lets_go"] = view["lets_go"]
+    deferral["ended_checks"] = ended
     return versioned(deferral)
 
 
