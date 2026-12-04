@@ -2239,7 +2239,7 @@ def _complete_blind_graded_attempt(
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
     from learnloop.attempts.input_capture import (
-        first_admission, grade_request, live_checkpoint, publish, restore_run, save_run,
+        first_admission, grade_request, live_checkpoint, publish, reject_run, restore_run, save_run,
     )
 
     paid = live_checkpoint(vault, repository, draft)
@@ -2275,6 +2275,7 @@ def _complete_blind_graded_attempt(
             rubric=rubric,
         )
     except GradingValidationError as exc:
+        reject_run(repository, draft, run, captured, sample_count=sample_count, reason=str(exc))
         raise AttemptValidationError(str(exc)) from exc
     record = validated.as_record()
     # held-grade-evidence F1: the shortfall over the grade validation kept.

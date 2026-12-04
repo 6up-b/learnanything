@@ -183,14 +183,39 @@ def _run_values(run):
     return values
 
 
+def _live_key(draft, captured):
+    return "captured-live-grade:" + (draft.submission_id or captured.request_id)
+
+
 def save_run(repository, draft, run, captured, *, sample_count):
+    """The paid response, retained before it is validated or published: a crash or a failed publication leaves it
+    for the same submission's retry. It is the submission's grade only while validation accepts it
+    (:func:`reject_run`)."""
+
     if captured is None:
         return
-    key = "captured-live-grade:" + (draft.submission_id or captured.request_id)
-    repository.save_model_checkpoint(key, purpose="captured_live_grade", result={
-        "grading": _grading_identity(draft), "admitted_at": _admitted_at(draft), "captured": asdict(captured),
+    repository.save_model_checkpoint(_live_key(draft, captured), purpose="captured_live_grade", result={
+        "state": "retained", "grading": _grading_identity(draft), "admitted_at": _admitted_at(draft),
+        "captured": asdict(captured), "run": _run_values(run), "sample_count": sample_count,
+    })
+
+
+def reject_run(repository, draft, run, captured, *, sample_count, reason):
+    """A retained response the grade's validation rejected (schema-valid, domain-invalid): kept as evidence under
+    its own request, and released from the submission, so the same submission's retry asks again under a new
+    request and its own capture, and the call fails as it failed before the tag. Kept as the submission's grade it
+    would be restored and rejected on every retry. How many retries there are is the caller's, as before."""
+
+    if captured is None:
+        return
+    repository.save_model_checkpoint("captured-live-grade-rejected:" + captured.request_id,
+                                     purpose="captured_live_grade_rejected", result={
+        "state": "rejected", "reason": reason, "grading": _grading_identity(draft), "captured": asdict(captured),
         "run": _run_values(run), "sample_count": sample_count,
     })
+    saved = repository.model_checkpoint(_live_key(draft, captured))
+    if saved is not None and saved["result"]["captured"]["request_id"] == captured.request_id:
+        repository.discard_model_checkpoint(_live_key(draft, captured), result=saved["result"])
 
 
 def regrade_key(repository, attempt_id, purpose):
