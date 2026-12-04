@@ -120,12 +120,15 @@ def test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_
 
     session_id = call("start_session", {"availableMinutes": 25})["sessionId"]
     call("get_daily_plan", {"sessionId": session_id})
+    from tests.not_right_now_helpers import stored_rows
+
     before = _row_counts(paths.root)
+    stored = stored_rows(paths.root)
 
     surface = call("adherence.launch_surface", {})
 
     assert surface["ignitionStep"]["kind"] == "plan_next" and surface["ignitionStep"]["practiceItemId"] is None
-    assert _row_counts(paths.root) == before
+    assert stored_rows(paths.root) == stored
 
     step = call("next_plan_item", {"sessionId": session_id, "serve": True})["step"]
     after = _row_counts(paths.root)

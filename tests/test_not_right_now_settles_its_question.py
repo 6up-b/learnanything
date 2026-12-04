@@ -1,11 +1,12 @@
 """"Not right now" settles everything the put-off question left behind, and is refused where a workflow has its own
-way out.
+way out (from the successor tag; below it every deferral is accepted and recorded, as before).
 
 Before: below the tag a deferral also cleared the session's checkpoint and settled its self-grade disclosure (a
-reveal written, later attempts primed) where the predecessor wrote the deferral's row alone; a queued or second
-window's save of a newer draft of the same question was refused after an older draft was put off, so its words were
-lost on the next start; and a probe or a teach-back accepted the deferral through the `d` key and the classic button, with no server check, so a
-generated probe was held instead of abandoned by its own skip.
+reveal written, later attempts primed) where the predecessor wrote the deferral's row alone; a newer draft of the same
+question saved in another window, or a new key's second save in the deferral's second, was refused after an older
+draft was put off, so its words were lost on the next start; and a probe or a teach-back accepted the deferral
+through the `d` key and the classic button, with no server check, so a generated probe was held instead of abandoned
+by its own skip.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from learnloop_sidecar.registry import METHOD_REGISTRY
 from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION
 from tests.helpers import create_daily_plan_vault
 from tests.ih2_lessons_compete_helpers import NO_CHECKS
+from tests.not_right_now_helpers import stored_rows
 from tests.router_model_fakes import never_stop_or_offer_draws
 
 DAY1 = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
@@ -115,13 +117,6 @@ def _reveals(root) -> list[tuple]:
             "SELECT practice_item_id, source_kind, amount, basis, attempt_id FROM reveal_events ORDER BY created_at, id")]
 
 
-def _rows(root) -> dict[str, int]:
-    with connect(root / "state.sqlite", read_only=True) as connection:
-        tables = [str(row[0]) for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
-        return {table: connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in tables}
-
-
 @pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION])
 def test_below_the_tag_a_deferral_writes_its_row_and_nothing_else(tmp_path, monkeypatch, version):
     never_stop_or_offer_draws(monkeypatch)
@@ -132,13 +127,16 @@ def test_below_the_tag_a_deferral_writes_its_row_and_nothing_else(tmp_path, monk
     _draft(ctx, session_id, item_id, "sub_1")
     _disclose(ctx, session_id, item_id, "sub_1")
     checkpoint = ctx.require_vault()[1].fetch_session_checkpoint(session_id)
-    before = _rows(older.root)
+    before = stored_rows(older.root)
 
     reply = _call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id,
                                                   "submissionId": "sub_1"})
 
     assert reply["draftCleared"] is False and reply["planSkipped"] is False
-    assert _rows(older.root) == {**before, "item_deferrals": before["item_deferrals"] + 1}
+    after = stored_rows(older.root)
+    assert [row for row in after["item_deferrals"] if row not in before["item_deferrals"]] == [
+        (reply["deferralId"], item_id, session_id, 1, reply["backoffUntil"], None, reply["createdAt"])]
+    assert {**after, "item_deferrals": before["item_deferrals"]} == before
     assert _ctx(older.root).require_vault()[1].fetch_session_checkpoint(session_id) == checkpoint
 
 

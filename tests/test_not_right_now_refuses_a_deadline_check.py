@@ -6,7 +6,9 @@ offered "Not right now" on such a question with nothing said. Now a due cold ret
 a due "Check once", the day's randomized check and an exam-class item refuse the deferral on every surface (the
 practice serve offers no control and says why, the RPC refuses with ``not_deferrable`` and writes nothing, the waiting
 room never lists one), and a check falling due later is served when it falls due, whatever the backoff of the
-question put off.
+question put off. The refusal is decided before the queue is prepared (a refused deferral leaves every stored value as
+it was), reads a frozen self-grade's own disclosure as submit does, and applies from the successor tag only: below
+it every deferral is accepted and recorded, as before.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from datetime import timedelta
 
 import pytest
 
+from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION
 from learnloop.attempts.reveal_ledger import record_reveal
 from learnloop.db.repositories import Repository
 from learnloop.vault.yaml_io import read_yaml, write_yaml
@@ -22,7 +25,7 @@ from learnloop_sidecar.errors import SidecarError
 from tests.helpers import create_daily_plan_vault
 from tests.ih2_lessons_compete_helpers import NO_CHECKS
 from tests.not_right_now_helpers import (
-    DAY1, ITEMS, at, call, check_on, later, queue_ids, row_counts, sidecar, task_status,
+    DAY1, ITEMS, at, call, check_on, iso, later, queue_ids, sidecar, stored_rows, task_status,
 )
 from tests.router_model_fakes import never_stop_or_offer_draws
 
@@ -37,12 +40,12 @@ def vault(tmp_path, monkeypatch):
 
 
 def _refused_and_nothing_written(root, ctx, session_id: str | None, item_id: str) -> None:
-    before = row_counts(root)
+    before = stored_rows(root)
     with pytest.raises(SidecarError) as refused:
         call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id})
     assert refused.value.code == "not_deferrable"
     assert str(refused.value.message) == CHECK_SENTENCE
-    assert row_counts(root) == before
+    assert stored_rows(root) == before
 
 
 @pytest.mark.parametrize("kind", ["certification_cold_probe", "cold_retry"])
@@ -191,3 +194,104 @@ def test_the_phones_waiting_room_never_lists_a_check_with_a_deadline(drills):
 
     assert checked not in room
     assert room == listed - {checked}
+
+
+def test_a_refused_deferral_prepares_no_queue_settles_nothing_and_starts_no_job(tmp_path, monkeypatch):
+    # The refusal is decided before the plan's environment is built: building it prepares the queue (a "Check once"
+    # an attempt answered is satisfied there, measurement states settled, follow-ups queued, background work
+    # started), and a refusal that came after would leave those written.
+    import learnloop_sidecar.handlers.daily_plan as plan_handlers
+    from tests.daily_plan_fakes import record_attempt
+    from tests.intent_fakes import NOW, make_intent_vault
+
+    iv = make_intent_vault(tmp_path / "vault")
+    at(monkeypatch, NOW)
+    ctx = sidecar(iv.root)
+    for item_id in ("pi_b1", "pi_c1"):
+        call(ctx, "set_intent", {"scopeKind": "practice_item", "scopeId": item_id, "choice": "check_once"})
+    at(monkeypatch, NOW + timedelta(days=8))
+    ctx = sidecar(iv.root)
+    session_id = call(ctx, "start_session", {})["sessionId"]
+    # pi_c1's check is answered and not yet settled: the next queue preparation would satisfy it.
+    record_attempt(iv.repository, "pi_c1", "lo_c", NOW + timedelta(days=8))
+    prepared: list[str | None] = []
+    prepare = plan_handlers.prepare_queue_build
+    monkeypatch.setattr(plan_handlers, "prepare_queue_build",
+                        lambda *args: prepared.append(args[-1]) or prepare(*args))
+
+    _refused_and_nothing_written(iv.root, ctx, session_id, "pi_b1")
+
+    assert prepared == []
+    # The same deferral of an ordinary question prepares the queue as before (the spy sees it).
+    call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_a1", "sessionId": session_id})
+    assert prepared == [session_id]
+
+
+@pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION])
+def test_below_the_tag_a_due_check_and_a_probe_are_put_off_and_recorded_as_before(tmp_path, monkeypatch, version):
+    # Below the successor tag every deferral is accepted and its row written, as the predecessor did: the rows are
+    # what the backoff and the third deferral's triage count, so refusing one would change an older vault's records.
+    import learnloop.followup_serve.identity as identity
+
+    never_stop_or_offer_draws(monkeypatch)
+    at(monkeypatch, DAY1)
+    older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=NO_CHECKS, version=version)
+    monkeypatch.setattr(identity, "is_generated_probe", lambda _repository, item_id: item_id == "pi_extra_2")
+    ctx = sidecar(older.root)
+    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    task_id = check_on(older.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=-1), expires=later(DAY1, hours=6))
+    for item_id in ("pi_extra_1", "pi_extra_2"):
+        served = call(ctx, "get_practice_item", {"practiceItemId": item_id, "sessionId": session_id})
+        assert served["notRightNow"] == {"offered": True, "refusal": None, "reason": None, "letsGo": False}
+
+    counts = []
+    for _ in range(3):
+        before = stored_rows(older.root)
+        reply = call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+        after = stored_rows(older.root)
+        added = [row for row in after["item_deferrals"] if row not in before["item_deferrals"]]
+        assert len(added) == 1 and added[0][1] == "pi_extra_1"
+        assert {**after, "item_deferrals": before["item_deferrals"]} == before
+        counts.append((reply["backoffDays"], reply["needsTriage"]))
+    # The rows drive the backoff and the third deferral's triage, as before.
+    assert counts == [(1, False), (3, False), (7, True)]
+    assert task_status(older.root, task_id) in ("pending", "served")
+    assert call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_2", "sessionId": session_id})["backoffDays"] == 1
+
+
+def test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it(vault):
+    # The key shown after the trace was frozen is no exposure of that trace: submit takes the frozen answer as the
+    # check, so the deferral reads the same check and refuses it. Without the draft's identity it read the display as
+    # an exposure, called the check practice and put it off.
+    from learnloop.attempts.attempts import submit_eligibility_inputs
+    from learnloop.serve_eligibility import ELIGIBLE, SERVE, SUBMIT, decide
+    from learnloop_sidecar.deferral_view import COLD_FOLLOWUP, deadline_check, frozen_self_grade
+
+    ctx = sidecar(vault.root)
+    vault_now, repository = ctx.require_vault()
+    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=-1), expires=later(DAY1, hours=6))
+    served = call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+    assert served["notRightNow"]["refusal"] == "check"
+    call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": "pi_extra_1", "answerMd": "my answer",
+                                      "submissionId": "sub_1"})
+    disclosure = {"sessionId": session_id, "practiceItemId": "pi_extra_1", "submissionId": "sub_1", "answerMd": "my answer"}
+    call(ctx, "record_self_grade_disclosure", disclosure)
+    call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
+
+    key, trace = frozen_self_grade(repository, session_id, "pi_extra_1", "sub_1")
+    assert key == "sub_1"
+    for words in (trace, "an answer changed after the key was shown"):
+        submitted = decide(submit_eligibility_inputs(repository, "pi_extra_1", at=iso(DAY1), learning_object_id="lo_extra",
+                                                     submission_id=key, learner_answer_md=words), SUBMIT)
+        taken_cold = submitted.verdict == SERVE and submitted.reason == ELIGIBLE and task_id in submitted.task_ids
+        deadline = deadline_check(vault_now, repository, "pi_extra_1", now=DAY1, submission_id=key, learner_answer_md=words)
+        assert (deadline == COLD_FOLLOWUP) == taken_cold, words
+        assert taken_cold is (words == trace)
+
+    before = stored_rows(vault.root)
+    with pytest.raises(SidecarError) as refused:
+        call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_1", "sessionId": session_id,
+                                             "submissionId": "sub_1"})
+    assert refused.value.code == "not_deferrable"
+    assert stored_rows(vault.root) == before

@@ -229,6 +229,17 @@ def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dic
     vault, repository = ctx.require_vault()
     item_id = params.practice_item_id
     lets_go = not_right_now_on(vault.config)
+
+    def refuse_if_not_deferrable() -> None:
+        refusal = deferral_refusal_now(vault, repository, item_id, session_id=params.session_id,
+                                       submission_id=params.submission_id)
+        if refusal is not None:
+            raise SidecarError("not_deferrable", NOT_DEFERRABLE[refusal], details={"reason": refusal})
+
+    # Decided before anything is prepared: building the plan's environment prepares the queue (it may satisfy a
+    # "Check once", settle measurement states, queue follow-ups and start background work), which a refused deferral
+    # must not leave behind. A read here, decided again inside the transaction that writes.
+    refuse_if_not_deferrable()
     plan_env = None
     if lets_go and params.session_id:
         from learnloop_sidecar.handlers.daily_plan import plan_env_for_write
@@ -241,14 +252,12 @@ def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dic
         with repository.atomic():
             if params.session_id:
                 require_owned_session(ctx, repository, params.session_id)
-            refusal = deferral_refusal_now(vault, repository, item_id)
-            if refusal is not None:
-                raise SidecarError("not_deferrable", NOT_DEFERRABLE[refusal], details={"reason": refusal})
+            refuse_if_not_deferrable()
             with repository.connection() as connection:
                 deferral = defer_item(connection, item_id, session_id=params.session_id,
                                       triage_resolution=params.triage_resolution)
-            # Below the tag a deferral writes its row and nothing else: the plan, the checkpoint and the reveal
-            # ledger stay as the predecessor left them (a vault's records promise its tag's behaviour).
+            # Below the tag a deferral is never refused and writes its row and nothing else: the plan, the checkpoint
+            # and the reveal ledger stay as the predecessor left them (a vault's records promise its tag's behaviour).
             deferral["plan_skipped"] = (skip_deferred_in_plan(plan_env, item_id) if plan_env is not None else False)
             deferral["draft_cleared"] = (
                 _settle_deferred_checkpoint(repository, params.session_id, item_id, params.submission_id)

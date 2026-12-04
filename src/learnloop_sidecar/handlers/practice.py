@@ -410,7 +410,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         # it does at this vault's tag.
         from learnloop_sidecar.deferral_view import deferral_view
 
-        detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id))
+        detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id, session_id=params.session_id))
     if params.session_id is not None:
         # Daily-loop DL2: a due "Check once" is served cold (Reader §9.3 item
         # 10): the banner, help never blocked with its consequence stated, and

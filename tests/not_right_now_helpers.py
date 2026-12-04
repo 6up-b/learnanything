@@ -1,4 +1,4 @@
-"""Shared by the "Not right now" tests: the sidecar call, the clock, a check on an item, and the vault's row counts."""
+"""Shared by the "Not right now" tests: the sidecar call, the clock, a check on an item, and the vault's stored rows."""
 
 from __future__ import annotations
 
@@ -54,13 +54,15 @@ def task_status(root: Path, task_id: str) -> str:
         return str(connection.execute("SELECT status FROM followup_tasks WHERE id = ?", (task_id,)).fetchone()[0])
 
 
-def row_counts(root: Path) -> dict[str, int]:
-    """Every table's row count: equal before and after an action that wrote nothing."""
+def stored_rows(root: Path) -> dict[str, list[tuple]]:
+    """Every table's rows, every value: equal before and after an action that wrote nothing (a row count misses an
+    update in place)."""
 
     with closing(connect(root / "state.sqlite", read_only=True)) as connection:
         tables = [str(row[0]) for row in connection.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
-        return {table: int(connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]) for table in tables}
+        return {table: sorted((tuple(row) for row in connection.execute(f'SELECT * FROM "{table}"')), key=repr)
+                for table in tables}
 
 
 def queue_ids(ctx: SidecarContext, session_id: str) -> list[str]:
