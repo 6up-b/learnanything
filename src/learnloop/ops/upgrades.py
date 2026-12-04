@@ -279,13 +279,13 @@ def _legacy_inputs_then_project(
     finally:
         vault.config.algorithms.algorithm_version = tag
     with repository.connection() as connection:
-        reconstruct_legacy(connection, algorithm_version=tag, recorded_at=utc_now_iso(clock),
-                           titles={str(lo_id): str(lo.title) for lo_id, lo in vault.learning_objects.items()})
+        reconstruct_legacy(connection, algorithm_version=tag, recorded_at=utc_now_iso(clock))
     activate_p0_projection(vault, repository, from_version=predecessor, clock=clock)
 
 
-#: The capture tag: every text written before it is frozen once as an input capture (certified only where its
-#: retained prompt proves the names it showed and the revisions it read, else labelled incomplete with its row kept),
+#: The capture tag: every text written before it is frozen once as an input capture (certified only where evidence
+#: bound to its producer's call and fields proves the names it showed and the revisions it read, else labelled
+#: incomplete with its row kept),
 #: after the predecessor's replay has appended what it still owed; then the idempotent projection, whose receipt
 #: commits with the captures. No model is called and nothing already derived is reinterpreted.
 legacy_diagnosis_inputs_then_projection = Activation(

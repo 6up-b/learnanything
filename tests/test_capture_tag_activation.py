@@ -140,6 +140,71 @@ def test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgr
     assert json.loads(frozen.dependencies_json)["nodes"][0]["original_evidence"]["complete"] == 1
 
 
+def _retained_call(connection, call_id, *, owner_id, purpose, prompt, output):
+    """A root call the predecessor's gap pipeline kept (its owner is the learner text it read)."""
+
+    connection.execute(
+        "INSERT INTO model_call_receipts(id, owner_kind, owner_id, purpose, input_text, output_text, status, "
+        "started_at) VALUES (?, 'learner_text_gap', ?, ?, ?, ?, 'completed', '2026-09-19T08:00:00Z')",
+        (call_id, owner_id, purpose, prompt, json.dumps(output)))
+
+
+def test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing(tmp_path, monkeypatch):
+    """F2 with every call kept: the generated topic's drafter kept its prompt and wrote the safe title; a writer
+    that recorded nothing renamed it; the gap reader was shown the new title and the learner's own words quote the
+    original one. The reader's prompt never showed the topic under the title its record certifies, so the
+    activation leaves the belief incomplete and chat withholds it (the earlier certifier found the quoted title
+    among the prompt's strings and released it)."""
+
+    from learnloop.diagnosis.text_gaps.contract import LearnerText
+    from learnloop.diagnosis.text_gaps.judges import draft_prompt, reader_prompt
+    from tests.diagnosis_input_provenance_helpers import RENAMED
+    from tests.mcp_world import LO, PINNED_STEM
+
+    world = _world_at_old(tmp_path, monkeypatch)
+    candidate_id = _f2_belief_from_a_renamed_topic(world)
+    safe_title = "Permutation parity basics"
+    statement = f"Thinks {RENAMED} needs no sign rule"
+    words = f"I thought '{safe_title}' meant swapping rows is free"
+    with world.repository.connection() as connection:
+        (safe,) = connection.execute("SELECT created_learning_object_id FROM learner_text_gaps "
+                                     "WHERE id = 'gap_gen_safe'").fetchone()
+        about = {"surface": "stuck_answer", "item_prompt": PINNED_STEM, "learning_objects": [LO]}
+        _retained_call(connection, "call_draft_safe", owner_id="stuck_answer:att_own",
+                       purpose="learner_gap_prerequisite_draft",
+                       prompt=draft_prompt({"about": about, "learner_text": "stuck", "asking_learning_objective": None}),
+                       output={"learning_object_title": safe_title, "concept_title": safe_title})
+        connection.execute(
+            "INSERT INTO learner_text_gaps(id, source_kind, source_id, attempt_id, practice_item_id, "
+            "anchor_learning_object_id, learner_text, chooser, context_judge, kind, action, target_kind, target_id, "
+            "algorithm_version, pipeline_version, created_at) VALUES ('gap_f2_belief', 'stuck_answer', "
+            "'att_own_reread', 'att_own', 'pi_own', ?, ?, 'decider', 'gap_reader', 'misconception', "
+            "'belief_candidate', 'candidate', ?, 'test', 'test', '2026-09-19T09:00:00Z')", (safe, words, candidate_id))
+        text = LearnerText(source_kind="stuck_answer", source_id="att_own_reread", text=words,
+                           context_judge="gap_reader", created_at="2026-09-19T09:00:00Z",
+                           anchor_learning_object_ids=(safe,), practice_item_id="pi_own", attempt_id="att_own",
+                           context={"surface": "stuck_answer", "item_prompt": PINNED_STEM,
+                                    "learning_objects": [RENAMED]})
+        _retained_call(connection, "call_read_f2", owner_id="stuck_answer:att_own_reread",
+                       purpose="learner_gap_reading", prompt=reader_prompt(text),
+                       output={"belief_statement": statement, "kind": "misconception"})
+        connection.commit()
+    _no_model(monkeypatch)
+    assert upgrade(world.root, to=TAG, clock=CLOCK).upgraded
+    repository = Repository(world.paths.sqlite_path)
+    entry = next(entry for entry in _read(world.root, repository)["misconception_candidates"]
+                 if entry["candidate_id"] == candidate_id)
+    assert entry["statement"] is None
+    with repository.connection() as connection:
+        (row_id,) = connection.execute("SELECT id FROM text_write_provenance WHERE kind = 'candidate' "
+                                       "AND record_id = ?", (candidate_id,)).fetchone()
+        frozen = input_captures.legacy_for_write(connection, row_id)
+    assert not frozen.record.complete
+    # Its own call was found and read: what fails is the name, not a missing payload.
+    assert f"legacy_shown_name_unproven:{safe}" in frozen.record.missing
+    assert "legacy_payload_missing" not in frozen.record.missing
+
+
 def _head(tmp_path, tag):
     root = tmp_path / "head"
     copy_tree_with_databases(MIGRATION_HEAD_FIXTURE, root)
