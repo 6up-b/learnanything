@@ -202,7 +202,7 @@ parameter, so the failure shows the tip's behaviour, not a signature).
 | 11 | CSS test overclaimed | **Fixed.** Conditional literals read (a compared value or a glued fragment is not a class); a class counts as a rule's subject or its parent marker (never inside `:not`/`:has`, never a rule without declarations); two WB3 classes it now saw had no rule (the table's column headers, styled); the pre-v3 exemptions are 20 (five conditional ones were never seen), each with its files and its use, a claimed hook checked | `3c00f9b0e5` | `deskClassRules.test.ts` with the tip's stylesheet (the two header classes) |
 | 12 | Weak tests | **Strengthened.** Below the tag the plan's events and Continue are checked, not only the queue (item 1); the anchor tests cover queue, inline, probe, direct and same-second servings (item 4); Ignition's test counts every table's rows around reading the card (nothing written) and pressing it (one presentation) | `71ba1a4288`, `355c256352`, `569ea80c63` | — |
 
-**Item 8's disposition: a deferral past a check's window ends the check, recorded, never moved.** The existing
+**Item 8's disposition (withdrawn in §11: a check with a deadline is not deferrable): a deferral past a check's window ends the check, recorded, never moved.** The existing
 accounting for a skipped randomized check resolves it as skipped and counts it in noncompletion; the playbook's
 2026-10-17 rule ends a cold measurement that can no longer be taken with a typed disposition rather than re-timing
 it. So at the tag a deferral whose backoff would outlast an open cold retry's or certification check's window ends
@@ -275,3 +275,95 @@ phone app against the fake host); the packaged app. The harness ran with the rea
 live there); it reads no LearnLoop config. Left for the owner: whether a deferral should hold a follow-up check at
 all (this round keeps the spec's hold, with the window rule above); the 18 pre-v3 class names that style nothing and
 nothing reads (listed, frozen, to be removed when their files are next touched).
+
+## 11. Second review fix round (2026-12-04)
+
+The scoped verification of §10 (verdict: land after fixes; N1–N3 blockers, N4–N8 majors, N9 minor, and two extras:
+`answered_this_serving`'s row order and the pad cache's lost refresh). Each finding was read in the code first; none
+was wrong. Ledger rows WB3S-1 to WB3S-9, WB3S-X1 to WB3S-X3 (X3 found while fixing X2); WB3R-8 is marked superseded.
+Fail-first as in §10: the tip before this round (`0b9297cdce`), its `src`, `tests`, `fixtures` and `migrations`
+extracted outside the worktree, run with the worktree's environment and the new tests copied in; for the frontend,
+the tip's six changed source files put in place for one vitest run and restored. Where the tip has no such keyword
+(`expected_body_md`) the test was also run without it, so the failure shows the tip's behaviour.
+
+**The rule withdrawn.** §10 item 8's disposition ("a deferral whose backoff outlasts a check's window ends the
+check") produced N3, N5 and part of N1. It is replaced by: **a question that is a measurement with a deadline is
+not deferrable** (`docs/reviews/algorithm-*.md` for `NOT_RIGHT_NOW_ALGORITHM_VERSION`, "A check with a deadline is
+never put off"). Removed with it: `remediation.withdraw_cold_measurement`'s `declined_by_learner` (the file is
+origin/main's again), the `stage = "deferral"` censoring, `deferrals.checks_outlasted` and `next_backoff_until`,
+`notRightNow.endsCheckBy`, the reply's `ended_checks`, and "Not right now (d): ends this check". The follow-up door
+now never holds a cold check behind a deferral (`hold_deferred_followups`): a check falling due in the backoff is
+served when it falls due.
+
+| # | Finding | Outcome | Commit | Fail-first |
+|---|---|---|---|---|
+| N1 | Checkpoint clearing not measurement-neutral below the tag | **Fixed.** Below the tag a deferral writes its `item_deferrals` row and nothing else (no checkpoint change, no `settle_self_grade_disclosure`): `adherence.py` `practice_defer_not_now`, `draft_cleared` only when `lets_go`. At the tag the clearing is `sessions.clear_checkpoint`, the skip RPC's: it writes a reveal only when the checkpoint holds a disclosure for that item and retry key, settled exactly as skip settles it. Tag-gated because settling a disclosure primes later attempts, a measurement effect an older vault's records do not promise | `e058abdbd9` | `test_not_right_now_settles_its_question.py`: below the tag (mvp-0.77, mvp-0.79) the checkpoint was cleared (2 failed) |
+| N2 | Same-cell lost update | **Fixed.** `SetTableCell.expected_body_md` (`pads/blocks.py`): a write whose cell has changed since (and not to these words) keeps the newer words and puts these in a text block right after the table marked with the cell they were meant for (`keep_both`, which the desk store stamps on every cell write as it does on edits), or is a conflict without `keep_both`; other cells merge. The client model, the fixture server and the store's kept-both count follow | `db9030a01d` | `test_compare_table_quotes_and_provenance.py` (2; without the keyword at the tip: B's words overwrote A's), `pads/model.test.ts` (2), `PadStackWindow.test.tsx` (the cell's prior text sent) |
+| N3 | Wrong cold-opportunity evidence | **Fixed** by the withdrawal: no deferral ends or records a check. The refusal is decided inside the deferral's transaction (`deferral_view.deferral_refusal_now`): a cold check counts when due (`not_before` passed, window open) and the one eligibility decision administers it cold now (an item whose answer was shown is practice, and may be put off) | `e058abdbd9` | `test_not_right_now_refuses_a_deadline_check.py` (cold retry and certification check: the deferral was accepted) |
+| N4 | Upgrade does not hold an already planned item | **Fixed.** `daily_plan.put_off` read in `engine._reconcile_changes`: at the tag an open planned item put off and still in its backoff is displaced (`item_displaced`, reason `learner_deferred`) before it is served, whether planned or served before the deferral, deferred below the tag, or deferred from the phone with no session; earlier plan events are untouched; a learner pick made after the deferral is kept; a cold check is never displaced this way. It returns in a later plan when its backoff ends | `e058abdbd9` | `test_not_right_now_is_honoured_by_serving.py` (upgrade during the backoff; sessionless deferral: both served the item) |
+| N5 | Phone silently ends checks | **Fixed** by the withdrawal: nothing ends a check. The waiting room lists no item the deferral would refuse (`adherence.launch_surface` filters by the same predicate), and a refusal arriving after the room was read is shown as its sentence, the item dropped | `e058abdbd9`, `e8accc23c6` | waiting-room test (the check was listed); `Today.plan.test.tsx` (the refusal shown as an error) |
+| N6 | Anchor hidden forever by an ended session's checkpoint | **Fixed.** `_drafting_elsewhere` reads checkpoints of open sessions only (an ended session's is ignored; a checkpoint with no session row is still read) | `1d1945f9b6` | `test_motivation_anchor_waits_for_a_recorded_answer.py` (withheld) |
+| N7 | Deferred draft can return after restart | **Fixed.** The practice screen sets a deferral freeze (kept through the triage prompt; lifted on a refusal or another item), waits for its queued saves, then defers; the server refuses a save whose retry key was first saved in the session at or before a deferral of the item there (`save_practice_draft` → `{"ok": false, "status": "put_off"}`, from the tag) | `e058abdbd9`, `e8accc23c6` | `AdherenceWiring.test.tsx` (the deferral went before the save landed); `test_not_right_now_settles_its_question.py` (the late save recreated the checkpoint) |
+| N8 | Whole-ledger replay per moment | **Fixed.** `reader.recap.CertificationCrossings`: one replay per stretch between late writes (a grading row written or superseded after its attempt was applied), not per moment; the sidecar keeps one per vault and database commit version (`PRAGMA data_version` of a read-only watcher, its `total_changes`, the file's identity: the rule `canonical_projection_rollout` uses; no migration, so no stored counter), shared by the map's three reads and the wrap-up. Same answers as a replay at every moment (tested over six cutoffs on a ledger with two regrades) | `6810b5f166` | `test_certification_crossings_replay_once_per_ledger_state.py` (replays per moment; nothing shared) |
+| N9 | Weak "held and comes back" test | **Replaced.** The put-off question is not served by Continue or Today's list during the backoff and is in the list after it; a check falling due during the backoff is served when due; a check with a deadline is refused on the practice serve (no control, the sentence), by the RPC with and without a session (every table's row count unchanged), by `d` and `^s`, and in the phone's room | `e058abdbd9`, `e8accc23c6` | as N3, N5 |
+| X1 | `answered_this_serving` by `rowid` | **Fixed.** "A newer attempt" is any attempt after the answer in the vault's attempt order (`attempt_order_for(vault.config).before_sql`) | `1d1945f9b6` | anchor test (an earlier answer written later counted as newer) |
+| X2 | Pad cache's stale veil | **Fixed.** A whole-payload pad write (fold, turn into, "Mark still valid") goes through `writeWhole`: a refusal for a veiled copy (the client model now refuses one, as the server does) re-reads the pad and builds the write once more from it | `db9030a01d` | `PadStackWindow.test.tsx` (the veiled copy was written back) |
+| X3 | "Mark still valid" on a table refused client-side | **Fixed.** The client's editable kinds lack `compare_table` (the server's include it); a table's own marks (an edit with no words) are written as the server takes them | `db9030a01d` | as X2 |
+
+**The tests pin the day's randomized check off.** The deferral tests' vaults (and the waiting room's) drew the
+day's RO5 check as the first planned question; it is now refused, so those vaults use `NO_CHECKS` (`check_rate =
+"off"`), as tests whose subject is not the draw do.
+
+**N8 measured.** A synthetic vault (`tests/goal_certification_any_of_helpers.build_vault`: one LO, one component;
+2,500 self-graded answers ten minutes apart, every twentieth pass made certain, then eight regrades), the map's three
+reads and the wrap-up's (receipts since ever, the strip's 7 days, the delta's 30 days, a wrap-up window), asked twice
+as two map loads would, through `certified_since`; replays counted at `facet_evidence_timelines`. Run with the tip's
+`src` and with this round's, on the same database, each while the affected-test chunks ran beside it:
+
+| Ledger | Tip (`0b9297cdce`) | This round |
+|---|---|---|
+| 2,500 answers, 8 regrades | 538.2 s, 10,048 replays (each of the four reads 130–138 s when it reaches the whole history; the second load as slow as the first) | 2.32 s, 9 replays (one per stretch between late writes, all in the first read; every later read 0.00 s, 0 replays) |
+| 240 answers, 3 regrades | 14.0 s, 1,474 replays | 0.12 s, 4 replays |
+
+Both give the same crossings for every read (1, 0, 1, 0 and 1, 1, 1, 0).
+
+**Pins and goldens.** None moved: the nine tag pins of §10 stand (`tests/test_identity_pins.py` passes unchanged), the
+effective-defaults golden and every other golden are unchanged, and no structure ratchet rose (the plan's new read
+is `daily_plan/put_off.py`, so `engine.py` keeps its line count).
+
+**Assertions changed.** `CompareTableBlock.test.tsx`: `onEditYouCell` is called with the cell's prior text as a fourth
+argument (the contract N2 needs). The §10 tests of the withdrawn rule ("a check whose window closes first is ended
+and the control says so", "a check with time left … is held and comes back") are replaced by the refusal tests above.
+
+**Checks of the second review fix round** (on the final source unless said).
+
+- Fail-first, Python, at the tip with the new tests copied in: 18 failed, 44 passed across the seven touched files;
+  keyword-free variants (no `expected_body_md`; a vault whose first planned question is the day's randomized check):
+  3 failed (B's words overwrote A's; the randomized check was put off). Frontend, the tip's six source files in
+  place: desktop 7 failed of 67, phone 1 failed of 69. Logs kept in the round's scratch area.
+- Desktop: `npm run typecheck` clean; the whole vitest suite, `--maxWorkers=4`: **449 files, 4,693 tests passed**
+  (the deny-list and learner-text scans among them); `npm run frontend:build` clean; the harness page built.
+- Phone: `npm run typecheck` clean; vitest **45 files, 474 tests passed**; `npm run build` clean. No phone contract
+  changed (`practice.defer_not_now`'s reads are unchanged; a refusal is an error).
+- Python, targeted (106 files: every touched test file, deferral, adherence, plan, scheduler, serving, remediation,
+  pads, companion, recap and crossings, phone contract, upgrade, identity pins, defaults, goldens, structure,
+  attempt-facts census, protection matrix and sets, architecture, test layout, CLI snapshot): 2,885 passed,
+  12 skipped, 1 xfailed, 1 failed (the structure ratchet: `engine.py` +30 lines; the plan's read moved into
+  `daily_plan/put_off.py`, the count back to the golden, nothing raised). `scripts/affected_tests.py --base
+  origin/main`: 1,518 files in 16 chunks of 100 at `-n 4 -m "not arc_close"` behind the suite lock: **32,534 passed,
+  108 skipped, 7 xfailed, 1 failed** (the module catalog had no note for `daily_plan/put_off.py`; regenerated in
+  `97cf911690`); then the catalog, structure, identity-pin, effective-defaults, architecture, test-layout, CLI
+  snapshot, retired-config and upgrade tests again: 1,295 passed.
+- `ruff check` clean; `lint-imports --no-cache` 55 kept; `check_gate_partition.py` 36,084 = 36,018 + 66.
+- Vault references regenerated after the last source commit (`97cf911690`), a second run changing nothing; the
+  four validators pass (desktop 468/468).
+- Desk harness (`scripts/desk_harness/run.py`, every runner, the harness page rebuilt): **243 passed, 0 failed**.
+
+**Not verified, and left.** The full suite, the durability lane and the arc-close gate (the landing gate's); the
+visual comparison against the private mockup reference (not part of this round; its location was not given, and no
+count is derived); persona walks (not rerun this round); a shadow rebuild of an owner vault (the upgrade derives
+nothing); the packaged app; a live two-window or two-device run of the table cell (the keep-both is tested through
+the store, the fixture server and the real sidecar op, not in two real windows). The N8 cache is in-process: the
+first map read after any commit replays again (once per stretch between late writes). `deadline_check` reads
+`held_out_items` and the day's plan on every session serve of a practice item; not timed on a large vault. The
+harness ran with the real `HOME` (Playwright's browsers live there); it reads no LearnLoop config.

@@ -17,35 +17,64 @@ records of those draws on an mvp-0.78 or mvp-0.79 vault would promise the old su
 - **Serving holds a deferred item** (`scheduling/serving_exclusions.py`, `learner_deferred_item_ids`, the routine gate
   `learner_deferred`): an item whose latest deferral is inside its backoff, with no attempt since, is left out of every
   routine selection (Today's list, the plan's pool, the quick check, the objective's candidates) before exploration
-  and randomized-check eligibility. The follow-up door holds its open check too (`hold_deferred_followups`).
-- **The open plan skips it** (`learnloop_sidecar/handlers/adherence.py`, `practice.defer_not_now` through
-  `daily_plan.skip_deferred_in_plan`): a deferral in a session writes the plan's own `item_skipped` event, so Continue
-  serves something else. The practice screen then shows "Not right now" in place of Skip (the server says so on the
-  serve: `notRightNow.letsGo`).
-- **A deferral never outlasts an open check's window silently** (`daily_plan.adherence.deferrals.checks_outlasted`):
-  an open cold retry or certification check on the item whose window closes before the backoff ends is ended at the
-  deferral with its disposition (`remediation.withdraw_cold_measurement(..., declined_by_learner=True)`: a cold retry
-  records `right_censored_expired` with `stage = "deferral"`, a genuine opportunity not taken, as the expiry sweep
-  records one; a certification check expires, which its rate reads as unmeasured). The control says so before it is
-  pressed ("Not right now (d): ends this check"). A check with time left after the backoff is held and comes back in
-  its window.
+  and randomized-check eligibility. The follow-up door holds the item's other follow-ups for the backoff
+  (`hold_deferred_followups`), never a cold measurement (below).
+- **The open plan lets it go.** A deferral in a session writes the plan's own `item_skipped` event
+  (`learnloop_sidecar/handlers/adherence.py`, `practice.defer_not_now` through `daily_plan.skip_deferred_in_plan`), so
+  Continue serves something else; the practice screen shows "Not right now" in place of Skip (`notRightNow.letsGo`).
+  A stored plan that still holds a put-off item (one built or served before the deferral, a deferral made below the
+  tag and still in its backoff at the upgrade, a phone deferral that named no session) is reconciled the same way:
+  `daily_plan.engine._reconcile_changes` appends `item_displaced` with reason `learner_deferred` before the item is
+  served, and nothing the plan recorded earlier is rewritten. A learner pick made after the deferral is the learner's
+  own choice and is kept. The item comes back in a later plan once its backoff ends.
+- **The put-off draft goes with it.** The deferral clears the session's checkpoint under the draft's retry key, in
+  the deferral's one transaction, so a restart never restores the question. A self-grade disclosure the draft showed
+  is settled exactly as the skip that clears a checkpoint settles it (`sessions.clear_checkpoint`); a draft that
+  showed none writes nothing to the reveal ledger. A save of that draft arriving afterwards (one queued before the
+  deferral, a second window) is refused (`save_practice_draft`: `put_off`): its retry key was first saved in the
+  session at or before the deferral (`submission_intents`). The practice screen also stops saving and drains its
+  queued saves before it asks for the deferral.
+
+## A check with a deadline is never put off (every tag)
+
+A question that is a measurement with a deadline is not deferrable: a due cold retry or certification check the one
+eligibility decision administers cold now, a due "Check once" taken cold (a lesson's delayed check is one), the
+day's randomized check, and an exam-class item (reserved for a goal's exam, or made from held-out material)
+(`learnloop_sidecar.deferral_view.deadline_check`). The one predicate, `deferrals.deferral_refusal`, refuses it with
+`not_deferrable`, as it refuses probes and teach-backs, decided from the vault's state inside the deferral's
+transaction (the check's `not_before`, its window and the item's coldness now). Every surface reads that predicate:
+the practice serve offers no "Not right now" and says in one sentence why ("This is a check: answer it now, or leave
+it and it stays due."), the `d` key and `^s` put nothing off, and the phone's waiting room never lists such an item
+(a refusal arriving after the room was read is shown as that sentence). Nothing is written by a refusal. Leaving the
+check without answering is what it was on origin/main: Skip stays on the screen, and an unanswered check keeps its
+normal expiry accounting.
+
+A check that falls due later is none of these: the deferral holds the ordinary question, and the follow-up door
+never holds a cold check, so it is served when it falls due, inside its window, whatever the backoff.
+
+This replaces the rule an earlier fix round shipped ("a deferral whose backoff outlasts a check's window ends the
+check", recorded as a declined cold opportunity with `stage = "deferral"`). Ending a measurement on the learner's word
+recorded a declined opportunity whether or not the learner had seen the question, and held checks could still lapse;
+the withdrawal, its censoring, `checks_outlasted`, `endsCheckBy`/`endedChecks` and the "ends this check" wording are
+gone. `remediation.withdraw_cold_measurement` is as on origin/main.
 
 ## Below the tag
 
-Exactly as on origin/main: a deferral writes its `item_deferrals` row, serving reads nothing of it (only the Ignition
-card's own pick does), the plan is not touched (no `item_skipped`, no advance: Continue serves the same question), and
-no check is ended. The practice screen keeps Skip beside "Not right now", and `^s` skips.
+Exactly as on origin/main: a deferral writes its `item_deferrals` row and nothing else. Serving reads nothing of it
+(only the Ignition card's own pick does), the plan is not touched (no `item_skipped`, no advance: Continue serves the
+same question), the checkpoint stays (with any self-grade disclosure in it unsettled: nothing is written to the reveal
+ledger), and a late draft save is kept. The practice screen keeps Skip beside "Not right now", and `^s` skips. The
+checkpoint clearing is behind the tag because settling a disclosure writes a reveal that primes later attempts: a
+measurement effect the predecessor's records do not promise.
 
-Changes that apply at every tag, because they change no admission, decision record or measurement: the deferral
-settles the put-off draft's checkpoint (a restart no longer restores the question into Practice; the screen already
-dropped it locally at every tag), and the server refuses a deferral of a probe or a teach-back (main accepted one,
-which held a generated probe instead of its own skip abandoning it).
+What applies at every tag, because it changes no admission, decision record or measurement: the refusal of a
+deferral (of a probe, a teach-back, a check with a deadline). A refusal writes nothing.
 
 ## The upgrade
 
 `idempotent_projection`: nothing stored is derived from the deferral rows. A deferral made shortly before the upgrade
-and still inside its backoff holds its item from the upgrade on: the learner's own recent "not right now", at most
-seven days old. Its checks are not re-examined (only a deferral made at the tag ends a check).
+and still inside its backoff holds its item from the upgrade on, in serving and in a stored plan (reconciled as
+above): the learner's own recent "not right now", at most seven days old.
 
 ## Identity pins
 
