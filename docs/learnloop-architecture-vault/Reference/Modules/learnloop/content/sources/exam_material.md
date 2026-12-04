@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/sources/exam_material.py](../../../../../../../src/learnloop/content/sources/exam_material.py) |
-| Source lines | 1838 |
+| Source lines | 1842 |
 | Owning package | [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -111,8 +111,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `item_exam_status(item: Any, *, material: ExamMaterial | None=None, reserved: Iterable[str]=()) -> ItemExamStatus | None` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1669) — Whether a practice item is exam material, or None.
 - `serve_refusals(vault: Any, repository: Any, items: Iterable[Any], *, surface: str) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1696) — ``{item id: why}`` for the items among ``items`` a serve on ``surface`` refuses: reserved for a goal's held-out exam (:data:`EXAM_RESERVED`, whatever ``goals.held_out_selection`` says), or made from the material the surface's row of :data:`SURFACE_SETS` withholds (:data:`HELD_OU…
 - `exam_reserved(repository: Any, item_id: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1715) — Whether the item is reserved for a goal's held-out exam (an unreleased exam-pool row).
-- `held_items(repository: Any, item_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1732) — ``{item id: kind}``: the items an assessment holds until its administration ends (owner, 2026-12-03: a lesson's delayed check is held as an exam item is).
-- `held_item(repository: Any, item_id: str | None) -> str | None` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1759) — The kind of hold on one item (:func:`held_items`), or None.
+- `held_items(repository: Any, item_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1735) — ``{item id: kind}``: the items an assessment holds until its administration ends (owner, 2026-12-03: a lesson's delayed check is held as an exam item is).
+- `held_item(repository: Any, item_id: str | None) -> str | None` ([source](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1762) — The kind of hold on one item (:func:`held_items`), or None.
 
 ### Module constants
 
@@ -149,6 +149,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `HELD_OUT_MATERIAL` ([src/learnloop/content/sources/exam_material.py](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1636)
 - `HELD_OUT_ITEM_REFUSAL` ([src/learnloop/content/sources/exam_material.py](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1665)
 - `HELD_REFUSALS` ([src/learnloop/content/sources/exam_material.py](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1726)
+- `HELD_GRADING_UNAVAILABLE` ([src/learnloop/content/sources/exam_material.py](../../../../../../../src/learnloop/content/sources/exam_material.py), line 1732)
 
 ### Explicit exports
 
@@ -170,6 +171,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `HELD_BACK_REFUSAL`
 - `HELD_CHECK`
 - `HELD_EXAM`
+- `HELD_GRADING_UNAVAILABLE`
 - `HELD_REFUSALS`
 - `HELD_OUT`
 - `HELD_OUT_ITEM_REFUSAL`
@@ -262,23 +264,35 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `reference_keys`; statically calls `reference_keys`
 - [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]] — imports `item_source_keys`; statically calls `item_source_keys`
 - [[Reference/Modules/learnloop/adaptive_difficulty/protection|learnloop.adaptive_difficulty.protection]] — imports `held_items`, `held_out_item_ids`, `surface_material`; statically calls `held_items`, `held_out_item_ids`, `surface_material`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `held_item`; statically calls `held_item`
+- [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `held_items`; statically calls `held_items`
 - [[Reference/Modules/learnloop/content/authoring/exercise_authoring|learnloop.content.authoring.exercise_authoring]] — imports `Material`, `SCOPE_ONLY_REFUSAL`, `reference_keys`, `scope_only_among`, `surface_material`; statically calls `reference_keys`, `scope_only_among`, `surface_material`
 - [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]] — imports `SourceSetsUnreadable`, `held_out_among`, `held_out_refusal`, `scope_only_among`, `surface_material`; statically calls `SourceSetsUnreadable`, `held_out_among`, `held_out_refusal`, `scope_only_among`, `surface_material`
 - [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]] — imports `exam_material`; statically calls `exam_material`
 - [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] — imports `HeldOutSpan`, `module`; statically calls `exam_material`, `held_out_spans`
-- [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]] — imports `SCOPE_ONLY_REFUSAL`, `SourceSetsUnreadable`, `reference_keys`, `scope_only_among`, `surface_exam_material`; statically calls `reference_keys`, `scope_only_among`, `surface_exam_material`
+- [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]] — imports `SCOPE_ONLY_REFUSAL`, `SourceSetsUnreadable`, `held_item`, `reference_keys`, `scope_only_among`, `surface_exam_material`; statically calls `held_item`, `reference_keys`, `scope_only_among`, `surface_exam_material`
 - [[Reference/Modules/learnloop/content/facet_identity/authority|learnloop.content.facet_identity.authority]] — imports `module`; statically calls `exam_material`
 - [[Reference/Modules/learnloop/content/pipeline/exam_marking|learnloop.content.pipeline.exam_marking]] — imports `AMBIGUOUS_SCOPE`, `AMBIGUOUS_SELECTION`, `HELD_OUT_EVALUATION`, `MARKS_MADE_ON_KEY`, `PROTECTION_MARK_KEY`, `REVIEWED_UNPLACED`, `SourceMarks`, `marks_made_on`, `protected_spans_by_reading`, `source_marks`; statically calls `marks_made_on`, `protected_spans_by_reading`, `source_marks`
 - [[Reference/Modules/learnloop/content/pipeline/reread|learnloop.content.pipeline.reread]] — imports `MARKS_MADE_ON_KEY`, `PROTECTION_MARK_KEY`, `source_marks`; statically calls `source_marks`
 - [[Reference/Modules/learnloop/content/pipeline/revision_refresh|learnloop.content.pipeline.revision_refresh]] — imports `is_exam_role`; statically calls `is_exam_role`
+- [[Reference/Modules/learnloop/content/proposals/method_phrasing|learnloop.content.proposals.method_phrasing]] — imports `held_item`, `held_items`; statically calls `held_item`, `held_items`
+- [[Reference/Modules/learnloop/content/proposals/proposals|learnloop.content.proposals.proposals]] — imports `held_item`, `held_items`; statically calls `held_item`, `held_items`
 - [[Reference/Modules/learnloop/content/sources/exercise_statements|learnloop.content.sources.exercise_statements]] — imports `module`; statically calls `exam_withheld`
 - [[Reference/Modules/learnloop/content/synthesis/source_set_synthesis|learnloop.content.synthesis.source_set_synthesis]] — imports `module`; statically calls `exam_material`
 - [[Reference/Modules/learnloop/content/synthesis/source_unit_selection|learnloop.content.synthesis.source_unit_selection]] — imports `HELD_OUT_EVALUATION`, `MARKS_MADE_ON_KEY`, `PROTECTION_MARK_KEY`, `marks_made_on`; statically calls `marks_made_on`
+- [[Reference/Modules/learnloop/curriculum/rung_backfill|learnloop.curriculum.rung_backfill]] — imports `held_items`; statically calls `held_items`
 - [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `held_out_selection_active`; statically calls `held_out_selection_active`
 - [[Reference/Modules/learnloop/daily_plan/router_reader|learnloop.daily_plan.router_reader]] — imports `module`; statically calls `exam_withheld`
+- [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] — imports `held_items`; statically calls `held_items`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/planted|learnloop.diagnosis.offline_review.planted]] — imports `held_items`; statically calls `held_items`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/probes|learnloop.diagnosis.offline_review.probes]] — imports `held_items`; statically calls `held_items`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `held_item`, `held_items`; statically calls `held_item`, `held_items`
+- [[Reference/Modules/learnloop/diagnosis/probe_audit|learnloop.diagnosis.probe_audit]] — imports `held_items`; statically calls `held_items`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `serve_refusals`; statically calls `serve_refusals`
 - [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] — imports `serve_refusals`; statically calls `serve_refusals`
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `exam_material`, `exposed_items`; statically calls `exam_material`, `exposed_items`
+- [[Reference/Modules/learnloop/diagnosis/split/pfc_report|learnloop.diagnosis.split.pfc_report]] — imports `held_items`; statically calls `held_items`
+- [[Reference/Modules/learnloop/diagnosis/taxonomy_regrade|learnloop.diagnosis.taxonomy_regrade]] — imports `held_items`; statically calls `held_items`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `source_ref_keys`; statically calls `source_ref_keys`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `spans_withheld`; statically calls `spans_withheld`
 - [[Reference/Modules/learnloop/experiments/contextual_embeddings/corpus|learnloop.experiments.contextual_embeddings.corpus]] — imports `module`; statically calls `exam_material`
@@ -295,6 +309,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/instructional/reader_digest|learnloop.instructional.reader_digest]] — imports `module`; statically calls `exam_withheld`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `SNAPSHOT_UNSETTLED`, `module`, `protection_issues`, `source_ref_protected`; statically calls `held_items`, `held_out_items`, `item_exam_status`, `protection_issues`, `source_ref_protected`, `surface_exam_material`
 - [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]] — imports `protection_issues`, `serve_refusals`; statically calls `protection_issues`, `serve_refusals`
+- [[Reference/Modules/learnloop/ops/embedding_compare|learnloop.ops.embedding_compare]] — imports `held_items`; statically calls `held_items`
 - [[Reference/Modules/learnloop/ops/pf_generation|learnloop.ops.pf_generation]] — imports `exam_material`, `source_ref_protected`; statically calls `exam_material`, `source_ref_protected`
 - [[Reference/Modules/learnloop/passage_union/content|learnloop.passage_union.content]] — imports `exam_withheld`, `surface_material`; statically calls `exam_withheld`, `surface_material`
 - [[Reference/Modules/learnloop/passage_union/elsewhere|learnloop.passage_union.elsewhere]] — imports `exam_withheld`; statically calls `exam_withheld`
@@ -326,6 +341,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `module`; statically calls `source_marks`, `surface_exam_material`
 - [[Reference/Modules/learnloop/source_retrieval/tutor|learnloop.source_retrieval.tutor]] — imports `exam_material`; statically calls `exam_material`
 - [[Reference/Modules/learnloop/teacher/exposure|learnloop.teacher.exposure]] — imports `item_source_keys`; statically calls `item_source_keys`
+- [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `HELD_GRADING_UNAVAILABLE`, `held_item`; statically calls `held_item`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `HELD_REFUSALS`, `held_item`, `held_out_among`, `held_out_refusal`, `surface_material`; statically calls `held_item`, `held_out_among`, `held_out_refusal`, `surface_material`
 - [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `HELD_REFUSALS`, `held_item`; statically calls `held_item`
 - [[Reference/Modules/learnloop/workbench/compare_methods|learnloop.workbench.compare_methods]] — imports `exam_material`, `held_items`, `item_exam_status`; statically calls `exam_material`, `held_items`, `item_exam_status`
@@ -333,7 +349,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `reference_keys`, `surface_material`; statically calls `reference_keys`, `surface_material`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `exam_reserved`; statically calls `exam_reserved`
 - [[Reference/Modules/learnloop_sidecar/handlers/inspector|learnloop_sidecar.handlers.inspector]] — imports `held_items`; statically calls `held_items`
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `held_item`; statically calls `held_item`
+- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `HELD_GRADING_UNAVAILABLE`, `held_item`; statically calls `held_item`
 - [[Reference/Modules/learnloop_sidecar/handlers/reader|learnloop_sidecar.handlers.reader]] — imports `HELD_BACK_REFUSAL`, `HELD_OUT_REFUSAL`, `item_source_keys`, `reading_held_back`, `reference_keys`; statically calls `item_source_keys`, `reading_held_back`, `reference_keys`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `held_item`; statically calls `held_item`
 - [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]] — imports `HELD_REFUSALS`, `held_item`; statically calls `held_item`
@@ -367,7 +383,7 @@ Use this module in context through:
 
 - [[Goals Exams and Certification Workflow]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/protection|learnloop.adaptive_difficulty.protection]], [[Reference/Modules/learnloop/content/authoring/exercise_authoring|learnloop.content.authoring.exercise_authoring]] and 78 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/protection|learnloop.adaptive_difficulty.protection]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 92 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -401,6 +417,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_recorded_reference_shape_is_located_through_the_shared_key_function`
 - [tests/test_assessment_hold.py](../../../../../../../tests/test_assessment_hold.py) — direct import
   - `test_one_fact_holds_both_and_lets_go_when_the_administration_ends`
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_method_phrasing_sends_nothing_of_an_item_held_after_selection`
+  - `test_tui_keeps_a_held_draft_and_retries_automatic_grading_without_showing_the_key`
 - [tests/test_compare_methods.py](../../../../../../../tests/test_compare_methods.py) — direct import
   - `test_never_offered_for_exam_material`
 - [tests/test_compare_sources_keep.py](../../../../../../../tests/test_compare_sources_keep.py) — direct import

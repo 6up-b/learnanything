@@ -763,6 +763,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assessment_contracts.py](../../../../../tests/test_assessment_contracts.py) — direct import
   - `test_mvp07_attempt_stamps_observation_lineage`
 - [tests/test_assessment_enforcement.py](../../../../../tests/test_assessment_enforcement.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end`
 - [tests/test_assumed_known.py](../../../../../tests/test_assumed_known.py) — direct import
   - `test_new_vaults_start_with_placement_on`
 - [tests/test_attempt_ai_flow.py](../../../../../tests/test_attempt_ai_flow.py) — direct import

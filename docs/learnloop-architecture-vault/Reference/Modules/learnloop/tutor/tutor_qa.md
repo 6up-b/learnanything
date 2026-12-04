@@ -156,6 +156,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]] — imports `delivered_answer_md`; statically calls `delivered_answer_md`
+- [[Reference/Modules/learnloop/content/proposals/method_phrasing|learnloop.content.proposals.method_phrasing]] — imports `refuse_held_item`; statically calls `refuse_held_item`
 - [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]] — imports `span_leaks_expected`; statically calls `span_leaks_expected`
 - [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]] — imports `answer_leaks_expected`; statically calls `answer_leaks_expected`
 - [[Reference/Modules/learnloop/hints/maps|learnloop.hints.maps]] — imports `span_leaks_expected`; statically calls `span_leaks_expected`
@@ -234,7 +235,7 @@ Use this module in context through:
 
 - [[Tutor and Teach-Back Workflow]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]], [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]], [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]], [[Reference/Modules/learnloop/hints/maps|learnloop.hints.maps]], [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]] and 25 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/companion/history|learnloop.companion.history]], [[Reference/Modules/learnloop/content/proposals/method_phrasing|learnloop.content.proposals.method_phrasing]], [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]], [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]], [[Reference/Modules/learnloop/hints/maps|learnloop.hints.maps]] and 26 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

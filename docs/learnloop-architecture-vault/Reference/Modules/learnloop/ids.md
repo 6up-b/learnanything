@@ -337,6 +337,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te6_helpers.py](../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_the_record_stream_is_monotonic_and_apart_from_the_shared_one`
+- [tests/test_assessment_hold_readers.py](../../../../../tests/test_assessment_hold_readers.py) — direct import
 - [tests/test_capture_desktop.py](../../../../../tests/test_capture_desktop.py) — direct import
   - `test_desktop_photo_preview_rpc_reads_only_the_capture_original`
   - `test_image_capture_kind_matches_desktop_dto`

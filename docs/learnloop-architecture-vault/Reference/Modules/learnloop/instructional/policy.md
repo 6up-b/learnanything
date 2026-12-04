@@ -139,6 +139,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_assessment_hold.py](../../../../../../tests/test_assessment_hold.py) — direct import
   - `test_a_held_item_is_a_cold_administration_with_no_grounding`
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_reviewed_source_readers_refuse_held`
 - [tests/test_compare_sources_keep.py](../../../../../../tests/test_compare_sources_keep.py) — direct import
   - `test_a_tutor_keep_takes_a_take_with_the_library_answer_off`
 - [tests/test_diagnosis_input_provenance.py](../../../../../../tests/test_diagnosis_input_provenance.py) — direct import

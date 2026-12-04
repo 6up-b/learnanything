@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py) |
-| Source lines | 905 |
+| Source lines | 909 |
 | Owning package | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -90,10 +90,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `class VAData` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 576)
 - `class ValidAlternativeSuite` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 581)
   - `load(self, vault: LoadedVault, request: CompareRequest) -> VAData` (line 586; public)
-  - `plan(self, vault: LoadedVault, data: VAData, request: CompareRequest) -> dict[str, Any]` (line 597; public) — Calls and input-plus-output tokens per role, from the actual prompts (no request).
-  - `run(self, data: VAData, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 621; public)
-- `run_compare(vault: LoadedVault, *, request: CompareRequest, caps: SpendCaps, price_per_million: float | None=None, embedding_price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, clients: Mapping[str, Any] | None=None, embedding_clients: Mapping[str, Any] | None=None, input_price_per_million: float | None=None, output_price_per_million: float | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 699) — Plan (or run) one registered suite and write an aggregate report.
-- `spend_lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 828) — The bill first, then cap accounting (owner batch 2: in the owner's B1 run "charged" overstated the provider's bill about 17x).
+  - `plan(self, vault: LoadedVault, data: VAData, request: CompareRequest) -> dict[str, Any]` (line 601; public) — Calls and input-plus-output tokens per role, from the actual prompts (no request).
+  - `run(self, data: VAData, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 625; public)
+- `run_compare(vault: LoadedVault, *, request: CompareRequest, caps: SpendCaps, price_per_million: float | None=None, embedding_price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, clients: Mapping[str, Any] | None=None, embedding_clients: Mapping[str, Any] | None=None, input_price_per_million: float | None=None, output_price_per_million: float | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 703) — Plan (or run) one registered suite and write an aggregate report.
+- `spend_lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 832) — The bill first, then cap accounting (owner batch 2: in the owner's B1 run "charged" overstated the provider's bill about 17x).
 
 ### Module constants
 
@@ -102,7 +102,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `EMBED_BATCH` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 76)
 - `EMBEDDING_PRICES_PER_MILLION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 86)
 - `B2_CASE_IDENTITY_VERSION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 389)
-- `SUITES` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 696)
+- `SUITES` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 700)
 
 ### Explicit exports
 
@@ -131,8 +131,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_embedding_client(vault: LoadedVault, model: str, dims: int) -> Any` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 197)
 - `_read_manifest(directory: Path) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 354)
 - `_count(values) -> dict[str, int]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 560)
-- `_usd(value: Any) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 824)
-- `_markdown(report: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 866)
+- `_usd(value: Any) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 828)
+- `_markdown(report: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 870)
 
 ## Who imports or calls it
 
@@ -157,6 +157,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/config/retired|learnloop.config.retired]] — imports `identity_dump`; calls `identity_dump`
 - [[Reference/Modules/learnloop/content/authoring/pf_contracts|learnloop.content.authoring.pf_contracts]] — imports `module`; calls `equivalence_prompt`, `freshness_prompt`, `skeleton_prompt`, `valid_alternative_prompt`
 - [[Reference/Modules/learnloop/content/authoring/pf_sandbox|learnloop.content.authoring.pf_sandbox]] — imports `equivalence_confirmations`, `run_equivalence_checks`, `sandbox_available`; calls `equivalence_confirmations`, `run_equivalence_checks`, `sandbox_available`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/ops/pf_calls|learnloop.ops.pf_calls]] — imports `PFCaller`, `PFUnavailable`, `ROLE_TASKS`, `RoleClient`, `estimate_tokens`, `planned_role_clients`, `pricing_basis`, `resolve_role_clients`, `validate_pricing`; calls `PFCaller`, `PFUnavailable`, `estimate_tokens`, `planned_role_clients`, `pricing_basis`, `resolve_role_clients`, `validate_pricing`
@@ -183,6 +184,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/recurrence_benchmarks_helpers.py](../../../../../../tests/recurrence_benchmarks_helpers.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_the_pfc_report_and_the_valid_alternative_suite_never_take_a_held_item`
 - [tests/test_embedding_compare.py](../../../../../../tests/test_embedding_compare.py) — direct import
   - `test_a_larger_dimension_sweep_never_reuses_narrower_cached_vectors`
   - `test_b2_dry_run_sends_nothing_and_writes_nothing`

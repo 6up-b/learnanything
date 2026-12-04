@@ -130,6 +130,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f3_a_lapsed_claim_of_a_dead_process_is_taken_over_and_fences_its_commit`
   - `test_m3_a_takeover_while_awaiting_a_response_pays_writes_and_stores_nothing_more`
   - `test_m3_holds_claim_checks_expiry_and_renewal_never_revives_a_lapsed_lease`
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end`
 - [tests/test_claim_heartbeat.py](../../../../../../../tests/test_claim_heartbeat.py) — direct import
   - `test_heartbeat_retries_then_stops_and_joins`
   - `test_no_claim_starts_no_thread`

@@ -120,7 +120,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/reader_ca3_codex_review_helpers.py](../../../../../../tests/reader_ca3_codex_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/source_service_fakes.py](../../../../../../tests/source_service_fakes.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
-- [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 
 ## Modification guidance
 

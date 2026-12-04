@@ -86,7 +86,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/curriculum/integration_backfill|learnloop.curriculum.integration_backfill]] | [[Reference/Modules/learnloop/curriculum/integration_backfill#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
 | [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] | [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/curriculum/path_v3|learnloop.curriculum.path_v3]] | [[Reference/Modules/learnloop/curriculum/path_v3#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/curriculum/rung_backfill|learnloop.curriculum.rung_backfill]] | [[Reference/Modules/learnloop/curriculum/rung_backfill#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/curriculum/rung_backfill|learnloop.curriculum.rung_backfill]] | [[Reference/Modules/learnloop/curriculum/rung_backfill#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/curriculum/subject_registry|learnloop.curriculum.subject_registry]] | [[Reference/Modules/learnloop/curriculum/subject_registry#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/curriculum/task_blueprints|learnloop.curriculum.task_blueprints]] | [[Reference/Modules/learnloop/curriculum/task_blueprints#^module-purpose|purpose]] | `ACTIVE` | 1 | 6 |
 
@@ -106,6 +106,7 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] — 2 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 1 static module edge
+- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 1 static module edge
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 1 static module edge
 
 ### Packages that import this package

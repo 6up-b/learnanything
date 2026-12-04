@@ -28,7 +28,7 @@ Area: [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] · Jump to [[#
 
 ## Why this module exists
 
-Provides `AssessmentHoldKind`, `AssessmentHoldDto`, `HELD_NOTICE`, `heldNoticeLine` within the desktop's TypeScript/copy ownership area.
+Provides `AssessmentHoldKind`, `AssessmentHoldDto`, `HELD_NOTICE`, `HELD_GRADING_UNAVAILABLE` and related exports within the desktop's TypeScript/copy ownership area.
 
 The system-level behavior stays authoritative in the linked architecture, concept, and workflow notes; this note owns only source-level lookup facts.
 
@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/copy/heldNotice.ts](../../../../../../apps/learnloop-tauri/src/copy/heldNotice.ts) |
-| Source lines | 24 |
+| Source lines | 28 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] |
 | Refactor status | `ACTIVE` |
@@ -57,7 +57,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type AssessmentHoldKind = "check" | "exam"` — type, line 8
 - `export interface AssessmentHoldDto` — interface, line 11
 - `export const HELD_NOTICE: Readonly<Record<AssessmentHoldKind, string>> =` — const, line 16
-- `export function heldNoticeLine(hold: AssessmentHoldDto | null | undefined): string | null` — function, line 22
+- `export const HELD_GRADING_UNAVAILABLE = "Grading isn't available right now. Your answer is kept: send it again in a little while."` — const, line 23
+- `export function heldNoticeLine(hold: AssessmentHoldDto | null | undefined): string | null` — function, line 26
 
 ## Internal implementation anchors
 
@@ -70,6 +71,7 @@ No non-exported declaration anchor was detected by the static extractor.
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export: `AssessmentHoldDto`; references `AssessmentHoldDto`
 - [[Reference/Desktop/TypeScript/components/HeldNotice|src/components/HeldNotice.tsx]] — import-or-re-export: `AssessmentHoldKind`, `HELD_NOTICE`; references `AssessmentHoldKind`, `HELD_NOTICE`
+- [[Reference/Desktop/TypeScript/screens/PracticeScreen|src/screens/PracticeScreen.tsx]] — import-or-re-export: `HELD_GRADING_UNAVAILABLE`; references `HELD_GRADING_UNAVAILABLE`
 
 ## Dependencies
 
@@ -92,6 +94,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 - [apps/learnloop-tauri/src/screens/PracticeScreen.heldNotice.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/PracticeScreen.heldNotice.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/ExamScreen.heldNotice.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/ExamScreen.heldNotice.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/components/HeldNotice.test.tsx](../../../../../../apps/learnloop-tauri/src/components/HeldNotice.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — cross-boundary name contract: references uniquely owned exported name `HELD_GRADING_UNAVAILABLE`; it does **not** directly execute this source module.
 
 ## Modification guidance
 

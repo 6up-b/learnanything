@@ -143,6 +143,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — direct import
 - [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_reviewed_source_readers_refuse_held`
 - [tests/test_batch3_landing.py](../../../../../../tests/test_batch3_landing.py) — direct import
   - `test_iv_with_the_student_off_rw5ds_grounding_retrieval_is_p1s`
 - [tests/test_compare_sources.py](../../../../../../tests/test_compare_sources.py) — direct import

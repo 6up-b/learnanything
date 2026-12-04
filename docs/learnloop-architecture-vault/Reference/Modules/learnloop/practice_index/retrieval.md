@@ -247,6 +247,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_reviewed_retrieval_admission_excludes_held`
 - [tests/test_discriminating_search.py](../../../../../../tests/test_discriminating_search.py) — direct import
   - `test_a_carried_exercise_imported_since_is_not_restored`
   - `test_a_continuation_with_other_constraints_is_refused`

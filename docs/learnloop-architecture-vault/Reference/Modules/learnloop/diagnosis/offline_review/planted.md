@@ -47,39 +47,40 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py) |
-| Source lines | 471 |
+| Source lines | 492 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PlantedAttemptDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 55)
-- `class PlantedScenarioDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 68)
-- `class PlantedAttempt` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 126)
-- `class PlantedCase` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 139)
-  - `target_cause(self) -> str` (line 150; public)
-  - `expected_link_ids(self) -> tuple[str, ...]` (line 153; public)
-  - `forbidden_link_ids(self) -> tuple[str, ...]` (line 162; public)
-  - `truth(self) -> dict[str, Any]` (line 169; public)
-  - `as_record(self) -> dict[str, Any]` (line 182; public)
-  - `from_record(cls, record: Mapping[str, Any]) -> 'PlantedCase'` (line 195; public)
-- `class PlantedCaseInvalid(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 208)
-- `case_from_draft(shape: str, draft: PlantedScenarioDraft, *, vault: LoadedVault, learning_object_id: str, allowed_items: set[str], start: datetime, source: str='generated') -> PlantedCase` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 263) — Validate a draft and mint real-looking ids and timestamps.
-- `candidate_items(vault: LoadedVault, learning_object_id: str) -> list[PracticeItem]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 310) — Items on the LO and its one-hop neighbours (cross-surface material).
-- `plantable_learning_objects(vault: LoadedVault, preferred: Sequence[str]=()) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 334) — LOs with at least two candidate items, preferred ones first.
-- `scenario_request(vault: LoadedVault, shape: str, learning_object_id: str, *, max_items: int=8) -> tuple[str, set[str]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 346)
-- `request_planted_scenario(client: OperationClient, prompt: str) -> PlantedScenarioDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 352)
-- `cases_from_manifest(payload: Any, *, vault: LoadedVault, start: datetime) -> list[PlantedCase]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 362) — Authored cases: ``[{"shape", "learning_object_id", "scenario": <draft>}]``.
-- `planted_history_store(vault: LoadedVault, case: PlantedCase) -> StaticHistoryStore` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 427)
-- `default_start() -> datetime` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 451)
+- `class PlantedAttemptDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 58)
+- `class PlantedScenarioDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 71)
+- `class PlantedAttempt` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 129)
+- `class PlantedCase` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 142)
+  - `target_cause(self) -> str` (line 153; public)
+  - `expected_link_ids(self) -> tuple[str, ...]` (line 156; public)
+  - `forbidden_link_ids(self) -> tuple[str, ...]` (line 165; public)
+  - `truth(self) -> dict[str, Any]` (line 172; public)
+  - `as_record(self) -> dict[str, Any]` (line 185; public)
+  - `from_record(cls, record: Mapping[str, Any]) -> 'PlantedCase'` (line 198; public)
+- `class PlantedCaseInvalid(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 211)
+- `case_from_draft(shape: str, draft: PlantedScenarioDraft, *, vault: LoadedVault, learning_object_id: str, allowed_items: set[str], start: datetime, source: str='generated') -> PlantedCase` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 266) — Validate a draft and mint real-looking ids and timestamps.
+- `candidate_items(vault: LoadedVault, learning_object_id: str, *, repository: Repository | None=None) -> list[PracticeItem]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 313) — Items on the LO and its one-hop neighbours (cross-surface material), never one an assessment holds: their keys and rubrics go into the generator's prompt.
+- `plantable_learning_objects(vault: LoadedVault, preferred: Sequence[str]=(), *, repository: Repository | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 342) — LOs with at least two candidate items, preferred ones first.
+- `scenario_request(vault: LoadedVault, shape: str, learning_object_id: str, *, max_items: int=8, repository: Repository | None=None) -> tuple[str, set[str]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 355)
+- `refuse_held_candidates(repository: Repository, item_ids: Iterable[str]) -> None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 362) — Raise :class:`PlantedCaseInvalid` when an assessment now holds one of the items a scenario prompt carries: a hold that began after selection (a check served meanwhile) must not reach the generator with the prompt already built.
+- `request_planted_scenario(client: OperationClient, prompt: str) -> PlantedScenarioDraft` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 372)
+- `cases_from_manifest(payload: Any, *, vault: LoadedVault, start: datetime) -> list[PlantedCase]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 382) — Authored cases: ``[{"shape", "learning_object_id", "scenario": <draft>}]``.
+- `planted_history_store(vault: LoadedVault, case: PlantedCase) -> StaticHistoryStore` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 447)
+- `default_start() -> datetime` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 471)
 
 ### Module constants
 
-- `PLANTED_PROMPT_VERSION` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 49)
-- `SHAPES` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 50)
-- `_PLANTED_ERROR_TYPE` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 52)
-- `_SHAPE_RULES` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 76)
+- `PLANTED_PROMPT_VERSION` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 52)
+- `SHAPES` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 53)
+- `_PLANTED_ERROR_TYPE` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 55)
+- `_SHAPE_RULES` ([src/learnloop/diagnosis/offline_review/planted.py](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 79)
 
 ### Explicit exports
 
@@ -98,22 +99,23 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `default_start`
 - `plantable_learning_objects`
 - `planted_history_store`
+- `refuse_held_candidates`
 - `request_planted_scenario`
 - `scenario_request`
 
 ## Internal implementation anchors
 
-- `_scenario_prompt(shape: str, learning_object_id: str, items: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 100)
-- `_validate_draft(shape: str, draft: PlantedScenarioDraft, vault: LoadedVault, allowed_items: set[str]) -> None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 212)
-- `_item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 321)
-- `_history_attempt(vault: LoadedVault, attempt: PlantedAttempt) -> HistoryAttempt` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 394) — A planted past attempt, graded by construction (blind-equivalent).
+- `_scenario_prompt(shape: str, learning_object_id: str, items: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 103)
+- `_validate_draft(shape: str, draft: PlantedScenarioDraft, vault: LoadedVault, allowed_items: set[str]) -> None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 215)
+- `_item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 329)
+- `_history_attempt(vault: LoadedVault, attempt: PlantedAttempt) -> HistoryAttempt` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/planted.py), line 414) — A planted past attempt, graded by construction (blind-equivalent).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `PLANTED_PROMPT_VERSION`, `PlantedCase`, `PlantedCaseInvalid`, `SHAPES`, `case_from_draft`, `cases_from_manifest`, `default_start`, `plantable_learning_objects`, `planted_history_store`, `request_planted_scenario`, `scenario_request`; statically calls `case_from_draft`, `cases_from_manifest`, `default_start`, `plantable_learning_objects`, `planted_history_store`, `request_planted_scenario`, `scenario_request`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `PLANTED_PROMPT_VERSION`, `PlantedCase`, `PlantedCaseInvalid`, `SHAPES`, `case_from_draft`, `cases_from_manifest`, `default_start`, `plantable_learning_objects`, `planted_history_store`, `refuse_held_candidates`, `request_planted_scenario`, `scenario_request`; statically calls `case_from_draft`, `cases_from_manifest`, `default_start`, `plantable_learning_objects`, `planted_history_store`, `refuse_held_candidates`, `request_planted_scenario`, `scenario_request`
 
 ## Dependencies
 
@@ -122,10 +124,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `OperationClient`, `execute_structured_operation`, `render_structured_prompt`; calls `execute_structured_operation`, `render_structured_prompt`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolve_quote_anchor`, `resolved_rubric`; calls `resolve_quote_anchor`, `resolved_rubric`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
+- [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `HistoryAttempt`, `HypothesisRecord`, `StaticHistoryStore`, `learning_object_neighborhood`; calls `HistoryAttempt`, `HypothesisRecord`, `StaticHistoryStore`, `learning_object_neighborhood`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/substrate/canonical_projection|learnloop.substrate.canonical_projection]] — imports `surface_group_id`; calls `surface_group_id`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`, `PracticeItem`
+- [[Reference/Modules/learnloop/vault/paths|learnloop.vault.paths]] — imports `VaultPaths`; calls `VaultPaths`
 - [[Reference/Modules/learnloop/vault/required_method|learnloop.vault.required_method]] — imports `presented_prompt`; calls `presented_prompt`
 
 ### Platform and third-party dependencies
@@ -147,6 +152,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/diagnosis_fakes.py](../../../../../../../tests/diagnosis_fakes.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_planted_prompt_is_refused_when_its_items_became_held_after_selection`
+  - `test_method_phrasing_excludes_held_from_models_reports_and_proposals`
+  - `test_planted_candidates_and_prompt_exclude_live_held_item`
 - [tests/test_required_method_round3_review.py](../../../../../../../tests/test_required_method_round3_review.py) — direct import
   - `test_f4_model_readers_and_review_exports_render_the_instruction`
 

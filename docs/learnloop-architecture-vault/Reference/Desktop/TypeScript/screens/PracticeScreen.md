@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/PracticeScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/PracticeScreen.tsx) |
-| Source lines | 3317 |
+| Source lines | 3333 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,248 +54,250 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function PracticeScreen(` — function, line 138
-- `export function helpRecordLine(` — function, line 3206
+- `export function PracticeScreen(` — function, line 139
+- `export function helpRecordLine(` — function, line 3222
 
 ## Internal implementation anchors
 
-- `const WORK_IN_STEPS_KEY = "ll.workbench.workInSteps"` — const, line 59
-- `function rememberedWorkInSteps(): boolean` — function, line 60
-- `function rememberWorkInSteps(on: boolean): void` — function, line 67
-- `type CommittedAttemptRecovery =` — type, line 76
-- `type PracticeCheckpointIdentity =` — type, line 82
-- `function committedAttemptRecovery(error: unknown): CommittedAttemptRecovery | null` — function, line 87
-- `const command = getCommandError(error)` — const, line 88
-- `const details = command.details as` — const, line 92
-- `const attemptId = details.attempt_id ?? details.attemptId` — const, line 98
-- `const attemptType = details.attempt_type ?? details.attemptType` — const, line 100
-- `function activeProbeContract(contract: ProbeContractDto): ProbeContractDto | null` — function, line 111
-- `const restrictions = contract.restrictions` — const, line 121
-- `const originalPageOpen = useRef(false)` — const, line 279
-- `const ratingTap = algoConfig().ratingTap` — const, line 302
-- `const firstHint = useFirstHintProgress(` — const, line 309
-- `const firstHintRef = useRef(firstHint.value)` — const, line 311
-- `const hintSeenRef = useRef(hintSeen)` — const, line 318
-- `const seeHint = useCallback(()` — const, line 320
-- `const simple = simplePracticeFeedback()` — const, line 335
-- `const disclosedRef = useRef(disclosed)` — const, line 348
-- `const mountedRef = useRef(true)` — const, line 354
-- `const proposalOriginRef = useRef(proposalOrigin)` — const, line 356
-- `const submissionId = useRef(restoredSubmissionId?.trim() || crypto.randomUUID())` — const, line 358
-- `const latestDraft = useRef(` — const, line 359
-- `const suppressDraftFlush = useRef(false)` — const, line 376
-- `const vaultFrozen = useRef(false)` — const, line 377
-- `const reloadOnResume = useRef(false)` — const, line 381
-- `const deferAvailable = typeof api.practiceDeferNotNow === "function"` — const, line 390
-- `const draftWrites = useRef<Promise<unknown>>(Promise.resolve())` — const, line 391
-- `const isTeachBack = item?.practiceMode === "teach_back"` — const, line 392
-- `const teachBackRef = useRef(true)` — const, line 397
-- `const teachBackActive = item ? item.practiceMode === "teach_back" : Boolean(restoredTeachBack)` — const, line 402
-- `const openedAtMs = useRef(Date.now())` — const, line 409
-- `const elapsedSeconds = ()` — const, line 415
-- `const activeClock = useAttemptClock()` — const, line 423
-- `const attemptProgressRef = useRef<AttemptProgress>("no_draft")` — const, line 432
-- `const stepsWorkRef = useRef<string | null>(null)` — const, line 436
-- `const onStepsWork = useCallback((workMd: string)` — const, line 437
-- `const askState = ():` — const, line 438
-- `const steps = stepsWorkRef.current` — const, line 439
-- `const askStateRef = useRef(askState)` — const, line 446
-- `const panelOn = algoConfig().ask !== null` — const, line 457
-- `const openAsk = (options?:` — const, line 474
-- `const openAskRef = useRef(openAsk)` — const, line 500
-- `const editorSlotRef = useRef<HTMLDivElement>(null)` — const, line 514
-- `const belowRef = useRef<HTMLDivElement>(null)` — const, line 515
-- `const recomputeEditorMax = useCallback(()` — const, line 518
-- `const slot = editorSlotRef.current` — const, line 519
-- `const below = belowRef.current?.offsetHeight ?? 0` — const, line 521
-- `const sessionMovedRef = useRef(sessionMoved)` — const, line 545
-- `const draftSavingDisabled = ()` — const, line 547
-- `const saveDraft = useCallback(()` — const, line 550
-- `const draft = latestDraft.current` — const, line 551
-- `const write = draftWrites.current.catch(()` — const, line 552
-- `const flushDraft = useCallback(async ()` — const, line 558
-- `const settleDraftForVaultSwitch = useCallback(async ()` — const, line 570
-- `const adaptive = algoConfig().adaptiveHints` — const, line 582
-- `const answerRef = useRef(answer)` — const, line 584
-- `const adaptiveHints = useAdaptiveHints(` — const, line 586
-- `const deliveredHints = adaptiveHints.entries.length` — const, line 606
-- `const frozen = restoredDisclosure ?` — const, line 637
-- `let cancelled = false` — let, line 659
-- `const abandonLoad = ()` — const, line 671
-- `const recoverOrLoad = async ()` — const, line 678
-- `const retryKey = restoredSubmissionId?.trim()` — const, line 679
-- `const recovery = await api.recoverPracticeSubmission(` — const, line 682
-- `const recoveredItem = await api.getPracticeItem(practiceItemId).catch(()` — const, line 692
-- `const routed = await routeAfterAttempt(recovery.result, recoveredItem, abandonLoad)` — const, line 697
-- `const recovery = committedAttemptRecovery(error)` — const, line 710
-- `const timer = setTimeout(()` — const, line 754
-- `const frozen = disclosedRef.current` — const, line 771
-- `const practiceReady = item !== null && probeLoadState === "ready"` — const, line 783
-- `const probeActive = Boolean(probe?.active && probe.presentationId)` — const, line 784
-- `const interactionReady = practiceReady && committedRecovery === null && !vaultChanging && !sessionMoved` — const, line 786
-- `const workbenchAvailable = algoConfig().workbench && practiceReady && committedRecovery === null && !probeActive && !isTeachBack && !redo && !primed` — const, line 792
-- `const workbenchOffered = workbenchAvailable && !vaultChanging` — const, line 793
-- `const wbAutoOpened = useRef(false)` — const, line 802
-- `const wbOrigin = planPresentationId ? "plan" : "practice"` — const, line 803
-- `const wbEntry = wbOrigin === "plan" ? "plan" : "practice_screen"` — const, line 804
-- `const hintsUsedRef = useRef(hintsUsed)` — const, line 808
-- `const carriedRef = useRef(` — const, line 812
-- `const serveRef = useRef(` — const, line 815
-- `const enteringSteps = useRef(false)` — const, line 824
-- `const transition = useRef(` — const, line 829
-- `const stepsShown = useRef(false)` — const, line 830
-- `const beginTransition = useCallback((): number | null` — const, line 831
-- `const endTransition = useCallback((token: number)` — const, line 836
-- `const handOff = useCallback(async (): Promise<number>` — const, line 839
-- `const handOffFailed = useCallback((token: number, heldAt: number | undefined)` — const, line 844
-- `const showSteps = useCallback((next: WorkbenchSessionDto)` — const, line 849
-- `const openWorkbench = useCallback(async ()` — const, line 853
-- `const token = beginTransition()` — const, line 855
-- `let heldAt: number | undefined` — let, line 857
-- `const result = await api.workbenchOpen(` — const, line 860
-- `const resumeWorkbench = useCallback(async (entry: WorkbenchSummaryDto)` — const, line 876
-- `const token = beginTransition()` — const, line 877
-- `let heldAt: number | undefined` — let, line 879
-- `const result = await api.workbenchOpen(` — const, line 884
-- `const backToAnswerBox = useCallback((closing: WorkbenchSessionDto | null)` — const, line 898
-- `const carried = closing?.carriedHints ?? 0` — const, line 901
-- `const earlier = closing?.earlierOpened === true` — const, line 909
-- `const refreshWbItemSessions = useCallback(()` — const, line 920
-- `const itemId = item.id` — const, line 922
-- `const wbItemSessions = item && wbItems.itemId === item.id ? wbItems.sessions : []` — const, line 940
-- `const assistPending = workbenchOffered && item !== null && (wbItems.itemId !== item.id || wbItems.state === "pending")` — const, line 942
-- `const assistLookupFailed = workbenchOffered && item !== null && wbItems.itemId === item.id && wbItems.state === "failed"` — const, line 943
-- `const assistPendingRef = useRef(assistPending)` — const, line 944
-- `const wbOpenEntry = wbItemSessions.find((entry)` — const, line 946
-- `const stepsMode = workbenchAvailable && wbSession !== null` — const, line 947
-- `const bookCarried = bookLeft || wbItemSessions.some((entry)` — const, line 959
-- `const bookCounts = bookCarried || pageSeen` — const, line 963
-- `const earlierCounted = earlierCountedFor !== null && earlierCountedFor === submissionId.current` — const, line 967
-- `const answerHints = hintsUsed + (bookCounts ? 1 : 0)` — const, line 968
-- `const onKey = (event: KeyboardEvent)` — const, line 992
-- `const ctrl = event.ctrlKey || event.metaKey` — const, line 1023
-- `const onResize = ()` — const, line 1078
-- `const observer = new ResizeObserver(()` — const, line 1080
-- `const scorePreview = useMemo(()` — const, line 1088
-- `let score = Math.round(Object.values(selfGrade.criterionPoints).reduce((sum, value)` — let, line 1090
-- `const fatal = item.rubric.fatalErrors.find((candidate)` — const, line 1093
-- `const assessmentHold = item?.assessmentHold ?? null` — const, line 1104
-- `const onYourOwnCheck = item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe" || assessmentHold !== null` — const, line 1107
-- `const intentCheck = (probeActive ? probe?.intentCheck : undefined) ?? item?.intentCheck ?? null` — const, line 1120
-- `const asPrinted = useAsPrinted(assessmentHold ? undefined : item?.id)` — const, line 1128
-- `const originalPageOffered = !probeActive && !onYourOwnCheck && !isTeachBack && !intentCheck?.locatorsHidden` — const, line 1129
-- `function openOriginalPage(target:` — function, line 1130
-- `const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader) && assessmentHold === null` — const, line 1141
-- `const coldCheck = Boolean(intentCheck?.cold) || onYourOwnCheck` — const, line 1142
-- `function practiceAskTarget(extra?: Partial<AskTarget>): AskTarget` — function, line 1146
-- `function onFigureEvent(event: PanelFigureEvent)` — function, line 1165
-- `function onAskAnswered(answered:` — function, line 1170
-- `const refreshHelpRecord = useCallback(()` — const, line 1178
-- `const key = submissionId.current` — const, line 1180
-- `const shownHintCount = adaptiveHints.entries.length` — const, line 1194
-- `const takeWorkedFromAsk = adaptive && !probeActive && !isTeachBack ? (level: 4 | 5)` — const, line 1201
-- `const askReturnFocus = useRef<HTMLElement | null>(null)` — const, line 1206
-- `function closeDockedAsk()` — function, line 1210
-- `const back = askReturnFocus.current` — const, line 1212
-- `function onEarlierOpened()` — function, line 1217
-- `const key = submissionId.current` — const, line 1219
-- `function revealHint()` — function, line 1228
-- `function revealAuthoredHint()` — function, line 1260
-- `async function revealAuthoredAt(index: number): Promise<string | null>` — function, line 1276
-- `const recorded = await Promise.resolve(api.recordHintReveal?.(` — const, line 1285
-- `async function stopDiagnosing()` — function, line 1295
-- `const stopped = await api.stopProbeDiagnosing(item.id)` — const, line 1298
-- `const askTutor = ()` — const, line 1302
-- `async function routeAfterAttempt( result: AttemptResultDto, recoveredItem: PracticeItemDetail | null = item, cancelled: ()` — function, line 1315
-- `const learningObjectId = recoveredItem?.learningObjectId ?? result.learningObjectId` — const, line 1321
-- `const learningObjectTitle = recoveredItem?.learningObjectTitle ?? result.learningObjectId` — const, line 1322
-- `const next = await nextDiagnosticItem(learningObjectId, null, cancelled)` — const, line 1334
-- `function pressStuck()` — function, line 1355
-- `const editor = editorSlotRef.current?.querySelector<HTMLElement>("[role=textbox]")` — const, line 1358
-- `async function freezeBeforeSelfGrade(itemId: string, key: string): Promise<void>` — function, line 1365
-- `const frozen =` — const, line 1367
-- `async function submit(gradeOverride?: SelfGradeInputDto)` — function, line 1386
-- `const submittedItemId = item.id` — const, line 1388
-- `const submittedKey = submissionId.current` — const, line 1389
-- `const grade = gradeOverride ?? selfGrade` — const, line 1392
-- `const emptyStuck = stuck && !answer.trim() && !whyLine.trim() && !redo` — const, line 1395
-- `const validation = emptyStuck ?` — const, line 1408
-- `const result = await api.submitAttempt(` — const, line 1418
-- `const routed = await routeAfterAttempt(result, item, ()` — const, line 1468
-- `const recovery = committedAttemptRecovery(error)` — const, line 1471
-- `const command = getCommandError(error)` — const, line 1480
-- `async function skip()` — function, line 1499
-- `const skippedIdentity =` — const, line 1501
-- `async function deferNotNow()` — function, line 1515
-- `const deferredIdentity =` — const, line 1517
-- `const raw = await api.practiceDeferNotNow(` — const, line 1520
-- `const result = parseDeferralResult(raw)` — const, line 1525
-- `async function acknowledgeCheckpoint(practiceItemId: string, expectedSubmissionId: string): Promise<boolean>` — function, line 1540
-- `const result = await api.acknowledgePracticeSubmission(` — const, line 1543
-- `const loadError = itemLoadError ?? probeLoadError` — const, line 1558
-- `const diagnostic = committedRecovery.attemptType === "diagnostic_probe" || probeActive` — const, line 1584
-- `const dockedPanel = dockedAsk && panelOn && !stepsMode ? ( <AskOverlay variant="docked" target=` — const, line 1674
-- `const on = answerConfidence === level` — const, line 2479
-- `const locked = submitting || selfGradeVisible` — const, line 2480
-- `function TeachBackConversation(` — function, line 2600
-- `const startedRef = useRef(false)` — const, line 2629
-- `const transcriptRef = useRef<HTMLDivElement | null>(null)` — const, line 2630
-- `const activeClock = useAttemptClock()` — const, line 2633
-- `const clockKey = `teach_back:$` — const, line 2634
-- `const lastRole = turns.length > 0 ? turns[turns.length - 1].role : null` — const, line 2639
-- `const needsText = turns.length === 0 || lastRole === "ai"` — const, line 2643
-- `const start = useCallback(()` — const, line 2645
-- `const node = transcriptRef.current` — const, line 2675
-- `async function send(finish = false)` — function, line 2679
-- `const text = input.trim()` — const, line 2681
-- `const result = await api.submitTeachBackTurn(` — const, line 2687
-- `const onKey = (event: KeyboardEvent)` — const, line 2715
-- `const submitLabel = turns.length === 0 ? "Start teaching" : lastRole === "learner" ? "Continue" : "Send answer"` — const, line 2726
-- `const questionsAnswered = asked > 0 && lastRole === "learner"` — const, line 2728
-- `function gradeFromParts( item: PracticeItemDetail, base: SelfGradeInputDto, got: (criterionId: string)` — function, line 2845
-- `function PlainSelfGrade(` — function, line 2864
-- `const criteria = item.rubric?.criteria ?? []` — const, line 2901
-- `const fullAnswer = expectedAnswerText(item.expectedAnswer).trim()` — const, line 2902
-- `const exposure = useAnswerExposure(exposureKey, showFullAnswer && Boolean(fullAnswer), recordDisplay)` — const, line 2907
-- `function SelfGradePanel(` — function, line 2963
-- `const awarded = value.criterionPoints[criterion.id] ?? 0` — const, line 2994
-- `const docked = awarded < criterion.points` — const, line 2995
-- `const points = Number(event.target.value)` — const, line 3011
-- `const stillDocked = points < criterion.points` — const, line 3012
-- `function CriterionErrorPicker(` — function, line 3076
-- `const selected = new Set( (value.errorAttributions ?? []).filter((a)` — const, line 3087
-- `const toggle = (errorType: string)` — const, line 3090
-- `const list = value.errorAttributions ?? []` — const, line 3091
-- `const exists = list.some((a)` — const, line 3092
-- `const relevant = candidates.filter((c)` — const, line 3100
-- `const others = candidates.filter((c)` — const, line 3101
-- `const chip = (c: CandidateErrorTypeDto)` — const, line 3102
-- `function prunedAttributions(item: PracticeItemDetail, grade: SelfGradeInputDto): SelfGradeErrorAttributionDto[]` — function, line 3139
-- `const docked = new Set( (item.rubric?.criteria ?? []) .filter((criterion)` — const, line 3140
-- `const NON_RECORDING_ATTEMPT_TYPES: ReadonlySet<AttemptType> = new Set(["guided_walkthrough", "skip"])` — const, line 3151
-- `function defaultAttemptType(allowed: readonly AttemptType[]): AttemptType` — function, line 3153
-- `function RedoWhatToFix(` — function, line 3166
-- `function composeRedoAnswer(prefix: string, redoText: string): string` — function, line 3184
-- `const suffix = redoText.replace(/^[ \t]+/, "")` — const, line 3185
-- `function recordHintReveal(input: Parameters<typeof api.recordHintReveal>[0]): void` — function, line 3194
-- `const parts: string[] = []` — const, line 3220
-- `const worked = (entries ?? []).filter((entry)` — const, line 3225
-- `const plain = Math.max(0, hints - worked.length)` — const, line 3226
-- `let clientOnly: number` — let, line 3239
-- `let clientWorked: number[] = []` — let, line 3240
-- `const listedIds = new Set(server.items.map((entry)` — const, line 3245
-- `const unlisted = entries.filter((entry)` — const, line 3246
-- `const serverHints = server.items.filter((entry)` — const, line 3250
-- `const listed = new Set<string>()` — const, line 3254
-- `function chooseAttemptType(allowed: readonly AttemptType[], hintsUsed: number): AttemptType` — function, line 3285
-- `const allows = (type: AttemptType)` — const, line 3286
-- `function validateSelfGrade( item: PracticeItemDetail, value: SelfGradeInputDto, required: boolean ): Record<string, string>` — function, line 3291
-- `const errors: Record<string, string> =` — const, line 3297
-- `const points = value.criterionPoints[criterion.id]` — const, line 3299
-- `function answerBoxCap(slot: HTMLElement, below: number): number` — function, line 3312
-- `const scroller = slot.closest(".screen-scroll") as HTMLElement | null` — const, line 3313
-- `const keybar = (document.querySelector(".keybar") as HTMLElement | null)?.offsetHeight ?? 36` — const, line 3314
-- `const visible = scroller && scroller.clientHeight > 0 ? scroller.clientHeight : window.innerHeight - keybar` — const, line 3315
+- `const WORK_IN_STEPS_KEY = "ll.workbench.workInSteps"` — const, line 60
+- `function rememberedWorkInSteps(): boolean` — function, line 61
+- `function rememberWorkInSteps(on: boolean): void` — function, line 68
+- `type CommittedAttemptRecovery =` — type, line 77
+- `type PracticeCheckpointIdentity =` — type, line 83
+- `function committedAttemptRecovery(error: unknown): CommittedAttemptRecovery | null` — function, line 88
+- `const command = getCommandError(error)` — const, line 89
+- `const details = command.details as` — const, line 93
+- `const attemptId = details.attempt_id ?? details.attemptId` — const, line 99
+- `const attemptType = details.attempt_type ?? details.attemptType` — const, line 101
+- `function activeProbeContract(contract: ProbeContractDto): ProbeContractDto | null` — function, line 112
+- `const restrictions = contract.restrictions` — const, line 122
+- `const originalPageOpen = useRef(false)` — const, line 280
+- `const ratingTap = algoConfig().ratingTap` — const, line 303
+- `const firstHint = useFirstHintProgress(` — const, line 310
+- `const firstHintRef = useRef(firstHint.value)` — const, line 312
+- `const hintSeenRef = useRef(hintSeen)` — const, line 319
+- `const seeHint = useCallback(()` — const, line 321
+- `const fallbackRequired = !item?.assessmentHold && fallbackRequested` — const, line 323
+- `const selfGradeVisible = !item?.assessmentHold && selfGradeRequested` — const, line 328
+- `const simple = simplePracticeFeedback()` — const, line 339
+- `const disclosedRef = useRef(disclosed)` — const, line 352
+- `const mountedRef = useRef(true)` — const, line 358
+- `const proposalOriginRef = useRef(proposalOrigin)` — const, line 360
+- `const submissionId = useRef(restoredSubmissionId?.trim() || crypto.randomUUID())` — const, line 362
+- `const latestDraft = useRef(` — const, line 363
+- `const suppressDraftFlush = useRef(false)` — const, line 380
+- `const vaultFrozen = useRef(false)` — const, line 381
+- `const reloadOnResume = useRef(false)` — const, line 385
+- `const deferAvailable = typeof api.practiceDeferNotNow === "function"` — const, line 394
+- `const draftWrites = useRef<Promise<unknown>>(Promise.resolve())` — const, line 395
+- `const isTeachBack = item?.practiceMode === "teach_back"` — const, line 396
+- `const teachBackRef = useRef(true)` — const, line 401
+- `const teachBackActive = item ? item.practiceMode === "teach_back" : Boolean(restoredTeachBack)` — const, line 406
+- `const openedAtMs = useRef(Date.now())` — const, line 413
+- `const elapsedSeconds = ()` — const, line 419
+- `const activeClock = useAttemptClock()` — const, line 427
+- `const attemptProgressRef = useRef<AttemptProgress>("no_draft")` — const, line 436
+- `const stepsWorkRef = useRef<string | null>(null)` — const, line 440
+- `const onStepsWork = useCallback((workMd: string)` — const, line 441
+- `const askState = ():` — const, line 442
+- `const steps = stepsWorkRef.current` — const, line 443
+- `const askStateRef = useRef(askState)` — const, line 450
+- `const panelOn = algoConfig().ask !== null` — const, line 461
+- `const openAsk = (options?:` — const, line 478
+- `const openAskRef = useRef(openAsk)` — const, line 504
+- `const editorSlotRef = useRef<HTMLDivElement>(null)` — const, line 518
+- `const belowRef = useRef<HTMLDivElement>(null)` — const, line 519
+- `const recomputeEditorMax = useCallback(()` — const, line 522
+- `const slot = editorSlotRef.current` — const, line 523
+- `const below = belowRef.current?.offsetHeight ?? 0` — const, line 525
+- `const sessionMovedRef = useRef(sessionMoved)` — const, line 549
+- `const draftSavingDisabled = ()` — const, line 551
+- `const saveDraft = useCallback(()` — const, line 554
+- `const draft = latestDraft.current` — const, line 555
+- `const write = draftWrites.current.catch(()` — const, line 556
+- `const flushDraft = useCallback(async ()` — const, line 562
+- `const settleDraftForVaultSwitch = useCallback(async ()` — const, line 574
+- `const adaptive = algoConfig().adaptiveHints` — const, line 586
+- `const answerRef = useRef(answer)` — const, line 588
+- `const adaptiveHints = useAdaptiveHints(` — const, line 590
+- `const deliveredHints = adaptiveHints.entries.length` — const, line 610
+- `const frozen = restoredDisclosure ?` — const, line 646
+- `let cancelled = false` — let, line 668
+- `const abandonLoad = ()` — const, line 680
+- `const recoverOrLoad = async ()` — const, line 687
+- `const retryKey = restoredSubmissionId?.trim()` — const, line 688
+- `const recovery = await api.recoverPracticeSubmission(` — const, line 691
+- `const recoveredItem = await api.getPracticeItem(practiceItemId).catch(()` — const, line 701
+- `const routed = await routeAfterAttempt(recovery.result, recoveredItem, abandonLoad)` — const, line 706
+- `const recovery = committedAttemptRecovery(error)` — const, line 719
+- `const timer = setTimeout(()` — const, line 763
+- `const frozen = disclosedRef.current` — const, line 780
+- `const practiceReady = item !== null && probeLoadState === "ready"` — const, line 792
+- `const probeActive = Boolean(probe?.active && probe.presentationId)` — const, line 793
+- `const interactionReady = practiceReady && committedRecovery === null && !vaultChanging && !sessionMoved` — const, line 795
+- `const workbenchAvailable = algoConfig().workbench && practiceReady && committedRecovery === null && !probeActive && !isTeachBack && !redo && !primed` — const, line 801
+- `const workbenchOffered = workbenchAvailable && !vaultChanging` — const, line 802
+- `const wbAutoOpened = useRef(false)` — const, line 811
+- `const wbOrigin = planPresentationId ? "plan" : "practice"` — const, line 812
+- `const wbEntry = wbOrigin === "plan" ? "plan" : "practice_screen"` — const, line 813
+- `const hintsUsedRef = useRef(hintsUsed)` — const, line 817
+- `const carriedRef = useRef(` — const, line 821
+- `const serveRef = useRef(` — const, line 824
+- `const enteringSteps = useRef(false)` — const, line 833
+- `const transition = useRef(` — const, line 838
+- `const stepsShown = useRef(false)` — const, line 839
+- `const beginTransition = useCallback((): number | null` — const, line 840
+- `const endTransition = useCallback((token: number)` — const, line 845
+- `const handOff = useCallback(async (): Promise<number>` — const, line 848
+- `const handOffFailed = useCallback((token: number, heldAt: number | undefined)` — const, line 853
+- `const showSteps = useCallback((next: WorkbenchSessionDto)` — const, line 858
+- `const openWorkbench = useCallback(async ()` — const, line 862
+- `const token = beginTransition()` — const, line 864
+- `let heldAt: number | undefined` — let, line 866
+- `const result = await api.workbenchOpen(` — const, line 869
+- `const resumeWorkbench = useCallback(async (entry: WorkbenchSummaryDto)` — const, line 885
+- `const token = beginTransition()` — const, line 886
+- `let heldAt: number | undefined` — let, line 888
+- `const result = await api.workbenchOpen(` — const, line 893
+- `const backToAnswerBox = useCallback((closing: WorkbenchSessionDto | null)` — const, line 907
+- `const carried = closing?.carriedHints ?? 0` — const, line 910
+- `const earlier = closing?.earlierOpened === true` — const, line 918
+- `const refreshWbItemSessions = useCallback(()` — const, line 929
+- `const itemId = item.id` — const, line 931
+- `const wbItemSessions = item && wbItems.itemId === item.id ? wbItems.sessions : []` — const, line 949
+- `const assistPending = workbenchOffered && item !== null && (wbItems.itemId !== item.id || wbItems.state === "pending")` — const, line 951
+- `const assistLookupFailed = workbenchOffered && item !== null && wbItems.itemId === item.id && wbItems.state === "failed"` — const, line 952
+- `const assistPendingRef = useRef(assistPending)` — const, line 953
+- `const wbOpenEntry = wbItemSessions.find((entry)` — const, line 955
+- `const stepsMode = workbenchAvailable && wbSession !== null` — const, line 956
+- `const bookCarried = bookLeft || wbItemSessions.some((entry)` — const, line 968
+- `const bookCounts = bookCarried || pageSeen` — const, line 972
+- `const earlierCounted = earlierCountedFor !== null && earlierCountedFor === submissionId.current` — const, line 976
+- `const answerHints = hintsUsed + (bookCounts ? 1 : 0)` — const, line 977
+- `const onKey = (event: KeyboardEvent)` — const, line 1001
+- `const ctrl = event.ctrlKey || event.metaKey` — const, line 1032
+- `const onResize = ()` — const, line 1087
+- `const observer = new ResizeObserver(()` — const, line 1089
+- `const scorePreview = useMemo(()` — const, line 1097
+- `let score = Math.round(Object.values(selfGrade.criterionPoints).reduce((sum, value)` — let, line 1099
+- `const fatal = item.rubric.fatalErrors.find((candidate)` — const, line 1102
+- `const assessmentHold = item?.assessmentHold ?? null` — const, line 1113
+- `const onYourOwnCheck = item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe" || assessmentHold !== null` — const, line 1116
+- `const intentCheck = (probeActive ? probe?.intentCheck : undefined) ?? item?.intentCheck ?? null` — const, line 1129
+- `const asPrinted = useAsPrinted(assessmentHold ? undefined : item?.id)` — const, line 1137
+- `const originalPageOffered = !probeActive && !onYourOwnCheck && !isTeachBack && !intentCheck?.locatorsHidden` — const, line 1138
+- `function openOriginalPage(target:` — function, line 1139
+- `const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader) && assessmentHold === null` — const, line 1150
+- `const coldCheck = Boolean(intentCheck?.cold) || onYourOwnCheck` — const, line 1151
+- `function practiceAskTarget(extra?: Partial<AskTarget>): AskTarget` — function, line 1155
+- `function onFigureEvent(event: PanelFigureEvent)` — function, line 1174
+- `function onAskAnswered(answered:` — function, line 1179
+- `const refreshHelpRecord = useCallback(()` — const, line 1187
+- `const key = submissionId.current` — const, line 1189
+- `const shownHintCount = adaptiveHints.entries.length` — const, line 1203
+- `const takeWorkedFromAsk = adaptive && !probeActive && !isTeachBack ? (level: 4 | 5)` — const, line 1210
+- `const askReturnFocus = useRef<HTMLElement | null>(null)` — const, line 1215
+- `function closeDockedAsk()` — function, line 1219
+- `const back = askReturnFocus.current` — const, line 1221
+- `function onEarlierOpened()` — function, line 1226
+- `const key = submissionId.current` — const, line 1228
+- `function revealHint()` — function, line 1237
+- `function revealAuthoredHint()` — function, line 1269
+- `async function revealAuthoredAt(index: number): Promise<string | null>` — function, line 1285
+- `const recorded = await Promise.resolve(api.recordHintReveal?.(` — const, line 1294
+- `async function stopDiagnosing()` — function, line 1304
+- `const stopped = await api.stopProbeDiagnosing(item.id)` — const, line 1307
+- `const askTutor = ()` — const, line 1311
+- `async function routeAfterAttempt( result: AttemptResultDto, recoveredItem: PracticeItemDetail | null = item, cancelled: ()` — function, line 1324
+- `const learningObjectId = recoveredItem?.learningObjectId ?? result.learningObjectId` — const, line 1330
+- `const learningObjectTitle = recoveredItem?.learningObjectTitle ?? result.learningObjectId` — const, line 1331
+- `const next = await nextDiagnosticItem(learningObjectId, null, cancelled)` — const, line 1343
+- `function pressStuck()` — function, line 1364
+- `const editor = editorSlotRef.current?.querySelector<HTMLElement>("[role=textbox]")` — const, line 1367
+- `async function freezeBeforeSelfGrade(itemId: string, key: string): Promise<void>` — function, line 1374
+- `const frozen =` — const, line 1376
+- `async function submit(gradeOverride?: SelfGradeInputDto)` — function, line 1395
+- `const submittedItemId = item.id` — const, line 1397
+- `const submittedKey = submissionId.current` — const, line 1398
+- `const grade = gradeOverride ?? selfGrade` — const, line 1401
+- `const emptyStuck = stuck && !answer.trim() && !whyLine.trim() && !redo` — const, line 1404
+- `const validation = emptyStuck ?` — const, line 1417
+- `const result = await api.submitAttempt(` — const, line 1427
+- `const routed = await routeAfterAttempt(result, item, ()` — const, line 1477
+- `const recovery = committedAttemptRecovery(error)` — const, line 1480
+- `const command = getCommandError(error)` — const, line 1489
+- `async function skip()` — function, line 1510
+- `const skippedIdentity =` — const, line 1512
+- `async function deferNotNow()` — function, line 1526
+- `const deferredIdentity =` — const, line 1528
+- `const raw = await api.practiceDeferNotNow(` — const, line 1531
+- `const result = parseDeferralResult(raw)` — const, line 1536
+- `async function acknowledgeCheckpoint(practiceItemId: string, expectedSubmissionId: string): Promise<boolean>` — function, line 1551
+- `const result = await api.acknowledgePracticeSubmission(` — const, line 1554
+- `const loadError = itemLoadError ?? probeLoadError` — const, line 1569
+- `const diagnostic = committedRecovery.attemptType === "diagnostic_probe" || probeActive` — const, line 1595
+- `const dockedPanel = dockedAsk && panelOn && !stepsMode ? ( <AskOverlay variant="docked" target=` — const, line 1685
+- `const on = answerConfidence === level` — const, line 2495
+- `const locked = submitting || selfGradeVisible` — const, line 2496
+- `function TeachBackConversation(` — function, line 2616
+- `const startedRef = useRef(false)` — const, line 2645
+- `const transcriptRef = useRef<HTMLDivElement | null>(null)` — const, line 2646
+- `const activeClock = useAttemptClock()` — const, line 2649
+- `const clockKey = `teach_back:$` — const, line 2650
+- `const lastRole = turns.length > 0 ? turns[turns.length - 1].role : null` — const, line 2655
+- `const needsText = turns.length === 0 || lastRole === "ai"` — const, line 2659
+- `const start = useCallback(()` — const, line 2661
+- `const node = transcriptRef.current` — const, line 2691
+- `async function send(finish = false)` — function, line 2695
+- `const text = input.trim()` — const, line 2697
+- `const result = await api.submitTeachBackTurn(` — const, line 2703
+- `const onKey = (event: KeyboardEvent)` — const, line 2731
+- `const submitLabel = turns.length === 0 ? "Start teaching" : lastRole === "learner" ? "Continue" : "Send answer"` — const, line 2742
+- `const questionsAnswered = asked > 0 && lastRole === "learner"` — const, line 2744
+- `function gradeFromParts( item: PracticeItemDetail, base: SelfGradeInputDto, got: (criterionId: string)` — function, line 2861
+- `function PlainSelfGrade(` — function, line 2880
+- `const criteria = item.rubric?.criteria ?? []` — const, line 2917
+- `const fullAnswer = expectedAnswerText(item.expectedAnswer).trim()` — const, line 2918
+- `const exposure = useAnswerExposure(exposureKey, showFullAnswer && Boolean(fullAnswer), recordDisplay)` — const, line 2923
+- `function SelfGradePanel(` — function, line 2979
+- `const awarded = value.criterionPoints[criterion.id] ?? 0` — const, line 3010
+- `const docked = awarded < criterion.points` — const, line 3011
+- `const points = Number(event.target.value)` — const, line 3027
+- `const stillDocked = points < criterion.points` — const, line 3028
+- `function CriterionErrorPicker(` — function, line 3092
+- `const selected = new Set( (value.errorAttributions ?? []).filter((a)` — const, line 3103
+- `const toggle = (errorType: string)` — const, line 3106
+- `const list = value.errorAttributions ?? []` — const, line 3107
+- `const exists = list.some((a)` — const, line 3108
+- `const relevant = candidates.filter((c)` — const, line 3116
+- `const others = candidates.filter((c)` — const, line 3117
+- `const chip = (c: CandidateErrorTypeDto)` — const, line 3118
+- `function prunedAttributions(item: PracticeItemDetail, grade: SelfGradeInputDto): SelfGradeErrorAttributionDto[]` — function, line 3155
+- `const docked = new Set( (item.rubric?.criteria ?? []) .filter((criterion)` — const, line 3156
+- `const NON_RECORDING_ATTEMPT_TYPES: ReadonlySet<AttemptType> = new Set(["guided_walkthrough", "skip"])` — const, line 3167
+- `function defaultAttemptType(allowed: readonly AttemptType[]): AttemptType` — function, line 3169
+- `function RedoWhatToFix(` — function, line 3182
+- `function composeRedoAnswer(prefix: string, redoText: string): string` — function, line 3200
+- `const suffix = redoText.replace(/^[ \t]+/, "")` — const, line 3201
+- `function recordHintReveal(input: Parameters<typeof api.recordHintReveal>[0]): void` — function, line 3210
+- `const parts: string[] = []` — const, line 3236
+- `const worked = (entries ?? []).filter((entry)` — const, line 3241
+- `const plain = Math.max(0, hints - worked.length)` — const, line 3242
+- `let clientOnly: number` — let, line 3255
+- `let clientWorked: number[] = []` — let, line 3256
+- `const listedIds = new Set(server.items.map((entry)` — const, line 3261
+- `const unlisted = entries.filter((entry)` — const, line 3262
+- `const serverHints = server.items.filter((entry)` — const, line 3266
+- `const listed = new Set<string>()` — const, line 3270
+- `function chooseAttemptType(allowed: readonly AttemptType[], hintsUsed: number): AttemptType` — function, line 3301
+- `const allows = (type: AttemptType)` — const, line 3302
+- `function validateSelfGrade( item: PracticeItemDetail, value: SelfGradeInputDto, required: boolean ): Record<string, string>` — function, line 3307
+- `const errors: Record<string, string> =` — const, line 3313
+- `const points = value.criterionPoints[criterion.id]` — const, line 3315
+- `function answerBoxCap(slot: HTMLElement, below: number): number` — function, line 3328
+- `const scroller = slot.closest(".screen-scroll") as HTMLElement | null` — const, line 3329
+- `const keybar = (document.querySelector(".keybar") as HTMLElement | null)?.offsetHeight ?? 36` — const, line 3330
+- `const visible = scroller && scroller.clientHeight > 0 ? scroller.clientHeight : window.innerHeight - keybar` — const, line 3331
 
 ## Who imports or calls it
 
@@ -331,6 +333,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/askPanel|src/components/askPanel.tsx]] — import-or-re-export; imports `ASK_COPY`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `BlockBar`, `COLOR`, `FONT_MONO`, `Faint`, `TermSelect`, `modePillColor`
 - [[Reference/Desktop/TypeScript/components/ui|src/components/ui.tsx]] — import-or-re-export; imports `Card`, `EntityLink`, `KeyBar`, `Pill`, `SectionHeader`
+- [[Reference/Desktop/TypeScript/copy/heldNotice|src/copy/heldNotice.ts]] — import-or-re-export; imports `HELD_GRADING_UNAVAILABLE`
 - [[Reference/Desktop/TypeScript/copy/refusals|src/copy/refusals.ts]] — import-or-re-export; imports `NO_ASK_SHORT_CHECK`, `NO_ASK_TEACH_BACK`, `NO_HINTS_ON_YOUR_OWN`, `NO_HINTS_SHORT_CHECK`
 - [[Reference/Desktop/TypeScript/copy/waiting|src/copy/waiting.ts]] — import-or-re-export; imports `WAITING_COPY`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`, `getCommandError`

@@ -47,23 +47,24 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py) |
-| Source lines | 155 |
+| Source lines | 167 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str, submission: tuple[str | None, str | None] | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 25) — Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
-- `answer_exposure(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 88) — An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not such a check, or cold).
-- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 122) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
-- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 136) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
-- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 148)
+- `topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str, submission: tuple[str | None, str | None] | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 26) — Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
+- `answer_exposure(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 89) — An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not such a check, or cold).
+- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 123) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
+- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 137) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
+- `primed_if_exposed(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 149) — The attempt to apply (recorded ``primed`` when its check was exposed since its commitment) and the exposure found (:func:`for_live_answer`), for :func:`record` once the attempt is written.
+- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 160)
 
 ### Module constants
 
-- `ANSWER_SHOWN_SINCE` ([src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 21)
-- `RETAUGHT_SINCE` ([src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 22)
+- `ANSWER_SHOWN_SINCE` ([src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 22)
+- `RETAUGHT_SINCE` ([src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 23)
 
 ### Explicit exports
 
@@ -73,6 +74,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `RETAUGHT_SINCE`
 - `answer_exposure`
 - `for_live_answer`
+- `primed_if_exposed`
 - `record`
 - `record_answer_exposure`
 - `topic_exposure`
@@ -86,7 +88,7 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `for_live_answer`, `record`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `primed_if_exposed`, `record`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `topic_exposure`; statically calls `topic_exposure`
 
 ## Dependencies
@@ -101,7 +103,7 @@ No private top-level function or class definition is declared in this file.
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `math`, `typing`
+- Standard library: `__future__`, `dataclasses`, `math`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

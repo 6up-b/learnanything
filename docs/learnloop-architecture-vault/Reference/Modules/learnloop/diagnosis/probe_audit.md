@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_audit.py](../../../../../../src/learnloop/diagnosis/probe_audit.py) |
-| Source lines | 746 |
+| Source lines | 750 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,12 +61,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `replay_determinism_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 292) — Pilot integrity check: replay is deterministic and stored observation rows are internally consistent (entropies match their posterior JSON, the realized gain matches the entropy delta).
 - `record_probe_regrade_check(repository: Repository, *, attempt_id: str, regrade_rubric_score: int | None, max_points: int=4, regrade_error_types: list[str] | None=None, attempt_type: str='diagnostic_probe', clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 417) — Classify a regraded response through the observation's own persisted card snapshot and record the (original, regrade) outcome pair.
 - `run_probe_regrade_checks(vault: LoadedVault, repository: Repository, client: Any, *, limit: int=10, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 466) — Re-grade a sample of probe observations and record agreement (§7.6).
-- `grading_confusion_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 544) — Regrade agreement and the (original, regrade) confusion matrix per family version and grader version (§7.6).
-- `calibration_evidence_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 577) — Family calibration rows grouped by evidence source.
-- `shadow_policy_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 607) — Compare the executed selection against logged shadow rankings.
-- `planner_shadow_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 655) — §5.9 routine-planner shadow comparison (§13.3, log-only).
-- `shadow_intent_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 693) — §11.2 intent-first session-composition shadow comparison (log-only).
-- `pilot_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 726) — The full fixture-vault pilot audit (Checkpoint 4).
+- `grading_confusion_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 548) — Regrade agreement and the (original, regrade) confusion matrix per family version and grader version (§7.6).
+- `calibration_evidence_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 581) — Family calibration rows grouped by evidence source.
+- `shadow_policy_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 611) — Compare the executed selection against logged shadow rankings.
+- `planner_shadow_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 659) — §5.9 routine-planner shadow comparison (§13.3, log-only).
+- `shadow_intent_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 697) — §11.2 intent-first session-composition shadow comparison (log-only).
+- `pilot_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 730) — The full fixture-vault pilot audit (Checkpoint 4).
 
 ## Internal implementation anchors
 
@@ -91,6 +91,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `build_grading_context`, `request_vault_grading_proposal`, `validate_codex_grading_proposal`; calls `build_grading_context`, `request_vault_grading_proposal`, `validate_codex_grading_proposal`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`; calls `parse_utc`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `_bayes_update`, `_observation_likelihoods_from_row`, `effective_episode_observations`, `episode_hypothesis_set`, `episode_posterior`; calls `_bayes_update`, `_observation_likelihoods_from_row`, `effective_episode_observations`, `episode_hypothesis_set`, `episode_posterior`
 - [[Reference/Modules/learnloop/diagnosis/probe_families|learnloop.diagnosis.probe_families]] — imports `CompiledInstrument`, `classify_outcome`; calls `classify_outcome`

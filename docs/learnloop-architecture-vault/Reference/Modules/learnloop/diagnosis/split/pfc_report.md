@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/pfc_report.py](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py) |
-| Source lines | 437 |
+| Source lines | 443 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,10 +56,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `checkable_reference(item: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 78) — A bare parseable answer, or a worked solution with a numeric conclusion.
 - `plan_pfc(vault: LoadedVault, repository: Repository, *, max_items: int=40, max_real: int=40, seed: int=0) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 87) — Seeded, LO-stratified reference-bearing items + owner-adjudicated answers.
-- `estimate_pfc(vault: LoadedVault, repository: Repository, plan: Mapping[str, Any], spend: ReviewSpend) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 132)
-- `run_pfc(vault: LoadedVault, repository: Repository, *, plan: Mapping[str, Any], generator_client: Any, grading_client: Any, caps: SpendCaps=DEFAULT_CAPS, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, record_judgments: bool=True) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 234)
-- `summarize_pfc(alt_rows: Sequence[Mapping[str, Any]], real_rows: Sequence[Mapping[str, Any]], *, statuses: Mapping[str, int], spend: Mapping[str, Any], plan: Mapping[str, Any], vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 346)
-- `render_pfc_markdown(report: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 400)
+- `estimate_pfc(vault: LoadedVault, repository: Repository, plan: Mapping[str, Any], spend: ReviewSpend) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 138)
+- `run_pfc(vault: LoadedVault, repository: Repository, *, plan: Mapping[str, Any], generator_client: Any, grading_client: Any, caps: SpendCaps=DEFAULT_CAPS, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, record_judgments: bool=True) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 240)
+- `summarize_pfc(alt_rows: Sequence[Mapping[str, Any]], real_rows: Sequence[Mapping[str, Any]], *, statuses: Mapping[str, int], spend: Mapping[str, Any], plan: Mapping[str, Any], vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 352)
+- `render_pfc_markdown(report: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 406)
 
 ### Module constants
 
@@ -84,7 +84,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_tokens(text: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 74)
-- `_grade(vault: LoadedVault, client: Any, spend: ReviewSpend, *, item_id: str, attempt_id: str, answer: str, arm: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 178)
+- `_grade(vault: LoadedVault, client: Any, spend: ReviewSpend, *, item_id: str, attempt_id: str, answer: str, arm: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/pfc_report.py), line 184)
 
 ## Who imports or calls it
 
@@ -103,6 +103,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BLIND_GRADING_PROMPT_VERSION`, `blind_grading_context`, `blind_grading_prompt`, `validate_blind_grading_proposal`; calls `blind_grading_context`, `blind_grading_prompt`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `GradingValidationError`, `resolved_rubric`; calls `resolved_rubric`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `REFERENCE_POLICY_PROMPT_VERSION`, `reference_policy`, `request_blind_grading_run`; calls `reference_policy`, `request_blind_grading_run`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] — imports `diagnostic_verifier_observations`; calls `diagnostic_verifier_observations`
@@ -130,6 +131,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_the_pfc_report_and_the_valid_alternative_suite_never_take_a_held_item`
 - [tests/test_diagnosis_reports.py](../../../../../../../tests/test_diagnosis_reports.py) — direct import
   - `test_pfc_report_compares_before_and_after_and_records_verdicts`
 

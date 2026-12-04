@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py) |
-| Source lines | 1204 |
+| Source lines | 1210 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -66,9 +66,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `copy_vault(source: Path, destination: Path) -> list[Path]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 304) — A backup-API copy of ``source`` at ``destination`` (which must not exist yet).
 - `check_profiles(vault: LoadedVault, request: CompareRequest) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 357) — Each named profile's identity and readiness; refuses a profile that cannot run here.
 - `select_targets(vault: LoadedVault, repository: Any, request: CompareRequest, *, store: Any=None) -> Targets` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 397) — The attempts to grade, the attempt to diagnose and the item to generate from.
-- `plan_allowance(profile_type: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 820) — The ChatGPT plan's local allowance state (no network); None for other types.
-- `plan_compare(vault: LoadedVault, repository: Any, request: CompareRequest) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 914) — What a run would do: profiles, targets, calls and their estimates; builds no client and sends nothing.
-- `run_compare(vault: LoadedVault, repository: Any, request: CompareRequest, *, client_factory: Callable[[str], Any] | None=None, progress: Callable[[str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 959) — Run the plan on every ready profile; returns the report (ids, numbers and local text only).
+- `plan_allowance(profile_type: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 826) — The ChatGPT plan's local allowance state (no network); None for other types.
+- `plan_compare(vault: LoadedVault, repository: Any, request: CompareRequest) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 920) — What a run would do: profiles, targets, calls and their estimates; builds no client and sends nothing.
+- `run_compare(vault: LoadedVault, repository: Any, request: CompareRequest, *, client_factory: Callable[[str], Any] | None=None, progress: Callable[[str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 965) — Run the plan on every ready profile; returns the report (ids, numbers and local text only).
 
 ### Module constants
 
@@ -82,12 +82,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `DIAGNOSIS_TASK` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 147)
 - `GENERATION_TASK` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 148)
 - `PROFILE_KIND` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 150)
-- `_IDENTIFIER` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 540)
-- `_HINTS` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 629)
-- `_REMEDIES` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 645)
-- `_DEFAULT_HINT` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 651)
-- `_ALLOWANCE_ERRORS` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 817)
-- `_ESTIMATE_BASIS` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 901)
+- `_IDENTIFIER` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 546)
+- `_HINTS` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 635)
+- `_REMEDIES` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 651)
+- `_DEFAULT_HINT` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 657)
+- `_ALLOWANCE_ERRORS` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 823)
+- `_ESTIMATE_BASIS` ([src/learnloop/cli/ai_compare.py](../../../../../../src/learnloop/cli/ai_compare.py), line 907)
 
 ### Explicit exports
 
@@ -119,31 +119,31 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_relocate_database(destination: Path, relative: Path) -> None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 273) — Point the copy's ``storage.sqlite_path`` at its own database (relative to the copy).
 - `_opened_database(root: Path, configured: str) -> Path` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 284) — The database file ``configured`` (relative to ``root``) opens, as the operating system resolves it.
 - `_record_for(vault: LoadedVault, repository: Any, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 389)
-- `_tokens(text: str) -> int` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 474)
-- `_grading_contract(vault: LoadedVault, repository: Any, item: PracticeItem, attempt_id: str) -> tuple[Rubric, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 478) — The rubric and assessment contract production regrading reads for this answer (Codex review F4).
-- `_grading_context(vault: LoadedVault, repository: Any, attempt: Any) -> tuple[PracticeItem, Rubric, BlindGradingContext]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 495)
-- `_diagnosis_inputs(vault: LoadedVault, repository: Any, store: Any, attempt_id: str, mode: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 505) — The diagnosis's inline prompt size and, in snapshot mode, its export's (no model call).
-- `_generation_inputs(vault: LoadedVault, item_id: str) -> tuple[Any, list[dict[str, Any]], str]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 528)
-- `_identifier(value: Any) -> str | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 543)
-- `class _Meter` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 547) — The model calls one comparison call made, from the receipts' own events.
-- `_measured() -> Iterator[_Meter]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 616)
-- `_error_class(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 622)
-- `_failure_record(error: str | None, exc: BaseException | None, meter: _Meter, *, provider: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 655) — A failure as codes and ids plus a local explanation, never the provider's prose.
-- `_grade(vault: LoadedVault, repository: Any, client: Any, attempt: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 680)
-- `_diagnose(vault: LoadedVault, repository: Any, client: Any, attempt_id: str, *, store: Any, mode: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 708)
-- `_generate(vault: LoadedVault, client: Any, item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 748)
-- `class _FailureRecorder` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 772) — The profile's client, forwarding everything, that remembers its last failure.
-- `_timed(work: Callable[[], dict[str, Any]], recorder: _FailureRecorder | None=None, *, provider: str='') -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 794) — Run one comparison call; an interrupt propagates, any other failure is recorded as codes.
-- `_caps(calls: int, tokens: int) -> SpendCaps` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 834) — One profile's caps: the plan's calls (enforced); tokens and dollars estimated only.
-- `_planned_inputs(vault: LoadedVault, repository: Any, targets: Targets, request: CompareRequest, store: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 841) — Every planned call's prompt-side size, the same for every profile (no request).
-- `_profile_estimate(vault: LoadedVault, profile: Mapping[str, Any], operations: Sequence[Mapping[str, Any]], request: CompareRequest) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 861) — One profile's planned calls with their token estimates, its caps and their check.
-- `_append_judgment(repository: Any, payload: Mapping[str, Any], *, provider: str, model: str, run_id: str) -> str` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 943) — One comparison verdict in the vault copy's ledger (the comparison's own task).
-- `_calls(row: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1088)
-- `_profile_summary(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1094)
-- `_recorded_grade(attempt: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1115)
-- `_grading_agreement(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1121)
-- `_jaccard(one: Sequence[str], other: Sequence[str]) -> float | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1155)
-- `_agreement(results: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1160)
+- `_tokens(text: str) -> int` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 480)
+- `_grading_contract(vault: LoadedVault, repository: Any, item: PracticeItem, attempt_id: str) -> tuple[Rubric, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 484) — The rubric and assessment contract production regrading reads for this answer (Codex review F4).
+- `_grading_context(vault: LoadedVault, repository: Any, attempt: Any) -> tuple[PracticeItem, Rubric, BlindGradingContext]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 501)
+- `_diagnosis_inputs(vault: LoadedVault, repository: Any, store: Any, attempt_id: str, mode: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 511) — The diagnosis's inline prompt size and, in snapshot mode, its export's (no model call).
+- `_generation_inputs(vault: LoadedVault, item_id: str) -> tuple[Any, list[dict[str, Any]], str]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 534)
+- `_identifier(value: Any) -> str | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 549)
+- `class _Meter` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 553) — The model calls one comparison call made, from the receipts' own events.
+- `_measured() -> Iterator[_Meter]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 622)
+- `_error_class(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 628)
+- `_failure_record(error: str | None, exc: BaseException | None, meter: _Meter, *, provider: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 661) — A failure as codes and ids plus a local explanation, never the provider's prose.
+- `_grade(vault: LoadedVault, repository: Any, client: Any, attempt: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 686)
+- `_diagnose(vault: LoadedVault, repository: Any, client: Any, attempt_id: str, *, store: Any, mode: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 714)
+- `_generate(vault: LoadedVault, client: Any, item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 754)
+- `class _FailureRecorder` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 778) — The profile's client, forwarding everything, that remembers its last failure.
+- `_timed(work: Callable[[], dict[str, Any]], recorder: _FailureRecorder | None=None, *, provider: str='') -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 800) — Run one comparison call; an interrupt propagates, any other failure is recorded as codes.
+- `_caps(calls: int, tokens: int) -> SpendCaps` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 840) — One profile's caps: the plan's calls (enforced); tokens and dollars estimated only.
+- `_planned_inputs(vault: LoadedVault, repository: Any, targets: Targets, request: CompareRequest, store: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 847) — Every planned call's prompt-side size, the same for every profile (no request).
+- `_profile_estimate(vault: LoadedVault, profile: Mapping[str, Any], operations: Sequence[Mapping[str, Any]], request: CompareRequest) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 867) — One profile's planned calls with their token estimates, its caps and their check.
+- `_append_judgment(repository: Any, payload: Mapping[str, Any], *, provider: str, model: str, run_id: str) -> str` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 949) — One comparison verdict in the vault copy's ledger (the comparison's own task).
+- `_calls(row: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1094)
+- `_profile_summary(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1100)
+- `_recorded_grade(attempt: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1121)
+- `_grading_agreement(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1127)
+- `_jaccard(one: Sequence[str], other: Sequence[str]) -> float | None` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1161)
+- `_agreement(results: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/cli/ai_compare.py), line 1166)
 
 ## Who imports or calls it
 
@@ -166,6 +166,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BlindGradingContext`, `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `blind_prompt_version`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`; calls `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `blind_prompt_version`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `GradingValidationError`, `resolved_rubric`; calls `resolved_rubric`
 - [[Reference/Modules/learnloop/config/loader|learnloop.config.loader]] — imports `load_config`; calls `load_config`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/db/copies|learnloop.db.copies]] — imports `backup_database`, `copy_tree_with_databases`; calls `backup_database`, `copy_tree_with_databases`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
 - [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `assemble_diagnosis_context`; calls `assemble_diagnosis_context`

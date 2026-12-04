@@ -285,6 +285,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad1_migration.py](../../../../../../tests/test_ad1_migration.py) — direct import
   - `test_a_served_revision_hashes_as_the_scheduler_snapshots_it`
 - [tests/test_ad23_inversion.py](../../../../../../tests/test_ad23_inversion.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_tui_keeps_a_held_draft_and_retries_automatic_grading_without_showing_the_key`
 - [tests/test_attempts.py](../../../../../../tests/test_attempts.py) — direct import
   - `test_attempt_links_to_scheduler_slate_and_later_retention_label`
 - [tests/test_certification_serving_reservation.py](../../../../../../tests/test_certification_serving_reservation.py) — direct import
@@ -556,6 +558,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_scheduler_caps_teach_back_items_per_queue`
   - `test_teach_back_stays_weakly_schedulable_on_solid_knowledge`
 - [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
+  - `test_the_plan_previews_a_published_checks_question_and_never_its_key_rubric_or_hints`
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_before_its_date_it_is_sealed_and_no_build_publishes_it`
   - `test_on_its_date_only_its_own_check_opens_it_and_the_first_serve_burns_it`

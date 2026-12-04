@@ -202,6 +202,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_whitespace_run_mismatch_resolves_normalized`
 - [tests/test_approach_map_boundaries.py](../../../../../../tests/test_approach_map_boundaries.py) — direct import
   - `test_grading_prompts_never_carry_or_read_a_stored_map`
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
 - [tests/test_blind_grading_contract.py](../../../../../../tests/test_blind_grading_contract.py) — direct import
   - `test_a_joint_context_with_history_gives_a_blind_context_and_prompt_without_it`
   - `test_reporting_only_a_zero_weight_criterion_cannot_award_the_omitted_points`
