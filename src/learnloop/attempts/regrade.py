@@ -6,6 +6,7 @@ import logging
 from dataclasses import dataclass, replace
 from typing import Any
 
+from learnloop.attempts.grading_support import capture_prompt, restore_proposal, restore_run
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport
 from learnloop.clock import Clock, utc_now_iso
@@ -241,7 +242,7 @@ def regrade_attempt(
     now = utc_now_iso(clock)
     from learnloop.attempts.blind_grading import blind_context_from_grading_context
     from learnloop.attempts.input_capture import (
-        regrade_key, restore_proposal, restore_run, save_regrade, save_regrade_proposal, saved_regrade,
+        regrade_key, save_regrade, save_regrade_proposal, saved_regrade,
     )
 
     capture_context = blind_plan.context if blind_plan is not None else blind_context_from_grading_context(context)
@@ -283,7 +284,7 @@ def regrade_attempt(
 
     try:
         request_scope = nullcontext(restored[1]) if restored else grade_request(
-            vault, repository, capture_context, request_id=agent_run_id, clock=clock, rubric=rubric,
+            vault, repository, capture_context, request_id=agent_run_id, clock=clock, render=capture_prompt, rubric=rubric,
             assessment_contract_version_id=graded_contract.version_id if reads_contract else None)
         with request_scope as captured:
             if blind_plan is not None:

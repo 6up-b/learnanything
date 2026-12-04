@@ -676,7 +676,9 @@ def _create(
                                         shown_concept_titles=context["concepts_in_subject"])
         from learnloop.diagnosis.text_gaps.capture import dispatch_requests, draft_request
 
-        captured = draft_request(vault, text, reading, context, provenance)
+        from learnloop.diagnosis.text_gaps.judges import draft_prompt
+
+        captured = draft_request(vault, text, reading, context, provenance, render=draft_prompt)
         try:
             with dispatch_requests(captured) as dispatched:
                 draft = draft_prerequisite(budget, drafter, context,

@@ -6,8 +6,7 @@ from typing import Any, Callable
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores.input_captures import CaptureIntegrityError, canonical, digest, require
 from learnloop.db.stores.write_provenance import WriteRecord
-from learnloop.input_capture import Fragment, NamedFragment, capture_context
-from learnloop.diagnosis.split.contract import diagnosis_prompt, diagnosis_prompt_version
+from learnloop.ai.input_capture import Fragment, NamedFragment, capture_context
 from learnloop.diagnosis.split.provenance import (
     SNAPSHOT_OUTSIDE, SNAPSHOT_UNREPORTED, diagnosis_record, served_entries,
 )
@@ -32,13 +31,13 @@ class DiagnosisOwner:
         )
 
 
-def prepare(owner, store, assembled, manifest=None):
+def prepare(owner, store, assembled, manifest=None, *, render, prompt_version):
     stamps = tuple(sorted(getattr(store, "grading_marks", lambda: {})().items()))
 
     def read(connection):
         record = diagnosis_record(connection, assembled.reads)
         common = dict(record=record, prior_read=True, grading_stamps=stamps)
-        return (Fragment(id="request", text=diagnosis_prompt(assembled), **common), *(
+        return (Fragment(id="request", text=render(assembled), **common), *(
             NamedFragment(id=f"name:{index}", text=name, topic_id=topic, name_role="title", **common)
             for index, (topic, name) in enumerate(assembled.reads.titles)
         ), *(
@@ -48,7 +47,7 @@ def prepare(owner, store, assembled, manifest=None):
         ))
 
     inline = owner.freeze(purpose="diagnosis", read=read, render=lambda values: values[0],
-                          prompt_version=diagnosis_prompt_version(assembled), cutoff=assembled.receipt)
+                          prompt_version=prompt_version(assembled), cutoff=assembled.receipt)
     exported = None
     if manifest is not None:
         def export_read(connection):
@@ -65,7 +64,7 @@ def prepare(owner, store, assembled, manifest=None):
             return tuple(fragments)
 
         exported = owner.freeze(purpose="diagnosis_export", read=export_read, render=lambda values: "",
-                                prompt_version=diagnosis_prompt_version(assembled), cutoff=assembled.receipt)
+                                prompt_version=prompt_version(assembled), cutoff=assembled.receipt)
     return inline, exported
 
 
@@ -91,8 +90,7 @@ def validate(connection, capture_id, selections, *, owner_id, algorithm_version)
     resolve_references(connection, capture_id, canonical(selections or []))
 
 
-def restore(owner, saved, payload):
-    from learnloop.diagnosis.split.diagnoser import DiagnosisOutcome
+def restore(owner, saved, payload, *, outcome_type):
     from learnloop.db.stores.input_captures import get
 
     with owner.repository.connection() as connection:
@@ -116,7 +114,7 @@ def restore(owner, saved, payload):
                  algorithm_version=owner.algorithm_version)
     values = dict(saved)
     values["record"] = WriteRecord.from_json(values["record"])
-    return DiagnosisOutcome(**values)
+    return outcome_type(**values)
 
 
 def checkpoint(owner, result):

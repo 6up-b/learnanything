@@ -1927,7 +1927,7 @@ def _statement_provenance(repository: Repository, attempt_id: str, refs: Any, *,
     from learnloop.db.stores.write_provenance import attempt_statement_refs, closure, fold_topic_records
 
     if replay and vault is not None:
-        from learnloop import input_capture
+        from learnloop.ai import input_capture
         from learnloop.db.stores.input_captures import CaptureIntegrityError
 
         if input_capture.enabled(vault):

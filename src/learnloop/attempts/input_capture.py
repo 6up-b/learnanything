@@ -6,8 +6,8 @@ from dataclasses import asdict, dataclass
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores.input_captures import CaptureIntegrityError, canonical, digest, require
 from learnloop.db.stores.write_provenance import Inputs, WriteRecord, answer_inputs
-from learnloop.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context, capture_requests
-from learnloop import input_capture as policy
+from learnloop.ai.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context, capture_requests
+from learnloop.ai import input_capture as policy
 from learnloop.grading_epochs import current_epoch
 from learnloop.learner.assessment_contracts import snapshot_for_presentation
 
@@ -21,22 +21,13 @@ class GradeRequest:
     algorithm_version: str
 
 
-def _prompt(context):
-    from learnloop.attempts.blind_grading import BlindGradingContext, blind_grading_prompt, blind_prompt_version
-    from learnloop.attempts.ai_contracts import grading_prompt, grading_prompt_version
-
-    if isinstance(context, BlindGradingContext):
-        return blind_grading_prompt(context), blind_prompt_version(context)
-    return grading_prompt(context), grading_prompt_version(context)
-
-
 @contextmanager
 def grade_request(vault, repository, context, *, request_id, clock=None, owner_guard=lambda: None,
-                  history_stamps=None, assessment_contract_version_id=None, rubric=None):
+                  render, history_stamps=None, assessment_contract_version_id=None, rubric=None):
     if not policy.enabled(vault):
         yield None
         return
-    prompt, version = _prompt(context)
+    prompt, version = render(context)
     item_id = context.practice_item_id
     record = WriteRecord(Inputs.of(items=[item_id], solution_items=[item_id]))
     contract_id = assessment_contract_version_id or snapshot_for_presentation(
@@ -140,13 +131,6 @@ def live_checkpoint(vault, repository, draft):
     return saved
 
 
-def restore_live(repository, saved, context, draft, *, sample_count):
-    """A live grade's paid run, its request, and the draft it publishes (:func:`first_admission`)."""
-
-    run, captured = restore_run(repository, saved, context, sample_count=sample_count)
-    return run, captured, first_admission(draft, saved)
-
-
 def first_admission(draft, saved):
     """The draft a recovered grade publishes: the retry's, with the submission's first admission stamp (the one
     the paid grade answered) in place of the one this try stamped again."""
@@ -159,7 +143,7 @@ def first_admission(draft, saved):
     return replace(draft, server_hint_fold=replace(fold, submitted_at=saved["admitted_at"]))
 
 
-def _restored_request(repository, saved, context):
+def restored_request(repository, saved, context, *, render):
     """The request a paid grade was sent, when it is still this grade's: its capture belongs to the same attempt and
     request under the same tag, and the request it rendered is the one this context renders now."""
 
@@ -168,36 +152,10 @@ def _restored_request(repository, saved, context):
         parent = require(connection, captured.capture_id)
     if (parent.owner_kind, parent.owner_id, parent.owner_revision, parent.purpose, parent.algorithm_version) != (
         "grade_request", context.attempt_id, captured.request_id, "grading_request", captured.algorithm_version,
-    ) or captured.request != _prompt(context)[0]:
+    ) or captured.request != render(context)[0]:
         raise CaptureIntegrityError("paid grading request changed; live repair required")
     return captured
 
-
-def restore_run(repository, saved, context, *, sample_count):
-    from learnloop.attempts.blind_grading import BlindGradingProposal
-    from learnloop.attempts.grading_support import BlindGradingRun
-    from learnloop.attempts.stuck import StuckReading
-
-    captured = _restored_request(repository, saved, context)
-    if saved["sample_count"] != sample_count:
-        raise CaptureIntegrityError("paid grading request changed; live repair required")
-    values = dict(saved["run"])
-    values["proposal"] = BlindGradingProposal.model_validate(values["proposal"])
-    if values["ungated_proposal"] is not None:
-        values["ungated_proposal"] = BlindGradingProposal.model_validate(values["ungated_proposal"])
-    if values["stuck_reading"] is not None:
-        values["stuck_reading"] = StuckReading.model_validate(values["stuck_reading"])
-    return BlindGradingRun(**values), captured
-
-
-def restore_proposal(repository, saved, context):
-    """A non-practice grade's paid proposal (the vault door: teach-back), restored as :func:`restore_run` restores
-    a practice grade's run."""
-
-    from learnloop.attempts.ai_contracts import GradingProposal
-
-    captured = _restored_request(repository, saved, context)
-    return GradingProposal.model_validate(saved["proposal"]), captured
 
 
 def _run_values(run):
@@ -280,3 +238,36 @@ def save_regrade_proposal(repository, key, proposal, captured):
     repository.save_model_checkpoint(key, purpose="captured_regrade", result={
         "captured": asdict(captured), "proposal": proposal.model_dump(mode="json"),
     })
+
+
+def live_run(vault, repository, draft, context, ai_client, *, request_id, rubric, sample_count,
+             request_run, restore, render, clock=None):
+    """Keep the paid run before validation, or recover the submission's first run and admission."""
+    paid = live_checkpoint(vault, repository, draft)
+    if paid:
+        run, captured, draft = restore(repository, paid, context, draft, sample_count=sample_count)
+    else:
+        with grade_request(vault, repository, context, request_id=request_id, clock=clock, render=render,
+                           rubric=rubric, assessment_contract_version_id=draft.assessment_contract_version_id) as captured:
+            run = request_run(
+                ai_client, context, rubric=rubric, sample_count=sample_count,
+                **({"captured_prompt": captured.request} if captured else {}),
+            )
+        save_run(repository, draft, run, captured, sample_count=sample_count)
+    return run, captured, draft
+
+
+def record_published_grade(repository, captured, *, attempt_id, request_id, clock=None):
+    # Diagnosis input provenance: what this (learner-blind) grader read,
+    # recorded with the grade.
+    from learnloop.db.stores.write_provenance import record_grading
+
+    capture_id = publish(repository, captured, attempt_id=attempt_id, request_id=request_id, clock=clock)
+    record_grading(repository.connection(), attempt_id=attempt_id, writer="blind_grader", clock=clock,
+                   capture_id=capture_id)
+
+
+def live_identity(vault, repository, draft, *, new_id):
+    """Reuse the paid attempt's id; mint only when there is no saved submission."""
+    paid = live_checkpoint(vault, repository, draft)
+    return paid, paid["captured"]["attempt_id"] if paid else new_id()

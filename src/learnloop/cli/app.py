@@ -3392,7 +3392,7 @@ def _attempt_submission_id(loaded: Any, given: str | None) -> str | None:
     the command pays for so a failed recording can be resumed (below the tag nothing is kept to resume)."""
 
     from learnloop.ids import new_ulid
-    from learnloop.input_capture import enabled
+    from learnloop.ai.input_capture import enabled
 
     if given is not None and given.strip():
         return given.strip()

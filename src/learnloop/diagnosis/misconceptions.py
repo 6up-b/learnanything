@@ -531,7 +531,7 @@ def _promotion_provenance(vault: LoadedVault, repository: Repository, candidate:
 
     statement = capture_copy(repository, vault, owner_id=f"promotion:{candidate_id}",
                              text=str(candidate.get("statement") or ""), record=statement, refs=[ref])
-    from learnloop import input_capture
+    from learnloop.ai import input_capture
 
     if input_capture.enabled(vault):
         from learnloop.diagnosis.copy_capture import capture_authored

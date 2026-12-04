@@ -96,15 +96,13 @@ def test_replay_refuses_previously_unseen_hypothesis_before_raw_writes(tmp_path,
 
     before = snapshot()
     assert before["causal_hypotheses"]
-    original = causal_attribution._hypothesis_specs
+    original = repository.append_causal_hypothesis
 
     def missing_version(*args, **kwargs):
-        specs, factors = original(*args, **kwargs)
-        assert specs
-        specs[0] = {**specs[0], "statement": "Previously unseen interpretation"}
-        return specs, factors
+        assert kwargs["statement"]
+        return original(*args, **{**kwargs, "statement": "Previously unseen interpretation"})
 
-    monkeypatch.setattr(causal_attribution, "_hypothesis_specs", missing_version)
+    monkeypatch.setattr(repository, "append_causal_hypothesis", missing_version)
     with pytest.raises(input_captures.CaptureIntegrityError, match="live repair"):
         with repository.atomic():
             causal_attribution.materialize_causal_episode(vault, repository, attempt_id=result.attempt_id, replay=True)

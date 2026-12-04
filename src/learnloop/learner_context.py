@@ -451,7 +451,7 @@ def recorded_write_provenance(connection: Any, kind: str, record_id: str, *,
 
 def captured_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None:
     """The source from the capture tag on: what a text's writer captured before
-    it called the model (``learnloop.input_capture``), never the inline record
+    it called the model (``learnloop.ai.input_capture``), never the inline record
     a writer computed afterwards from rows that may have changed since it read
     them (the shown title of F2, the regraded C4 child of F3)."""
 
@@ -465,7 +465,7 @@ def default_provenance(vault: Any) -> ProvenanceSource:
     when that switch is on; off (the default since the landing), or
     unreadable, none (the narrow rule)."""
 
-    from learnloop.input_capture import enabled
+    from learnloop.ai.input_capture import enabled
 
     if enabled(vault):
         return captured_write_provenance

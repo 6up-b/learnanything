@@ -79,21 +79,21 @@ def test_diagnosis_checkpoint_reuses_paid_result_after_publication_failure(tmp_p
     _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
-    original = jobs._persist
+    original = jobs.record_diagnosis_reads
 
     def interrupted(*args, **kwargs):
         if kwargs.get("capture_id"):
             raise RuntimeError("publication interrupted")
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(jobs, "_persist", interrupted)
+    monkeypatch.setattr(jobs, "record_diagnosis_reads", interrupted)
     with pytest.raises(RuntimeError, match="publication interrupted"):
         jobs.process_next_job(vault, repository, kind="diagnose", owner="first", client_factory=lambda: client,
                               clock=FrozenClock(at(2)))
     calls = len(client.calls)
     checkpoint = repository.post_attempt_jobs(kind="diagnose")[0]["payload"].get("captured_outcome")
     assert checkpoint and checkpoint["capture_id"]
-    monkeypatch.setattr(jobs, "_persist", original)
+    monkeypatch.setattr(jobs, "record_diagnosis_reads", original)
     result = jobs.process_next_job(vault, repository, kind="diagnose", owner="second", client_factory=lambda: client,
                                   clock=FrozenClock(at(40)))
     assert result.state == "done"
@@ -107,14 +107,14 @@ def test_unbound_diagnosis_checkpoint_gets_recorded_live_reread(tmp_path, monkey
     _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     submit(vault, repository, client, when=at(1))
-    original = jobs._persist
+    original = jobs.record_diagnosis_reads
 
     def interrupted(*args, **kwargs):
         if kwargs.get("capture_id"):
             raise RuntimeError("publication interrupted")
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(jobs, "_persist", interrupted)
+    monkeypatch.setattr(jobs, "record_diagnosis_reads", interrupted)
     with pytest.raises(RuntimeError, match="publication interrupted"):
         jobs.process_next_job(vault, repository, kind="diagnose", owner="first", client_factory=lambda: client,
                               clock=FrozenClock(at(2)))
@@ -125,7 +125,7 @@ def test_unbound_diagnosis_checkpoint_gets_recorded_live_reread(tmp_path, monkey
     with repository.atomic(), repository.connection() as connection:
         connection.execute("UPDATE post_attempt_jobs SET payload_json = ? WHERE id = ?", (json.dumps(payload), job["id"]))
     calls = len(client.calls)
-    monkeypatch.setattr(jobs, "_persist", original)
+    monkeypatch.setattr(jobs, "record_diagnosis_reads", original)
     result = jobs.process_next_job(vault, repository, kind="diagnose", owner="second", client_factory=lambda: client,
                                   clock=FrozenClock(at(40)))
     assert result.state == "done"
@@ -213,10 +213,9 @@ def test_nested_producer_race_is_frozen_or_explicitly_incomplete(tmp_path, monke
     from learnloop.db.stores.write_provenance import grading_marks
     from learnloop.diagnosis.split import capture as adapter
 
-    from learnloop.attempts import attempts
     from tests.mcp_world import c4_receipt
 
-    monkeypatch.setattr(attempts, "_record_blind_grading_receipt", lambda *args, **kwargs: None)
+    monkeypatch.setattr(Repository, "insert_diagnostic_augmentation_receipt", lambda *args, **kwargs: None)
     paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     first = submit(vault, repository, client, item_id="pi_unrelated_001", when=at(1), pipeline=False)

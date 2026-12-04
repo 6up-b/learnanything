@@ -7,7 +7,7 @@ from learnloop.algorithm_versions import (
     REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
     SUCCESSOR_CHAIN,
 )
-from learnloop.input_capture import enabled
+from learnloop.ai.input_capture import enabled
 from learnloop.ops.upgrades import UPGRADES
 
 

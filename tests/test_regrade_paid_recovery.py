@@ -10,7 +10,6 @@ from __future__ import annotations
 import pytest
 
 from learnloop.algorithm_versions import DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG
-from learnloop.attempts import regrade
 from learnloop.attempts.regrade import regrade_attempt
 from learnloop.clock import FrozenClock
 from learnloop.db.stores import input_captures
@@ -39,18 +38,18 @@ def test_a_retried_regrade_reuses_its_paid_run_and_request_capture(tmp_path, mon
     _, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     result = submit(vault, repository, client, when=at(1), pipeline=False)
-    original = regrade._publish_regrade
+    original = repository.insert_regrade_evidence
 
     def interrupted(*args, **kwargs):
         raise RuntimeError("publication interrupted")
 
-    monkeypatch.setattr(regrade, "_publish_regrade", interrupted)
+    monkeypatch.setattr(repository, "insert_regrade_evidence", interrupted)
     with pytest.raises(RuntimeError, match="publication interrupted"):
         _regrade(vault, repository, result.attempt_id, client, at(2))
     paid = list(client.calls)
     captured = _requests(repository, result.attempt_id)
     assert len(_grading_rows(repository)) == 1
-    monkeypatch.setattr(regrade, "_publish_regrade", original)
+    monkeypatch.setattr(repository, "insert_regrade_evidence", original)
     _regrade(vault, repository, result.attempt_id, client, at(3))
     assert client.calls == paid
     rows = _grading_rows(repository)

@@ -10,8 +10,8 @@ from learnloop.algorithm_versions import (
     REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
 )
 
-from learnloop.db.stores import input_captures
-from learnloop.diagnosis.text_gaps import capture, pipeline
+from learnloop.db.stores import input_captures, learner_gaps
+from learnloop.diagnosis.text_gaps import capture
 from learnloop.diagnosis.text_gaps.jobs import enqueue, process_next_gap_job
 from learnloop.diagnosis.text_gaps.judges import reader_prompt
 from learnloop.diagnosis.text_gaps.sources import stuck_answer_text
@@ -56,12 +56,12 @@ def test_checkpointed_reading_reuses_capture_after_title_changes(tmp_path, monke
             return super().complete(request)
 
     reader = Reader(reading=BELIEF)
-    original_log = pipeline._log
+    original_log = learner_gaps.insert_gap
 
     def fail_publication(*args, **kwargs):
         raise RuntimeError("publication interrupted")
 
-    monkeypatch.setattr(pipeline, "_log", fail_publication)
+    monkeypatch.setattr(learner_gaps, "insert_gap", fail_publication)
     first = process_next_gap_job(root, repository, owner="first", clients=_clients(reader), clock=_at(1),
                                  stuck_source=source)
     assert first.state == "retry_later"
@@ -78,7 +78,7 @@ def test_checkpointed_reading_reuses_capture_after_title_changes(tmp_path, monke
             break
     else:
         raise AssertionError("topic file missing")
-    monkeypatch.setattr(pipeline, "_log", original_log)
+    monkeypatch.setattr(learner_gaps, "insert_gap", original_log)
     from learnloop.diagnosis.text_gaps import provenance
 
     def no_late_record(*args, **kwargs):
@@ -105,12 +105,12 @@ def test_capture_checkpoint_cannot_be_transplanted_to_another_job(tmp_path, monk
     root, repository = _vault(tmp_path, version=TAG)
     source = _StuckSource(stuck=True)
     enqueue(repository, source_kind="stuck_answer", source_id="first")
-    original_log = pipeline._log
+    original_log = learner_gaps.insert_gap
 
     def fail_publication(*args, **kwargs):
         raise RuntimeError("publication interrupted")
 
-    monkeypatch.setattr(pipeline, "_log", fail_publication)
+    monkeypatch.setattr(learner_gaps, "insert_gap", fail_publication)
     result = process_next_gap_job(root, repository, owner="worker", clients=_clients(GapLLMFake(reading=BELIEF)),
                                   clock=_at(1), stuck_source=source)
     assert result.state == "retry_later"
@@ -119,7 +119,7 @@ def test_capture_checkpoint_cannot_be_transplanted_to_another_job(tmp_path, monk
     with repository.atomic():
         repository.connection().execute("UPDATE learner_text_gap_jobs SET payload_json = ? WHERE source_id = 'other'",
                                         (json.dumps(payload),))
-    monkeypatch.setattr(pipeline, "_log", original_log)
+    monkeypatch.setattr(learner_gaps, "insert_gap", original_log)
     result = process_next_gap_job(root, repository, owner="worker", clients=_clients(), clock=_at(2),
                                   stuck_source=source, source=("stuck_answer", "other"))
     assert result.state == "retry_later"
@@ -151,7 +151,7 @@ def test_predecessor_worker_does_not_capture_or_change_checkpoint_shape(tmp_path
 
 def test_capture_failure_prevents_reader_dispatch(tmp_path, monkeypatch):
     root, repository = _vault(tmp_path, version=TAG)
-    from learnloop import input_capture
+    from learnloop.ai import input_capture
 
     def fail_insert(*args, **kwargs):
         raise RuntimeError("capture persistence refused")
@@ -207,12 +207,12 @@ def test_stale_checkpoint_is_reread_as_a_recorded_live_repair(tmp_path, monkeypa
     root, repository = _vault(tmp_path, version=TAG)
     source = _StuckSource(stuck=True)
     enqueue(repository, source_kind="stuck_answer", source_id="stuck")
-    original = pipeline._log
+    original = learner_gaps.insert_gap
 
     def interrupted(*args, **kwargs):
         raise RuntimeError("publication interrupted")
 
-    monkeypatch.setattr(pipeline, "_log", interrupted)
+    monkeypatch.setattr(learner_gaps, "insert_gap", interrupted)
     client = GapLLMFake(reading=BELIEF)
     first = process_next_gap_job(root, repository, owner="first", clients=_clients(client), clock=_at(1), stuck_source=source)
     assert first.state == "retry_later"
@@ -235,7 +235,7 @@ def test_stale_checkpoint_is_reread_as_a_recorded_live_repair(tmp_path, monkeypa
         payload["reading"]["capture_id"] = stale.id
         payload["decided"]["reading"]["capture_id"] = stale.id
         connection.execute("UPDATE learner_text_gap_jobs SET payload_json = ? WHERE id = ?", (json.dumps(payload), job["id"]))
-    monkeypatch.setattr(pipeline, "_log", original)
+    monkeypatch.setattr(learner_gaps, "insert_gap", original)
     result = process_next_gap_job(root, repository, owner="second", clients=_clients(client), clock=_at(10), stuck_source=source)
     assert result.state == "done"
     assert [purpose for purpose, _ in client.calls].count("learner_gap_reading") == 2

@@ -4,7 +4,7 @@ import pytest
 
 from learnloop.db.stores import learner_gaps
 from learnloop.db import writer_fence
-from learnloop.diagnosis.text_gaps import pipeline
+from learnloop.diagnosis.text_gaps import actions
 from learnloop.diagnosis.text_gaps.jobs import enqueue, process_next_gap_job
 
 from tests.learner_text_gaps_review_helpers import (
@@ -60,14 +60,14 @@ def test_lost_gap_lease_cannot_publish_candidate(tmp_path, monkeypatch, lose_at)
             return result
 
     if lose_at == "publication":
-        original = pipeline._read_and_act
+        original = actions.record_belief
 
         def after_read(*args, **kwargs):
             result = original(*args, **kwargs)
             steal()
             return result
 
-        monkeypatch.setattr(pipeline, "_read_and_act", after_read)
+        monkeypatch.setattr(actions, "record_belief", after_read)
     result = process_next_gap_job(
         root, repository, owner="original", clients=_clients(Reader(reading=BELIEF)),
         clock=_at(1), stuck_source=_StuckSource(stuck=True),

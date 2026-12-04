@@ -8,6 +8,8 @@ from dataclasses import dataclass, field, fields as dataclass_fields, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
+from learnloop.attempts.grading_support import capture_prompt, restore_live
+from learnloop.attempts import input_capture as paid_grades
 from learnloop.attempt_types import NON_RECORDING_ATTEMPT_TYPES, SUPPORTED_ATTEMPT_TYPES, unsupported_attempt_types
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport, legacy_codex_status
@@ -716,10 +718,7 @@ def _complete_attempt_with_agent_fallback(
             vault, repository, draft, fallback_grade, fallback_reason=reason, clock=clock,
         )
 
-    from learnloop.attempts.input_capture import live_checkpoint
-
-    paid = live_checkpoint(vault, repository, draft)
-    attempt_id = paid["captured"]["attempt_id"] if paid else new_ulid()
+    paid, attempt_id = paid_grades.live_identity(vault, repository, draft, new_id=new_ulid)
     context = build_grading_context(
         vault,
         item,
@@ -1028,10 +1027,7 @@ def _complete_attempt_with_agent_required(
         raise CodexUnavailable(reason)
 
     contract = _assessment_contract(repository, draft)
-    from learnloop.attempts.input_capture import live_checkpoint
-
-    paid = live_checkpoint(vault, repository, draft)
-    attempt_id = paid["captured"]["attempt_id"] if paid else new_ulid()
+    paid, attempt_id = paid_grades.live_identity(vault, repository, draft, new_id=new_ulid)
     context = build_grading_context(
         vault,
         item,
@@ -2238,19 +2234,9 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    from learnloop.attempts import input_capture as paid_grades
-
-    paid = paid_grades.live_checkpoint(vault, repository, draft)
-    if paid:
-        run, captured, draft = paid_grades.restore_live(repository, paid, blind.context, draft, sample_count=sample_count)
-    else:
-        with paid_grades.grade_request(vault, repository, blind.context, request_id=agent_run_id, clock=clock,
-                                       rubric=rubric, assessment_contract_version_id=draft.assessment_contract_version_id) as captured:
-            run = request_blind_grading_run(
-                ai_client, blind.context, rubric=rubric, sample_count=sample_count,
-                **({"captured_prompt": captured.request} if captured else {}),
-            )
-        paid_grades.save_run(repository, draft, run, captured, sample_count=sample_count)
+    run, captured, draft = paid_grades.live_run(
+        vault, repository, draft, blind.context, ai_client, request_id=agent_run_id, rubric=rubric,
+        sample_count=sample_count, request_run=request_blind_grading_run, restore=restore_live, render=capture_prompt, clock=clock)
     try:
         validated = validate_blind_grading_proposal(
             run.proposal,
@@ -2336,13 +2322,8 @@ def _complete_blind_graded_attempt(
             record=record,
             clock=clock,
         )
-        # Diagnosis input provenance: what this (learner-blind) grader read,
-        # recorded with the grade.
-        from learnloop.db.stores.write_provenance import record_grading
-
-        capture_id = paid_grades.publish(repository, captured, attempt_id=result.attempt_id, request_id=agent_run_id, clock=clock)
-        record_grading(repository.connection(), attempt_id=result.attempt_id, writer="blind_grader", clock=clock,
-                       capture_id=capture_id)
+        paid_grades.record_published_grade(repository, captured, attempt_id=result.attempt_id,
+                                           request_id=agent_run_id, clock=clock)
         # mvp-0.20 (review F4): the grader's route verdict and the rule's
         # outcome, a ledger verdict in the same transaction (no model call).
         record_route_rule_judgment(

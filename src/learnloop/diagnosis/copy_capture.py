@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores.input_captures import canonical, digest, origin_selections, require
 from learnloop.db.stores.write_provenance import CapturedWriteRecord, WriteRecord
-from learnloop.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context
+from learnloop.ai.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context
 
 _guard = ContextVar("copy_capture_owner", default=None)
 
@@ -22,7 +22,7 @@ def owned_copies(guard):
 
 
 def capture_copy(repository, vault, *, owner_id, text, record, refs, clock=None):
-    from learnloop import input_capture
+    from learnloop.ai import input_capture
 
     if not input_capture.enabled(vault):
         return record
@@ -58,7 +58,7 @@ def capture_copy(repository, vault, *, owner_id, text, record, refs, clock=None)
 
 def capture_authored(repository, vault, *, owner_id, text, record, facets, clock=None):
     """Freeze the exact authored claims used to compose a correction."""
-    from learnloop import input_capture
+    from learnloop.ai import input_capture
 
     if not text or not input_capture.enabled(vault):
         return record

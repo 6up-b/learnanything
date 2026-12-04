@@ -1259,3 +1259,52 @@ __all__ = [
     "sample_fingerprint",
     "weightless_remainder",
 ]
+
+
+def capture_prompt(context):
+    from learnloop.attempts.blind_grading import BlindGradingContext, blind_grading_prompt, blind_prompt_version
+    from learnloop.attempts.ai_contracts import grading_prompt, grading_prompt_version
+
+    if isinstance(context, BlindGradingContext):
+        return blind_grading_prompt(context), blind_prompt_version(context)
+    return grading_prompt(context), grading_prompt_version(context)
+
+
+def restore_live(repository, saved, context, draft, *, sample_count):
+    """A live grade's paid run, its request, and the draft it publishes (:func:`first_admission`)."""
+
+    from learnloop.attempts.input_capture import first_admission
+
+    run, captured = restore_run(repository, saved, context, sample_count=sample_count)
+    return run, captured, first_admission(draft, saved)
+
+
+def restore_run(repository, saved, context, *, sample_count):
+    from learnloop.db.stores.input_captures import CaptureIntegrityError
+    from learnloop.attempts.blind_grading import BlindGradingProposal
+    from learnloop.attempts.stuck import StuckReading
+
+    from learnloop.attempts.input_capture import restored_request
+
+    captured = restored_request(repository, saved, context, render=capture_prompt)
+    if saved["sample_count"] != sample_count:
+        raise CaptureIntegrityError("paid grading request changed; live repair required")
+    values = dict(saved["run"])
+    values["proposal"] = BlindGradingProposal.model_validate(values["proposal"])
+    if values["ungated_proposal"] is not None:
+        values["ungated_proposal"] = BlindGradingProposal.model_validate(values["ungated_proposal"])
+    if values["stuck_reading"] is not None:
+        values["stuck_reading"] = StuckReading.model_validate(values["stuck_reading"])
+    return BlindGradingRun(**values), captured
+
+
+def restore_proposal(repository, saved, context):
+    """A non-practice grade's paid proposal (the vault door: teach-back), restored as :func:`restore_run` restores
+    a practice grade's run."""
+
+    from learnloop.attempts.ai_contracts import GradingProposal
+
+    from learnloop.attempts.input_capture import restored_request
+
+    captured = restored_request(repository, saved, context, render=capture_prompt)
+    return GradingProposal.model_validate(saved["proposal"]), captured

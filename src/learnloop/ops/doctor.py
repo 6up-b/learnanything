@@ -503,7 +503,7 @@ def _check_input_captures(vault: LoadedVault, repository: Repository, issues: li
     replaces it. Neither ``--fix-state`` nor a rebuild reconstructs one: what the model was shown is not on record."""
 
     from learnloop.db.stores.input_captures import integrity_problems
-    from learnloop.input_capture import enabled
+    from learnloop.ai.input_capture import enabled
 
     with repository.connection() as connection:
         problems = integrity_problems(connection, at_tag=enabled(vault))

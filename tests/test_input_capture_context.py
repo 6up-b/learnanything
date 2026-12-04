@@ -8,7 +8,7 @@ from learnloop.db.migrate import apply_migrations
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import input_captures
 from learnloop.db.stores.write_provenance import Inputs, WriteRecord, record_text_write
-from learnloop.input_capture import Fragment, NamedFragment, capture_context
+from learnloop.ai.input_capture import Fragment, NamedFragment, capture_context
 
 
 @pytest.fixture

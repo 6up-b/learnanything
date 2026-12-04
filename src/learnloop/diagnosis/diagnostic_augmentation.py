@@ -18,6 +18,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from typing import Any, Mapping, Sequence
 
+from learnloop.attempts.grading_support import capture_prompt
 from learnloop.clock import Clock
 from learnloop.attempts.input_capture import grade_request
 from learnloop.attempts.ai_contracts import (
@@ -912,7 +913,7 @@ def run_planted_diagnostic_evaluation(
                     trace, base.expected_answer
                 ),
             )
-            with grade_request(vault, repository, context, request_id=synthetic_id, clock=clock) as captured:
+            with grade_request(vault, repository, context, request_id=synthetic_id, clock=clock, render=capture_prompt) as captured:
                 consensus = run_diagnosis_samples(
                     diagnostician_client, context, sample_count=sample_count,
                     **({"captured_prompt": captured.request} if captured else {}),

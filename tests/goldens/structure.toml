@@ -8,10 +8,7 @@
 # 86 and 221: adaptive_difficulty.surprise_forecast and grade_forecast, the grade's read of AD's forecast of the answer
 # (the difficulty label's retirement), join the component attempts.attempts and AD's serving were already in; the
 # package edge attempts.attempts -> adaptive_difficulty.surprise_forecast is frozen in the import contract.
-# 89: the three input-capture adapters (attempts.input_capture, diagnosis.split.capture, diagnosis.text_gaps.capture) join the
-# component their producers were already in: each renders its producer's prompt to freeze the bytes the model will see (D8
-# provenance). Passing each renderer in from its caller would take them out again: ledger D8-31, due with L1's remaining knot.
-largest_import_component = 89
+largest_import_component = 86
 modules_in_an_import_cycle = 221
 # 221: learnloop.scheduling.intent.recall_targets, which joins the diagnosis repair lane's existing cycle (it already
 # imports diagnosis.causal_activity_policy) once diagnosis.remediation reads the plan's effective due from it (mvp-0.64).
@@ -103,7 +100,10 @@ source_text_assertions = 23
 # 308748: the display accounting extraction's before/after snapshot (tests/goldens/display_accounting.json, 36 lines),
 # the proof that one writer produces the payloads the five callers wrote.
 # 308830: workbench v3's goldens (the CLI surface's new commands, the phone contract and journey rows; 82 lines).
-golden_json_lines = 308830
+# 322957: D8 provenance (14,127 lines): the diagnosis journey golden now records each write's input capture and its
+# capture-backed provenance rows (tests/fixtures/diagnosis_journey_golden.json, 14,082), and the grade application
+# history and joint grading builder goldens carry the checkpoint's new shape and two provenance columns (45).
+golden_json_lines = 322957
 
 [members]
 import_component = [

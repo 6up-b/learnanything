@@ -1133,3 +1133,90 @@ Every command ran inside `systemd-run --user --scope -p MemoryMax=5G -p MemorySw
 - A failed publication through the TUI and the desktop's own RPC (the phone test drives the same `submit_attempt`
   handler), and the inline-check door, are not tested separately.
 - The exam-answer doors (D8-38) and the non-reader draft repair (D8-39) are open.
+
+
+## Structure cleanup (2026-12-04)
+
+Working-tree cleanup from `a96b2e5e63729188cd2828c31ca710ba107bba6c`; no commits or golden regeneration.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Private patch sites | 482 | 467 |
+| Modules in an import cycle | 226 | 221 |
+| Largest import component | 89 | 86 |
+| `attempts/attempts.py` lines | 5,996 | 5,977 |
+| Root modules (both counters) | 38 | 37 |
+| Golden JSON lines | 322,957 | 322,957 |
+
+1. Replaced the 15 private module patch sites introduced in changed tests with public persistence seams; the
+   offline fake's private diagnosis patches now use `complete`. Older private patches in unchanged test functions
+   were audited and left alone. The nested-history fixture suppresses receipt insertion through the public
+   repository method: receipts are append-only. No behaviour assertion was weakened. The one changed setup
+   assertion checks the nonempty statement passed to `append_causal_hypothesis`, instead of the nonempty private
+   specification list; replay refusal and the full before/after row snapshot remain unchanged.
+2. Callers supply renderers and the diagnosis outcome constructor. Grading restoration lives with grading
+   support. A separate two-store cycle also contributed two modules: shared provenance values, decoding and the
+   replay guard moved to `db/stores/provenance_records.py`, re-exported from `write_provenance`. All 12 moved
+   class/function ASTs match the original; grading prompt selection matches apart from its function name.
+   D8-31 is closed; the largest-component ceiling is back to 86 and its temporary D8 comment is removed.
+3. Moved paid-run acquisition, publication binding and repeated attempt-id recovery into the grading capture
+   adapter, with the same call order and injected producer functions.
+4. Moved the shared capture module byte-for-byte to `ai/input_capture.py`; updated imports and removed the two
+   redundant root entries from the contracts, whose existing `learnloop.ai` entries cover it. The AI package's
+   existing dependency direction accommodates storage; placing this module in `db` introduced a forbidden
+   `db -> ai` package cycle. No import-contract exception was added.
+5. JSON growth against `origin/main`: `tests/fixtures/diagnosis_journey_golden.json` 104,712 to 118,794
+   (**+14,082**), `tests/goldens/grade_application/history.json` 43,737 to 43,756 (**+19**), and
+   `tests/goldens/joint_grading_builder.json` 1,253 to 1,279 (**+26**). Total **+14,127**; the CLI surface and
+   placement stored misses changed content but grew zero lines. JSON files and the 308,830 ceiling remain untouched.
+
+The all-source measure includes both new, unstaged modules: the ordinary ratchet reads tracked files only, so
+it alone cannot verify an unstaged move. The changed-function AST audit found zero remaining private patch sites
+in D8-added or D8-modified test functions.
+
+Validation used the required empty-environment venv prefix, one pytest command at a time, always `-q -n 1
+-p no:cacheprovider`. Completed intermediate runs: the race-fixture diagnosis was **4 failed, 11 passed** (an
+invalid attempt to delete append-only fixture receipts, corrected to the public insertion seam); the corrected
+race/architecture/layout/identity/structure check was **409 passed, 1 failed** (then root counts and JSON only);
+the 47-file batch was **1,791 passed, 1 failed** (JSON only). The first `db` placement kept 54 import contracts and
+broke one package-cycle contract; the final `ai` placement keeps **55, with 0 broken**. Ruff passes.
+
+Three earlier batches were interrupted at the HTTP client, TUI and MCP client hangs respectively; none emitted a
+completed pytest summary. Their progress markers were respectively 376 dots/9 failures/40 errors, 488 dots/5
+failures, and 1,784 dots/5 failures. These are partial observations, not completed-suite counts. Later batches used
+changed code and narrower explicit file lists. Not runnable here: `test_capture_desktop.py` and
+`test_capture_route_recovery.py` (fake HTTP servers), `test_mobile_capture.py` (HTTP client fixture),
+`test_rejected_grade_retry.py` (headless TUI hang), and `test_diagnosis_input_provenance_landing.py` (async MCP
+client hang). This prevented complete per-step batches; the initial wildcard selection reached unsupported
+fixtures before they were excluded. No assertion was relaxed to accommodate the sandbox.
+
+Final validation: **1,817 passed, 1 failed in 447.15 s**. The sole failure is `golden_json_lines` (322,957 versus
+308,830); every other structure number, architecture/layout checks, identity pins, capture/retry/provenance tests,
+upgrade matrix and all three persisted-output golden comparisons pass. Identity pins and all JSON golden bytes
+remain unchanged. `lint-imports --no-cache`: **55 kept, 0 broken**; `ruff check`: **All checks passed!**;
+`git diff --check`: clean. The exact expanded pytest command (50 explicit files; no golden-writing variables):
+
+
+```sh
+env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" \
+  CODEX_HOME="$PWD/.codex-scratch/codex" LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" \
+  LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp" \
+  python -m pytest -q -n 1 -p no:cacheprovider \
+  tests/test_structure_ratchets.py tests/test_architecture.py tests/test_test_layout.py \
+  tests/test_capture_backed_release.py tests/test_capture_copies.py tests/test_capture_domain.py \
+  tests/test_capture_originals_race.py tests/test_capture_payload_states.py tests/test_capture_tag_activation.py \
+  tests/test_capture_transport.py tests/test_data_capture_a1_prefilter.py tests/test_data_capture_a2_measurement.py \
+  tests/test_data_capture_a3_time_metric.py tests/test_data_capture_a4_delayed_completion.py tests/test_data_capture_a5_not_ready_floor.py \
+  tests/test_data_capture_a6_delayed_pick.py tests/test_data_capture_codex_rereview.py tests/test_data_capture_codex_review.py \
+  tests/test_data_capture_landing_review.py tests/test_data_capture_migration.py tests/test_data_capture_phone.py \
+  tests/test_data_capture_report.py tests/test_data_capture_successor.py tests/test_gap_capture_publication.py \
+  tests/test_gap_drafter_capture.py tests/test_gap_reader_capture.py tests/test_grade_curves_capture_integrity.py \
+  tests/test_grading_capture.py tests/test_input_capture_context.py tests/test_input_capture_migration.py \
+  tests/test_input_capture_rebuild.py tests/test_input_capture_store.py tests/test_input_capture_successor.py \
+  tests/test_legacy_capture_certification.py tests/test_offline_grading_capture.py tests/test_owner_capture_1025.py \
+  tests/test_project_capture.py tests/test_re0_capture.py tests/test_reader_capture.py \
+  tests/test_split_diagnosis_capture.py tests/test_paid_grade_door_retries.py tests/test_teach_back_paid_grade_recovery.py \
+  tests/test_upgrades.py tests/test_identity_pins.py tests/test_regrade_paid_recovery.py \
+  tests/test_diagnosis_input_provenance.py tests/test_notebook_isolation.py tests/test_diagnosis_journey_golden.py \
+  tests/test_grade_application_golden.py tests/test_joint_grading_builder.py
+```

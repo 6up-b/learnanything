@@ -948,7 +948,7 @@ def _diagnose(
         if capture_owner is not None and payload.get("captured_outcome"):
             from learnloop.diagnosis.split.capture import restore
 
-            result = restore(capture_owner, payload["captured_outcome"], payload)
+            result = restore(capture_owner, payload["captured_outcome"], payload, outcome_type=DiagnosisOutcome)
         if result is None:
             with job_spend.collector.observing():
                 result = run_diagnosis(

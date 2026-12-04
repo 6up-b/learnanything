@@ -220,7 +220,7 @@ def forbid_captures(monkeypatch) -> None:
     # Import every producer before patching any: one imported after the source is patched would bind the fake,
     # and the undo would restore the fake.
     modules = [importlib.import_module(name) for name in (
-        "learnloop.input_capture", "learnloop.attempts.input_capture", "learnloop.diagnosis.split.capture",
+        "learnloop.ai.input_capture", "learnloop.attempts.input_capture", "learnloop.diagnosis.split.capture",
         "learnloop.diagnosis.copy_capture", "learnloop.diagnosis.text_gaps.capture")]
     for module in modules:
         monkeypatch.setattr(module, "capture_context", forbidden)

@@ -97,7 +97,7 @@ def _call(
         # transport since the tool lockdown's round 3): admit what it sends.
         prompt_tokens += (_workspace_bytes(workspace) + 3) // 4
     from learnloop.clock import utc_now_iso
-    from learnloop.input_capture import capture_requests
+    from learnloop.ai.input_capture import capture_requests
 
     tracking = capture_requests(capture_owner.repository, prepared, owner_guard=capture_owner.guard,
                                 recorded_at=utc_now_iso(capture_owner.clock)) if capture_owner else nullcontext()
@@ -177,7 +177,8 @@ def run_diagnosis(
                 if capture_owner is not None:
                     from learnloop.diagnosis.split.capture import prepare
 
-                    prepared, exported = prepare(capture_owner, store, assembled, manifest)
+                    prepared, exported = prepare(capture_owner, store, assembled, manifest,
+                                                 render=diagnosis_prompt, prompt_version=diagnosis_prompt_version)
                     outcome.capture_id = prepared.capture_id
                 proposal, outcome.prompt_tokens, outcome.capture_id = _call(
                     client, assembled, guard=guard, workspace=manifest.root,
@@ -242,7 +243,8 @@ def run_diagnosis(
             if capture_owner is not None:
                 from learnloop.diagnosis.split.capture import prepare
 
-                prepared, _ = prepare(capture_owner, store, assembled)
+                prepared, _ = prepare(capture_owner, store, assembled,
+                                      render=diagnosis_prompt, prompt_version=diagnosis_prompt_version)
                 outcome.capture_id = prepared.capture_id
             proposal, outcome.prompt_tokens, outcome.capture_id = _call(
                 client, assembled, guard=guard, workspace=None,

@@ -15,8 +15,9 @@ planted learners, and the (d) context-length sweep on the planted learners.
 
 from __future__ import annotations
 
+from learnloop.attempts.grading_support import capture_prompt
 from learnloop.attempts.input_capture import grade_request
-from learnloop import input_capture as capture_policy
+from learnloop.ai import input_capture as capture_policy
 from learnloop.clock import utc_now_iso
 
 import json
@@ -1054,7 +1055,7 @@ class ReviewRun:
         prompt = blind_grading_prompt(context)
         status, record, proposal_json, error = "failed", None, None, None
         try:
-            with grade_request(self.vault, self.repository, context, request_id=f"{self.run_id}:{purpose}:{attempt_id}") as captured, \
+            with grade_request(self.vault, self.repository, context, render=capture_prompt, request_id=f"{self.run_id}:{purpose}:{attempt_id}") as captured, \
                     self.paid("grading", "blind_grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id):
                 proposal = request_blind_grading_proposal(self.clients.grading, context,
                                                          **({"captured_prompt": captured.request} if captured else {}))
@@ -1214,7 +1215,7 @@ class ReviewRun:
         prompt = grading_prompt(context)
         status, record, proposal, error = "failed", None, None, None
         try:
-            with grade_request(self.vault, self.repository, context, request_id=f"{self.run_id}:{purpose}:{attempt_id}",
+            with grade_request(self.vault, self.repository, context, render=capture_prompt, request_id=f"{self.run_id}:{purpose}:{attempt_id}",
                                history_stamps=self.plain_store().grading_marks() if capture_policy.enabled(self.vault) else None) as captured, \
                     self.paid("grading", "grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id, arm="a"):
                 proposal = request_grading_proposal(self.clients.grading, context,

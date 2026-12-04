@@ -370,7 +370,7 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
     model = producer_label(client)
     route = READER_ROUTE
     budget.register_llm(route, client)
-    captured = reader_request(text)
+    captured = reader_request(text, reader_prompt=reader_prompt, reader_version=reader_version)
     prompt = captured.request if captured is not None else reader_prompt(text)
     version = reader_version(text)
     try:

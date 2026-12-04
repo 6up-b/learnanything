@@ -517,7 +517,7 @@ def _paid_grade_key(vault: LoadedVault, conversation_id: str | None, transcript_
     a finish without a conversation id has no identity a retry could name."""
 
     from learnloop.ai.execution import content_key
-    from learnloop.input_capture import enabled
+    from learnloop.ai.input_capture import enabled
 
     if not conversation_id or not enabled(vault):
         return None

@@ -78,7 +78,7 @@ def _attempts(repository) -> int:
 
 
 def test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for(tmp_path, monkeypatch):
-    from learnloop.input_capture import enabled
+    from learnloop.ai.input_capture import enabled
     from learnloop.tutor import teach_back
 
     vault, repository, client, state = _conversation(tmp_path)

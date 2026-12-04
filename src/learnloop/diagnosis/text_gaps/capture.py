@@ -12,11 +12,11 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from typing import Any, Callable
 
-from learnloop import input_capture
+from learnloop.ai import input_capture
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores.input_captures import CaptureIntegrityError, canonical, dependency_graph, digest, require
 from learnloop.db.stores.write_provenance import WriteRecord, grading_marks
-from learnloop.input_capture import CapturedContext, Fragment, NamedFragment, capture_context
+from learnloop.ai.input_capture import CapturedContext, Fragment, NamedFragment, capture_context
 
 
 def enabled(vault: Any) -> bool:
@@ -89,11 +89,10 @@ def _fragments(text, record, stamps=()):
     return tuple(fragments)
 
 
-def reader_request(text: Any) -> CapturedContext | None:
+def reader_request(text: Any, *, reader_prompt, reader_version) -> CapturedContext | None:
     owner = _owner.get()
     if owner is None:
         return None
-    from learnloop.diagnosis.text_gaps.judges import reader_prompt, reader_version
 
     # The fragment layout the prompt renders from; a source with no prepared capture (anything but a stuck answer)
     # is read inside the capture's snapshot, keeping every input its record names, labelled unverified.
@@ -215,7 +214,7 @@ def _repair_partial_publication(vault, state, checkpoint, owner):
     """Finish the recorded output ids, retaining uncertainty about their old inputs."""
     from learnloop.db.stores.input_captures import get
     from learnloop.diagnosis.text_gaps.contract import DRAFT_PURPOSE
-    from learnloop.input_capture import IdentityFragment
+    from learnloop.ai.input_capture import IdentityFragment
     from learnloop.vault_lock import vault_mutation_lock
 
     reading = dict((state.get("decided") or {}).get("reading") or state.get("reading") or {})
@@ -265,19 +264,18 @@ def dispatch_requests(prepared):
     if owner is None or prepared is None:
         yield prepared
         return
-    from learnloop.input_capture import capture_requests
+    from learnloop.ai.input_capture import capture_requests
 
     with capture_requests(owner.repository, prepared, owner_guard=owner.guard,
                           recorded_at=utc_now_iso(owner.clock)) as dispatch:
         yield dispatch
 
 
-def draft_request(vault, text, reading, context, provenance):
+def draft_request(vault, text, reading, context, provenance, *, render):
     owner = _owner.get()
     if owner is None:
         return None
     from learnloop.diagnosis.text_gaps.contract import DRAFT_PROMPT_VERSION, DRAFT_PURPOSE
-    from learnloop.diagnosis.text_gaps.judges import draft_prompt
 
     def read(connection):
         record = provenance
@@ -317,7 +315,7 @@ def draft_request(vault, text, reading, context, provenance):
         owner.repository, owner_kind="learner_text_gap_job", owner_id=owner.owner_id,
         owner_revision=owner.owner_revision, purpose=DRAFT_PURPOSE, algorithm_version=owner.algorithm_version,
         builder_version="gap_drafter_capture_v1", prompt_version=DRAFT_PROMPT_VERSION, cutoff={}, read=read,
-        render=lambda values: draft_prompt(json.loads(values[0])), owner_guard=lambda connection: owner.guard(),
+        render=lambda values: render(json.loads(values[0])), owner_guard=lambda connection: owner.guard(),
         recorded_at=utc_now_iso(owner.clock), parent_capture_id=reading.capture_id,
     )
 

@@ -187,18 +187,18 @@ def test_completed_offline_diagnosis_is_validated_and_repair_is_durable(tmp_path
             connection.execute("UPDATE review_context_receipts SET retrieval_json = json_remove(retrieval_json, '$.input_capture_id')")
         else:
             connection.execute("UPDATE review_context_receipts SET retrieval_json = json_set(retrieval_json, '$.input_capture_selection[0].fragments[0]', 'absent.md')")
-    original = client._diagnosis
+    original = client.complete
 
     def interrupted(*args, **kwargs):
         raise AIInterrupted("stop diagnosis reread")
 
-    monkeypatch.setattr(client, "_diagnosis", interrupted)
+    monkeypatch.setattr(client, "complete", interrupted)
     with pytest.raises(AIInterrupted):
         run.stage_diagnoses()
     saved = run._rows("review_diagnoses")[0]
     repairs = saved["validation_report"]["capture_repairs"]
     assert repairs[0]["reason"] == ("capture_missing" if damage == "missing" else "capture_selection_invalid")
-    monkeypatch.setattr(client, "_diagnosis", original)
+    monkeypatch.setattr(client, "complete", original)
     run.stage_diagnoses()
     repaired = run._rows("review_diagnoses")[0]
     assert repaired["status"] == "completed"

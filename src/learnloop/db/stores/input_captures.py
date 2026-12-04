@@ -11,7 +11,7 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any, Mapping
 
-from learnloop.db.stores.write_provenance import (
+from learnloop.db.stores.provenance_records import (
     CaptureIntegrityError, WriteRecord, refuse_provenance_write_in_replay,
 )
 from learnloop.db.writer_fence import require_current
@@ -322,7 +322,7 @@ def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecor
     receipt proves an edge, but never the child's grading revision. Traversal
     keeps cycle edges while visiting each immutable node identity only once.
     """
-    from learnloop.db.stores.write_provenance import Inputs, _decode
+    from learnloop.db.stores.provenance_records import Inputs, _decode
 
     record = original
     pending = [("grading", key) for key in original.inputs.answers]
