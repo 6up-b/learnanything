@@ -1,0 +1,76 @@
+# The capture tag: model-written text is released only by the capture of what its writer was shown
+
+Refactor step D8 provenance, designed in `docs/reviews/refactor-d8-provenance-design.md` (owner defaults Q1 to Q6
+accepted 2026-12-03), built in `docs/reviews/refactor-d8-provenance.md`. This tag is `mvp-0.80`, its migration 279:
+both numbers appear only here and in the build record, and are renumbered there if another landing takes them first.
+One constant (`DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, read through `learnloop.input_capture.enabled`), one upgrade
+row (`ops/upgrades.py`: `legacy_diagnosis_inputs_then_projection`), one test row (`tests/test_upgrades.py`). No kill
+switch (owner rule, 2026-11-16). Below the tag every producer, every release decision and every stored byte is the
+predecessor's.
+
+## What changes for the learner
+
+Below the tag, chat shows a model-written text (a diagnosis summary, a cause, a belief, a generated topic's name)
+only when `diagnosis.chat_shows_recorded_text` is on, and then from a record its writer computed after the model call.
+Two histories showed that record can be wrong while it says complete: a generated topic renamed between its record and
+the reading that showed the new name (F2), and a C4 history answer regraded between the history read and the freeze
+(F3). From the tag the switch no longer decides anything. A text is shown when the input capture its writer froze
+before calling the model proves it complete and every input it names passes today's protection; otherwise it is held
+back. With the switch at its default, texts that were held below the tag can now be shown; texts the switch released
+below the tag are held when their history cannot be proven (Q1).
+
+## What changes at the tag
+
+- **Capture before dispatch** (`learnloop/input_capture.py`, `db/stores/input_captures.py`; adapters for the gap
+  reader and drafter, inline and snapshot diagnosis, grading and regrade, joint and offline grading, deterministic
+  copies; physical transport requests and corrections). Each invocation's fragments, shown names, dependency closure
+  and request hash are frozen in `diagnosis_input_captures` (RAW_LEDGER, append-only, both identities immutable) in a
+  short fenced transaction before anything is sent; its output's `text_write_provenance` row references the capture
+  (`provenance_version = write_provenance_capture_v1`, inline columns empty and incomplete by construction).
+- **Release** (`learner_context.default_provenance`): at the tag the source is `captured_write_provenance`; a row
+  speaks only through its capture (a historical row through the capture the activation froze for it). An unaccounted
+  producer's inline row is held back.
+- **Rebuild**: at the tag `rebuild_all_derived_state` refuses to write a text-write record or an input capture
+  (`no_provenance_writes`; the error names the live repair), warns of integrity problems, and still validates every
+  capture reference before any projection write. A missing interpretation is never materialized from today's rows.
+- **Doctor**: `input_captures:integrity` errors for a capture reference that no longer resolves and, at the tag, a
+  mandatory producer's text with no capture. Only a live repair (a re-diagnosis or a re-reading) replaces one.
+- **EP2**: `input_captures.packet_detail` is the packet's detail row for one model input; its request is `exact` only
+  where a kept receipt holds the captured bytes, else `missing`; snapshot export entries are always `missing`.
+
+## The activation
+
+In the activation's one transaction (`_legacy_inputs_then_project`):
+
+1. the predecessor's own whole-vault replay, kept, so whatever it still owed is appended as the predecessor appends
+   it (on the migration-head fixture: 71 hypothesis versions of old diagnoses and their records, plus the activity,
+   calibration and outcome-schema seeds its first rebuild always writes). On a vault the predecessor already rebuilt
+   (every vault that took the predecessor's own whole-vault activation) it appends nothing;
+2. every text written before the tag frozen once (`db/stores/legacy_captures.py`): certified only where retained exact
+   payloads prove it (a model write's linked calls all kept their prompts, which show every generated topic under the
+   title its own record certifies and the statement of every contract revision claimed; a grading row whose grader
+   saw no C4 history; a copy or learner text whose origins are all certified); all others frozen incomplete, each
+   unproven part labelled, the original row kept verbatim; an attempt no context-bearing write names gets a
+   `no_context_recorded` inventory row;
+3. the idempotent projection, whose receipt is the committed predicate.
+
+No model is called. A second run adds nothing. A death at any point rolls everything back with the transaction.
+
+## Deltas
+
+- **Numerical**: none intended and none observed. The predecessor replay in the activation reproduces the predecessor's
+  derived state; the projection is the idempotent one. On the head fixture upgraded to the tag, the first ordinary
+  rebuild writes no provenance and no other raw row except relabelling each attempt's replay trace with the tag it
+  replayed under (six `attempt_debug_payloads` rows, as after every projection-activated tag); the second writes
+  nothing raw and derives identical rows.
+- **Release**: at the tag, the old switch's state no longer matters; history released by it is withheld unless
+  certified; new captured texts are released by their captures.
+- **Identities**: the nine pins every tag moves (new-vault manifests and offer identities carry the tag); no other pin.
+  The new capture identity's pin was added by the build (`D8-input-capture.capture`).
+- **Goldens**: the effective-defaults and placement goldens' tag line; the CLI's `upgrade --to` default; the diagnosis
+  journey golden, whose at-tag journeys now record their captures and capture-backed provenance rows.
+
+## Undoing it
+
+Before a vault takes the tag, revert the landing. After, a successor that restores the old behaviour or a restore of
+a copy taken before the upgrade (the captures are append-only; the tag never steps back).
