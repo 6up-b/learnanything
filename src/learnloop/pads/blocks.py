@@ -185,9 +185,10 @@ class SetTableCell(_Op):
     """The learner's own cell of a compare table (a ``› you`` column), patched onto the stored table. Every other cell
     stays the server's: a client's copy of the table may be the veiled view of an open check, and writing that copy
     back would store the veil over the source quotes. No expected head: the patch touches only this cell, so a newer
-    head elsewhere in the table is kept, not overwritten. ``expected_body_md`` is the cell as the client last read it:
-    when another window has written the same cell since, the newer words stay and these land beside them
-    (``keep_both``, a block of their own after the table, as a stale edit's do), or the op is a conflict."""
+    head elsewhere in the table is kept, not overwritten. ``expected_body_md`` is the cell as the client read it when
+    the learner began typing: when another window has written the same cell since, nothing is stored and the op is a
+    conflict carrying the cell's current words, so the client keeps these in its editor beside them and a later save
+    names those as its base. Without it the write is last-writer-wins, as before the base was sent."""
 
     op: Literal["set_table_cell"]
     block_id: str = Field(min_length=1)
@@ -196,7 +197,6 @@ class SetTableCell(_Op):
     body_md: str
     version_id: str | None = None
     expected_body_md: str | None = None
-    keep_both: KeepBoth | None = None
 
 
 PadOp = Annotated[
@@ -547,40 +547,16 @@ def _set_table_cell(connection: Any, pad_id: str, client_id: str, op: SetTableCe
     cells = row.setdefault("cells", {})
     standing = str((cells.get(op.col_id) or {}).get("body_md") or "")
     if op.expected_body_md is not None and standing != op.expected_body_md and standing != op.body_md:
-        if op.keep_both is None:
-            raise OpConflict({"block_id": op.block_id, "head_version_id": head["version_id"], "row_id": op.row_id,
-                              "col_id": op.col_id})
-        return _keep_cell_beside(connection, pad_id, client_id, op, head, now, heads)
+        # Written in another window since this edit began: storing these words would overwrite words the learner never
+        # saw here. The learner column is never veiled, so its current words may go back with the conflict.
+        raise OpConflict({"block_id": op.block_id, "head_version_id": head["version_id"], "row_id": op.row_id,
+                          "col_id": op.col_id, "body_md": standing})
     cells[op.col_id] = {**(cells.get(op.col_id) or {}), "body_md": op.body_md}
     version_id = _version_id(connection, op.version_id)
     store.insert_version(connection, _successor(head, version_id, client_id, now, payload=payload))
     heads[op.block_id] = version_id
     store.touch_pad(connection, pad_id, now)
     return {"head_version_id": version_id}
-
-
-def _keep_cell_beside(connection: Any, pad_id: str, client_id: str, op: SetTableCell, head: dict[str, Any], now: str,
-                      heads: dict[str, str]) -> dict[str, Any]:
-    """A cell typed over words another window wrote since: the table keeps those, and these become a block of their
-    own right after it, marked with the cell they were meant for."""
-
-    keep = op.keep_both
-    assert keep is not None
-    if reads.head(connection, keep.block_id) is not None:
-        raise OpRefused("block_exists", "This line already exists. Check the pad before trying again.")
-    version_id = _version_id(connection, keep.version_id)
-    store.insert_version(connection, {
-        "version_id": version_id, "block_id": keep.block_id, "supersedes_id": None, "pad_id": pad_id,
-        "position_key": _key_after(connection, pad_id, head), "day": head["day"], "kind": "text",
-        "body_md": op.body_md, "provenance": "learner", "tombstone": False, "client_id": client_id, "created_at": now,
-        "payload": {"conflict": {"of_block_id": op.block_id, "row_id": op.row_id, "col_id": op.col_id,
-                                 "expected_body_md": op.expected_body_md, "server_head_version_id": head["version_id"],
-                                 "label": keep.label, "at": now}},
-    })
-    heads[keep.block_id] = version_id
-    store.touch_pad(connection, pad_id, now)
-    return {"head_version_id": head["version_id"],
-            "kept_both": {"block_id": keep.block_id, "head_version_id": version_id}}
 
 
 def _apply_anchor_or_ink_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str,

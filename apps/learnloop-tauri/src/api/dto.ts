@@ -10944,10 +10944,10 @@ export type PadOpDto =
       versionId?: string }
   // The learner's own cell of a comparison table, patched onto the stored table: the client's copy may be a check's
   // veiled view, so the whole table is never sent back.
-  // `expectedBodyMd`: the cell as this client last read it. Written meanwhile in another window, the newer words stay
-  // and these land beside them (`keepBoth`), never over them.
+  // `expectedBodyMd`: the cell as it read when the learner began typing. Written meanwhile in another window, nothing
+  // is stored: the result is a conflict whose `current.body_md` holds the newer words, never an overwrite of them.
   | { op: "set_table_cell"; blockId: string; rowId: string; colId: string; bodyMd: string; versionId?: string;
-      expectedBodyMd?: string; keepBoth?: { blockId: string; versionId?: string; label?: string } };
+      expectedBodyMd?: string };
 
 export interface PadApplyInput { clientId: string; seq: number; padId: string; ops: PadOpDto[] }
 export interface PadApplyDto {

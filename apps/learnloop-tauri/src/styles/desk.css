@@ -891,6 +891,9 @@
 .desk-pads .wb3-ct-veil { color: var(--desk-ink3); font: 10.5px var(--desk-mono); }
 .desk-pads .wb3-ct-cell-you { background: #fff8ec; }
 .desk-pads .wb3-ct-you-input { width: 100%; box-sizing: border-box; min-height: 2.6em; resize: vertical; border: 0; background: transparent; color: #2a2825; font: 14px/1.5 var(--desk-book); }
+.desk-pads .wb3-ct-conflict { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--desk-rule); color: var(--desk-amber-ink); font: 11px/1.4 var(--desk-mono); }
+.desk-pads .wb3-ct-conflict p { margin: 0 0 2px; }
+.desk-pads .wb3-ct-theirs { color: #3b3832; font: 13px/1.5 var(--desk-book); white-space: pre-wrap; }
 .desk-pads .wb3-ct-actions { display: flex; gap: 12px; margin-top: 4px; font: 10.5px var(--desk-mono); }
 .desk-pads .wb3-ct-add-book, .desk-pads .wb3-ct-add-point { color: var(--desk-amber-ink); }
 .desk-pads .wb3-ct-inline-form { display: inline-flex; gap: 4px; }

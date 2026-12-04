@@ -126,25 +126,6 @@ function keepBoth(pads: Pads, padId: string, state: PadState, op: Extract<PadOpD
   return replace(pads, padId, withBlock(state, kept));
 }
 
-function keepCellBeside(pads: Pads, padId: string, state: PadState, op: Extract<PadOpDto, { op: "set_table_cell" }>, table: PadBlockDto, now: string): Pads {
-  const keep = op.keepBoth as NonNullable<typeof op.keepBoth>;
-  if (state.blocks.some((block) => block.blockId === keep.blockId)) throw new PadOpRefusal("block_exists", "This line may already be in the pad. Check the pad before trying again.");
-  const kept: PadBlockDto = {
-    blockId: keep.blockId,
-    headVersionId: keep.versionId ?? `${keep.blockId}~${now}`,
-    kind: "text",
-    bodyMd: op.bodyMd,
-    payload: { conflict: { of_block_id: op.blockId, row_id: op.rowId, col_id: op.colId, expected_body_md: op.expectedBodyMd ?? null, server_head_version_id: table.headVersionId, label: keep.label ?? "", at: now } },
-    provenance: "learner",
-    positionKey: keyAfter(state.blocks, table.blockId),
-    day: table.day ?? null,
-    createdAt: now,
-    updatedAt: now,
-    submissions: [],
-  };
-  return replace(pads, padId, withBlock(state, kept));
-}
-
 /** The placeholder a check's veil puts in a comparison table's view (the server's `veil_marks.VEILED_PLACEHOLDER`). */
 export const VEILED_PLACEHOLDER = "veiled during cold check";
 
@@ -277,9 +258,9 @@ export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string)
       if (!target) throw new PadOpRefusal("row_not_found", "This row was removed. Reopen the table.");
       const standing = String(target.cells?.[op.colId]?.body_md ?? "");
       if (op.expectedBodyMd !== undefined && standing !== op.expectedBodyMd && standing !== op.bodyMd) {
-        // Another window wrote this cell since these words were typed: its words stay, these land beside the table.
-        if (!op.keepBoth) throw new PadOpConflict({ block_id: op.blockId, head_version_id: block.headVersionId, row_id: op.rowId, col_id: op.colId });
-        return keepCellBeside(pads, padId, state, op, block, now);
+        // Another window wrote this cell since the edit began: nothing is stored (as on the server), and the conflict
+        // carries the newer words for the editor to show beside the learner's.
+        throw new PadOpConflict({ block_id: op.blockId, head_version_id: block.headVersionId, row_id: op.rowId, col_id: op.colId, body_md: standing });
       }
       // Only the learner's cell changes here, as on the server; the rest of the copy stays what was shown.
       const rows = (table.rows ?? []).map((row) => (row.row_id === op.rowId

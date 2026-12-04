@@ -748,3 +748,73 @@ describe("a comparison table read under a check's veil", () => {
     expect(toasts.some((text) => /hidden during this check/.test(text))).toBe(false);
   });
 });
+
+describe("one table cell written in two windows", () => {
+  const seed = (server: FixtureDeskServer, you: string) => server.applyPad({ clientId: "seed", seq: 1, padId: "fx_pad_running", ops: [{
+    op: "insert_block", blockId: "ct1", versionId: "ct1_v1", kind: "compare_table", provenance: "learner", positionKey: "z9", bodyMd: "VI",
+    payload: { columns: [{ col_id: "src_1", kind: "source", extraction_id: "ext_bishop", title: "Bishop" }, { col_id: "you", kind: "learner", title: "you" }],
+      rows: [{ row_id: "r1", prompt: "Factorization", prompt_provenance: "learner", cells: { src_1: { quote: "Q", summary: "S", span_id: "s10" }, you: { body_md: you } } }] },
+  }] });
+  const storedCell = (server: FixtureDeskServer) => {
+    const table = server.pads.fx_pad_running.blocks.find((each) => each.blockId === "ct1");
+    return (table?.payload as { rows: { cells: Record<string, { body_md?: string }> }[] }).rows[0].cells.you.body_md;
+  };
+  const otherWindowWrites = (server: FixtureDeskServer, words: string, base: string) => server.applyPad({ clientId: "other", seq: 1,
+    padId: "fx_pad_running", ops: [{ op: "set_table_cell", blockId: "ct1", rowId: "r1", colId: "you", bodyMd: words, expectedBodyMd: base }] });
+  const mine = (server: FixtureDeskServer) => server.padBatches.filter((batch) => batch.clientId === "me").flatMap((batch) => batch.ops as PadOpDto[])
+    .filter((op) => op.op === "set_table_cell");
+  const SENTENCE = "This cell changed in another window. Yours is kept here until you save again.";
+
+  it("a read arriving while typing and a second blur never overwrite the other window: the words stay in the editor", async () => {
+    const server = new FixtureDeskServer();
+    seed(server, "seen");
+    const { flush, store } = mount({ server, padIds: ["fx_pad_running"] });
+    await flush();
+    const youBox = await screen.findByLabelText("Your synthesis for Factorization") as HTMLTextAreaElement;
+
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "B's words" } });
+    otherWindowWrites(server, "A's words", "seen");
+    // The pad is read again while B types: the editor keeps B's words, and the edit's base stays "seen".
+    await act(async () => {
+      await store.refreshPad("fx_pad_running");
+    });
+    expect(youBox.value).toBe("B's words");
+    fireEvent.blur(youBox);
+    fireEvent.blur(youBox);
+    await flush();
+
+    await waitFor(() => expect(screen.getByText(SENTENCE)).toBeTruthy());
+    // The copy read meanwhile already holds A's words, so the write names "seen" and is refused before it is sent.
+    expect(mine(server)).toEqual([]);
+    expect(storedCell(server)).toBe("A's words");
+    expect(youBox.value).toBe("B's words");
+    expect(screen.getByLabelText("The other window's words").textContent).toBe("A's words");
+    // No block of B's words beside the table: they are only in B's editor until B saves again.
+    expect(server.pads.fx_pad_running.blocks.filter((each) => each.bodyMd.includes("B's words"))).toEqual([]);
+  });
+
+  it("a save after the other window's words were shown names them as its base and lands; nothing typed is lost", async () => {
+    const server = new FixtureDeskServer();
+    seed(server, "seen");
+    const { flush } = mount({ server, padIds: ["fx_pad_running"] });
+    await flush();
+    const youBox = await screen.findByLabelText("Your synthesis for Factorization") as HTMLTextAreaElement;
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "B's words" } });
+    otherWindowWrites(server, "A's words", "seen");
+    fireEvent.blur(youBox);
+    await flush();
+    await waitFor(() => expect(screen.getByText(SENTENCE)).toBeTruthy());
+
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "B's words, and A's point" } });
+    fireEvent.blur(youBox);
+    await flush();
+
+    await waitFor(() => expect(storedCell(server)).toBe("B's words, and A's point"));
+    expect(mine(server).map((op) => (op as { expectedBodyMd?: string }).expectedBodyMd)).toEqual(["seen", "A's words"]);
+    await waitFor(() => expect(screen.queryByText(SENTENCE)).toBeNull());
+    expect(youBox.value).toBe("B's words, and A's point");
+  });
+});

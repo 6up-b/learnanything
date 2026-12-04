@@ -224,31 +224,48 @@ def _pad_blocks(repository) -> list[dict[str, Any]]:
         return [block for block in pad_reads.heads(connection, PAD) if not block["tombstone"]]
 
 
-def test_two_windows_writing_one_cell_keep_both_and_other_cells_merge(tmp_path):
+def _versions(repository) -> list[tuple]:
+    with repository.connection() as connection:
+        return [tuple(row) for row in connection.execute(
+            "SELECT version_id, block_id, supersedes_id, body_md, payload_json FROM pad_block_versions ORDER BY version_id")]
+
+
+def _cell(block_row: str, body_md: str, expected: str | None) -> dict[str, Any]:
+    op = {"op": "set_table_cell", "block_id": "ct1", "row_id": block_row, "col_id": "you", "body_md": body_md}
+    return op if expected is None else {**op, "expected_body_md": expected}
+
+
+def test_two_windows_writing_one_cell_the_later_is_refused_with_the_newer_words_and_nothing_is_stored(tmp_path):
     _ctx, repository, batches = _table_with_batches(tmp_path)
     seen = "Both assume independence."
+    batches.pad(PAD, _cell("r1", "Window A: both factorize.", seen))
+    before = _versions(repository)
 
-    first = batches.pad(PAD, {"op": "set_table_cell", "block_id": "ct1", "row_id": "r1", "col_id": "you",
-                              "body_md": "Window A: both factorize.", "expected_body_md": seen})
-    second = batches.pad(PAD, {"op": "set_table_cell", "block_id": "ct1", "row_id": "r1", "col_id": "you",
-                               "body_md": "Window B: both drop covariance.", "expected_body_md": seen,
-                               "keep_both": {"block_id": "kept_b", "label": "your words, written over an older version"}})
+    stale = batches.pad(PAD, _cell("r1", "Window B: both drop covariance.", seen))
+
+    # Nothing stored, no block made beside the table: B's words stay in B's editor, and the reply says what A wrote.
+    assert stale["results"][0]["status"] == "conflict"
+    assert stale["results"][0]["current"]["body_md"] == "Window A: both factorize."
+    assert _versions(repository) == before
+    assert [block["block_id"] for block in _pad_blocks(repository)] == ["ct1"]
+    # B saves again after seeing A's words: that save names them as its base and lands.
+    again = batches.pad(PAD, _cell("r1", "Window B: both drop covariance.", "Window A: both factorize."))
+    assert again["results"][0]["status"] == "ok"
+    assert _stored_cells(repository)["you"]["body_md"] == "Window B: both drop covariance."
+
+
+def test_two_windows_writing_different_cells_both_land(tmp_path):
+    _ctx, repository, batches = _table_with_batches(tmp_path)
+    head = _pad_blocks(repository)[0]["version_id"]
+    ct.add_row(repository, pad_id=PAD, block_id="ct1", expected_head=head, prompt="Covariance",
+               prompt_provenance="learner", row_id="r2")
+
+    first = batches.pad(PAD, _cell("r1", "Window A on factorization.", "Both assume independence."))
+    second = batches.pad(PAD, _cell("r2", "Window B on covariance.", ""))
 
     assert first["results"][0]["status"] == "ok" and second["results"][0]["status"] == "ok"
-    # A's words stay in the cell; B's stand beside the table, marked with the cell they were meant for.
-    assert _stored_cells(repository)["you"]["body_md"] == "Window A: both factorize."
-    kept = next(block for block in _pad_blocks(repository) if block["block_id"] == "kept_b")
-    assert kept["body_md"] == "Window B: both drop covariance."
-    assert kept["payload"]["conflict"]["of_block_id"] == "ct1" and kept["payload"]["conflict"]["col_id"] == "you"
+    with repository.connection() as connection:
+        from learnloop.db.stores import pad_reads
 
-
-def test_a_stale_write_of_one_cell_without_keep_both_is_a_conflict_not_an_overwrite(tmp_path):
-    _ctx, repository, batches = _table_with_batches(tmp_path)
-    batches.pad(PAD, {"op": "set_table_cell", "block_id": "ct1", "row_id": "r1", "col_id": "you",
-                      "body_md": "Window A.", "expected_body_md": "Both assume independence."})
-
-    stale = batches.pad(PAD, {"op": "set_table_cell", "block_id": "ct1", "row_id": "r1", "col_id": "you",
-                              "body_md": "Window B.", "expected_body_md": "Both assume independence."})
-
-    assert stale["results"][0]["status"] != "ok"
-    assert _stored_cells(repository)["you"]["body_md"] == "Window A."
+        rows = {row["row_id"]: row["cells"]["you"]["body_md"] for row in pad_reads.head(connection, "ct1")["payload"]["rows"]}
+    assert rows == {"r1": "Window A on factorization.", "r2": "Window B on covariance."}

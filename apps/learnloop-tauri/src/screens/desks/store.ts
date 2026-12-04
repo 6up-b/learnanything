@@ -45,11 +45,6 @@ function keptBothRedirects(batch: { pad?: { ops: PadOpDto[] } }, results: WriteO
   return redirects;
 }
 
-/** How many writes' words the server kept beside newer ones (an edit's or a table cell's). */
-function keptBothCount(results: WriteOpResultDto[]): number {
-  return results.filter((result) => result.status === "ok" && result.keptBoth).length;
-}
-
 /** The mark on words kept beside newer ones (what the learner reads on the block). */
 function keptLabel(now: string): string {
   const at = new Date(now);
@@ -159,7 +154,7 @@ export class DeskStore {
   commitPad(padId: string, ops: PadOpDto[], now: string = new Date().toISOString()): PadOpRefusal | null {
     // Every edit says what to do if its head has moved on elsewhere: keep the newer words and land these as their
     // own block (the server's conflict policy), never overwrite them.
-    ops = ops.map((op) => ((op.op === "edit_block" || op.op === "set_table_cell") && !op.keepBoth
+    ops = ops.map((op) => (op.op === "edit_block" && !op.keepBoth
       ? { ...op, keepBoth: { blockId: this.mintKept(), ...(op.versionId ? { versionId: `${op.versionId}.kb` } : {}), label: keptLabel(now) } }
       : op));
     let pads = this.pads;
@@ -318,7 +313,7 @@ export class DeskStore {
       // remove, move or lift of a block changed elsewhere) is dropped and said, never retried onto the newer
       // words. Edits do not conflict: their words are kept beside the newer ones (keepBoth).
       const redirects = keptBothRedirects(outcome.batch, outcome.reply.results);
-      const kept = keptBothCount(outcome.reply.results);
+      const kept = redirects.size;
       const dropped = outcome.reply.results.filter((result) => result.status !== "ok").length;
       await this.reconcile((lost) => this.notify({ kind: "conflict", dropped, lost }), false, null, redirects);
       if (kept) this.notify({ kind: "kept-both", count: kept });
@@ -326,7 +321,7 @@ export class DeskStore {
       // The edits' words landed beside the newer ones: read the pad again, and rebase what was typed on top.
       const redirects = keptBothRedirects(outcome.batch, outcome.reply.results);
       // Counted now: the rebase below adds the queued edits it moves into the kept blocks.
-      const kept = keptBothCount(outcome.reply.results);
+      const kept = redirects.size;
       await this.reconcile((lost) => (lost > 0 ? this.notify({ kind: "conflict", dropped: 0, lost }) : undefined), false, null, redirects);
       this.notify({ kind: "kept-both", count: kept });
     } else if (outcome.kind === "rejected") {

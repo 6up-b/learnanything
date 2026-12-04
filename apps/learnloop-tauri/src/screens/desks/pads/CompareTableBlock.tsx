@@ -1,6 +1,6 @@
 // Living compare_table pad block (WB3 WC1, spec §4.1): gutter `⇄`, source columns with verbatim `§` quote,
 // 1-line summary, per-cell `↻` refresh, cold-check veil, editable `› you` synthesis column, and `+ book` / `+ point`.
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export interface CompareTableColumn {
   col_id: string;
@@ -38,13 +38,27 @@ export interface CompareTablePayload {
   rows: CompareTableRow[];
 }
 
+/** What became of one save of a `› you` cell: stored; refused because another window wrote the cell since the edit
+ *  began (`current`: its words now); or still waiting to reach the server. */
+export type CellSaveOutcome = { status: "saved" } | { status: "conflict"; current: string } | { status: "unsaved" };
+
+/** One `› you` cell being edited: the learner's words, the cell's words when the edit began (the base the save
+ *  names; a later render never replaces it), and, after a refused save, the other window's words shown beside. */
+interface CellEdit {
+  draft: string;
+  base: string;
+  theirs?: string;
+  saving?: boolean;
+}
+
 export interface CompareTableBlockProps {
   blockId: string;
   payload: CompareTablePayload;
   editable?: boolean;
   veiled?: boolean;
-  /** `expectedBodyMd`: the cell's words as shown when the edit began (another window may have written it since). */
-  onEditYouCell?: (rowId: string, colId: string, bodyMd: string, expectedBodyMd: string) => void;
+  /** `expectedBodyMd`: the cell's words when the edit began (another window may have written it since). The learner's
+   *  words stay in the editor until the outcome says they were stored. */
+  onEditYouCell?: (rowId: string, colId: string, bodyMd: string, expectedBodyMd: string) => Promise<CellSaveOutcome> | void;
   onAddSource?: (title: string) => void;
   onAddRow?: (prompt: string) => void;
   onRefreshCell?: (rowId: string, colId: string) => void;
@@ -64,13 +78,48 @@ export function CompareTableBlock({
 }: CompareTableBlockProps) {
   const columns = Array.isArray(payload?.columns) ? payload.columns : [];
   const rows = Array.isArray(payload?.rows) ? payload.rows : [];
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [edits, setEdits] = useState<Record<string, CellEdit>>({});
+  const editsRef = useRef(edits);
+  editsRef.current = edits;
   const [addingPoint, setAddingPoint] = useState(false);
   const [pointDraft, setPointDraft] = useState("");
   const [addingBook, setAddingBook] = useState(false);
   const [bookDraft, setBookDraft] = useState("");
 
   const cellKey = (rowId: string, colId: string) => `${rowId}:${colId}`;
+
+  const settle = (key: string, saved: string, outcome: CellSaveOutcome) => {
+    setEdits((prev) => {
+      const edit = prev[key];
+      if (!edit) return prev;
+      if (outcome.status === "conflict") return { ...prev, [key]: { draft: edit.draft, base: outcome.current, theirs: outcome.current } };
+      if (outcome.status === "unsaved") return { ...prev, [key]: { ...edit, saving: false } };
+      // Stored: words typed while it was on its way are a new edit on top of what was stored.
+      if (edit.draft === saved) {
+        const { [key]: _done, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [key]: { draft: edit.draft, base: saved } };
+    });
+  };
+
+  const save = (rowId: string, colId: string) => {
+    const key = cellKey(rowId, colId);
+    const edit = editsRef.current[key];
+    // One save at a time: a second blur while one is on its way would name the same base again.
+    if (!edit || edit.saving) return;
+    if (edit.draft === edit.base) {
+      setEdits(({ [key]: _same, ...rest }) => rest);
+      return;
+    }
+    const outcome = onEditYouCell?.(rowId, colId, edit.draft, edit.base);
+    if (!outcome) {
+      setEdits(({ [key]: _sent, ...rest }) => rest);
+      return;
+    }
+    setEdits((prev) => ({ ...prev, [key]: { ...edit, saving: true } }));
+    void outcome.then((result) => settle(key, edit.draft, result), () => settle(key, edit.draft, { status: "unsaved" }));
+  };
 
   const submitPoint = () => {
     const trimmed = pointDraft.trim();
@@ -117,28 +166,34 @@ export function CompareTableBlock({
                   const cell = row.cells?.[col.col_id] ?? {};
                   if (col.kind === "learner") {
                     const key = cellKey(row.row_id, col.col_id);
-                    const value = drafts[key] ?? cell.body_md ?? "";
+                    const shown = cell.body_md ?? "";
+                    const edit = edits[key];
                     return (
                       <td key={col.col_id} className="wb3-ct-cell-you" data-emits="yes">
                         <textarea
                           className="wb3-ct-you-input"
                           data-desk-typing=""
                           aria-label={`Your synthesis for ${row.prompt}`}
-                          value={value}
+                          value={edit ? edit.draft : shown}
                           readOnly={!editable}
                           placeholder="› your synthesis…"
                           rows={2}
+                          onFocus={() => {
+                            // The base is the cell as the edit begins; a read arriving while typing never moves it.
+                            setEdits((prev) => (prev[key] ? prev : { ...prev, [key]: { draft: shown, base: shown } }));
+                          }}
                           onChange={(event) => {
                             const next = event.target.value;
-                            setDrafts((prev) => ({ ...prev, [key]: next }));
+                            setEdits((prev) => ({ ...prev, [key]: { ...(prev[key] ?? { base: shown }), draft: next } }));
                           }}
-                          onBlur={() => {
-                            const committed = drafts[key];
-                            if (committed !== undefined && committed !== (cell.body_md ?? "")) {
-                              onEditYouCell?.(row.row_id, col.col_id, committed, cell.body_md ?? "");
-                            }
-                          }}
+                          onBlur={() => save(row.row_id, col.col_id)}
                         />
+                        {edit?.theirs !== undefined ? (
+                          <div className="wb3-ct-conflict" role="status">
+                            <p>This cell changed in another window. Yours is kept here until you save again.</p>
+                            <div className="wb3-ct-theirs" aria-label="The other window's words">{edit.theirs || "(empty)"}</div>
+                          </div>
+                        ) : null}
                       </td>
                     );
                   }

@@ -175,18 +175,18 @@ describe("one cell written in two windows", () => {
     } }, "2026-12-04T00:00:00Z");
   const cells = (pads: Pads) => (pads.p.blocks.find((block) => block.blockId === "ct")?.payload as { rows: { cells: Record<string, { body_md?: string }> }[] }).rows[0].cells;
 
-  it("keeps the newer words in the cell and lands the stale ones beside the table", () => {
-    const pads = applyPadOp(table("window A"), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you", bodyMd: "window B",
-      expectedBodyMd: "", keepBoth: { blockId: "kb", versionId: "kb_v", label: "your words, written over an older version" } }, "2026-12-04T00:01:00Z");
-    expect(cells(pads).you.body_md).toBe("window A");
-    const kept = pads.p.blocks.find((block) => block.blockId === "kb");
-    expect(kept?.bodyMd).toBe("window B");
-    expect((kept?.payload as { conflict: { of_block_id: string; col_id: string } }).conflict).toMatchObject({ of_block_id: "ct", col_id: "you" });
-  });
-
-  it("without keepBoth a stale cell is a conflict, never an overwrite; another cell merges", () => {
-    expect(() => applyPadOp(table("window A"), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you", bodyMd: "window B", expectedBodyMd: "" },
-      "2026-12-04T00:01:00Z")).toThrow(PadOpConflict);
+  it("a stale cell is a conflict carrying the newer words, never an overwrite and never a block beside; another cell merges", () => {
+    const before = table("window A");
+    let conflict: unknown = null;
+    try {
+      applyPadOp(before, "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you", bodyMd: "window B", expectedBodyMd: "" }, "2026-12-04T00:01:00Z");
+    } catch (error) {
+      conflict = error;
+    }
+    expect(conflict).toBeInstanceOf(PadOpConflict);
+    expect((conflict as PadOpConflict).current).toMatchObject({ block_id: "ct", col_id: "you", body_md: "window A" });
+    expect(cells(before).you.body_md).toBe("window A");
+    expect(before.p.blocks.map((block) => block.blockId)).toEqual(["ct"]);
     const merged = applyPadOp(table("window A"), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you2", bodyMd: "other cell", expectedBodyMd: "" },
       "2026-12-04T00:01:00Z");
     expect(cells(merged)).toMatchObject({ you: { body_md: "window A" }, you2: { body_md: "other cell" } });

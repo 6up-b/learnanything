@@ -120,17 +120,18 @@ export class FixtureDeskServer {
     const now = new Date().toISOString();
     for (const op of input.ops) {
       try {
-        // An edit (or a table cell) typed over newer words keeps both, as the server does: say where its words went.
-        const keep = (op.op === "edit_block" || op.op === "set_table_cell") ? op.keepBoth : undefined;
-        const keptBefore = keep ? Boolean(this.pads[input.padId]?.blocks.some((block) => block.blockId === keep.blockId)) : false;
+        // An edit typed over a moved head keeps both, as the server does: say where its words went.
+        const before = op.op === "edit_block" && op.keepBoth ? this.pads[input.padId]?.blocks.find((block) => block.blockId === op.blockId) : undefined;
+        const keeps = op.op === "edit_block" && op.keepBoth !== undefined && (!before || before.headVersionId !== op.expectedHead);
         this.pads = applyPadOp(this.pads, input.padId, op, now);
         if ("blockId" in op) {
           const head = Object.values(this.pads).flatMap((pad) => pad.blocks).find((block) => block.blockId === op.blockId);
           if (head) heads.push({ blockId: op.blockId, headVersionId: head.headVersionId });
         }
-        const kept = keep && !keptBefore ? this.pads[input.padId]?.blocks.find((block) => block.blockId === keep.blockId) : undefined;
-        if (keep && kept) results.push({ status: "ok", keptBoth: { blockId: keep.blockId, headVersionId: kept.headVersionId } });
-        else results.push({ status: "ok" });
+        if (keeps && op.op === "edit_block" && op.keepBoth) {
+          const kept = this.pads[input.padId].blocks.find((block) => block.blockId === op.keepBoth?.blockId);
+          results.push({ status: "ok", keptBoth: { blockId: op.keepBoth.blockId, headVersionId: kept?.headVersionId ?? "" } });
+        } else results.push({ status: "ok" });
         if (op.op === "erase_ink") for (const strokeId of op.strokeIds) this.erasedStrokes.add(strokeId);
       } catch (error) {
         if (error instanceof PadOpConflict) results.push({ status: "conflict", current: error.current });
