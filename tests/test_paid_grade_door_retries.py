@@ -95,3 +95,36 @@ def test_a_workbench_retry_after_a_failed_publication_recovers_the_paid_grade(tm
     assert payload["attempt"]["attemptId"]
     assert _grading_calls(grader) == paid
     assert _attempts(paths.sqlite_path) == before + 1
+
+
+def test_a_failed_cli_attempt_names_its_submission_and_resuming_it_records_the_paid_grade(tmp_path, monkeypatch,
+                                                                                         publication_fails_once):
+    """`learnloop attempt` names no submission of its own: at the tag the command makes one, keeps the paid grade
+    under it, and when recording fails says how to resume; the resumed command records that grade."""
+
+    import json
+
+    from typer.testing import CliRunner
+
+    import learnloop.cli as cli_module
+    from learnloop.algorithm_versions import DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG
+    from learnloop.cli.app import app
+    from tests.diagnosis_input_provenance_helpers import ProvenanceFake
+    from tests.split_live_helpers import ReadyRuntime, split_vault
+
+    paths, _vault, _repository = split_vault(tmp_path, version=TAG)
+    client = ProvenanceFake()
+    monkeypatch.setattr(cli_module, "_ready_provider_for_task", lambda *_a, **_k: ("fake", ReadyRuntime(), client))
+    args = ["attempt", "pi_svd_compute_001", "--answer", "A = U Sigma V", "--criterion-points", "setup=0,result=0",
+            "--json", "--no-diagnose", "--vault", str(paths.root)]
+    before = _attempts(paths.sqlite_path)
+    first = CliRunner().invoke(app, args)
+    assert first.exit_code != 0 and "publication interrupted" in str(first.exception)
+    kept = json.loads(first.output)
+    assert kept["status"] == "paid_grade_kept" and kept["submission_id"].startswith("cli:")
+    paid = list(_grading_calls(client))
+    assert paid and _attempts(paths.sqlite_path) == before
+    resumed = CliRunner().invoke(app, [*args, "--submission-id", kept["submission_id"]])
+    assert resumed.exit_code == 0, resumed.output
+    assert _grading_calls(client) == paid
+    assert _attempts(paths.sqlite_path) == before + 1

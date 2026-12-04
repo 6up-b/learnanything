@@ -66,6 +66,7 @@ from learnloop.attempts.attempts import (
 )
 from learnloop.learner.facet_diagnostics import mastery_diagnostic_view
 from learnloop.attempts.grading import (
+    GradingProposal,
     GradingValidationError,
     build_grading_context,
     resolved_rubric,
@@ -505,6 +506,25 @@ def render_transcript_md(state: TeachBackState, item: PracticeItem) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+#: The checkpoint purpose of a teach-back transcript's paid grade.
+TEACH_BACK_GRADE_PURPOSE = "captured_teach_back_grade"
+
+
+def _paid_grade_key(vault: LoadedVault, conversation_id: str | None, transcript_md: str,
+                    asked: list[str]) -> str | None:
+    """The operation a teach-back grade belongs to: the conversation (stable across its finishes) and what is
+    graded (the transcript, the asked criteria). At the capture tag only: below it nothing is kept, as before;
+    a finish without a conversation id has no identity a retry could name."""
+
+    from learnloop.ai.execution import content_key
+    from learnloop.input_capture import enabled
+
+    if not conversation_id or not enabled(vault):
+        return None
+    return f"{TEACH_BACK_GRADE_PURPOSE}:{conversation_id}:" + content_key(
+        {"transcript": transcript_md, "asked": sorted(asked)})
+
+
 def finish_teach_back(
     vault: LoadedVault,
     repository: Repository,
@@ -566,12 +586,15 @@ def finish_teach_back(
         raise TeachBackError(f"No gradable rubric criteria for {item.id}.")
 
     transcript_md = render_transcript_md(state, item)
-    attempt_id = new_ulid()
+    key = _paid_grade_key(vault, conversation_id, transcript_md, asked)
+    paid = repository.model_checkpoint(key) if key else None
+    paid = paid["result"] if paid else None
+    attempt_id = paid["attempt_id"] if paid else new_ulid()
     context = build_grading_context(
         vault, item, attempt_id=attempt_id, learner_answer_md=transcript_md
     )
     context = restrict_grading_context_to_criteria(context, item, rubric, asked_criteria)
-    grading_run_id = repository.insert_agent_run(
+    grading_run_id = paid["grading_run_id"] if paid else repository.insert_agent_run(
         {
             "id": new_ulid(),
             "purpose": "grading",
@@ -583,6 +606,14 @@ def finish_teach_back(
             "status": "running",
         }
     )
+
+    def keep(proposal: GradingProposal) -> None:
+        # Validated and not yet recorded: a failed recording leaves it to the same conversation's retry.
+        if key:
+            repository.save_model_checkpoint(key, purpose=TEACH_BACK_GRADE_PURPOSE, result={
+                "attempt_id": attempt_id, "grading_run_id": grading_run_id,
+                "proposal": proposal.model_dump(mode="json")})
+
     try:
         result, graded_criterion_ids = _grade_and_apply_transcript(
             vault,
@@ -611,14 +642,17 @@ def finish_teach_back(
             grading_source=grading_source,
             grading_run_id=grading_run_id,
             clock=clock,
+            paid=GradingProposal.model_validate(paid["proposal"]) if paid else None,
+            keep=keep,
         )
     except Exception as exc:
         finish_agent_run(
-            repository, grading_run_id, client,
+            repository, grading_run_id, client if not paid else None,
             status="failed", error_message=str(exc), clock=clock,
         )
         raise
-    finish_agent_run(repository, grading_run_id, client, clock=clock)
+    # A resumed grade's run already holds the usage its paid call reported: nothing new to report.
+    finish_agent_run(repository, grading_run_id, client if not paid else None, clock=clock)
     return TeachBackFinishResult(
         attempt=result,
         transcript_md=transcript_md,
@@ -643,14 +677,18 @@ def _grade_and_apply_transcript(
     grading_source: str,
     grading_run_id: str,
     clock: Clock | None,
+    paid: GradingProposal | None = None,
+    keep: Any = None,
 ) -> tuple[AttemptResult, list[str]]:
-    """Request the grade for the restricted context and record the attempt.
+    """Request the grade for the restricted context (or take the one ``paid`` for already) and record the attempt.
 
     Returns the attempt result and the sorted ids of the criteria that were
-    graded (the asked criteria the grader returned evidence for).
+    graded (the asked criteria the grader returned evidence for). ``keep``
+    receives a newly paid proposal once it validates, before the attempt is
+    recorded.
     """
 
-    proposal = request_vault_grading_proposal(vault, client, context)
+    proposal = paid if paid is not None else request_vault_grading_proposal(vault, client, context)
     try:
         validated = validate_codex_grading_proposal(
             proposal,
@@ -661,6 +699,8 @@ def _grade_and_apply_transcript(
         )
     except GradingValidationError as exc:
         raise AttemptValidationError(str(exc)) from exc
+    if paid is None and keep is not None:
+        keep(proposal)
 
     now_iso = utc_now_iso(clock)
     asked_set = set(asked)

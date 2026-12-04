@@ -3386,6 +3386,34 @@ def misconception_gate_backfill(
         f"{summary['skipped_unregistered']} unregistered."
     )
 
+
+def _attempt_submission_id(loaded: Any, given: str | None) -> str | None:
+    """The command's submission: the one being resumed, else (at the capture tag) a new one, which owns the grade
+    the command pays for so a failed recording can be resumed (below the tag nothing is kept to resume)."""
+
+    from learnloop.ids import new_ulid
+    from learnloop.input_capture import enabled
+
+    if given is not None and given.strip():
+        return given.strip()
+    return f"cli:{new_ulid()}" if enabled(loaded) else None
+
+
+def _report_paid_grade(repository: Any, draft: Any, json_output: bool) -> None:
+    """When the command paid for a grade it could not record, say how to record it without paying again."""
+
+    submission = getattr(draft, "submission_id", None)
+    if not submission or repository.model_checkpoint(f"captured-live-grade:{submission}") is None:
+        return
+    message = (f"The grade was paid for and kept. Run the same command with --submission-id {submission} to record "
+               "it without paying again.")
+    if json_output:
+        typer.echo(_dump({"version": 1, "status": "paid_grade_kept", "submission_id": submission,
+                          "message": message}))
+    else:
+        typer.echo(message, err=True)
+
+
 @app.command()
 def attempt(
     practice_item_id: Annotated[str, typer.Argument(help="Practice item id.")],
@@ -3447,6 +3475,16 @@ def attempt(
         typer.Option(
             "--price-per-million", min=0,
             help="USD per million tokens for a metered grading route whose price is unknown (it fails closed).",
+        ),
+    ] = None,
+    submission_id: Annotated[
+        str | None,
+        typer.Option(
+            "--submission-id",
+            help=(
+                "Resume a submission whose grade was paid for but not recorded (the id a failed `attempt` printed): "
+                "the same answer publishes that grade instead of paying again."
+            ),
         ),
     ] = None,
     json_output: Annotated[bool, typer.Option("--json", help="Emit stable JSON.")] = False,
@@ -3567,6 +3605,7 @@ def attempt(
             hints_used=hints_used,
             session_id=session_id,
             declared_stuck=stuck,
+            submission_id=_attempt_submission_id(loaded, submission_id),
         )
         plan = plan_grading_calls(loaded, repository, draft, retimed_tasks=retimed)
         if dry_run:
@@ -3654,11 +3693,15 @@ def attempt(
         _echo_attempt_plan(refusal, json_output)
         raise typer.Exit(code=1)
     except (AttemptValidationError, ValueError) as exc:
+        _report_paid_grade(repository, locals().get("draft"), json_output)
         if json_output:
             typer.echo(_dump({"version": 1, "error": "validation_error", "message": str(exc)}))
         else:
             typer.echo(str(exc), err=True)
         raise typer.Exit(code=1)
+    except Exception:
+        _report_paid_grade(repository, locals().get("draft"), json_output)
+        raise
     run_post_attempt_pipeline(
         loaded,
         repository,

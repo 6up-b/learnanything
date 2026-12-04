@@ -152,17 +152,27 @@ def first_admission(draft, saved):
     return replace(draft, server_hint_fold=replace(fold, submitted_at=saved["admitted_at"]))
 
 
-def restore_run(repository, saved, context, *, sample_count):
-    from learnloop.attempts.blind_grading import BlindGradingProposal
-    from learnloop.attempts.grading_support import BlindGradingRun
-    from learnloop.attempts.stuck import StuckReading
+def _restored_request(repository, saved, context):
+    """The request a paid grade was sent, when it is still this grade's: its capture belongs to the same attempt and
+    request under the same tag, and the request it rendered is the one this context renders now."""
 
     captured = GradeRequest(**saved["captured"])
     with repository.connection() as connection:
         parent = require(connection, captured.capture_id)
     if (parent.owner_kind, parent.owner_id, parent.owner_revision, parent.purpose, parent.algorithm_version) != (
         "grade_request", context.attempt_id, captured.request_id, "grading_request", captured.algorithm_version,
-    ) or captured.request != _prompt(context)[0] or saved["sample_count"] != sample_count:
+    ) or captured.request != _prompt(context)[0]:
+        raise CaptureIntegrityError("paid grading request changed; live repair required")
+    return captured
+
+
+def restore_run(repository, saved, context, *, sample_count):
+    from learnloop.attempts.blind_grading import BlindGradingProposal
+    from learnloop.attempts.grading_support import BlindGradingRun
+    from learnloop.attempts.stuck import StuckReading
+
+    captured = _restored_request(repository, saved, context)
+    if saved["sample_count"] != sample_count:
         raise CaptureIntegrityError("paid grading request changed; live repair required")
     values = dict(saved["run"])
     values["proposal"] = BlindGradingProposal.model_validate(values["proposal"])
@@ -171,6 +181,16 @@ def restore_run(repository, saved, context, *, sample_count):
     if values["stuck_reading"] is not None:
         values["stuck_reading"] = StuckReading.model_validate(values["stuck_reading"])
     return BlindGradingRun(**values), captured
+
+
+def restore_proposal(repository, saved, context):
+    """A non-practice grade's paid proposal (the vault door: teach-back), restored as :func:`restore_run` restores
+    a practice grade's run."""
+
+    from learnloop.attempts.ai_contracts import GradingProposal
+
+    captured = _restored_request(repository, saved, context)
+    return GradingProposal.model_validate(saved["proposal"]), captured
 
 
 def _run_values(run):
@@ -242,4 +262,14 @@ def save_regrade(repository, key, run, captured, *, sample_count):
         return
     repository.save_model_checkpoint(key, purpose="captured_regrade", result={
         "captured": asdict(captured), "run": _run_values(run), "sample_count": sample_count,
+    })
+
+
+def save_regrade_proposal(repository, key, proposal, captured):
+    """The vault door's validated proposal, under the same epoch key as a practice regrade's run."""
+
+    if captured is None:
+        return
+    repository.save_model_checkpoint(key, purpose="captured_regrade", result={
+        "captured": asdict(captured), "proposal": proposal.model_dump(mode="json"),
     })
