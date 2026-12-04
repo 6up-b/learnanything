@@ -37,12 +37,19 @@ below the tag are held when their history cannot be proven (Q1).
   mandatory producer's text with no capture. Only a live repair (a re-diagnosis or a re-reading) replaces one.
 - **EP2**: `input_captures.packet_detail` is the packet's detail row for one model input; its request is `exact` only
   where a kept receipt holds the captured bytes, else `missing`; snapshot export entries are always `missing`.
-- **Paid grades**: a grading door that names its operation keeps the paid answer before it publishes it, so a failed
-  publication is recovered by the same operation's retry instead of paid again: the practice, phone, workbench, TUI and
-  inline-check submits (the submission, compared by its grading inputs only), `learnloop attempt` (a `cli:` submission,
-  resumed with `--submission-id`), both regrade doors (the attempt's grading epoch) and the teach-back finish (its
-  conversation). A response the grade's validation rejects is kept as evidence and frees its operation; the call fails
-  as before the tag. The exam-answer doors keep nothing yet (ledger D8-38).
+- **Paid grades** (`attempts/paid_results.py`, one mechanism for every grading door): a door that names its
+  operation keeps each paid result under that operation and the hash of the complete request it paid for (prompt
+  bytes, output schema, sample count, model route, revision identities), with the first admission's timing. Only a
+  validated result awaiting publication is restored, and only by a retry whose request hashes the same: it publishes
+  the first admission's latency, active time and admission stamp, observed at its first validation (unless an
+  attempt was already observed after that instant, when it is observed at the retry, as before). A changed request
+  never restores the old result (marked superseded) and pays once for its own, kept under its own key. A response
+  the door's validation refuses is kept as evidence and never restored; the call fails as before the tag, and how
+  often a client retries is the client's. The doors: the practice, phone, workbench, TUI and inline-check submits
+  (the submission), `learnloop attempt` (a `cli:` submission, resumed with `--submission-id`), both regrade doors
+  (the attempt's grading epoch), the teach-back finish (its conversation), the teacher's lesson checks and probes
+  (the answer's attempt) and the offline review (its run's answer). The exam-answer doors keep nothing yet (ledger
+  D8-38).
 
 ## The activation
 
@@ -55,11 +62,14 @@ In the activation's one transaction (`_legacy_inputs_then_project`):
 2. every text written before the tag frozen once (`db/stores/legacy_captures.py`): certified only from evidence bound
    to the field it proves, else frozen incomplete with each unproven part labelled and the original row kept
    verbatim. A model write needs exactly one retained root call of its own producer (purpose, the owner its row
-   names, the output field it stored), whose prompt, read as that producer's structure, shows each generated topic
-   in its own title field under a title the topic's certified record wrote and each claimed revision in its own
-   answer's question field; a grading row needs its own evidence rows to pin the contract it claims and no other
-   answer shown; a copy needs every origin certified and its text to be an origin's text or a string of the
-   certifying call's output. Learner text, sources, tutor questions and snapshot diagnoses stay incomplete. Today's
+   names, the output field it stored), whose prompt, read as that producer's structure, shows each topic it names
+   in that topic's own title field under a title the topic's certified record wrote (an authored topic's shown title
+   is bound to no retained revision, so a write naming one stays incomplete), and each claimed contract revision
+   whole in its own answer's one rendered object (the question as presented with the required method's exact
+   instruction, the key, every rubric criterion's id, points and text; a revision with fatal errors, or one whose
+   object does not show a field, is never established); a grading row needs its own evidence rows to pin exactly
+   the contract it claims and no other answer shown; a copy needs every origin certified and its text to be an
+   origin's own stored text. Learner text, sources, tutor questions and snapshot diagnoses stay incomplete. Today's
    titles are never read. An attempt no context-bearing write names gets a `no_context_recorded` inventory row;
 3. the idempotent projection, whose receipt is the committed predicate.
 

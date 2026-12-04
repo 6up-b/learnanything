@@ -1027,8 +1027,9 @@ was fixed; none was refuted.
 
 Two judgments to read: (a) the rejected-grade transition does not retry inside the call (no new count): the
 response is kept under `captured-live-grade-rejected:<request>`, the submission is freed, the call raises
-`AttemptValidationError` as before the tag, and the caller's own retry is the bounded transition, under a new request
-and capture. (b) The CLI names a submission (`cli:<ulid>`) only at the tag; below it nothing is kept, so nothing
+`AttemptValidationError` as before the tag, and the caller's own retry asks again, under a new request and capture.
+Nothing bounds how often a client retries a deterministic domain-invalid grade: each retry pays and is refused, as
+before D8 (corrected in the second review fix round, which adds no limit). (b) The CLI names a submission (`cli:<ulid>`) only at the tag; below it nothing is kept, so nothing
 changes there. `--submission-id` is a compatible addition (`tests/cli_surface.json` unchanged).
 
 ### Certification rules after the round
@@ -1220,3 +1221,100 @@ env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" \
   tests/test_diagnosis_input_provenance.py tests/test_notebook_isolation.py tests/test_diagnosis_journey_golden.py \
   tests/test_grade_application_golden.py tests/test_joint_grading_builder.py
 ```
+
+## Second review fix round (2026-12-04, Opus)
+
+The second adversarial review (`1bcef36762`: do not land; four blockers, one major) found blockers in the same two
+parts as the first. Both parts are redesigned rather than patched again: paid-result recovery is one mechanism for
+every grading door, and historical certification is field-bound or incomplete, rule by rule.
+
+### Paid-result recovery: one mechanism (`attempts/paid_results.py`)
+
+Every finding in this class came from each door having its own checkpoint key, its own comparison and its own idea of
+what publication needs. Now every grading door keeps its paid result through one module:
+
+- **Key**: `paid-result:<door>:<operation>:<request hash>:<paid id>`. The operation is what the door's retry names
+  (a submission, the regrade of one grading epoch, a conversation's finish, a lesson check's attempt, an offline
+  run's answer). The request hash (`paid_results.request_hash`, rendered for grading by `paid_grades.grading_request`)
+  covers the complete request: the prompt bytes (question, answer, rubric texts and points, key, method rules), the
+  output schema, the sample count, the model route and the revision identities (tag, contract). The paid id is minted
+  per paid call, so no two calls ever share a key: there is no `ON CONFLICT DO NOTHING` collision left.
+- **Content**: the result (the run or proposal, and the request capture it was paid under), the ids the door minted
+  for it (`binding`: the attempt, the run), the first admission's evidence (`admission`: latency, active seconds, the
+  admission stamp), and `observed_at`, the instant the door validated it.
+- **States**: `retained` (paid, not yet validated: evidence, not restorable), `validated` (awaiting publication: the
+  only restorable state), `rejected` (the door's validation refused it: evidence), `published` (set in the
+  publication's own transaction, so a committed result is never restored again), `superseded` (a retry found the
+  operation's request changed: evidence, never restored). Transitions compare and swap the stored row.
+- **Restore** (`paid_results.restorable`): for each of the operation's rows, the door renders the request it would
+  send now for that row's binding; a validated row whose hash matches is restored, a row whose request changed is
+  marked superseded and the retry pays once for the new request, kept under its own key. A second interruption then
+  restores the new result.
+- **Publication of a restored result** publishes the first admission's evidence: the attempt's latency, active
+  seconds and admission stamp are the first try's; it is observed at `observed_at` (`paid_results.publication_clock`),
+  the instant an uninterrupted publication would have observed it, with `received_at` set to the retry's instant and
+  the reveal window bounded at the observation, exactly as the ledger's other writers whose `created_at` is not their
+  write time (exam seeding). When an attempt was already observed after `observed_at`, the result is observed at the
+  retry instead: the ledger is ordered by occurrence time, and a grade dated before an attempt already applied would
+  replay before it while live applied it after. The hint fold is refolded in the attempt's transaction, on purpose,
+  as for every submit: that is the one intentional difference from an uninterrupted publication.
+
+What was deleted: the per-door checkpoints and their comparisons. `attempts/input_capture.py` lost
+`_grading_identity`, `_admitted_at`, `live_checkpoint`, `first_admission`, `restored_request`, `_run_values`,
+`_live_key`, `save_run`, `reject_run`, `regrade_key`, `saved_regrade`, `save_regrade`, `save_regrade_proposal`,
+`live_run` and `live_identity`; `attempts/grading_support.py` lost `restore_live`, `restore_run` and
+`restore_proposal`; `tutor/teach_back.py` lost `TEACH_BACK_GRADE_PURPOSE` and `_paid_grade_key`; the regrade's
+epoch key and the CLI's `captured-live-grade:` lookup went with them. `attempts.py`'s two model-graded doors share
+one start (`_start_blind_grading`), 19 lines shorter than before the round. The door adapters
+(`attempts/paid_grades.py`) render a door's request, restore its run or proposal and check that the restored request
+capture belongs to the same attempt and request.
+
+There is no bound on a client retrying a deterministic domain-invalid grade: each retry pays and is refused again, as
+before D8. No hand-set limit is added. (The first round's record called this "the bounded transition"; it is not
+bounded.)
+
+A checkpoint written by an earlier commit of this branch (the review's major: `12448eca08`'s `draft` shape) is out of
+scope: that shape never shipped, and no vault holds one. A checkpoint origin/main's code wrote below the tag (the
+teacher's `lesson_answer_grade:` key) is still read exactly as origin/main reads it, at the tag too; below the tag
+every door keeps exactly what origin/main keeps (nothing, except that key).
+
+#### Doors
+
+| Door | Operation | Tested through the door, published rows asserted |
+|---|---|---|
+| Desktop practice submit (core of every submit) | the submission id | `test_paid_result_recovery.py`: unchanged retry (one paid call; latency, active seconds, `created_at` at the first validation and `received_at` at the retry published); the dating rule when an attempt was observed in between; a rubric criterion's text edited under the same ids (old superseded, one new payment, a second interruption recovers the new result without a third); a refused response then a valid retry (the published request is the retry's) |
+| Phone | the client's submission id | `test_paid_grade_door_retries.py`: the 60 s then 75 s case publishes 60 (and the first active time), one paid call, the first request published |
+| Workbench | the workbench submission | `test_paid_grade_door_retries.py`: one paid call, the first request published |
+| TUI | the practice screen's submission | `test_rejected_grade_retry.py`: a refused grade then the retry's, through the screen; published request is the retry's |
+| CLI `learnloop attempt` | `cli:<ulid>` or `--submission-id` | `test_paid_grade_door_retries.py`: the failed command names its submission; the resumed one pays nothing and publishes the first request |
+| Inline check | the practice handler's submission key | not separately: it is the practice handler's submit (the phone's test drives the same handler) |
+| Teacher lesson check (and probe) | the answer's attempt | `test_paid_result_recovery.py`: the same check answered again pays nothing; a rubric edit is a new request (old superseded). Publication is marked in `record_answered_check`'s and the probe's transactions; the lesson service's publication itself is not driven here |
+| Regrade, blind (practice door) | attempt, purpose, grading epoch | `test_paid_result_recovery.py`: two interrupted publications across a rubric edit, the third recovers the new grade without a third payment, its evidence dated at its first validation; `test_regrade_paid_recovery.py` |
+| Regrade, non-blind (vault door: teach-back) | the same | `test_teach_back_paid_grade_recovery.py`: one paid call, new evidence published, the row published |
+| Teach-back finish | the conversation id | `test_teach_back_paid_grade_recovery.py`: unchanged retry publishes the first finish's latency; edited criterion texts under the same ids never record the old grade, pay once, and a second failed recording recovers the new one |
+| Offline review | the run's purpose and answer | `test_paid_result_recovery.py`: the grade row's write fails, the rerun restores the kept grade without paying and marks it published |
+| Exam answer (CLI, sidecar), sidecar submit without a submission id | none | as recorded (D8-38): nothing kept, as before D8 |
+
+### Historical certification: field-bound or incomplete
+
+`_shows_revision` now compares every contract-bearing field the contract retains, whole, against the attempt's one
+rendered object; copies are bound to an origin's own stored text only; an authored topic's shown title is bound to
+no retained revision. Every rule, with the proof it requires and the test that fails when the proof is weakened:
+
+| Rule | Field-bound proof it requires | Test that fails when the proof is weakened |
+|---|---|---|
+| Model write: its producing call | exactly one completed root call of the producer's purpose and owner kind, owned by the owner the write's row names, whose stored output field (`analysis_md`, `belief_statement` collapsed, `learning_object_title` stripped) hashes to the row's text; a kept prompt that parses as that producer's structure | `test_legacy_capture_certification.py`: `test_a_missing_partial_or_unbound_payload_leaves_the_write_labelled_incomplete` (missing, withheld, trimmed, two calls, another attempt's call, the text only in another field, snapshot), `test_an_unrelated_retained_output_never_supplies_a_missing_call_s_evidence` |
+| Generated topic's name | the topic's entry in the producer's title field (the diagnosis's neighbourhood entry with its id; the reader's or drafter's single title only when the write names one topic), whose title is the text of one of the topic's certified rows | `test_a_generated_topic_s_name_is_proven_only_in_its_title_field_under_a_certified_title` (renamed, quoted in the answer, the drafter's call missing, the drafter read an answer), `test_a_gap_reading_proves_the_name_only_in_its_context_s_title_field` |
+| Authored topic's name | none exists (vault text keeps no history): incomplete | `test_a_write_naming_an_authored_topic_is_incomplete_whatever_title_its_prompt_shows`; `test_capture_tag_activation.py::test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag` |
+| Contract revision read | the attempt's one rendered object (more than one: incomplete) shows the question as presented (the statement, then the required method's exact instruction, rendered by the vault's own renderer), the key, and every rubric criterion's id, points and text equal to the contract's; a contract with fatal errors (no producer's prompt shows them) or a field the object does not show (the gap reader's and drafter's question alone) is never established | `test_a_contract_revision_is_established_only_by_every_field_it_retains_shown_whole` (another rubric under the same ids, the rubric not shown, another method, the bare question, fatal errors), `test_a_contract_claim_is_certified_only_when_its_attempt_s_question_field_shows_that_revision`, the reader and drafter cases above |
+| Item revision | every item the write read proven by one of its answers' revisions | the same contract tests (`legacy_item_revision_unproven`) |
+| Grading row | its own evidence rows pin exactly the contract it claims (one pin; two pins, a regrade under another revision, establish nothing), for an item the row names, and its grader was shown no other answer | `test_a_grading_row_is_certified_by_its_own_evidence_rows_pin` (pinned elsewhere, pinned twice, history) |
+| C4 history answer | none: incomplete | `test_a_c4_history_answer_is_never_certified_even_with_a_payload` |
+| Copy | every origin certified, and the copy's text hash equal to one origin row's own stored text hash (words elsewhere in a producing call's output are bound to no field the copy came from) | `test_a_copy_is_certified_only_when_its_words_are_a_proven_origin_s_own_text`; `test_capture_copies.py` (the predecessor's materialized causes are now incomplete, `legacy_copy_text_unbound`) |
+| Learner text, sources, tutor questions, snapshot diagnoses | none: incomplete | `test_a_learner_text_and_a_source_are_never_certified_by_origin_or_payload`, the snapshot case above |
+
+On the migration-head fixture the counts are unchanged: 0 historical writes certified, 71 frozen incomplete, 6
+`no_context_recorded` inventory rows. A real predecessor diagnosis (split vault at the predecessor, `ProvenanceFake`)
+is no longer certified: its producing call and its graded revision are proven (question, key and rubric shown whole),
+but it names authored topics, and its materialized causes' words are not its own text. Only its grading row is
+certified.
