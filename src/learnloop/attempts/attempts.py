@@ -2238,11 +2238,14 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    from learnloop.attempts.input_capture import grade_request, live_checkpoint, publish, restore_run, save_run
+    from learnloop.attempts.input_capture import (
+        first_admission, grade_request, live_checkpoint, publish, restore_run, save_run,
+    )
 
     paid = live_checkpoint(vault, repository, draft)
     if paid:
         run, captured = restore_run(repository, paid, blind.context, sample_count=sample_count)
+        draft = first_admission(draft, paid)
     else:
         with grade_request(vault, repository, blind.context, request_id=agent_run_id, clock=clock, rubric=rubric,
                            assessment_contract_version_id=draft.assessment_contract_version_id) as captured:

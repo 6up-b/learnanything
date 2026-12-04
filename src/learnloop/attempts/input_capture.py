@@ -1,7 +1,6 @@
 """A grade request's exact input, bound to the epoch only in publication."""
 
 from contextlib import contextmanager
-import json
 from dataclasses import asdict, dataclass
 
 from learnloop.clock import utc_now_iso
@@ -110,12 +109,22 @@ def publish(repository, captured, *, attempt_id, request_id, clock=None):
     return published.capture_id
 
 
-def _draft_identity(draft):
-    """The draft as the owner of its paid run, in JSON: a callable a door hands in with it (the workbench's held
-    reader) is not part of what was answered, so it is marked, never serialized."""
+def _grading_identity(draft):
+    """What owns a paid grade and what it was graded from: the submission, and the draft's inputs to the grader's
+    request (its item, the answer, the contract it was presented under, the stuck rule). The rest of a door's draft
+    is not graded: a retry of the same submission sends its latency again later, the sidecar stamps the admission
+    again on every try, and the hint fold is refolded in the attempt's transaction, so comparing the whole draft
+    refused every ordinary retry. The rendered request itself is compared again on restore (:func:`restore_run`)."""
 
-    return json.loads(json.dumps(asdict(draft), sort_keys=True,
-                                 default=lambda value: "<callable>" if callable(value) else repr(value)))
+    return {"submission_id": draft.submission_id, "practice_item_id": draft.practice_item_id,
+            "learner_answer_md": draft.learner_answer_md,
+            "assessment_contract_version_id": draft.assessment_contract_version_id,
+            "declared_stuck": bool(draft.declared_stuck)}
+
+
+def _admitted_at(draft):
+    fold = getattr(draft, "server_hint_fold", None)
+    return getattr(fold, "submitted_at", None) if fold is not None else None
 
 
 def live_checkpoint(vault, repository, draft):
@@ -126,9 +135,21 @@ def live_checkpoint(vault, repository, draft):
     if saved is None:
         return None
     saved = saved["result"]
-    if saved["draft"] != _draft_identity(draft) or saved["captured"]["algorithm_version"] != vault.config.algorithms.algorithm_version:
+    if saved["grading"] != _grading_identity(draft) or saved["captured"]["algorithm_version"] != vault.config.algorithms.algorithm_version:
         raise CaptureIntegrityError("paid grading inputs changed; live repair required")
     return saved
+
+
+def first_admission(draft, saved):
+    """The draft a recovered grade publishes: the retry's, with the submission's first admission stamp (the one
+    the paid grade answered) in place of the one this try stamped again."""
+
+    from dataclasses import replace
+
+    fold = getattr(draft, "server_hint_fold", None)
+    if not saved or fold is None or saved.get("admitted_at") is None:
+        return draft
+    return replace(draft, server_hint_fold=replace(fold, submitted_at=saved["admitted_at"]))
 
 
 def restore_run(repository, saved, context, *, sample_count):
@@ -167,8 +188,8 @@ def save_run(repository, draft, run, captured, *, sample_count):
         return
     key = "captured-live-grade:" + (draft.submission_id or captured.request_id)
     repository.save_model_checkpoint(key, purpose="captured_live_grade", result={
-        "draft": _draft_identity(draft), "captured": asdict(captured), "run": _run_values(run),
-        "sample_count": sample_count,
+        "grading": _grading_identity(draft), "admitted_at": _admitted_at(draft), "captured": asdict(captured),
+        "run": _run_values(run), "sample_count": sample_count,
     })
 
 
