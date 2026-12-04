@@ -150,3 +150,25 @@ def test_a_deferral_from_the_phone_with_no_session_holds_the_planned_question(va
     assert planned[0] not in served
     plan = _call(ctx, "get_daily_plan", {"sessionId": session_id})["plan"]
     assert planned[0] not in [item["practiceItemId"] for block in plan["blocks"] for item in block["items"]]
+
+
+def test_a_planned_question_with_a_check_due_later_is_held_for_its_backoff_and_the_check_served_when_due(
+        vault, monkeypatch):
+    # Only a check due now keeps a put-off question in the plan (it is a measurement, and the deferral would have been
+    # refused). A check falling due later today exempted the question too, so Continue served it again at once.
+    from tests.not_right_now_helpers import check_on, later, queue_ids
+
+    _at(monkeypatch, DAY1)
+    ctx = _ctx(vault.root)
+    session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    first = _call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"]["practiceItemId"]
+    check_on(vault.root, first, kind="cold_retry", due=later(DAY1, hours=3), expires=later(DAY1, hours=8))
+
+    _call(ctx, "practice.defer_not_now", {"practiceItemId": first})
+
+    assert _call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})["step"].get("practiceItemId") != first
+    _at(monkeypatch, later(DAY1, hours=4))
+    due = _ctx(vault.root)
+    assert first in queue_ids(due, session_id)
+    served = _call(due, "get_practice_item", {"practiceItemId": first, "sessionId": session_id})
+    assert served["intentCheck"]["kind"] == "cold_followup"

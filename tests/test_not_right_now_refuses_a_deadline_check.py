@@ -279,7 +279,10 @@ def test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit
     call(ctx, "record_self_grade_disclosure", disclosure)
     call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
 
-    key, trace = frozen_self_grade(repository, session_id, "pi_extra_1", "sub_1")
+    from learnloop_sidecar.handlers.sessions import draft_self_grade_disclosure
+
+    frozen = draft_self_grade_disclosure(repository.fetch_session_checkpoint(session_id))
+    key, trace = frozen_self_grade(frozen, "pi_extra_1", "sub_1")
     assert key == "sub_1"
     for words in (trace, "an answer changed after the key was shown"):
         submitted = decide(submit_eligibility_inputs(repository, "pi_extra_1", at=iso(DAY1), learning_object_id="lo_extra",

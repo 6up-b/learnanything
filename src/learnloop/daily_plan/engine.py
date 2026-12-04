@@ -4051,7 +4051,7 @@ def _reconcile_changes(
                 and practice_item_servable(vault, practice_item)
                 and unservable_reason(practice_item) is None
             )
-            displaced = "no_longer_servable" if not servable else put_off.reason(item, deferred, cold_items)
+            displaced = "no_longer_servable" if not servable else put_off.reason(item, deferred)
             if displaced is not None:
                 writes.append((item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": displaced}))
                 item.displaced_at = now

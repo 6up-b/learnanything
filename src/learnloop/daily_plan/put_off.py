@@ -7,7 +7,7 @@ rewritten. The item comes back in a later plan once its backoff ends (serving's 
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Mapping
 from typing import Any
 
 from learnloop.daily_plan.records import ORIGIN_LEARNER_PICK
@@ -17,24 +17,31 @@ PUT_OFF = "learner_deferred"
 
 
 def deferrals(env: Any) -> dict[str, str]:
-    """The items put off with "Not right now" and still in their backoff, with when (none below the tag)."""
+    """The items put off with "Not right now" and still in their backoff, with when (none below the tag), less any
+    that is a cold check due now: that one is a measurement taken cold now, which the deferral would refuse, so the
+    plan keeps it. A cold check due later exempts nothing: the question is displaced for its backoff, and the check is
+    served when it falls due (the follow-up door never holds a cold check behind a deferral)."""
 
     from learnloop.algorithm_versions import not_right_now_on
     from learnloop.scheduling.serving_exclusions import learner_deferrals
+    from learnloop.serve_eligibility import cold_check_due_now
 
     if not not_right_now_on(env.vault.config):
         return {}
+    now = env.now_iso()
     with env.repository.connection() as connection:
-        return learner_deferrals(connection, now_iso=env.now_iso())
+        deferred = learner_deferrals(connection, now_iso=now)
+    return {item_id: at for item_id, at in deferred.items() if not cold_check_due_now(
+        env.repository, practice_item_id=item_id, at=now,
+        learning_object_id=getattr(env.vault.practice_items.get(item_id), "learning_object_id", None))}
 
 
-def reason(item: Any, deferred: Mapping[str, str], cold_items: Collection[str]) -> str | None:
-    """:data:`PUT_OFF` for a planned item the learner put off, else None. A cold check is never put off (the deferral
-    was refused while it was due), and a learner pick made after the deferral is the learner's own choice to take it
-    after all."""
+def reason(item: Any, deferred: Mapping[str, str]) -> str | None:
+    """:data:`PUT_OFF` for a planned item the learner put off, else None. A learner pick made after the deferral is the
+    learner's own choice to take it after all."""
 
     deferred_at = deferred.get(item.practice_item_id)
-    if deferred_at is None or item.practice_item_id in cold_items:
+    if deferred_at is None:
         return None
     return PUT_OFF if item.origin != ORIGIN_LEARNER_PICK or item.planned_at <= deferred_at else None
 

@@ -4,6 +4,7 @@ a module none of their handlers owns."""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import closing
 from datetime import datetime
 from typing import Any
@@ -20,18 +21,16 @@ RANDOMIZED_CHECK = "randomized_check"
 EXAM_ITEM = "exam_item"
 
 
-def frozen_self_grade(repository: Any, session_id: str | None, practice_item_id: str,
+def frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str,
                       submission_id: str | None = None) -> tuple[str | None, str | None]:
-    """The retry key and trace a plain self-grade frozen for this item in this session would submit: the identity its
-    own disclosure rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``). ``(None,
-    None)`` without one, or when ``submission_id`` names another draft."""
+    """The retry key and trace a plain self-grade frozen for this item would submit: the identity its own disclosure
+    rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``). ``disclosure`` is the
+    session checkpoint's frozen self-grade as ``sessions.draft_self_grade_disclosure`` reads it (the caller reads it:
+    the session handlers import this module). ``(None, None)`` without one, for another item, or when
+    ``submission_id`` names another draft."""
 
-    if not session_id:
-        return None, None
     from learnloop.attempts.trace_evidence import compose_learner_trace
-    from learnloop_sidecar.handlers.sessions import draft_self_grade_disclosure
 
-    disclosure = draft_self_grade_disclosure(repository.fetch_session_checkpoint(session_id))
     if disclosure is None or disclosure["practice_item_id"] != practice_item_id or (
             submission_id is not None and disclosure["submission_id"] != submission_id):
         return None, None
@@ -56,19 +55,16 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
     while the answer, submitted, is taken cold. Reads only: the deferral asks it before preparing anything, and again
     inside its transaction."""
 
-    from learnloop.serve_eligibility import COLD_CHECK, COLD_FOLLOWUP_TASK_KINDS, SERVE, FollowupTask, decide, gather
+    from learnloop.serve_eligibility import cold_check_due_now
 
     item = vault.practice_items.get(practice_item_id)
     if item is None:
         return None
-    at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    tasks = [FollowupTask.from_row(row) for row in repository.open_followup_tasks_for_item(practice_item_id)]
-    if any(task.kind in COLD_FOLLOWUP_TASK_KINDS and task.due(at) for task in tasks):
-        decision = decide(gather(repository, practice_item_id=practice_item_id,
-                                 learning_object_id=getattr(item, "learning_object_id", None), at=at,
-                                 submission_id=submission_id, learner_answer_md=learner_answer_md), COLD_CHECK)
-        if decision.verdict == SERVE and decision.task_ids:
-            return COLD_FOLLOWUP
+    if cold_check_due_now(repository, practice_item_id=practice_item_id,
+                          learning_object_id=getattr(item, "learning_object_id", None),
+                          at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), submission_id=submission_id,
+                          learner_answer_md=learner_answer_md):
+        return COLD_FOLLOWUP
     from learnloop.intent.checks import served_check
 
     check = served_check(vault, repository, practice_item_id, now=now)
@@ -89,21 +85,21 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
 
 
 def deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None = None,
-                         session_id: str | None = None, submission_id: str | None = None) -> str | None:
+                         disclosure: Mapping[str, Any] | None = None, submission_id: str | None = None) -> str | None:
     """Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate
     over the vault's state. Inside the deferral's transaction it reads that transaction's state.
 
     None below ``NOT_RIGHT_NOW_ALGORITHM_VERSION``: there every deferral is accepted and recorded, as by the
     predecessor (its row drives the backoff and the third deferral's triage, so refusing one would change what an
-    older vault's records mean). ``session_id`` and ``submission_id`` name the draft being put off, so a frozen
-    self-grade's own disclosure is judged as submit judges it."""
+    older vault's records mean). ``disclosure`` (the session checkpoint's frozen self-grade) and ``submission_id`` name
+    the draft being put off, so its own disclosure is judged as submit judges it (:func:`frozen_self_grade`)."""
 
     from learnloop.followup_serve.identity import is_generated_probe
 
     item = vault.practice_items.get(practice_item_id)
     if item is None or not not_right_now_on(vault.config):
         return None
-    key, trace = frozen_self_grade(repository, session_id, practice_item_id, submission_id)
+    key, trace = frozen_self_grade(disclosure, practice_item_id, submission_id)
     deadline = deadline_check(vault, repository, practice_item_id, now=now or SystemClock().now(),
                               submission_id=key, learner_answer_md=trace)
     generated = is_generated_probe(repository, practice_item_id)
@@ -114,7 +110,7 @@ def deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, 
 
 
 def deferral_view(vault: Any, repository: Any, practice_item_id: str, *,
-                  session_id: str | None = None) -> dict[str, Any]:
+                  disclosure: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own
     refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``),
     ``lets_go`` (the deferral passes the question: the plan skips it and serving holds it, from the tag; below it the
@@ -123,6 +119,6 @@ def deferral_view(vault: Any, repository: Any, practice_item_id: str, *,
     from learnloop.daily_plan.adherence.deferrals import NOT_DEFERRABLE
 
     item = vault.practice_items.get(practice_item_id)
-    refusal = None if item is None else deferral_refusal_now(vault, repository, practice_item_id, session_id=session_id)
+    refusal = None if item is None else deferral_refusal_now(vault, repository, practice_item_id, disclosure=disclosure)
     return {"offered": item is not None and refusal is None, "refusal": refusal,
             "reason": NOT_DEFERRABLE.get(refusal) if refusal else None, "lets_go": not_right_now_on(vault.config)}

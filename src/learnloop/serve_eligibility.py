@@ -886,6 +886,28 @@ def gather(
     )
 
 
+def cold_check_due_now(
+    repository: Any,
+    *,
+    practice_item_id: str,
+    learning_object_id: str | None,
+    at: str,
+    submission_id: str | None = None,
+    learner_answer_md: str | None = None,
+) -> bool:
+    """Is the item a cold follow-up check taken now: a cold task selecting it is due at ``at`` (``not_before``
+    passed, window open) and :func:`decide` administers it cold (an item whose answer was shown or that was practised
+    since is practice). A task due later is not: until then the item is ordinary practice. ``submission_id`` and
+    ``learner_answer_md`` name a draft whose own disclosure is exempt, as at submit. A read."""
+
+    tasks = [FollowupTask.from_row(row) for row in repository.open_followup_tasks_for_item(practice_item_id)]
+    if not any(task.cold and task.due(at) for task in tasks):
+        return False
+    decision = decide(gather(repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id, at=at,
+                             submission_id=submission_id, learner_answer_md=learner_answer_md), COLD_CHECK)
+    return decision.verdict == SERVE and bool(decision.task_ids)
+
+
 def check_once_at_attempt(
     repository: Any,
     *,
@@ -1015,6 +1037,7 @@ __all__ = [
     "attempt_submission",
     "attributable_disclosure_ids",
     "check_once_at_attempt",
+    "cold_check_due_now",
     "cold_task_holds",
     "decide",
     "disclosure_identity",

@@ -38,7 +38,7 @@ from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.deferral_view import deferral_refusal_now
 from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan, todays_planned_items
-from learnloop_sidecar.handlers.sessions import clear_checkpoint, require_owned_session
+from learnloop_sidecar.handlers.sessions import clear_checkpoint, draft_self_grade_disclosure, require_owned_session
 from learnloop_sidecar.registry import method
 
 ADHERENCE_RPCS: tuple[str, ...] = (
@@ -231,7 +231,9 @@ def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dic
     lets_go = not_right_now_on(vault.config)
 
     def refuse_if_not_deferrable() -> None:
-        refusal = deferral_refusal_now(vault, repository, item_id, session_id=params.session_id,
+        disclosure = (draft_self_grade_disclosure(repository.fetch_session_checkpoint(params.session_id))
+                      if params.session_id else None)
+        refusal = deferral_refusal_now(vault, repository, item_id, disclosure=disclosure,
                                        submission_id=params.submission_id)
         if refusal is not None:
             raise SidecarError("not_deferrable", NOT_DEFERRABLE[refusal], details={"reason": refusal})
