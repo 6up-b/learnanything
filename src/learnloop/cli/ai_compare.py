@@ -149,6 +149,8 @@ DIAGNOSIS_TASK = "ai_compare_diagnosis"
 GENERATION_TASK = "ai_compare_generation"
 #: The right side of every comparison judgment: the profile that answered.
 PROFILE_KIND = "ai_profile"
+#: The refusal (``--json`` code, and a call's ``not_run`` reason) for an item an assessment holds.
+HELD_FOR_ASSESSMENT = "held_for_assessment"
 
 
 class CompareRefused(ValueError):
@@ -387,6 +389,17 @@ def check_profiles(vault: LoadedVault, request: CompareRequest) -> list[dict[str
 # -- targets -----------------------------------------------------------------------------
 
 
+def _held_now(repository: Any, store: Any, kind: str, target: str) -> bool:
+    """Whether the item a call would carry (a generation's own item, an attempt's item) is held for an assessment."""
+
+    if kind == "generation":
+        item_id = target
+    else:
+        attempt = store.attempt(target)
+        item_id = attempt.practice_item_id if attempt is not None else None
+    return bool(item_id) and bool(held_items(repository, [item_id]))
+
+
 def _record_for(vault: LoadedVault, repository: Any, attempt_id: str) -> dict[str, Any] | None:
     stored = repository.latest_blind_grade_record(attempt_id)
     if stored is not None:
@@ -415,9 +428,17 @@ def select_targets(vault: LoadedVault, repository: Any, request: CompareRequest,
         return (attempt.practice_item_id in vault.practice_items and attempt.practice_item_id not in held
                 and bool(attempt.learner_answer_md.strip()) and attempt.attempt_type not in _SKIPPED_ATTEMPT_TYPES)
 
+    def refuse_held(attempt_id: str) -> None:
+        if by_id[attempt_id].practice_item_id in held:
+            raise CompareRefused(f"Attempt {attempt_id!r} answers an item held for an assessment (an exam or a "
+                                 "check): its key and rubric stay out of every prompt until the hold ends.",
+                                 code=HELD_FOR_ASSESSMENT)
+
     if request.attempt_ids:
         for attempt_id in request.attempt_ids:
             attempt = by_id.get(attempt_id)
+            if attempt is not None:
+                refuse_held(attempt_id)
             if attempt is None or not gradeable(attempt):
                 raise CompareRefused(f"Attempt {attempt_id!r} is not a gradeable attempt in this vault.",
                                      code="unknown_attempt")
@@ -444,6 +465,7 @@ def select_targets(vault: LoadedVault, repository: Any, request: CompareRequest,
             if request.diagnosis_attempt_id not in by_id:
                 raise CompareRefused(f"Attempt {request.diagnosis_attempt_id!r} is not in this vault.",
                                      code="unknown_attempt")
+            refuse_held(request.diagnosis_attempt_id)
             targets.diagnosis = request.diagnosis_attempt_id
         else:
             for index in range(len(attempts) - 1, 0, -1):
@@ -1007,6 +1029,10 @@ def run_compare(
             tokens = int(planned[(kind, target)]["total_tokens"])  # noqa: B023  called within this iteration, before the loop rebinds it
             output = int(planned[(kind, target)]["output_tokens"])  # noqa: B023  called within this iteration, before the loop rebinds it
             say(f"{name}: {kind} {target}")  # noqa: B023  called within this iteration, before the loop rebinds it
+            if _held_now(repository, store, kind, target):
+                # Asked again at each call, before its admission: the plan chose its targets earlier, and an
+                # exam's reservation or a check's serve may have begun since.
+                return {"parsed": False, "valid": False, "error": f"not_run: {HELD_FOR_ASSESSMENT}"}
             try:
                 # Admitted before anything is sent: the root receipt records the
                 # caps in force (subscription, estimated_only, no physical-request
