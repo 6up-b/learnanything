@@ -117,3 +117,21 @@ Before any product replacement, replay actual cumulative reveal/assistance polic
 ## Results
 
 <!-- Intentionally empty: owner/orchestrator live measurement pending. -->
+
+## Run of 2026-12-04 (orchestrator)
+
+Run live on fresh backup-API copies of the owner's three vaults (upgraded on the copy to `mvp-0.79`, put in rollback
+mode), on the copies' configured `tier1_decider` route, with the owner's authorization of that day recorded in the
+copies' own `learnloop.toml` only. Every collected sample was judged; every quote verified verbatim; no request
+needed its re-ask; the input databases were unchanged. The counts went to the owner and are not tracked.
+
+**Outcome.** No stored reply reached the 0.8 overlap cutoff, so that rule never fired on this history, while the
+Decider judged a substantial minority of the same replies to have given the answer away. At the 0.35 cutoff the two
+agree on most replies and disagree in both directions in roughly equal numbers (paraphrased solutions the count
+misses; shared vocabulary it over-counts). This supports replacing the lexical rule with the Decider's judgment
+(the owner's 2026-11-18 direction); the sample is one learner's history and small.
+
+**Gaps found in the harness:** the public report does not carry the model id, token or cost totals the brief asked
+for (the calls went through the product client, whose receipts are not written because the input copy is never
+written); the counterfactual on priming is descriptive only (most replies are linked to an attempt by time order,
+not by a stored link).
