@@ -401,6 +401,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_snapshot_export_reports_every_entry_missing`
 - [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
   - `test_a_missing_mandatory_capture_is_reported_and_never_reconstructed`
+  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
   - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
   - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
@@ -660,6 +661,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_offline_repair_audit_survives_failed_reread`
   - `test_planted_joint_evaluation_retains_actual_request_capture`
   - `test_unbound_offline_checkpoint_is_reread_and_repair_recorded`
+- [tests/test_paid_grade_door_retries.py](../../../../../tests/test_paid_grade_door_retries.py) — direct import
+  - `test_a_failed_cli_attempt_names_its_submission_and_resuming_it_records_the_paid_grade`
+  - `test_a_phone_retry_after_a_failed_publication_recovers_the_paid_grade`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
   - `test_joint_grades_replay_untouched_beside_blind_unverified_ones`
 - [tests/test_placement_diagnosis_decides.py](../../../../../tests/test_placement_diagnosis_decides.py) — direct import
@@ -784,6 +788,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_successor_is_the_latest_and_keeps_every_predecessor`
 - [tests/test_regrade_paid_recovery.py](../../../../../tests/test_regrade_paid_recovery.py) — direct import
   - `test_a_retried_regrade_reuses_its_paid_run_and_request_capture`
+- [tests/test_rejected_grade_retry.py](../../../../../tests/test_rejected_grade_retry.py) — direct import
+  - `test_a_tui_retry_after_a_rejected_grade_asks_again_under_its_own_capture_and_publishes`
 - [tests/test_required_method_authority.py](../../../../../tests/test_required_method_authority.py) — direct import
   - `test_a_live_answer_its_regrade_and_replay_are_graded_under_the_frozen_field`
 - [tests/test_required_method_grading.py](../../../../../tests/test_required_method_grading.py) — direct import

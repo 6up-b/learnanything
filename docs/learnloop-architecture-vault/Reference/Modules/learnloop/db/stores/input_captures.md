@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/input_captures.py](../../../../../../../src/learnloop/db/stores/input_captures.py) |
-| Source lines | 429 |
+| Source lines | 464 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -68,12 +68,13 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `resolve(connection: Any, capture_id: str, selection: list[str] | None=None) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 140) — Resolve only frozen entries, never current content or grading heads.
 - `resolve_references(connection: Any, capture_id: str | None, selection_json: str | None) -> WriteRecord` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 156)
 - `legacy_for_write(connection: Any, row_id: str) -> Capture | None` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 174)
-- `validate_references(connection: Any) -> None` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 182) — Read-only rebuild/doctor guard: missing successor inputs require a live repair.
-- `integrity_problems(connection: Any, *, at_tag: bool) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 210) — What doctor reports and a rebuild warns of (read-only; nothing here reconstructs a capture): a capture reference that no longer resolves, and, at the tag, a mandatory producer's text recorded without its capture.
-- `payload_report(capture: Capture, payload: str | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 241) — Compare retained receipt bytes; absent/mismatched payloads stay missing.
-- `packet_detail(connection: Any, capture_id: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 250) — What an evidence packet (EP2) reads for one model input: this capture is its detail row, with no second record of the same input.
-- `dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecord, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 283) — Expand legacy edges without replacing an unknown revision by today's head.
-- `pinned_payloads(connection: Any, record: WriteRecord) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 381) — Inventory retained immutable payloads using explicit pins, never a current head.
+- `origin_selections(connection: Any, kind: str, record_id: str) -> list[dict[str, Any]] | None` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 182) — Every frozen record one text speaks through, as selections of whole captures: an at-tag row's own capture and selections, a historical row's activation capture (its labelled uncertainty with it).
+- `validate_references(connection: Any) -> None` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 217) — Read-only rebuild/doctor guard: missing successor inputs require a live repair.
+- `integrity_problems(connection: Any, *, at_tag: bool) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 245) — What doctor reports and a rebuild warns of (read-only; nothing here reconstructs a capture): a capture reference that no longer resolves, and, at the tag, a mandatory producer's text recorded without its capture.
+- `payload_report(capture: Capture, payload: str | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 276) — Compare retained receipt bytes; absent/mismatched payloads stay missing.
+- `packet_detail(connection: Any, capture_id: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 285) — What an evidence packet (EP2) reads for one model input: this capture is its detail row, with no second record of the same input.
+- `dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecord, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 318) — Expand legacy edges without replacing an unknown revision by today's head.
+- `pinned_payloads(connection: Any, record: WriteRecord) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/input_captures.py), line 416) — Inventory retained immutable payloads using explicit pins, never a current head.
 
 ### Module constants
 
@@ -81,7 +82,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `REFERENCE_VERSION` ([src/learnloop/db/stores/input_captures.py](../../../../../../../src/learnloop/db/stores/input_captures.py), line 20)
 - `BASES` ([src/learnloop/db/stores/input_captures.py](../../../../../../../src/learnloop/db/stores/input_captures.py), line 21)
 - `_COLUMNS` ([src/learnloop/db/stores/input_captures.py](../../../../../../../src/learnloop/db/stores/input_captures.py), line 100)
-- `MANDATORY_WRITERS` ([src/learnloop/db/stores/input_captures.py](../../../../../../../src/learnloop/db/stores/input_captures.py), line 201)
+- `MANDATORY_WRITERS` ([src/learnloop/db/stores/input_captures.py](../../../../../../../src/learnloop/db/stores/input_captures.py), line 236)
 
 ## Internal implementation anchors
 
@@ -95,9 +96,9 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `CaptureIntegrityError`, `canonical`, `digest`, `require`; statically calls `CaptureIntegrityError`, `canonical`, `digest`, `require`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `CaptureIntegrityError`
 - [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]] — imports `Capture`, `REFERENCE_VERSION`, `canonical`, `digest`, `insert`, `legacy_for_write`, `resolve_references`; statically calls `canonical`, `digest`, `insert`, `legacy_for_write`, `resolve_references`
-- [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CaptureIntegrityError`, `REFERENCE_VERSION`, `canonical`, `legacy_for_write`, `require`, `resolve_references`; statically calls `canonical`, `legacy_for_write`, `require`, `resolve_references`
+- [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CaptureIntegrityError`, `REFERENCE_VERSION`, `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`; statically calls `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `CaptureIntegrityError`; statically calls `CaptureIntegrityError`
-- [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]] — imports `canonical`, `digest`; statically calls `canonical`, `digest`
+- [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]] — imports `canonical`, `digest`, `origin_selections`, `require`; statically calls `canonical`, `digest`, `origin_selections`, `require`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `CaptureIntegrityError`, `get`; statically calls `CaptureIntegrityError`, `get`
 - [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] — imports `CaptureIntegrityError`, `canonical`, `digest`, `get`, `require`, `resolve_references`; statically calls `CaptureIntegrityError`, `canonical`, `digest`, `get`, `require`, `resolve_references`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `require`; statically calls `require`
@@ -133,6 +134,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/test_capture_copies.py](../../../../../../../tests/test_capture_copies.py) — direct import
+  - `test_a_same_text_version_of_a_historical_cause_carries_the_activation_s_frozen_record`
   - `test_authored_correction_keeps_frozen_facet_inputs`
   - `test_hypothesis_materialization_keeps_original_captures`
   - `test_replay_refuses_previously_unseen_hypothesis_before_raw_writes`
@@ -142,6 +144,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_snapshot_export_reports_every_entry_missing`
   - `test_the_request_is_exact_only_where_a_receipt_kept_its_bytes`
 - [tests/test_capture_tag_activation.py](../../../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
   - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
 - [tests/test_capture_transport.py](../../../../../../../tests/test_capture_transport.py) — direct import

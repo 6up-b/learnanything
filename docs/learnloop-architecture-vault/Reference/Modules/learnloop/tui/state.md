@@ -117,6 +117,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_daily_loop_start_postpone.py](../../../../../../tests/test_daily_loop_start_postpone.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_e2e_tui.py](../../../../../../tests/test_e2e_tui.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_model_call_receipt_owners.py](../../../../../../tests/test_model_call_receipt_owners.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
+- [tests/test_rejected_grade_retry.py](../../../../../../tests/test_rejected_grade_retry.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_serve_eligibility.py](../../../../../../tests/test_serve_eligibility.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_stuck_prompt.py](../../../../../../tests/test_stuck_prompt.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_tui_app.py](../../../../../../tests/test_tui_app.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
@@ -124,7 +125,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_tui_practice.py](../../../../../../tests/test_tui_practice.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_tui_theme.py](../../../../../../tests/test_tui_theme.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 - [tests/test_tui_today.py](../../../../../../tests/test_tui_today.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
-- [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — imports consumer [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]]
 
 ## Modification guidance
 

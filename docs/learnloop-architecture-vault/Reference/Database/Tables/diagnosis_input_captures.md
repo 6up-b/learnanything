@@ -134,8 +134,8 @@ None found by exact static reference scan.
 - `tests/test_offline_grading_capture.py`
 - `tests/test_reader_formative_texts.py`
 - `tests/test_regrade_paid_recovery.py`
+- `tests/test_rejected_grade_retry.py`
 - `tests/test_split_diagnosis_capture.py`
-- `tests/test_workbench_text_gaps.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

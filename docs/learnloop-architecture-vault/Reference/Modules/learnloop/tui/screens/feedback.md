@@ -161,6 +161,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_feedback_shows_an_unverified_criterion_as_not_assessed`
 - [tests/test_provider_resolution_parity.py](../../../../../../../tests/test_provider_resolution_parity.py) — direct import
   - `test_config_matrix_executes_all_six_production_resolution_paths`
+- [tests/test_rejected_grade_retry.py](../../../../../../../tests/test_rejected_grade_retry.py) — direct import
+  - `test_a_tui_retry_after_a_rejected_grade_asks_again_under_its_own_capture_and_publishes`
 - [tests/test_stuck_prompt.py](../../../../../../../tests/test_stuck_prompt.py) — direct import
   - `test_tui_empty_stuck_probe_answer_keeps_feedback_deferred`
   - `test_tui_empty_stuck_submit_shows_the_result_and_the_worked_answer`

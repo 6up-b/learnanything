@@ -1009,6 +1009,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_calibration_sessions.py](../../../../../../tests/test_calibration_sessions.py) — direct import
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
 - [tests/test_canonical_projection_rollout.py](../../../../../../tests/test_canonical_projection_rollout.py) — direct import
+- [tests/test_capture_copies.py](../../../../../../tests/test_capture_copies.py) — direct import
 - [tests/test_capture_desktop.py](../../../../../../tests/test_capture_desktop.py) — direct import
   - `test_desktop_photo_preview_rpc_reads_only_the_capture_original`
   - `test_image_capture_kind_matches_desktop_dto`
@@ -1020,6 +1021,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_capture_originals_race.py](../../../../../../tests/test_capture_originals_race.py) — direct import
   - `test_source_publication_and_capture_purge_share_writer_reservation`
 - [tests/test_capture_tag_activation.py](../../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
   - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
   - `test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag`
@@ -1869,6 +1871,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_event_replay_equivalence_after_full_walk`
 - [tests/test_p2_leakage_suite.py](../../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_p3_journeys.py](../../../../../../tests/test_p3_journeys.py) — direct import
+- [tests/test_paid_grade_door_retries.py](../../../../../../tests/test_paid_grade_door_retries.py) — direct import
 - [tests/test_patch_applier.py](../../../../../../tests/test_patch_applier.py) — direct import
   - `test_accept_cli_all_flag_applies_every_pending_item`
   - `test_accept_cli_applies_and_show_proposal_includes_items`

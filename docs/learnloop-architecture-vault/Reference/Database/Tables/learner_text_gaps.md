@@ -115,6 +115,7 @@ None found by exact static reference scan.
 - `src/learnloop/companion/search.py`
 - `src/learnloop/daily_plan/router_card.py`
 - `src/learnloop/db/stores/learner_gaps.py`
+- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/diagnosis/split/history.py`
 - `src/learnloop/field/signals.py`
 - `src/learnloop/hints/discriminating.py`

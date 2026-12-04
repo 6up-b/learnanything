@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/copy_capture.py](../../../../../../src/learnloop/diagnosis/copy_capture.py) |
-| Source lines | 83 |
+| Source lines | 79 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `owned_copies(guard)` ([source](../../../../../../src/learnloop/diagnosis/copy_capture.py), line 16)
 - `capture_copy(repository, vault, *, owner_id, text, record, refs, clock=None)` ([source](../../../../../../src/learnloop/diagnosis/copy_capture.py), line 24)
-- `capture_authored(repository, vault, *, owner_id, text, record, facets, clock=None)` ([source](../../../../../../src/learnloop/diagnosis/copy_capture.py), line 63) — Freeze the exact authored claims used to compose a correction.
+- `capture_authored(repository, vault, *, owner_id, text, record, facets, clock=None)` ([source](../../../../../../src/learnloop/diagnosis/copy_capture.py), line 59) — Freeze the exact authored claims used to compose a correction.
 
 ## Internal implementation anchors
 
@@ -76,7 +76,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
-- [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `canonical`, `digest`; calls `canonical`, `digest`
+- [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `canonical`, `digest`, `origin_selections`, `require`; calls `canonical`, `digest`, `origin_selections`, `require`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CapturedWriteRecord`, `WriteRecord`; calls `CapturedWriteRecord`, `WriteRecord`
 - [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `module`; calls `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `enabled`
 

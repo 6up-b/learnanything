@@ -174,12 +174,12 @@ Database triggers:
 - `tests/test_ih7_lesson_sources_follow_diagnosis.py`
 - `tests/test_input_capture_rebuild.py`
 - `tests/test_learner_text_gaps_flow.py`
+- `tests/test_legacy_capture_certification.py`
 - `tests/test_sg_slip_vs_gap.py`
 - `tests/test_split_diagnosis_capture.py`
 - `tests/test_workbench_step_graph.py`
 - `tests/test_workbench_text_gaps.py`
 - `tests/diagnosis_input_provenance_helpers.py`
-- `tests/diagnosis_journey_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

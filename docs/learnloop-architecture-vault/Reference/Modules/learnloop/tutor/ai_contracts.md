@@ -284,6 +284,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_structured_transport_parity.py](../../../../../../tests/test_structured_transport_parity.py) — direct import
 - [tests/test_teach_back.py](../../../../../../tests/test_teach_back.py) — direct import
   - `test_ai_question_control_sequences_are_removed_from_live_and_restored_state`
+- [tests/test_teach_back_paid_grade_recovery.py](../../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
 - [tests/test_teacher_te0_confidence_events.py](../../../../../../tests/test_teacher_te0_confidence_events.py) — direct import
   - `test_the_tutor_reads_the_events_in_practice_contexts`
   - `test_with_no_confidence_data_the_tutor_context_renders_and_hashes_as_before`

@@ -742,6 +742,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_noop_refresh_skips_the_fold_and_commits_nothing`
 - [tests/test_canonical_projection_rollout.py](../../../../../../tests/test_canonical_projection_rollout.py) — direct import
 - [tests/test_capture_backed_release.py](../../../../../../tests/test_capture_backed_release.py) — direct import
+- [tests/test_capture_copies.py](../../../../../../tests/test_capture_copies.py) — direct import
 - [tests/test_capture_desktop.py](../../../../../../tests/test_capture_desktop.py) — direct import
   - `test_card_route_after_success_only`
   - `test_tutor_route_after_answer_only_and_reference_anchor`

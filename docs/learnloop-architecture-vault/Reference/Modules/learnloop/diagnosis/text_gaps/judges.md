@@ -176,6 +176,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/diagnosis_identity_helpers.py](../../../../../../../tests/diagnosis_identity_helpers.py) — direct import
+- [tests/test_capture_tag_activation.py](../../../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
 - [tests/test_gap_reader_capture.py](../../../../../../../tests/test_gap_reader_capture.py) — direct import
   - `test_checkpointed_reading_reuses_capture_after_title_changes`
 - [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — direct import
@@ -193,6 +195,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f12_the_seed_unit_is_admitted_on_a_metered_tutor_route`
   - `test_f2_a_refused_draft_is_deferred_not_logged_unmatched`
   - `test_f2_a_spend_stop_leaves_both_texts_queued_and_stops_the_run`
+- [tests/test_legacy_capture_certification.py](../../../../../../../tests/test_legacy_capture_certification.py) — direct import
 - [tests/test_notes_as_learner_text.py](../../../../../../../tests/test_notes_as_learner_text.py) — direct import
   - `test_c2b_a_note_and_an_ordinary_gap_share_the_gap_readers_route`
 - [tests/test_reader_rd4_emission.py](../../../../../../../tests/test_reader_rd4_emission.py) — direct import

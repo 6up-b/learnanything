@@ -163,6 +163,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_context_hashes_as_before_without_a_figure_trace`
 - [tests/test_learner_blindness_relax.py](../../../../../../../tests/test_learner_blindness_relax.py) — direct import
   - `test_the_off_arm_is_todays_context_and_the_on_arm_refeeds_earlier_analyses`
+- [tests/test_legacy_capture_certification.py](../../../../../../../tests/test_legacy_capture_certification.py) — direct import
 - [tests/test_pfc_unassessed_readers.py](../../../../../../../tests/test_pfc_unassessed_readers.py) — direct import
   - `test_a_later_diagnosis_cannot_cite_an_unassessed_shortfall_as_a_recurrence`
 - [tests/test_recurrence_live.py](../../../../../../../tests/test_recurrence_live.py) — direct import

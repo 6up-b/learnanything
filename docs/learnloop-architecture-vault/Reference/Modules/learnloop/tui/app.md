@@ -114,6 +114,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_tui_end_to_end_self_graded_practice`
 - [tests/test_model_call_receipt_owners.py](../../../../../../tests/test_model_call_receipt_owners.py) — direct import
   - `test_tui_grading_records_receipts_with_usage`
+- [tests/test_rejected_grade_retry.py](../../../../../../tests/test_rejected_grade_retry.py) — direct import
+  - `test_a_tui_retry_after_a_rejected_grade_asks_again_under_its_own_capture_and_publishes`
 - [tests/test_serve_eligibility.py](../../../../../../tests/test_serve_eligibility.py) — direct import
   - `test_the_tui_open_serves_a_cold_check_submit_would_prime_as_practice`
 - [tests/test_stuck_prompt.py](../../../../../../tests/test_stuck_prompt.py) — direct import

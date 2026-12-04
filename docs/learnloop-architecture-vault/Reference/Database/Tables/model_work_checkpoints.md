@@ -25,8 +25,8 @@ source_paths:
   - "src/learnloop/content/pipeline/import_jobs.py"
   - "src/learnloop/daily_plan/router_teach_back.py"
   - "src/learnloop/attempts/input_capture.py"
+  - "src/learnloop/cli/app.py"
   - "src/learnloop/db/stores/model_calls.py"
-  - "src/learnloop/field/classification.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -95,6 +95,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/ai/execution.py`
 - `src/learnloop/attempts/input_capture.py`
+- `src/learnloop/cli/app.py`
 - `src/learnloop/daily_plan/router_teach_back.py`
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/field/classification.py`
@@ -105,6 +106,7 @@ Indexes and uniqueness:
 - `src/learnloop/source_retrieval/passage_cues.py`
 - `src/learnloop/teacher/checks.py`
 - `src/learnloop/teacher/service.py`
+- `src/learnloop/tutor/teach_back.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

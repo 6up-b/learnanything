@@ -151,6 +151,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_capture_copies.py](../../../../../../tests/test_capture_copies.py) — direct import
   - `test_authored_correction_keeps_frozen_facet_inputs`
+  - `test_promoting_a_historical_cause_carries_the_activation_s_frozen_record`
 - [tests/test_durable_promotion_arms.py](../../../../../../tests/test_durable_promotion_arms.py) — direct import
   - `test_a_promoted_belief_is_not_resolved_away_by_the_next_posterior_pass`
   - `test_correct_verdict_promotes_the_cause_the_system_asserted`

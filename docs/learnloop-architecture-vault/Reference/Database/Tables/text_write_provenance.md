@@ -20,7 +20,6 @@ source_paths:
   - "src/learnloop/db/stores/legacy_captures.py"
   - "src/learnloop/db/stores/write_provenance.py"
   - "src/learnloop/db/writer_fence.py"
-  - "src/learnloop/diagnosis/copy_capture.py"
   - "src/learnloop/learner_context.py"
   - "src/learnloop/ops/doctor.py"
 tags:
@@ -101,7 +100,6 @@ None found by exact static reference scan.
 - `src/learnloop/db/stores/input_captures.py`
 - `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/write_provenance.py`
-- `src/learnloop/diagnosis/copy_capture.py`
 
 ### Direct SQL writers
 

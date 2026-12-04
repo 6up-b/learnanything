@@ -277,6 +277,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f2_a_belief_from_a_renamed_generated_topic_is_withheld_at_the_tag`
   - `test_f3_a_summary_over_a_regraded_c4_child_is_withheld_at_the_tag`
   - `test_the_old_switch_releases_an_inline_record_only_below_the_tag`
+- [tests/test_capture_copies.py](../../../../../tests/test_capture_copies.py) — direct import
+  - `test_a_same_text_version_of_a_historical_cause_carries_the_activation_s_frozen_record`
+  - `test_promoting_a_historical_cause_carries_the_activation_s_frozen_record`
 - [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
 - [tests/test_diagnosis_input_provenance.py](../../../../../tests/test_diagnosis_input_provenance.py) — direct import

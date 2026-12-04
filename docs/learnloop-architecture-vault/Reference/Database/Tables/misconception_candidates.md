@@ -155,12 +155,12 @@ Database triggers:
 - `tests/test_mcp_tools.py`
 - `tests/test_recurrence_live.py`
 - `tests/test_workbench_text_gaps.py`
+- `tests/test_capture_copies.py`
 - `tests/test_causal_attribution_exhibit.py`
 - `tests/test_causal_attribution_p0.py`
 - `tests/test_causal_factor_deferral.py`
 - `tests/test_causal_p2_acceptance.py`
 - `tests/test_common_repair_delivery.py`
-- `tests/test_error_hunt_items.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

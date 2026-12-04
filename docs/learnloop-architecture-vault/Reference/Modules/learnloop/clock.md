@@ -789,6 +789,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_startup_records_one_recalibration_for_an_unstamped_practised_vault`
 - [tests/test_capability_residual.py](../../../../../tests/test_capability_residual.py) — direct import
   - `test_residual_activation_replay_deterministic`
+- [tests/test_capture_copies.py](../../../../../tests/test_capture_copies.py) — direct import
 - [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
 - [tests/test_card_lineage.py](../../../../../tests/test_card_lineage.py) — direct import
 - [tests/test_causal_activity_policy.py](../../../../../tests/test_causal_activity_policy.py) — direct import
@@ -2318,6 +2319,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_teach_back_item_with_unmapped_criterion_is_invalid`
   - `test_teach_back_item_without_rubric_is_invalid_despite_default_rubrics`
   - `test_well_formed_teach_back_item_is_valid`
+- [tests/test_teach_back_paid_grade_recovery.py](../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
+  - `test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for`
+  - `test_a_retried_teach_back_regrade_publishes_the_proposal_it_paid_for`
 - [tests/test_teacher_exam_question_guard.py](../../../../../tests/test_teacher_exam_question_guard.py) — direct import
 - [tests/test_teacher_from_check.py](../../../../../tests/test_teacher_from_check.py) — direct import
   - `test_the_stop_reports_its_episode_and_a_real_decision_reads_as_topic_words`

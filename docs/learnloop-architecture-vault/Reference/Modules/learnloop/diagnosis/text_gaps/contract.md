@@ -211,6 +211,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/diagnosis_identity_helpers.py](../../../../../../../tests/diagnosis_identity_helpers.py) — direct import
 - [tests/diagnosis_input_provenance_helpers.py](../../../../../../../tests/diagnosis_input_provenance_helpers.py) — direct import
 - [tests/generated_content_helpers.py](../../../../../../../tests/generated_content_helpers.py) — direct import
+- [tests/test_capture_tag_activation.py](../../../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
 - [tests/test_diagnosis_input_provenance.py](../../../../../../../tests/test_diagnosis_input_provenance.py) — direct import
   - `test_f2_the_drafter_folds_a_generated_topic_only_under_the_name_it_was_shown`
   - `test_rereview_f2_the_drafter_checks_its_anchor_and_prerequisite_names`
@@ -223,6 +225,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_learner_text_gaps_review.py](../../../../../../../tests/test_learner_text_gaps_review.py) — direct import
   - `test_f10_the_cycle_is_rechecked_on_the_file_inside_the_lock`
   - `test_f4_without_a_grounded_subject_only_the_anchors_are_judged_and_nothing_is_created`
+- [tests/test_legacy_capture_certification.py](../../../../../../../tests/test_legacy_capture_certification.py) — direct import
 - [tests/test_notes_as_learner_text.py](../../../../../../../tests/test_notes_as_learner_text.py) — direct import
   - `test_a_note_is_read_on_the_ordinary_routes_with_the_decider`
   - `test_learner_note_is_a_readable_tier_2_kind_read_like_other_learner_text`

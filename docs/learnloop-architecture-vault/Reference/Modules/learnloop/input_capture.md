@@ -75,6 +75,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `capture_requests`, `module`; statically calls `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `capture_requests`, `enabled`
+- [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `enabled`; statically calls `enabled`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `module`; statically calls `enabled`
 - [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]] — imports `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `module`; statically calls `CapturedFragment`, `Fragment`, `IdentityFragment`, `capture_context`, `enabled`
 - [[Reference/Modules/learnloop/diagnosis/misconceptions|learnloop.diagnosis.misconceptions]] — imports `module`; statically calls `enabled`
@@ -84,6 +85,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]] — imports `CapturedContext`, `Fragment`, `IdentityFragment`, `NamedFragment`, `capture_context`, `capture_requests`, `module`; statically calls `Fragment`, `IdentityFragment`, `NamedFragment`, `capture_context`, `capture_requests`, `enabled`
 - [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `enabled`; statically calls `enabled`
 - [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]] — imports `enabled`; statically calls `enabled`
+- [[Reference/Modules/learnloop/tutor/teach_back|learnloop.tutor.teach_back]] — imports `enabled`; statically calls `enabled`
 
 ## Dependencies
 
@@ -106,7 +108,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]], [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]], [[Reference/Modules/learnloop/diagnosis/misconceptions|learnloop.diagnosis.misconceptions]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] and 5 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]], [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]], [[Reference/Modules/learnloop/diagnosis/misconceptions|learnloop.diagnosis.misconceptions]] and 7 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -130,6 +132,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_source_inventory_keeps_missing_spans_visible`
 - [tests/test_input_capture_successor.py](../../../../../tests/test_input_capture_successor.py) — direct import
   - `test_capture_gate_uses_the_real_successor`
+- [tests/test_teach_back_paid_grade_recovery.py](../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
+  - `test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for`
 
 ## Modification guidance
 
