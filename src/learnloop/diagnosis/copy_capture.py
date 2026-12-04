@@ -22,9 +22,9 @@ def owned_copies(guard):
 
 
 def capture_copy(repository, vault, *, owner_id, text, record, refs, clock=None):
-    from learnloop.diagnosis.text_gaps.capture import enabled
+    from learnloop import input_capture
 
-    if not enabled(vault):
+    if not input_capture.enabled(vault):
         return record
     guard = _guard.get() or (lambda: None)
 
