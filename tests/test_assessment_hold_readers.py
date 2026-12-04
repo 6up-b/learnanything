@@ -217,12 +217,44 @@ def test_the_rubric_writer_refuses_an_item_held_after_the_deciders_reading(tmp_p
     assert report["items"] == 0 and not report["repairs"] and not report["flagged"]
 
 
-def test_a_planted_prompt_is_refused_when_its_items_became_held_after_selection(held):
-    from learnloop.diagnosis.offline_review.planted import PlantedCaseInvalid, refuse_held_candidates
+def test_a_planted_prompt_built_before_its_item_became_held_is_never_sent_or_paid_for(tmp_path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
 
-    with pytest.raises(PlantedCaseInvalid, match=held.item_id):
-        refuse_held_candidates(held.lesson.repository, {held.item_id, ORDINARY})
-    refuse_held_candidates(held.lesson.repository, {ORDINARY})
+    from learnloop.diagnosis.offline_review import runner
+    from learnloop.diagnosis.offline_review.runner import ReviewOptions
+    from tests.diagnose_review_helpers import _run
+    from tests.diagnosis_fakes import ReviewFakeClient
+    from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
+
+    paths = build_diagnosis_vault(tmp_path / "vault")
+    vault, repository = seed_history(paths)
+    built: list[tuple[str, set[str]]] = []
+    real_request = runner.scenario_request
+
+    def hold_once_the_prompt_is_built(*args, **kwargs):
+        prompt, allowed = real_request(*args, **kwargs)
+        if not built:
+            # The first scenario's prompt is built from items nothing held; then an exam reserves one of them.
+            held_id = sorted(allowed)[0]
+            repository.insert_exam_pool_items([{"id": "epi_after", "goal_id": "goal_after", "practice_item_id": held_id,
+                                                "reserved_at": "2026-11-01T00:00:00Z"}])
+            built.append((held_id, allowed))
+        return prompt, allowed
+
+    monkeypatch.setattr(runner, "scenario_request", hold_once_the_prompt_is_built)
+    options = ReviewOptions(sample_size=4, arms=("b",), planted_per_shape=1, generate_planted=True, judge=False,
+                            sweep=False, joint_repeat=False, repeat_subset=0, probes=False)
+    client, result = _run(paths, vault, tmp_path / "run", client=ReviewFakeClient(), options=options)
+    assert result["status"] == "complete"
+    [(held_id, _allowed)] = built
+    scenarios = [prompt for purpose, prompt in zip(client.calls, client.prompts, strict=True) if purpose == "diagnosis_planted_scenario"]
+    assert scenarios and not [prompt for prompt in scenarios if held_id in prompt]
+    with closing(sqlite3.connect(tmp_path / "run" / "scratch.sqlite")) as connection:
+        [(receipts,)] = connection.execute("SELECT COUNT(*) FROM review_calls WHERE stage = 'planted'").fetchall()
+    # One paid-call receipt per request sent: none for the refused one.
+    assert receipts == len(scenarios)
+    assert [row for row in result["manifest"]["notes"]["planted_rejected"] if held_id in row["detail"]]
 
 
 def _recording_ladder(monkeypatch):
@@ -368,3 +400,61 @@ def test_an_authoring_request_lists_no_held_item_among_the_existing_ones(held):
     [prompt] = model.prompts
     assert ORDINARY in prompt
     assert held.item_id not in prompt and held.key not in prompt
+
+
+@pytest.mark.parametrize("which", ["target", "history"])
+def test_a_resumed_offline_review_sends_nothing_of_a_planted_case_whose_item_became_held(tmp_path, which):
+    import json
+    import sqlite3
+    from contextlib import closing
+
+    from learnloop.diagnosis.offline_review.runner import ReviewOptions
+    from tests.diagnose_review_helpers import _run
+    from tests.diagnosis_fakes import ReviewFakeClient
+    from tests.diagnosis_split_helpers import build_diagnosis_vault, seed_history
+
+    paths = build_diagnosis_vault(tmp_path / "vault")
+    vault, repository = seed_history(paths)
+    run = tmp_path / "run"
+    options = ReviewOptions(sample_size=4, arms=("b",), planted_per_shape=1, generate_planted=True, judge=True,
+                            sweep=False, joint_repeat=False, repeat_subset=0, probe_items=0)
+    state = {"cancel": False}
+
+    def interrupt_after_the_first_case(purpose, _prompt):
+        if purpose == "diagnosis_planted_scenario":
+            state["cancel"] = True  # the next admission is refused: one case is checkpointed, none graded
+        return False
+
+    first = ReviewFakeClient(fail_when=interrupt_after_the_first_case)
+    _client, interrupted = _run(paths, vault, run, client=first, options=options, cancelled=lambda: state["cancel"])
+    assert interrupted["status"] == "cancelled"
+
+    def scratch(sql: str, params=()):
+        with closing(sqlite3.connect(run / "scratch.sqlite")) as connection:
+            return connection.execute(sql, params).fetchall()
+
+    [(target_attempt, history_json)] = scratch("SELECT target_attempt_id, history_json FROM review_planted_cases")
+    case = json.loads(history_json)
+    target_item = case["target"]["practice_item_id"]
+    history_items = {row["practice_item_id"] for row in case["history"]} - {target_item}
+    item_id = target_item if which == "target" else sorted(history_items)[0]
+    assert scratch("SELECT COUNT(*) FROM review_blind_grades") == [(0,)]
+    # The hold begins while the run is stopped: reserving an exam pool changes no vault file, so the resume is
+    # accepted as the same run.
+    repository.insert_exam_pool_items([{"id": "epi_resume", "goal_id": "goal_resume", "practice_item_id": item_id,
+                                        "reserved_at": "2026-11-01T00:00:00Z"}])
+    calls_before = scratch("SELECT COUNT(*) FROM review_calls")[0][0]
+    client, resumed = _run(paths, vault, run, client=ReviewFakeClient(), options=options)
+    assert resumed["status"] == "complete"
+    # The case's synthetic answers are its own text: no prompt carries one (the held item's key text is shared with
+    # another item of this vault).
+    answers = [row["learner_answer_md"] for row in (*case["history"], case["target"])]
+    assert client.prompts and not [prompt for prompt in client.prompts if any(answer in prompt for answer in answers)]
+    # Nothing of the held case was admitted: no paid-call receipt names its target, and it has no grade or diagnosis.
+    held_targets = {row[0] for row in scratch("SELECT id FROM review_targets WHERE practice_item_id = ?", (item_id,))}
+    held_targets.add(target_attempt)
+    receipts = scratch(f"SELECT subject_id FROM review_calls LIMIT -1 OFFSET {calls_before}")
+    assert receipts and not held_targets & {row[0] for row in receipts}
+    assert not scratch("SELECT attempt_id FROM review_blind_grades WHERE attempt_id = ?", (target_attempt,))
+    assert not scratch("SELECT id FROM review_diagnoses WHERE target_id = ?", (target_attempt,))
+    assert item_id in json.dumps(resumed["manifest"]["notes"].get("held_targets"))

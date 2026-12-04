@@ -49,7 +49,7 @@ from learnloop.attempts.grading import (
     resolved_rubric,
     validate_codex_grading_proposal,
 )
-from learnloop.content.sources.exam_material import held_item, held_items
+from learnloop.content.sources.exam_material import held_items
 from learnloop.db.connection import connect
 from learnloop.db.copies import backup_database
 from learnloop.db.migrate import UPGRADE_SCRATCH_COPY, apply_migrations, upgrade_allowance
@@ -126,6 +126,17 @@ PROBE_SETTLED_STATUSES = frozenset({"graded", "unverified", "invalid_criterion",
 #: ``drafted`` is written as soon as a draft arrives, before it is graded.
 PROBE_DRAFT_STATUSES = frozenset({"drafted", "grading_failed"})
 _JOINT_HISTORY_LIMIT = 4
+
+
+class HeldSinceSelection(Exception):
+    """An item a request would carry is held for an assessment now (``held`` maps it to the hold's kind).
+
+    Raised before the request is admitted, so it is neither sent nor counted as a paid call. Not a ``ValueError``:
+    every stage records a ``ValueError`` as a failed request that a resume retries, and this is no failure."""
+
+    def __init__(self, held: Mapping[str, str]) -> None:
+        super().__init__(f"held for an assessment: {', '.join(sorted(held))}")
+        self.held = dict(held)
 
 
 @dataclass(frozen=True)
@@ -887,11 +898,48 @@ class ReviewRun:
                         },
                     )
 
-    def guard_for(self, route: str, *, stage: str, subject_id: str | None, arm: str | None) -> Callable[[str, int], Any]:
+    def guard_for(self, route: str, *, stage: str, subject_id: str | None, arm: str | None,
+                  items: Iterable[str] = ()) -> Callable[[str, int], Any]:
+        wanted = set(items)
+
         def guard(purpose: str, tokens: int):
+            self.refuse_held(wanted)
             return self.paid(route, purpose, stage=stage, input_tokens=tokens, subject_id=subject_id, arm=arm)
 
         return guard
+
+    # -- the assessment hold ----------------------------------------------------
+
+    def refuse_held(self, item_ids: Iterable[str]) -> None:
+        """Raise :class:`HeldSinceSelection` when the live vault now holds one of ``item_ids``.
+
+        Asked immediately before each request is admitted, not once per stage: the run directory outlives the
+        holds it was planned under (a resume reuses saved targets and planted cases without selecting them again,
+        and an exam reservation or a check's serve changes no vault file, so the resume is accepted)."""
+
+        wanted = {str(item_id) for item_id in item_ids if item_id}
+        held = held_items(self.source_repository, wanted) if wanted else {}
+        if held:
+            raise HeldSinceSelection(held)
+
+    def admit_unheld(self, items: Iterable[str], route: str, purpose: str, **paid: Any) -> Any:
+        """:meth:`paid`, asked of the hold first (a caller that only hands an admission function on)."""
+
+        self.refuse_held(items)
+        return self.paid(route, purpose, **paid)
+
+    def target_items(self, target: Mapping[str, Any], planted: Mapping[str, PlantedCase]) -> set[str]:
+        """Every item a target's requests carry: its own, and a planted case's history items (their questions)."""
+
+        ids = {str(target["practice_item_id"])}
+        case = planted.get(target["attempt_id"]) if target["kind"] == "planted" else None
+        if case is not None:
+            ids |= {attempt.practice_item_id for attempt in (*case.history, case.target)}
+        return ids
+
+    def skip_held(self, subject: str, refusal: HeldSinceSelection) -> None:
+        skipped = self.notes.setdefault("held_targets", {})
+        skipped[subject] = sorted(set(skipped.get(subject, [])) | set(refusal.held))
 
     # -- stages -----------------------------------------------------------------
 
@@ -1042,7 +1090,8 @@ class ReviewRun:
             row = connection.execute("SELECT learner_answer_md FROM practice_attempts WHERE id = ?", (target["attempt_id"],)).fetchone()
         return str(row[0] or "") if row else ""
 
-    def blind_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, purpose: str, stage: str) -> dict[str, Any] | None:
+    def blind_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, purpose: str, stage: str,
+                    held_ids: Iterable[str] = ()) -> dict[str, Any] | None:
         """Blind-grade one answer once; returns the validated record or None."""
 
         existing = self._rows("review_blind_grades", attempt_id=attempt_id, purpose=purpose)
@@ -1055,6 +1104,7 @@ class ReviewRun:
             verifier_observations=diagnostic_verifier_observations(answer, item.expected_answer if isinstance(item.expected_answer, str) else json.dumps(item.expected_answer, sort_keys=True)),
         )
         prompt = blind_grading_prompt(context)
+        self.refuse_held({item.id, *held_ids})
         status, record, proposal_json, error = "failed", None, None, None
         try:
             with self.paid("grading", "blind_grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id):
@@ -1117,7 +1167,8 @@ class ReviewRun:
         history.reverse()
         return history
 
-    def joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str) -> tuple[GradingProposal | None, dict[str, Any] | None]:
+    def joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str,
+                    held_ids: Iterable[str] = ()) -> tuple[GradingProposal | None, dict[str, Any] | None]:
         """Today's joint grader (C4 history, causal fields) on one answer."""
 
         existing = self._rows("review_blind_grades", attempt_id=attempt_id, purpose=purpose)
@@ -1135,6 +1186,7 @@ class ReviewRun:
             diagnostic_history=self._joint_history(item, prior),
         )
         prompt = grading_prompt(context)
+        self.refuse_held({item.id, *held_ids})
         status, record, proposal, error = "failed", None, None, None
         try:
             with self.paid("grading", "grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id, arm="a"):
@@ -1188,26 +1240,33 @@ class ReviewRun:
         targets = self._rows("review_targets", order_by="position")
         real_store = self.plain_store()
         for target in targets:
-            item = self.vault.practice_items[target["practice_item_id"]]
-            answer = self.target_answer(target, planted)
             self.progress(f"blind grade {target['position'] + 1}/{len(targets)}")
-            self.blind_grade(attempt_id=target["attempt_id"], item=item, answer=answer, purpose="primary", stage="blind_grading")
-            if target["kind"] == "real" and self.options.joint_repeat:
-                ref = real_store.ref(target["attempt_id"])
-                prior = real_store.attempts_before(ref) if ref is not None else []
-                self.joint_grade(attempt_id=target["attempt_id"], item=item, answer=answer, prior=prior, purpose="joint_repeat", stage="joint_repeat")
-            if target["kind"] == "planted" and "a" in self.options.arms:
-                case = planted[target["attempt_id"]]
-                store = planted_history_store(self.vault, case)
-                proposal, _record = self.joint_grade(
-                    attempt_id=target["attempt_id"], item=item, answer=answer,
-                    prior=store.attempts, purpose="joint_planted", stage="joint_planted",
+            try:
+                self._grade_target(target, planted, real_store)
+            except HeldSinceSelection as refusal:
+                self.skip_held(target["id"], refusal)
+
+    def _grade_target(self, target: Mapping[str, Any], planted: Mapping[str, PlantedCase], real_store: VaultHistoryStore) -> None:
+        item = self.vault.practice_items[target["practice_item_id"]]
+        answer = self.target_answer(target, planted)
+        carried = self.target_items(target, planted)
+        self.blind_grade(attempt_id=target["attempt_id"], item=item, answer=answer, purpose="primary", stage="blind_grading", held_ids=carried)
+        if target["kind"] == "real" and self.options.joint_repeat:
+            ref = real_store.ref(target["attempt_id"])
+            prior = real_store.attempts_before(ref) if ref is not None else []
+            self.joint_grade(attempt_id=target["attempt_id"], item=item, answer=answer, prior=prior, purpose="joint_repeat", stage="joint_repeat", held_ids=carried)
+        if target["kind"] == "planted" and "a" in self.options.arms:
+            case = planted[target["attempt_id"]]
+            store = planted_history_store(self.vault, case)
+            proposal, _record = self.joint_grade(
+                attempt_id=target["attempt_id"], item=item, answer=answer,
+                prior=store.attempts, purpose="joint_planted", stage="joint_planted", held_ids=carried,
+            )
+            if proposal is not None and not self._rows("review_diagnoses", target_id=target["id"], arm="a"):
+                view = legacy_view_from_grading_proposal(
+                    proposal, history_attempt_ids=[row["attempt_id"] for row in self._joint_history(item, store.attempts)],
                 )
-                if proposal is not None and not self._rows("review_diagnoses", target_id=target["id"], arm="a"):
-                    view = legacy_view_from_grading_proposal(
-                        proposal, history_attempt_ids=[row["attempt_id"] for row in self._joint_history(item, store.attempts)],
-                    )
-                    self._insert_diagnosis(target["id"], "a", "legacy_view", status="completed", proposal=view, provider=getattr(self.clients.grading, "provider_name", None), model=getattr(self.clients.grading, "model", None), prompt_version=GRADING_PROMPT_VERSION)
+                self._insert_diagnosis(target["id"], "a", "legacy_view", status="completed", proposal=view, provider=getattr(self.clients.grading, "provider_name", None), model=getattr(self.clients.grading, "model", None), prompt_version=GRADING_PROMPT_VERSION)
 
     def _insert_diagnosis(self, target_id: str, arm: str, mode: str, *, status: str, proposal: Mapping[str, Any] | None, provider: str | None = None, model: str | None = None, prompt_version: str | None = None, outcome: DiagnosisOutcome | None = None, error: str | None = None) -> str:
         with self._write() as connection:
@@ -1314,6 +1373,9 @@ class ReviewRun:
             prepared = [attempt for attempt in real_store.all_attempts() if attempt.non_pass]
             for case in planted.values():
                 prepared.extend(planted_history_store(self.vault, case).attempts)
+            # Each embedded attempt carries its item's question: none of an item the live vault holds now.
+            held = held_items(self.source_repository, {attempt.practice_item_id for attempt in prepared})
+            prepared = [attempt for attempt in prepared if attempt.practice_item_id not in held]
             try:
                 retriever.prepare(prepared)
             except (AIInterrupted, SpendLimitExceeded):
@@ -1363,6 +1425,7 @@ class ReviewRun:
                     for budget in budgets:
                         sweep_store = self._sweep_store(planted[target["attempt_id"]], store, budget, real_store)
                         runs.append((f"d_sweep_{budget}", "full", sweep_store, budget, settings))
+            carried = self.target_items(target, planted)
             for arm, mode, arm_store, budget, arm_settings in runs:
                 done = self._rows("review_diagnoses", target_id=target["id"], arm=arm)
                 if done and done[0]["status"] != "failed":
@@ -1371,19 +1434,25 @@ class ReviewRun:
                     self._insert_diagnosis(target["id"], arm, mode, status="skipped", proposal=None, error="embeddings_unavailable")
                     continue
                 self.progress(f"diagnose {index + 1}/{len(targets)} arm {arm}")
-                outcome = run_diagnosis(
-                    diagnosis_client,
-                    vault=self.vault,
-                    item=item,
-                    rubric=rubric,
-                    store=arm_store,
-                    current=current,
-                    settings=arm_settings,
-                    mode=mode,
-                    retriever=retriever if arm == "c" else None,
-                    guard=self.guard_for("diagnosis", stage="diagnosis", subject_id=target["id"], arm=arm),
-                    token_budget=budget,
-                )
+                try:
+                    # Before the arm's retrieval as well as at its admission (the guard).
+                    self.refuse_held(carried)
+                    outcome = run_diagnosis(
+                        diagnosis_client,
+                        vault=self.vault,
+                        item=item,
+                        rubric=rubric,
+                        store=arm_store,
+                        current=current,
+                        settings=arm_settings,
+                        mode=mode,
+                        retriever=retriever if arm == "c" else None,
+                        guard=self.guard_for("diagnosis", stage="diagnosis", subject_id=target["id"], arm=arm, items=carried),
+                        token_budget=budget,
+                    )
+                except HeldSinceSelection as refusal:
+                    self.skip_held(target["id"], refusal)
+                    break
                 self._insert_diagnosis(
                     target["id"], arm, mode,
                     status=outcome.status, proposal=outcome.proposal,
@@ -1448,71 +1517,78 @@ class ReviewRun:
         planted = self.planted_cases()
         targets = self._rows("review_targets", order_by="position")
         for index, target in enumerate(targets):
-            rows = self._rows("review_diagnoses", target_id=target["id"])
-            diagnoses = judging.judged_arm_rows(rows)
-            item = self.vault.practice_items[target["practice_item_id"]]
-            answer = self.target_answer(target, planted)
-            judged_arms = list(diagnoses)
-            revision = judging.diagnosis_judgment_revision(diagnoses)
-            if len(judged_arms) >= 2 and self.clients.judge is not None:
-                for pass_index in (0, 1):
-                    if self._ledger_has("diagnosis_best", "review_target", target["id"], pass_index, revision):
-                        continue
-                    labels = judging.assign_labels(judged_arms, seed=self.options.seed + index, pass_index=pass_index)
-                    arm_to_label = {arm: label for label, arm in labels.items()}
-                    pairs = [
-                        (arm_to_label[left], arm_to_label[right])
-                        if pass_index == 0 else (arm_to_label[right], arm_to_label[left])
-                        for left, right in judging.PAIRS_OF_INTEREST
-                        if left in arm_to_label and right in arm_to_label
-                    ]
-                    prompt = judging.diagnosis_judgment_prompt(
-                        item=self._item_view(item),
-                        learner_answer_md=answer,
-                        labelled={label: judging.judge_view(diagnoses[arm]["proposal"]) for label, arm in labels.items()},
-                        pairs=pairs,
-                    )
-                    self.progress(f"judge {index + 1}/{len(targets)} pass {pass_index + 1}")
-                    try:
-                        with self.paid("diagnosis_judge", "diagnosis_review_judgment", stage="judge", input_tokens=estimate_tokens(prompt), subject_id=target["id"]):
-                            verdict = judging.request_diagnosis_judgment(self.clients.judge, prompt)
-                    except (AIInterrupted, SpendLimitExceeded):
-                        raise
-                    except (AIProviderUnavailable, ValueError) as exc:
-                        self.notes.setdefault("judge_failures", []).append({"target": target["id"], "pass": pass_index, "error": type(exc).__name__})
-                        continue
-                    digest = judging.input_hash(prompt)
-                    with self._write() as connection:
-                        for rating in verdict.ratings:
-                            arm = labels.get(rating.label)
-                            if arm is None:
-                                continue
-                            self._append(
-                                connection, task="diagnosis_rating", left_kind="review_diagnosis", left_id=diagnoses[arm]["id"],
-                                prompt_version=judging.JUDGE_PROMPT_VERSION, input_hash=digest, verdict=rating.rating,
-                                rationale=judging.stable_json({"pass": pass_index, "revision": revision, "label": rating.label, "reason": rating.reason}),
-                            )
-                        for pair in verdict.pairs:
-                            left_arm, right_arm = labels.get(pair.left), labels.get(pair.right)
-                            if left_arm is None or right_arm is None or left_arm == right_arm:
-                                continue
-                            first, second, preferred = judging.canonical_pair(left_arm, right_arm, pair.preferred)
-                            self._append(
-                                connection, task="diagnosis_pairwise", left_kind="review_diagnosis", left_id=diagnoses[first]["id"],
-                                right_kind="review_diagnosis", right_id=diagnoses[second]["id"],
-                                prompt_version=judging.JUDGE_PROMPT_VERSION, input_hash=digest, verdict=preferred,
-                                rationale=judging.stable_json({"pass": pass_index, "revision": revision, "pair": [first, second], "reason": pair.reason}),
-                            )
-                        best_arm = labels.get(verdict.best)
+            try:
+                self._judge_target(index, target, planted, len(targets))
+            except HeldSinceSelection as refusal:
+                self.skip_held(target["id"], refusal)
+
+    def _judge_target(self, index: int, target: Mapping[str, Any], planted: Mapping[str, PlantedCase], total: int) -> None:
+        rows = self._rows("review_diagnoses", target_id=target["id"])
+        diagnoses = judging.judged_arm_rows(rows)
+        item = self.vault.practice_items[target["practice_item_id"]]
+        answer = self.target_answer(target, planted)
+        judged_arms = list(diagnoses)
+        revision = judging.diagnosis_judgment_revision(diagnoses)
+        if len(judged_arms) >= 2 and self.clients.judge is not None:
+            for pass_index in (0, 1):
+                if self._ledger_has("diagnosis_best", "review_target", target["id"], pass_index, revision):
+                    continue
+                labels = judging.assign_labels(judged_arms, seed=self.options.seed + index, pass_index=pass_index)
+                arm_to_label = {arm: label for label, arm in labels.items()}
+                pairs = [
+                    (arm_to_label[left], arm_to_label[right])
+                    if pass_index == 0 else (arm_to_label[right], arm_to_label[left])
+                    for left, right in judging.PAIRS_OF_INTEREST
+                    if left in arm_to_label and right in arm_to_label
+                ]
+                prompt = judging.diagnosis_judgment_prompt(
+                    item=self._item_view(item),
+                    learner_answer_md=answer,
+                    labelled={label: judging.judge_view(diagnoses[arm]["proposal"]) for label, arm in labels.items()},
+                    pairs=pairs,
+                )
+                self.progress(f"judge {index + 1}/{total} pass {pass_index + 1}")
+                self.refuse_held(self.target_items(target, planted))
+                try:
+                    with self.paid("diagnosis_judge", "diagnosis_review_judgment", stage="judge", input_tokens=estimate_tokens(prompt), subject_id=target["id"]):
+                        verdict = judging.request_diagnosis_judgment(self.clients.judge, prompt)
+                except (AIInterrupted, SpendLimitExceeded):
+                    raise
+                except (AIProviderUnavailable, ValueError) as exc:
+                    self.notes.setdefault("judge_failures", []).append({"target": target["id"], "pass": pass_index, "error": type(exc).__name__})
+                    continue
+                digest = judging.input_hash(prompt)
+                with self._write() as connection:
+                    for rating in verdict.ratings:
+                        arm = labels.get(rating.label)
+                        if arm is None:
+                            continue
                         self._append(
-                            connection, task="diagnosis_best", left_kind="review_target", left_id=target["id"],
-                            prompt_version=judging.JUDGE_PROMPT_VERSION, input_hash=digest,
-                            verdict=diagnoses[best_arm]["id"] if best_arm else "none",
-                            rationale=judging.stable_json({"pass": pass_index, "revision": revision, "best_arm": best_arm}),
+                            connection, task="diagnosis_rating", left_kind="review_diagnosis", left_id=diagnoses[arm]["id"],
+                            prompt_version=judging.JUDGE_PROMPT_VERSION, input_hash=digest, verdict=rating.rating,
+                            rationale=judging.stable_json({"pass": pass_index, "revision": revision, "label": rating.label, "reason": rating.reason}),
                         )
-            self._judge_links(target, rows, answer, item, planted, index)
-            if target["kind"] == "planted" and self.clients.judge is not None:
-                self._judge_planted(target, rows, planted[target["attempt_id"]], item, answer, index)
+                    for pair in verdict.pairs:
+                        left_arm, right_arm = labels.get(pair.left), labels.get(pair.right)
+                        if left_arm is None or right_arm is None or left_arm == right_arm:
+                            continue
+                        first, second, preferred = judging.canonical_pair(left_arm, right_arm, pair.preferred)
+                        self._append(
+                            connection, task="diagnosis_pairwise", left_kind="review_diagnosis", left_id=diagnoses[first]["id"],
+                            right_kind="review_diagnosis", right_id=diagnoses[second]["id"],
+                            prompt_version=judging.JUDGE_PROMPT_VERSION, input_hash=digest, verdict=preferred,
+                            rationale=judging.stable_json({"pass": pass_index, "revision": revision, "pair": [first, second], "reason": pair.reason}),
+                        )
+                    best_arm = labels.get(verdict.best)
+                    self._append(
+                        connection, task="diagnosis_best", left_kind="review_target", left_id=target["id"],
+                        prompt_version=judging.JUDGE_PROMPT_VERSION, input_hash=digest,
+                        verdict=diagnoses[best_arm]["id"] if best_arm else "none",
+                        rationale=judging.stable_json({"pass": pass_index, "revision": revision, "best_arm": best_arm}),
+                    )
+        self._judge_links(target, rows, answer, item, planted, index)
+        if target["kind"] == "planted" and self.clients.judge is not None:
+            self._judge_planted(target, rows, planted[target["attempt_id"]], item, answer, index)
 
     def _judge_links(self, target, rows, answer, item, planted, index) -> None:
         links = judging.cited_links(rows)
@@ -1528,6 +1604,8 @@ class ReviewRun:
                 attempt = self.plain_store().attempt(cited)
             if attempt is not None:
                 cited_rows[cited] = attempt
+        # The prompt shows each cited attempt's question beside the target's.
+        carried = self.target_items(target, planted) | {row.practice_item_id for row in cited_rows.values()}
         order = sorted(cited_rows)
         for pass_index in (0, 1):
             if self._ledger_has("same_cause_pass", "attempt", target["attempt_id"], pass_index, revision):
@@ -1549,11 +1627,13 @@ class ReviewRun:
             def llm_links(prompt: str = prompt) -> judging.LinkJudgment:
                 if self.clients.judge is None:
                     raise AIProviderUnavailable("no ready diagnosis_judge route")
+                self.refuse_held(carried)
                 with self.paid("diagnosis_judge", "diagnosis_link_judgment", stage="judge_links", input_tokens=estimate_tokens(prompt), subject_id=target["id"]):
                     return judging.request_link_judgment(self.clients.judge, prompt)
 
             producers: decider_links.Producers = {}
             tier1 = self._links_tier1()
+            self.refuse_held(carried)
             try:
                 if tier1:
                     # mvp-0.22 (Tier 1): the Decider decides each link; the
@@ -1561,8 +1641,8 @@ class ReviewRun:
                     verdict, producers = decider_links.judge_links(
                         self.vault, self.repository, self.spend, prompt, labels, target["attempt_id"], llm_links,
                         llm_model=self._judge_model(),
-                        admit=lambda route, purpose, tokens: self.paid(
-                            route, purpose, stage="judge_links", input_tokens=tokens, subject_id=target["id"]),
+                        admit=lambda route, purpose, tokens: self.admit_unheld(
+                            carried, route, purpose, stage="judge_links", input_tokens=tokens, subject_id=target["id"]),
                     )
                 else:
                     verdict = llm_links()
@@ -1615,6 +1695,7 @@ class ReviewRun:
             other_causes=list(truth["other_causes"].values()),
             labelled_causes={label: statements[diagnosis_id] for label, diagnosis_id in labels.items()},
         )
+        self.refuse_held(self.target_items(target, {target["attempt_id"]: case}))
         try:
             with self.paid("diagnosis_judge", "diagnosis_planted_cause_judgment", stage="judge_planted", input_tokens=estimate_tokens(prompt), subject_id=target["id"]):
                 verdict = judging.request_planted_cause_judgment(self.clients.judge, prompt)
@@ -1667,24 +1748,24 @@ class ReviewRun:
                 return False, row
             return True, row
 
-        def held_now(item: PracticeItem) -> bool:
-            # Asked again before each probe: a hold that began during the stage (a check served meanwhile) stops the
-            # item's next prompt.
-            return held_item(self.source_repository, item.id) is not None
-
         for position, item in enumerate(items):
             self.progress(f"probes {position + 1}/{len(items)}")
-            todo, previous = pending("valid_alternative", item.id)
-            if todo and not held_now(item):
-                self._probe_valid_alternative(item, previous)
-            todo, previous = pending("synthetic_error", item.id)
-            if todo and not held_now(item):
-                self._probe_synthetic(item, previous)
-            todo, previous = pending("paraphrase", item.id)
-            if todo and not held_now(item):
-                source = next((target for target in targets if target["practice_item_id"] == item.id and target["attempt_id"] in blind), None)
-                if source is not None:
-                    self._probe_paraphrase(item, source, blind[source["attempt_id"]], previous)
+            # Each request (a draft or its grading) asks the hold again at its admission: one that began during the
+            # stage (a check served meanwhile) ends the item's probes.
+            try:
+                todo, previous = pending("valid_alternative", item.id)
+                if todo:
+                    self._probe_valid_alternative(item, previous)
+                todo, previous = pending("synthetic_error", item.id)
+                if todo:
+                    self._probe_synthetic(item, previous)
+                todo, previous = pending("paraphrase", item.id)
+                if todo:
+                    source = next((target for target in targets if target["practice_item_id"] == item.id and target["attempt_id"] in blind), None)
+                    if source is not None:
+                        self._probe_paraphrase(item, source, blind[source["attempt_id"]], previous)
+            except HeldSinceSelection as refusal:
+                self.skip_held(f"probe:{item.id}", refusal)
 
     def _record_probe(self, probe: str, item: PracticeItem, *, status: str, known: float | None, maximum: float | None, blind_score: float | None, detail: Mapping[str, Any]) -> None:
         with self._write() as connection:
@@ -1720,8 +1801,8 @@ class ReviewRun:
         from learnloop.diagnosis.offline_review.draft_contracts import generate_draft
 
         def admission(text, retry):
-            return self.paid("diagnosis_generator", purpose, stage="probes", input_tokens=estimate_tokens(text),
-                             subject_id=subject, retry=retry)
+            return self.admit_unheld({subject}, "diagnosis_generator", purpose, stage="probes",
+                                     input_tokens=estimate_tokens(text), subject_id=subject, retry=retry)
 
         try:
             return generate_draft(self.clients.generator, prompt, probing.draft_contract(model), request, admission)
