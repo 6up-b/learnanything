@@ -247,3 +247,31 @@ afterwards):
 |---|---|---|---|
 | Exam student (`established`, at the new tag) | 9 | "Start 60s Ignition" served the plan's question with "Not right now (d)" and no Skip; a draft typed, then "Not right now": back on Today the plan no longer lists that question; the vault holds the deferral and one `item_skipped`, and no session checkpoint (item 6); Begin served another question; Today's full list leaves the deferred question out (items 1, 6, 9) | nothing new |
 | Beginner (`fresh`) | 8 | the empty first evening shows the rings and no launch card or wrap-up; after the AI OK the walk's fake model found no topics, so no question was reached (as in the earlier walk) | nothing new |
+
+**Checks of the review fix round.**
+
+- Desktop: `npm run typecheck` clean; the whole vitest suite once at the end, `--maxWorkers=4`: **449 files, 4,688
+  tests passed** (the deny-list and learner-text scans among them); `npm run frontend:build` clean.
+- Phone: `npm run typecheck` clean; vitest **45 files, 473 tests passed**; `npm run build` clean. Contract file added:
+  `apps/learnloop-mobile/contract/plan_learner_pick.json` (rewritten with `LEARNLOOP_UPDATE_PHONE_CONTRACT=1`).
+- Python, targeted: every touched test file and the upgrade, identity-pin, effective-defaults, golden, structure,
+  attempt-facts census, protection matrix, architecture, test-layout, CLI snapshot, scheduler, serving, plan,
+  adherence, pads, companion and phone-contract tests (94 files): 2,572 passed, 3 failed, all fixed in `dddf290fde`
+  (the census row for the wrap-up's `is_assisted`, gone with the receipts' new source; the CLI snapshot's
+  `upgrade --to` default, the tag; `modules_in_an_import_cycle` 225 against 221: the veil test and two sidecar
+  helpers moved into modules of their own, back to 221, the golden untouched). `scripts/affected_tests.py --base
+  origin/main` selected 1,516 files, run in 16 chunks of 100 at `-n 4 -m "not arc_close"` behind the suite lock:
+  **32,470 passed, 108 skipped, 7 xfailed, 39 failed**, all three causes fixed and rerun (the diagnosis journey
+  golden's recorded tag, `fe0ca2bc07`; `test_ih2_one_open_offer.py` calling the renamed skip; the module catalog,
+  regenerated in `c28bba4f2e`): 59 + 438 passed.
+- `ruff check` clean; `lint-imports --no-cache` 55 kept; `check_gate_partition.py` 36,058 = 35,992 + 66.
+- Vault references regenerated after the last source commit (`c28bba4f2e`), a second run changing nothing; the four
+  validators pass (desktop: 468/468, ACTIVE=474, hand counts unchanged: no TypeScript module added).
+
+**Not verified, and left.** The full suite, the durability lane and the arc-close gate (the landing gate's); a
+shadow rebuild of an owner vault (playbook step 7; the upgrade derives nothing, `idempotent_projection`); the
+visual comparison (its input is missing, above); a phone walk of the waiting room (its journey test runs the real
+phone app against the fake host); the packaged app. The harness ran with the real `HOME` (Playwright's browsers
+live there); it reads no LearnLoop config. Left for the owner: whether a deferral should hold a follow-up check at
+all (this round keeps the spec's hold, with the window rule above); the 15 pre-v3 class names that style nothing and
+nothing reads (listed, frozen, to be removed when their files are next touched).
