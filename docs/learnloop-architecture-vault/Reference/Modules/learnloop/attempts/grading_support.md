@@ -47,70 +47,77 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py) |
-| Source lines | 1270 |
+| Source lines | 1384 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `route_rules_text(version: str) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 216) — The prompt text of an own-route rules version (``own-route-v1``/``-v2``).
-- `route_rules_suffix(version: str) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 222) — The prompt and calibration identity suffix of a rules version.
-- `required_method_policy(item: PracticeItem, rubric_criterion_ids: Sequence[str] | None=None, *, required_method: Mapping[str, Any] | None | Any=ITEM_REQUIRED_METHOD) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 256) — The required method as the grader's policy shows it, or None.
-- `policy_method_criteria(policy: Mapping[str, Any] | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 294) — The criterion ids a policy's required method grades on use of the method.
-- `class RouteCheck(WireModel)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 303)
-- `class ReferencePolicyBlindGradingProposal(WireModel)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 309) — The mvp-2.1 wire model: PF-c fields in generation order around the shared blind fields (solve-first BEFORE the analysis; the route check right after it).
-  - `as_blind_proposal(self) -> BlindGradingProposal` (line 333; public)
-- `class StuckReferencePolicyBlindGradingProposal(ReferencePolicyBlindGradingProposal)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 346) — mvp-2.1 for a stuck answer (``mvp-0.13``): the reading comes LAST.
-- `blind_result_model(context: BlindGradingContext) -> type[WireModel]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 352) — The wire model one blind grading call returns for this context.
-- `reference_policy(item: PracticeItem, learner_answer_md: str, *, route_rules: bool | str=False, rubric_criterion_ids: Sequence[str] | None=None, required_method: Mapping[str, Any] | None | Any=ITEM_REQUIRED_METHOD) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 364) — The PF-c policy block for one answer (item-side + this answer only).
-- `class GateOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 431)
-- `weightless_remainder(maxima: Mapping[str, float], unverified: set[str] | frozenset[str]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 442) — The criteria left assessed when none of them is worth points, else none.
-- `apply_valid_alternative_gate(proposal: BlindGradingProposal, *, rubric: Rubric, learner_answer_md: str, policy: Mapping[str, Any] | None, declared_unverified: Sequence[str]=(), method_criterion_ids: Sequence[str]=()) -> GateOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 457) — Record unlocated failures on a verifying answer as unverified.
-- `class RouteRuleOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 558)
-  - `applied(self) -> bool` (line 586; public)
-- `apply_route_rule(proposal: BlindGradingProposal, *, rubric: Rubric, learner_answer_md: str, final_answer_status: str | None, divergent_route: bool, unverified_before: Sequence[str]=(), declared_unverified: Sequence[str]=(), clarification_answer_md: str | None=None, method_criterion_ids: Sequence[str]=()) -> RouteRuleOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 590) — P1 on the grader's own output: no located error, no mark-down.
-- `record_route_rule_judgment(connection: Any, *, attempt_id: str, grading_support: Mapping[str, Any], judge_model: str | None, prompt_version: str, input_hash: str, created_at: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 760) — Append the grade's own-route verdict to ``judgment_ledger`` (review F4).
-- `revalidated_support(grading_support: Mapping[str, Any], record: Mapping[str, Any], rubric: Rubric) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 850) — ``assessed_shortfall`` recomputed over the VALIDATED grade (held-grade-evidence F1).
-- `criterion_outcomes(proposal: BlindGradingProposal, rubric: Rubric) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 911)
-- `sample_fingerprint(proposal: BlindGradingProposal, rubric: Rubric) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 922) — §4.4 split-mode fingerprint: (abstained, anchor, criterion outcomes).
-- `modal_sample(proposals: Sequence[BlindGradingProposal], rubric: Rubric) -> tuple[int, dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 935) — (index of the modal sample, the shadow sampling log).
-- `family_key(vault: LoadedVault, item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 969) — The family a variant belongs to: PF-a's ``family_id`` once it exists, else the independent-surface group (one code path, augmentation §8).
-- `grade_uncertainty_signal(*, score_fraction: float, grader_confidence: float, prior_fractions: Sequence[float], family: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 979) — Shadow only: never an input to the grader, never read by routing.
-- `class BlindGradingRun` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1015)
-- `gated_review_reason(run: BlindGradingRun, *, attempt_id: str, item: PracticeItem, vault: LoadedVault, learner_answer_md: str, rubric: Rubric) -> str | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1028) — The attempt's manual-review reason when the PF-c gate applied, else None.
-- `request_blind_grading_run(client: OperationClient, context: BlindGradingContext, *, rubric: Rubric, sample_count: int=1, captured_prompt: str | None=None) -> BlindGradingRun` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1074) — k isolated blind grading calls (k=1 by default), modal choice, PF-c gate.
-- `capture_prompt(context)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1264)
+- `route_rules_text(version: str) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 218) — The prompt text of an own-route rules version (``own-route-v1``/``-v2``).
+- `route_rules_suffix(version: str) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 224) — The prompt and calibration identity suffix of a rules version.
+- `required_method_policy(item: PracticeItem, rubric_criterion_ids: Sequence[str] | None=None, *, required_method: Mapping[str, Any] | None | Any=ITEM_REQUIRED_METHOD) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 258) — The required method as the grader's policy shows it, or None.
+- `policy_method_criteria(policy: Mapping[str, Any] | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 296) — The criterion ids a policy's required method grades on use of the method.
+- `class RouteCheck(WireModel)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 305)
+- `class ReferencePolicyBlindGradingProposal(WireModel)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 311) — The mvp-2.1 wire model: PF-c fields in generation order around the shared blind fields (solve-first BEFORE the analysis; the route check right after it).
+  - `as_blind_proposal(self) -> BlindGradingProposal` (line 335; public)
+- `class StuckReferencePolicyBlindGradingProposal(ReferencePolicyBlindGradingProposal)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 348) — mvp-2.1 for a stuck answer (``mvp-0.13``): the reading comes LAST.
+- `blind_result_model(context: BlindGradingContext) -> type[WireModel]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 354) — The wire model one blind grading call returns for this context.
+- `reference_policy(item: PracticeItem, learner_answer_md: str, *, route_rules: bool | str=False, rubric_criterion_ids: Sequence[str] | None=None, required_method: Mapping[str, Any] | None | Any=ITEM_REQUIRED_METHOD) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 366) — The PF-c policy block for one answer (item-side + this answer only).
+- `class GateOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 433)
+- `weightless_remainder(maxima: Mapping[str, float], unverified: set[str] | frozenset[str]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 444) — The criteria left assessed when none of them is worth points, else none.
+- `apply_valid_alternative_gate(proposal: BlindGradingProposal, *, rubric: Rubric, learner_answer_md: str, policy: Mapping[str, Any] | None, declared_unverified: Sequence[str]=(), method_criterion_ids: Sequence[str]=()) -> GateOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 459) — Record unlocated failures on a verifying answer as unverified.
+- `class RouteRuleOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 560)
+  - `applied(self) -> bool` (line 588; public)
+- `apply_route_rule(proposal: BlindGradingProposal, *, rubric: Rubric, learner_answer_md: str, final_answer_status: str | None, divergent_route: bool, unverified_before: Sequence[str]=(), declared_unverified: Sequence[str]=(), clarification_answer_md: str | None=None, method_criterion_ids: Sequence[str]=()) -> RouteRuleOutcome` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 592) — P1 on the grader's own output: no located error, no mark-down.
+- `record_route_rule_judgment(connection: Any, *, attempt_id: str, grading_support: Mapping[str, Any], judge_model: str | None, prompt_version: str, input_hash: str, created_at: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 762) — Append the grade's own-route verdict to ``judgment_ledger`` (review F4).
+- `revalidated_support(grading_support: Mapping[str, Any], record: Mapping[str, Any], rubric: Rubric) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 852) — ``assessed_shortfall`` recomputed over the VALIDATED grade (held-grade-evidence F1).
+- `criterion_outcomes(proposal: BlindGradingProposal, rubric: Rubric) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 913)
+- `sample_fingerprint(proposal: BlindGradingProposal, rubric: Rubric) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 924) — §4.4 split-mode fingerprint: (abstained, anchor, criterion outcomes).
+- `modal_sample(proposals: Sequence[BlindGradingProposal], rubric: Rubric) -> tuple[int, dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 937) — (index of the modal sample, the shadow sampling log).
+- `family_key(vault: LoadedVault, item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 971) — The family a variant belongs to: PF-a's ``family_id`` once it exists, else the independent-surface group (one code path, augmentation §8).
+- `grade_uncertainty_signal(*, score_fraction: float, grader_confidence: float, prior_fractions: Sequence[float], family: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 981) — Shadow only: never an input to the grader, never read by routing.
+- `class BlindGradingRun` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1017)
+- `gated_review_reason(run: BlindGradingRun, *, attempt_id: str, item: PracticeItem, vault: LoadedVault, learner_answer_md: str, rubric: Rubric) -> str | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1030) — The attempt's manual-review reason when the PF-c gate applied, else None.
+- `request_blind_grading_run(client: OperationClient, context: BlindGradingContext, *, rubric: Rubric, sample_count: int=1, captured_prompt: str | None=None) -> BlindGradingRun` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1076) — k isolated blind grading calls (k=1 by default), modal choice, PF-c gate.
+- `capture_prompt(context)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1266)
+- `grading_request(context: Any, *, sample_count: int, client: Any, revisions: Mapping[str, Any], prompt: str | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1279) — The hash of the complete request a grading context sends (``prompt``: the rendered request when it is in hand, else rendered here exactly as the capture renders it).
+- `vault_request_context(context: Any) -> Any` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1295) — The context the vault door (``grading.request_vault_grading_proposal``) renders its request from.
+- `find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *, sample_count: int, client: Any, revisions: Mapping[str, Any]) -> paid_results.Paid | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1304) — The operation's restorable result for the request the door would send now (``context_for`` renders the door's context for a row's binding).
+- `restored_run(paid: paid_results.Paid) -> Any` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1316)
+- `practice_start(vault: Any, repository: Any, draft: Any, client: Any, *, plan: Callable[[str], Any], new_id: Callable[[], str], sample_count: int) -> tuple[paid_results.Paid | None, str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1330) — The submission's restorable grade, the attempt id it publishes under, and the blind plan for that id.
+- `practice_run(vault: Any, repository: Any, draft: Any, context: Any, client: Any, *, paid, request_id: str, rubric: Any, sample_count: int, request_run: Callable[..., Any], clock: Clock | None=None)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1342) — ``(run, captured, kept, draft, clock)``: a restored grade with the first admission's draft and the clock it publishes under (:func:`paid_results.publication_clock`), or a newly paid one, retained before validation.
+- `keep_paid(repository: Any, op: paid_results.Operation | None, *, context: Any, client: Any, revisions: Mapping[str, Any], binding: Mapping[str, Any], result: Mapping[str, Any], sample_count: int=1, prompt: str | None=None, clock: Clock | None=None, admission: Mapping[str, Any] | None=None) -> paid_results.Paid | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1375) — Keep a result the door validated as it returned, awaiting publication.
 
 ### Module constants
 
-- `REFERENCE_POLICY_PROMPT_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 126)
-- `REFERENCE_POLICY_CALIBRATION_PROMPT_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 127)
-- `GRADING_SUPPORT_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 128)
-- `UNVERIFIED_REVIEW_REASON` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 133)
-- `UNASSESSED_CRITERION_LABEL` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 136)
-- `REFERENCE_POLICY_RULES` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 138)
-- `ROUTE_RULES_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 167)
-- `ROUTE_RULES_SUFFIX` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 168)
-- `ROUTE_RULES` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 169)
-- `METHOD_ROUTE_RULES_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 192)
-- `METHOD_ROUTE_RULES_SUFFIX` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 193)
-- `REQUIRED_METHOD_RULES` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 194)
-- `ROUTE_RULES_V2` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 208)
-- `ROUTE_RULES_TEXT` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 210)
-- `ROUTE_RULE_SUPPORT_KEY` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 233)
-- `ROUTE_RULE_RECORD_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 234)
-- `HELD_REVIEW_REASON` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 237)
-- `DIFFERS_FROM_REFERENCE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 239)
-- `MATCHES_REFERENCE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 240)
-- `ITEM_REQUIRED_METHOD` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 253)
-- `_WS` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 406)
-- `_UNLOCATED_NOTE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 552)
-- `_DECLARED_NOTE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 553)
-- `_WEIGHTLESS_NOTE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 554)
-- `ROUTE_RULE_JUDGMENT_TASK` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 739)
-- `LEGACY_ROUTE_CHECK_JUDGMENT_TASK` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 743)
-- `NOT_CHECKED_VERDICT` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 747)
+- `REFERENCE_POLICY_PROMPT_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 128)
+- `REFERENCE_POLICY_CALIBRATION_PROMPT_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 129)
+- `GRADING_SUPPORT_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 130)
+- `UNVERIFIED_REVIEW_REASON` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 135)
+- `UNASSESSED_CRITERION_LABEL` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 138)
+- `REFERENCE_POLICY_RULES` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 140)
+- `ROUTE_RULES_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 169)
+- `ROUTE_RULES_SUFFIX` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 170)
+- `ROUTE_RULES` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 171)
+- `METHOD_ROUTE_RULES_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 194)
+- `METHOD_ROUTE_RULES_SUFFIX` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 195)
+- `REQUIRED_METHOD_RULES` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 196)
+- `ROUTE_RULES_V2` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 210)
+- `ROUTE_RULES_TEXT` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 212)
+- `ROUTE_RULE_SUPPORT_KEY` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 235)
+- `ROUTE_RULE_RECORD_VERSION` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 236)
+- `HELD_REVIEW_REASON` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 239)
+- `DIFFERS_FROM_REFERENCE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 241)
+- `MATCHES_REFERENCE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 242)
+- `ITEM_REQUIRED_METHOD` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 255)
+- `_WS` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 408)
+- `_UNLOCATED_NOTE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 554)
+- `_DECLARED_NOTE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 555)
+- `_WEIGHTLESS_NOTE` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 556)
+- `ROUTE_RULE_JUDGMENT_TASK` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 741)
+- `LEGACY_ROUTE_CHECK_JUDGMENT_TASK` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 745)
+- `NOT_CHECKED_VERDICT` ([src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py), line 749)
 
 ### Explicit exports
 
@@ -164,29 +171,29 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `class _ItemRequiredMethod` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 243) — :func:`reference_policy`'s default source: the item's current required method.
-- `_squash(text: str) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 409)
-- `_attribution_criteria(attribution: BlindErrorAttribution) -> set[str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 413)
-- `_located(attribution: BlindErrorAttribution, answer: str) -> bool` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 424)
-- `_named_criteria(attribution: BlindErrorAttribution, rubric_ids: Sequence[str] | set[str]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 525) — The rubric criteria an attribution names (held-grade-evidence F1).
-- `_located_in_force(attribution: BlindErrorAttribution, texts: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 539) — A concrete error in the learner's words, still in force (P1).
-- `_current_route_judgment(connection: Any, task: str, attempt_id: str) -> Any` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 750)
-- `_anchor_key(proposal: BlindGradingProposal) -> str | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 889)
-- `_abstained(proposal: BlindGradingProposal) -> bool` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 906)
+- `class _ItemRequiredMethod` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 245) — :func:`reference_policy`'s default source: the item's current required method.
+- `_squash(text: str) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 411)
+- `_attribution_criteria(attribution: BlindErrorAttribution) -> set[str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 415)
+- `_located(attribution: BlindErrorAttribution, answer: str) -> bool` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 426)
+- `_named_criteria(attribution: BlindErrorAttribution, rubric_ids: Sequence[str] | set[str]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 527) — The rubric criteria an attribution names (held-grade-evidence F1).
+- `_located_in_force(attribution: BlindErrorAttribution, texts: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 541) — A concrete error in the learner's words, still in force (P1).
+- `_current_route_judgment(connection: Any, task: str, attempt_id: str) -> Any` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 752)
+- `_anchor_key(proposal: BlindGradingProposal) -> str | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 891)
+- `_abstained(proposal: BlindGradingProposal) -> bool` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 908)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ITEM_REQUIRED_METHOD`, `METHOD_ROUTE_RULES_VERSION`, `REFERENCE_POLICY_CALIBRATION_PROMPT_VERSION`, `family_key`, `gated_review_reason`, `grade_uncertainty_signal`, `record_route_rule_judgment`, `reference_policy`, `request_blind_grading_run`, `revalidated_support`, `route_rules_suffix`; statically calls `family_key`, `gated_review_reason`, `grade_uncertainty_signal`, `record_route_rule_judgment`, `reference_policy`, `revalidated_support`, `route_rules_suffix`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ITEM_REQUIRED_METHOD`, `METHOD_ROUTE_RULES_VERSION`, `REFERENCE_POLICY_CALIBRATION_PROMPT_VERSION`, `family_key`, `gated_review_reason`, `grade_uncertainty_signal`, `module`, `record_route_rule_judgment`, `reference_policy`, `request_blind_grading_run`, `revalidated_support`, `route_rules_suffix`; statically calls `family_key`, `gated_review_reason`, `grade_uncertainty_signal`, `practice_run`, `practice_start`, `record_route_rule_judgment`, `reference_policy`, `revalidated_support`, `route_rules_suffix`
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `REFERENCE_POLICY_PROMPT_VERSION`, `REFERENCE_POLICY_RULES`, `blind_result_model`, `route_rules_suffix`, `route_rules_text`; statically calls `blind_result_model`, `route_rules_suffix`, `route_rules_text`
-- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `BlindGradingRun`, `blind_result_model`, `capture_prompt`; statically calls `BlindGradingRun`, `blind_result_model`, `capture_prompt`
-- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `capture_prompt`, `gated_review_reason`, `record_route_rule_judgment`, `request_blind_grading_run`, `revalidated_support`; statically calls `gated_review_reason`, `record_route_rule_judgment`, `request_blind_grading_run`, `revalidated_support`
+- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `capture_prompt`, `gated_review_reason`, `module`, `record_route_rule_judgment`, `request_blind_grading_run`, `revalidated_support`; statically calls `find_paid`, `gated_review_reason`, `keep_paid`, `record_route_rule_judgment`, `request_blind_grading_run`, `restored_run`, `revalidated_support`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] — imports `capture_prompt`
 - [[Reference/Modules/learnloop/diagnosis/grading_hardcases|learnloop.diagnosis.grading_hardcases]] — imports `METHOD_ROUTE_RULES_VERSION`, `apply_route_rule`, `apply_valid_alternative_gate`, `blind_result_model`, `policy_method_criteria`, `reference_policy`; statically calls `apply_route_rule`, `apply_valid_alternative_gate`, `blind_result_model`, `policy_method_criteria`, `reference_policy`
-- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `capture_prompt`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `capture_prompt`, `module`; statically calls `find_paid`, `keep_paid`
 - [[Reference/Modules/learnloop/diagnosis/split/pfc_report|learnloop.diagnosis.split.pfc_report]] — imports `REFERENCE_POLICY_PROMPT_VERSION`, `reference_policy`, `request_blind_grading_run`; statically calls `reference_policy`, `request_blind_grading_run`
+- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `find_paid`, `keep_paid`, `vault_request_context`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `UNASSESSED_CRITERION_LABEL`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `UNASSESSED_CRITERION_LABEL`
 
@@ -196,11 +203,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `OperationClient`, `execute_structured_operation`; calls `execute_structured_operation`
-- [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]] — imports `ClarificationRequest`, `CriterionEvidence`, `DiscriminationProfileMatch`, `ErrorHuntReport`, `ExercisedFacetObservation`, `grading_prompt`, `grading_prompt_version`; calls `grading_prompt`, `grading_prompt_version`
+- [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]] — imports `ClarificationRequest`, `CriterionEvidence`, `DiscriminationProfileMatch`, `ErrorHuntReport`, `ExercisedFacetObservation`, `GradingProposal`, `grading_prompt`, `grading_prompt_version`; calls `grading_prompt`, `grading_prompt_version`
 - [[Reference/Modules/learnloop/attempts/answer_check|learnloop.attempts.answer_check]] — imports `final_answer_check`; calls `final_answer_check`
-- [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BlindErrorAttribution`, `BlindGradingContext`, `BlindGradingProposal`, `BlindRepairedTrace`, `StuckBlindGradingProposal`, `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`; calls `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`
+- [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BlindErrorAttribution`, `BlindGradingContext`, `BlindGradingProposal`, `BlindRepairedTrace`, `StuckBlindGradingProposal`, `blind_context_from_grading_context`, `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`; calls `blind_context_from_grading_context`, `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/attempts/grading_admission|learnloop.attempts.grading_admission]] — imports `admit_grading_call`; calls `admit_grading_call`
+- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `grade_request`; calls `grade_request`
+- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `module`; calls `admission`, `captured_request`, `operation`, `revisions`, `route`, `run_values`
+- [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `module`; calls `keep_validated`, `publication_clock`, `request_hash`, `restorable`, `retain`
 - [[Reference/Modules/learnloop/attempts/stuck|learnloop.attempts.stuck]] — imports `StuckReading`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
 - [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] — imports `GRADE_HELD_FOR_REVIEW`
 - [[Reference/Modules/learnloop/substrate/canonical_projection|learnloop.substrate.canonical_projection]] — imports `UNASSESSED_INTERPRETATION`, `UNVERIFIED_CRITERION_BLOCK`, `UNVERIFIED_INTERPRETATION_KEY`, `surface_group_id`; calls `surface_group_id`
@@ -218,12 +229,13 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]], [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]], [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] and 5 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]], [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]], [[Reference/Modules/learnloop/diagnosis/grading_hardcases|learnloop.diagnosis.grading_hardcases]] and 5 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/joint_grading_helpers.py](../../../../../../tests/joint_grading_helpers.py) — direct import
 - [tests/pfc_unassessed_readers_helpers.py](../../../../../../tests/pfc_unassessed_readers_helpers.py) — direct import
 - [tests/route_rules_in_grader_helpers.py](../../../../../../tests/route_rules_in_grader_helpers.py) — direct import
