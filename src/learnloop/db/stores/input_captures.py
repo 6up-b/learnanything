@@ -247,6 +247,39 @@ def payload_report(capture: Capture, payload: str | None) -> dict[str, Any]:
             "sha256": expected.get("sha256"), "bytes": expected.get("bytes")}
 
 
+def packet_detail(connection: Any, capture_id: str) -> dict[str, Any]:
+    """What an evidence packet (EP2) reads for one model input: this capture is its detail row, with no second
+    record of the same input. The packet's cutoff, counts and sizes are the capture's own; the request's bytes are
+    ``exact`` only when a kept model-call receipt holds bytes with the captured hash and length, else ``missing``
+    (a nested or withheld call keeps none). An exported snapshot entry is always ``missing``: the workspace it was
+    read from is temporary, and its bytes are never rebuilt from today's content. Nothing is cut to a limit."""
+
+    capture = require(connection, capture_id)
+    request = json.loads(capture.rendering_json).get("request", {})
+    payload = None
+    if request.get("sha256") and isinstance(request.get("bytes"), int):
+        for (text,) in connection.execute(
+            "SELECT input_text FROM model_call_receipts WHERE input_text IS NOT NULL "
+            "AND length(CAST(input_text AS BLOB)) = ? ORDER BY started_at, id", (request["bytes"],),
+        ):
+            if digest(text) == request["sha256"]:
+                payload = text
+                break
+    fragments = json.loads(capture.fragments_json)
+    record = capture.record
+    return {
+        "detail_table": "diagnosis_input_captures", "detail_id": capture.id, "basis": capture.basis,
+        "purpose": capture.purpose, "cutoff": json.loads(capture.cutoff_json),
+        "complete": record.complete, "missing": list(record.missing),
+        "request": payload_report(capture, payload),
+        "fragments": len(fragments), "fragment_bytes": sum(int(fragment.get("bytes") or 0) for fragment in fragments),
+        "capture_bytes": capture.capture_bytes,
+        "exports": [{"entry": fragment["id"], "sha256": fragment.get("sha256"), "bytes": fragment.get("bytes"),
+                     "state": "missing"}
+                    for fragment in fragments if fragment.get("source_kind") == "snapshot_entry"],
+    }
+
+
 def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecord, dict[str, Any]]:
     """Expand legacy edges without replacing an unknown revision by today's head.
 
