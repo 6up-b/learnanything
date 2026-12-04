@@ -49,6 +49,17 @@ OPENED_CHECK_METHODS: dict[str, str] = {
 #: A delayed check withdrawn unanswered (retired, or recorded missing or exposed after its serve) is never shown again.
 WITHDRAWN_MESSAGE = "This check was set aside, so it isn't shown again."
 
+#: The parameters that name a recorded attempt a method acts on.
+ATTEMPT_ID_FIELDS = ("attempt_id",)
+#: Methods open to an attempt whose item is still held: an exam answer recorded by its sitting before the pool's
+#: release (an interrupted finish; a delayed check is never held after its answer). Each shows only the learner's own
+#: submission and its status (``serializers.held_attempt_projection``) or a status.
+HELD_ATTEMPT_METHODS: dict[str, str] = {
+    "get_feedback": "the held projection", "get_attempt": "the held projection", "diagnosis_status": "a status",
+    # Its own door: refuses a held item.
+    "get_tutor_transcript": "the learner's own threads (the tutor refuses a held item, so none are about it)",
+}
+
 
 def held_refusal(repository: Any, method: str, params: Any) -> tuple[str, str] | None:
     """``(code, message)`` for a method naming a held item it does not administer, or None."""
@@ -75,6 +86,39 @@ def held_refusal(repository: Any, method: str, params: Any) -> tuple[str, str] |
                 continue
         return ASSESSMENT_HELD, HELD_REFUSALS[kind]
     return None
+
+
+def held_attempt_refusal(repository: Any, method: str, params: Any) -> tuple[str, str] | None:
+    """``(code, message)`` for a method naming an attempt on a held item it does not show safely, or None.
+
+    The attempt's feedback carries the key, the criteria and the grader's reading, and the methods that act on it (a
+    rating, a contest, a regrade, a redo, a display record, a follow-up) show or send them: an attempt id must not
+    be a door around the item's."""
+
+    if method in HELD_ATTEMPT_METHODS or repository is None:
+        return None
+    named = [getattr(params, field, None) for field in ATTEMPT_ID_FIELDS]
+    attempt_ids = [str(value) for value in named if isinstance(value, str) and value]
+    item_ids = [str(row["practice_item_id"]) for row in map(repository.fetch_practice_attempt, attempt_ids)
+                if row is not None]
+    if not item_ids:
+        return None
+    from learnloop.content.sources.exam_material import HELD_REFUSALS, held_items
+
+    held = held_items(repository, item_ids)
+    for item_id in item_ids:
+        if item_id in held:
+            return ASSESSMENT_HELD, HELD_REFUSALS[held[item_id]]
+    return None
+
+
+def refuse_held_attempt(ctx: Any, method: str, params: Any) -> None:
+    """Every registered method that takes an attempt id runs this before its handler (``registry.method``): see
+    :data:`HELD_ATTEMPT_METHODS`."""
+
+    refusal = held_attempt_refusal(getattr(ctx, "repository", None), method, params)
+    if refusal is not None:
+        raise SidecarError(refusal[0], refusal[1], retryable=False)
 
 
 def refuse_held_item(ctx: Any, method: str, params: Any) -> None:

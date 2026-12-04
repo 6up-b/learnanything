@@ -458,3 +458,36 @@ def test_a_resumed_offline_review_sends_nothing_of_a_planted_case_whose_item_bec
     assert not scratch("SELECT attempt_id FROM review_blind_grades WHERE attempt_id = ?", (target_attempt,))
     assert not scratch("SELECT id FROM review_diagnoses WHERE target_id = ?", (target_attempt,))
     assert item_id in json.dumps(resumed["manifest"]["notes"].get("held_targets"))
+
+
+def test_an_exam_answer_awaiting_its_pools_release_shows_nothing_of_the_item_by_its_attempt_id(tmp_path, monkeypatch):
+    from tests.assessment_hold_helpers import exam_answer_awaiting_release, sidecar
+
+    held = make_held("exam", tmp_path, monkeypatch)
+    attempt_id = exam_answer_awaiting_release(held)
+    ctx = sidecar(held.lesson)
+    feedback = rpc(ctx, "get_feedback", {"attempt_id": attempt_id})["result"]
+    attempt = rpc(ctx, "get_attempt", {"attempt_id": attempt_id})["result"]
+    inspected = rpc(ctx, "inspect_entity", {"id": attempt_id})["result"]
+    for shown in (feedback, attempt, inspected):
+        # The key, the question (an exam's is shown only in its sitting), the criteria and the feedback.
+        assert held.key not in str(shown) and "Answer matches the expected answer" not in str(shown)
+    # The safe fields stay: whose answer it is, what was written, and why the rest waits.
+    assert feedback["attemptId"] == attempt_id and feedback["learnerAnswerMd"] == "My exam answer."
+    assert feedback["assessmentHold"] == {"kind": "exam"} and feedback["answeredCriteria"] == []
+    # A door that would act on the attempt is refused until the pool is released.
+    assert code(rpc(ctx, "record_answer_display", {"attempt_id": attempt_id, "display_id": "display_1"})) \
+        == "assessment_held"
+
+
+def test_a_delayed_checks_answered_attempt_shows_its_feedback(tmp_path, monkeypatch):
+    from tests.assessment_hold_helpers import sidecar
+    from tests.teacher_te6_helpers import answer_check
+
+    held = make_held("opened", tmp_path, monkeypatch)
+    attempt_id = answer_check(held.lesson, held.item_id, held.clock)
+    ctx = sidecar(held.lesson)
+    # Its membership ended with its answer: the feedback shows the key it was graded against.
+    feedback = rpc(ctx, "get_feedback", {"attempt_id": attempt_id})["result"]
+    assert held.key in str(feedback["answeredExpectedAnswer"]) and feedback.get("assessmentHold") is None
+    assert held.key in str(rpc(ctx, "get_attempt", {"attempt_id": attempt_id})["result"])

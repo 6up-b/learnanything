@@ -78,6 +78,21 @@ def make_held(state: str, tmp_path: Any, monkeypatch: Any) -> Held:
     return Held(lesson, check.item_id, SENTINEL, "check", state, due)
 
 
+def exam_answer_awaiting_release(held: Held) -> str:
+    """An exam item's answer recorded by its sitting while the pool is still reserved (an interrupted finish): the
+    item stays held."""
+
+    from learnloop.attempts.attempts import ApplyAttemptInput, AttemptDraft, apply_attempt
+    from learnloop.ids import new_ulid
+    from tests.exam_session_helpers import _grade
+
+    assert held.kind == "exam"
+    return apply_attempt(held.lesson.vault(), held.lesson.repository, ApplyAttemptInput(
+        draft=AttemptDraft(practice_item_id=held.item_id, learner_answer_md="My exam answer.",
+                           attempt_type="independent_attempt", evidence_origin="human"),
+        attempt_id=new_ulid(), grade=_grade(2), grading_source="ai"), clock=held.clock).attempt_id
+
+
 def sidecar(lesson: DelayedLesson) -> Any:
     from learnloop_sidecar.context import SidecarContext
 

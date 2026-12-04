@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from dataclasses import asdict
 import re
+from types import SimpleNamespace
 from typing import Any
 
+from learnloop_sidecar.assessment_doors import refuse_held_attempt
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, to_camel, versioned
 from learnloop_sidecar.handlers.serializers import (
@@ -77,9 +79,14 @@ def inspect_entity(ctx: SidecarContext, params: InspectInput) -> dict[str, Any]:
     if record is not None:
         kind, payload = record
         if kind == "practice_attempt":
-            _causes_on_screen(ctx, vault, repository, params.id)
-            return versioned({"kind": "attempt", "id": params.id, "detail": attempt_detail(vault, repository, params.id)})
+            detail = attempt_detail(vault, repository, params.id)
+            if detail["feedback"].get("assessmentHold") is None:
+                # A held attempt's detail shows no causes (``held_attempt_projection``).
+                _causes_on_screen(ctx, vault, repository, params.id)
+            return versioned({"kind": "attempt", "id": params.id, "detail": detail})
         if kind == "error_event":
+            # An error event is the grader's or the diagnoser's reading of an attempt: the attempt's door.
+            refuse_held_attempt(ctx, "inspect_entity", SimpleNamespace(attempt_id=payload.get("attempt_id")))
             _causes_on_screen(ctx, vault, repository, str(payload.get("attempt_id") or ""))
             return versioned({"kind": "error_event", "id": params.id, "detail": error_event_dto(vault, payload)})
     return versioned({"kind": "not_found", "id": params.id,

@@ -7,6 +7,7 @@ from typing import Any
 from pydantic import Field
 
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.content.sources.exam_material import held_item
 from learnloop.substrate.instrument_serving import unservable_refusal
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, to_camel, versioned
@@ -270,21 +271,27 @@ def _with_hypothesis_marks(ctx: SidecarContext, vault: Any, repository: Any, att
 def get_feedback(ctx: SidecarContext, params: FeedbackInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
     attempt = repository.fetch_practice_attempt(params.attempt_id)
+    # An exam answer before its pool's release shows only the learner's own submission
+    # (``held_attempt_projection``), so this is no open: nothing is recorded or charged, and the first open after
+    # the release is the first open.
+    held = attempt is not None and held_item(repository, attempt["practice_item_id"]) is not None
     session_id = attempt.get("session_id") if attempt is not None else None
     # Read the metadata BEFORE recording the open: `record_feedback_shown` sets
     # `first_shown_at`, so afterwards there is no way left to tell a first open
     # from a reopen.
     stored_feedback = repository.fetch_attempt_feedback_metadata(params.attempt_id) or {}
     first_show = not stored_feedback.get("first_shown_at")
-    if params.record_open:
+    if params.record_open and not held:
         repository.record_feedback_shown(params.attempt_id, session_id=session_id)
     followup_holding = _followup_holding(repository, params.attempt_id)
-    if params.record_open and first_show and attempt is not None and not followup_holding:
+    if params.record_open and first_show and attempt is not None and not followup_holding and not held:
         _debit_repair_display_reveals(vault, repository, attempt, stored_feedback)
-    if params.record_open and attempt is not None and not first_show and not followup_holding:
+    if params.record_open and attempt is not None and not first_show and not followup_holding and not held:
         # FG1 §6.0: what the hold kept off the first open is charged at the first open after its release.
         _debit_released_feedback(vault, repository, attempt, stored_feedback)
     bundle = feedback_bundle(vault, repository, params.attempt_id)
+    if held:
+        return bundle
     from learnloop.followup_run.marks import claim_checked_ids_of
 
     # Read before a hold can blank them (a held list shows no panel anyway).

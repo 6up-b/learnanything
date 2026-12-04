@@ -10,7 +10,9 @@ Two censuses, each failing on a door added later that does not ask:
   the learner's own answer in the item's administration (a reviewed listing), or never reads the vault's items.
 * **The sidecar's help doors.** Every registered method whose parameters name an item runs the class's door before
   its handler (``learnloop_sidecar.assessment_doors``), and exactly the reviewed administration methods are open to a
-  held item, for an exam item and a delayed check alike (Work in Steps also on an opened check).
+  held item, for an exam item and a delayed check alike (Work in Steps also on an opened check). Every method whose
+  parameters name an attempt runs it too: an attempt on a held item (an exam answer before its pool's release) is
+  refused except by the reviewed methods that show only the learner's own submission.
 """
 
 from __future__ import annotations
@@ -187,6 +189,43 @@ def test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administer
     # An ordinary item is never refused by it.
     ordinary = SimpleNamespace(practice_item_id=ORDINARY, item_id=ORDINARY)
     assert not {name for name in taking if held_refusal(repository, name, ordinary) is not None}
+
+
+#: The methods reviewed as open to an attempt on a held item (an exam answer before its pool's release): each shows only
+#: the learner's own submission and its status. A method added to the set changes this listing.
+REVIEWED_HELD_ATTEMPT_OPEN = {"get_feedback", "get_attempt", "diagnosis_status", "get_tutor_transcript"}
+
+
+def test_every_method_that_takes_an_attempt_refuses_one_on_a_held_item_unless_it_shows_only_the_submission(
+        tmp_path, monkeypatch):
+    import learnloop_sidecar.handlers  # noqa: F401 - registers every method
+    from learnloop_sidecar.assessment_doors import (
+        ASSESSMENT_HELD, ATTEMPT_ID_FIELDS, HELD_ATTEMPT_METHODS, held_attempt_refusal,
+    )
+    from learnloop_sidecar.registry import METHOD_REGISTRY
+    from tests.assessment_hold_helpers import exam_answer_awaiting_release
+    from tests.teacher_te6_helpers import answer_check
+
+    assert set(HELD_ATTEMPT_METHODS) == REVIEWED_HELD_ATTEMPT_OPEN
+    taking = {name for name, spec in METHOD_REGISTRY.items()
+              if any(field in spec.params_model.model_fields for field in ATTEMPT_ID_FIELDS)}
+    assert REVIEWED_HELD_ATTEMPT_OPEN <= taking
+    # Every one of them dispatches through the door (a host never reaches the bare handler).
+    assert all(getattr(METHOD_REGISTRY[name].handler, "refuses_held_attempts", False) for name in taking)
+    exam = make_held("exam", tmp_path / "exam", monkeypatch)
+    held_attempt = SimpleNamespace(attempt_id=exam_answer_awaiting_release(exam))
+    refusals = {name: held_attempt_refusal(exam.lesson.repository, name, held_attempt) for name in taking}
+    refused = {name for name, refusal in refusals.items() if refusal is not None}
+    assert refused == taking - REVIEWED_HELD_ATTEMPT_OPEN
+    assert {refusal[0] for refusal in refusals.values() if refusal is not None} == {ASSESSMENT_HELD}
+    # The doors that show or act on the attempt's feedback, by name, so a reclassification cannot pass unnoticed.
+    assert {"record_answer_display", "trigger_regrade", "contest_causal_diagnosis", "rate_followup",
+            "record_hypothesis_mark", "start_guided_redo", "start_primed_retry", "get_attempt_trace_evidence",
+            "answer_grading_clarification", "workbench.compare_methods"} <= refused
+    # A delayed check's answered attempt is not held (its membership ended with the answer): nothing refuses it.
+    check = make_held("opened", tmp_path / "check", monkeypatch)
+    answered = SimpleNamespace(attempt_id=answer_check(check.lesson, check.item_id, check.clock))
+    assert not {name for name in taking if held_attempt_refusal(check.lesson.repository, name, answered) is not None}
 
 
 def test_reviewed_retrieval_admission_excludes_held(held):
