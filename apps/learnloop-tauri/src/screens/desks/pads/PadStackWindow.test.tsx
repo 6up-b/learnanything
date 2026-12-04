@@ -709,7 +709,42 @@ describe("a comparison table read under a check's veil", () => {
     await flush();
 
     const sent = sentOps(server).filter((op) => op.op !== "insert_block" && "blockId" in op && op.blockId === "ct1");
-    expect(sent).toEqual([expect.objectContaining({ op: "set_table_cell", blockId: "ct1", rowId: "r1", colId: "you", bodyMd: "Both drop covariance." })]);
+    expect(sent).toEqual([expect.objectContaining({ op: "set_table_cell", blockId: "ct1", rowId: "r1", colId: "you", bodyMd: "Both drop covariance.",
+      expectedBodyMd: "" })]);
     expect(JSON.stringify(sent)).not.toContain("veiled during cold check");
+  });
+
+  it("a copy left veiled by a lost read is read again before a whole-table write, and the write goes once", async () => {
+    const server = new FixtureDeskServer();
+    const columns = [{ col_id: "src_1", kind: "source", extraction_id: "ext_bishop", title: "Bishop" }, { col_id: "you", kind: "learner", title: "you" }];
+    const stale = [{ block_id: "fx_b_r1", updated_at: "2026-11-23T10:00:00Z" }];
+    server.applyPad({ clientId: "seed", seq: 1, padId: "fx_pad_running", ops: [{
+      op: "insert_block", blockId: "ct1", versionId: "ct1_v1", kind: "compare_table", provenance: "learner", positionKey: "z9",
+      bodyMd: "VI", payload: { columns, stale_upstream: stale, rows: [{ row_id: "r1", prompt: "Factorization", prompt_provenance: "learner", cells: {
+        src_1: { veiled: true, quote: "", summary: "veiled during cold check", span_id: null }, you: { body_md: "" } } }] },
+    }] });
+    const { flush, toasts } = mount({ server, padIds: ["fx_pad_running"] });
+    await flush();
+    // The check lifts on the server; the read that would have shown it never arrived.
+    server.applyPad({ clientId: "seed", seq: 2, padId: "fx_pad_running", ops: [{
+      op: "edit_block", blockId: "ct1", expectedHead: "ct1_v1", versionId: "ct1_v2", payload: { columns, stale_upstream: stale, rows: [
+        { row_id: "r1", prompt: "Factorization", prompt_provenance: "learner", cells: { src_1: { quote: "Q", summary: "Product form", span_id: "s10" }, you: { body_md: "" } } }] },
+    }] });
+
+    fireEvent.click(within(block("ct1")).getByText("↻ changed above"));
+    await act(async () => {
+      fireEvent.click(within(block("ct1")).getByText("Mark still valid"));
+    });
+    const writtenNow = () => sentOps(server).filter((op) => op.op === "edit_block" && op.blockId === "ct1" && op.expectedHead !== "ct1_v1");
+    await waitFor(async () => {
+      await flush();
+      expect(writtenNow()).toHaveLength(1);
+    });
+
+    const written = writtenNow();
+    expect(written).toHaveLength(1);
+    expect(written[0]).toMatchObject({ expectedHead: "ct1_v2" });
+    expect(JSON.stringify(written)).not.toContain("veiled during cold check");
+    expect(toasts.some((text) => /hidden during this check/.test(text))).toBe(false);
   });
 });

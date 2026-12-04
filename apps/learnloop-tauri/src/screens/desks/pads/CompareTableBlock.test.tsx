@@ -72,7 +72,7 @@ describe("CompareTableBlock", () => {
     const youBox = screen.getByLabelText("Your synthesis for Factorization assumption") as HTMLTextAreaElement;
     fireEvent.change(youBox, { target: { value: "Both drop posterior covariance; Murphy flags multimodality." } });
     fireEvent.blur(youBox);
-    expect(onEditYouCell).toHaveBeenCalledWith("r1", "you", "Both drop posterior covariance; Murphy flags multimodality.");
+    expect(onEditYouCell).toHaveBeenCalledWith("r1", "you", "Both drop posterior covariance; Murphy flags multimodality.", "Both drop covariance.");
 
     // + point and + book add rows and columns
     fireEvent.click(screen.getByRole("button", { name: "+ point" }));

@@ -166,3 +166,35 @@ describe("a comparison table's own cell", () => {
       .toThrow(PadOpRefusal);
   });
 });
+
+describe("one cell written in two windows", () => {
+  const table = (you: string): Pads => applyPadOp(applyPadOp({}, "p", { op: "create_pad", kind: "named", title: "t" }, "2026-12-04T00:00:00Z"), "p", {
+    op: "insert_block", blockId: "ct", versionId: "ct_v1", kind: "compare_table", provenance: "learner", positionKey: "a0", payload: {
+      columns: [{ col_id: "src", kind: "source" }, { col_id: "you", kind: "learner" }, { col_id: "you2", kind: "learner" }],
+      rows: [{ row_id: "r1", cells: { src: { quote: "q" }, you: { body_md: you }, you2: { body_md: "" } } }],
+    } }, "2026-12-04T00:00:00Z");
+  const cells = (pads: Pads) => (pads.p.blocks.find((block) => block.blockId === "ct")?.payload as { rows: { cells: Record<string, { body_md?: string }> }[] }).rows[0].cells;
+
+  it("keeps the newer words in the cell and lands the stale ones beside the table", () => {
+    const pads = applyPadOp(table("window A"), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you", bodyMd: "window B",
+      expectedBodyMd: "", keepBoth: { blockId: "kb", versionId: "kb_v", label: "your words, written over an older version" } }, "2026-12-04T00:01:00Z");
+    expect(cells(pads).you.body_md).toBe("window A");
+    const kept = pads.p.blocks.find((block) => block.blockId === "kb");
+    expect(kept?.bodyMd).toBe("window B");
+    expect((kept?.payload as { conflict: { of_block_id: string; col_id: string } }).conflict).toMatchObject({ of_block_id: "ct", col_id: "you" });
+  });
+
+  it("without keepBoth a stale cell is a conflict, never an overwrite; another cell merges", () => {
+    expect(() => applyPadOp(table("window A"), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you", bodyMd: "window B", expectedBodyMd: "" },
+      "2026-12-04T00:01:00Z")).toThrow(PadOpConflict);
+    const merged = applyPadOp(table("window A"), "p", { op: "set_table_cell", blockId: "ct", rowId: "r1", colId: "you2", bodyMd: "other cell", expectedBodyMd: "" },
+      "2026-12-04T00:01:00Z");
+    expect(cells(merged)).toMatchObject({ you: { body_md: "window A" }, you2: { body_md: "other cell" } });
+  });
+
+  it("refuses a whole table written back from a veiled view", () => {
+    const veiled = { columns: [{ col_id: "src", kind: "source" }], rows: [{ row_id: "r1", cells: { src: { veiled: true, summary: "veiled during cold check" } } }] };
+    expect(() => applyPadOp(table(""), "p", { op: "edit_block", blockId: "ct", expectedHead: "ct_v1", payload: veiled }, "2026-12-04T00:01:00Z"))
+      .toThrow(PadOpRefusal);
+  });
+});

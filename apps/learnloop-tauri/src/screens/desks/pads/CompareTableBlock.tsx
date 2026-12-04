@@ -43,7 +43,8 @@ export interface CompareTableBlockProps {
   payload: CompareTablePayload;
   editable?: boolean;
   veiled?: boolean;
-  onEditYouCell?: (rowId: string, colId: string, bodyMd: string) => void;
+  /** `expectedBodyMd`: the cell's words as shown when the edit began (another window may have written it since). */
+  onEditYouCell?: (rowId: string, colId: string, bodyMd: string, expectedBodyMd: string) => void;
   onAddSource?: (title: string) => void;
   onAddRow?: (prompt: string) => void;
   onRefreshCell?: (rowId: string, colId: string) => void;
@@ -134,7 +135,7 @@ export function CompareTableBlock({
                           onBlur={() => {
                             const committed = drafts[key];
                             if (committed !== undefined && committed !== (cell.body_md ?? "")) {
-                              onEditYouCell?.(row.row_id, col.col_id, committed);
+                              onEditYouCell?.(row.row_id, col.col_id, committed, cell.body_md ?? "");
                             }
                           }}
                         />

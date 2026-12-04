@@ -11,7 +11,7 @@ import { LiveMarkdownEditor } from "../../../render/LiveMarkdownEditor";
 import { FitMath } from "../fitMath";
 import { useHubListener, useScopeClaim, useWindowPaused } from "../lifecycle";
 import { dayHeading, usePadsHost, type PadStackHandle, type PadsHost } from "./host";
-import { EDITABLE_KINDS, firstLine, isLearnersWords, keyAfter, padName, type PadState, plainLine } from "./model";
+import { EDITABLE_KINDS, PadOpRefusal, firstLine, isLearnersWords, keyAfter, padName, type PadState, plainLine } from "./model";
 import { PadMenu, ArrangeOverlay, SubmitSheet, type MenuRequest } from "./PadOverlays";
 import { SketchCanvas } from "./SketchCanvas";
 import { InkBlock, InkJot } from "../pen/InkLine";
@@ -444,6 +444,24 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
     setEditing({ padId, blockId: block.blockId, draft: block.bodyMd, original: block.bodyMd, focus: Date.now() });
   };
 
+  /** A write that sends a block's whole payload, built from the block as the store holds it. A comparison table
+   *  read under a check's veil is refused (a view, never a table to store); when that copy is stale (the read after
+   *  the check lifted failed or was dropped) the pad is read again and the write built once more from it, so a lost
+   *  refresh never leaves the table refusing every edit. */
+  const writeWhole = useCallback(async (padId: string, blockId: string, build: (block: PadBlockDto) => Parameters<typeof store.commitPad>[1]) => {
+    const attempt = (): PadOpRefusal | null => {
+      const block = store.pads[padId]?.blocks.find((each) => each.blockId === blockId);
+      if (!block || pausedRef.current) return null;
+      return store.commitPad(padId, build(block));
+    };
+    let refused = attempt();
+    if (refused?.code === "veiled_copy") {
+      await store.refreshPad(padId);
+      refused = attempt();
+    }
+    if (refused) host.toast(refused.code === "veiled_copy" ? "hidden during this check · back when you answer" : `couldn't change the pad · ${refused.message}`);
+  }, [host, store]);
+
   const toggleFoldBlock = useCallback((padId: string, block: PadBlockDto) => {
     const p = (block.payload ?? {}) as Record<string, unknown>;
     const nextFolded = !Boolean(p.folded);
@@ -460,22 +478,25 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   }, [host, write]);
 
   const acknowledgeUpstream = useCallback((padId: string, block: PadBlockDto, staleItems: Array<{ blockId: string; updatedAt: string }>) => {
-    const p = (block.payload ?? {}) as Record<string, unknown>;
-    const acked: Record<string, string> = { ...((p.acknowledged_upstream_versions as Record<string, string> | undefined) ?? {}) };
-    const state = store.pads[padId];
-    for (const item of staleItems) {
-      const upstream = state?.blocks.find((b) => b.blockId === item.blockId);
-      acked[item.blockId] = upstream?.headVersionId ?? item.updatedAt;
-    }
-    write(padId, [{
-      op: "edit_block",
-      blockId: block.blockId,
-      expectedHead: block.headVersionId,
-      versionId: host.mintId("ver"),
-      payload: { ...p, acknowledged_upstream_versions: acked, stale_upstream: [] },
-    }]);
     setStaleOpenBlockId(null);
-  }, [host, store, write]);
+    // Any block may carry the mark, a comparison table too, whose copy may be a check's veiled view.
+    void writeWhole(padId, block.blockId, (current) => {
+      const p = (current.payload ?? {}) as Record<string, unknown>;
+      const acked: Record<string, string> = { ...((p.acknowledged_upstream_versions as Record<string, string> | undefined) ?? {}) };
+      const state = store.pads[padId];
+      for (const item of staleItems) {
+        const upstream = state?.blocks.find((b) => b.blockId === item.blockId);
+        acked[item.blockId] = upstream?.headVersionId ?? item.updatedAt;
+      }
+      return [{
+        op: "edit_block",
+        blockId: current.blockId,
+        expectedHead: current.headVersionId,
+        versionId: host.mintId("ver"),
+        payload: { ...p, acknowledged_upstream_versions: acked, stale_upstream: [] },
+      }];
+    });
+  }, [host, store, writeWhole]);
 
   const runTurnInto = useCallback((padId: string, block: PadBlockDto, targetKind: string) => {
     setTurnIntoBlockId(null);
@@ -483,15 +504,14 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       onTransformBlock(padId, block.blockId, block.headVersionId, targetKind);
       return;
     }
-    const p = (block.payload ?? {}) as Record<string, unknown>;
-    write(padId, [{
+    void writeWhole(padId, block.blockId, (current) => [{
       op: "edit_block",
-      blockId: block.blockId,
-      expectedHead: block.headVersionId,
+      blockId: current.blockId,
+      expectedHead: current.headVersionId,
       versionId: host.mintId("ver"),
-      payload: { ...p, transformed_to_kind: targetKind },
+      payload: { ...((current.payload ?? {}) as Record<string, unknown>), transformed_to_kind: targetKind },
     }]);
-  }, [host, onTransformBlock, write]);
+  }, [host, onTransformBlock, writeWhole]);
 
   // `alt+f` toggles derivation/code folding on the currently edited or hovered foldable block.
   useHubListener<KeyboardEvent>("window", "keydown", (event) => {
@@ -804,10 +824,12 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             blockId={block.blockId}
             payload={ctPayload}
             editable={!paused}
-            onEditYouCell={(rowId, colId, bodyMd) => {
+            onEditYouCell={(rowId, colId, bodyMd, expectedBodyMd) => {
               // Only the cell goes to the server: this copy of the table may be the veiled view of a check, and
-              // sending it whole would store the veil over the book's quotes.
-              write(padId, [{ op: "set_table_cell", blockId: block.blockId, rowId, colId, bodyMd, versionId: host.mintId("ver") }]);
+              // sending it whole would store the veil over the book's quotes. The words it replaces go too, so an
+              // edit of the same cell in another window is kept beside, not overwritten.
+              write(padId, [{ op: "set_table_cell", blockId: block.blockId, rowId, colId, bodyMd, expectedBodyMd,
+                              versionId: host.mintId("ver") }]);
             }}
             onOpenPassage={(extId, spanId, srcId) => host.openPassage(extId, spanId, undefined, srcId ?? null)}
           />
