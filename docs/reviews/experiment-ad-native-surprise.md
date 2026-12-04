@@ -210,3 +210,18 @@ Not run by the worker. Fill counts/statistics only after the above wrapper succe
 - Whether results depend on learner-confirmation channel or broad early priors:
 - Input hashes unchanged; missingness/legacy limitations:
 - Conclusion: positive / negative / inconclusive; owner’s next decision:
+
+### Run of 2026-12-04 (orchestrator)
+
+Run on fresh backup-API copies of the owner's three vaults, each upgraded on the copy to `mvp-0.79`, pooled, seed
+20261204. The input databases' hashes matched before and after. The numbers went to the owner and are not tracked.
+
+**Outcome: the question cannot be answered from the data that exists.** No miss carries a negative label (a
+completed diagnosis that found nothing), so no score can be ranked against another: every AUROC and average
+precision is undefined. Confirmed causes are few, most misses never had a diagnosis, and for no miss could the script
+recover whether the old gate sent it. Nothing is built in the product on this result.
+
+Two follow-ups before a rerun is worth it: (1) check whether the gate's per-attempt record is really absent for
+these attempts or whether the script reads the wrong place (the count of diagnoses that ran without a recorded
+"sent" suggests the second for some); (2) the label for "diagnosis found nothing" needs enough rows, which only
+more use, or a deliberate sample of diagnoses on low-surprise misses, can supply.
