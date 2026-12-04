@@ -17,7 +17,11 @@ from datetime import timedelta
 
 import pytest
 
-from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION
+from learnloop.algorithm_versions import (
+    DELAYED_GENERATED_ALGORITHM_VERSION,
+    PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
+)
 from learnloop.attempts.reveal_ledger import record_reveal
 from learnloop.db.repositories import Repository
 from learnloop.vault.yaml_io import read_yaml, write_yaml
@@ -227,7 +231,8 @@ def test_a_refused_deferral_prepares_no_queue_settles_nothing_and_starts_no_job(
     assert prepared == [session_id]
 
 
-@pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION])
+@pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION,
+                                     DELAYED_GENERATED_ALGORITHM_VERSION])
 def test_below_the_tag_a_due_check_and_a_probe_are_put_off_and_recorded_as_before(tmp_path, monkeypatch, version):
     # Below the successor tag every deferral is accepted and its row written, as the predecessor did: the rows are
     # what the backoff and the third deferral's triage count, so refusing one would change an older vault's records.

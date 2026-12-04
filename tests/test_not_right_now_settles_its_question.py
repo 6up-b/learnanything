@@ -22,7 +22,11 @@ from learnloop.db.connection import connect
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import METHOD_REGISTRY
-from learnloop.algorithm_versions import PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION
+from learnloop.algorithm_versions import (
+    DELAYED_GENERATED_ALGORITHM_VERSION,
+    PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    REVISED_PROBE_READING_ALGORITHM_VERSION,
+)
 from tests.helpers import create_daily_plan_vault
 from tests.ih2_lessons_compete_helpers import NO_CHECKS
 from tests.not_right_now_helpers import stored_rows
@@ -117,7 +121,8 @@ def _reveals(root) -> list[tuple]:
             "SELECT practice_item_id, source_kind, amount, basis, attempt_id FROM reveal_events ORDER BY created_at, id")]
 
 
-@pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION])
+@pytest.mark.parametrize("version", [PROBE_ROUTER_FIXES_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION,
+                                     DELAYED_GENERATED_ALGORITHM_VERSION])
 def test_below_the_tag_a_deferral_writes_its_row_and_nothing_else(tmp_path, monkeypatch, version):
     never_stop_or_offer_draws(monkeypatch)
     _at(monkeypatch, DAY1)

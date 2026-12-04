@@ -14,6 +14,7 @@ import pytest
 import learnloop.clock as clock_module
 import learnloop_sidecar.handlers  # noqa: F401 -- populate METHOD_REGISTRY
 from learnloop.algorithm_versions import (
+    DELAYED_GENERATED_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     REVISED_PROBE_READING_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
@@ -89,6 +90,7 @@ def _plan_events(root) -> list[tuple[str, str]]:
 
 @pytest.mark.parametrize("version", [
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION, WB3_ALGORITHM_VERSION, REVISED_PROBE_READING_ALGORITHM_VERSION,
+    DELAYED_GENERATED_ALGORITHM_VERSION,
 ])
 def test_below_the_tag_a_deferral_changes_no_serving_and_no_plan(tmp_path, monkeypatch, version):
     never_stop_or_offer_draws(monkeypatch)
@@ -115,7 +117,7 @@ def test_after_the_upgrade_a_question_put_off_below_the_tag_is_not_served_from_t
 
     never_stop_or_offer_draws(monkeypatch)
     older = create_daily_plan_vault(tmp_path / "older", learning_objects=ITEMS, plan_toml=NO_CHECKS,
-                                    version=REVISED_PROBE_READING_ALGORITHM_VERSION)
+                                    version=DELAYED_GENERATED_ALGORITHM_VERSION)
     _at(monkeypatch, DAY1)
     ctx = _ctx(older.root)
     session_id = _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]

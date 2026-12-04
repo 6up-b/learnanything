@@ -1,4 +1,8 @@
-# mvp-0.80: "Not right now" lets go of the question
+# mvp-0.81: "Not right now" lets go of the question
+
+Built as mvp-0.80; teacher TE6 (delayed checks held as exam items) landed first under that tag
+(`docs/reviews/algorithm-mvp-0.80.md`), so this tag became its successor, mvp-0.81, at the merge. Nothing below
+changed meaning in the renumbering; "below the tag" now includes mvp-0.80.
 
 The reader workbench v3 review fix round (`docs/reviews/reader-wb3-fix-round.md`, "Review fix round", item 1). One
 constant (`NOT_RIGHT_NOW_ALGORITHM_VERSION` in `algorithm_versions.py`, read through `not_right_now_on`), one upgrade
@@ -111,3 +115,9 @@ holds (370 passed), so nothing else in them moved. Regenerated with `tests/test_
 effective defaults golden shows the new `algorithms.algorithm_version` line; `tests/goldens/placement_stored_misses.json`
 records the vault's tag and moves with it. Chain-position pins in 48 test files shift one place (a scripted
 exact-pattern change: negative indices and slices one further, latest pins name the constant).
+
+At the renumbering to mvp-0.81 the same nine pins moved again, only by the tag string (with the latest tag's string
+set back to mvp-0.80 and TE6's renamed, all 370 hold). The effective defaults, the stored-misses golden, the diagnosis
+journey golden (each recorded row's `algorithm_version`) and the CLI surface's `upgrade --to` default show the new
+tag. The chain-position pins of 35 test files shift one place further for TE6's mvp-0.80 (the same scripted
+exact-pattern change; one tuple by hand), and the below-the-tag cases also run at mvp-0.80.

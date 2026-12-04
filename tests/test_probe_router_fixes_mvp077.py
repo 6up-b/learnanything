@@ -22,7 +22,7 @@ AT = PROBE_ROUTER_FIXES_ALGORITHM_VERSION
 
 
 def test_the_tag():
-    assert AT == "mvp-0.77" == SUCCESSOR_CHAIN[-4] and SUCCESSOR_CHAIN[-5] == BEFORE
+    assert AT == "mvp-0.77" == SUCCESSOR_CHAIN[-5] and SUCCESSOR_CHAIN[-6] == BEFORE
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
     assert probe_router_fixes_on(AT) and not probe_router_fixes_on(BEFORE) and not probe_router_fixes_on(None)
 

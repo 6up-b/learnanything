@@ -52604,7 +52604,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "hypotheses_json": [
 {
@@ -52791,7 +52791,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -52928,7 +52928,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -52996,7 +52996,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 2,
 "chosen_practice_item_id": "pi_svd_define_001",
 "chosen_ref": "pi_svd_define_001",
@@ -53022,7 +53022,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.006235196303868613
 },
 "current_action": "reveal_reconstruct_then_next_day_review",
@@ -53246,7 +53246,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -53323,7 +53323,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "att_held_probe",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -53354,7 +53354,7 @@
 "target_facets": [],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -53544,7 +53544,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "att_held_probe",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -53557,7 +53557,7 @@
 "target_facets": [],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -53740,7 +53740,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "att_held_probe",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -53767,7 +53767,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "att_held_probe",
 "bayesian_surprise": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -53947,7 +53947,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:49>",
 "versions_json": {
-"algorithm_version": "mvp-0.80"
+"algorithm_version": "mvp-0.81"
 }
 },
 {
@@ -53977,7 +53977,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:51>",
 "versions_json": {
-"algorithm_version": "mvp-0.80"
+"algorithm_version": "mvp-0.81"
 }
 }
 ]
@@ -53985,7 +53985,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -54249,7 +54249,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 0,
 "last_evidence_at": null,
 "learning_object_id": "lo_svd_definition",
@@ -54484,7 +54484,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -54641,7 +54641,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -54886,7 +54886,7 @@
 {
 "after": {
 "active_state_segment_id": "<id:54>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": "2026-05-19T12:00:00Z",
@@ -54914,7 +54914,7 @@
 },
 "before": {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -54972,7 +54972,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -55264,7 +55264,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -55297,7 +55297,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -55642,7 +55642,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -55659,7 +55659,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -55700,7 +55700,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -55844,7 +55844,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -55859,7 +55859,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -56204,7 +56204,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -56221,7 +56221,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -56262,7 +56262,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -56395,7 +56395,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -56422,7 +56422,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "bayesian_surprise": 0.16786304071213087,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56610,7 +56610,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:22>",
 "versions_json": {
-"algorithm_version": "mvp-0.80"
+"algorithm_version": "mvp-0.81"
 }
 }
 ]
@@ -56639,7 +56639,7 @@
 "facet_capability_evidence": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56661,7 +56661,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56679,7 +56679,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56701,7 +56701,7 @@
 "facet_uncertainty": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.6371968150212202,\"facet_solid:recall\":0.02296488363412909,\"misconception:conceptual_slip\":0.33983830134465076}",
@@ -56719,7 +56719,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -58116,7 +58116,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "hypotheses_json": [
 {
@@ -58168,7 +58168,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -58438,7 +58438,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -58467,7 +58467,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:69>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -58712,7 +58712,7 @@
 "decision_context_hash": "<id:72>",
 "ensemble_seed": 10291451180961944343,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -58857,7 +58857,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 0,
 "chosen_practice_item_id": "pi_svd_define_001",
 "chosen_ref": "pi_svd_define_001",
@@ -58883,7 +58883,7 @@
 "decision_context_hash": "<id:72>",
 "ensemble_seed": 10291451180961944343,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.006235196303868613
 },
 "current_action": "reveal_reconstruct_then_next_day_review",
@@ -59107,7 +59107,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -59399,7 +59399,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:77>",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -59432,7 +59432,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -59777,7 +59777,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -59794,7 +59794,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -59835,7 +59835,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -59979,7 +59979,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:77>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -59994,7 +59994,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -60339,7 +60339,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -60356,7 +60356,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -60397,7 +60397,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -60530,7 +60530,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:77>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -60557,7 +60557,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:77>",
 "bayesian_surprise": 0.04402591081876828,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60746,7 +60746,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:97>",
 "versions_json": {
-"algorithm_version": "mvp-0.80"
+"algorithm_version": "mvp-0.81"
 }
 }
 ]
@@ -60776,7 +60776,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60795,7 +60795,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60818,7 +60818,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60839,7 +60839,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60857,7 +60857,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60881,7 +60881,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.6997877531653776,\"facet_solid:recall\":0.0016361388173947256,\"misconception:conceptual_slip\":0.2985761080172278}",
@@ -60895,7 +60895,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.6371968150212202,\"facet_solid:recall\":0.02296488363412909,\"misconception:conceptual_slip\":0.33983830134465076}",
@@ -60914,7 +60914,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61212,7 +61212,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 2,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -61221,7 +61221,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -61235,7 +61235,7 @@
 "learning_outcome_labels": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "elapsed_seconds": 0,
 "id": "lol_<id:103>",
@@ -61408,7 +61408,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -61676,7 +61676,7 @@
 "decision_context_hash": "<id:110>",
 "ensemble_seed": 13015070154694844922,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.005368485993926981
 },
 "expected_seconds": 45.0,
@@ -61808,7 +61808,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 0,
 "chosen_practice_item_id": "pi_svd_define_002",
 "chosen_ref": "pi_svd_define_002",
@@ -61834,7 +61834,7 @@
 "decision_context_hash": "<id:110>",
 "ensemble_seed": 13015070154694844922,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.005368485993926981
 },
 "current_action": "source_grounded_explanation_or_example_study",
@@ -62059,7 +62059,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:77>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -62074,7 +62074,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -62548,7 +62548,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -62565,7 +62565,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -62606,7 +62606,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -62717,7 +62717,7 @@
 }
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:77>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -62732,7 +62732,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -63077,7 +63077,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -63094,7 +63094,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -63135,7 +63135,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -63547,7 +63547,7 @@
 {
 "after": {
 "active_state_segment_id": "<id:121>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": "2026-05-19T12:00:00Z",
@@ -63596,7 +63596,7 @@
 },
 "before": {
 "active_state_segment_id": "<id:69>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -63802,7 +63802,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -64145,7 +64145,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "basis": "applied",
 "recorded_at": "2026-05-01T19:00:00Z",
@@ -64179,7 +64179,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -64275,7 +64275,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -64292,7 +64292,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -64309,7 +64309,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -64326,7 +64326,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -64382,7 +64382,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -64399,7 +64399,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -64543,7 +64543,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "created_at": "2026-05-01T19:00:00Z",
 "payload_json": {
@@ -64559,7 +64559,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -65103,7 +65103,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -65120,7 +65120,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -65137,7 +65137,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -65154,7 +65154,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -65210,7 +65210,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -65227,7 +65227,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -65576,7 +65576,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -65604,7 +65604,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:1>",
 "bayesian_surprise": 0.24385147324572043,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66378,7 +66378,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:25>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "grading_prompt_version": "grading_prompt_v2_1_blind_reference_policy+own-route-v2",
 "output_schema_version": "blind_grading_proposal_v1"
 }
@@ -66424,7 +66424,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:28>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "forecast_version": "voi_stop_forecast_v1"
 }
 },
@@ -66783,7 +66783,7 @@
 "facet_capability_evidence": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66801,7 +66801,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66823,7 +66823,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66841,7 +66841,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66859,7 +66859,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66877,7 +66877,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66899,7 +66899,7 @@
 "facet_uncertainty": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9662474787535855,\"facet_solid:compute\":0.03375252124641456}",
@@ -66913,7 +66913,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9265358337817956,\"facet_solid:recall\":0.03339280282645655,\"misconception:conceptual_schema_error\":0.04007136339174785}",
@@ -66931,7 +66931,7 @@
 "followup_value_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "decision_json": {
@@ -67183,7 +67183,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-01T19:00:00Z",
@@ -67420,7 +67420,7 @@
 }
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "presented_attempt_on_facet",
 "censor_reason": null,
 "created_at": "2026-05-01T20:00:00Z",
@@ -68809,7 +68809,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-01T19:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -70097,7 +70097,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -70327,7 +70327,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_compute_002",
@@ -70811,7 +70811,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -71154,7 +71154,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:106>",
 "basis": "applied",
 "recorded_at": "2026-05-01T21:00:00Z",
@@ -71188,7 +71188,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -71287,7 +71287,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -71304,7 +71304,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "recall",
@@ -71321,7 +71321,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -71338,7 +71338,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "compute",
@@ -71394,7 +71394,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -71411,7 +71411,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -71555,7 +71555,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:106>",
 "created_at": "2026-05-01T21:00:00Z",
 "payload_json": {
@@ -71571,7 +71571,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -72118,7 +72118,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -72135,7 +72135,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "recall",
@@ -72152,7 +72152,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -72169,7 +72169,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "compute",
@@ -72225,7 +72225,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -72242,7 +72242,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -72593,7 +72593,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:106>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -72621,7 +72621,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:106>",
 "bayesian_surprise": 0.06292610386049846,
 "created_at": "2026-05-01T21:00:00Z",
@@ -73520,7 +73520,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:133>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "grading_prompt_version": "grading_prompt_v2_1_blind_reference_policy+own-route-v2",
 "output_schema_version": "blind_grading_proposal_v1"
 }
@@ -73566,7 +73566,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:136>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "forecast_version": "voi_stop_forecast_v1"
 }
 },
@@ -74015,7 +74015,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74034,7 +74034,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74054,7 +74054,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74073,7 +74073,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74096,7 +74096,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
@@ -74114,7 +74114,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
@@ -74135,7 +74135,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74153,7 +74153,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74173,7 +74173,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74191,7 +74191,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -74215,7 +74215,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9977390135595394,\"facet_solid:compute\":0.0022609864404605938}",
@@ -74229,7 +74229,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9662474787535855,\"facet_solid:compute\":0.03375252124641456}",
@@ -74245,7 +74245,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9948826121678422,\"facet_solid:recall\":0.002326085378253521,\"misconception:conceptual_schema_error\":0.0027913024539042244}",
@@ -74259,7 +74259,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9265358337817956,\"facet_solid:recall\":0.03339280282645655,\"misconception:conceptual_schema_error\":0.04007136339174785}",
@@ -74299,7 +74299,7 @@
 "followup_value_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "decision_json": {
@@ -74551,7 +74551,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-01T21:00:00Z",
@@ -74788,7 +74788,7 @@
 }
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "presented_attempt_on_facet",
 "censor_reason": null,
 "created_at": "2026-05-01T22:00:00Z",
@@ -75280,7 +75280,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T22:00:00Z",
 "hypotheses_json": [
 {
@@ -75426,7 +75426,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 2,
 "last_evidence_at": "2026-05-01T21:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -75435,7 +75435,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-01T19:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -75449,7 +75449,7 @@
 "learning_outcome_labels": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T21:00:00Z",
 "elapsed_seconds": 7200,
 "id": "lol_<id:179>",
@@ -76831,7 +76831,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -76860,7 +76860,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:193>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -77825,7 +77825,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_compute_001",
@@ -78309,7 +78309,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -78394,7 +78394,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:204>",
 "basis": "applied",
 "recorded_at": "2026-05-01T23:00:00Z",
@@ -78428,7 +78428,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.06,
 "causal_attribution": {
@@ -78527,7 +78527,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -78544,7 +78544,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -78561,7 +78561,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -78578,7 +78578,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -78634,7 +78634,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -78651,7 +78651,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -78799,7 +78799,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:204>",
 "created_at": "2026-05-01T23:00:00Z",
 "payload_json": {
@@ -78815,7 +78815,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.06,
 "causal_attribution": {
@@ -79362,7 +79362,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -79379,7 +79379,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -79396,7 +79396,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -79413,7 +79413,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -79469,7 +79469,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -79486,7 +79486,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -79838,7 +79838,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:204>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -79866,7 +79866,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:204>",
 "bayesian_surprise": 0.02315086510241615,
 "created_at": "2026-05-01T23:00:00Z",
@@ -80685,7 +80685,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:219>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "grading_prompt_version": "grading_prompt_v2_1_blind_reference_policy+own-route-v2",
 "output_schema_version": "blind_grading_proposal_v1"
 }
@@ -80731,7 +80731,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:222>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "forecast_version": "voi_stop_forecast_v1"
 }
 },
@@ -81196,7 +81196,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81215,7 +81215,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81236,7 +81236,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81255,7 +81255,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81280,7 +81280,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81298,7 +81298,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81318,7 +81318,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81336,7 +81336,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81356,7 +81356,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81374,7 +81374,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81394,7 +81394,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81412,7 +81412,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81436,7 +81436,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9998530125279327,\"facet_solid:compute\":0.00014698747206740433}",
@@ -81450,7 +81450,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9977390135595394,\"facet_solid:compute\":0.0022609864404605938}",
@@ -81466,7 +81466,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9996664240319592,\"facet_solid:recall\":0.00015162544001858617,\"misconception:conceptual_schema_error\":0.00018195052802230332}",
@@ -81480,7 +81480,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9948826121678422,\"facet_solid:recall\":0.002326085378253521,\"misconception:conceptual_schema_error\":0.0027913024539042244}",
@@ -81499,7 +81499,7 @@
 "followup_value_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "created_at": "2026-05-01T23:00:00Z",
 "decision_json": {
@@ -81788,7 +81788,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-01T23:00:00Z",
@@ -82025,7 +82025,7 @@
 }
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "presented_attempt_on_facet",
 "censor_reason": null,
 "created_at": "2026-05-02T00:00:00Z",
@@ -82536,7 +82536,7 @@
 "learner_state_beliefs": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "belief_key": "lo_svd_compute",
 "evidence_count": 0,
 "id": "<id:259>",
@@ -82575,7 +82575,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 3,
 "last_evidence_at": "2026-05-01T23:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -82584,7 +82584,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 2,
 "last_evidence_at": "2026-05-01T21:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -82598,7 +82598,7 @@
 "learning_outcome_labels": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T23:00:00Z",
 "elapsed_seconds": 7200,
 "id": "lol_<id:260>",
@@ -82657,7 +82657,7 @@
 "source_attempt_id": "<id:106>"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-01T23:00:00Z",
 "elapsed_seconds": 14400,
 "id": "lol_<id:261>",
@@ -84091,7 +84091,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.06,
 "evidence_count": 2,
 "last_flagged_at": null,
@@ -84102,7 +84102,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -84530,7 +84530,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_compute_002",
@@ -86199,7 +86199,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "hypotheses_json": [
 {
@@ -86386,7 +86386,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -86523,7 +86523,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "expected_seconds": 45.0,
@@ -86591,7 +86591,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 2,
 "chosen_practice_item_id": "pi_svd_define_001",
 "chosen_ref": "pi_svd_define_001",
@@ -86617,7 +86617,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "current_action": "reveal_reconstruct_then_next_day_review",
@@ -86841,7 +86841,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -87133,7 +87133,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -87166,7 +87166,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -87251,7 +87251,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -87268,7 +87268,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -87307,7 +87307,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -87507,7 +87507,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -87522,7 +87522,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -87775,7 +87775,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -87792,7 +87792,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -87831,7 +87831,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -87946,7 +87946,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -87973,7 +87973,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "bayesian_surprise": 0.08675369684587997,
 "created_at": "2026-05-19T12:00:00Z",
@@ -88102,7 +88102,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:62>",
 "versions_json": {
-"algorithm_version": "mvp-0.80"
+"algorithm_version": "mvp-0.81"
 }
 }
 ]
@@ -88110,7 +88110,7 @@
 "facet_capability_evidence": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -88132,7 +88132,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -88150,7 +88150,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -88172,7 +88172,7 @@
 "facet_uncertainty": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9662474787535855,\"facet_solid:recall\":0.03375252124641456}",
@@ -88190,7 +88190,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -88500,7 +88500,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -88636,7 +88636,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -88666,7 +88666,7 @@
 {
 "after": {
 "active_state_segment_id": "<id:71>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": "2026-05-19T12:00:00Z",
@@ -89035,7 +89035,7 @@
 },
 "before": {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -89282,7 +89282,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "expected_seconds": 45.0,
@@ -89439,7 +89439,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "expected_seconds": 45.0,
@@ -89562,7 +89562,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_define_002",
@@ -90210,7 +90210,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -90227,7 +90227,7 @@
 "transition_type": "expected_skill_gain"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -90291,7 +90291,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -90306,7 +90306,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -90559,7 +90559,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -90576,7 +90576,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -90674,7 +90674,7 @@
 }
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -90689,7 +90689,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -90942,7 +90942,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -90959,7 +90959,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -90998,7 +90998,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -91096,7 +91096,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "epoch_key": "revision:1",
 "grading_revision": 1,
@@ -91110,7 +91110,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "bayesian_surprise": 0.13450034357564278,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91148,7 +91148,7 @@
 "triggered_actions_json": []
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "attempt_id": "<id:45>",
 "bayesian_surprise": 0.08675369684587997,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91363,7 +91363,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:88>",
 "versions_json": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "grading_prompt_version": "mvp-2.1-blind-reference-policy+own-route-v2",
 "output_schema_version": null
 }
@@ -91374,7 +91374,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91392,7 +91392,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91416,7 +91416,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91434,7 +91434,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91454,7 +91454,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91472,7 +91472,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -91495,7 +91495,7 @@
 "facet_uncertainty": {
 "removed": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9662474787535855,\"facet_solid:recall\":0.03375252124641456}",
@@ -91643,7 +91643,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -91652,7 +91652,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -91841,7 +91841,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -91852,7 +91852,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -93233,7 +93233,7 @@
 "router_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 2,
 "candidates_json": [
 {
@@ -95313,7 +95313,7 @@
 "router_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 2,
 "candidates_json": [
 {
@@ -97366,7 +97366,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:68>",
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -97517,7 +97517,7 @@
 "decision_context_hash": "<id:69>",
 "ensemble_seed": 17653855650511773764,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 3.450060481994977e-05
 },
 "expected_seconds": 45.0,
@@ -97571,7 +97571,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.80",
+"algorithm_version": "mvp-0.81",
 "candidate_count": 0,
 "chosen_practice_item_id": "pi_causal_probe_001",
 "chosen_ref": "pi_causal_probe_001",
@@ -97597,7 +97597,7 @@
 "decision_context_hash": "<id:69>",
 "ensemble_seed": 17653855650511773764,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.80",
+"projection_algorithm_version": "mvp-0.81",
 "robust_eig_per_second": 3.450060481994977e-05
 },
 "current_action": "clarification_or_admitted_diagnostic_card",
