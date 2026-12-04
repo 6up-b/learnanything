@@ -1755,6 +1755,7 @@ source_modules = [
     "learnloop.hints",
     "learnloop.ids",
     "learnloop.ingest",
+    "learnloop.input_capture",
     "learnloop.instructional",
     "learnloop.intent",
     "learnloop.learner",
