@@ -46,16 +46,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/rung_backfill.py](../../../../../../src/learnloop/curriculum/rung_backfill.py) |
-| Source lines | 161 |
+| Source lines | 160 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RungBackfillError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 39)
-- `request_rung_backfill(client: StructuredTransport, context: RungBackfillContext) -> RungBackfillClassification` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 43) — Classify legacy item rungs through the shared transport.
-- `backfill_item_rungs(root: Path, repository: Repository, client: Any, *, subject: str | None=None, dry_run: bool=False, batch_size: int=40, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 56) — Classify + stamp rung metadata on active items that lack it.
+- `class RungBackfillError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 40)
+- `request_rung_backfill(client: StructuredTransport, context: RungBackfillContext) -> RungBackfillClassification` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 44) — Classify legacy item rungs through the shared transport.
+- `backfill_item_rungs(root: Path, repository: Repository, client: Any, *, subject: str | None=None, dry_run: bool=False, batch_size: int=40, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 57) — Classify + stamp rung metadata on active items that lack it.
 
 ## Internal implementation anchors
 

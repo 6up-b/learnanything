@@ -387,6 +387,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ulid_moves_to_the_next_millisecond_when_randomness_is_exhausted`
   - `test_ulids_minted_in_one_millisecond_sort_in_creation_order`
   - `test_ulids_stay_ordered_when_the_wall_clock_steps_backwards`
+- [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
+  - `test_a_miss_on_protected_material_adds_nothing`
 - [tests/test_learner_blindness_relax_codex_review.py](../../../../../tests/test_learner_blindness_relax_codex_review.py) — direct import
 - [tests/test_lp_claim_fixes_rereview.py](../../../../../tests/test_lp_claim_fixes_rereview.py) — direct import
   - `test_f7_an_attempt_reserved_before_a_gap_and_graded_after_it_replays_after_it`
@@ -403,6 +405,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_grade_lane.py](../../../../../tests/test_model_grade_lane.py) — direct import
 - [tests/test_notes_linked.py](../../../../../tests/test_notes_linked.py) — direct import
   - `test_r6_review_f2_a_clock_correction_and_restart_never_blocks_later_refreshes`
+- [tests/test_one_instant_per_grade.py](../../../../../tests/test_one_instant_per_grade.py) — direct import
+  - `test_an_ordinary_grade_interleaved_with_a_legacy_finish_replays_where_it_was_applied`
 - [tests/test_p2_leakage_suite.py](../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_pfc_unassessed_readers.py](../../../../../tests/test_pfc_unassessed_readers.py) — direct import
 - [tests/test_probe_audit.py](../../../../../tests/test_probe_audit.py) — direct import

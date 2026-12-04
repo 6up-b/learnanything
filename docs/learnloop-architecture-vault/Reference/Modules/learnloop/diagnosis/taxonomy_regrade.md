@@ -47,18 +47,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/taxonomy_regrade.py](../../../../../../src/learnloop/diagnosis/taxonomy_regrade.py) |
-| Source lines | 119 |
+| Source lines | 118 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `run_taxonomy_regrade_checks(vault: LoadedVault, repository: Repository, client: Any, *, limit: int=20) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/taxonomy_regrade.py), line 36) — Re-grade a sample of graded attempts and report attribution regressions.
+- `run_taxonomy_regrade_checks(vault: LoadedVault, repository: Repository, client: Any, *, limit: int=20) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/taxonomy_regrade.py), line 37) — Re-grade a sample of graded attempts and report attribution regressions.
 
 ## Internal implementation anchors
 
-- `_mechanisms(error_types: list[str | None]) -> set[str]` ([source](../../../../../../src/learnloop/diagnosis/taxonomy_regrade.py), line 28)
+- `_mechanisms(error_types: list[str | None]) -> set[str]` ([source](../../../../../../src/learnloop/diagnosis/taxonomy_regrade.py), line 29)
 
 ## Who imports or calls it
 
