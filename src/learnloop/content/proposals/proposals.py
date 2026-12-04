@@ -26,6 +26,7 @@ from learnloop.content.proposals.ai_contracts import (
     authoring_prompt,
 )
 from learnloop.content.proposals.create_ids import reserve_vault_create_ids
+from learnloop.content.authoring.practice_leakage import HeldQuestionsUnreadable, held_question_screen
 from learnloop.ai.transport import execute_structured_operation
 from learnloop.db.repositories import Repository
 from learnloop.content.sources.exam_material import held_item, held_items
@@ -85,6 +86,8 @@ class AuthoringRequestRefused(ValueError):
 
 
 REFUSED_MESSAGE = "the commissioned authoring request was refused by its protection guard"
+#: Why generated questions were not kept when the questions held from the learner could not be read.
+UNSCREENED_MESSAGE = "the generated questions were not kept: the questions held from the learner could not be read"
 
 
 def context_sources(context: AuthoringContext) -> list[dict[str, str | None]]:
@@ -665,12 +668,55 @@ def generate_authoring_proposal(
     return patch_id
 
 
+#: Said on a batch whose author returned a question still held from the learner (no words of it).
+HELD_QUESTION_LEFT_OUT = ("{count} generated question(s) left out: each repeated a question held for an exam or a "
+                          "check.")
+
+
+def reproduces_held_question(vault: LoadedVault, repository: Repository) -> Callable[[AuthoringProposalItem], bool]:
+    """Whether a generated practice item reproduces a question still held from the learner (an exam item, a delayed
+    check published or sealed, other exam material): ``practice_leakage.held_question_screen``. The author is not
+    shown a held item, but nothing stops it returning one under a new id, so every generated practice payload is
+    screened before it is repaired, gated by a model, or persisted where the learner sees it (the review queue,
+    auto-apply)."""
+
+    screen = None
+
+    def reproduces(item: AuthoringProposalItem) -> bool:
+        nonlocal screen
+        if item.item_type != "practice_item":
+            return False
+        if screen is None:
+            try:
+                screen = held_question_screen(vault, repository)
+            except HeldQuestionsUnreadable as exc:
+                # Fail closed, as the request guard does: nothing is persisted, repaired or sent again.
+                raise AuthoringRequestRefused(UNSCREENED_MESSAGE) from exc
+        return bool(screen(item.payload.model_dump(mode="json", exclude_none=True)))
+
+    return reproduces
+
+
+def without_held_questions(proposal: AuthoringProposal, reproduces: Callable[[AuthoringProposalItem], bool]
+                           ) -> AuthoringProposal:
+    """``proposal`` without the practice items that reproduce a held question, saying how many were left out."""
+
+    kept = [item for item in proposal.items if not reproduces(item)]
+    left_out = len(proposal.items) - len(kept)
+    if not left_out:
+        return proposal
+    note = HELD_QUESTION_LEFT_OUT.format(count=left_out)
+    return proposal.model_copy(update={"items": kept, "summary": " ".join(filter(None, [proposal.summary, note]))})
+
+
 def _prepare_authoring_part(root, codex_client, repository, context, proposal, agent_run_id,
                             provider, now, merge_context_source_refs, row_transform, *,
                             request_guard=None, checkpoints=None, applied_rows=None):
     vault = load_vault(root)
     if merge_context_source_refs:
         proposal = _proposal_with_context_source_refs(proposal, context.source_refs)
+    reproduces = reproduces_held_question(vault, repository)
+    proposal = without_held_questions(proposal, reproduces)
     rows = [
         proposal_item_row(item, now, vault=vault, proposal=proposal, provider=provider)
         for item in proposal.items
@@ -685,6 +731,7 @@ def _prepare_authoring_part(root, codex_client, repository, context, proposal, a
         now=now,
         request_guard=request_guard,
         checkpoints=checkpoints,
+        reproduces=reproduces,
     )
     # Whole-call authoring already closed its run before repair, so add those
     # tokens. Streaming closes once at the end; draining here would erase its
@@ -1014,6 +1061,10 @@ def generate_diagnostic_proposal(
     finish_agent_run(repository, agent_run_id, client, clock=clock)
 
     provider = provider_fields["provider"] or "codex"
+    # Before the rows and the discrimination gate (which grades each item with the model).
+    screened = without_held_questions(proposal, reproduces_held_question(vault, repository))
+    left_out = len(proposal.items) - len(screened.items)
+    proposal = screened
     proposal_payload = proposal.model_dump(mode="json", exclude_none=False)
     rows = [
         _diagnostic_proposal_item_row(
@@ -1038,6 +1089,11 @@ def generate_diagnostic_proposal(
         rows,
     )
 
+    if not practice_rows and left_out:
+        # Every question it wrote repeated a held one: the need stays open, as after a gate rejection.
+        repository.update_intervention_need_status(
+            need_id, status="pending", blocked_reason=f"diagnostic_proposal_rejected:{patch_id}")
+        return patch_id
     blocked_reason = f"diagnostic_proposal_queued:{patch_id}"
     if primary_item_id:
         blocked_reason = f"{blocked_reason}:{primary_item_id}"
@@ -1111,6 +1167,7 @@ def persist_authoring_proposal(
     vault = load_vault(root)
     repository = vault_repository(VaultPaths(vault.root, vault.config))
     now = utc_now_iso(clock)
+    proposal = without_held_questions(proposal, reproduces_held_question(vault, repository))
     proposal_payload = proposal.model_dump(mode="json", exclude_none=False)
     context_hash = hashlib.sha256(
         json.dumps(proposal_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -1689,6 +1746,7 @@ def _repair_invalid_proposal_items(
     now: str,
     request_guard: Callable[..., None] | None = None,
     checkpoints: Repository | None = None,
+    reproduces: Callable[[AuthoringProposalItem], bool] | None = None,
 ) -> tuple[AuthoringProposal, list[dict[str, Any]]]:
     """One-shot self-repair for items that failed deterministic validation.
 
@@ -1744,8 +1802,10 @@ def _repair_invalid_proposal_items(
     except Exception:
         return proposal, rows
     failing_ids = {entry["client_item_id"] for entry in failing}
+    # A repair that returns a held question keeps the item it would replace (``reproduces``).
     repaired_by_id = {
-        item.client_item_id: item for item in repaired.items if item.client_item_id in failing_ids
+        item.client_item_id: item for item in repaired.items
+        if item.client_item_id in failing_ids and not (reproduces is not None and reproduces(item))
     }
     if not repaired_by_id:
         return proposal, rows

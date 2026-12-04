@@ -318,10 +318,12 @@ class ReservedQuestions:
     sealed: SealedDigests = field(default_factory=SealedDigests)
 
 
-def reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any) -> ReservedQuestions:
+def reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any, *,
+                       held_out_text: bool = True) -> ReservedQuestions:
     """Every question ``withheld`` (the one authority, ``learner_protection.withheld_items``) still
     holds for an exam or an assessment, and every held-out span: stem, solution and rubric.
-    A check waiting or a diagnostic probe holds its item from the learner and isn't reserved."""
+    A check waiting or a diagnostic probe holds its item from the learner and isn't reserved.
+    ``held_out_text`` False leaves the held-out spans out (the questions only)."""
 
     from learnloop.learner_protection import WITHHELD_EXAM, WITHHELD_RESERVED
 
@@ -341,7 +343,8 @@ def reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any
         else:
             shown.append(surfaces)
             documents.append((None, frozenset(_normalize_tokens(surfaces))))
-    texts.extend(span.text for span in held_out_spans(vault, repository))
+    if held_out_text:
+        texts.extend(span.text for span in held_out_spans(vault, repository))
     # Structural, so no threshold: what an ordinary item already shows the learner can't leak, and
     # on a real vault that is mostly formulas and the subject's own phrases. A whole stem still counts.
     held, ordinary = inventory_for_texts(texts), inventory_for_texts(shown)
@@ -408,6 +411,28 @@ def reserved_payload_findings(payload: dict[str, Any], reserved: ReservedQuestio
     """The same, over everything a learner sees of a generated item: stem, key, rubric, hints."""
 
     return reserved_findings(learner_visible_text(payload), reserved)
+
+
+class HeldQuestionsUnreadable(RuntimeError):
+    """Which questions are held could not be read: nothing generated may be kept (fail closed)."""
+
+
+def held_question_screen(vault: LoadedVault, repository: Repository) -> Callable[[dict[str, Any]], list[dict[str, str]]]:
+    """What a newly generated practice payload reproduces of a question still held from the learner: an item an
+    assessment holds (an exam item, a published delayed check), other exam material, and the sealed checks.
+
+    The follow-up admission's matcher (:func:`reserved_payload_findings`: contiguous wording, distinctive numbers, a
+    whole stem) over the generic authoring routes, whose authors are not shown a held item but can still return one
+    under a new id. Read once per batch; source text is not compared here (the routes that show source text screen
+    it with their own held-out gate). Raises :class:`HeldQuestionsUnreadable` when protection cannot be read."""
+
+    from learnloop.learner_protection import withheld_items
+
+    withheld = withheld_items(vault, repository)
+    if not withheld.available:
+        raise HeldQuestionsUnreadable("protection_unavailable")
+    reserved = reserved_questions(vault, repository, withheld, held_out_text=False)
+    return lambda payload: reserved_payload_findings(payload, reserved)
 
 
 def learner_visible_text(payload: dict[str, Any]) -> str:

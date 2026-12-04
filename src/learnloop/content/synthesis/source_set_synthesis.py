@@ -66,6 +66,7 @@ from learnloop.ids import new_ulid, snake_case
 from learnloop.ai.runs import finish_agent_run
 from learnloop.content.synthesis.brief import validate_brief
 from learnloop.content.synthesis.normalize import Normalized, normalize
+from learnloop.content.authoring.practice_leakage import HeldQuestionsUnreadable, held_question_screen
 from learnloop.content.facet_identity import authority as facet_meaning
 from learnloop.content.facet_identity.plan import FacetIdentityPlan
 from learnloop.content.synthesis.exam_profile import ExamUnitEntry, aggregate_exam_profile
@@ -1141,6 +1142,15 @@ def _gate_and_persist(
         merged, inputs, vault, now, subject_id=subject_id, items_off=items_off, nominator=nominator,
         facet_identity_plan=facet_identity_plan,
     )
+    # Before the gates, the instrument gates (a model grades each item) and persistence.
+    try:
+        normalized = _without_held_questions(normalized, vault, repository)
+    except HeldQuestionsUnreadable as exc:
+        _fail("held questions unreadable", {})
+        raise StudyMapError(
+            "protection_unavailable", "The generated questions could not be checked against the questions held "
+            "for an exam or a check, so none was kept.", synthesis_run_id=synthesis_run_id, candidate_preserved=True,
+        ) from exc
     duplicate_diagnostics = _duplicate_client_id_diagnostics(normalized.rows) if mode.checks_client_id_collisions else []
     if duplicate_diagnostics:
         _fail("duplicate synthesis client item ids", {"gate_diagnostics": duplicate_diagnostics})
@@ -2926,6 +2936,37 @@ def _apply_concept_merges(result: Any, mapping: dict[str, str]) -> Any:
     if hasattr(result, "model_dump"):
         return result.__class__.model_validate(data)
     return data
+
+
+def _without_held_questions(normalized: Normalized, vault: Any, repository: Any) -> Normalized:
+    """``normalized`` without the practice items that reproduce a question still held from the learner (an exam item,
+    a delayed check published or sealed, other exam material): ``practice_leakage.held_question_screen``, the
+    generic authoring routes' screen. A review record says how many, with no words of them."""
+
+    screen = None
+    left_out: set[str] = set()
+    for row in normalized.rows:
+        if row.get("item_type") != "practice_item" or not isinstance(row.get("payload"), dict):
+            continue
+        if screen is None:
+            screen = held_question_screen(vault, repository)
+        if screen(row["payload"]):
+            left_out.add(str(row.get("client_item_id")))
+    if not left_out:
+        return normalized
+    return replace(
+        normalized,
+        rows=[row for row in normalized.rows if str(row.get("client_item_id")) not in left_out],
+        gate_items=[item for item in normalized.gate_items if item.client_item_id not in left_out],
+        auto_apply_ids=(None if normalized.auto_apply_ids is None
+                        else [item_id for item_id in normalized.auto_apply_ids if item_id not in left_out]),
+        edge_diagnostics=[*normalized.edge_diagnostics, {
+            "gate": "held_questions", "severity": "review", "entity_refs": [],
+            "message": f"{len(left_out)} generated question(s) left out: each repeated a question held for an exam "
+                       "or a check.",
+            "suggested_action": "none: write the topic's questions again if more are wanted",
+        }],
+    )
 
 
 def _duplicate_client_id_diagnostics(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
