@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/useAdherenceSurface.ts](../../../../../../../apps/learnloop-tauri/src/screens/today/useAdherenceSurface.ts) |
-| Source lines | 458 |
+| Source lines | 461 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -59,10 +59,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function parseHumaneStreak(raw: unknown): HumaneStreakData | null` — function, line 122
 - `export function parseLaunchSurface(raw: unknown): AdherenceLaunchSurface | null` — function, line 217
 - `export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null` — function, line 243
-- `export function parseDeferralResult(raw: unknown): PracticeDeferralResult` — function, line 281
-- `export function parseReturnBridge(raw: unknown): ReturnBridgeInfo | null` — function, line 293
-- `export function parseMotivationAnchor(raw: unknown): MotivationAnchorData | null` — function, line 308
-- `export function useAdherenceSurface(` — function, line 327
+- `export function parseDeferralResult(raw: unknown): PracticeDeferralResult` — function, line 284
+- `export function parseReturnBridge(raw: unknown): ReturnBridgeInfo | null` — function, line 296
+- `export function parseMotivationAnchor(raw: unknown): MotivationAnchorData | null` — function, line 311
+- `export function useAdherenceSurface(` — function, line 330
 
 ## Internal implementation anchors
 
@@ -118,29 +118,30 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const attemptId = asString(pick(rec, "attemptId", "attempt_id"))` — const, line 254
 - `const practiceItemId = asString(pick(rec, "practiceItemId", "practice_item_id"))` — const, line 255
 - `const label = asString(rec.label)` — const, line 256
-- `const latest = asRecord(pick(obj, "latestCliffhanger", "latest_cliffhanger"))` — const, line 267
-- `const latestText = latest ? asString(latest.text) : null` — const, line 268
-- `const obj = asRecord(raw) ??` — const, line 282
-- `const deferCountInRun = asNumber(pick(obj, "deferCountInRun", "defer_count_in_run"), 1)` — const, line 283
-- `const obj = asRecord(raw)` — const, line 294
-- `const bridge = asRecord(pick(obj, "returnBridge", "return_bridge")) ?? (obj.available !== undefined ? obj : null)` — const, line 296
-- `const obj = asRecord(raw)` — const, line 309
-- `const anchor = asRecord(obj.anchor) ?? (obj.originSummary || obj.origin_summary ? obj : null)` — const, line 312
-- `const practiceItemId = asString(pick(anchor, "practiceItemId", "practice_item_id"))` — const, line 314
-- `const originSummary = asString(pick(anchor, "originSummary", "origin_summary"))` — const, line 315
-- `const loadSurface = useCallback(async ()` — const, line 338
-- `const raw = await api.adherenceLaunchSurface(` — const, line 341
-- `const parsed = parseLaunchSurface(raw)` — const, line 342
-- `let cancelled = false` — let, line 355
-- `const togglePauseDay = useCallback( async (day: string, action: "pause" | "cancel", reason: PauseReason)` — const, line 369
-- `const raw = await api.adherenceSetPauseDay(` — const, line 374
-- `const obj = asRecord(raw)` — const, line 375
-- `const nextStreak = obj ? parseHumaneStreak(obj.streak) : null` — const, line 376
-- `const loadWrapUp = useCallback(async (sessionId?: string | null): Promise<WrapUpSummaryData | null>` — const, line 405
-- `const raw = await api.adherenceWrapUpSummary(` — const, line 408
-- `const parsed = parseWrapUpSummary(raw)` — const, line 409
-- `const saveCliffhanger = useCallback( async ( text: string, opts?:` — const, line 417
-- `const clearWrapUp = useCallback(()` — const, line 446
+- `const receiptId = asString(pick(rec, "receiptId", "receipt_id")) ?? attemptId` — const, line 258
+- `const latest = asRecord(pick(obj, "latestCliffhanger", "latest_cliffhanger"))` — const, line 270
+- `const latestText = latest ? asString(latest.text) : null` — const, line 271
+- `const obj = asRecord(raw) ??` — const, line 285
+- `const deferCountInRun = asNumber(pick(obj, "deferCountInRun", "defer_count_in_run"), 1)` — const, line 286
+- `const obj = asRecord(raw)` — const, line 297
+- `const bridge = asRecord(pick(obj, "returnBridge", "return_bridge")) ?? (obj.available !== undefined ? obj : null)` — const, line 299
+- `const obj = asRecord(raw)` — const, line 312
+- `const anchor = asRecord(obj.anchor) ?? (obj.originSummary || obj.origin_summary ? obj : null)` — const, line 315
+- `const practiceItemId = asString(pick(anchor, "practiceItemId", "practice_item_id"))` — const, line 317
+- `const originSummary = asString(pick(anchor, "originSummary", "origin_summary"))` — const, line 318
+- `const loadSurface = useCallback(async ()` — const, line 341
+- `const raw = await api.adherenceLaunchSurface(` — const, line 344
+- `const parsed = parseLaunchSurface(raw)` — const, line 345
+- `let cancelled = false` — let, line 358
+- `const togglePauseDay = useCallback( async (day: string, action: "pause" | "cancel", reason: PauseReason)` — const, line 372
+- `const raw = await api.adherenceSetPauseDay(` — const, line 377
+- `const obj = asRecord(raw)` — const, line 378
+- `const nextStreak = obj ? parseHumaneStreak(obj.streak) : null` — const, line 379
+- `const loadWrapUp = useCallback(async (sessionId?: string | null): Promise<WrapUpSummaryData | null>` — const, line 408
+- `const raw = await api.adherenceWrapUpSummary(` — const, line 411
+- `const parsed = parseWrapUpSummary(raw)` — const, line 412
+- `const saveCliffhanger = useCallback( async ( text: string, opts?:` — const, line 420
+- `const clearWrapUp = useCallback(()` — const, line 449
 
 ## Who imports or calls it
 

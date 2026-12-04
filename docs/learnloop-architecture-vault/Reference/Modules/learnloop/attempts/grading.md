@@ -315,6 +315,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_repaired_answer_without_regenerated_work_still_requires_exact_prefix`
 - [tests/test_teacher_te2_review_fixes.py](../../../../../../tests/test_teacher_te2_review_fixes.py) — direct import
 - [tests/test_ux_phase2_error_type_proposals.py](../../../../../../tests/test_ux_phase2_error_type_proposals.py) — direct import
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
 
 ## Modification guidance
 

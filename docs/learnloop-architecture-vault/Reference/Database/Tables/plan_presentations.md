@@ -102,7 +102,6 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/adaptive_difficulty/material_view.py`
-- `src/learnloop/companion/hunch.py`
 - `src/learnloop/daily_plan/check_delivery.py`
 - `src/learnloop/daily_plan/measurement.py`
 - `src/learnloop/db/stores/intent_reads.py`

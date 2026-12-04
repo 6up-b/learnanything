@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py) |
-| Source lines | 186 |
+| Source lines | 244 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,6 +58,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `defer_item(connection: sqlite3.Connection, practice_item_id: str, *, session_id: str | None=None, triage_resolution: str | None=None, now: datetime | str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 89) — Record a guilt-free "not right now" deferral with exponential backoff and zero FSRS mutation.
 - `latest_deferral(connection: sqlite3.Connection, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 142) — Return the latest deferral row for ``practice_item_id``, if any.
 - `active_deferred_item_ids(connection: sqlite3.Connection, *, now: datetime | str | None=None, clock: Clock | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 166) — Return practice item IDs currently inside their guilt-free backoff window: the set serving withholds.
+- `deferral_refusal(connection: sqlite3.Connection, item: Any, *, generated_probe: bool) -> str | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 187) — Why ``item`` cannot be put off with "Not right now" (a key of :data:`NOT_DEFERRABLE`), or None.
+- `next_backoff_until(connection: sqlite3.Connection, practice_item_id: str, *, now: datetime | str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 206) — When a deferral made now would end (:func:`defer_item`'s own arithmetic).
+- `checks_outlasted(connection: sqlite3.Connection, practice_item_id: str, *, backoff_until: str, now_iso: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 215) — The open follow-up checks (a cold retry or a certification check) on the item whose window closes before a deferral's backoff ends: held for the backoff, they could only lapse unseen.
 
 ### Module constants
 
@@ -65,18 +68,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `TRIAGE_THRESHOLD` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 21)
 - `TRIAGE_STATES` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 22)
 - `_RESOLVED_TRIAGE_STATES` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 23)
+- `NOT_DEFERRABLE` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 181)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `BACKOFF_SCHEDULE_DAYS`
+- `NOT_DEFERRABLE`
 - `TRIAGE_STATES`
 - `TRIAGE_THRESHOLD`
 - `active_deferred_item_ids`
 - `backoff_days_for_count`
+- `checks_outlasted`
 - `defer_item`
+- `deferral_refusal`
 - `latest_deferral`
+- `next_backoff_until`
 
 ## Internal implementation anchors
 
@@ -91,7 +99,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]] — imports `BACKOFF_SCHEDULE_DAYS`, `TRIAGE_STATES`, `TRIAGE_THRESHOLD`, `active_deferred_item_ids`, `backoff_days_for_count`, `defer_item`, `latest_deferral`
-- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `defer_item`; statically calls `defer_item`
+- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `NOT_DEFERRABLE`, `active_deferred_item_ids`, `checks_outlasted`, `defer_item`, `deferral_refusal`, `next_backoff_until`; statically calls `active_deferred_item_ids`, `checks_outlasted`, `defer_item`, `deferral_refusal`, `next_backoff_until`
 
 ## Dependencies
 
@@ -118,6 +126,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_not_right_now_settles_its_question.py](../../../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
+  - `test_the_predicate_refuses_a_teach_back_a_microprobe_and_an_open_probe_presentation`
 - [tests/test_wb3_adherence_and_practice.py](../../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count`
   - `test_not_right_now_backoff_1_3_7_triage_and_zero_fsrs_mutation`

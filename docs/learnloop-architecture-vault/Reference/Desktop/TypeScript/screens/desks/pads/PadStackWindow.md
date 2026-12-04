@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/PadStackWindow.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/PadStackWindow.tsx) |
-| Source lines | 1386 |
+| Source lines | 1377 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -61,8 +61,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function backLink(block: PadBlockDto, anchors: PadAnchorDto[] = []):` — function, line 126
 - `export interface PadStackProps` — interface, line 148
 - `export const PadStackWindow = forwardRef<PadStackHandle, PadStackProps>(function PadStackWindow(` — const, line 160
-- `export function readSplit(view: Record<string, unknown>, padIds: string[]):` — function, line 1350
-- `export function moveDivider(ratios: number[], index: number, dy: number, total = 600): number[]` — function, line 1360
+- `export function readSplit(view: Record<string, unknown>, padIds: string[]):` — function, line 1341
+- `export function moveDivider(ratios: number[], index: number, dy: number, total = 600): number[]` — function, line 1351
 
 ## Internal implementation anchors
 
@@ -263,60 +263,59 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const mark = (kind: Card["kind"], glyph: string, className: string)` — const, line 743
 - `const link = backLink(block, state.anchors)` — const, line 749
 - `const ctPayload = payload as unknown as CompareTablePayload` — const, line 800
-- `const nextRows = (ctPayload.rows ?? []).map((row)` — const, line 808
-- `const to = String((block.payload as Record<string, unknown>).lifted_to_pad_id ?? "")` — const, line 852
-- `const title = store.pads[to] ? padName(store.pads[to]?.pad) : "its own pad"` — const, line 853
-- `const question = block.kind === "text" && block.provenance === "learner" && block.bodyMd.trim().endsWith("?")` — const, line 906
-- `const emits = isLearnersWords(block) || blockKind === "spoken" || (blockKind === "compare_table" && hasCompareTableLearnerText(payload))` — const, line 907
-- `const canTurnInto = !isEditing && (blockKind === "text" || blockKind === "note" || blockKind === "cell" || blockKind === "spoken")` — const, line 910
-- `const newPadId = host.mintId("pad")` — const, line 1014
-- `const newBlockId = host.mintId("blk")` — const, line 1015
-- `const title = firstLine(block.bodyMd).slice(0, 48) || "lifted"` — const, line 1016
-- `const writeUnderLesson = (lessonId: string, block: Parameters<typeof insertAfter>[2] =` — const, line 1030
-- `let padId = lessons.desk.additionsFor(lessonId)` — let, line 1032
-- `const summary = lessons.desk.summary(lessonId)` — const, line 1044
-- `const topic = summary?.held ? null : summary?.title` — const, line 1045
-- `const state = store.pads[padId]` — const, line 1049
-- `const renderLesson = (key: string, index: number, minHeight: number): ReactNode` — const, line 1053
-- `const lessonId = lessonOfKey(key)` — const, line 1054
-- `const entry = lessons?.desk.entryFor(key) ?? null` — const, line 1055
-- `const additionsId = lessonId ? lessons?.desk.additionsFor(lessonId) ?? null : null` — const, line 1056
-- `const additions = additionsId ? store.pads[additionsId] ?? null : null` — const, line 1057
-- `const renderPaper = (state: PadState | null, padId: string, index: number, minHeight: number): ReactNode` — const, line 1086
-- `const failure = store.padFailure(padId)` — const, line 1089
-- `const days: Array<` — const, line 1092
-- `const day = state.pad.kind === "running" ? block.day ?? block.createdAt.slice(0, 10) : null` — const, line 1095
-- `const last = days[days.length - 1]` — const, line 1096
-- `const byHand = state.pad.kind === "ink"` — const, line 1100
-- `const look = inkView[padId] ??` — const, line 1101
-- `const newLine = ()` — const, line 1102
-- `const tabLabel = (state: PadState | null, padId: string, index: number): ReactNode` — const, line 1146
-- `const lessonId = lessonOfKey(padId)` — const, line 1149
-- `const summary = lessonId ? lessons?.desk.summary(lessonId) ?? null : null` — const, line 1150
-- `const title = padName(state?.pad)` — const, line 1169
-- `const first = state ? plainLine(state.blocks.find((block)` — const, line 1170
-- `const minHeight = paperMinHeight(viewport, showTabs ? padIds.length : 0)` — const, line 1191
-- `const learnerWords = pads.some((state)` — const, line 1192
-- `const cardBlock = card ? store.pads[card.padId]?.blocks.find((block)` — const, line 1193
-- `const cardProposal = card ? (proposals[card.padId] ?? []).find((each)` — const, line 1194
-- `const state = store.pads[padId] ?? null` — const, line 1228
-- `const link = backLink(cardBlock, store.pads[card.padId]?.anchors ?? [])` — const, line 1256
-- `const target = cardProposal.target as` — const, line 1279
-- `const extractionId = target.content?.extraction_id ?? target.content?.extractionId` — const, line 1280
-- `function padContext(padId: string, block: PadBlockDto, anchors: Array<` — function, line 1336
-- `const p = block.payload as Record<string, unknown>` — const, line 1337
-- `const own = anchors.find((anchor)` — const, line 1338
-- `const anchor = own ?` — const, line 1339
-- `function setRef(map: Map<string, HTMLElement>, key: string, node: HTMLElement | null)` — function, line 1344
-- `const raw = view.split as` — const, line 1351
-- `const pads = (raw.pads as unknown[]).filter((id): id is string` — const, line 1353
-- `const ratios = Array.isArray(raw.ratios) && raw.ratios.length === pads.length ? (raw.ratios as number[]).map((r)` — const, line 1355
-- `const sum = ratios.reduce((a, b)` — const, line 1361
-- `const px = ratios.map((r)` — const, line 1362
-- `const min = 60` — const, line 1363
-- `const move = Math.max(min - px[index], Math.min(px[index + 1] - min, dy))` — const, line 1364
-- `function Divider(` — function, line 1370
-- `const start = useRef<number | null>(null)` — const, line 1371
+- `const to = String((block.payload as Record<string, unknown>).lifted_to_pad_id ?? "")` — const, line 843
+- `const title = store.pads[to] ? padName(store.pads[to]?.pad) : "its own pad"` — const, line 844
+- `const question = block.kind === "text" && block.provenance === "learner" && block.bodyMd.trim().endsWith("?")` — const, line 897
+- `const emits = isLearnersWords(block) || blockKind === "spoken" || (blockKind === "compare_table" && hasCompareTableLearnerText(payload))` — const, line 898
+- `const canTurnInto = !isEditing && (blockKind === "text" || blockKind === "note" || blockKind === "cell" || blockKind === "spoken")` — const, line 901
+- `const newPadId = host.mintId("pad")` — const, line 1005
+- `const newBlockId = host.mintId("blk")` — const, line 1006
+- `const title = firstLine(block.bodyMd).slice(0, 48) || "lifted"` — const, line 1007
+- `const writeUnderLesson = (lessonId: string, block: Parameters<typeof insertAfter>[2] =` — const, line 1021
+- `let padId = lessons.desk.additionsFor(lessonId)` — let, line 1023
+- `const summary = lessons.desk.summary(lessonId)` — const, line 1035
+- `const topic = summary?.held ? null : summary?.title` — const, line 1036
+- `const state = store.pads[padId]` — const, line 1040
+- `const renderLesson = (key: string, index: number, minHeight: number): ReactNode` — const, line 1044
+- `const lessonId = lessonOfKey(key)` — const, line 1045
+- `const entry = lessons?.desk.entryFor(key) ?? null` — const, line 1046
+- `const additionsId = lessonId ? lessons?.desk.additionsFor(lessonId) ?? null : null` — const, line 1047
+- `const additions = additionsId ? store.pads[additionsId] ?? null : null` — const, line 1048
+- `const renderPaper = (state: PadState | null, padId: string, index: number, minHeight: number): ReactNode` — const, line 1077
+- `const failure = store.padFailure(padId)` — const, line 1080
+- `const days: Array<` — const, line 1083
+- `const day = state.pad.kind === "running" ? block.day ?? block.createdAt.slice(0, 10) : null` — const, line 1086
+- `const last = days[days.length - 1]` — const, line 1087
+- `const byHand = state.pad.kind === "ink"` — const, line 1091
+- `const look = inkView[padId] ??` — const, line 1092
+- `const newLine = ()` — const, line 1093
+- `const tabLabel = (state: PadState | null, padId: string, index: number): ReactNode` — const, line 1137
+- `const lessonId = lessonOfKey(padId)` — const, line 1140
+- `const summary = lessonId ? lessons?.desk.summary(lessonId) ?? null : null` — const, line 1141
+- `const title = padName(state?.pad)` — const, line 1160
+- `const first = state ? plainLine(state.blocks.find((block)` — const, line 1161
+- `const minHeight = paperMinHeight(viewport, showTabs ? padIds.length : 0)` — const, line 1182
+- `const learnerWords = pads.some((state)` — const, line 1183
+- `const cardBlock = card ? store.pads[card.padId]?.blocks.find((block)` — const, line 1184
+- `const cardProposal = card ? (proposals[card.padId] ?? []).find((each)` — const, line 1185
+- `const state = store.pads[padId] ?? null` — const, line 1219
+- `const link = backLink(cardBlock, store.pads[card.padId]?.anchors ?? [])` — const, line 1247
+- `const target = cardProposal.target as` — const, line 1270
+- `const extractionId = target.content?.extraction_id ?? target.content?.extractionId` — const, line 1271
+- `function padContext(padId: string, block: PadBlockDto, anchors: Array<` — function, line 1327
+- `const p = block.payload as Record<string, unknown>` — const, line 1328
+- `const own = anchors.find((anchor)` — const, line 1329
+- `const anchor = own ?` — const, line 1330
+- `function setRef(map: Map<string, HTMLElement>, key: string, node: HTMLElement | null)` — function, line 1335
+- `const raw = view.split as` — const, line 1342
+- `const pads = (raw.pads as unknown[]).filter((id): id is string` — const, line 1344
+- `const ratios = Array.isArray(raw.ratios) && raw.ratios.length === pads.length ? (raw.ratios as number[]).map((r)` — const, line 1346
+- `const sum = ratios.reduce((a, b)` — const, line 1352
+- `const px = ratios.map((r)` — const, line 1353
+- `const min = 60` — const, line 1354
+- `const move = Math.max(min - px[index], Math.min(px[index + 1] - min, dy))` — const, line 1355
+- `function Divider(` — function, line 1361
+- `const start = useRef<number | null>(null)` — const, line 1362
 
 ## Who imports or calls it
 

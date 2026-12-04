@@ -16,13 +16,13 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/270_reader_workbench_inline_checks.sql"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/daily_plan/check_delivery.py"
   - "src/learnloop/db/stores/check_administrations.py"
   - "src/learnloop/intent/inline_administration.py"
   - "src/learnloop/intent/inline_checks.py"
   - "src/learnloop/pads/compare_table.py"
-  - "src/learnloop/reader/formula_dag.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -102,6 +102,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/stores/check_administrations.py`
 
@@ -122,6 +123,7 @@ None found by exact static reference scan.
 - `tests/reader_rd7a_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_compare_table_quotes_and_provenance.py`
+- `tests/test_motivation_anchor_waits_for_a_recorded_answer.py`
 - `tests/test_reader_rd7_fix_migration.py`
 - `tests/test_reader_rd7_unlocated_marker.py`
 - `tests/test_reader_rd7a_inline_checks.py`

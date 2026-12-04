@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/ZeroSighWrapUp.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ZeroSighWrapUp.tsx) |
-| Source lines | 234 |
+| Source lines | 236 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -55,15 +55,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export interface PeakReceipt` — interface, line 6
-- `export interface EvergreenRevisitData` — interface, line 14
-- `export interface WrapUpSummaryData` — interface, line 25
-- `export interface ZeroSighWrapUpProps` — interface, line 36
-- `export function ZeroSighWrapUp(` — function, line 44
+- `export interface EvergreenRevisitData` — interface, line 16
+- `export interface WrapUpSummaryData` — interface, line 27
+- `export interface ZeroSighWrapUpProps` — interface, line 38
+- `export function ZeroSighWrapUp(` — function, line 46
 
 ## Internal implementation anchors
 
-- `const submitHandle = (event: FormEvent)` — const, line 55
-- `const cleaned = handleText.trim()` — const, line 57
+- `const submitHandle = (event: FormEvent)` — const, line 57
+- `const cleaned = handleText.trim()` — const, line 59
 
 ## Who imports or calls it
 

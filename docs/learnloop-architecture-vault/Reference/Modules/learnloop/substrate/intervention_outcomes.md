@@ -108,7 +108,6 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 
 - [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]] — imports `is_assisted`; statically calls `is_assisted`
 - [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] — imports `is_assisted`; statically calls `is_assisted`
-- [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] — imports `is_assisted`; statically calls `is_assisted`
 - [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]] — imports `COLD_STATES`, `MEASURED_COLD_STATES`, `SUCCESS_CORRECTNESS`, `rebuild_intervention_outcomes`; statically calls `rebuild_intervention_outcomes`
 - [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]] — imports `SUCCESS_CORRECTNESS`, `is_assisted`; statically calls `is_assisted`
 - [[Reference/Modules/learnloop/instructional/valuation|learnloop.instructional.valuation]] — imports `SUCCESS_CORRECTNESS`, `is_assisted`; statically calls `is_assisted`
@@ -138,7 +137,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Rebuild and Shadow Compare]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]], [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]], [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]], [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]], [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]] and 4 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]], [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]], [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]], [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]], [[Reference/Modules/learnloop/instructional/valuation|learnloop.instructional.valuation]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

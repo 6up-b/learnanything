@@ -492,6 +492,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_hypothesis_marks.py](../../../../../tests/test_hypothesis_marks.py) — direct import
   - `test_off_means_no_key_no_rows_and_the_same_replies`
   - `test_with_no_causes_on_the_attempt_the_bundle_has_no_key`
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+  - `test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve`
 - [tests/test_ih6_workbench_open_item.py](../../../../../tests/test_ih6_workbench_open_item.py) — direct import
   - `test_the_desktop_learns_the_switch_from_its_config_only_while_on`
 - [tests/test_ingest_jobs.py](../../../../../tests/test_ingest_jobs.py) — direct import
@@ -539,6 +541,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_g10_a_phone_admission_is_one_transaction_with_its_cap_count`
 - [tests/test_mobile_v4_plan.py](../../../../../tests/test_mobile_v4_plan.py) — direct import
 - [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
+- [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import
 - [tests/test_owner_capture_1025.py](../../../../../tests/test_owner_capture_1025.py) — direct import
 - [tests/test_part_read_first_set.py](../../../../../tests/test_part_read_first_set.py) — direct import
@@ -741,6 +744,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_voi_stopping.py](../../../../../tests/test_voi_stopping.py) — direct import
   - `test_the_continue_decision_rides_on_the_committed_presentation_and_the_offer`
   - `test_with_the_switches_off_the_offer_logs_no_value_decisions`
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_path_and_km.py](../../../../../tests/test_wb3_path_and_km.py) — direct import
 - [tests/test_wb3_source_flow.py](../../../../../tests/test_wb3_source_flow.py) — direct import
   - `test_sidecar_source_flow_handlers_end_to_end`

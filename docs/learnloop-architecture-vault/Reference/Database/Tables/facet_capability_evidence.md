@@ -19,14 +19,13 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
-  - "src/learnloop/daily_plan/adherence/wrap_up.py"
   - "src/learnloop/db/records.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/facet_projection.py"
+  - "src/learnloop/diagnosis/scoreboard.py"
   - "src/learnloop/attempts/trace_evidence.py"
   - "src/learnloop/content/synthesis/coverage_rollup.py"
   - "src/learnloop/daily_plan/headline.py"
-  - "src/learnloop/diagnosis/scoreboard.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
   - "learnloop/database/table"
@@ -97,7 +96,6 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
-- `src/learnloop/daily_plan/adherence/wrap_up.py`
 - `src/learnloop/db/stores/facet_projection.py`
 - `src/learnloop/hints/state.py`
 

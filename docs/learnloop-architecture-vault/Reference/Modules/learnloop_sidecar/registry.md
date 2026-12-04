@@ -292,6 +292,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_request_is_a_job_and_the_read_that_returns_it_shows_it`
   - `test_with_no_draft_in_the_request_the_session_checkpoints_draft_is_read`
 - [tests/test_host_queue_revision.py](../../../../../tests/test_host_queue_revision.py) — direct import
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+  - `test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve`
 - [tests/test_instruct_handoff_ih1.py](../../../../../tests/test_instruct_handoff_ih1.py) — direct import
   - `test_the_sidecar_method_never_fails_the_page_and_is_not_phone_allowed`
 - [tests/test_instrument_servability_journeys.py](../../../../../tests/test_instrument_servability_journeys.py) — direct import
@@ -335,6 +337,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_items_own_hint_revealed_on_the_phone_records_the_phones_surface_and_the_desktops_stays_practice`
 - [tests/test_mobile_v4_plan.py](../../../../../tests/test_mobile_v4_plan.py) — direct import
 - [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
+- [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
 - [tests/test_notebook_rpcs.py](../../../../../tests/test_notebook_rpcs.py) — direct import
   - `test_an_owner_is_a_pad_or_a_lesson`
   - `test_params_refuse_an_extra_field`
@@ -438,6 +441,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_voi_stopping.py](../../../../../tests/test_voi_stopping.py) — direct import
   - `test_the_continue_decision_rides_on_the_committed_presentation_and_the_offer`
   - `test_with_the_switches_off_the_offer_logs_no_value_decisions`
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_adherence_and_practice.py](../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_adherence_sidecar_rpcs_registered_and_callable`
 - [tests/test_wb3_pads_craft.py](../../../../../tests/test_wb3_pads_craft.py) — direct import

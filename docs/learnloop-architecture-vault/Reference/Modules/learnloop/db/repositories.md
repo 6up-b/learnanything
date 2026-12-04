@@ -1816,6 +1816,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ingest_job_and_direct_inventory_key_windows_identically`
   - `test_inventory_window_checkpoint_that_no_longer_validates_is_discarded`
   - `test_synthesis_pass_checkpoint_that_no_longer_validates_is_discarded`
+- [tests/test_not_right_now_settles_its_question.py](../../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
 - [tests/test_notes_linked.py](../../../../../../tests/test_notes_linked.py) — direct import
   - `test_r6_two_concurrent_refreshes_resolve_to_the_newest_read`
 - [tests/test_observation_ledger_bulk.py](../../../../../../tests/test_observation_ledger_bulk.py) — direct import
@@ -2742,6 +2743,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_workbench_trace.py](../../../../../../tests/test_workbench_trace.py) — direct import
   - `test_a_workbench_attempt_carries_its_trace_under_the_suffix_and_never_a_map`
   - `test_every_other_attempt_renders_exactly_as_before`
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
+  - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 - [tests/test_writer_fence.py](../../../../../../tests/test_writer_fence.py) — direct import
   - `test_a_death_after_the_publication_keeps_the_database_tag_until_the_completion`
   - `test_a_predecessor_binary_cannot_grade_or_regrade_after_the_activation`

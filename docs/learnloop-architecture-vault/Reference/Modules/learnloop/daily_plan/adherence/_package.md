@@ -12,6 +12,7 @@ source_paths:
   - "src/learnloop/daily_plan/adherence/ignition.py"
   - "src/learnloop/daily_plan/adherence/pause_days.py"
   - "src/learnloop/daily_plan/adherence/rings.py"
+  - "src/learnloop/daily_plan/adherence/waiting_room.py"
   - "src/learnloop/daily_plan/adherence/wrap_up.py"
 generated: true
 generated_at: "2026-11-02"
@@ -52,24 +53,23 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]] | [[Reference/Modules/learnloop/daily_plan/adherence/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/ambient|learnloop.daily_plan.adherence.ambient]] | [[Reference/Modules/learnloop/daily_plan/adherence/ambient#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers|learnloop.daily_plan.adherence.cliffhangers]] | [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers#^module-purpose|purpose]] | `ACTIVE` | 5 | 1 |
-| [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] | [[Reference/Modules/learnloop/daily_plan/adherence/deferrals#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
+| [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] | [[Reference/Modules/learnloop/daily_plan/adherence/deferrals#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] | [[Reference/Modules/learnloop/daily_plan/adherence/ignition#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] | [[Reference/Modules/learnloop/daily_plan/adherence/pause_days#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/rings|learnloop.daily_plan.adherence.rings]] | [[Reference/Modules/learnloop/daily_plan/adherence/rings#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] | [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
+| [[Reference/Modules/learnloop/daily_plan/adherence/waiting_room|learnloop.daily_plan.adherence.waiting_room]] | [[Reference/Modules/learnloop/daily_plan/adherence/waiting_room#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] | [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
 
 ## Cross-package dependencies
 
 ### This package imports
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 6 static module edges
-- [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 1 static module edge
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 1 static module edge
-- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 1 static module edge
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 6 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 7 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 1 static module edge
 
 ### Dependency neighborhood
@@ -79,18 +79,14 @@ This diagram compresses package-level static imports; edge labels are distinct m
 ```mermaid
 flowchart LR
     center["learnloop.daily_plan.adherence"]
-    n_learnloop["learnloop"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
+    n_learnloop["learnloop"]
     n_learnloop_cli["learnloop.cli"]
-    n_learnloop_goals["learnloop.goals"]
     n_learnloop_scheduling["learnloop.scheduling"]
-    n_learnloop_substrate["learnloop.substrate"]
+    n_learnloop_sidecar_handlers -->|7| center
     center -->|6| n_learnloop
-    n_learnloop_sidecar_handlers -->|6| center
     n_learnloop_cli -->|1| center
-    center -->|1| n_learnloop_goals
     center -->|1| n_learnloop_scheduling
-    center -->|1| n_learnloop_substrate
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

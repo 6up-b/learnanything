@@ -16,6 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/001_initial.sql"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/practice_state.py"
   - "src/learnloop/intent/inline_administration.py"
@@ -88,6 +89,7 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
+- `src/learnloop/companion/hunch.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`
 - `src/learnloop/intent/inline_administration.py`
@@ -109,6 +111,7 @@ Indexes and uniqueness:
 - `src/learnloop/placement/decisions.py`
 - `src/learnloop/scheduling/reentry_summary.py`
 - `src/learnloop_sidecar/context.py`
+- `src/learnloop_sidecar/handlers/adherence.py`
 - `src/learnloop_sidecar/handlers/inspector.py`
 - `src/learnloop_sidecar/handlers/pads.py`
 - `src/learnloop_sidecar/handlers/practice.py`
@@ -124,6 +127,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/test_motivation_anchor_waits_for_a_recorded_answer.py`
 - `tests/test_agent_runs.py`
 - `tests/test_attempt_ai_flow.py`
 - `tests/test_codex_attempt_flow.py`
@@ -133,6 +137,7 @@ Indexes and uniqueness:
 - `tests/test_item_authoring.py`
 - `tests/test_mobile_handoff.py`
 - `tests/test_mobile_jobs.py`
+- `tests/test_not_right_now_settles_its_question.py`
 - `tests/test_owner_capture_1025.py`
 - `tests/test_placement_sidecar.py`
 - `tests/test_repositories.py`
@@ -142,8 +147,6 @@ Indexes and uniqueness:
 - `tests/test_sidecar_contract.py`
 - `tests/test_sidecar_item_authoring.py`
 - `tests/test_sidecar_teach_back.py`
-- `tests/test_source_ingestion.py`
-- `tests/test_ux_phase4_feedback.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

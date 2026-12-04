@@ -549,6 +549,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_writer_preserves_unknown_keys_and_timestamps`
 - [tests/test_voi_forecasts.py](../../../../../../tests/test_voi_forecasts.py) — direct import
 - [tests/test_voi_v2.py](../../../../../../tests/test_voi_v2.py) — direct import
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_path_and_km.py](../../../../../../tests/test_wb3_path_and_km.py) — direct import
   - `test_desk_and_goal_posture_and_assemble_for_intent`
 - [tests/test_writer_fence_recovery.py](../../../../../../tests/test_writer_fence_recovery.py) — direct import

@@ -105,6 +105,7 @@ Indexes and uniqueness:
 - `src/learnloop/capture/report.py`
 - `src/learnloop/daily_plan/adherence/pause_days.py`
 - `src/learnloop/daily_plan/adherence/rings.py`
+- `src/learnloop/daily_plan/adherence/wrap_up.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`
@@ -173,7 +174,7 @@ Indexes and uniqueness:
 - `tests/test_daily_plan_owner_decisions.py`
 - `tests/test_daily_plan_reentry.py`
 - `tests/test_daily_plan_review_regressions.py`
-- `tests/test_evsi_staged_binding.py`
+- `tests/test_demonstrated_needs_certification_not_a_number.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

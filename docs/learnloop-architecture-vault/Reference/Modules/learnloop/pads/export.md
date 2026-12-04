@@ -47,17 +47,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/pads/export.py](../../../../../../src/learnloop/pads/export.py) |
-| Source lines | 254 |
+| Source lines | 258 |
 | Owning package | [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `is_distilled_block(head: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/pads/export.py), line 17) — Whether ``head`` belongs in the pad's ``Distilled`` view / export (strips scratch, tombstones, proposals).
-- `source_deep_link(extraction_id: str, span_id: str) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 43)
-- `pad_deep_link(pad_id: str, block_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 47)
-- `export_distilled_pad(connection: Any, pad_id: str, format: str='markdown') -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/export.py), line 235) — Export a pad in ``Distilled`` form as Markdown or Org-mode with clickable ``learnloop://`` links.
+- `is_distilled_block(head: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/pads/export.py), line 18) — Whether ``head`` belongs in the pad's ``Distilled`` view / export (strips scratch, tombstones, proposals).
+- `source_deep_link(extraction_id: str, span_id: str) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 44)
+- `pad_deep_link(pad_id: str, block_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 48)
+- `export_distilled_pad(connection: Any, pad_id: str, format: str='markdown') -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/export.py), line 239) — Export a pad in ``Distilled`` form as Markdown or Org-mode with clickable ``learnloop://`` links.
 
 ### Explicit exports
 
@@ -70,11 +70,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_format_link(url: str, label: str, fmt: str) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 51)
-- `_escape_table_cell(text: str) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 57)
-- `_resolve_synced_body(connection: Any, head: Mapping[str, Any]) -> tuple[str, str | None, str | None]` ([source](../../../../../../src/learnloop/pads/export.py), line 61)
-- `_render_compare_table(payload: Mapping[str, Any], fmt: str, links: list[str]) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 82)
-- `_export_on_connection(connection: Any, pad_id: str, fmt: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/export.py), line 130)
+- `_format_link(url: str, label: str, fmt: str) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 52)
+- `_escape_table_cell(text: str) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 58)
+- `_resolve_synced_body(connection: Any, head: Mapping[str, Any]) -> tuple[str, str | None, str | None]` ([source](../../../../../../src/learnloop/pads/export.py), line 62)
+- `_render_compare_table(payload: Mapping[str, Any], fmt: str, links: list[str]) -> str` ([source](../../../../../../src/learnloop/pads/export.py), line 83)
+- `_export_on_connection(connection: Any, pad_id: str, fmt: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/export.py), line 131)
 
 ## Who imports or calls it
 
@@ -89,6 +89,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/db/stores/pad_reads|learnloop.db.stores.pad_reads]] — imports `module`; calls `head`, `heads`, `pad`, `standing_anchors_for_blocks`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `PadNotFound`; calls `PadNotFound`
+- [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] — imports `veiled_for_open_check`; calls `veiled_for_open_check`
 
 ### Platform and third-party dependencies
 

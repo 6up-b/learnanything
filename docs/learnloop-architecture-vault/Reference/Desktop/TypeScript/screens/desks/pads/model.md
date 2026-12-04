@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/model.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/model.ts) |
-| Source lines | 293 |
+| Source lines | 310 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -64,12 +64,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function keyBetween(a: string | null, b: string | null): string` — function, line 53
 - `export function keyAfter(blocks: PadBlockDto[], after: string | null): string` — function, line 77
 - `export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string): Pads` — function, line 130
-- `export function anchorHead(state: PadState, blockId: string, extractionId: string, spanId: string): string | null` — function, line 229
-- `export type KeptBothRedirects = Map<string,` — type, line 239
-- `export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: string, redirects?: KeptBothRedirects):` — function, line 244
-- `export function isLearnersWords(block: PadBlockDto): boolean` — function, line 278
-- `export function firstLine(text: string): string` — function, line 285
-- `export function plainLine(text: string): string` — function, line 291
+- `export function anchorHead(state: PadState, blockId: string, extractionId: string, spanId: string): string | null` — function, line 246
+- `export type KeptBothRedirects = Map<string,` — type, line 256
+- `export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: string, redirects?: KeptBothRedirects):` — function, line 261
+- `export function isLearnersWords(block: PadBlockDto): boolean` — function, line 295
+- `export function firstLine(text: string): string` — function, line 302
+- `export function plainLine(text: string): string` — function, line 308
 
 ## Internal implementation anchors
 
@@ -108,13 +108,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const anchor: PadAnchorDto =` — const, line 208
 - `const block = state.blocks.find((each)` — const, line 213
 - `const next: PadBlockDto =` — const, line 219
-- `const found = state.anchors.filter((anchor)` — const, line 230
-- `const state = pads[padId]` — const, line 245
-- `let stamped: PadOpDto = op` — let, line 246
-- `const moved = redirects?.get(op.expectedHead)` — const, line 250
-- `const target = stamped as Extract<PadOpDto,` — const, line 253
-- `const head = state.blocks.find((block)` — const, line 254
-- `const head = state.blocks.find((block)` — const, line 263
+- `const block = state.blocks.find((each)` — const, line 226
+- `const table = block.payload as` — const, line 229
+- `const rows = (table.rows ?? []).map((row)` — const, line 235
+- `const next: PadBlockDto =` — const, line 238
+- `const found = state.anchors.filter((anchor)` — const, line 247
+- `const state = pads[padId]` — const, line 262
+- `let stamped: PadOpDto = op` — let, line 263
+- `const moved = redirects?.get(op.expectedHead)` — const, line 267
+- `const target = stamped as Extract<PadOpDto,` — const, line 270
+- `const head = state.blocks.find((block)` — const, line 271
+- `const head = state.blocks.find((block)` — const, line 280
 
 ## Who imports or calls it
 

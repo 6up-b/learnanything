@@ -436,6 +436,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_v4_reader.py](../../../../../tests/test_mobile_v4_reader.py) — direct import
   - `test_a_section_range_is_its_blocks_in_the_same_shape`
   - `test_the_phones_ask_and_save_refuse_protected_passages_before_any_model`
+- [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
+  - `test_a_generated_probe_is_not_put_off_and_the_screen_is_told`
 - [tests/test_notebook_lessons.py](../../../../../tests/test_notebook_lessons.py) — direct import
   - `test_a_lesson_closed_elsewhere_releases_nothing_more`
   - `test_a_lesson_opens_on_its_own_notebook_with_its_commit_points`
