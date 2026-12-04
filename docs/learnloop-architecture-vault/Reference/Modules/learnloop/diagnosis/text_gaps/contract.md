@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py) |
-| Source lines | 415 |
+| Source lines | 419 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,16 +55,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class GapReading` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 125) — One reading of a learner text: the kind and the gap as named.
-  - `from_gap(cls, gap: LearnerGap | Mapping[str, Any], **extra: Any) -> 'GapReading'` (line 145; public)
-  - `named(self) -> dict[str, Any]` (line 156; public)
-  - `as_progress(self) -> dict[str, Any]` (line 163; public) — JSON for the job's progress: a retry acts on this reading, never a second one (re-review F1).
-  - `from_progress(cls, data: Mapping[str, Any]) -> 'GapReading'` (line 175; public)
-  - `names(self, kind: str) -> bool` (line 185; public) — Does this reading name a gap of ``kind`` (so it can be matched)?
-- `class LearnerText` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 201) — One learner text the pipeline reads.
-  - `anchor(self) -> str | None` (line 243; public)
-  - `subject_key(self) -> str` (line 247; public)
-- `class NeededVerdict(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 297) — "Is this prerequisite needed to do this item?" (one isolated call).
-- `class PrerequisiteDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 304) — The missing prerequisite as a concept, one learning objective and its edge.
+  - `from_gap(cls, gap: LearnerGap | Mapping[str, Any], **extra: Any) -> 'GapReading'` (line 146; public)
+  - `named(self) -> dict[str, Any]` (line 157; public)
+  - `as_progress(self) -> dict[str, Any]` (line 164; public) — JSON for the job's progress: a retry acts on this reading, never a second one (re-review F1).
+  - `from_progress(cls, data: Mapping[str, Any]) -> 'GapReading'` (line 177; public)
+  - `names(self, kind: str) -> bool` (line 188; public) — Does this reading name a gap of ``kind`` (so it can be matched)?
+- `class LearnerText` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 204) — One learner text the pipeline reads.
+  - `anchor(self) -> str | None` (line 247; public)
+  - `subject_key(self) -> str` (line 251; public)
+- `class NeededVerdict(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 301) — "Is this prerequisite needed to do this item?" (one isolated call).
+- `class PrerequisiteDraft(WireModel)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 308) — The missing prerequisite as a concept, one learning objective and its edge.
 
 ### Module constants
 
@@ -98,17 +98,17 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `DECIDER_ROUTE` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 119)
 - `DRAFT_ROUTE` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 120)
 - `EMBEDDING_ROUTE` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 121)
-- `KIND_OPTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 253)
-- `KIND_QUESTION` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 261)
-- `PAIR_QUESTION_INSTRUCTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 270)
-- `PAIR_OPTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 274)
-- `NEEDED_OPTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 280)
-- `NEEDED_QUESTION` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 285)
-- `READER_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 318)
-- `READER_FORMATIVE_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 328)
-- `READER_NOTE_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 341)
-- `NEEDED_TASK_TEXT` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 352)
-- `DRAFT_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 359)
+- `KIND_OPTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 257)
+- `KIND_QUESTION` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 265)
+- `PAIR_QUESTION_INSTRUCTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 274)
+- `PAIR_OPTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 278)
+- `NEEDED_OPTIONS` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 284)
+- `NEEDED_QUESTION` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 289)
+- `READER_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 322)
+- `READER_FORMATIVE_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 332)
+- `READER_NOTE_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 345)
+- `NEEDED_TASK_TEXT` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 356)
+- `DRAFT_TASK` ([src/learnloop/diagnosis/text_gaps/contract.py](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 363)
 
 ### Explicit exports
 
@@ -162,7 +162,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_clean(value: Any) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 195)
+- `_clean(value: Any) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/contract.py), line 198)
 
 ## Who imports or calls it
 
@@ -171,10 +171,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `LearnerText`, `NEEDED_TASK`, `PROVENANCE_MECHANISM`, `SAME_BELIEF_TASK`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/candidates|learnloop.diagnosis.text_gaps.candidates]] — imports `LearnerText`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]] — imports `DRAFT_PROMPT_VERSION`, `DRAFT_PURPOSE`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/jobs|learnloop.diagnosis.text_gaps.jobs]] — imports `LearnerText`, `NOTE_SOURCE_KINDS`, `NOTE_UNCHECKPOINTED_FIELDS`; statically calls `LearnerText`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/judges|learnloop.diagnosis.text_gaps.judges]] — imports `DECIDER_KIND_QUESTION_SET`, `DECIDER_NEEDED_QUESTION_SET`, `DECIDER_PAIR_QUESTION_SET`, `DECIDER_ROUTE`, `DRAFT_PROMPT_VERSION`, `DRAFT_PURPOSE`, `DRAFT_ROUTE`, `DRAFT_TASK`, `EMBEDDING_ROUTE`, `GapReading`, `JUDGE_ROUTE`, `KIND_QUESTION`, `KIND_TASK`, `LearnerText`, `NEEDED_PROMPT_VERSION`, `NEEDED_PURPOSE`, `NEEDED_QUESTION`, `NEEDED_TASK`, `NEEDED_TASK_TEXT`, `NeededVerdict`, `PAIR_OPTIONS`, `PAIR_QUESTION_INSTRUCTIONS`, `PrerequisiteDraft`, `READER_FORMATIVE_PROMPT_VERSION`, `READER_FORMATIVE_TASK`, `READER_NOTE_PROMPT_VERSION`, `READER_NOTE_TASK`, `READER_PROMPT_VERSION`, `READER_PURPOSE`, `READER_ROUTE`, `READER_TASK`; statically calls `GapReading`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/kinds|learnloop.diagnosis.text_gaps.kinds]] — imports `JUDGE_ROUTE`, `LearnerText`, `SAME_BELIEF_TASK`, `SAME_PREREQUISITE_TASK`
-- [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `DRAFT_ROUTE`, `GapReading`, `LearnerText`, `NON_SERVING_SOURCE_KINDS`, `NOTE_SOURCE_KINDS`, `NOTE_UNCHECKPOINTED_FIELDS`, `PIPELINE_VERSION`, `PrerequisiteDraft`, `UNREAD`; statically calls `GapReading`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `DRAFT_PURPOSE`, `DRAFT_ROUTE`, `GapReading`, `LearnerText`, `NON_SERVING_SOURCE_KINDS`, `NOTE_SOURCE_KINDS`, `NOTE_UNCHECKPOINTED_FIELDS`, `PIPELINE_VERSION`, `PrerequisiteDraft`, `UNREAD`; statically calls `GapReading`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/report|learnloop.diagnosis.text_gaps.report]] — imports `NEEDED_TASK`, `SAME_BELIEF_TASK`, `SAME_PREREQUISITE_TASK`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `GapReading`, `LearnerText`; statically calls `GapReading`, `LearnerText`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/tier1|learnloop.diagnosis.text_gaps.tier1]] — imports `DECIDER_PAIR_QUESTION_SET`, `DECIDER_ROUTE`, `GapReading`, `KIND_QUESTION`, `LearnerText`, `NEEDED_QUESTION`, `NEEDED_TASK`; statically calls `GapReading`
@@ -201,7 +202,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]], [[Reference/Modules/learnloop/diagnosis/text_gaps/candidates|learnloop.diagnosis.text_gaps.candidates]], [[Reference/Modules/learnloop/diagnosis/text_gaps/jobs|learnloop.diagnosis.text_gaps.jobs]], [[Reference/Modules/learnloop/diagnosis/text_gaps/judges|learnloop.diagnosis.text_gaps.judges]], [[Reference/Modules/learnloop/diagnosis/text_gaps/kinds|learnloop.diagnosis.text_gaps.kinds]] and 5 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]], [[Reference/Modules/learnloop/diagnosis/text_gaps/candidates|learnloop.diagnosis.text_gaps.candidates]], [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]], [[Reference/Modules/learnloop/diagnosis/text_gaps/jobs|learnloop.diagnosis.text_gaps.jobs]], [[Reference/Modules/learnloop/diagnosis/text_gaps/judges|learnloop.diagnosis.text_gaps.judges]] and 6 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -213,7 +214,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_diagnosis_input_provenance.py](../../../../../../../tests/test_diagnosis_input_provenance.py) — direct import
   - `test_f2_the_drafter_folds_a_generated_topic_only_under_the_name_it_was_shown`
   - `test_rereview_f2_the_drafter_checks_its_anchor_and_prerequisite_names`
-- [tests/test_diagnosis_input_provenance_landing.py](../../../../../../../tests/test_diagnosis_input_provenance_landing.py) — direct import
 - [tests/test_followups_batch5_c5_ledger.py](../../../../../../../tests/test_followups_batch5_c5_ledger.py) — direct import
   - `test_a_notes_ledger_verdicts_have_the_shared_shape_and_the_report_reads_them`
 - [tests/test_hint_feedback_texts.py](../../../../../../../tests/test_hint_feedback_texts.py) — direct import

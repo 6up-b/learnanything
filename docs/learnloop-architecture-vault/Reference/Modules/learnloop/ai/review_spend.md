@@ -156,6 +156,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_prerequisite_retry_cap_refuses_second_request`
   - `test_prerequisite_without_asking_objective_does_not_owe_edge_prose`
   - `test_provider_schema_repairs_keep_their_own_rule_and_original_budget`
+- [tests/test_offline_grading_capture.py](../../../../../../tests/test_offline_grading_capture.py) — direct import
+  - `test_completed_offline_diagnosis_is_validated_and_repair_is_durable`
+  - `test_offline_grade_checkpoint_carries_capture_without_changing_predecessor`
+  - `test_offline_repair_audit_survives_failed_reread`
+  - `test_unbound_offline_checkpoint_is_reread_and_repair_recorded`
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import
   - `test_decider_receipt_and_spend_ignore_llm_output_budget`
   - `test_link_judgments`

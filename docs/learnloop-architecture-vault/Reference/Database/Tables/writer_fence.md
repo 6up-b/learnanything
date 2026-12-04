@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/daily_plan/probe_continuation.py"
   - "src/learnloop/db/connection.py"
   - "src/learnloop/db/repositories.py"
+  - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/db/writer_fence.py"
-  - "src/learnloop/diagnosis/probe_offer.py"
   - "src/learnloop/projects/experiment_store.py"
 tags:
   - "learnloop/database/table"
@@ -47,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/275_writer_fence.sql`.
-- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`.
+- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -101,6 +101,8 @@ None found by exact static reference scan.
 - `tests/helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_connection_reuse.py`
+- `tests/test_gap_capture_publication.py`
+- `tests/test_input_capture_store.py`
 - `tests/test_mcp_tools.py`
 - `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`

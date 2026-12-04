@@ -100,6 +100,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `reading_record`; statically calls `reading_record`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]] — imports `text_record`; statically calls `text_record`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `TUTOR_UNRECORDED`, `drafter_record`, `formative_record`, `hint_feedback_record`, `note_record`, `question_record`; statically calls `drafter_record`, `formative_record`, `hint_feedback_record`, `note_record`, `question_record`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `READING_SOURCE_KINDS`, `reading_sources`; statically calls `reading_sources`
 
@@ -124,7 +125,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]], [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]], [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]].
+Static participation evidence comes from [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]], [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]], [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]], [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -141,6 +142,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f5_an_explanation_after_the_reading_is_read_as_its_own_text`
 - [tests/test_figures_show_me.py](../../../../../../../tests/test_figures_show_me.py) — direct import
   - `test_a_missed_predictions_text_rechecks_the_retrieved_passages`
+- [tests/test_gap_reader_capture.py](../../../../../../../tests/test_gap_reader_capture.py) — direct import
+  - `test_checkpointed_reading_reuses_capture_after_title_changes`
 - [tests/test_reader_question_note_id_placement.py](../../../../../../../tests/test_reader_question_note_id_placement.py) — direct import
   - `test_a_question_outside_the_reader_is_unchanged`
   - `test_a_reader_question_that_still_cannot_be_placed_fails_closed`

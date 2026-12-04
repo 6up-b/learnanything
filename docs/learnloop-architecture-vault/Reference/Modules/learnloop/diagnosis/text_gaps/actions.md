@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/actions.py](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py) |
-| Source lines | 650 |
+| Source lines | 661 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,35 +55,35 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class ActionOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 66)
-- `day_start(now_iso: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 90)
-- `prerequisite_graph(vault: LoadedVault, edges: Iterable[ConceptEdge] | None=None) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 97) — Concept -> concepts that build on it (``prerequisite`` edges and LO declarations).
-- `edges_on_disk(vault: LoadedVault) -> list[ConceptEdge]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 114) — Every edge in ``concepts/relations.yaml`` as it is now, including the learner-text gap edges a switch keeps out of the loaded vault.
-- `would_cycle(vault: LoadedVault, prerequisite_concept: str, dependent_concept: str, *, edges: Iterable[ConceptEdge] | None=None) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 124) — Would ``prerequisite -> dependent`` close a cycle (or point a concept at itself)?
-- `declared_prerequisite(vault: LoadedVault, prerequisite_lo: str, dependent_lo: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 144)
-- `edge_id_for(text: LearnerText, prerequisite_lo: str, dependent_lo: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 154) — The edge a learner text adds (deterministic: a retry finds it, F3).
-- `add_prerequisite_edge(root: Path, vault: LoadedVault, *, prerequisite_lo: str, dependent_lo: str, text: LearnerText, rationale: str, clock: Clock | None=None, edge_id: str | None=None, origin: str='match') -> tuple[str | None, str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 160) — Write the edge; returns (edge id, status) with status ``added`` or why not.
-- `delete_edge(root: Path, edge_id: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 208)
-- `slug(text: str, *, limit: int=40) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 218)
-- `creations_today(repository: Repository, *, now_iso: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 222) — Kept creations since today's UTC midnight (the daily cap counts these).
-- `subject_for_creation(vault: LoadedVault, text: LearnerText) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 230) — The asking item's subject; never a new or an inferred one.
-- `creation_ids(text: LearnerText, draft: Any, *, dependent_lo: str | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 242) — The concept, LO and edge ids a creation writes: derived from the text and the draft, so a retry of the same job names the same entities (F3).
-- `write_created_prerequisite(root: Path, repository: Repository, *, draft: Any, subject_id: str, concept_id: str, learning_object_id: str, edge_id: str | None, dependent_lo: str | None, text: LearnerText, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 255) — Write the concept, the LO and (when there is an asking LO) the edge.
-- `seed_from_question(root: Path, *, question_event_id: str, learning_object_id: str, tutor_client: Any, authoring_client: Any, clock: Clock | None=None) -> tuple[str | None, str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 319) — One practice item made from the question and the tutor's answer.
-- `undo_creation(root: Path, repository: Repository, gap: Mapping[str, Any], *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 353) — The created LO goes dormant (its items are no longer served); its edge goes.
-- `record_belief(vault: LoadedVault, repository: Repository, *, text: LearnerText, statement: str, matched: Mapping[str, Any] | None, clock: Clock | None=None) -> ActionOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 376) — A sighting on the matched entry, or a new holding-pen candidate.
-- `not_this_belief(repository: Repository, gap: Mapping[str, Any], *, actor: str='learner', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 448) — "Not what I meant": a ``different`` verdict (``learner_card``, or ``owner``).
-- `sooner_check_active(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 477)
-- `advance_check(vault: LoadedVault, repository: Repository, *, learning_object_id: str, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 482) — The advance row to write for a matched prerequisite, or None.
-- `persist_check_advance(connection: Any, advance: Mapping[str, Any], *, gap_id: str, now_iso: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 524)
-- `commitment_row(vault: LoadedVault, *, learning_object_id: str, practice_item_id: str | None, now_iso: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 528)
-- `reversal_verdict(gap: Mapping[str, Any], reversal: str, *, actor: str, created_at: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 547) — The ``judgment_ledger`` row an undo is (F9): a ``no`` on ``prerequisite_needed``.
-- `class UndoError(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 578)
-- `reverse_gap(root: Path, repository: Repository, gap_id: str, reversal: str, *, actor: str='learner', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 582) — Apply one reversal (idempotent: a repeated tap changes nothing).
+- `day_start(now_iso: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 91)
+- `prerequisite_graph(vault: LoadedVault, edges: Iterable[ConceptEdge] | None=None) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 98) — Concept -> concepts that build on it (``prerequisite`` edges and LO declarations).
+- `edges_on_disk(vault: LoadedVault) -> list[ConceptEdge]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 115) — Every edge in ``concepts/relations.yaml`` as it is now, including the learner-text gap edges a switch keeps out of the loaded vault.
+- `would_cycle(vault: LoadedVault, prerequisite_concept: str, dependent_concept: str, *, edges: Iterable[ConceptEdge] | None=None) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 125) — Would ``prerequisite -> dependent`` close a cycle (or point a concept at itself)?
+- `declared_prerequisite(vault: LoadedVault, prerequisite_lo: str, dependent_lo: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 145)
+- `edge_id_for(text: LearnerText, prerequisite_lo: str, dependent_lo: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 155) — The edge a learner text adds (deterministic: a retry finds it, F3).
+- `add_prerequisite_edge(root: Path, vault: LoadedVault, *, prerequisite_lo: str, dependent_lo: str, text: LearnerText, rationale: str, clock: Clock | None=None, edge_id: str | None=None, origin: str='match') -> tuple[str | None, str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 161) — Write the edge; returns (edge id, status) with status ``added`` or why not.
+- `delete_edge(root: Path, edge_id: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 209)
+- `slug(text: str, *, limit: int=40) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 219)
+- `creations_today(repository: Repository, *, now_iso: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 223) — Kept creations since today's UTC midnight (the daily cap counts these).
+- `subject_for_creation(vault: LoadedVault, text: LearnerText) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 231) — The asking item's subject; never a new or an inferred one.
+- `creation_ids(text: LearnerText, draft: Any, *, dependent_lo: str | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 243) — The concept, LO and edge ids a creation writes: derived from the text and the draft, so a retry of the same job names the same entities (F3).
+- `write_created_prerequisite(root: Path, repository: Repository, *, draft: Any, subject_id: str, concept_id: str, learning_object_id: str, edge_id: str | None, dependent_lo: str | None, text: LearnerText, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 256) — Write the concept, the LO and (when there is an asking LO) the edge.
+- `seed_from_question(root: Path, *, question_event_id: str, learning_object_id: str, tutor_client: Any, authoring_client: Any, clock: Clock | None=None) -> tuple[str | None, str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 320) — One practice item made from the question and the tutor's answer.
+- `undo_creation(root: Path, repository: Repository, gap: Mapping[str, Any], *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 354) — The created LO goes dormant (its items are no longer served); its edge goes.
+- `record_belief(vault: LoadedVault, repository: Repository, *, text: LearnerText, statement: str, matched: Mapping[str, Any] | None, clock: Clock | None=None, capture_id: str | None=None) -> ActionOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 377) — A sighting on the matched entry, or a new holding-pen candidate.
+- `not_this_belief(repository: Repository, gap: Mapping[str, Any], *, actor: str='learner', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 459) — "Not what I meant": a ``different`` verdict (``learner_card``, or ``owner``).
+- `sooner_check_active(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 488)
+- `advance_check(vault: LoadedVault, repository: Repository, *, learning_object_id: str, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 493) — The advance row to write for a matched prerequisite, or None.
+- `persist_check_advance(connection: Any, advance: Mapping[str, Any], *, gap_id: str, now_iso: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 535)
+- `commitment_row(vault: LoadedVault, *, learning_object_id: str, practice_item_id: str | None, now_iso: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 539)
+- `reversal_verdict(gap: Mapping[str, Any], reversal: str, *, actor: str, created_at: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 558) — The ``judgment_ledger`` row an undo is (F9): a ``no`` on ``prerequisite_needed``.
+- `class UndoError(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 589)
+- `reverse_gap(root: Path, repository: Repository, gap_id: str, reversal: str, *, actor: str='learner', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 593) — Apply one reversal (idempotent: a repeated tap changes nothing).
 
 ### Module constants
 
 - `_SLUG` ([src/learnloop/diagnosis/text_gaps/actions.py](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 62)
-- `REVERSALS` ([src/learnloop/diagnosis/text_gaps/actions.py](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 538)
+- `REVERSALS` ([src/learnloop/diagnosis/text_gaps/actions.py](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 549)
 
 ### Explicit exports
 
@@ -118,9 +118,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_iso(value) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 86)
-- `_hash(*parts: Any) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 150)
-- `_reversal_judge(actor: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 444)
+- `_iso(value) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 87)
+- `_hash(*parts: Any) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 151)
+- `_reversal_judge(actor: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/actions.py), line 455)
 
 ## Who imports or calls it
 
@@ -140,10 +140,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
+- [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]] — imports `require`; calls `require`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
 - [[Reference/Modules/learnloop/db/stores/learner_gaps|learnloop.db.stores.learner_gaps]] — imports `module`; calls `gap`, `insert_check_advance`, `insert_reversal`, `reversals`
+- [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `WriteRecord`
 - [[Reference/Modules/learnloop/diagnosis/misconceptions|learnloop.diagnosis.misconceptions]] — imports `normalize_text`; calls `normalize_text`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/candidates|learnloop.diagnosis.text_gaps.candidates]] — imports `created_today`; calls `created_today`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/contract|learnloop.diagnosis.text_gaps.contract]] — imports `LearnerText`, `NEEDED_TASK`, `PROVENANCE_MECHANISM`, `SAME_BELIEF_TASK`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `reading_record`; calls `reading_record`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
@@ -178,9 +181,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/diagnosis_identity_helpers.py](../../../../../../../tests/diagnosis_identity_helpers.py) — direct import
 - [tests/diagnosis_input_provenance_helpers.py](../../../../../../../tests/diagnosis_input_provenance_helpers.py) — direct import
 - [tests/mcp_world.py](../../../../../../../tests/mcp_world.py) — direct import
-- [tests/test_diagnosis_input_provenance_landing.py](../../../../../../../tests/test_diagnosis_input_provenance_landing.py) — direct import
 - [tests/test_followups_nov2_note_gap_unlinked.py](../../../../../../../tests/test_followups_nov2_note_gap_unlinked.py) — direct import
   - `test_unlinked_is_never_a_learners_manual_reversal`
+- [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — direct import
+  - `test_draft_capture_precedes_dispatch_and_is_reused_for_publication`
+  - `test_stale_partial_draft_is_repaired_without_orphaning_files`
+  - `test_unbound_draft_checkpoint_is_reread_before_any_file_publication`
 - [tests/test_learner_text_gaps.py](../../../../../../../tests/test_learner_text_gaps.py) — direct import
   - `test_a_tutor_question_that_states_a_belief_reaches_the_holding_pen`
   - `test_an_edge_that_would_close_a_cycle_is_refused`

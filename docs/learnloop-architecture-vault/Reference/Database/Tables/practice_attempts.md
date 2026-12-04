@@ -234,6 +234,7 @@ Database triggers:
 - `src/learnloop/db/stores/help_assists.py`
 - `src/learnloop/db/stores/hypothesis_marks.py`
 - `src/learnloop/db/stores/intent_reads.py`
+- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/db/stores/observation_ledger.py`
 - `src/learnloop/db/stores/plan_presentations.py`

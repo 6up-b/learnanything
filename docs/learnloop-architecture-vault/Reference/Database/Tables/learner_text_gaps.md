@@ -47,7 +47,7 @@ It belongs to the **learner state** navigation family. The family context lives 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/182_learner_text_gaps.sql`.
-- **Schema touched by:** `182_learner_text_gaps.sql`, `208_learner_text_source_kinds.sql`, `212_hint_feedback_source_kind.sql`, `231_learner_note_source_kind.sql`, `235_learner_gap_unlinked_reversal.sql`, `248_teacher_te2_sources.sql`, `262_reader_workbench_foundations.sql`, `266_reader_workbench_pads.sql`.
+- **Schema touched by:** `182_learner_text_gaps.sql`, `208_learner_text_source_kinds.sql`, `212_hint_feedback_source_kind.sql`, `231_learner_note_source_kind.sql`, `235_learner_gap_unlinked_reversal.sql`, `248_teacher_te2_sources.sql`, `262_reader_workbench_foundations.sql`, `266_reader_workbench_pads.sql`, `279_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -102,6 +102,7 @@ Database triggers:
 
 - `learner_text_gaps_no_delete` — schema-enforced lifecycle or immutability constraint.
 - `learner_text_gaps_no_update` — schema-enforced lifecycle or immutability constraint.
+- `writer_fence_learner_text_gaps_insert` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it
 
@@ -138,6 +139,7 @@ None found by exact static reference scan.
 
 - `tests/figures_codex_review_helpers.py`
 - `tests/figures_fix_round2_helpers.py`
+- `tests/input_capture_migration_helpers.py`
 - `tests/learner_note_source_kind_migration_helpers.py`
 - `tests/mcp_world.py`
 - `tests/notes_as_learner_text_helpers.py`
@@ -146,6 +148,7 @@ None found by exact static reference scan.
 - `tests/ro2_history_protection_helpers.py`
 - `tests/router_card_reading_gaps_helpers.py`
 - `tests/teacher_te2_migration_helpers.py`
+- `tests/test_capture_tag_activation.py`
 - `tests/test_decider_landing.py`
 - `tests/test_deliverable_scope.py`
 - `tests/test_f1_schema_facts.py`
@@ -154,8 +157,6 @@ None found by exact static reference scan.
 - `tests/test_figures_show_me_codex_review.py`
 - `tests/test_followups_nov2_note_gap_unlinked.py`
 - `tests/test_hint_feedback_texts.py`
-- `tests/test_hint_feedback_widening.py`
-- `tests/test_hint_h2b_review.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

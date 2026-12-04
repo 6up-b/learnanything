@@ -157,6 +157,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_attempt_lifecycle_inputs_migration.py](../../../../../../tests/test_attempt_lifecycle_inputs_migration.py) — direct import
   - `test_it_adds_the_table_and_changes_nothing_else`
   - `test_the_head_fixture_holds_it_empty_in_rollback_mode`
+- [tests/test_capture_payload_states.py](../../../../../../tests/test_capture_payload_states.py) — direct import
+  - `test_the_request_is_exact_only_where_a_receipt_kept_its_bytes`
+- [tests/test_capture_transport.py](../../../../../../tests/test_capture_transport.py) — direct import
+  - `test_capture_failure_prevents_physical_send`
+  - `test_physical_and_corrected_requests_freeze_before_send`
+  - `test_physical_envelope_includes_instructions_outside_input`
 - [tests/test_card_lineage.py](../../../../../../tests/test_card_lineage.py) — direct import
 - [tests/test_check_delivery.py](../../../../../../tests/test_check_delivery.py) — direct import
 - [tests/test_commitments.py](../../../../../../tests/test_commitments.py) — direct import
@@ -254,6 +260,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_head_fixture_holds_it_empty_in_rollback_mode`
 - [tests/test_ink_transcriptions_guard_migration.py](../../../../../../tests/test_ink_transcriptions_guard_migration.py) — direct import
   - `test_it_changes_the_guard_alone_and_keeps_every_row`
+- [tests/test_input_capture_context.py](../../../../../../tests/test_input_capture_context.py) — direct import
+- [tests/test_input_capture_migration.py](../../../../../../tests/test_input_capture_migration.py) — direct import
+  - `test_migration_preserves_raw_evidence_without_backfill`
+- [tests/test_input_capture_store.py](../../../../../../tests/test_input_capture_store.py) — direct import
 - [tests/test_judge_routes.py](../../../../../../tests/test_judge_routes.py) — direct import
   - `test_judgment_ledger_accepts_the_decider_with_provenance`
   - `test_migration_175_preserves_every_judgment_and_its_references`
@@ -284,6 +294,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_head_fixture_holds_233_in_rollback_mode`
 - [tests/test_learner_text_source_widening.py](../../../../../../tests/test_learner_text_source_widening.py) — direct import
   - `test_the_migration_names_both_kinds_in_one_rebuild`
+- [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_mastery_seed_inputs_migration.py](../../../../../../tests/test_mastery_seed_inputs_migration.py) — direct import
   - `test_it_adds_the_table_and_changes_nothing_else`

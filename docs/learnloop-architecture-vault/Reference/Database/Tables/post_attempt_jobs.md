@@ -26,7 +26,6 @@ source_paths:
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/regrade.py"
   - "src/learnloop/cli/app.py"
-  - "src/learnloop/diagnosis/probes.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -94,6 +93,7 @@ Indexes and uniqueness:
 
 ### Repository access surface
 
+- `Repository.checkpoint_post_attempt_job()`
 - `Repository.enqueue_post_attempt_job()`
 - `Repository.finish_post_attempt_job()`
 - `Repository.insert_blind_grade_record()`
@@ -128,7 +128,9 @@ Indexes and uniqueness:
 - `src/learnloop/attempts/regrade.py`
 - `src/learnloop/cli/app.py`
 - `src/learnloop/cli/diagnose.py`
+- `src/learnloop/db/stores/diagnoses.py`
 - `src/learnloop/diagnosis/probes.py`
+- `src/learnloop/diagnosis/split/capture.py`
 - `src/learnloop/diagnosis/split/jobs.py`
 - `src/learnloop/diagnosis/split/reports.py`
 - `src/learnloop/ops/doctor.py`
@@ -159,10 +161,10 @@ Indexes and uniqueness:
 - `tests/test_placement_split_grades.py`
 - `tests/test_post_attempt_worker.py`
 - `tests/test_sg_slip_vs_gap.py`
+- `tests/test_split_diagnosis_capture.py`
 - `tests/test_teach_handoff_stop_settles.py`
 - `tests/held_grade_evidence_helpers.py`
 - `tests/test_evidence_cutoff_readers.py`
-- `tests/test_followup_codex_review.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

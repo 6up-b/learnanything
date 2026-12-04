@@ -23,7 +23,7 @@ source_paths:
   - "src/learnloop/data_capture/reading_exposures.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/ink_strokes.py"
-  - "src/learnloop/db/stores/reading_requests.py"
+  - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/companion/search.py"
   - "src/learnloop/content/authoring/source_exercise_import.py"
   - "src/learnloop/content/facet_identity/authority.py"
@@ -111,6 +111,7 @@ Indexes and uniqueness:
 - `src/learnloop/content/sources/exam_material.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/ink_strokes.py`
+- `src/learnloop/db/stores/input_captures.py`
 - `src/learnloop/db/stores/reading_requests.py`
 - `src/learnloop/db/stores/source_block_fts.py`
 - `src/learnloop/db/stores/source_documents.py`
@@ -155,6 +156,7 @@ Indexes and uniqueness:
 
 - `tests/test_followups_batch7_note_titles.py`
 - `tests/test_ingest_runner.py`
+- `tests/test_input_capture_context.py`
 - `tests/test_migrations.py`
 - `tests/test_source_objects.py`
 - `tests/test_ux11_html_extraction.py`
@@ -172,7 +174,6 @@ Indexes and uniqueness:
 - `tests/sidecar_quick_add_helpers.py`
 - `tests/source_inventory_helpers.py`
 - `tests/test_ad1_reading_opportunities.py`
-- `tests/test_ad_protected_readings.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

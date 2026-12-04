@@ -282,6 +282,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — direct import
   - `test_f3_a_failed_file_write_serves_nothing_and_the_retry_goes_on`
 - [tests/test_followup_diagnostic_selection.py](../../../../../../tests/test_followup_diagnostic_selection.py) — direct import
+- [tests/test_gap_drafter_capture.py](../../../../../../tests/test_gap_drafter_capture.py) — direct import
+  - `test_stale_partial_draft_is_repaired_without_orphaning_files`
 - [tests/test_goal_frontier.py](../../../../../../tests/test_goal_frontier.py) — direct import
 - [tests/test_grade_resolution_pipeline.py](../../../../../../tests/test_grade_resolution_pipeline.py) — direct import
   - `test_exam_answer_dual_writes_assessment_grade`

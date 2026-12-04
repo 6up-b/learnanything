@@ -364,6 +364,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_inventory_window_checkpoint_that_no_longer_validates_is_discarded`
 - [tests/test_multimodal_client.py](../../../../../../tests/test_multimodal_client.py) — direct import
   - `test_empty_markdown_raises`
+- [tests/test_offline_grading_capture.py](../../../../../../tests/test_offline_grading_capture.py) — direct import
+  - `test_completed_offline_diagnosis_is_validated_and_repair_is_durable`
+  - `test_offline_repair_audit_survives_failed_reread`
 - [tests/test_openai_chat_client.py](../../../../../../tests/test_openai_chat_client.py) — direct import
   - `test_chat_does_not_retry_non_retryable_errors`
   - `test_chat_gives_up_when_retry_after_outlasts_the_deadline`

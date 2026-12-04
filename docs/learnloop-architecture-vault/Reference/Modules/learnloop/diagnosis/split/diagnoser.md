@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/diagnoser.py](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py) |
-| Source lines | 250 |
+| Source lines | 282 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,9 +55,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class DiagnosisOutcome` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 48)
-  - `unknown_id_count(self) -> int` (line 73; public)
-- `supports_snapshot(client: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 77)
-- `run_diagnosis(client: OperationClient, *, vault: LoadedVault, item: PracticeItem, rubric: Rubric, store: HistoryStore, current: CurrentAttempt, settings: DiagnosisSettings, mode: HistoryMode | None=None, retriever: HistoryRetriever | None=None, guard: CallGuard | None=None, snapshot_parent: Path | None=None, token_budget: int | None=None, registry_retriever: RegistryRetriever | None=None, prior_analysis: Any=None) -> DiagnosisOutcome` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 102) — Diagnose one blind-graded attempt in one history mode.
+  - `unknown_id_count(self) -> int` (line 75; public)
+- `supports_snapshot(client: Any) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 79)
+- `run_diagnosis(client: OperationClient, *, vault: LoadedVault, item: PracticeItem, rubric: Rubric, store: HistoryStore, current: CurrentAttempt, settings: DiagnosisSettings, mode: HistoryMode | None=None, retriever: HistoryRetriever | None=None, guard: CallGuard | None=None, snapshot_parent: Path | None=None, token_budget: int | None=None, registry_retriever: RegistryRetriever | None=None, prior_analysis: Any=None, capture_owner: Any=None) -> DiagnosisOutcome` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 113) — Diagnose one blind-graded attempt in one history mode.
 
 ### Module constants
 
@@ -75,8 +75,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_call(client: OperationClient, assembled: AssembledContext, *, guard: CallGuard | None, workspace: Path | None) -> tuple[Any, int]` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 82)
-- `_workspace_bytes(root: Path) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 98)
+- `_call(client: OperationClient, assembled: AssembledContext, *, guard: CallGuard | None, workspace: Path | None, captured_prompt: str | None=None, capture_owner: Any=None, prepared: Any=None) -> tuple[Any, int, str | None]` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 84)
+- `_workspace_bytes(root: Path) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/diagnoser.py), line 109)
 
 ## Who imports or calls it
 
@@ -85,6 +85,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `run_diagnosis`; statically calls `run_diagnosis`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `DiagnosisOutcome`, `run_diagnosis`, `supports_snapshot`; statically calls `run_diagnosis`, `supports_snapshot`
+- [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] — imports `DiagnosisOutcome`; statically calls `DiagnosisOutcome`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `DiagnosisOutcome`, `run_diagnosis`; statically calls `DiagnosisOutcome`, `run_diagnosis`
 
 ## Dependencies
@@ -94,6 +95,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInterrupted`, `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendLimitExceeded`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `OperationClient`, `READ_ONLY_WORKSPACE`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] — imports `prepare`, `selection`; calls `prepare`, `selection`
 - [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `AssembledContext`, `CurrentAttempt`, `HistoryRetriever`, `RegistryRetriever`, `assemble_diagnosis_context`; calls `assemble_diagnosis_context`
 - [[Reference/Modules/learnloop/diagnosis/split/contract|learnloop.diagnosis.split.contract]] — imports `diagnosis_prompt`, `diagnosis_prompt_version`, `request_diagnosis_proposal`; calls `diagnosis_prompt`, `diagnosis_prompt_version`, `request_diagnosis_proposal`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `HistoryStore`
@@ -101,6 +104,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/diagnosis/split/settings|learnloop.diagnosis.split.settings]] — imports `DIAGNOSIS_PROMPT_VERSION`, `DiagnosisSettings`, `HistoryMode`
 - [[Reference/Modules/learnloop/diagnosis/split/snapshot|learnloop.diagnosis.split.snapshot]] — imports `snapshot_workspace`; calls `snapshot_workspace`
 - [[Reference/Modules/learnloop/diagnosis/split/validation|learnloop.diagnosis.split.validation]] — imports `validate_diagnosis_proposal`; calls `validate_diagnosis_proposal`
+- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `capture_requests`; calls `capture_requests`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`, `PracticeItem`, `Rubric`
 
 ### Platform and third-party dependencies
@@ -115,7 +119,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]], [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]], [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]], [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -127,6 +131,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_mode_keeps_s3_and_validates_evidence_ids`
   - `test_snapshot_is_unavailable_without_the_capability`
   - `test_snapshot_workspace_is_deleted_on_success_and_on_failure`
+- [tests/test_input_capture_rebuild.py](../../../../../../../tests/test_input_capture_rebuild.py) — direct import
+  - `test_live_diagnosis_rebuild_preserves_authoritative_provenance_twice`
 
 ## Modification guidance
 

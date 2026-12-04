@@ -157,6 +157,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_arcb_close_fixes.py](../../../../../../tests/test_arcb_close_fixes.py) — direct import
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
   - `test_a_database_restored_at_the_same_path_forces_the_fold`
+- [tests/test_capture_tag_activation.py](../../../../../../tests/test_capture_tag_activation.py) — direct import
 - [tests/test_collection_dataset.py](../../../../../../tests/test_collection_dataset.py) — direct import
   - `test_export_gives_up_on_a_source_locked_after_its_probe_and_removes_the_export`
 - [tests/test_connection_reuse.py](../../../../../../tests/test_connection_reuse.py) — direct import

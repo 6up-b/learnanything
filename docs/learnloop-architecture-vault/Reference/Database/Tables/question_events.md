@@ -134,6 +134,8 @@ Indexes and uniqueness:
 - `src/learnloop/companion/history.py`
 - `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
+- `src/learnloop/db/stores/input_captures.py`
+- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/questions.py`
 - `src/learnloop/diagnosis/text_gaps/jobs.py`
 - `src/learnloop/diagnosis/text_gaps/provenance.py`

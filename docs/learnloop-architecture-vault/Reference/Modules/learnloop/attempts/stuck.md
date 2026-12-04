@@ -126,6 +126,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `STUCK_PROMPT_RULES`, `STUCK_PROMPT_VERSION_SUFFIX`, `StuckReading`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `StuckReading`
 - [[Reference/Modules/learnloop/attempts/hint_fold|learnloop.attempts.hint_fold]] — imports `stuck_attempt_type`; statically calls `stuck_attempt_type`
+- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `StuckReading`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `STUCK_READING_KEY`, `record_stuck_reading_judgment`, `stuck_answer_prompt`, `verified_stuck_reading`; statically calls `record_stuck_reading_judgment`, `stuck_answer_prompt`, `verified_stuck_reading`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `stuck_attempt_type`; statically calls `stuck_attempt_type`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `module`; statically calls `stuck_answer`, `stuck_answers`
@@ -157,7 +158,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]], [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]], [[Reference/Modules/learnloop/attempts/hint_fold|learnloop.attempts.hint_fold]] and 10 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]], [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]], [[Reference/Modules/learnloop/attempts/hint_fold|learnloop.attempts.hint_fold]] and 11 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

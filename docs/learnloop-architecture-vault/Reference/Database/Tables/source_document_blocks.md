@@ -23,7 +23,7 @@ source_paths:
   - "src/learnloop/content/sources/exam_material.py"
   - "src/learnloop/content/sources/span_aliases.py"
   - "src/learnloop/db/repositories.py"
-  - "src/learnloop/db/stores/source_block_fts.py"
+  - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/adaptive_difficulty/material_view.py"
   - "src/learnloop/content/authoring/exercise_authoring.py"
   - "src/learnloop/content/authoring/jobs.py"
@@ -111,6 +111,7 @@ Database triggers:
 - `src/learnloop/content/pipeline/add_source.py`
 - `src/learnloop/content/sources/exam_material.py`
 - `src/learnloop/content/sources/span_aliases.py`
+- `src/learnloop/db/stores/input_captures.py`
 - `src/learnloop/db/stores/source_block_fts.py`
 - `src/learnloop/db/stores/source_documents.py`
 - `src/learnloop/db/stores/source_service.py`
@@ -167,10 +168,10 @@ Database triggers:
 - `tests/test_exam_protection.py`
 - `tests/test_exam_protection_review.py`
 - `tests/test_exercise_arm.py`
+- `tests/test_input_capture_context.py`
 - `tests/test_k1_mcp_find_sources.py`
 - `tests/test_k1_source_sets_gate.py`
 - `tests/test_label_roles_cli.py`
-- `tests/test_migrations.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

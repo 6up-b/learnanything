@@ -22,8 +22,8 @@ source_paths:
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/content/pipeline/wait_detail.py"
   - "src/learnloop/db/stores/ingest_queue.py"
+  - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/db/stores/learner_gaps.py"
-  - "src/learnloop/db/stores/model_calls.py"
   - "src/learnloop/adaptive_difficulty/claims.py"
   - "src/learnloop/ai/execution.py"
   - "src/learnloop/cli/probability_arms.py"
@@ -128,7 +128,9 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/ingest_queue.py`
+- `src/learnloop/db/stores/input_captures.py`
 - `src/learnloop/db/stores/learner_gaps.py`
+- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/db/stores/practice_index.py`
 - `src/learnloop/db/stores/provenance.py`

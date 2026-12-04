@@ -120,9 +120,9 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_apply_write_ahead.py](../../../../../../tests/test_apply_write_ahead.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_assessment_enforcement.py](../../../../../../tests/test_assessment_enforcement.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
+- [tests/test_capture_tag_activation.py](../../../../../../tests/test_capture_tag_activation.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_chatgpt_plan_cli.py](../../../../../../tests/test_chatgpt_plan_cli.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_codex_transport_retired.py](../../../../../../tests/test_codex_transport_retired.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
-- [tests/test_concepts.py](../../../../../../tests/test_concepts.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 
 ## Modification guidance
 

@@ -132,7 +132,6 @@ Database triggers:
 - `tests/mcp_world.py`
 - `tests/test_diagnosis_async_router.py`
 - `tests/test_diagnosis_embeddings.py`
-- `tests/test_diagnosis_input_provenance_landing.py`
 - `tests/test_diagnosis_reports.py`
 - `tests/test_held_grade_composition.py`
 - `tests/test_learner_blindness_relax.py`

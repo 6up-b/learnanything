@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/blind_grading.py](../../../../../../src/learnloop/attempts/blind_grading.py) |
-| Source lines | 767 |
+| Source lines | 769 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -68,13 +68,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `blind_grading_context_hash(context: BlindGradingContext) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 303) — Content address of exactly what the blind grader was shown.
 - `blind_prompt_version(context: BlindGradingContext) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 409) — mvp-2.0 without a reference policy; mvp-2.1 (PF-c) with one, plus ``+own-route-v1`` when the policy carries the own-route rules (mvp-0.20) or ``+own-route-v2`` when it carries the method-explicit successor's; any of them with the ``+stuck-v1`` suffix when the answer came from "I…
 - `blind_grading_prompt(context: BlindGradingContext) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 433) — Render the blind grading request (§4.3; PF-c rules when a policy is set, and the own-route rules when it carries them; the stuck-prompt rules when the answer came from "I'm stuck").
-- `request_blind_grading_proposal(client: OperationClient, context: BlindGradingContext) -> BlindGradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 455) — Run the blind grading operation on a structured provider.
-- `taxonomy_misconception_prior(vault: LoadedVault, error_type: str) -> bool` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 503) — O2: at grade time ``is_misconception`` is the taxonomy prior only.
-- `to_grading_proposal(proposal: BlindGradingProposal, *, vault: LoadedVault | None=None) -> GradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 510) — The §4.2 mapping onto the joint shape, with every causal field empty.
-- `class ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 586) — A validated blind grade plus the blind-only fields the joint shape lacks.
-  - `attributions(self) -> list[dict[str, Any]]` (line 601; public) — Grader-owned attribution fields only; no causal field exists here.
-  - `as_record(self) -> dict[str, Any]` (line 636; public) — The persisted blind-grade record the diagnosis context reads.
-- `validate_blind_grading_proposal(proposal: BlindGradingProposal, *, attempt_id: str, item: PracticeItem, vault: LoadedVault, learner_answer_md: str | None=None, rubric: Rubric | None=None) -> ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 671) — Validate through the joint validator, minus causal fields (§3).
+- `request_blind_grading_proposal(client: OperationClient, context: BlindGradingContext, *, captured_prompt: str | None=None) -> BlindGradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 455) — Run the blind grading operation on a structured provider.
+- `taxonomy_misconception_prior(vault: LoadedVault, error_type: str) -> bool` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 505) — O2: at grade time ``is_misconception`` is the taxonomy prior only.
+- `to_grading_proposal(proposal: BlindGradingProposal, *, vault: LoadedVault | None=None) -> GradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 512) — The §4.2 mapping onto the joint shape, with every causal field empty.
+- `class ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 588) — A validated blind grade plus the blind-only fields the joint shape lacks.
+  - `attributions(self) -> list[dict[str, Any]]` (line 603; public) — Grader-owned attribution fields only; no causal field exists here.
+  - `as_record(self) -> dict[str, Any]` (line 638; public) — The persisted blind-grade record the diagnosis context reads.
+- `validate_blind_grading_proposal(proposal: BlindGradingProposal, *, attempt_id: str, item: PracticeItem, vault: LoadedVault, learner_answer_md: str | None=None, rubric: Rubric | None=None) -> ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 673) — Validate through the joint validator, minus causal fields (§3).
 
 ### Module constants
 
@@ -115,7 +115,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_cause_scope_for(validity_scope: str) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 499)
+- `_cause_scope_for(validity_scope: str) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 501)
 
 ## Who imports or calls it
 
@@ -125,7 +125,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `BLIND_CALIBRATION_PROMPT_VERSION`, `BLIND_GRADER_OUTPUT_SCHEMA_VERSION`, `blind_context_from_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `blind_prompt_version`, `to_grading_proposal`, `validate_blind_grading_proposal`; statically calls `blind_context_from_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `blind_prompt_version`, `to_grading_proposal`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `BLIND_CALIBRATION_PROMPT_VERSION`, `BLIND_GRADER_OUTPUT_SCHEMA_VERSION`, `blind_context_from_grading_context`, `blind_grading_context_hash`, `blind_prompt_version`, `request_blind_grading_proposal`, `to_grading_proposal`; statically calls `blind_context_from_grading_context`, `blind_grading_context_hash`, `blind_prompt_version`, `request_blind_grading_proposal`, `to_grading_proposal`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `BlindErrorAttribution`, `BlindGradingContext`, `BlindGradingProposal`, `BlindRepairedTrace`, `StuckBlindGradingProposal`, `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`; statically calls `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`
-- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `BLIND_GRADER_OUTPUT_SCHEMA_VERSION`, `validate_blind_grading_proposal`; statically calls `validate_blind_grading_proposal`
+- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `BlindGradingContext`, `BlindGradingProposal`, `blind_grading_prompt`, `blind_prompt_version`; statically calls `blind_grading_prompt`, `blind_prompt_version`
+- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `BLIND_GRADER_OUTPUT_SCHEMA_VERSION`, `blind_context_from_grading_context`, `validate_blind_grading_proposal`; statically calls `blind_context_from_grading_context`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `BlindGradingContext`, `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `blind_prompt_version`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`; statically calls `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `blind_prompt_version`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`
 - [[Reference/Modules/learnloop/diagnosis/grading_hardcases|learnloop.diagnosis.grading_hardcases]] — imports `BlindGradingContext`, `blind_context_from_grading_context`, `blind_grading_prompt`, `blind_prompt_version`; statically calls `blind_context_from_grading_context`, `blind_grading_prompt`, `blind_prompt_version`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `BLIND_GRADING_PROMPT_VERSION`, `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`; statically calls `blind_grading_context`, `blind_grading_context_hash`, `blind_grading_prompt`, `request_blind_grading_proposal`, `validate_blind_grading_proposal`
@@ -159,7 +160,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]], [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]], [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] and 7 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]], [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] and 8 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

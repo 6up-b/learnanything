@@ -16,8 +16,13 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/205_write_provenance.sql"
+  - "src/learnloop/db/stores/input_captures.py"
+  - "src/learnloop/db/stores/legacy_captures.py"
   - "src/learnloop/db/stores/write_provenance.py"
+  - "src/learnloop/db/writer_fence.py"
+  - "src/learnloop/diagnosis/copy_capture.py"
   - "src/learnloop/learner_context.py"
+  - "src/learnloop/ops/doctor.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -32,7 +37,7 @@ tags:
 
 ## Why it exists
 
-Gives text write provenance a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `record_id`, `provenance_version`, `kind`, making the operational relationship explicit. ^table-purpose
+Gives text write provenance a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `record_id`, `capture_id`, `provenance_version`, making the operational relationship explicit. ^table-purpose
 
 It belongs to the **operations** navigation family. The family context lives in [[Database Catalog#Operations]]. Its persistence behavior follows [[Table Roles#Raw Ledger]].
 
@@ -41,7 +46,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/205_write_provenance.sql`.
-- **Schema touched by:** `205_write_provenance.sql`, `206_forecast_receipts.sql`.
+- **Schema touched by:** `205_write_provenance.sql`, `206_forecast_receipts.sql`, `279_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -61,20 +66,29 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `derived_from_json` | `TEXT` | yes | `'[]'` | — | JSON-encoded structured payload |
 | `provenance_version` | `TEXT` | yes | — | — | Stored value |
 | `created_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
+| `capture_id` | `TEXT` | no | — | FK → [[Reference/Database/Tables/diagnosis_input_captures\|diagnosis_input_captures.id]] | Stored value |
+| `capture_selection_json` | `TEXT` | no | — | — | JSON-encoded structured payload |
 
 ## Relationships and access paths
 
-No SQLite foreign key is declared. Identifier-looking columns are application-validated soft references where applicable; this is common for YAML-owned entities and cross-generation compatibility seams.
+Declared SQLite foreign keys:
+
+- `capture_id` → [[Reference/Database/Tables/diagnosis_input_captures|`diagnosis_input_captures.id`]]; on delete `NO ACTION`, on update `NO ACTION`.
 
 Indexes and uniqueness:
 
+- `idx_text_write_provenance_capture` on `capture_id`.
 - `idx_text_write_provenance_record` on `kind`, `record_id`, `created_at`, `id`.
 - `sqlite_autoindex_text_write_provenance_1` on `id` (unique).
 
 Database triggers:
 
+- `text_write_provenance_capture_reference` — schema-enforced lifecycle or immutability constraint.
+- `text_write_provenance_capture_selection` — schema-enforced lifecycle or immutability constraint.
 - `text_write_provenance_no_delete` — schema-enforced lifecycle or immutability constraint.
+- `text_write_provenance_no_replace` — schema-enforced lifecycle or immutability constraint.
 - `text_write_provenance_no_update` — schema-enforced lifecycle or immutability constraint.
+- `writer_fence_text_write_provenance_insert` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it
 
@@ -84,7 +98,10 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/stores/input_captures.py`
+- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/write_provenance.py`
+- `src/learnloop/diagnosis/copy_capture.py`
 
 ### Direct SQL writers
 
@@ -100,18 +117,25 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/diagnosis_input_provenance_helpers.py`
+- `tests/input_capture_migration_helpers.py`
+- `tests/test_capture_copies.py`
+- `tests/test_capture_tag_activation.py`
 - `tests/test_chatgpt_plan_landing.py`
 - `tests/test_diagnosis_input_provenance.py`
 - `tests/test_forecast_receipts_landing.py`
+- `tests/test_gap_capture_publication.py`
+- `tests/test_gap_drafter_capture.py`
+- `tests/test_gap_reader_capture.py`
+- `tests/test_grading_capture.py`
 - `tests/test_hint_feedback_texts.py`
+- `tests/test_input_capture_migration.py`
+- `tests/test_input_capture_rebuild.py`
+- `tests/test_input_capture_store.py`
 - `tests/test_joint_grading_builder.py`
+- `tests/test_legacy_capture_certification.py`
 - `tests/test_notes_as_learner_text.py`
 - `tests/test_notes_c2b_review5.py`
 - `tests/test_reader_formative_texts.py`
-- `tests/test_regrade_contract_successor.py`
-- `tests/test_replay_keeps_diagnosis_ids.py`
-- `tests/test_ux_phase4_landing.py`
-- `tests/test_workbench_text_gaps.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -144,7 +168,8 @@ CREATE TABLE text_write_provenance (
   derived_from_json TEXT NOT NULL DEFAULT '[]',
   provenance_version TEXT NOT NULL,
   created_at TEXT NOT NULL
-);
+, capture_id TEXT REFERENCES diagnosis_input_captures(id), capture_selection_json TEXT CHECK (
+ capture_selection_json IS NULL OR (json_valid(capture_selection_json) AND json_type(capture_selection_json) = 'array')));
 ```
 
 ## Related notes

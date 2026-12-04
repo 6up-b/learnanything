@@ -24,9 +24,9 @@ source_paths:
   - "src/learnloop/content/facet_identity/judge.py"
   - "src/learnloop/content/pipeline/import_jobs.py"
   - "src/learnloop/daily_plan/router_teach_back.py"
+  - "src/learnloop/attempts/input_capture.py"
   - "src/learnloop/db/stores/model_calls.py"
   - "src/learnloop/field/classification.py"
-  - "src/learnloop/followup_run/contract_job.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -94,6 +94,7 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/ai/execution.py`
+- `src/learnloop/attempts/input_capture.py`
 - `src/learnloop/daily_plan/router_teach_back.py`
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/field/classification.py`

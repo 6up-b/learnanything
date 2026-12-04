@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/learner_model.py"
+  - "src/learnloop/db/writer_fence.py"
   - "src/learnloop/diagnosis/causal_factor_deferral.py"
   - "src/learnloop/diagnosis/error_hunt.py"
-  - "src/learnloop/diagnosis/split/embeddings.py"
   - "src/learnloop/diagnosis/causal_attribution.py"
   - "src/learnloop/diagnosis/causal_orchestrator.py"
 tags:
@@ -51,7 +51,7 @@ It belongs to the **diagnosis** navigation family. The family context lives in [
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/047_compositional_misconceptions.sql`.
-- **Schema touched by:** `047_compositional_misconceptions.sql`, `115_causal_attribution_p0.sql`, `143_instrument_classes.sql`.
+- **Schema touched by:** `047_compositional_misconceptions.sql`, `115_causal_attribution_p0.sql`, `143_instrument_classes.sql`, `279_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -91,6 +91,10 @@ Indexes and uniqueness:
 - `idx_misconception_candidates_norm` on `learning_object_id`, `statement_normalized`.
 - `idx_misconception_candidates_lo_status` on `learning_object_id`, `status`.
 - `sqlite_autoindex_misconception_candidates_1` on `id` (unique).
+
+Database triggers:
+
+- `writer_fence_misconception_candidates_insert` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it
 
@@ -137,9 +141,14 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/input_capture_migration_helpers.py`
 - `tests/mcp_world.py`
+- `tests/test_capture_backed_release.py`
+- `tests/test_capture_tag_activation.py`
 - `tests/test_causal_attribution_p1.py`
 - `tests/test_diagnosis_input_provenance_landing.py`
+- `tests/test_gap_capture_publication.py`
+- `tests/test_gap_reader_capture.py`
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_mcp_c1a_narrow.py`
 - `tests/test_mcp_c1a_review.py`
@@ -152,11 +161,6 @@ Indexes and uniqueness:
 - `tests/test_causal_p2_acceptance.py`
 - `tests/test_common_repair_delivery.py`
 - `tests/test_error_hunt_items.py`
-- `tests/test_km4_taxonomy.py`
-- `tests/test_learner_text_gaps.py`
-- `tests/test_learner_text_gaps_review.py`
-- `tests/test_probe_block_end.py`
-- `tests/test_reader_rw3b_review_fixes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

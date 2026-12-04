@@ -116,14 +116,14 @@ None found by exact static reference scan.
 - `tests/test_figures_fix_round3.py`
 - `tests/test_figures_fix_round4.py`
 - `tests/test_figures_switch_off.py`
+- `tests/test_gap_drafter_capture.py`
+- `tests/test_gap_reader_capture.py`
 - `tests/test_held_grade_composition.py`
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_hint_feedback_widening.py`
 - `tests/test_hint_h2b_review.py`
 - `tests/test_learner_gap_unlinked_migration.py`
 - `tests/test_learner_note_source_kind_migration.py`
-- `tests/test_learner_text_gaps_composition.py`
-- `tests/test_learner_text_gaps_rereview.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

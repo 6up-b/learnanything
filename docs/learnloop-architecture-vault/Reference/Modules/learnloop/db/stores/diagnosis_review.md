@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/diagnosis_review.py](../../../../../../../src/learnloop/db/stores/diagnosis_review.py) |
-| Source lines | 392 |
+| Source lines | 401 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -64,6 +64,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `update_target_positions(connection: sqlite3.Connection, positions: Mapping[str, int]) -> None` ([source](../../../../../../../src/learnloop/db/stores/diagnosis_review.py), line 316) — Reorder targets (planted cases are interleaved among real ones).
 - `update_spot_check_session(connection: sqlite3.Connection, session_id: str, *, position: int, finished: bool=False) -> None` ([source](../../../../../../../src/learnloop/db/stores/diagnosis_review.py), line 326)
 - `review_rows(connection: sqlite3.Connection, table: str, *, where: Mapping[str, Any] | None=None, order_by: str='rowid') -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/diagnosis_review.py), line 352) — Read rows with JSON columns decoded (``x_json`` also appears as ``x``).
+- `invalidate_capture_checkpoint(connection, table, row_id, payload)` ([source](../../../../../../../src/learnloop/db/stores/diagnosis_review.py), line 395) — Commit the repair audit before a re-read can fail or be interrupted.
 
 ### Module constants
 
@@ -100,7 +101,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [[Reference/Modules/learnloop/diagnosis/offline_review/links|learnloop.diagnosis.offline_review.links]] — imports `review_rows`; statically calls `review_rows`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/report|learnloop.diagnosis.offline_review.report]] — imports `review_rows`; statically calls `review_rows`
-- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `ensure_review_schema`, `insert_review_row`, `review_rows`, `update_run`, `update_target_positions`; statically calls `ensure_review_schema`, `insert_review_row`, `review_rows`, `update_run`, `update_target_positions`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `ensure_review_schema`, `insert_review_row`, `invalidate_capture_checkpoint`, `review_rows`, `update_run`, `update_target_positions`; statically calls `ensure_review_schema`, `insert_review_row`, `invalidate_capture_checkpoint`, `review_rows`, `update_run`, `update_target_positions`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/spot_check|learnloop.diagnosis.offline_review.spot_check]] — imports `insert_review_row`, `review_rows`, `update_spot_check_session`; statically calls `insert_review_row`, `review_rows`, `update_spot_check_session`
 - [[Reference/Modules/learnloop/diagnosis/recurrence/guard|learnloop.diagnosis.recurrence.guard]] — imports `review_rows`; statically calls `review_rows`
 

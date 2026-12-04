@@ -47,48 +47,49 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py) |
-| Source lines | 828 |
+| Source lines | 844 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class GapJobOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 81)
-  - `as_dict(self) -> dict[str, Any]` (line 93; public)
-- `pipeline_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 98)
-- `enqueue(repository: Repository, *, source_kind: str, source_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 102)
-- `enqueue_lesson_gap(vault: LoadedVault, repository: Repository, source_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 108) — Teacher TE2 (spec_teacher_v1 §11.7): a teacher's ``propose_gap`` (its ``lesson_turns`` entry) queued with ``source_kind = 'lesson'`` (switch on only); idempotent per entry.
-- `enqueue_tutor_question(vault: LoadedVault, repository: Repository, event_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 118) — After the tutor answered: queue the question (switch on only).
-- `enqueue_after_diagnosis(vault: LoadedVault, repository: Repository, *, attempt_id: str, diagnosis: Mapping[str, Any], clock: Clock | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 127) — After a live diagnosis is applied: queue it.
-- `enqueue_stuck_answer(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None, stuck_source: StuckTextSource | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 151) — When an attempt is recorded: queue it if it is a non-empty stuck answer.
-- `enqueue_reader_formative(vault: LoadedVault, repository: Repository, *, question_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 170) — RW1b: a missed next-step, why-step or assumption answer (``reader_formative``).
-- `enqueue_figure_prediction(vault: LoadedVault, repository: Repository, *, prediction_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 189) — Reader RW5a: a missed figure prediction (its answer and "what changed?" text) as a ``reader_formative`` text, on RW1b's rule: only with ``learner_text_gaps.enabled`` and ``reader_formative.enabled`` on, only a missed one with an answer; a matched prediction queues nothing.
-- `enqueue_figure_explanation(vault: LoadedVault, repository: Repository, *, prediction_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 203) — RW5a: a missed figure prediction's "what changed?", once written.
-- `enqueue_hint_feedback(vault: LoadedVault, repository: Repository, *, assist_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 234) — Adaptive hints H2b: text written back to a hint on the practice screen (``hint_feedback``): a "doesn't connect" reply's text or an answer to a discriminating question, queued when its ``help_assists`` row is written, so a gap named mid-attempt can join the next hint's rivals (sp…
-- `enqueue_workbench_text(vault: LoadedVault, repository: Repository, *, source_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 254) — Reader workbench RW2b (spec §5.2 "in-session updates", §5.6): text the learner wrote while working in steps (``workbench_text``), queued when it is written or sent: a reply or a discriminating answer when its row is written, a stuck step's newest version when Help, Check, Leave…
-- `workbench_text_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 272)
-- `hint_feedback_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 278) — Whether ``hint_feedback`` texts are queued: the pipeline and adaptive hints both on.
-- `reconcile_hint_feedback(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 284) — Queue every ``hint_feedback`` text whose job was never written (H2b review F4): the reply or discriminating answer committed, and the process ended, or the enqueue failed, before its job did.
-- `enqueue_learner_notes(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 303) — Curriculum C5: queue every linked note's current snapshot that has no reading yet (and queue again one whose job was skipped while it was not linked or switched off, now that it is linked again).
-- `retract_unlinked_notes(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 321) — Follow-ups Nov 2 (C5 ruling R2): every gap read from a linked note's snapshot (``source_kind = 'learner_note'``) whose snapshot is not linked now (C2's one rule, :func:`learner_note_ids`, C2b's link model over the vault's own notes: the learner hid the link, the proposal was sup…
-- `sweep_backlog(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, stuck_source: StuckTextSource | None=None, include_history: bool=False, dry_run: bool=False, kinds: tuple[str, ...]=BACKLOG_KINDS + NOTE_BACKLOG_KINDS) -> dict[str, int]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 359) — Queue unread learner texts (``learnloop gaps run --backlog``).
-- `calls_today(repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 495) — The pipeline's logical model calls since today's UTC midnight (receipts).
-- `process_next_gap_job(root: Path, repository: Repository, *, owner: str, clients: PipelineClients | None=None, budget_factory: Callable[[LoadedVault], TextBudget] | None=None, clock: Clock | None=None, source: tuple[str, str] | None=None, stuck_source: StuckTextSource | None=None, cancelled: Callable[[], bool] | None=None) -> GapJobOutcome | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 503) — Lease and run the next runnable gap job (or ``source``'s); None when none is.
-- `run_pending(root: Path, repository: Repository, *, owner: str, max_jobs: int=50, **kwargs: Any) -> list[GapJobOutcome]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 753)
-- `pending_jobs(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 769)
-- `plan(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 774) — A no-call plan of the queue: what would be read and the call ceiling.
+- `class GapJobOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 82)
+  - `as_dict(self) -> dict[str, Any]` (line 94; public)
+- `pipeline_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 99)
+- `enqueue(repository: Repository, *, source_kind: str, source_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 103)
+- `enqueue_lesson_gap(vault: LoadedVault, repository: Repository, source_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 109) — Teacher TE2 (spec_teacher_v1 §11.7): a teacher's ``propose_gap`` (its ``lesson_turns`` entry) queued with ``source_kind = 'lesson'`` (switch on only); idempotent per entry.
+- `enqueue_tutor_question(vault: LoadedVault, repository: Repository, event_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 119) — After the tutor answered: queue the question (switch on only).
+- `enqueue_after_diagnosis(vault: LoadedVault, repository: Repository, *, attempt_id: str, diagnosis: Mapping[str, Any], clock: Clock | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 128) — After a live diagnosis is applied: queue it.
+- `enqueue_stuck_answer(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None, stuck_source: StuckTextSource | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 152) — When an attempt is recorded: queue it if it is a non-empty stuck answer.
+- `enqueue_reader_formative(vault: LoadedVault, repository: Repository, *, question_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 171) — RW1b: a missed next-step, why-step or assumption answer (``reader_formative``).
+- `enqueue_figure_prediction(vault: LoadedVault, repository: Repository, *, prediction_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 190) — Reader RW5a: a missed figure prediction (its answer and "what changed?" text) as a ``reader_formative`` text, on RW1b's rule: only with ``learner_text_gaps.enabled`` and ``reader_formative.enabled`` on, only a missed one with an answer; a matched prediction queues nothing.
+- `enqueue_figure_explanation(vault: LoadedVault, repository: Repository, *, prediction_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 204) — RW5a: a missed figure prediction's "what changed?", once written.
+- `enqueue_hint_feedback(vault: LoadedVault, repository: Repository, *, assist_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 235) — Adaptive hints H2b: text written back to a hint on the practice screen (``hint_feedback``): a "doesn't connect" reply's text or an answer to a discriminating question, queued when its ``help_assists`` row is written, so a gap named mid-attempt can join the next hint's rivals (sp…
+- `enqueue_workbench_text(vault: LoadedVault, repository: Repository, *, source_id: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 255) — Reader workbench RW2b (spec §5.2 "in-session updates", §5.6): text the learner wrote while working in steps (``workbench_text``), queued when it is written or sent: a reply or a discriminating answer when its row is written, a stuck step's newest version when Help, Check, Leave…
+- `workbench_text_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 273)
+- `hint_feedback_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 279) — Whether ``hint_feedback`` texts are queued: the pipeline and adaptive hints both on.
+- `reconcile_hint_feedback(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 285) — Queue every ``hint_feedback`` text whose job was never written (H2b review F4): the reply or discriminating answer committed, and the process ended, or the enqueue failed, before its job did.
+- `enqueue_learner_notes(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 304) — Curriculum C5: queue every linked note's current snapshot that has no reading yet (and queue again one whose job was skipped while it was not linked or switched off, now that it is linked again).
+- `retract_unlinked_notes(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 322) — Follow-ups Nov 2 (C5 ruling R2): every gap read from a linked note's snapshot (``source_kind = 'learner_note'``) whose snapshot is not linked now (C2's one rule, :func:`learner_note_ids`, C2b's link model over the vault's own notes: the learner hid the link, the proposal was sup…
+- `sweep_backlog(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, stuck_source: StuckTextSource | None=None, include_history: bool=False, dry_run: bool=False, kinds: tuple[str, ...]=BACKLOG_KINDS + NOTE_BACKLOG_KINDS) -> dict[str, int]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 360) — Queue unread learner texts (``learnloop gaps run --backlog``).
+- `calls_today(repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 496) — The pipeline's logical model calls since today's UTC midnight (receipts).
+- `class GapLeaseLost(RuntimeError)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 504) — The paid reading belongs to a worker that no longer owns publication.
+- `process_next_gap_job(root: Path, repository: Repository, *, owner: str, clients: PipelineClients | None=None, budget_factory: Callable[[LoadedVault], TextBudget] | None=None, clock: Clock | None=None, source: tuple[str, str] | None=None, stuck_source: StuckTextSource | None=None, cancelled: Callable[[], bool] | None=None) -> GapJobOutcome | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 508) — Lease and run the next runnable gap job (or ``source``'s); None when none is.
+- `run_pending(root: Path, repository: Repository, *, owner: str, max_jobs: int=50, **kwargs: Any) -> list[GapJobOutcome]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 769)
+- `pending_jobs(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 785)
+- `plan(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 790) — A no-call plan of the queue: what would be read and the call ceiling.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 72)
-- `LEASE_SECONDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 75)
-- `MAX_ATTEMPTS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 76)
-- `BACKOFF_SECONDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 77)
-- `BACKLOG_KINDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 295)
-- `NOTE_BACKLOG_KINDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 300)
-- `UNLINKED` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 318)
-- `_CONTEXT_JUDGE` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 703)
+- `LOG` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 73)
+- `LEASE_SECONDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 76)
+- `MAX_ATTEMPTS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 77)
+- `BACKOFF_SECONDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 78)
+- `BACKLOG_KINDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 296)
+- `NOTE_BACKLOG_KINDS` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 301)
+- `UNLINKED` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 319)
+- `_CONTEXT_JUDGE` ([src/learnloop/diagnosis/text_gaps/jobs.py](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 719)
 
 ### Explicit exports
 
@@ -119,13 +120,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_requeue(repository: Repository, job_id: str, *, clock: Clock | None) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 441)
-- `_reading_checkpointed(job: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 446) — Whether a job already holds a reading (its markers are checkpointed with it, fix round 4): a retry reuses that reading, so a later explanation is its own text.
-- `_unread_figure_explanations(repository: Repository, job_rows: Mapping[tuple[str, str], Mapping[str, Any]], gap_rows: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 454) — The ``<prediction id>:explained`` sources the backlog owes (fix round 2, F5): a "what changed?" saved after its prediction's reading started or finished, while nothing queued it (gap reading was off then).
-- `_later(seconds: float, clock: Clock | None) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 486)
-- `_next_day(clock: Clock | None) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 490)
-- `_retry_or_fail(repository: Repository, job: Mapping[str, Any], text: Any, vault: LoadedVault, progress: Mapping[str, Any], *, owner: str, epoch: int, clock: Clock | None, outcome: GapJobOutcome, error: str) -> GapJobOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 670) — Back off and retry; after the last attempt log the text as ``failed``, naming whatever its earlier attempts already wrote (F3).
-- `_skip(repository: Repository, job: Mapping[str, Any], text: LearnerText | None, vault: LoadedVault, progress: Mapping[str, Any], *, owner: str, epoch: int, clock: Clock | None, outcome: GapJobOutcome, reason: str) -> GapJobOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 708) — The job reads nothing more: the pipeline is switched off, or the text is gone.
+- `_requeue(repository: Repository, job_id: str, *, clock: Clock | None) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 442)
+- `_reading_checkpointed(job: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 447) — Whether a job already holds a reading (its markers are checkpointed with it, fix round 4): a retry reuses that reading, so a later explanation is its own text.
+- `_unread_figure_explanations(repository: Repository, job_rows: Mapping[tuple[str, str], Mapping[str, Any]], gap_rows: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 455) — The ``<prediction id>:explained`` sources the backlog owes (fix round 2, F5): a "what changed?" saved after its prediction's reading started or finished, while nothing queued it (gap reading was off then).
+- `_later(seconds: float, clock: Clock | None) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 487)
+- `_next_day(clock: Clock | None) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 491)
+- `_retry_or_fail(repository: Repository, job: Mapping[str, Any], text: Any, vault: LoadedVault, progress: Mapping[str, Any], *, owner: str, epoch: int, clock: Clock | None, outcome: GapJobOutcome, error: str) -> GapJobOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 686) — Back off and retry; after the last attempt log the text as ``failed``, naming whatever its earlier attempts already wrote (F3).
+- `_skip(repository: Repository, job: Mapping[str, Any], text: LearnerText | None, vault: LoadedVault, progress: Mapping[str, Any], *, owner: str, epoch: int, clock: Clock | None, outcome: GapJobOutcome, reason: str) -> GapJobOutcome` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/jobs.py), line 724) — The job reads nothing more: the pipeline is switched off, or the text is gone.
 
 ## Who imports or calls it
 
@@ -159,6 +160,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/learner_gaps|learnloop.db.stores.learner_gaps]] — imports `module`; calls `enqueue_job`, `finish_job`, `gap_for_source`, `gaps`, `holds_job`, `insert_gap`, `insert_reversal`, `job_for_source`, `jobs`, `lease_next_job`, `pipeline_calls_since`, `release_job`, `requeue_skipped_job`, `reversals`, `save_job_payload`
 - [[Reference/Modules/learnloop/db/stores/provenance|learnloop.db.stores.provenance]] — imports `module`; calls `continue_job_trace`
+- [[Reference/Modules/learnloop/db/writer_fence|learnloop.db.writer_fence]] — imports `writing_under`; calls `writing_under`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/contract|learnloop.diagnosis.text_gaps.contract]] — imports `LearnerText`, `NOTE_SOURCE_KINDS`, `NOTE_UNCHECKPOINTED_FIELDS`; calls `LearnerText`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/figure_inputs|learnloop.diagnosis.text_gaps.figure_inputs]] — imports `FIGURE_EXPLANATION_SUFFIX`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/judges|learnloop.diagnosis.text_gaps.judges]] — imports `TextBudget`
@@ -222,6 +224,23 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_note_linked_while_the_retraction_runs_keeps_its_gap`
   - `test_switched_off_nothing_is_read_and_nothing_is_set_aside`
   - `test_the_retraction_is_idempotent_and_keep_does_not_reopen_the_gap`
+- [tests/test_gap_capture_publication.py](../../../../../../../tests/test_gap_capture_publication.py) — direct import
+  - `test_gap_call_straddling_upgrade_cannot_publish`
+  - `test_lost_gap_lease_cannot_publish_candidate`
+- [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — direct import
+  - `test_draft_capture_precedes_dispatch_and_is_reused_for_publication`
+  - `test_draft_publication_takes_vault_lock_before_database_lock`
+  - `test_lease_lost_during_draft_publishes_no_content_files`
+  - `test_predecessor_draft_keeps_checkpoint_shape_without_capture`
+  - `test_stale_partial_draft_is_repaired_without_orphaning_files`
+  - `test_unbound_draft_checkpoint_is_reread_before_any_file_publication`
+- [tests/test_gap_reader_capture.py](../../../../../../../tests/test_gap_reader_capture.py) — direct import
+  - `test_candidate_and_gap_roll_back_together_but_keep_the_paid_reading_capture`
+  - `test_capture_checkpoint_cannot_be_transplanted_to_another_job`
+  - `test_capture_failure_prevents_reader_dispatch`
+  - `test_checkpointed_reading_reuses_capture_after_title_changes`
+  - `test_predecessor_worker_does_not_capture_or_change_checkpoint_shape`
+  - `test_stale_checkpoint_is_reread_as_a_recorded_live_repair`
 - [tests/test_held_grade_composition.py](../../../../../../../tests/test_held_grade_composition.py) — direct import
   - `test_a_diagnosis_of_a_held_attempt_is_never_read_as_a_wrong_answer`
 - [tests/test_hint_feedback_texts.py](../../../../../../../tests/test_hint_feedback_texts.py) — direct import

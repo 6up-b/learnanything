@@ -741,12 +741,17 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
   - `test_a_noop_refresh_skips_the_fold_and_commits_nothing`
 - [tests/test_canonical_projection_rollout.py](../../../../../../tests/test_canonical_projection_rollout.py) — direct import
+- [tests/test_capture_backed_release.py](../../../../../../tests/test_capture_backed_release.py) — direct import
 - [tests/test_capture_desktop.py](../../../../../../tests/test_capture_desktop.py) — direct import
   - `test_card_route_after_success_only`
   - `test_tutor_route_after_answer_only_and_reference_anchor`
 - [tests/test_capture_route_recovery.py](../../../../../../tests/test_capture_route_recovery.py) — direct import
   - `test_crash_before_destination_allows_choosing_another_route`
   - `test_replacement_tutor_request_moves_the_partial_note_to_its_subject`
+- [tests/test_capture_tag_activation.py](../../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_a_missing_mandatory_capture_is_reported_and_never_reconstructed`
+  - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
+  - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
 - [tests/test_causal_activity_policy.py](../../../../../../tests/test_causal_activity_policy.py) — direct import
   - `test_explicit_near_clone_declaration_wins`
   - `test_near_clone_fails_closed_but_audibly_when_unresolvable`
@@ -1751,6 +1756,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f3_a_cold_success_whose_grade_is_now_held_is_not_measured`
   - `test_the_kill_switch_writes_no_receipt`
   - `test_the_report_reads_a_vault_without_receipts_as_empty`
+- [tests/test_gap_capture_publication.py](../../../../../../tests/test_gap_capture_publication.py) — direct import
+  - `test_gap_call_straddling_upgrade_cannot_publish`
+- [tests/test_gap_drafter_capture.py](../../../../../../tests/test_gap_drafter_capture.py) — direct import
+  - `test_predecessor_draft_keeps_checkpoint_shape_without_capture`
+  - `test_stale_partial_draft_is_repaired_without_orphaning_files`
+- [tests/test_gap_reader_capture.py](../../../../../../tests/test_gap_reader_capture.py) — direct import
+  - `test_checkpointed_reading_reuses_capture_after_title_changes`
+  - `test_predecessor_worker_does_not_capture_or_change_checkpoint_shape`
 - [tests/test_gate_records_survive_replay.py](../../../../../../tests/test_gate_records_survive_replay.py) — direct import
   - `test_a_per_lo_replay_keeps_them`
   - `test_a_regrade_keeps_them`
@@ -2349,6 +2362,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_observation_templates.py](../../../../../../tests/test_observation_templates.py) — direct import
   - `test_ambiguous_emitting_binding_lands_pending`
   - `test_emitting_template_creates_attempt_through_attempt_service`
+- [tests/test_offline_grading_capture.py](../../../../../../tests/test_offline_grading_capture.py) — direct import
+  - `test_planted_joint_evaluation_retains_actual_request_capture`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
   - `test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_it`
 - [tests/test_open_world_gate.py](../../../../../../tests/test_open_world_gate.py) — direct import
@@ -3420,6 +3435,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_source_vector_backfill.py](../../../../../../tests/test_source_vector_backfill.py) — direct import
   - `test_a_re_extraction_queues_the_backfill_of_the_new_current_extraction`
   - `test_an_import_queues_the_source_block_backfill_and_its_source_becomes_dense`
+- [tests/test_split_diagnosis_capture.py](../../../../../../tests/test_split_diagnosis_capture.py) — direct import
+  - `test_nested_producer_race_is_frozen_or_explicitly_incomplete`
 - [tests/test_sqlite_wal_lifecycle.py](../../../../../../tests/test_sqlite_wal_lifecycle.py) — direct import
   - `test_live_rebuild_truncates_the_wal_it_grew`
   - `test_wal_stays_bounded_across_twenty_queue_builds_on_a_fixture_copy`

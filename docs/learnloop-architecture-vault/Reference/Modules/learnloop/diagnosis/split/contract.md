@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/contract.py](../../../../../../../src/learnloop/diagnosis/split/contract.py) |
-| Source lines | 350 |
+| Source lines | 351 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `diagnosis_task(mode: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 261)
 - `diagnosis_prompt_version(assembled: AssembledContext) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 268) — The prompt version; ``+workbench-v1`` only when the current attempt carries a workbench step trace (RW2b, spec §5.4); then ``+prior-analysis-v1`` only in the prior-analysis arm's ``on`` arm (learner-blindness relax).
 - `diagnosis_prompt(assembled: AssembledContext) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 289) — The stable instructions first, then the cache-ordered context (§5.2).
-- `request_diagnosis_proposal(client: OperationClient, assembled: AssembledContext, *, workspace: Path | None=None) -> DiagnosisProposal` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 308) — Run the diagnoser.
+- `request_diagnosis_proposal(client: OperationClient, assembled: AssembledContext, *, workspace: Path | None=None, captured_prompt: str | None=None) -> DiagnosisProposal` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 308) — Run the diagnoser.
 
 ### Module constants
 
@@ -116,6 +116,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `diagnosis_prompt`; statically calls `diagnosis_prompt`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `diagnosis_prompt`; statically calls `diagnosis_prompt`
+- [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] — imports `diagnosis_prompt`, `diagnosis_prompt_version`; statically calls `diagnosis_prompt`, `diagnosis_prompt_version`
 - [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]] — imports `diagnosis_prompt`, `diagnosis_prompt_version`, `request_diagnosis_proposal`; statically calls `diagnosis_prompt`, `diagnosis_prompt_version`, `request_diagnosis_proposal`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `diagnosis_prompt`; statically calls `diagnosis_prompt`
 - [[Reference/Modules/learnloop/diagnosis/split/validation|learnloop.diagnosis.split.validation]] — imports `CAUSE_REF_PREFIX`, `DiagnosisProposal`
@@ -145,7 +146,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]], [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]], [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]], [[Reference/Modules/learnloop/diagnosis/split/validation|learnloop.diagnosis.split.validation]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]], [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]], [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]], [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

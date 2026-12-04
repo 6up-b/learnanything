@@ -107,6 +107,7 @@ Indexes and uniqueness:
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/held_out_signals.py`
 - `src/learnloop/db/stores/ink_strokes.py`
+- `src/learnloop/db/stores/input_captures.py`
 - `src/learnloop/db/stores/reading_requests.py`
 - `src/learnloop/db/stores/source_block_fts.py`
 - `src/learnloop/db/stores/source_documents.py`

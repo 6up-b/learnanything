@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Public API
 
 - `class ContentStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/content.py), line 98)
-  - `_record_text_provenance(connection: Any, kind: str, record_id: str, text: Any, record: Any, writer: str, clock: Clock | None) -> None` (line 101; internal) — One write-time provenance row for a text this transaction writes (diagnosis input provenance), when its writer passed a record.
+  - `_record_text_provenance(connection: Any, kind: str, record_id: str, text: Any, record: Any, writer: str, clock: Clock | None, *, capture_id: str | None=None) -> None` (line 101; internal) — One write-time provenance row for a text this transaction writes (diagnosis input provenance), when its writer passed a record.
   - `queue_revision(self) -> dict[str, Any]` (line 115; public)
   - `bump_queue_revision(self, *, clock: Clock | None=None) -> int` (line 125; public)
   - `insert_rung_variant_request(self, request: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 146; public)

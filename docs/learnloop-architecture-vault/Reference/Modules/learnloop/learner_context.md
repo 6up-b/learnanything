@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py) |
-| Source lines | 1730 |
+| Source lines | 1749 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -71,38 +71,39 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class WriteProvenance` ([source](../../../../../src/learnloop/learner_context.py), line 345) — What one derived text was written from, recorded when it was written.
   - `readable(self) -> bool` (line 383; public) — Complete, every input an id, and at least one input.
 - `no_write_provenance(_connection: Any, _kind: str, _record_id: str) -> None` ([source](../../../../../src/learnloop/learner_context.py), line 414) — No record for any text: the narrow rule (the kill switch's state).
-- `recorded_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None` ([source](../../../../../src/learnloop/learner_context.py), line 420) — THE source: the records writers keep (``db.stores.write_provenance``), every row for the text joined (each writer of a text recorded what it read).
-- `default_provenance(vault: Any) -> ProvenanceSource` ([source](../../../../../src/learnloop/learner_context.py), line 448) — The vault's source: the recorded one only when the kill switch ``diagnosis.chat_shows_recorded_text`` is on; off (the default since the landing), or unreadable, none (the narrow rule).
-- `lo_alias(lo_id: str, key: bytes | None=None) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 478) — The opaque id that stands for a generated topic while its name is withheld: a keyed digest (HMAC-SHA256 with the vault's alias key), stable for one key, accepted back as a named id (:func:`resolve_scope`; the raw id is not).
-- `group_alias(group_key: str, key: bytes | None=None) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 488) — A recurrence group's key as shown: a keyed digest of the stored key (itself a digest of the root's statement, which a client that guessed the statement could recompute: Q13).
-- `class TextGuard` ([source](../../../../../src/learnloop/learner_context.py), line 513) — THE renderer of every text the chat frontend shows (spec §4.7 rule 1).
-  - `__init__(self, connection: Any, vault: Any, repository: Any=None, *, withheld: Withheld | None=None, book: KeyBook | None=None, unknowns: list[str] | None=None, alias_key: bytes | None=None, provenance: ProvenanceSource | None=None) -> None` (line 550; internal)
-  - `withheld(self) -> Withheld` (line 564; public)
-  - `book(self) -> KeyBook` (line 568; public)
-  - `attempt_reason(self, attempt_id: Any) -> str | None` (line 575; public) — Why this answer, and everything about it, is protected (the shared attempt protection, ``PastWork.attempt_reason``), or None.
-  - `_answer_reason(self, attempt_id: Any, text: Any) -> str | None` (line 581; internal) — (b)'s checks, the one predicate: why this answer, with this text, may not leave LearnLoop, or None.
-  - `answer(self, attempt_id: Any, text: Any, limit: int) -> tuple[AnswerText | None, str | None]` (line 599; public) — (b) THE renderer of the learner's own answer: ``(text, None)`` released, ``(None, why)``, or ``(None, None)`` for no text.
-  - `answer_of(self, attempt_id: Any, limit: int) -> tuple[AnswerText | None, str | None]` (line 610; public) — The answer as the attempt records it (a gap drawn from an answer shows the answer itself, not the excerpt its reader chose).
-  - `_authored(self, text: Any, limit: int) -> AuthoredText | None` (line 621; internal)
-  - `stem(self, attempt_id: Any, lo_id: Any) -> tuple[GuardedText | None, str | None]` (line 626; public) — The question as graded: the pinned contract's statement, then the instruction of the required method it froze, kept whole within the stem limit (``PinnedContract.question``, the card's rendering too).
-  - `question(self, attempt_id: str, lo_id: Any) -> tuple[GuardedText | None, str | None]` (line 649; public) — The chat's text rule for a question: :meth:`stem`.
-  - `statement(self, kind: str, record_id: Any, text: Any, limit: int, *, answers: Iterable[Any]=(), items: Iterable[Any]=(), los: Iterable[Any]=(), source_text: Any=None) -> tuple[RecordedText | None, str | None]` (line 654; public) — The chat's text rule for a statement: :meth:`derived` ((c) only).
-  - `derived(self, kind: str, record_id: Any, text: Any, limit: int, *, answers: Iterable[Any]=(), items: Iterable[Any]=(), los: Iterable[Any]=(), source_text: Any=None) -> tuple[RecordedText | None, str | None]` (line 664; public) — (c) THE renderer of a derived text: released only by a complete write-time record that covers the text as stored (``source_text``, else ``text``: its hash is the one the latest record keeps) and whose inputs, with the entry's own ``answers``, ``items`` and ``los``, are all safe.
-  - `_protected(self, answers: Sequence[str], items: Sequence[str]) -> str | None` (line 714; internal) — Why any of these answers or items is protected (or protection is unreadable), or None: the shared leakage rule (``PastWork.evidence_reason``).
-  - `_unsafe(self, record: WriteProvenance, answers: Sequence[str], items: Sequence[str]) -> str | None` (line 721; internal) — Why a record's inputs (with the entry's own) are not all safe, or None.
-  - `_lo(self, lo_id: str) -> Any` (line 764; internal)
-  - `_generated_ids(self) -> frozenset[str]` (line 767; internal) — Every topic the learner-text pipeline created: by its provenance (``vault.lifecycle.created_from_learner_text``), its id's form, or a gap that records creating it.
-  - `generated(self, lo_id: Any) -> bool` (line 788; public)
-  - `_name(self, lo_id: str) -> tuple[GuardedText | None, str | None]` (line 792; internal) — A topic's name released, or why not.
-  - `_title(self, lo_id: str) -> str` (line 813; internal)
-  - `topic(self, lo_id: Any) -> str | None` (line 817; public) — THE renderer of a topic's name: released, or :data:`TOPIC_WITHHELD` and why.
-  - `lo_ref(self, lo_id: Any) -> str | None` (line 826; public) — THE renderer of a topic's id: released, or an opaque keyed alias (:func:`lo_alias`) while a generated topic's name is withheld.
-  - `aliases(self) -> dict[str, str]` (line 839; public) — ``{alias: topic id}`` for every generated topic (a named id the frontend may send back).
-  - `searchable(self, lo_id: Any) -> bool` (line 845; public) — Whether a request may name this topic by its words (a topic search) or by its raw id: not while a generated name is withheld.
-  - `group_ref(self, group_key: Any) -> str` (line 854; public) — A recurrence group's key as shown (:func:`group_alias`).
-- `resolve_scope(vault: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, aliases: Mapping[str, str] | None=None, searchable: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 988) — The LOs a context is about: named ids, a topic's matches, or every active LO.
-- `retention_risks(vault: Any, repository: Any, los: Iterable[str], *, now: datetime, limit: int=15, unknowns: list[str] | None=None, topic: Callable[[str], Any] | None=None, ref: Callable[[str], Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1535) — Topics whose modelled recall now is below :data:`RETENTION_TARGET`, or due now.
-- `learning_context(vault: Any, repository: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, now: datetime | None=None, limits: ContextLimits | None=None, withheld: Withheld | None=None, alias_key: bytes | None=None, provenance: ProvenanceSource | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1600) — The shared latent-state read model for one scope.
+- `recorded_write_provenance(connection: Any, kind: str, record_id: str, *, capture_only: bool=False) -> WriteProvenance | None` ([source](../../../../../src/learnloop/learner_context.py), line 420) — THE source: the records writers keep (``db.stores.write_provenance``), every row for the text joined (each writer of a text recorded what it read).
+- `captured_write_provenance(connection: Any, kind: str, record_id: str) -> WriteProvenance | None` ([source](../../../../../src/learnloop/learner_context.py), line 452) — The source from the capture tag on: what a text's writer captured before it called the model (``learnloop.input_capture``), never the inline record a writer computed afterwards from rows that may have changed since it read them (the shown title of F2, the regraded C4 child of F3…
+- `default_provenance(vault: Any) -> ProvenanceSource` ([source](../../../../../src/learnloop/learner_context.py), line 461) — The vault's source.
+- `lo_alias(lo_id: str, key: bytes | None=None) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 497) — The opaque id that stands for a generated topic while its name is withheld: a keyed digest (HMAC-SHA256 with the vault's alias key), stable for one key, accepted back as a named id (:func:`resolve_scope`; the raw id is not).
+- `group_alias(group_key: str, key: bytes | None=None) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 507) — A recurrence group's key as shown: a keyed digest of the stored key (itself a digest of the root's statement, which a client that guessed the statement could recompute: Q13).
+- `class TextGuard` ([source](../../../../../src/learnloop/learner_context.py), line 532) — THE renderer of every text the chat frontend shows (spec §4.7 rule 1).
+  - `__init__(self, connection: Any, vault: Any, repository: Any=None, *, withheld: Withheld | None=None, book: KeyBook | None=None, unknowns: list[str] | None=None, alias_key: bytes | None=None, provenance: ProvenanceSource | None=None) -> None` (line 569; internal)
+  - `withheld(self) -> Withheld` (line 583; public)
+  - `book(self) -> KeyBook` (line 587; public)
+  - `attempt_reason(self, attempt_id: Any) -> str | None` (line 594; public) — Why this answer, and everything about it, is protected (the shared attempt protection, ``PastWork.attempt_reason``), or None.
+  - `_answer_reason(self, attempt_id: Any, text: Any) -> str | None` (line 600; internal) — (b)'s checks, the one predicate: why this answer, with this text, may not leave LearnLoop, or None.
+  - `answer(self, attempt_id: Any, text: Any, limit: int) -> tuple[AnswerText | None, str | None]` (line 618; public) — (b) THE renderer of the learner's own answer: ``(text, None)`` released, ``(None, why)``, or ``(None, None)`` for no text.
+  - `answer_of(self, attempt_id: Any, limit: int) -> tuple[AnswerText | None, str | None]` (line 629; public) — The answer as the attempt records it (a gap drawn from an answer shows the answer itself, not the excerpt its reader chose).
+  - `_authored(self, text: Any, limit: int) -> AuthoredText | None` (line 640; internal)
+  - `stem(self, attempt_id: Any, lo_id: Any) -> tuple[GuardedText | None, str | None]` (line 645; public) — The question as graded: the pinned contract's statement, then the instruction of the required method it froze, kept whole within the stem limit (``PinnedContract.question``, the card's rendering too).
+  - `question(self, attempt_id: str, lo_id: Any) -> tuple[GuardedText | None, str | None]` (line 668; public) — The chat's text rule for a question: :meth:`stem`.
+  - `statement(self, kind: str, record_id: Any, text: Any, limit: int, *, answers: Iterable[Any]=(), items: Iterable[Any]=(), los: Iterable[Any]=(), source_text: Any=None) -> tuple[RecordedText | None, str | None]` (line 673; public) — The chat's text rule for a statement: :meth:`derived` ((c) only).
+  - `derived(self, kind: str, record_id: Any, text: Any, limit: int, *, answers: Iterable[Any]=(), items: Iterable[Any]=(), los: Iterable[Any]=(), source_text: Any=None) -> tuple[RecordedText | None, str | None]` (line 683; public) — (c) THE renderer of a derived text: released only by a complete write-time record that covers the text as stored (``source_text``, else ``text``: its hash is the one the latest record keeps) and whose inputs, with the entry's own ``answers``, ``items`` and ``los``, are all safe.
+  - `_protected(self, answers: Sequence[str], items: Sequence[str]) -> str | None` (line 733; internal) — Why any of these answers or items is protected (or protection is unreadable), or None: the shared leakage rule (``PastWork.evidence_reason``).
+  - `_unsafe(self, record: WriteProvenance, answers: Sequence[str], items: Sequence[str]) -> str | None` (line 740; internal) — Why a record's inputs (with the entry's own) are not all safe, or None.
+  - `_lo(self, lo_id: str) -> Any` (line 783; internal)
+  - `_generated_ids(self) -> frozenset[str]` (line 786; internal) — Every topic the learner-text pipeline created: by its provenance (``vault.lifecycle.created_from_learner_text``), its id's form, or a gap that records creating it.
+  - `generated(self, lo_id: Any) -> bool` (line 807; public)
+  - `_name(self, lo_id: str) -> tuple[GuardedText | None, str | None]` (line 811; internal) — A topic's name released, or why not.
+  - `_title(self, lo_id: str) -> str` (line 832; internal)
+  - `topic(self, lo_id: Any) -> str | None` (line 836; public) — THE renderer of a topic's name: released, or :data:`TOPIC_WITHHELD` and why.
+  - `lo_ref(self, lo_id: Any) -> str | None` (line 845; public) — THE renderer of a topic's id: released, or an opaque keyed alias (:func:`lo_alias`) while a generated topic's name is withheld.
+  - `aliases(self) -> dict[str, str]` (line 858; public) — ``{alias: topic id}`` for every generated topic (a named id the frontend may send back).
+  - `searchable(self, lo_id: Any) -> bool` (line 864; public) — Whether a request may name this topic by its words (a topic search) or by its raw id: not while a generated name is withheld.
+  - `group_ref(self, group_key: Any) -> str` (line 873; public) — A recurrence group's key as shown (:func:`group_alias`).
+- `resolve_scope(vault: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, aliases: Mapping[str, str] | None=None, searchable: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1007) — The LOs a context is about: named ids, a topic's matches, or every active LO.
+- `retention_risks(vault: Any, repository: Any, los: Iterable[str], *, now: datetime, limit: int=15, unknowns: list[str] | None=None, topic: Callable[[str], Any] | None=None, ref: Callable[[str], Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1554) — Topics whose modelled recall now is below :data:`RETENTION_TARGET`, or due now.
+- `learning_context(vault: Any, repository: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, now: datetime | None=None, limits: ContextLimits | None=None, withheld: Withheld | None=None, alias_key: bytes | None=None, provenance: ProvenanceSource | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1619) — The shared latent-state read model for one scope.
 
 ### Module constants
 
@@ -122,23 +123,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_BEHIND` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 163)
 - `_RELEASE` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 305)
 - `DERIVED_KINDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 402)
-- `LO_ALIAS_PREFIX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 462)
-- `GROUP_ALIAS_PREFIX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 464)
-- `TOPIC_WITHHELD` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 466)
-- `_ALIAS_HEX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 467)
-- `_PROCESS_ALIAS_KEY` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 470)
-- `_ANSWER_SOURCES` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 504)
-- `_CHUNK` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 505)
-- `_GENERATED_LO_PREFIX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 508)
-- `TITLE_LIMIT` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 509)
-- `_ID_LIMIT` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 510)
-- `RELEASE_TYPES` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 869)
-- `TOPIC_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 874)
-- `TOPIC_ID_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 887)
-- `DERIVED_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 899)
-- `RELEASED_BY` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 910)
-- `STRUCTURAL_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 921)
-- `_WORD` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 974)
+- `LO_ALIAS_PREFIX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 481)
+- `GROUP_ALIAS_PREFIX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 483)
+- `TOPIC_WITHHELD` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 485)
+- `_ALIAS_HEX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 486)
+- `_PROCESS_ALIAS_KEY` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 489)
+- `_ANSWER_SOURCES` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 523)
+- `_CHUNK` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 524)
+- `_GENERATED_LO_PREFIX` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 527)
+- `TITLE_LIMIT` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 528)
+- `_ID_LIMIT` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 529)
+- `RELEASE_TYPES` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 888)
+- `TOPIC_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 893)
+- `TOPIC_ID_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 906)
+- `DERIVED_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 918)
+- `RELEASED_BY` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 929)
+- `STRUCTURAL_FIELDS` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 940)
+- `_WORD` ([src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py), line 993)
 
 ### Explicit exports
 
@@ -207,22 +208,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_loads(value: Any, default: Any) -> Any` ([source](../../../../../src/learnloop/learner_context.py), line 192)
 - `_ids(values: Iterable[Any]) -> frozenset[str]` ([source](../../../../../src/learnloop/learner_context.py), line 201)
 - `_key_identity(value: Any) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 208)
-- `_keyed(key: bytes | None, kind: str, value: str) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 473)
-- `_lowered(note: str) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 496)
-- `_forms(word: str) -> tuple[str, ...]` ([source](../../../../../src/learnloop/learner_context.py), line 977) — A topic word and its singular (``eigenvalues`` matches ``eigenvalue``).
-- `_statement(guard: TextGuard, kind: str, record_id: Any, text: Any, limit: int, *, answers: Iterable[Any]=(), items: Iterable[Any]=(), los: Iterable[Any]=(), source_text: Any=None) -> tuple[GuardedText | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1037) — A statement through the shared leakage rule (``learner_protection.statement_text``: protected answers or items withhold it, naming why), then this module's text rule (:meth:`TextGuard.statement`).
-- `_misconceptions(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]` ([source](../../../../../src/learnloop/learner_context.py), line 1058)
-- `_hypotheses(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1121) — Open hypotheses: the diagnosed causes, then the unresolved causes (each read on its own, so an LO with unresolved causes and no named hypothesis still shows them).
-- `_share_limit(diagnosed: list[dict[str, Any]], unresolved: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1133) — Both kinds under the one ``limit``.
-- `_diagnosed_causes(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1150)
-- `_unresolved_causes(connection: Any, los: set[str], guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1237) — Answers whose cause is not settled, per LO (a count; no answer text).
-- `_recurrence_groups(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1267) — Groups touching the scope's LOs.
-- `_traces(connection: Any, repository: Any, los: set[str], limits: ContextLimits, guard: TextGuard, now_iso: str, config: Any=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1323)
-- `_diagnosis(repository: Any, guard: TextGuard, attempt_id: str, lo_id: Any, item_id: Any, *, hidden: bool, hypotheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1406)
-- `_gaps(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1440)
-- `_gap_words(guard: TextGuard, row: Mapping[str, Any]) -> tuple[GuardedText | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1485) — A gap's words: the pinned answer they are (a diagnosis's or a stuck answer's gap: (b), shown as the attempt records it), else a question the learner asked ((c): the gap's record names the question and the item contract it was asked about, Q10, and the question's item must pass t…
-- `_belief(connection: Any, kind: str, record_id: Any) -> tuple[str, Any, Any] | None` ([source](../../../../../src/learnloop/learner_context.py), line 1500) — ``(record kind, statement, topic)`` of the belief a gap was matched to: a recorded misconception (``durable``), or a candidate in the holding pen or the hypothesis it projects (``candidate``).
-- `_gap_target(connection: Any, guard: TextGuard, kind: Any, target_id: Any) -> tuple[GuardedText | None, str | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1516) — What a gap was matched to: ``(statement, note, topic)``.
+- `_keyed(key: bytes | None, kind: str, value: str) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 492)
+- `_lowered(note: str) -> str` ([source](../../../../../src/learnloop/learner_context.py), line 515)
+- `_forms(word: str) -> tuple[str, ...]` ([source](../../../../../src/learnloop/learner_context.py), line 996) — A topic word and its singular (``eigenvalues`` matches ``eigenvalue``).
+- `_statement(guard: TextGuard, kind: str, record_id: Any, text: Any, limit: int, *, answers: Iterable[Any]=(), items: Iterable[Any]=(), los: Iterable[Any]=(), source_text: Any=None) -> tuple[GuardedText | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1056) — A statement through the shared leakage rule (``learner_protection.statement_text``: protected answers or items withhold it, naming why), then this module's text rule (:meth:`TextGuard.statement`).
+- `_misconceptions(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]` ([source](../../../../../src/learnloop/learner_context.py), line 1077)
+- `_hypotheses(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1140) — Open hypotheses: the diagnosed causes, then the unresolved causes (each read on its own, so an LO with unresolved causes and no named hypothesis still shows them).
+- `_share_limit(diagnosed: list[dict[str, Any]], unresolved: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1152) — Both kinds under the one ``limit``.
+- `_diagnosed_causes(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1169)
+- `_unresolved_causes(connection: Any, los: set[str], guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1256) — Answers whose cause is not settled, per LO (a count; no answer text).
+- `_recurrence_groups(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1286) — Groups touching the scope's LOs.
+- `_traces(connection: Any, repository: Any, los: set[str], limits: ContextLimits, guard: TextGuard, now_iso: str, config: Any=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1342)
+- `_diagnosis(repository: Any, guard: TextGuard, attempt_id: str, lo_id: Any, item_id: Any, *, hidden: bool, hypotheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1425)
+- `_gaps(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1459)
+- `_gap_words(guard: TextGuard, row: Mapping[str, Any]) -> tuple[GuardedText | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1504) — A gap's words: the pinned answer they are (a diagnosis's or a stuck answer's gap: (b), shown as the attempt records it), else a question the learner asked ((c): the gap's record names the question and the item contract it was asked about, Q10, and the question's item must pass t…
+- `_belief(connection: Any, kind: str, record_id: Any) -> tuple[str, Any, Any] | None` ([source](../../../../../src/learnloop/learner_context.py), line 1519) — ``(record kind, statement, topic)`` of the belief a gap was matched to: a recorded misconception (``durable``), or a candidate in the holding pen or the hypothesis it projects (``candidate``).
+- `_gap_target(connection: Any, guard: TextGuard, kind: Any, target_id: Any) -> tuple[GuardedText | None, str | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1535) — What a gap was matched to: ``(statement, note, topic)``.
 
 ## Who imports or calls it
 
@@ -246,6 +247,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `stored_record`, `text_sha256`; calls `stored_record`, `text_sha256`
 - [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] — imports `plain_summary`; calls `plain_summary`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `DONE`, `diagnosis_status`; calls `diagnosis_status`
+- [[Reference/Modules/learnloop/input_capture|learnloop.input_capture]] — imports `enabled`; calls `enabled`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `ANSWER_UNRECORDED`, `PINS_UNREADABLE`, `PROTECTION_UNKNOWN`, `PastWork`, `QUESTION_UNRECORDED`, `SNAPSHOT_UNSETTLED`, `STEM_UNRECORDED`, `WITHHELD_COLD`, `WITHHELD_EXAM`, `WITHHELD_PROBE`, `WITHHELD_RESERVED`, `WITHHELD_SOLUTION_OPEN`, `WITHHELD_UNKNOWN_ITEM`, `WITHHELD_UNREADABLE`, `Withheld`, `attempt_result`, `hypothesis_answers`, `past_work_text`, `protection_issues`, `statement_text`, `withheld_items`; calls `PastWork`, `attempt_result`, `hypothesis_answers`, `past_work_text`, `statement_text`, `withheld_items`
 - [[Reference/Modules/learnloop/params/fitted_params|learnloop.params.fitted_params]] — imports `resolve_fsrs_weights`; calls `resolve_fsrs_weights`
 - [[Reference/Modules/learnloop/scheduling/fsrs|learnloop.scheduling.fsrs]] — imports `retrievability`; calls `retrievability`
@@ -270,6 +272,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_capture_backed_release.py](../../../../../tests/test_capture_backed_release.py) — direct import
+  - `test_a_captured_diagnosis_is_released_at_the_tag_without_the_switch`
+  - `test_f2_a_belief_from_a_renamed_generated_topic_is_withheld_at_the_tag`
+  - `test_f3_a_summary_over_a_regraded_c4_child_is_withheld_at_the_tag`
+  - `test_the_old_switch_releases_an_inline_record_only_below_the_tag`
+- [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
 - [tests/test_diagnosis_input_provenance.py](../../../../../tests/test_diagnosis_input_provenance.py) — direct import
   - `test_a_generated_topic_named_in_a_misconception_carries_what_it_was_drafted_from`
   - `test_a_joint_grading_s_inputs_reach_what_is_written_from_it`
