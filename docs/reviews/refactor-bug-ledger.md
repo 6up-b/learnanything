@@ -1326,3 +1326,10 @@ Found by the visual comparison and persona walks of workbench v3 (record
 | WB3V-11 | Every walk's analyst log | The first desk's pad stack asks `pad.proposals` for its pad before the pad exists (`pad_not_found`, once, silent). Predates WB3 (RD4) | none yet | Ask after the pad's first `pad.get`, or treat a missing pad as no proposals | open |
 | WB3V-14 | VR RD4 `tabs=distance,pad=2,padf=0.4` | The pad tabs' fillets went with the highlight-colour build (the merged tab spans the paper's width and merges by colour); undocumented, and the spec still lists distance fillets for RD4. May be deliberate | none | Owner: keep (and correct the spec) or restore | open |
 | WB3V-15 | Code read during the walk | `FluidPeekCard` (a lemma's excerpt) and `PaperWeaverBridge` (a bridge header) render Markdown through `MarkdownMath` without `FitMath`, so a display equation there is not fitted (spec §13.4) | none (not reachable with faked routes) | Wrap in `FitMath` with WB3V-2's style pass | open |
+
+## Offline AD surprise measurement
+
+| Id | Found in | Bug | Fail-first test | Fix | Status |
+|---|---|---|---|---|---|
+| ADKL-1 | Copy refusal reused by the offline experiment | `difficulty_four_way._refuse_live_vault` anchors forbidden directories to `Path.home()`, so the documented empty-HOME wrapper no longer identifies the owner's live directory. | `tests/test_ad_surprise_kl_script.py::test_live_vault_is_refused_even_when_wrapper_replaces_home` | The new experiment retains the shared refusal and additionally rejects `learnloop-vaults` / `learnloop-retired` directory components, regardless of HOME. No changes to the existing script or product. | fixed for the new experiment; existing callers unchanged |
+| ADKL-2 | New experiment's label reader during implementation | Reading an episode's cold-attempt link independently of its linked task could admit a retry before `not_before`, bypassing task consumption/timing checks. | `tests/test_ad_surprise_kl_script.py::test_task_timing_cannot_be_bypassed_through_a_completed_episode` (regression guard added with fix) | Use an episode-only chain only when no cold task names the episode. | fixed in the new script |
