@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/PadStackWindow.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/PadStackWindow.tsx) |
-| Source lines | 1377 |
+| Source lines | 1399 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -61,8 +61,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function backLink(block: PadBlockDto, anchors: PadAnchorDto[] = []):` — function, line 126
 - `export interface PadStackProps` — interface, line 148
 - `export const PadStackWindow = forwardRef<PadStackHandle, PadStackProps>(function PadStackWindow(` — const, line 160
-- `export function readSplit(view: Record<string, unknown>, padIds: string[]):` — function, line 1341
-- `export function moveDivider(ratios: number[], index: number, dy: number, total = 600): number[]` — function, line 1351
+- `export function readSplit(view: Record<string, unknown>, padIds: string[]):` — function, line 1363
+- `export function moveDivider(ratios: number[], index: number, dy: number, total = 600): number[]` — function, line 1373
 
 ## Internal implementation anchors
 
@@ -184,138 +184,141 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const block = store.pads[current.padId]?.blocks.find((each)` — const, line 427
 - `const openEditor = (padId: string, block: PadBlockDto)` — const, line 435
 - `const kind = block.kind as string` — const, line 437
-- `const toggleFoldBlock = useCallback((padId: string, block: PadBlockDto)` — const, line 447
-- `const p = (block.payload ??` — const, line 448
-- `const nextFolded = !Boolean(p.folded)` — const, line 449
-- `const summary = typeof p.fold_summary === "string" && p.fold_summary.trim() ? p.fold_summary : (firstLine(block.bodyMd).slice(0, 80) || (block.kind === "cell" ? "Code cell" : "Folded note"))` — const, line 450
-- `const acknowledgeUpstream = useCallback((padId: string, block: PadBlockDto, staleItems: Array<` — const, line 462
-- `const p = (block.payload ??` — const, line 463
-- `const acked: Record<string, string> =` — const, line 464
-- `const state = store.pads[padId]` — const, line 465
-- `const upstream = state?.blocks.find((b)` — const, line 467
-- `const runTurnInto = useCallback((padId: string, block: PadBlockDto, targetKind: string)` — const, line 480
-- `const p = (block.payload ??` — const, line 486
-- `const targetPadId = editing?.padId ?? hovered.current?.padId` — const, line 499
-- `const targetBlockId = editing?.blockId ?? hovered.current?.blockId` — const, line 500
-- `const target = store.pads[targetPadId]?.blocks.find((b)` — const, line 502
-- `const editableNeighbour = (padId: string, blockId: string, direction: -1 | 1): PadBlockDto | null` — const, line 512
-- `const blocks = store.pads[padId]?.blocks ?? []` — const, line 513
-- `const index = blocks.findIndex((each)` — const, line 514
-- `const onEditorKey = (event: React.KeyboardEvent<HTMLTextAreaElement>, info:` — const, line 521
-- `const textarea = event.currentTarget` — const, line 523
-- `const block = store.pads[editing.padId]?.blocks.find((each)` — const, line 534
-- `const block = store.pads[editing.padId]?.blocks.find((each)` — const, line 539
-- `const previous = editableNeighbour(editing.padId, editing.blockId, -1)` — const, line 540
-- `const neighbour = editableNeighbour(editing.padId, editing.blockId, event.key === "ArrowUp" ? -1 : 1)` — const, line 545
-- `const scheduleCard = (next: Card | null)` — const, line 554
-- `const cardFor = (padId: string, blockId: string, kind: Card["kind"], mark: HTMLElement)` — const, line 559
-- `const scroller = rootRef.current` — const, line 560
-- `const box = mark.getBoundingClientRect()` — const, line 562
-- `const frame = scroller.getBoundingClientRect()` — const, line 563
-- `const below = box.bottom - frame.top + 6` — const, line 564
-- `const above = below + 180 > frame.height` — const, line 565
-- `const shownProposal = useRef<` — const, line 573
-- `const open = card ? (proposals[card.padId] ?? []).find((each)` — const, line 575
-- `const was = shownProposal.current` — const, line 576
-- `const labelProposal = (proposal: PadProposalDto, label: "opened" | "not_this" | "dismiss" | "ignored")` — const, line 585
-- `const lastPad = padIds.length - 1` — const, line 593
-- `const impl = useRef<PadStackHandle | null>(null)` — const, line 594
-- `const next = paneFocus + direction` — const, line 605
-- `const next = active + direction` — const, line 610
-- `const padId = host.mintId("pad")` — const, line 616
-- `const byHand = Boolean(pen?.on)` — const, line 618
-- `const name = byHand ? "Pad · ✎ by hand" : `Pad · $` — const, line 619
-- `const padId = padIds[split ? split.pads[paneFocus] ? padIds.indexOf(split.pads[paneFocus]) : active : active]` — const, line 625
-- `const state = padId ? store.pads[padId] : null` — const, line 626
-- `const at = hovered.current` — const, line 634
-- `const index = padIds.indexOf(padId)` — const, line 641
-- `const targetPadId = editing?.padId ?? hovered.current?.padId ?? padIds[active]` — const, line 645
-- `const targetBlockId = editing?.blockId ?? hovered.current?.blockId` — const, line 646
-- `const blocks = store.pads[targetPadId]?.blocks ?? []` — const, line 648
-- `const target = targetBlockId ? blocks.find((b)` — const, line 649
-- `const padId = request.lessonId ? lessons?.desk.additionsFor(request.lessonId) ?? `lesson:$` — const, line 663
-- `const block = blockId ? store.pads[padId]?.blocks.find((each)` — const, line 669
-- `const proxy = useMemo<PadStackHandle>(()` — const, line 675
-- `const figureVersion = useSyncExternalStore(host.figures.subscribe, host.figures.getVersion)` — const, line 693
-- `const element = blockEls.current.get(event.detail.blockId)` — const, line 706
-- `const blockId = event.detail.blockId` — const, line 708
-- `const renderBlock = (state: PadState, block: PadBlockDto): ReactNode` — const, line 715
-- `const padId = state.pad.padId` — const, line 716
-- `const blockKind = block.kind as string` — const, line 717
-- `const payload = (block.payload ??` — const, line 718
-- `const isEditing = editing?.blockId === block.blockId` — const, line 719
-- `const proposal = muted.includes(padId) ? null : (proposals[padId] ?? []).find((each)` — const, line 720
-- `const editable = EDITABLE_KINDS.has(block.kind) && blockKind !== "sketch" && blockKind !== "cell" && blockKind !== "compare_table" && blockKind !== "spoken" && blockKind !== "synced_ref"` — const, line 721
-- `const submission = block.submissions.find((each)` — const, line 722
-- `const staleItems = blockStaleUpstream(block)` — const, line 723
-- `const isFoldable = (blockKind === "cell" || blockKind === "text" || blockKind === "note") && !isEditing` — const, line 724
-- `const isFolded = isFoldable && Boolean(payload.folded)` — const, line 725
-- `const foldSummary = typeof payload.fold_summary === "string" && payload.fold_summary.trim() ? payload.fold_summary : firstLine(block.bodyMd)` — const, line 726
-- `const syncPeerCount = typeof payload.sync_peer_count === "number" ? payload.sync_peer_count : 0` — const, line 729
-- `const isSynced = blockKind === "synced_ref" || syncPeerCount > 1` — const, line 730
-- `let gutter: ReactNode = null` — let, line 731
-- `let body: ReactNode` — let, line 732
-- `const markEnter = (kind: Card["kind"])` — const, line 733
-- `const markLeave = ()` — const, line 734
-- `const markTap = (kind: Card["kind"])` — const, line 735
-- `const markEl = event.currentTarget` — const, line 738
-- `const next = cardFor(padId, block.blockId, kind, markEl)` — const, line 739
-- `const mark = (kind: Card["kind"], glyph: string, className: string)` — const, line 743
-- `const link = backLink(block, state.anchors)` — const, line 749
-- `const ctPayload = payload as unknown as CompareTablePayload` — const, line 800
-- `const to = String((block.payload as Record<string, unknown>).lifted_to_pad_id ?? "")` — const, line 843
-- `const title = store.pads[to] ? padName(store.pads[to]?.pad) : "its own pad"` — const, line 844
-- `const question = block.kind === "text" && block.provenance === "learner" && block.bodyMd.trim().endsWith("?")` — const, line 897
-- `const emits = isLearnersWords(block) || blockKind === "spoken" || (blockKind === "compare_table" && hasCompareTableLearnerText(payload))` — const, line 898
-- `const canTurnInto = !isEditing && (blockKind === "text" || blockKind === "note" || blockKind === "cell" || blockKind === "spoken")` — const, line 901
-- `const newPadId = host.mintId("pad")` — const, line 1005
-- `const newBlockId = host.mintId("blk")` — const, line 1006
-- `const title = firstLine(block.bodyMd).slice(0, 48) || "lifted"` — const, line 1007
-- `const writeUnderLesson = (lessonId: string, block: Parameters<typeof insertAfter>[2] =` — const, line 1021
-- `let padId = lessons.desk.additionsFor(lessonId)` — let, line 1023
-- `const summary = lessons.desk.summary(lessonId)` — const, line 1035
-- `const topic = summary?.held ? null : summary?.title` — const, line 1036
-- `const state = store.pads[padId]` — const, line 1040
-- `const renderLesson = (key: string, index: number, minHeight: number): ReactNode` — const, line 1044
-- `const lessonId = lessonOfKey(key)` — const, line 1045
-- `const entry = lessons?.desk.entryFor(key) ?? null` — const, line 1046
-- `const additionsId = lessonId ? lessons?.desk.additionsFor(lessonId) ?? null : null` — const, line 1047
-- `const additions = additionsId ? store.pads[additionsId] ?? null : null` — const, line 1048
-- `const renderPaper = (state: PadState | null, padId: string, index: number, minHeight: number): ReactNode` — const, line 1077
-- `const failure = store.padFailure(padId)` — const, line 1080
-- `const days: Array<` — const, line 1083
-- `const day = state.pad.kind === "running" ? block.day ?? block.createdAt.slice(0, 10) : null` — const, line 1086
-- `const last = days[days.length - 1]` — const, line 1087
-- `const byHand = state.pad.kind === "ink"` — const, line 1091
-- `const look = inkView[padId] ??` — const, line 1092
-- `const newLine = ()` — const, line 1093
-- `const tabLabel = (state: PadState | null, padId: string, index: number): ReactNode` — const, line 1137
-- `const lessonId = lessonOfKey(padId)` — const, line 1140
-- `const summary = lessonId ? lessons?.desk.summary(lessonId) ?? null : null` — const, line 1141
-- `const title = padName(state?.pad)` — const, line 1160
-- `const first = state ? plainLine(state.blocks.find((block)` — const, line 1161
-- `const minHeight = paperMinHeight(viewport, showTabs ? padIds.length : 0)` — const, line 1182
-- `const learnerWords = pads.some((state)` — const, line 1183
-- `const cardBlock = card ? store.pads[card.padId]?.blocks.find((block)` — const, line 1184
-- `const cardProposal = card ? (proposals[card.padId] ?? []).find((each)` — const, line 1185
-- `const state = store.pads[padId] ?? null` — const, line 1219
-- `const link = backLink(cardBlock, store.pads[card.padId]?.anchors ?? [])` — const, line 1247
-- `const target = cardProposal.target as` — const, line 1270
-- `const extractionId = target.content?.extraction_id ?? target.content?.extractionId` — const, line 1271
-- `function padContext(padId: string, block: PadBlockDto, anchors: Array<` — function, line 1327
-- `const p = block.payload as Record<string, unknown>` — const, line 1328
-- `const own = anchors.find((anchor)` — const, line 1329
-- `const anchor = own ?` — const, line 1330
-- `function setRef(map: Map<string, HTMLElement>, key: string, node: HTMLElement | null)` — function, line 1335
-- `const raw = view.split as` — const, line 1342
-- `const pads = (raw.pads as unknown[]).filter((id): id is string` — const, line 1344
-- `const ratios = Array.isArray(raw.ratios) && raw.ratios.length === pads.length ? (raw.ratios as number[]).map((r)` — const, line 1346
-- `const sum = ratios.reduce((a, b)` — const, line 1352
-- `const px = ratios.map((r)` — const, line 1353
-- `const min = 60` — const, line 1354
-- `const move = Math.max(min - px[index], Math.min(px[index + 1] - min, dy))` — const, line 1355
-- `function Divider(` — function, line 1361
-- `const start = useRef<number | null>(null)` — const, line 1362
+- `const writeWhole = useCallback(async (padId: string, blockId: string, build: (block: PadBlockDto)` — const, line 451
+- `const attempt = (): PadOpRefusal | null` — const, line 452
+- `const block = store.pads[padId]?.blocks.find((each)` — const, line 453
+- `let refused = attempt()` — let, line 457
+- `const toggleFoldBlock = useCallback((padId: string, block: PadBlockDto)` — const, line 465
+- `const p = (block.payload ??` — const, line 466
+- `const nextFolded = !Boolean(p.folded)` — const, line 467
+- `const summary = typeof p.fold_summary === "string" && p.fold_summary.trim() ? p.fold_summary : (firstLine(block.bodyMd).slice(0, 80) || (block.kind === "cell" ? "Code cell" : "Folded note"))` — const, line 468
+- `const acknowledgeUpstream = useCallback((padId: string, block: PadBlockDto, staleItems: Array<` — const, line 480
+- `const p = (current.payload ??` — const, line 484
+- `const acked: Record<string, string> =` — const, line 485
+- `const state = store.pads[padId]` — const, line 486
+- `const upstream = state?.blocks.find((b)` — const, line 488
+- `const runTurnInto = useCallback((padId: string, block: PadBlockDto, targetKind: string)` — const, line 501
+- `const targetPadId = editing?.padId ?? hovered.current?.padId` — const, line 519
+- `const targetBlockId = editing?.blockId ?? hovered.current?.blockId` — const, line 520
+- `const target = store.pads[targetPadId]?.blocks.find((b)` — const, line 522
+- `const editableNeighbour = (padId: string, blockId: string, direction: -1 | 1): PadBlockDto | null` — const, line 532
+- `const blocks = store.pads[padId]?.blocks ?? []` — const, line 533
+- `const index = blocks.findIndex((each)` — const, line 534
+- `const onEditorKey = (event: React.KeyboardEvent<HTMLTextAreaElement>, info:` — const, line 541
+- `const textarea = event.currentTarget` — const, line 543
+- `const block = store.pads[editing.padId]?.blocks.find((each)` — const, line 554
+- `const block = store.pads[editing.padId]?.blocks.find((each)` — const, line 559
+- `const previous = editableNeighbour(editing.padId, editing.blockId, -1)` — const, line 560
+- `const neighbour = editableNeighbour(editing.padId, editing.blockId, event.key === "ArrowUp" ? -1 : 1)` — const, line 565
+- `const scheduleCard = (next: Card | null)` — const, line 574
+- `const cardFor = (padId: string, blockId: string, kind: Card["kind"], mark: HTMLElement)` — const, line 579
+- `const scroller = rootRef.current` — const, line 580
+- `const box = mark.getBoundingClientRect()` — const, line 582
+- `const frame = scroller.getBoundingClientRect()` — const, line 583
+- `const below = box.bottom - frame.top + 6` — const, line 584
+- `const above = below + 180 > frame.height` — const, line 585
+- `const shownProposal = useRef<` — const, line 593
+- `const open = card ? (proposals[card.padId] ?? []).find((each)` — const, line 595
+- `const was = shownProposal.current` — const, line 596
+- `const labelProposal = (proposal: PadProposalDto, label: "opened" | "not_this" | "dismiss" | "ignored")` — const, line 605
+- `const lastPad = padIds.length - 1` — const, line 613
+- `const impl = useRef<PadStackHandle | null>(null)` — const, line 614
+- `const next = paneFocus + direction` — const, line 625
+- `const next = active + direction` — const, line 630
+- `const padId = host.mintId("pad")` — const, line 636
+- `const byHand = Boolean(pen?.on)` — const, line 638
+- `const name = byHand ? "Pad · ✎ by hand" : `Pad · $` — const, line 639
+- `const padId = padIds[split ? split.pads[paneFocus] ? padIds.indexOf(split.pads[paneFocus]) : active : active]` — const, line 645
+- `const state = padId ? store.pads[padId] : null` — const, line 646
+- `const at = hovered.current` — const, line 654
+- `const index = padIds.indexOf(padId)` — const, line 661
+- `const targetPadId = editing?.padId ?? hovered.current?.padId ?? padIds[active]` — const, line 665
+- `const targetBlockId = editing?.blockId ?? hovered.current?.blockId` — const, line 666
+- `const blocks = store.pads[targetPadId]?.blocks ?? []` — const, line 668
+- `const target = targetBlockId ? blocks.find((b)` — const, line 669
+- `const padId = request.lessonId ? lessons?.desk.additionsFor(request.lessonId) ?? `lesson:$` — const, line 683
+- `const block = blockId ? store.pads[padId]?.blocks.find((each)` — const, line 689
+- `const proxy = useMemo<PadStackHandle>(()` — const, line 695
+- `const figureVersion = useSyncExternalStore(host.figures.subscribe, host.figures.getVersion)` — const, line 713
+- `const element = blockEls.current.get(event.detail.blockId)` — const, line 726
+- `const blockId = event.detail.blockId` — const, line 728
+- `const renderBlock = (state: PadState, block: PadBlockDto): ReactNode` — const, line 735
+- `const padId = state.pad.padId` — const, line 736
+- `const blockKind = block.kind as string` — const, line 737
+- `const payload = (block.payload ??` — const, line 738
+- `const isEditing = editing?.blockId === block.blockId` — const, line 739
+- `const proposal = muted.includes(padId) ? null : (proposals[padId] ?? []).find((each)` — const, line 740
+- `const editable = EDITABLE_KINDS.has(block.kind) && blockKind !== "sketch" && blockKind !== "cell" && blockKind !== "compare_table" && blockKind !== "spoken" && blockKind !== "synced_ref"` — const, line 741
+- `const submission = block.submissions.find((each)` — const, line 742
+- `const staleItems = blockStaleUpstream(block)` — const, line 743
+- `const isFoldable = (blockKind === "cell" || blockKind === "text" || blockKind === "note") && !isEditing` — const, line 744
+- `const isFolded = isFoldable && Boolean(payload.folded)` — const, line 745
+- `const foldSummary = typeof payload.fold_summary === "string" && payload.fold_summary.trim() ? payload.fold_summary : firstLine(block.bodyMd)` — const, line 746
+- `const syncPeerCount = typeof payload.sync_peer_count === "number" ? payload.sync_peer_count : 0` — const, line 749
+- `const isSynced = blockKind === "synced_ref" || syncPeerCount > 1` — const, line 750
+- `let gutter: ReactNode = null` — let, line 751
+- `let body: ReactNode` — let, line 752
+- `const markEnter = (kind: Card["kind"])` — const, line 753
+- `const markLeave = ()` — const, line 754
+- `const markTap = (kind: Card["kind"])` — const, line 755
+- `const markEl = event.currentTarget` — const, line 758
+- `const next = cardFor(padId, block.blockId, kind, markEl)` — const, line 759
+- `const mark = (kind: Card["kind"], glyph: string, className: string)` — const, line 763
+- `const link = backLink(block, state.anchors)` — const, line 769
+- `const ctPayload = payload as unknown as CompareTablePayload` — const, line 820
+- `const to = String((block.payload as Record<string, unknown>).lifted_to_pad_id ?? "")` — const, line 865
+- `const title = store.pads[to] ? padName(store.pads[to]?.pad) : "its own pad"` — const, line 866
+- `const question = block.kind === "text" && block.provenance === "learner" && block.bodyMd.trim().endsWith("?")` — const, line 919
+- `const emits = isLearnersWords(block) || blockKind === "spoken" || (blockKind === "compare_table" && hasCompareTableLearnerText(payload))` — const, line 920
+- `const canTurnInto = !isEditing && (blockKind === "text" || blockKind === "note" || blockKind === "cell" || blockKind === "spoken")` — const, line 923
+- `const newPadId = host.mintId("pad")` — const, line 1027
+- `const newBlockId = host.mintId("blk")` — const, line 1028
+- `const title = firstLine(block.bodyMd).slice(0, 48) || "lifted"` — const, line 1029
+- `const writeUnderLesson = (lessonId: string, block: Parameters<typeof insertAfter>[2] =` — const, line 1043
+- `let padId = lessons.desk.additionsFor(lessonId)` — let, line 1045
+- `const summary = lessons.desk.summary(lessonId)` — const, line 1057
+- `const topic = summary?.held ? null : summary?.title` — const, line 1058
+- `const state = store.pads[padId]` — const, line 1062
+- `const renderLesson = (key: string, index: number, minHeight: number): ReactNode` — const, line 1066
+- `const lessonId = lessonOfKey(key)` — const, line 1067
+- `const entry = lessons?.desk.entryFor(key) ?? null` — const, line 1068
+- `const additionsId = lessonId ? lessons?.desk.additionsFor(lessonId) ?? null : null` — const, line 1069
+- `const additions = additionsId ? store.pads[additionsId] ?? null : null` — const, line 1070
+- `const renderPaper = (state: PadState | null, padId: string, index: number, minHeight: number): ReactNode` — const, line 1099
+- `const failure = store.padFailure(padId)` — const, line 1102
+- `const days: Array<` — const, line 1105
+- `const day = state.pad.kind === "running" ? block.day ?? block.createdAt.slice(0, 10) : null` — const, line 1108
+- `const last = days[days.length - 1]` — const, line 1109
+- `const byHand = state.pad.kind === "ink"` — const, line 1113
+- `const look = inkView[padId] ??` — const, line 1114
+- `const newLine = ()` — const, line 1115
+- `const tabLabel = (state: PadState | null, padId: string, index: number): ReactNode` — const, line 1159
+- `const lessonId = lessonOfKey(padId)` — const, line 1162
+- `const summary = lessonId ? lessons?.desk.summary(lessonId) ?? null : null` — const, line 1163
+- `const title = padName(state?.pad)` — const, line 1182
+- `const first = state ? plainLine(state.blocks.find((block)` — const, line 1183
+- `const minHeight = paperMinHeight(viewport, showTabs ? padIds.length : 0)` — const, line 1204
+- `const learnerWords = pads.some((state)` — const, line 1205
+- `const cardBlock = card ? store.pads[card.padId]?.blocks.find((block)` — const, line 1206
+- `const cardProposal = card ? (proposals[card.padId] ?? []).find((each)` — const, line 1207
+- `const state = store.pads[padId] ?? null` — const, line 1241
+- `const link = backLink(cardBlock, store.pads[card.padId]?.anchors ?? [])` — const, line 1269
+- `const target = cardProposal.target as` — const, line 1292
+- `const extractionId = target.content?.extraction_id ?? target.content?.extractionId` — const, line 1293
+- `function padContext(padId: string, block: PadBlockDto, anchors: Array<` — function, line 1349
+- `const p = block.payload as Record<string, unknown>` — const, line 1350
+- `const own = anchors.find((anchor)` — const, line 1351
+- `const anchor = own ?` — const, line 1352
+- `function setRef(map: Map<string, HTMLElement>, key: string, node: HTMLElement | null)` — function, line 1357
+- `const raw = view.split as` — const, line 1364
+- `const pads = (raw.pads as unknown[]).filter((id): id is string` — const, line 1366
+- `const ratios = Array.isArray(raw.ratios) && raw.ratios.length === pads.length ? (raw.ratios as number[]).map((r)` — const, line 1368
+- `const sum = ratios.reduce((a, b)` — const, line 1374
+- `const px = ratios.map((r)` — const, line 1375
+- `const min = 60` — const, line 1376
+- `const move = Math.max(min - px[index], Math.min(px[index + 1] - min, dy))` — const, line 1377
+- `function Divider(` — function, line 1383
+- `const start = useRef<number | null>(null)` — const, line 1384
 
 ## Who imports or calls it
 
@@ -342,7 +345,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/pads/SketchCanvas|src/screens/desks/pads/SketchCanvas.tsx]] — import-or-re-export; imports `SketchCanvas`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/SpokenBlock|src/screens/desks/pads/SpokenBlock.tsx]] — import-or-re-export; imports `SpokenBlock`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/host|src/screens/desks/pads/host.ts]] — import-or-re-export; imports `PadStackHandle`, `PadsHost`, `dayHeading`, `usePadsHost`
-- [[Reference/Desktop/TypeScript/screens/desks/pads/model|src/screens/desks/pads/model.ts]] — import-or-re-export; imports `EDITABLE_KINDS`, `PadState`, `firstLine`, `isLearnersWords`, `keyAfter`, `padName`, `plainLine`
+- [[Reference/Desktop/TypeScript/screens/desks/pads/model|src/screens/desks/pads/model.ts]] — import-or-re-export; imports `EDITABLE_KINDS`, `PadOpRefusal`, `PadState`, `firstLine`, `isLearnersWords`, `keyAfter`, `padName`, `plainLine`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/stickyTabs|src/screens/desks/pads/stickyTabs.ts]] — import-or-re-export; imports `PadGeometry`, `TabGrade`, `activePad`, `fractionalOpen`, `mergeAmount`, `paperMinHeight`, `scrollTargetFor`, `tabMargin`
 - [[Reference/Desktop/TypeScript/screens/desks/pen/InkLine|src/screens/desks/pen/InkLine.tsx]] — import-or-re-export; imports `InkBlock`, `InkJot`
 - [[Reference/Desktop/TypeScript/screens/desks/pen/host|src/screens/desks/pen/host.ts]] — import-or-re-export; imports `usePenHost`

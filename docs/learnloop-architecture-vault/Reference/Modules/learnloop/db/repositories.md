@@ -696,6 +696,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mobile_v2_plan_helpers.py](../../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../../tests/mobile_v4_reader_helpers.py) — direct import
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_fixtures.py](../../../../../../tests/notes_fixtures.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
@@ -1089,6 +1090,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_cold_verification_records_its_near_clone_basis`
 - [tests/test_causal_trace_consistency_p2.py](../../../../../../tests/test_causal_trace_consistency_p2.py) — direct import
   - `test_cli_renders_probe_need_and_per_hypothesis_state`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_characterization_certification_ledger.py](../../../../../../tests/test_characterization_certification_ledger.py) — direct import
 - [tests/test_characterization_mastery_reliability.py](../../../../../../tests/test_characterization_mastery_reliability.py) — direct import
 - [tests/test_characterization_probe_family_em.py](../../../../../../tests/test_characterization_probe_family_em.py) — direct import
@@ -1816,7 +1818,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ingest_job_and_direct_inventory_key_windows_identically`
   - `test_inventory_window_checkpoint_that_no_longer_validates_is_discarded`
   - `test_synthesis_pass_checkpoint_that_no_longer_validates_is_discarded`
-- [tests/test_not_right_now_settles_its_question.py](../../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`
+  - `test_an_exam_reserved_item_is_never_put_off`
 - [tests/test_notes_linked.py](../../../../../../tests/test_notes_linked.py) — direct import
   - `test_r6_two_concurrent_refreshes_resolve_to_the_newest_read`
 - [tests/test_observation_ledger_bulk.py](../../../../../../tests/test_observation_ledger_bulk.py) — direct import

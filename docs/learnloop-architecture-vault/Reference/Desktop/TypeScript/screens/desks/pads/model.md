@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/model.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/model.ts) |
-| Source lines | 310 |
+| Source lines | 360 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -63,13 +63,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function fromPadView(view: PadViewDto): PadState` — function, line 38
 - `export function keyBetween(a: string | null, b: string | null): string` — function, line 53
 - `export function keyAfter(blocks: PadBlockDto[], after: string | null): string` — function, line 77
-- `export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string): Pads` — function, line 130
-- `export function anchorHead(state: PadState, blockId: string, extractionId: string, spanId: string): string | null` — function, line 246
-- `export type KeptBothRedirects = Map<string,` — type, line 256
-- `export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: string, redirects?: KeptBothRedirects):` — function, line 261
-- `export function isLearnersWords(block: PadBlockDto): boolean` — function, line 295
-- `export function firstLine(text: string): string` — function, line 302
-- `export function plainLine(text: string): string` — function, line 308
+- `export const VEILED_PLACEHOLDER = "veiled during cold check"` — const, line 149
+- `export function carriesVeil(payload: unknown): boolean` — function, line 153
+- `export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string): Pads` — function, line 167
+- `export function anchorHead(state: PadState, blockId: string, extractionId: string, spanId: string): string | null` — function, line 296
+- `export type KeptBothRedirects = Map<string,` — type, line 306
+- `export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: string, redirects?: KeptBothRedirects):` — function, line 311
+- `export function isLearnersWords(block: PadBlockDto): boolean` — function, line 345
+- `export function firstLine(text: string): string` — function, line 352
+- `export function plainLine(text: string): string` — function, line 358
 
 ## Internal implementation anchors
 
@@ -92,33 +94,40 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const keep = op.keepBoth as NonNullable<typeof op.keepBoth>` — const, line 109
 - `const kind = head?.kind ?? "text"` — const, line 111
 - `const kept: PadBlockDto =` — const, line 113
-- `const state = requirePad(pads, padId)` — const, line 139
-- `const pad =` — const, line 145
-- `const block: PadBlockDto =` — const, line 152
-- `const current = state.blocks.find((block)` — const, line 159
-- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 163
-- `const next: PadBlockDto =` — const, line 165
-- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 180
-- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 184
-- `const lifted: PadBlockDto =` — const, line 186
-- `const stub: PadBlockDto =` — const, line 187
-- `const created: PadState =` — const, line 191
-- `const current = anchorHead(state, op.blockId, op.extractionId, op.spanId)` — const, line 201
-- `const others = state.anchors.filter((anchor)` — const, line 203
-- `const anchor: PadAnchorDto =` — const, line 208
-- `const block = state.blocks.find((each)` — const, line 213
-- `const next: PadBlockDto =` — const, line 219
-- `const block = state.blocks.find((each)` — const, line 226
-- `const table = block.payload as` — const, line 229
-- `const rows = (table.rows ?? []).map((row)` — const, line 235
-- `const next: PadBlockDto =` — const, line 238
-- `const found = state.anchors.filter((anchor)` — const, line 247
-- `const state = pads[padId]` — const, line 262
-- `let stamped: PadOpDto = op` — let, line 263
-- `const moved = redirects?.get(op.expectedHead)` — const, line 267
-- `const target = stamped as Extract<PadOpDto,` — const, line 270
-- `const head = state.blocks.find((block)` — const, line 271
-- `const head = state.blocks.find((block)` — const, line 280
+- `function keepCellBeside(pads: Pads, padId: string, state: PadState, op: Extract<PadOpDto,` — function, line 129
+- `const keep = op.keepBoth as NonNullable<typeof op.keepBoth>` — const, line 130
+- `const kept: PadBlockDto =` — const, line 132
+- `const rows = (payload as` — const, line 154
+- `const state = requirePad(pads, padId)` — const, line 176
+- `const pad =` — const, line 182
+- `const block: PadBlockDto =` — const, line 189
+- `const current = state.blocks.find((block)` — const, line 199
+- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 203
+- `const tableMarks = head.kind === "compare_table" && op.bodyMd === undefined` — const, line 206
+- `const next: PadBlockDto =` — const, line 208
+- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 223
+- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 227
+- `const lifted: PadBlockDto =` — const, line 229
+- `const stub: PadBlockDto =` — const, line 230
+- `const created: PadState =` — const, line 234
+- `const current = anchorHead(state, op.blockId, op.extractionId, op.spanId)` — const, line 244
+- `const others = state.anchors.filter((anchor)` — const, line 246
+- `const anchor: PadAnchorDto =` — const, line 251
+- `const block = state.blocks.find((each)` — const, line 256
+- `const next: PadBlockDto =` — const, line 262
+- `const block = state.blocks.find((each)` — const, line 269
+- `const table = block.payload as` — const, line 272
+- `const target = (table.rows ?? []).find((row)` — const, line 276
+- `const standing = String(target.cells?.[op.colId]?.body_md ?? "")` — const, line 278
+- `const rows = (table.rows ?? []).map((row)` — const, line 285
+- `const next: PadBlockDto =` — const, line 288
+- `const found = state.anchors.filter((anchor)` — const, line 297
+- `const state = pads[padId]` — const, line 312
+- `let stamped: PadOpDto = op` — let, line 313
+- `const moved = redirects?.get(op.expectedHead)` — const, line 317
+- `const target = stamped as Extract<PadOpDto,` — const, line 320
+- `const head = state.blocks.find((block)` — const, line 321
+- `const head = state.blocks.find((block)` — const, line 330
 
 ## Who imports or calls it
 
@@ -129,7 +138,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] — import-or-re-export: `keyAfter`, `padName`; references `keyAfter`, `padName`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/DrainPanel|src/screens/desks/pads/DrainPanel.tsx]] — import-or-re-export: `padName`; references `padName`
 - [[Reference/Desktop/TypeScript/screens/desks/pads/PadOverlays|src/screens/desks/pads/PadOverlays.tsx]] — import-or-re-export: `PadState`, `isLearnersWords`; references `PadState`, `isLearnersWords`
-- [[Reference/Desktop/TypeScript/screens/desks/pads/PadStackWindow|src/screens/desks/pads/PadStackWindow.tsx]] — import-or-re-export: `EDITABLE_KINDS`, `PadState`, `firstLine`, `isLearnersWords`, `keyAfter`, `padName`, `plainLine`; references `EDITABLE_KINDS`, `PadState`, `firstLine`, `isLearnersWords`, `keyAfter`, `padName`, `plainLine`
+- [[Reference/Desktop/TypeScript/screens/desks/pads/PadStackWindow|src/screens/desks/pads/PadStackWindow.tsx]] — import-or-re-export: `EDITABLE_KINDS`, `PadOpRefusal`, `PadState`, `firstLine`, `isLearnersWords`, `keyAfter`, `padName`, `plainLine`; references `EDITABLE_KINDS`, `PadOpRefusal`, `PadState`, `firstLine`, `isLearnersWords`, `keyAfter`, `padName`, `plainLine`
 - [[Reference/Desktop/TypeScript/screens/desks/store|src/screens/desks/store.ts]] — import-or-re-export: `KeptBothRedirects`, `PadOpRefusal`, `Pads`, `applyPadOp`, `fromPadView`, `restampPadOp`; references `KeptBothRedirects`, `PadOpRefusal`, `Pads`, `applyPadOp`, `fromPadView`, `restampPadOp`
 
 ## Dependencies
@@ -151,6 +160,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/desks/pads/model.test.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/model.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [tests/test_wb3_pads_craft.py](../../../../../../../../tests/test_wb3_pads_craft.py) — cross-boundary name contract: references uniquely owned exported name `VEILED_PLACEHOLDER`; it does **not** directly execute this source module.
 
 ## Modification guidance
 

@@ -524,7 +524,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/workbench/ladder|learnloop.workbench.ladder]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/workbench/route_example|learnloop.workbench.route_example]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `utc_now_iso`; statically calls `utc_now_iso`
-- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `utc_now_iso`; statically calls `utc_now_iso`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `FrozenClock`, `SystemClock`; statically calls `FrozenClock`, `SystemClock`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `SystemClock`; statically calls `SystemClock`
 - [[Reference/Modules/learnloop_sidecar/handlers/as_printed|learnloop_sidecar.handlers.as_printed]] — imports `SystemClock`; statically calls `SystemClock`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
@@ -636,6 +636,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../tests/lp_claim_fixes_review_helpers.py) — direct import
 - [tests/mobile_v2_plan_helpers.py](../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/next_practice_helpers.py](../../../../../tests/next_practice_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_as_learner_text_helpers.py](../../../../../tests/notes_as_learner_text_helpers.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../tests/passage_cue_fakes.py) — direct import
@@ -875,6 +876,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_selection_never_picks_an_administered_diagnostic_surface`
   - `test_shared_surface_group_makes_the_certificate_unmeasurable`
   - `test_withdrawn_certificate_schedules_nothing_and_cancels_a_queued_probe`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_certification_serving_reservation.py](../../../../../tests/test_certification_serving_reservation.py) — direct import
   - `test_dead_by_date_matches_the_no_reservation_rows`
   - `test_dead_by_date_reads_agree_across_lazy_housekeeping`

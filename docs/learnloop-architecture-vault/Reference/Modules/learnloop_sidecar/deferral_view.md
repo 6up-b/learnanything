@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.deferral_view` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: What "Not right now" does for one item at this vault's tag, read by the practice serve (to offer the control) and the deferral RPC (to refuse or act): one predicate for both, in a module neither handler owns.
+`learnloop_sidecar.deferral_view` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: What "Not right now" does for one item at this vault's tag, read by the practice serve (to offer the control), the phone's waiting room (to list the item at all) and the deferral RPC (to refuse or act): one predicate for all three, in a module none of their handlers owns.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -50,14 +50,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py) |
-| Source lines | 31 |
+| Source lines | 97 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `deferral_view(vault: Any, repository: Any, practice_item_id: str) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 15) — What "Not right now" does for this item now, for the practice screen to offer it by: ``offered`` (the server's own refusal predicate), ``lets_go`` (the deferral passes the question: the plan skips it and serving holds it, from the tag; below it the screen keeps Skip beside it),…
+- `deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 23) — The measurement with a deadline ``practice_item_id`` is at ``now``, read from the vault's state, or None.
+- `deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 68) — Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate over the vault's state.
+- `deferral_view(vault: Any, repository: Any, practice_item_id: str) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 86) — What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``), ``lets_go`` (the deferral passes the question: the plan skips…
+
+### Module constants
+
+- `COLD_FOLLOWUP` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 17)
+- `CHECK_ONCE` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 18)
+- `RANDOMIZED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 19)
+- `EXAM_ITEM` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 20)
 
 ## Internal implementation anchors
 
@@ -68,7 +77,7 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `deferral_view`; statically calls `deferral_view`
+- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `deferral_refusal_now`; statically calls `deferral_refusal_now`
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `deferral_view`; statically calls `deferral_view`
 
 ## Dependencies
@@ -76,14 +85,19 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
-- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
-- [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `checks_outlasted`, `deferral_refusal`, `next_backoff_until`; calls `checks_outlasted`, `deferral_refusal`, `next_backoff_until`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `FrozenClock`, `SystemClock`; calls `FrozenClock`, `SystemClock`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_out_items`, `held_out_selection_active`; calls `held_out_items`, `held_out_selection_active`
+- [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `NOT_DEFERRABLE`, `deferral_refusal`; calls `deferral_refusal`
+- [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `PlanEnv`, `open_randomized_check`; calls `PlanEnv`, `open_randomized_check`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `is_generated_probe`; calls `is_generated_probe`
+- [[Reference/Modules/learnloop/goals/exam_pool|learnloop.goals.exam_pool]] — imports `reserved_item_ids`; calls `reserved_item_ids`
+- [[Reference/Modules/learnloop/intent/checks|learnloop.intent.checks]] — imports `served_check`; calls `served_check`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `COLD_CHECK`, `COLD_FOLLOWUP_TASK_KINDS`, `FollowupTask`, `SERVE`, `decide`, `gather`; calls `decide`, `gather`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `contextlib`, `typing`
+- Standard library: `__future__`, `contextlib`, `datetime`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -102,20 +116,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/test_wb3_adherence_and_practice.py](../../../../../tests/test_wb3_adherence_and_practice.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]]
-- [tests/hint_h2b_review_helpers.py](../../../../../tests/hint_h2b_review_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/mobile_host_helpers.py](../../../../../tests/mobile_host_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/reader_workbench_rw2a_helpers.py](../../../../../tests/reader_workbench_rw2a_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/rw2b_fix10_base_sequence.py](../../../../../tests/rw2b_fix10_base_sequence.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/rw2b_fix11_base_sequence.py](../../../../../tests/rw2b_fix11_base_sequence.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/test_approach_maps.py](../../../../../tests/test_approach_maps.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/test_attempt_chain_records.py](../../../../../tests/test_attempt_chain_records.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/test_causal_repair_sidecar_rpcs.py](../../../../../tests/test_causal_repair_sidecar_rpcs.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/test_device_eligibility.py](../../../../../tests/test_device_eligibility.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/test_followups_nov2_help_fold.py](../../../../../tests/test_followups_nov2_help_fold.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
-- [tests/test_help_fold_attach_successor.py](../../../../../tests/test_help_fold_attach_successor.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]]
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_the_days_randomized_check_is_a_measurement_with_a_deadline`
 
 ## Modification guidance
 

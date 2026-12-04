@@ -193,6 +193,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_only_administered_diagnostic_candidates_means_no_held_out_surface`
   - `test_rate_is_correct_over_a_mix_of_held_and_failed_certificates`
   - `test_selection_never_picks_an_administered_diagnostic_surface`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_characterization_certification_ledger.py](../../../../../../tests/test_characterization_certification_ledger.py) — direct import
 - [tests/test_cli_json.py](../../../../../../tests/test_cli_json.py) — direct import
   - `test_proposals_json_contract`

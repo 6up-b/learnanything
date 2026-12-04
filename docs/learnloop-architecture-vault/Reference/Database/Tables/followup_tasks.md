@@ -22,8 +22,8 @@ source_paths:
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
-  - "src/learnloop/daily_plan/adherence/deferrals.py"
   - "src/learnloop/daily_plan/next_practice.py"
+  - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/content/authoring/item_authoring.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/daily_plan/staged_frame.py"
@@ -123,7 +123,6 @@ Indexes and uniqueness:
 
 - `src/learnloop/content/pipeline/add_source.py`
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
-- `src/learnloop/daily_plan/adherence/deferrals.py`
 - `src/learnloop/daily_plan/next_practice.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/remediation.py`
@@ -155,6 +154,7 @@ Indexes and uniqueness:
 - `src/learnloop/scheduling/serving_exclusions.py`
 - `src/learnloop/serve_eligibility.py`
 - `src/learnloop_sidecar/context.py`
+- `src/learnloop_sidecar/deferral_view.py`
 - `src/learnloop_sidecar/handlers/knowledge_map.py`
 - `src/learnloop_sidecar/handlers/serializers.py`
 
@@ -166,6 +166,7 @@ Indexes and uniqueness:
 - `tests/ad23_fakes.py`
 - `tests/cold_retry_reschedule_helpers.py`
 - `tests/mcp_world.py`
+- `tests/not_right_now_helpers.py`
 - `tests/router_r2a_serving_helpers.py`
 - `tests/test_causal_cold_outcomes.py`
 - `tests/test_certification_serving_reservation.py`
@@ -177,7 +178,6 @@ Indexes and uniqueness:
 - `tests/test_intent_fix_round4.py`
 - `tests/test_mcp_c1a_landing.py`
 - `tests/test_mcp_c1a_review.py`
-- `tests/test_not_right_now_settles_its_question.py`
 - `tests/test_reader_ca1_codex_review.py`
 - `tests/test_reader_followups.py`
 - `tests/test_reader_followups_review.py`

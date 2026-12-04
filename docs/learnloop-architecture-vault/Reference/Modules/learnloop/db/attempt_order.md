@@ -107,6 +107,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `UNBOUND_SEQUENCE`, `attempt_order_for`; statically calls `attempt_order_for`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `attempt_order_for`; statically calls `attempt_order_for`
+- [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] — imports `AttemptOrder`, `LEGACY_ORDER`, `attempt_order_for`; statically calls `attempt_order_for`
 - [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]] — imports `APPLICATION_ORDER_TABLE`, `AttemptOrder`, `BASIS_APPLIED`, `BASIS_LEGACY_ORDER_UNKNOWN`, `LEGACY_ORDER`
 - [[Reference/Modules/learnloop/db/stores/facet_projection|learnloop.db.stores.facet_projection]] — imports `AttemptOrder`, `LEGACY_ORDER`
 - [[Reference/Modules/learnloop/db/stores/observation_ledger|learnloop.db.stores.observation_ledger]] — imports `AttemptOrder`, `LEGACY_ORDER`
@@ -136,7 +137,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]], [[Reference/Modules/learnloop/db/stores/facet_projection|learnloop.db.stores.facet_projection]], [[Reference/Modules/learnloop/db/stores/observation_ledger|learnloop.db.stores.observation_ledger]] and 7 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]], [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]], [[Reference/Modules/learnloop/db/stores/facet_projection|learnloop.db.stores.facet_projection]] and 8 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

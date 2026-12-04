@@ -57,7 +57,7 @@ For system intent, use [[Architecture Overview]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 5 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 3 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 4 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 2 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 1 static module edge
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 1 static module edge
@@ -83,7 +83,7 @@ flowchart LR
     n_learnloop_tutor["learnloop.tutor"]
     center -->|5| n_learnloop_db_stores
     n_learnloop_sidecar_handlers -->|5| center
-    center -->|3| n_learnloop_db
+    center -->|4| n_learnloop_db
     center -->|2| n_learnloop
     center -->|1| n_learnloop_content_sources
     center -->|1| n_learnloop_substrate

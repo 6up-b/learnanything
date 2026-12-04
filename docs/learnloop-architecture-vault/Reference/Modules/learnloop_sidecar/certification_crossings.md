@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.certification_crossings` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Certification crossings as the sidecar's readers date them (the knowledge map, the wrap-up): a replay of the grading ledger as it stood (``reader.recap.demonstrated_since``), injected into the domain projections that cannot import the Reader's recap themselves.
+`learnloop_sidecar.certification_crossings` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Certification crossings as the sidecar's readers date them (the knowledge map, the wrap-up): a replay of the grading ledger as it stood (``reader.recap.CertificationCrossings``), injected into the domain projections that cannot import the Reader's recap themselves.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,18 +46,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/certification_crossings.py](../../../../../src/learnloop_sidecar/certification_crossings.py) |
-| Source lines | 22 |
+| Source lines | 97 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `certified_since(vault: Any, repository: Any) -> Callable[[str, Iterable[str]], dict[str, dict[str, Any]]]` ([source](../../../../../src/learnloop_sidecar/certification_crossings.py), line 11) — Certification crossings as the knowledge map and the wrap-up read them: the LOs demonstrated now that were not at ``after``, each dated by its certifying attempt, from a replay of the grading ledger as it stood (``reader.recap.demonstrated_since``), never from a ledger cell's la…
+- `shared_crossings(vault: Any, repository: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/certification_crossings.py), line 69) — The crossings over the vault's ledger as it stands now: the one kept for this vault and database state, or a new one (kept for the next request when the database can be watched).
+- `certified_since(vault: Any, repository: Any) -> Callable[[str, Iterable[str]], dict[str, dict[str, Any]]]` ([source](../../../../../src/learnloop_sidecar/certification_crossings.py), line 87) — Certification crossings as the knowledge map and the wrap-up read them: the LOs demonstrated now that were not at ``after``, each dated by its certifying attempt, from a replay of the grading ledger as it stood (``reader.recap.CertificationCrossings``), never from a ledger cell'…
+
+### Module constants
+
+- `_SHARED` ([src/learnloop_sidecar/certification_crossings.py](../../../../../src/learnloop_sidecar/certification_crossings.py), line 34)
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `class _Shared` ([source](../../../../../src/learnloop_sidecar/certification_crossings.py), line 25)
+- `_identity(database: str) -> tuple[int, int] | None` ([source](../../../../../src/learnloop_sidecar/certification_crossings.py), line 37)
+- `_commit_version(database: str) -> tuple[Any, ...] | None` ([source](../../../../../src/learnloop_sidecar/certification_crossings.py), line 45) — (path, file identity, ``data_version``, the watcher's ``total_changes``), or None when it cannot be watched.
 
 ## Who imports or calls it
 
@@ -71,11 +78,11 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/reader/recap|learnloop.reader.recap]] — imports `demonstrated_since`; calls `demonstrated_since`
+- [[Reference/Modules/learnloop/reader/recap|learnloop.reader.recap]] — imports `CertificationCrossings`; calls `CertificationCrossings`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `typing`
+- Standard library: `__future__`, `collections`, `os`, `pathlib`, `sqlite3`, `threading`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -90,6 +97,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
+  - `test_the_map_and_the_wrap_up_share_the_replays_until_the_database_changes`
 - [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
   - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 

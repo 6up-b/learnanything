@@ -163,6 +163,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_v4_record_reveal_keeps_swallowing_for_its_existing_callers`
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_r3_verify_f11_admission_reads_the_bound_items_own_exposure_and_says_practice_only`
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`
 - [tests/test_probe_router_decision_integrity.py](../../../../../../tests/test_probe_router_decision_integrity.py) — direct import
   - `test_r14_a_reveal_on_the_learning_object_prices_the_probe_exposed`
 - [tests/test_probe_router_episode_owner.py](../../../../../../tests/test_probe_router_episode_owner.py) — direct import

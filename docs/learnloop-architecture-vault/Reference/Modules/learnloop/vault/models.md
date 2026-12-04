@@ -536,6 +536,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_missing_step_divergence_must_reference_authored_checkpoint`
   - `test_partial_credit_is_positive_projection_evidence_but_not_firewall_protection`
   - `test_passed_facet_and_repair_targets_are_blocked`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_characterization_mastery_reliability.py](../../../../../../tests/test_characterization_mastery_reliability.py) — direct import
 - [tests/test_codex_grading_validation.py](../../../../../../tests/test_codex_grading_validation.py) — direct import
   - `test_codex_score_and_max_are_derived_from_criterion_points`

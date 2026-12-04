@@ -191,6 +191,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mobile_v2_plan_helpers.py](../../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v3_probes_helpers.py](../../../../../../tests/mobile_v3_probes_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../../tests/mobile_v4_reader_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/owner_capture_1025_helpers.py](../../../../../../tests/owner_capture_1025_helpers.py) — direct import
 - [tests/part_read_helpers.py](../../../../../../tests/part_read_helpers.py) — direct import
 - [tests/plan_determinism_helpers.py](../../../../../../tests/plan_determinism_helpers.py) — direct import

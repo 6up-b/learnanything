@@ -96,6 +96,7 @@ Database triggers:
 - `src/learnloop/db/stores/collection.py`
 - `src/learnloop/field/outcomes.py`
 - `src/learnloop/field/probability_states.py`
+- `src/learnloop_sidecar/handlers/practice.py`
 
 ### Direct SQL writers
 

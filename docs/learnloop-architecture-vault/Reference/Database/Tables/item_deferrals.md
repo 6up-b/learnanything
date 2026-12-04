@@ -18,6 +18,7 @@ source_paths:
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
   - "src/learnloop/daily_plan/adherence/deferrals.py"
   - "src/learnloop/scheduling/serving_exclusions.py"
+  - "src/learnloop_sidecar/handlers/practice.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -83,6 +84,7 @@ None found by exact static reference scan.
 
 - `src/learnloop/daily_plan/adherence/deferrals.py`
 - `src/learnloop/scheduling/serving_exclusions.py`
+- `src/learnloop_sidecar/handlers/practice.py`
 
 ### Direct SQL writers
 

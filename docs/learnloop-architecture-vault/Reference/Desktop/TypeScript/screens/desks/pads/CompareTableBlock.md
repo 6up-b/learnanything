@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/CompareTableBlock.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/CompareTableBlock.tsx) |
-| Source lines | 247 |
+| Source lines | 248 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -60,25 +60,25 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface CompareTableRow` — interface, line 27
 - `export interface CompareTablePayload` — interface, line 35
 - `export interface CompareTableBlockProps` — interface, line 41
-- `export function CompareTableBlock(` — function, line 53
+- `export function CompareTableBlock(` — function, line 54
 
 ## Internal implementation anchors
 
-- `const columns = Array.isArray(payload?.columns) ? payload.columns : []` — const, line 64
-- `const rows = Array.isArray(payload?.rows) ? payload.rows : []` — const, line 65
-- `const cellKey = (rowId: string, colId: string)` — const, line 72
-- `const submitPoint = ()` — const, line 74
-- `const trimmed = pointDraft.trim()` — const, line 75
-- `const submitBook = ()` — const, line 82
-- `const trimmed = bookDraft.trim()` — const, line 83
-- `const cell = row.cells?.[col.col_id] ??` — const, line 116
-- `const key = cellKey(row.row_id, col.col_id)` — const, line 118
-- `const value = drafts[key] ?? cell.body_md ?? ""` — const, line 119
-- `const next = event.target.value` — const, line 131
-- `const committed = drafts[key]` — const, line 135
-- `const isVeiled = Boolean(veiled || row.veiled || cell.veiled)` — const, line 144
-- `const extId = cell.extraction_id ?? col.extraction_id ?? null` — const, line 152
-- `const spanId = cell.span_id ?? null` — const, line 153
+- `const columns = Array.isArray(payload?.columns) ? payload.columns : []` — const, line 65
+- `const rows = Array.isArray(payload?.rows) ? payload.rows : []` — const, line 66
+- `const cellKey = (rowId: string, colId: string)` — const, line 73
+- `const submitPoint = ()` — const, line 75
+- `const trimmed = pointDraft.trim()` — const, line 76
+- `const submitBook = ()` — const, line 83
+- `const trimmed = bookDraft.trim()` — const, line 84
+- `const cell = row.cells?.[col.col_id] ??` — const, line 117
+- `const key = cellKey(row.row_id, col.col_id)` — const, line 119
+- `const value = drafts[key] ?? cell.body_md ?? ""` — const, line 120
+- `const next = event.target.value` — const, line 132
+- `const committed = drafts[key]` — const, line 136
+- `const isVeiled = Boolean(veiled || row.veiled || cell.veiled)` — const, line 145
+- `const extId = cell.extraction_id ?? col.extraction_id ?? null` — const, line 153
+- `const spanId = cell.span_id ?? null` — const, line 154
 
 ## Who imports or calls it
 
