@@ -1,10 +1,11 @@
 """Deterministic text copies consume frozen origins, never a new model context."""
 
+import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 
 from learnloop.clock import utc_now_iso
-from learnloop.db.stores.input_captures import canonical, digest, origin_selections
+from learnloop.db.stores.input_captures import canonical, digest, origin_selections, require
 from learnloop.db.stores.write_provenance import CapturedWriteRecord, WriteRecord
 from learnloop.input_capture import CapturedFragment, Fragment, IdentityFragment, capture_context
 
@@ -36,9 +37,12 @@ def capture_copy(repository, vault, *, owner_id, text, record, refs, clock=None)
                 uncertainty = uncertainty.join(record, WriteRecord.incomplete(f"copy_origin_uncaptured:{kind}:{source_id}"))
                 continue
             for selection in selections:
+                # A whole capture is carried whole (its record), as an explicit reference always was.
+                every = [fragment["id"] for fragment in json.loads(require(connection, selection["capture_id"]).fragments_json)]
                 fragments.append(CapturedFragment(id=f"origin:{len(fragments)}", text=text,
                                                    capture_id=selection["capture_id"],
-                                                   selection=tuple(selection["fragments"])))
+                                                   selection=None if selection["fragments"] == every
+                                                   else tuple(selection["fragments"])))
         fragments.append(IdentityFragment(id="copy", text=text, record=uncertainty))
         return tuple(fragments)
 
