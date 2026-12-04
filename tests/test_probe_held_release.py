@@ -9,6 +9,7 @@ from datetime import timedelta
 
 import pytest
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     REVISED_PROBE_READING_ALGORITHM_VERSION as AT,
     SUCCESSOR_CHAIN,
@@ -81,7 +82,8 @@ def _release(vault, repository, attempt_id, *, fraction=1.0, when=LATER, adjudic
 
 
 def test_the_tag():
-    assert AT == "mvp-0.79" == SUCCESSOR_CHAIN[-1] and SUCCESSOR_CHAIN[-2] == BEFORE == "mvp-0.78"
+    assert AT == "mvp-0.79" == SUCCESSOR_CHAIN[-2] and SUCCESSOR_CHAIN[-3] == BEFORE == "mvp-0.78"
+    assert SUCCESSOR_CHAIN[-1] == NOT_RIGHT_NOW_ALGORITHM_VERSION
 
 
     assert revised_probe_readings_on(_config(AT)) and not revised_probe_readings_on(_config(BEFORE))

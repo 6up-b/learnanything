@@ -15,6 +15,7 @@ import json
 import pytest
 from typer.testing import CliRunner
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import UNEVIDENCED_RETURN_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     FAILURE_SHARE_ALGORITHM_VERSION,
@@ -63,7 +64,7 @@ def _at(minutes: float) -> FrozenClock:
 def test_the_successor_is_one_constant_after_its_predecessor_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(UNEVIDENCED_RETURN_ALGORITHM_VERSION) - 1] == OLD == "mvp-0.55"
     # Slip or gap's successor (mvp-0.57) follows it and keeps it.
-    assert UNEVIDENCED_RETURN_ALGORITHM_VERSION == "mvp-0.56" == SUCCESSOR_CHAIN[-24] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert UNEVIDENCED_RETURN_ALGORITHM_VERSION == "mvp-0.56" == SUCCESSOR_CHAIN[-25] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
 
 
 @pytest.mark.parametrize(

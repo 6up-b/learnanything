@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_VERSIONS,
@@ -52,9 +53,9 @@ SENSOR_FIELDS = {"key", "group", "delivery", "minutes", "rollout_policy", "strea
 def test_the_tag():
     # A section's end (mvp-0.63), an untaken repair episode's end (mvp-0.64), the application order (mvp-0.65) and
     # the lifecycle inputs (mvp-0.66) landed after it and keep it.
-    assert NEW_TAG == "mvp-0.62" == SUCCESSOR_CHAIN[-18] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
-    assert SUCCESSOR_CHAIN[-19] == OLD_TAG
-    assert COMMITTED_CHECK_DELIVERY_VERSIONS == frozenset({NEW_TAG, "mvp-0.63", "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79"})
+    assert NEW_TAG == "mvp-0.62" == SUCCESSOR_CHAIN[-19] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
+    assert SUCCESSOR_CHAIN[-20] == OLD_TAG
+    assert COMMITTED_CHECK_DELIVERY_VERSIONS == frozenset({NEW_TAG, "mvp-0.63", "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", NOT_RIGHT_NOW_ALGORITHM_VERSION})
     for version, on in ((OLD_TAG, False), (NEW_TAG, True)):
         config = SimpleNamespace(algorithms=SimpleNamespace(algorithm_version=version))
         assert committed_check_delivery_on(config) is on

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 
 from learnloop.adaptive_difficulty.successor import LESSON_SWITCH, lesson_opportunities_on, settings
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LATEST_ALGORITHM_VERSION,
     LESSON_OPPORTUNITY_ALGORITHM_VERSION,
@@ -31,7 +32,7 @@ TE3A_KEYS = {"lesson_opportunities": True}
 def test_the_successor_is_one_constant_after_te2_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.51"
     # Teacher TE3b's router successor (mvp-0.53) landed after it and keeps it.
-    assert TAG == "mvp-0.52" == SUCCESSOR_CHAIN[-28] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert TAG == "mvp-0.52" == SUCCESSOR_CHAIN[-29] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
 
 
 def test_the_switch_defaults_on_and_is_classified():

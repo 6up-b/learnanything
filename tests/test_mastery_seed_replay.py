@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LIFECYCLE_INPUTS_ALGORITHM_VERSION,
     MASTERY_SEED_ALGORITHM_VERSION,
@@ -102,8 +103,8 @@ def _rebuilds_to_live(paths, repository):
 
 
 def test_the_tag():
-    assert AT == "mvp-0.67" == SUCCESSOR_CHAIN[-13] and SUCCESSOR_CHAIN[-14] == BEFORE == "mvp-0.66"
-    assert MASTERY_SEED_VERSIONS == frozenset({AT, "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79"})
+    assert AT == "mvp-0.67" == SUCCESSOR_CHAIN[-14] and SUCCESSOR_CHAIN[-15] == BEFORE == "mvp-0.66"
+    assert MASTERY_SEED_VERSIONS == frozenset({AT, "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", NOT_RIGHT_NOW_ALGORITHM_VERSION})
     for version in (BEFORE, AT):
         config = type("C", (), {"algorithms": type("A", (), {"algorithm_version": version})()})()
         assert mastery_seed_on(config) is (version == AT)

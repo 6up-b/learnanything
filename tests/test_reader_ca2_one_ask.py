@@ -24,6 +24,7 @@ import pytest
 
 import learnloop_sidecar.handlers  # noqa: F401 - registers the RPCs
 from learnloop import serve_eligibility as se
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LATEST_ALGORITHM_VERSION,
     ONE_ASK_ALGORITHM_VERSION,
@@ -96,8 +97,8 @@ def test_the_successor_is_one_constant_after_rebuild_equivalence():
     # Built after RW7b's mvp-0.32 as mvp-0.34; the batch landing renumbered it after rebuild equivalence's mvp-0.34.
     # The kept replaced claims' mvp-0.36, mobile PR-4's mvp-0.37 and the cold-retry reschedule's mvp-0.38 (the
     # latest) follow it (and keep it).
-    assert SUCCESSOR_CHAIN[-45] == TAG == "mvp-0.35" and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
-    assert SUCCESSOR_CHAIN[-46] == REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34"
+    assert SUCCESSOR_CHAIN[-46] == TAG == "mvp-0.35" and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
+    assert SUCCESSOR_CHAIN[-47] == REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34"
     assert AskConfig().panel_enabled is True
     assert classify_config_path("ask.panel_enabled") is not None
 

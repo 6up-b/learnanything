@@ -19,6 +19,7 @@ import sqlite3
 from datetime import UTC, datetime
 
 import learnloop.algorithm_versions as algorithm_versions
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     DAILY_PLAN_ALGORITHM_VERSION,
     LATEST_ALGORITHM_VERSION,
@@ -52,7 +53,7 @@ def test_the_reading_step_is_not_a_successor_tag():
     # Router R2a's staged frame (mvp-0.23) followed, and router R2b + R2c's
     # model mixture (mvp-0.24) is now the latest.
     assert SUCCESSOR_CHAIN[11] == ROUTE_RULES_ALGORITHM_VERSION
-    assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
     assert len(SUCCESSOR_CHAIN) == len(set(SUCCESSOR_CHAIN))
 
 

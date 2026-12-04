@@ -25,6 +25,7 @@ import sqlite3
 
 import pytest
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     CLAIM_FIXES_ALGORITHM_VERSION,
     LATEST_ALGORITHM_VERSION,
@@ -122,7 +123,7 @@ def test_the_successor_is_one_constant_after_its_predecessor():
 
     # Rebuild equivalence's mvp-0.34, Reader CA2's mvp-0.35, the kept replaced claims' mvp-0.36 and mobile PR-4's mvp-0.37 (the latest) landed after it and keep it.
     assert TAG == SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(PREDECESSOR) + 1]
-    assert LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == "mvp-0.79"
+    assert LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == NOT_RIGHT_NOW_ALGORITHM_VERSION
     assert PREDECESSOR == READING_PATH_PLAN_ALGORITHM_VERSION == "mvp-0.32"
     # Built as mvp-0.32 beside RW7b's successor; RW7b landed first, so the landing renumbered it.
     assert TAG == "mvp-0.33"

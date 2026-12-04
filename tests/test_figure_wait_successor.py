@@ -9,6 +9,7 @@ tests/test_figure_wait_estimate.py). Fakes only; no model call.
 from __future__ import annotations
 
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     FIGURE_WAIT_ALGORITHM_VERSION,
     FIGURE_WAIT_VERSIONS,
@@ -32,8 +33,8 @@ def test_the_successor_is_one_constant_after_slip_or_gap_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.57"
     # The facet-belief successor (mvp-0.59), the grade channel fixes (mvp-0.60) and the evidence reading fixes (mvp-0.61)
     # follow it and keep it.
-    assert TAG == "mvp-0.58" == SUCCESSOR_CHAIN[-22] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
-    assert FIGURE_WAIT_VERSIONS == frozenset({TAG, "mvp-0.59", "mvp-0.60", "mvp-0.61", "mvp-0.62", "mvp-0.63", "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79"})
+    assert TAG == "mvp-0.58" == SUCCESSOR_CHAIN[-23] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
+    assert FIGURE_WAIT_VERSIONS == frozenset({TAG, "mvp-0.59", "mvp-0.60", "mvp-0.61", "mvp-0.62", "mvp-0.63", "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", NOT_RIGHT_NOW_ALGORITHM_VERSION})
 
 
 def test_the_switch_defaults_on_and_is_classified():

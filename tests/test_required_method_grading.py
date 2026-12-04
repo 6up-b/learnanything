@@ -26,6 +26,7 @@ from datetime import timedelta
 import pytest
 import yaml
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LATEST_ALGORITHM_VERSION,
     ROUTER_MIXTURE_ALGORITHM_VERSION,
@@ -74,7 +75,7 @@ SUBMITTED = CLOCK.now() - timedelta(hours=1)  # before CLOCK's regrades (see tes
 def test_the_method_explicit_successor_is_the_latest_after_the_route_rules():
     # Regrade contracts (mvp-0.26) followed it and keep it.
     assert VERSION == "mvp-0.25"
-    assert LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
     assert PREDECESSOR == "mvp-0.24"
 
 

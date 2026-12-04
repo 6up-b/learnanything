@@ -19,6 +19,7 @@ import pytest
 
 from learnloop import activation_journal
 from learnloop.ai.runtime import AIRuntimeReport
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     EVIDENCE_READING_FIX_ALGORITHM_VERSION,
     GRADE_CHANNEL_FIX_ALGORITHM_VERSION,
@@ -80,7 +81,7 @@ CLOCK = FrozenClock(NOW)
 
 def test_the_successor_is_one_constant_after_the_grade_channel_fixes():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == BELOW == "mvp-0.60"
-    assert TAG == "mvp-0.61" == SUCCESSOR_CHAIN[-19] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert TAG == "mvp-0.61" == SUCCESSOR_CHAIN[-20] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
     assert not evidence_reading_fixes_on(_Config(BELOW)) and evidence_reading_fixes_on(_Config(TAG))
 
 

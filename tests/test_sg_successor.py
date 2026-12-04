@@ -10,6 +10,7 @@ became its predecessor at the landing. Fakes only; no model call.
 from __future__ import annotations
 
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LATEST_ALGORITHM_VERSION,
     SLIP_GAP_ALGORITHM_VERSION,
@@ -37,7 +38,7 @@ SG_KEYS = {"miss_cause_sensor": True, "miss_cause_in_value": True}
 def test_the_successor_is_one_constant_after_the_placement_hole_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.56"
     # The figure wait estimate's successor (mvp-0.58) follows it and keeps it.
-    assert TAG == "mvp-0.57" == SUCCESSOR_CHAIN[-23] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert TAG == "mvp-0.57" == SUCCESSOR_CHAIN[-24] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
 
 
 def test_the_switches_default_on_and_are_classified():

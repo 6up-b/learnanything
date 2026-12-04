@@ -1098,6 +1098,12 @@ WB3_ALGORITHM_VERSION = "mvp-0.78"
 # as the observation that revision would have made. One constant: renumbering the tag is this line.
 # Built on mvp-0.77 under its reserved name while mvp-0.78 landed first; the successor of mvp-0.78.
 REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
+# "Not right now" lets go of the question (docs/reviews/algorithm-<this tag>.md): serving withholds a deferred item for
+# its backoff (the routine gate and the follow-up door, so exploration and the randomized check draw over the support
+# without it), a deferral in a session skips the question in today's open plan, and a deferral that would outlast an
+# open check's window ends that check with its typed disposition. Below it a deferral writes its row and nothing else
+# reads it but the Ignition card, as before. One constant: renumbering the tag is this line.
+NOT_RIGHT_NOW_ALGORITHM_VERSION = "mvp-0.80"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1176,6 +1182,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
     REVISED_PROBE_READING_ALGORITHM_VERSION,
+    NOT_RIGHT_NOW_ALGORITHM_VERSION,
 )
 
 
@@ -1478,6 +1485,18 @@ def wb3_on(config: object) -> bool:
 
     algorithms = getattr(config, "algorithms", None)
     return getattr(algorithms, "algorithm_version", None) in WB3_VERSIONS
+
+
+NOT_RIGHT_NOW_VERSIONS: frozenset[str] = successors_from(NOT_RIGHT_NOW_ALGORITHM_VERSION)
+
+
+def not_right_now_on(config: object) -> bool:
+    """"Not right now" lets go of the question: serving holds the item for its backoff, the open plan skips it, and a
+    deferral past an open check's window ends that check. Below it a deferral is only its own row. ``config`` is a
+    vault's config, as :func:`wb3_on`'s."""
+
+    algorithms = getattr(config, "algorithms", None)
+    return getattr(algorithms, "algorithm_version", None) in NOT_RIGHT_NOW_VERSIONS
 
 
 # The newest successor: the last tag in the chain. ``learnloop upgrade`` with

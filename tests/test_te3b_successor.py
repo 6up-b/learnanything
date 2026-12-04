@@ -9,6 +9,7 @@ recorded changes (no migration). Its kill switch went once every vault was past 
 from __future__ import annotations
 
 
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LATEST_ALGORITHM_VERSION,
     LESSON_OFFERS_ALGORITHM_VERSION,
@@ -27,7 +28,7 @@ OLD = LESSON_OPPORTUNITY_ALGORITHM_VERSION
 def test_the_successor_is_one_constant_after_te3a_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.52"
     # Phone V3's successor (mvp-0.54) follows it and keeps it.
-    assert TAG == "mvp-0.53" == SUCCESSOR_CHAIN[-27] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.79"
+    assert TAG == "mvp-0.53" == SUCCESSOR_CHAIN[-28] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == NOT_RIGHT_NOW_ALGORITHM_VERSION
 
 
 def test_the_gate_reads_on_and_off_with_the_objective_or_lessons_off(tmp_path):

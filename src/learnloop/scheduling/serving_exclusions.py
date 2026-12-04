@@ -17,8 +17,9 @@ These exclusions keep an item out of every routine selection, whatever ranks it:
   for every open remediation episode that has chosen its cold item);
 - **staged-controller ownership**: during the dual-controller cutover the
   staged policy owns these commitments' items (design §A.2 rule 3);
-- **"Not right now" deferrals** (from ``mvp-0.78``): an item the learner put off
-  stays out of serving for its backoff, or until the learner attempts it.
+- **"Not right now" deferrals** (from ``NOT_RIGHT_NOW_ALGORITHM_VERSION``): an
+  item the learner put off stays out of serving for its backoff, or until the
+  learner attempts it.
 
 A selector that picks an item *outside the scheduler's timing* (the optional
 quick check of learner field F2, a ``find_practice`` proposal of the Phase 5b
@@ -71,7 +72,7 @@ from datetime import UTC, datetime, timedelta
 from collections.abc import Callable, Iterable
 from typing import Any, Protocol
 
-from learnloop.algorithm_versions import untaken_episode_end_on, wb3_on
+from learnloop.algorithm_versions import not_right_now_on, untaken_episode_end_on
 from learnloop.clock import Clock
 from learnloop.content.sources.exam_material import held_out_items, held_out_selection_active
 from learnloop.db.connection import connect
@@ -105,8 +106,8 @@ class ServingExclusions:
     #: FG1 §4.2: every generated probe. A request (a "Check once", a learner pick) never
     #: gets one, even unserved: it is never a practice item.
     generated_probe_ids: frozenset[str] = frozenset()
-    #: WB3 (``mvp-0.78``): items the learner put off with "Not right now", inside their backoff and not attempted
-    #: since. Empty below the tag.
+    #: Items the learner put off with "Not right now", inside their backoff and not attempted since. Empty below
+    #: ``NOT_RIGHT_NOW_ALGORITHM_VERSION``.
     learner_deferred_item_ids: frozenset[str] = frozenset()
 
     @property
@@ -158,7 +159,9 @@ def routine_serving_exclusions(vault: Any, repository: Repository, *, now: datet
 
 
 def _learner_deferred(vault: Any, repository: Repository, now: datetime) -> frozenset[str]:
-    if not wb3_on(getattr(vault, "config", None)):
+    # Below the tag a deferral removed nothing from the support the router draws its exploration and its randomized
+    # check over: holding it there would change those draws for a vault whose records promise the old ones.
+    if not not_right_now_on(getattr(vault, "config", None)):
         return frozenset()
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         return learner_deferred_item_ids(connection, now_iso=_iso(now))
@@ -191,8 +194,11 @@ def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -
 
 def hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingExclusions,
                             withheld: Callable[[str, str], None]) -> list[dict[str, Any]]:
-    """The follow-up door's "Not right now": a deferred item's pending check is withheld too (a check is the same
-    question); the task stays pending and is served once the backoff ends, within its own expiry."""
+    """The follow-up door's "Not right now": a deferred item's open check is withheld too (a check is the same
+    question). The task is not changed here: it keeps the status the due read gave it (``served`` once due, as for
+    every due task) and its window, and is offered again when the backoff ends. That is inside its window: a
+    deferral whose backoff would outlast an open check's window ended that check when it was made
+    (``daily_plan.adherence.deferrals.checks_outlasted``), so nothing held here can lapse unseen."""
 
     deferred = exclusions.learner_deferred_item_ids
     kept = []
