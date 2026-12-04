@@ -768,8 +768,16 @@ def test_a_statement_whose_inputs_cannot_be_established_is_not_searched(world):
 
 
 def test_a_miss_on_protected_material_adds_nothing(tmp_path):
+    from learnloop.attempts.attempts import ApplyAttemptInput, apply_attempt
+    from learnloop.ids import new_ulid
+    from tests.exam_session_helpers import _grade
+
     world = World(tmp_path, reserved=True)
-    attempt = world.miss(item="pi_eig_reserved")
+    # A reserved exam item is graded, never self-graded: its miss is a model grade.
+    attempt = apply_attempt(world.vault, world.repository, ApplyAttemptInput(
+        draft=AttemptDraft(practice_item_id="pi_eig_reserved", learner_answer_md="I applied softmax to get the region.",
+                           attempt_type="independent_attempt", evidence_origin="human"),
+        attempt_id=new_ulid(), grade=_grade(0), grading_source="ai"), clock=_clock(0.0)).attempt_id
     _exec(world.repository, "UPDATE practice_attempts SET learning_object_id = ? WHERE id = ?", (LO, attempt))
     world.diagnose(attempt)
     brief, _book, record = world.brief(world.offer())

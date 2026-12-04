@@ -17,6 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.ai.transport import StructuredTransport, execute_structured_operation
 from learnloop.curriculum.ai_contracts import (
     RungBackfillClassification,
@@ -79,8 +80,6 @@ def backfill_item_rungs(
     schema_version_id = ensure_builtin_task_feature_schema(repository)
     schema_row = repository.task_feature_schema_version(schema_version_id) or {}
     schema_dims = json.loads(schema_row.get("dimensions_json") or "{}")
-
-    from learnloop.content.sources.exam_material import held_items
 
     # The classifier's prompt carries each item's question and an excerpt of its key: never an item an assessment
     # holds (its rungs are stamped by a later run, once the hold has ended).

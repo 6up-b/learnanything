@@ -72,6 +72,7 @@ from typing import Any, Iterator
 
 import tomlkit
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.ai.chatgpt_plan.session import MANAGE_USAGE_URL, PlanSession
 from learnloop.ai.errors import AIInterrupted, AIProviderUnavailable
 from learnloop.ai.execution import annotate_calls, content_key, generation_limit, tee_model_calls
@@ -401,8 +402,6 @@ def select_targets(vault: LoadedVault, repository: Any, request: CompareRequest,
     most recent others; the diagnosis is the latest non-pass attempt that
     needs one and has history before it.
     """
-
-    from learnloop.content.sources.exam_material import held_items
 
     store = store if store is not None else live_history_store(vault, repository)
     attempts = store.all_attempts()

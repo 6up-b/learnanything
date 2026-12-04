@@ -16,6 +16,7 @@ from __future__ import annotations
 from math import log
 from typing import Any, Mapping
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.clock import Clock, parse_utc
 from learnloop.db.repositories import Repository
 from learnloop.diagnosis.probe_episodes import (
@@ -485,8 +486,6 @@ def run_probe_regrade_checks(
         request_vault_grading_proposal,
         validate_codex_grading_proposal,
     )
-
-    from learnloop.content.sources.exam_material import held_items
 
     # The re-grade puts the item's key in the grader's prompt: never an item an assessment holds.
     held = held_items(repository)

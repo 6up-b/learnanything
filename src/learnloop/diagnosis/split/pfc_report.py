@@ -31,6 +31,7 @@ import random
 from collections import Counter
 from typing import Any, Callable, Mapping, Sequence
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.ai.execution import content_key
 from learnloop.ai.spend import SpendCaps
 from learnloop.attempts.answer_check import parse_answer, reference_final_answer
@@ -93,8 +94,6 @@ def plan_pfc(
     seed: int = 0,
 ) -> dict[str, Any]:
     """Seeded, LO-stratified reference-bearing items + owner-adjudicated answers."""
-
-    from learnloop.content.sources.exam_material import held_items
 
     rng = random.Random(seed)
     # Both arms put the item's key in a model prompt (the generator's and the grader's): never an item an assessment

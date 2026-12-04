@@ -171,8 +171,10 @@ def test_an_ordinary_grade_interleaved_with_a_legacy_finish_replays_where_it_was
     inside its own write transaction, so it is dated after the ordinary grade it followed (failed before: it was read
     before the forecast and the lock, so it replayed before the ordinary grade)."""
 
+    from learnloop.attempts.attempts import ApplyAttemptInput, apply_attempt
     from learnloop.goals import exam_session
     from learnloop.goals.exam_session import finish_exam, record_exam_answer
+    from learnloop.ids import new_ulid
 
     from tests.exam_session_helpers import _grade
 
@@ -188,9 +190,10 @@ def test_an_ordinary_grade_interleaved_with_a_legacy_finish_replays_where_it_was
     def forecast(*args, **kwargs):
         calls["n"] += 1
         if calls["n"] == 2:
-            ordinary = complete_self_graded_attempt(vault, repository, AttemptDraft("pi_exam_a", "again"),
-                                                    SelfGradeInput({"correctness": 0}, 3),
-                                                    clock=FrozenClock(clock.now()))
+            # The item is in the sitting's pool, so its ordinary answer is graded, never self-graded.
+            ordinary = apply_attempt(vault, repository, ApplyAttemptInput(
+                draft=AttemptDraft("pi_exam_a", "again"), attempt_id=new_ulid(), grade=_grade(0),
+                grading_source="ai"), clock=FrozenClock(clock.now()))
             applied.append(ordinary.attempt_id)
         return real(*args, **kwargs)
 

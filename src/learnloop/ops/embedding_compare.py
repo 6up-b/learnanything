@@ -48,6 +48,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.ai.errors import AIInterrupted, AIProviderUnavailable
 from learnloop.ai.execution import content_key
 from learnloop.ai.spend import SpendCaps, SpendEstimate, SpendLimitExceeded
@@ -584,8 +585,6 @@ class ValidAlternativeSuite:
                    "graded by the learner-blind grader; reports valid-alternative false rejection.")
 
     def load(self, vault: LoadedVault, request: CompareRequest) -> VAData:
-        from learnloop.content.sources.exam_material import held_items
-
         wanted = set(request.family_ids)
         # Every item's key goes to the writer, the verifier and the grader: never one an assessment holds.
         held = held_items(Repository.attach(VaultPaths(vault.root, vault.config).sqlite_path, read_only=True))

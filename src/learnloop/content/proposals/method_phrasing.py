@@ -96,6 +96,7 @@ from learnloop.ai.transport import (
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.config.schema import DECIDER_PROFILE_TYPE, DEFAULT_DECIDER_PROVIDER
 from learnloop.db.connection import connect
+from learnloop.content.sources.exam_material import HELD_REFUSALS, held_item, held_items
 from learnloop.db.repositories import Repository
 from learnloop.diagnosis.offline_review.spend import ReviewSpend, RouteInfo
 from learnloop.diagnosis.recurrence.judging import receipt_sink
@@ -492,8 +493,6 @@ def candidate_items(vault: LoadedVault, item_ids: Sequence[str] | None = None) -
     unknown = sorted(wanted - set(vault.practice_items))
     if unknown:
         raise ValueError(f"unknown practice item(s): {', '.join(unknown)}")
-    from learnloop.content.sources.exam_material import held_items
-
     held = held_items(vault_repository(VaultPaths(vault.root, vault.config)))
     return [
         item for item in sorted(vault.practice_items.values(), key=lambda entry: entry.id)
@@ -632,10 +631,14 @@ def _check_coverage(item: PracticeItem, returned: Sequence[str]) -> None:
         )
 
 
-def _refuse_held(repository: Repository, item: PracticeItem) -> None:
-    from learnloop.tutor.tutor_qa import refuse_held_item
+class HeldForAssessment(ValueError):
+    """An item an assessment holds (``exam_material.held_items``): its criteria and key go to no judge or writer."""
 
-    refuse_held_item(repository, item)
+
+def _refuse_held(repository: Repository, item: PracticeItem) -> None:
+    kind = held_item(repository, item.id)
+    if kind is not None:
+        raise HeldForAssessment(HELD_REFUSALS[kind])
 
 
 def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: Any, budget: _Budget,
@@ -1089,8 +1092,6 @@ def run_method_phrasing(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Read the items' criteria, report the method-phrased ones, optionally propose repairs."""
-
-    from learnloop.content.sources.exam_material import held_item, held_items
 
     if judge not in JUDGE_CHOICES:
         raise ValueError(f"--judge must be one of {', '.join(JUDGE_CHOICES)}")
