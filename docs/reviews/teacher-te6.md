@@ -705,3 +705,188 @@ A live plan transport; the desktop app, the phone and the TUI as running process
 (each recheck is a read immediately before admission, so a hold that begins between that read and the request is
 not seen). Practice written outside the proposal routes (the Reader's quick check escalation, probe re-minting,
 PF publication, teach-back items) was not re-examined for the matcher (TE6-R7-8).
+
+## Round 8: batch prose, generic matching and filtered-topic retries (2026-12-04)
+
+Addresses the five findings in the verification of Round 7, without changing prompts, output schemas, algorithm tags,
+migrations, identity pins or follow-up admission. Work is left uncommitted for the orchestrator.
+
+### Changes and evidence
+
+| Finding | Implementation | Route regression |
+|---|---|---|
+| B1 | A filtered proposal's summary and item rationales become trusted counted text. Generic answers and repairs mask this text before checkpointing; synthesis masks pass/shard/candidate summaries before persistence and later model use, and uses the filtered summary for epigraphs. Ingestion and imports use the shared proposal filter. | Original summary assertions fail across generic, import, diagnostic, ingestion and synthesis routes. Per-topic checkpoint contents and the sidecar's displayed rationale are checked. A repair request carrying the original rationale fails the added regression; three hold-state variants also fail when a rejected repair restores the draft summary. |
+| M1 | Generic authoring gets separate operator-aware fingerprints. Numeric overlap alone cannot reject a question. The existing follow-up fingerprints and matcher are retained. | Against the original matcher, corrected fraction/decimal/operator route cases give 8 failures and 2 already-passing cases. Exact-duplicate coverage on the existing routes remains. |
+| M2 | An all-filtered topic gets an explicit receipt and status, no persisted review batch, and “No new questions were written for … this time.” A retry advances only that part's receipt and answer checkpoint; successful parts retain their patch IDs. | Direct per-topic retry verifies three distinct answer checkpoint keys, unchanged retry request text and successful-part reuse. The Reader job regression checks its status, queue and retry through the actual job route. |
+| Minor 1 | Synthesis reconstructs criterion targets from surviving normalized rows, resolving facet aliases from the normalizer's existing facet rows. | Before the rebuild, the missing-anchor route fails. An additional route keeps a surviving aliased retrieval anchor while reporting the removed schema-interpretation anchor. |
+| Minor 2 | The held-feedback test snapshots open metadata and existing reveal rows; after release it verifies the first open, its 0.4 repair-display charge and no duplicate charge on reopen. | Removing the hold accounting guards makes the route fail on a recorded first open while still held; a separate debit-only mutation fails on its extra 0.4 ledger charge. The production guards were restored; no feedback production code is changed. |
+
+The rationale replacement preserves the validator's existing generated-item classification: the word “generated”
+otherwise creates an audit obligation on a previously ordinary surviving item. The desktop's rationale comes from
+the batch summary, not a separately persisted item-rationale column.
+
+### Judgment calls to read first
+
+- Sealed questions gain an additive `authoring` hash object in their existing digest JSON. Existing hashes stay
+  unchanged, no sealed text is read, and no migration or tag change is needed. Older sealed records use their
+  existing exact-prompt hash in the generic screen; their punctuation-erased wording hashes cannot distinguish
+  operators. Follow-up admission continues to read its original hashes for those records too.
+- An all-filtered topic remains retryable failed work, with a plain no-new-questions message rather than a review
+  claim. Its next paid attempt has a new local checkpoint identity, while the structured request bytes stay the same. Older all-filtered receipts lacking the explicit flag also advance on retry.
+- No claim is made that generic screening is behavior-preserving: its numeric/operator decisions intentionally
+  change. There is no semantic/paraphrase matcher or tuned threshold.
+- The accounting fixture already has lesson exposure rows. Its test protects exact ledger equality while held,
+  then checks exactly the newly added charge after release; it does not assume an empty unrelated ledger.
+
+### Follow-up and identity proof
+
+Source comparison against the starting HEAD found 15 shared follow-up matcher helpers byte-identical:
+`_normalize_tokens`, `_shingles`, `_numeric_literals`, `inventory_for_texts`, `check_leakage`, `_payload_surfaces`,
+`_sealed`, `_sealed_findings`, `reserved_questions`, `distinctive_words`, `_source_shows`, `reserved_findings`,
+`reserved_payload_findings`, `learner_visible_text`, and `matching_phrases`. Both follow-up source directories have
+no diff. Executing old and new `sealed_digests_of` over 12 fraction, decimal, operator and prose payloads produced
+identical values for every pre-existing field; only the new generic-authoring hashes differ. Thus the follow-up
+admission implementation and inputs it consumes are unchanged; the entire digest producer is not byte-identical.
+
+No pre-existing behavioral assertion was loosened or removed. Shared authoring test builders moved to
+`tests/held_authoring_helpers.py`; existing duplicate assertions remain. New assertions cover summary suppression,
+repair input, checkpoints, empty-topic status/retry, alias-aware missing anchors, and accounting. During test
+development, invalid assumptions about an append-only sealed table, a nonexistent rationale column, and an empty
+fixture ledger were corrected to use sealed insertion, the real sidecar projection, and before/after ledger state.
+
+### Validation commands
+
+All Python, pytest, Ruff and import-linter commands use the requested isolated environment and prepared `.venv`.
+The exact environment wrapper was:
+
+    env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" CODEX_HOME="$PWD/.codex-scratch/codex" LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp" <command>
+
+The scratch directories were created before checks and removed after all checks completed.
+
+Every pytest invocation uses `python -m pytest -q -n 1 -p no:cacheprovider` followed by explicit files.
+The binding one-worker rule takes precedence over the later two-worker suggestion.
+
+`python scripts/affected_tests.py --files src/learnloop/content/authoring/practice_leakage.py
+src/learnloop/content/proposals/proposals.py src/learnloop/content/synthesis/normalize.py
+src/learnloop/content/synthesis/source_set_synthesis.py` selected 772 possible files. The requested authoring,
+proposals, practice-generation, follow-up-admission, ingestion and synthesis subset, including alias integration,
+contains 54 explicit files, listed below with the final results. The initial selection conservatively included
+the normalizer module; that module was subsequently restored byte-for-byte after snapshot validation showed the
+extra bookkeeping fields were unnecessary. No golden or assertion was changed to accommodate them.
+
+### Not verified here
+
+The TUI reader test `test_tui_keeps_a_held_draft_and_retries_automatic_grading_without_showing_the_key` is not runnable
+here: the combined regression command stalled at that case and was interrupted (exit 130, no final count). That
+combined command was not rerun; subsequent checks used the narrower routes and reader selection `-k 'not tui'`.
+No network, browser, GUI, live/paid models, other checkouts, private configuration or vaults were used. No frontend
+file changed, so frontend typecheck/vitest were not required. Large-vault latency and concurrent hold changes were
+not measured. The architecture vault references and CLAUDE.md were not edited.
+
+### Affected-file command arguments
+
+```text
+tests/test_ad23_contract.py
+tests/test_ad23_fix_r8.py
+tests/test_ad_epoch.py
+tests/test_append_split_passes.py
+tests/test_assessment_hold_authoring.py
+tests/test_authoring_context.py
+tests/test_authoring_contract.py
+tests/test_authoring_create_ids.py
+tests/test_contract_commissioning.py
+tests/test_contrast_pairs.py
+tests/test_difficulty_band_guards.py
+tests/test_difficulty_kinds_apart.py
+tests/test_exercise_authoring.py
+tests/test_facet_diagnostics_v03.py
+tests/test_facet_identity_ingest.py
+tests/test_family_proposals.py
+tests/test_followup_authoring_retry.py
+tests/test_followup_codex_review.py
+tests/test_followup_generate_e2e.py
+tests/test_followup_reserved_only.py
+tests/test_goal_scope_material.py
+tests/test_graph_edit_proposals.py
+tests/test_held_authoring_regressions.py
+tests/test_ingest_instrument_gates.py
+tests/test_ingest_runner.py
+tests/test_learner_pick_proposal.py
+tests/test_lesson_delayed_sealed_census.py
+tests/test_normalize_cases.py
+tests/test_persona_gate.py
+tests/test_practice_item_quality_gates.py
+tests/test_practice_leakage.py
+tests/test_practice_proposal_caller_columns.py
+tests/test_proposal_impressions.py
+tests/test_proposal_persistence.py
+tests/test_proposal_review_policy.py
+tests/test_reader_progression.py
+tests/test_recall_coverage_interventions.py
+tests/test_rerun_proposals.py
+tests/test_section_question_parts.py
+tests/test_source_append.py
+tests/test_source_ingestion.py
+tests/test_source_ingestion_adapters.py
+tests/test_source_ingestion_v2lite.py
+tests/test_source_set_synthesis.py
+tests/test_synthesis_answer_reuse.py
+tests/test_synthesis_criterion_dependencies.py
+tests/test_synthesis_eval.py
+tests/test_synthesis_identifiability.py
+tests/test_synthesis_tail_golden.py
+tests/test_teacher_exam_question_guard.py
+tests/test_teacher_te6_content_access.py
+tests/test_teacher_te6_opaque_metadata.py
+tests/test_tutor_promotion_w2.py
+tests/test_ux_phase2_error_type_proposals.py
+```
+
+### Validation results
+
+The runs overlap; counts below are per command, not a sum of unique tests.
+
+| Command after the isolated environment prefix | Result |
+|---|---|
+| pytest prefix above + the 54-file argument list | 1001 passed, 1 skipped, 1 xfailed, 5 warnings in 263.78s |
+| pytest prefix + tests/test_assessment_hold.py tests/test_assessment_hold_census.py tests/test_assessment_hold_readers.py -k 'not tui' | 99 passed, 4 skipped in 47.79s |
+| pytest prefix + tests/test_identity_pins.py tests/test_structure_ratchets.py tests/test_architecture.py tests/test_test_layout.py (before final repair refinement) | 394 passed in 62.18s |
+| pytest prefix + tests/test_ad23_contract.py tests/test_normalize_cases.py tests/test_held_authoring_regressions.py tests/test_assessment_hold_authoring.py tests/test_synthesis_identifiability.py tests/test_facet_identity_ingest.py | 90 passed in 52.49s |
+| Ruff on the seven changed/new Python files | All checks passed |
+| lint-imports --no-cache | Contracts: 55 kept, 0 broken |
+| git diff --check | exit 0 |
+
+The 54-file run precedes the final repair-summary assertion and merge refinement; the final authoring/repair and
+identity reruns are recorded below. The single affected-file skip is the existing goal-scope fixture without
+blueprinted learning objects. The expected failure is the existing scalar-display/FSRS-scale case. The hold run's
+four skips are inapplicable unopened-check cases.
+
+Fail-first evidence: 13 original route summary checks; the repair-model rationale check; three repair-summary
+hold variants; 8 numeric/operator cases (2 were already passing); the per-topic review-error case and legacy empty
+receipt case; the missing-anchor case; and the held-accounting guard mutation. All failures named here were
+behavioral assertions. Early test-fixture errors were corrected and are not counted as bug evidence.
+
+The final repair-summary refinement passed this additional explicit-file command:
+
+    python -m pytest -q -n 1 -p no:cacheprovider tests/test_assessment_hold_authoring.py tests/test_held_authoring_regressions.py tests/test_proposal_persistence.py tests/test_authoring_create_ids.py tests/test_section_question_parts.py tests/test_ad23_contract.py tests/test_diagnostic_generation.py tests/test_generated_content_checkpoint.py tests/test_generated_content_contracts.py tests/test_contract_readmission.py
+
+Result: **213 passed in 127.69s**. This includes the new repair-summary assertions and the diagnostic/checkpoint/
+readmission files beyond the 54-file selection.
+
+The separate accounting mutation commands both used the pytest prefix with
+tests/test_assessment_hold_readers.py -k pools_release: the open-guard mutation produced **1 failed in 2.92s**,
+and the debit-only mutation produced **1 failed in 3.15s**. Both production mutations were restored exactly.
+
+The first broad draft run returned **9 failed, 985 passed, 1 skipped, 1 xfailed**: one guarded-dispatch census failure
+and eight normalization snapshot failures caused solely by two added bookkeeping fields. The named callback and
+extra fields were removed; the original assertions and goldens remain unchanged.
+
+Final source command:
+
+    python -m pytest -q -n 1 -p no:cacheprovider tests/test_identity_pins.py tests/test_structure_ratchets.py tests/test_architecture.py tests/test_test_layout.py tests/test_assessment_hold.py tests/test_assessment_hold_census.py tests/test_assessment_hold_readers.py -k 'not tui'
+
+Result: **493 passed, 4 skipped in 93.12s**. This includes all 370 identity pins; no pin moved and no ratchet was
+raised. Final Ruff: **All checks passed**. Final import linter: **55 kept, 0 broken**. Final diff check: **exit 0**.
+
+Tip remains **ef6062f042d366fe6e901398cd8efefe0233f2ed**. No git add or commit was attempted. No source-rule exception
+was needed. The only unavailable test was the named TUI case; the one-worker binding rule was used throughout.

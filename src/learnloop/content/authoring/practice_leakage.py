@@ -265,6 +265,7 @@ def sealed_digests_of(payload: dict[str, Any]) -> dict[str, Any]:
         "numerics": sorted({text_digest(numeric) for numeric in _numeric_literals(text)}),
         "stem": {"tokens": len(stem), "digest": text_digest(" ".join(stem))} if stem else None,
         "prompt": text_digest(str(payload.get("prompt") or "").strip()),
+        "authoring": _authoring_digests(payload),
     }
 
 
@@ -421,8 +422,8 @@ def held_question_screen(vault: LoadedVault, repository: Repository) -> Callable
     """What a newly generated practice payload reproduces of a question still held from the learner: an item an
     assessment holds (an exam item, a published delayed check), other exam material, and the sealed checks.
 
-    The follow-up admission's matcher (:func:`reserved_payload_findings`: contiguous wording, distinctive numbers, a
-    whole stem) over the generic authoring routes, whose authors are not shown a held item but can still return one
+    Operator-aware wording and whole stems screen generic authoring; numeric matches require a matching stem.
+    Authors are not shown a held item but can still return one
     under a new id. Read once per batch; source text is not compared here (the routes that show source text screen
     it with their own held-out gate). Raises :class:`HeldQuestionsUnreadable` when protection cannot be read."""
 
@@ -431,8 +432,54 @@ def held_question_screen(vault: LoadedVault, repository: Repository) -> Callable
     withheld = withheld_items(vault, repository)
     if not withheld.available:
         raise HeldQuestionsUnreadable("protection_unavailable")
-    reserved = reserved_questions(vault, repository, withheld, held_out_text=False)
-    return lambda payload: reserved_payload_findings(payload, reserved)
+    from learnloop.db.stores.lesson_delayed_sealed import reserved_digests
+    from learnloop.learner_protection import WITHHELD_EXAM, WITHHELD_RESERVED
+
+    held, shown = [], []
+    for item in vault.practice_items.values():
+        destination = held if withheld.reason(str(item.id)) in {WITHHELD_EXAM, WITHHELD_RESERVED} else shown
+        destination.append(_authoring_digests(item.model_dump(mode="json")))
+    with repository.connection() as connection:
+        sealed = reserved_digests(connection)
+    held.extend(row["authoring"] for row in sealed if row.get("authoring"))
+    legacy_prompts = {row["prompt"] for row in sealed if not row.get("authoring") and row.get("prompt")}
+    shown_wording = {word for row in shown for word in row["wording"]}
+    wording = {word for row in held for word in row["wording"]} - shown_wording
+    stems = {row["stem"] for row in held}
+    source_shows = _source_shows(repository, withheld)
+
+    def screen(payload):
+        prompt = str(payload.get("prompt") or "")
+        stem_match = text_digest(" ".join(_authoring_tokens(prompt))) in stems or text_digest(prompt.strip()) in legacy_prompts
+        text = learner_visible_text(payload)
+        findings = [{"kind": "stem", "value": prompt}] if stem_match else []
+        findings.extend({"kind": "wording", "value": phrase}
+                        for phrase in sorted(_shingles(_authoring_tokens(text), DEFAULT_SHINGLE_N))
+                        if text_digest(phrase) in wording and not source_shows(phrase))
+        # A number in a held key alone says nothing about which question was reproduced.
+        if stem_match:
+            findings.extend({"kind": "numeric", "value": number} for number in sorted(_numeric_literals(text))
+                            if any(text_digest(number) in row["numerics"] for row in held))
+        return findings
+
+    return screen
+
+
+def _authoring_tokens(text: str) -> list[str]:
+    """Keep operators and relations: erasing them turns different mathematical questions into one stem."""
+
+    return re.findall(r"\d+(?:\.\d+)?|[\w]+|[^\w\s.,;:!?\"']", text.lower())
+
+
+def _authoring_digests(payload: dict[str, Any]) -> dict[str, Any]:
+    """Operator-aware hashes for generic authoring, beside the unchanged follow-up fingerprints."""
+
+    return {
+        "stem": text_digest(" ".join(_authoring_tokens(str(payload.get("prompt") or "")))),
+        "wording": sorted(text_digest(phrase) for phrase in
+                          _shingles(_authoring_tokens(learner_visible_text(payload)), DEFAULT_SHINGLE_N)),
+        "numerics": sorted(text_digest(number) for number in _numeric_literals(learner_visible_text(payload))),
+    }
 
 
 def learner_visible_text(payload: dict[str, Any]) -> str:

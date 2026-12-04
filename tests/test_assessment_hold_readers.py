@@ -504,8 +504,18 @@ def test_an_exam_answer_awaiting_its_pools_release_shows_nothing_of_the_item_by_
 
     held = make_held("exam", tmp_path, monkeypatch)
     attempt_id = exam_answer_awaiting_release(held)
+    repository = held.lesson.repository
+    repository.upsert_attempt_feedback_metadata(
+        attempt_id=attempt_id, grading_source="ai", feedback_md="Answer matches the expected answer",
+        repair_suggestions=[{"id": "held_repair", "operator": "targeted_repair", "answer_reveal_budget": 0.4}])
+    before = repository.fetch_attempt_feedback_metadata(attempt_id)
+    reveals_before = repository.reveal_events(practice_item_id=held.item_id)
+    assert before["shown_count"] == 0 and before["first_shown_at"] is None and before["last_shown_at"] is None
+    assert not [row for row in reveals_before if row.get("attempt_id") == attempt_id]
     ctx = sidecar(held.lesson)
     feedback = rpc(ctx, "get_feedback", {"attempt_id": attempt_id})["result"]
+    assert repository.fetch_attempt_feedback_metadata(attempt_id) == before
+    assert repository.reveal_events(practice_item_id=held.item_id) == reveals_before
     attempt = rpc(ctx, "get_attempt", {"attempt_id": attempt_id})["result"]
     inspected = rpc(ctx, "inspect_entity", {"id": attempt_id})["result"]
     for shown in (feedback, attempt, inspected):
@@ -517,6 +527,20 @@ def test_an_exam_answer_awaiting_its_pools_release_shows_nothing_of_the_item_by_
     # A door that would act on the attempt is refused until the pool is released.
     assert code(rpc(ctx, "record_answer_display", {"attempt_id": attempt_id, "display_id": "display_1"})) \
         == "assessment_held"
+    [(goal_id,)] = held.lesson.rows("SELECT goal_id FROM exam_pool_items WHERE practice_item_id = ?", (held.item_id,))
+    repository.release_exam_pool(goal_id, clock=held.clock)
+    released = rpc(ctx, "get_feedback", {"attempt_id": attempt_id})["result"]
+    assert held.key in str(released["answeredExpectedAnswer"])
+    opened = repository.fetch_attempt_feedback_metadata(attempt_id)
+    assert opened["shown_count"] == 1
+    assert opened["first_shown_at"] and opened["last_shown_at"] == opened["first_shown_at"]
+    reveals_after = repository.reveal_events(practice_item_id=held.item_id)
+    [charge] = [row for row in reveals_after if row not in reveals_before]
+    assert (charge["attempt_id"], charge["source_kind"], charge["amount"], charge["basis"]) == (
+        attempt_id, "repair_display", 0.4, "repair_display:held_repair")
+    rpc(ctx, "get_feedback", {"attempt_id": attempt_id})
+    assert repository.fetch_attempt_feedback_metadata(attempt_id)["shown_count"] == 2
+    assert repository.reveal_events(practice_item_id=held.item_id) == reveals_after
 
 
 def test_a_delayed_checks_answered_attempt_shows_its_feedback(tmp_path, monkeypatch):

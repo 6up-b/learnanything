@@ -137,6 +137,8 @@ def dispatch_authoring_request(
     request_guard: Callable[..., None] | None = None,
     commissioned: bool = False,
     checkpoints: Repository | None = None,
+    checkpoint_attempt: str | None = None,
+    screen_response: Callable[[AuthoringProposal], AuthoringProposal] | None = None,
 ) -> AuthoringProposal:
     """The one place an authoring request is sent (fix round 10, R5): the first request and every
     repair. A commissioned request (adaptive difficulty's) is revalidated by ``request_guard`` on
@@ -149,10 +151,14 @@ def dispatch_authoring_request(
         raise AuthoringRequestRefused("a commissioned authoring request has no protection guard")
     if request_guard is not None:
         _check_request(request_guard, context)
+    screen = screen_response or (lambda proposal: proposal)
     if checkpoints is not None:
         saved = _authoring_checkpoint(checkpoints, client, context)
-        return saved.answer(lambda: request_authoring_proposal(client, context))[0]
-    return request_authoring_proposal(client, context)
+        if checkpoint_attempt:
+            saved = replace(saved, key=saved.key + ":attempt:" + checkpoint_attempt)
+        proposal, reused = saved.answer(lambda: screen(request_authoring_proposal(client, context)))
+        return screen(proposal) if reused else proposal
+    return screen(request_authoring_proposal(client, context))
 
 
 def list_proposals(root: Path) -> list[dict]:
@@ -650,6 +656,8 @@ def generate_authoring_proposal(
         proposal = dispatch_authoring_request(
             codex_client, context, request_guard=request_guard,
             commissioned=request_guard is not None, checkpoints=checkpoints,
+            screen_response=lambda proposal: held_question_batch_text(
+                proposal, reproduces_held_question(load_vault(root), repository)),
         )
     except Exception as exc:
         finish_agent_run(
@@ -706,7 +714,24 @@ def without_held_questions(proposal: AuthoringProposal, reproduces: Callable[[Au
     if not left_out:
         return proposal
     note = HELD_QUESTION_LEFT_OUT.format(count=left_out)
-    return proposal.model_copy(update={"items": kept, "summary": " ".join(filter(None, [proposal.summary, note]))})
+    return _content_free_batch(proposal.model_copy(update={"items": kept}), note)
+
+
+def _content_free_batch(proposal: AuthoringProposal, note: str) -> AuthoringProposal:
+    # The validator reads "generated" in a rationale as an audit obligation; masking must retain that classification.
+    return proposal.model_copy(update={
+        "summary": note, "items": [item.model_copy(update={
+            "rationale": note if _looks_source_linked_generated(item) else note.replace("generated ", ""),
+        }) for item in proposal.items],
+    })
+
+
+def held_question_batch_text(proposal: AuthoringProposal, reproduces: Callable[[AuthoringProposalItem], bool]
+                             ) -> AuthoringProposal:
+    """Mask batch prose before a paid answer is checkpointed; the item filter still counts the removed rows."""
+
+    count = sum(reproduces(item) for item in proposal.items)
+    return _content_free_batch(proposal, HELD_QUESTION_LEFT_OUT.format(count=count)) if count else proposal
 
 
 def _prepare_authoring_part(root, codex_client, repository, context, proposal, agent_run_id,
@@ -716,7 +741,9 @@ def _prepare_authoring_part(root, codex_client, repository, context, proposal, a
     if merge_context_source_refs:
         proposal = _proposal_with_context_source_refs(proposal, context.source_refs)
     reproduces = reproduces_held_question(vault, repository)
-    proposal = without_held_questions(proposal, reproduces)
+    screened = without_held_questions(proposal, reproduces)
+    all_filtered = bool(proposal.items) and not screened.items
+    proposal = screened
     rows = [
         proposal_item_row(item, now, vault=vault, proposal=proposal, provider=provider)
         for item in proposal.items
@@ -752,14 +779,28 @@ def _prepare_authoring_part(root, codex_client, repository, context, proposal, a
             "summary": proposal.summary,
             "created_at": now,
             "updated_at": now,
-        }, "rows": rows}
+        }, "rows": rows, "all_questions_filtered": all_filtered}
+
+
+def _authoring_part_receipt(repository, key):
+    receipt = ModelCheckpoint(repository, key, "authoring_part", dict)
+    saved = receipt.load()
+    attempt = 0
+    # Older empty receipts predate the explicit flag; replaying one can never produce a question to review.
+    while saved and (saved.get("all_questions_filtered") or (
+        not saved.get("rows") and "generated question(s) left out:" in saved.get("batch", {}).get("summary", "")
+    )):
+        attempt += 1
+        receipt = ModelCheckpoint(repository, f"{key}:retry:{attempt}", "authoring_part", dict)
+        saved = receipt.load()
+    return receipt, saved, receipt.key if attempt else None
 
 
 def _apply_authoring_parts(root, client, repository, contexts, parts, receipt_keys, agent_run_id,
                            provider, now, merge_refs, judge, progress, part_status, clock, request_guard,
                            applied_patch_ids=()):
-    receipts = [ModelCheckpoint(repository, key, "authoring_part", dict) for key in receipt_keys]
-    prepared = [receipt.load() for receipt in receipts]
+    slots = [_authoring_part_receipt(repository, key) for key in receipt_keys]
+    receipts, prepared, attempts = zip(*slots, strict=True)
     states = [{"topic_id": part["topic_id"], **({"patch_id": saved["batch"]["id"]} if saved else {})}
               for part, saved in zip(parts, prepared, strict=True)]
     completed = set()
@@ -803,7 +844,9 @@ def _apply_authoring_parts(root, client, repository, contexts, parts, receipt_ke
             try:
                 proposal = dispatch_authoring_request(
                     client, context, checkpoints=repository, request_guard=request_guard,
-                    commissioned=request_guard is not None,
+                    commissioned=request_guard is not None, checkpoint_attempt=attempts[index],
+                    screen_response=lambda proposal: held_question_batch_text(
+                        proposal, reproduces_held_question(load_vault(root), repository)),
                 )
                 earlier = [*applied_patch_ids, *(state["patch_id"] for state in states if state.get("patch_id"))]
                 applied = [{**row, "payload": row.get("edited_payload") or row["payload"]}
@@ -824,6 +867,13 @@ def _apply_authoring_parts(root, client, repository, contexts, parts, receipt_ke
             # Save the proposal AND its apply selection before either can have
             # effects. A crash after apply must resume these same row ids.
             receipts[index].save(saved)
+        if saved.get("all_questions_filtered"):
+            states[index] = {
+                "topic_id": parts[index]["topic_id"], "status": "all_questions_filtered",
+                "error": f"No new questions were written for {parts[index]['topic_id']} this time.",
+            }
+            report()
+            continue
         patch_id = saved["batch"]["id"]
         started = states[index].get("started_at")
         states[index] = {"topic_id": parts[index]["topic_id"], "patch_id": patch_id,
@@ -844,9 +894,10 @@ def _apply_authoring_parts(root, client, repository, contexts, parts, receipt_ke
         # parts skipped. No per-topic retry here multiplies that allowance.
         missing = ", ".join(state["topic_id"] for state in states if state.get("error"))
         raise AIInvalidOutput(f"Questions still needed for {missing}: {failures[-1]}") from failures[-1]
-    refused = [state["topic_id"] for state in states if state.get("error")]
-    if refused:
-        raise ValueError("Questions need review for " + ", ".join(refused))
+    refused = [state["topic_id"] for state in states if state.get("error") and state.get("status") != "all_questions_filtered"]
+    empty = [state["error"] for state in states if state.get("status") == "all_questions_filtered"]
+    if refused or empty:
+        raise ValueError(" ".join([*empty, *(["Questions need review for " + ", ".join(refused)] if refused else [])]))
     finish_agent_run(repository, agent_run_id, client, clock=clock)
     return states[-1]["patch_id"]
 
@@ -1790,6 +1841,7 @@ def _repair_invalid_proposal_items(
             request_guard=request_guard,
             commissioned=request_guard is not None,
             checkpoints=checkpoints,
+            screen_response=(lambda result: held_question_batch_text(result, reproduces)) if reproduces else None,
         )
     except AuthoringRequestRefused:
         # A protection refusal is never a repair failure: the whole commissioned run stops.
@@ -1802,11 +1854,14 @@ def _repair_invalid_proposal_items(
     except Exception:
         return proposal, rows
     failing_ids = {entry["client_item_id"] for entry in failing}
-    # A repair that returns a held question keeps the item it would replace (``reproduces``).
-    repaired_by_id = {
-        item.client_item_id: item for item in repaired.items
-        if item.client_item_id in failing_ids and not (reproduces is not None and reproduces(item))
-    }
+    if reproduces is not None:
+        screened = without_held_questions(repaired, reproduces)
+        if len(screened.items) != len(repaired.items):
+            # The merged batch must not restore prose from the draft after its repair repeats a held question.
+            proposal = _content_free_batch(proposal, screened.summary)
+        repaired = screened
+    # A repair that returns a held question keeps the item it would replace.
+    repaired_by_id = {item.client_item_id: item for item in repaired.items if item.client_item_id in failing_ids}
     if not repaired_by_id:
         return proposal, rows
     merged = proposal.model_copy(

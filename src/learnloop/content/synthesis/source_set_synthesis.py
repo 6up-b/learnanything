@@ -1138,12 +1138,13 @@ def _gate_and_persist(
         )
 
     _notify(progress, "validation", "Validating candidate structure", step="validate")
-    normalized = mode.normalize(
-        merged, inputs, vault, now, subject_id=subject_id, items_off=items_off, nominator=nominator,
-        facet_identity_plan=facet_identity_plan,
-    )
     # Before the gates, the instrument gates (a model grades each item) and persistence.
     try:
+        merged = _safe_synthesis_batch_text(merged, vault, repository)
+        normalized = mode.normalize(
+            merged, inputs, vault, now, subject_id=subject_id, items_off=items_off, nominator=nominator,
+            facet_identity_plan=facet_identity_plan,
+        )
         normalized = _without_held_questions(normalized, vault, repository)
     except HeldQuestionsUnreadable as exc:
         _fail("held questions unreadable", {})
@@ -1250,7 +1251,8 @@ def _gate_and_persist(
             "agent_run_id": agent_run_id,
             "purpose": mode.proposal_purpose,
             "source_refs": [],
-            "summary": getattr(merged, "summary", "") or mode.summary_fallback.format(subject=subject_id),
+            "summary": (_held_question_summary(normalized) or getattr(merged, "summary", "")
+                        or mode.summary_fallback.format(subject=subject_id)),
             "created_at": now,
             "updated_at": now,
         },
@@ -1650,7 +1652,7 @@ def finish_synthesis_run(
     # Never raises; nothing here can change the outcome. Sits after apply so a
     # failed apply still surfaces first, and outside `_gate_and_persist` because
     # revalidation reuses that with no client.
-    summary = str(getattr(answer.candidate, "summary", "") or "")
+    summary = _held_question_summary(normalized) or str(getattr(answer.candidate, "summary", "") or "")
     digest = mode.epigraph_digest(normalized.rows, run.context, summary)
     generate_vault_epigraphs(
         repository, run.vault, client,
@@ -2067,7 +2069,7 @@ def _run_synthesis(run: SynthesisRun, mode: SynthesisMode, answers: _SavedAnswer
         fetched = checkpoint.fetch()
         if fetched is not None:
             answers.passes.append((checkpoint.key, fetched[1]))
-            return fetched[0]
+            return _safe_synthesis_batch_text(fetched[0], run.vault, repository)
         spend.check_next_pass_input(tokens, reserve=future_input_reserve)
         output_limit = spend.pass_output_limit()
         output_ceiling = spend.pass_output_ceiling()
@@ -2081,6 +2083,7 @@ def _run_synthesis(run: SynthesisRun, mode: SynthesisMode, answers: _SavedAnswer
         # answer every retry into the same refusal. The key has no budget in
         # it, so an answer kept once is reused under any budget.
         spend.check_pass_output(output_charge, output_ceiling)
+        result = _safe_synthesis_batch_text(result, run.vault, repository)
         stored = checkpoint.save(result, {"input_tokens_estimate": tokens, "output_tokens_estimate": _result_tokens(result)})
         answers.passes.append((checkpoint.key, stored))
         return result
@@ -2091,7 +2094,8 @@ def _run_synthesis(run: SynthesisRun, mode: SynthesisMode, answers: _SavedAnswer
             # A one-request shard: its row and its base pass hold the same answer.
             answers.shards.append((shard_key, output))
             answers.passes.append((shard_key, output.get("result") or {}))
-            result = call.result_model.model_validate(output.get("result") or {})
+            result = _safe_synthesis_batch_text(
+                call.result_model.model_validate(output.get("result") or {}), run.vault, repository)
             span_request_count += int(output.get("span_request_count") or 0)
             resolved_hashes.extend(str(h) for h in output.get("resolved_span_hashes") or [])
             reused_shards += 1
@@ -2156,9 +2160,11 @@ def _run_synthesis(run: SynthesisRun, mode: SynthesisMode, answers: _SavedAnswer
 
     if merged is None:
         merged = call.result_model()
+    merged = _safe_synthesis_batch_text(merged, run.vault, repository)
     candidate, usage, diagnostics = call.after_passes(
         run, merged, spend=spend, answers=answers, settings=settings, shard_count=len(shards),
     )
+    candidate = _safe_synthesis_batch_text(candidate, run.vault, repository)
     usage = {**usage,
              "calls": spend.calls,
              "input_tokens_estimate": spend.input_tokens_estimate,
@@ -2938,6 +2944,35 @@ def _apply_concept_merges(result: Any, mapping: dict[str, str]) -> Any:
     return data
 
 
+def _held_question_summary(normalized: Normalized) -> str | None:
+    return next((entry["message"] for entry in normalized.edge_diagnostics
+                 if entry.get("gate") == "held_questions"), None)
+
+
+def _safe_synthesis_batch_text(candidate, vault, repository):
+    """A batch's prose can restate a removed question's key, including in later epigraph requests."""
+
+    items = getattr(candidate, "practice_items", None) or []
+    if not items:
+        return candidate
+    screen = held_question_screen(vault, repository)
+    count = sum(bool(screen({**item.model_dump(mode="json"),
+                             "grading_rubric": {"criteria": [c.model_dump(mode="json") for c in item.criteria]}}))
+                for item in items)
+    if not count:
+        return candidate
+    note = f"{count} generated question(s) left out: each repeated a question held for an exam or a check."
+
+    def mask(value):
+        if isinstance(value, list):
+            return [mask(entry) for entry in value]
+        if isinstance(value, dict):
+            return {key: note if key == "rationale" else mask(entry) for key, entry in value.items()}
+        return value
+
+    return type(candidate).model_validate({**mask(candidate.model_dump(mode="json")), "summary": note})
+
+
 def _without_held_questions(normalized: Normalized, vault: Any, repository: Any) -> Normalized:
     """``normalized`` without the practice items that reproduce a question still held from the learner (an exam item,
     a delayed check published or sealed, other exam material): ``practice_leakage.held_question_screen``, the
@@ -2954,9 +2989,19 @@ def _without_held_questions(normalized: Normalized, vault: Any, repository: Any)
             left_out.add(str(row.get("client_item_id")))
     if not left_out:
         return normalized
+    rows = [row for row in normalized.rows if str(row.get("client_item_id")) not in left_out]
+    # Retired facet ids remain as aliases on the normalized facet rows; analysis must still see their survivor.
+    aliases = {alias: row["payload"]["id"] for row in rows if row.get("item_type") == "facet"
+               for alias in row["payload"].get("aliases", [])}
+    targets = [
+        {"criterion_id": criterion.get("id") or "", "correlation_group": criterion.get("correlation_group") or "",
+         **target, "facet": aliases.get(target["facet"], target["facet"])}
+        for row in rows if row.get("item_type") == "practice_item"
+        for criterion in row["payload"].get("grading_rubric", {}).get("criteria", [])
+        for target in criterion.get("targets", [])
+    ]
     return replace(
-        normalized,
-        rows=[row for row in normalized.rows if str(row.get("client_item_id")) not in left_out],
+        normalized, rows=rows, criterion_targets=targets,
         gate_items=[item for item in normalized.gate_items if item.client_item_id not in left_out],
         auto_apply_ids=(None if normalized.auto_apply_ids is None
                         else [item_id for item_id in normalized.auto_apply_ids if item_id not in left_out]),
