@@ -11,6 +11,7 @@ from typing import Any
 
 from learnloop.algorithm_versions import not_right_now_on
 from learnloop.clock import SystemClock
+from learnloop.content.sources.exam_material import HELD_CHECK, held_item
 from learnloop.daily_plan.adherence.deferrals import deferral_refusal
 from learnloop.db.connection import connect
 
@@ -19,6 +20,7 @@ COLD_FOLLOWUP = "cold_followup"
 CHECK_ONCE = "check_once"
 RANDOMIZED_CHECK = "randomized_check"
 EXAM_ITEM = "exam_item"
+DELAYED_CHECK = "delayed_check"
 
 
 def frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str,
@@ -46,7 +48,8 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
       or a display still covering it) is served as practice, so it is no measurement at this serve;
     * a due "Check once" (DL2; a lesson's delayed check is one) taken cold now;
     * the day's randomized check (RO5), open in today's plan;
-    * an exam-class item: reserved for a goal's exam, or made from held-out material.
+    * an item an assessment holds (``exam_material.held_items``: reserved for a goal's exam, or a lesson's delayed
+      check from its serve to its answer), or one made from held-out material.
 
     A check that falls due later is none of these: the deferral holds the ordinary question, and the follow-up door
     never holds a cold check (``serving_exclusions.hold_deferred_followups``), so it is served when it falls due.
@@ -60,6 +63,11 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
     item = vault.practice_items.get(practice_item_id)
     if item is None:
         return None
+    # The held class first: the same membership every assessment door asks, so a check held from its serve is a
+    # check here whatever its own Check once's state reads.
+    held = held_item(repository, practice_item_id)
+    if held is not None:
+        return DELAYED_CHECK if held == HELD_CHECK else EXAM_ITEM
     if cold_check_due_now(repository, practice_item_id=practice_item_id,
                           learning_object_id=getattr(item, "learning_object_id", None),
                           at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), submission_id=submission_id,
@@ -76,10 +84,8 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
     if open_randomized_check(PlanEnv(vault=vault, repository=repository, clock=FrozenClock(now)), practice_item_id):
         return RANDOMIZED_CHECK
     from learnloop.content.sources.exam_material import held_out_items, held_out_selection_active
-    from learnloop.goals.exam_pool import reserved_item_ids
 
-    if practice_item_id in reserved_item_ids(repository) or (
-            held_out_selection_active(vault) and practice_item_id in held_out_items(vault, repository)):
+    if held_out_selection_active(vault) and practice_item_id in held_out_items(vault, repository):
         return EXAM_ITEM
     return None
 
@@ -102,7 +108,9 @@ def deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, 
     key, trace = frozen_self_grade(disclosure, practice_item_id, submission_id)
     deadline = deadline_check(vault, repository, practice_item_id, now=now or SystemClock().now(),
                               submission_id=key, learner_answer_md=trace)
-    generated = is_generated_probe(repository, practice_item_id)
+    # A lesson's delayed check is stored as a generated probe, but it is a check, not part of a diagnosis: refused
+    # with the check's sentence.
+    generated = deadline != DELAYED_CHECK and is_generated_probe(repository, practice_item_id)
     if repository.in_atomic():
         return deferral_refusal(repository.connection(), item, generated_probe=generated, deadline_check=deadline)
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:

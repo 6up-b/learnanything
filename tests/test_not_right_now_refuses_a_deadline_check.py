@@ -127,6 +127,26 @@ def test_an_exam_reserved_item_is_never_put_off(vault):
     _refused_and_nothing_written(vault.root, ctx, None, "pi_extra_2")
 
 
+@pytest.mark.parametrize("state", ["published", "opened"])
+def test_a_delayed_check_an_assessment_holds_is_a_check_and_never_put_off(tmp_path, monkeypatch, state):
+    # A lesson's delayed check published by its serve is held as an exam item is (the one held class): a deferral of
+    # it is the check refusal, with the check's sentence, not the diagnosis probe's, and writes nothing.
+    from learnloop.content.sources.exam_material import HELD_CHECK, held_item
+    from learnloop_sidecar.deferral_view import deferral_view
+    from tests.assessment_hold_helpers import make_held
+    from tests.assessment_hold_helpers import sidecar as held_sidecar
+
+    held = make_held(state, tmp_path, monkeypatch)
+    assert held_item(held.lesson.repository, held.item_id) == HELD_CHECK
+    at(monkeypatch, held.clock.now())
+    ctx = held_sidecar(held.lesson)
+
+    # The item door opens it only through its own Check once; the control's view is the same predicate.
+    view = deferral_view(held.lesson.vault(), held.lesson.repository, held.item_id)
+    assert view == {"offered": False, "refusal": "check", "reason": CHECK_SENTENCE, "lets_go": True}
+    _refused_and_nothing_written(held.lesson.paths.root, ctx, None, held.item_id)
+
+
 def test_a_due_check_once_is_never_put_off(tmp_path, monkeypatch):
     from tests.intent_fakes import NOW, make_intent_vault
 
