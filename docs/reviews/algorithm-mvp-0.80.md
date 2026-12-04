@@ -26,23 +26,35 @@ records of those draws on an mvp-0.78 or mvp-0.79 vault would promise the old su
   tag and still in its backoff at the upgrade, a phone deferral that named no session) is reconciled the same way:
   `daily_plan.engine._reconcile_changes` appends `item_displaced` with reason `learner_deferred` before the item is
   served, and nothing the plan recorded earlier is rewritten. A learner pick made after the deferral is the learner's
-  own choice and is kept. The item comes back in a later plan once its backoff ends.
+  own choice and is kept. Only a measurement due now keeps a put-off item in the plan: a cold check due now that the
+  one eligibility decision administers cold (`serve_eligibility.cold_check_due_now`, the read the refusal below makes;
+  the deferral would have been refused). A cold check due later exempts nothing: the question is displaced for its
+  backoff and the check is served through the follow-up door when it falls due. The item comes back in a later plan
+  once its backoff ends.
 - **The put-off draft goes with it.** The deferral clears the session's checkpoint under the draft's retry key, in
   the deferral's one transaction, so a restart never restores the question. A self-grade disclosure the draft showed
   is settled exactly as the skip that clears a checkpoint settles it (`sessions.clear_checkpoint`); a draft that
-  showed none writes nothing to the reveal ledger. A save of that draft arriving afterwards (one queued before the
-  deferral, a second window) is refused (`save_practice_draft`: `put_off`): its retry key was first saved in the
-  session at or before the deferral (`submission_intents`). The practice screen also stops saving and drains its
-  queued saves before it asks for the deferral.
+  showed none writes nothing to the reveal ledger. A newer draft's checkpoint (another window, a newer retry key) is
+  left alone. The practice screen stops saving once "Not right now" is pressed and drains its queued saves before it
+  asks for the deferral, so its own late save never brings the question back. The server refuses no draft save: no
+  stored state names the retry key a deferral settled (the checkpoint is deleted, a submission intent is immutable and
+  carries no status, a deferral row carries no key), so a refusal by time refused legitimate newer drafts too, and an
+  identity-exact one would need a migration.
 
-## A check with a deadline is never put off (every tag)
+## A check with a deadline is never put off (from the tag)
 
 A question that is a measurement with a deadline is not deferrable: a due cold retry or certification check the one
 eligibility decision administers cold now, a due "Check once" taken cold (a lesson's delayed check is one), the
 day's randomized check, and an exam-class item (reserved for a goal's exam, or made from held-out material)
 (`learnloop_sidecar.deferral_view.deadline_check`). The one predicate, `deferrals.deferral_refusal`, refuses it with
-`not_deferrable`, as it refuses probes and teach-backs, decided from the vault's state inside the deferral's
-transaction (the check's `not_before`, its window and the item's coldness now). Every surface reads that predicate:
+`not_deferrable`, as it refuses probes and teach-backs (`learnloop_sidecar.deferral_view.deferral_refusal_now`). It
+is decided before anything is prepared (building the plan's environment prepares the queue: a "Check once" an attempt
+answered is satisfied, measurement states settled, follow-ups queued, background work started), from a read of the
+vault's state, and decided again inside the deferral's transaction (the check's `not_before`, its window and the
+item's coldness now). Coldness is read as submit reads it: a plain self-grade frozen in the session's checkpoint for
+this item passes its retry key and frozen trace, so the display of its own key is exempt here as at submit (without
+them the display read as an exposure, the check as practice, and the deferral went through while the answer,
+submitted, would have been taken cold). Every surface reads that predicate:
 the practice serve offers no "Not right now" and says in one sentence why ("This is a check: answer it now, or leave
 it and it stays due."), the `d` key and `^s` put nothing off, and the phone's waiting room never lists such an item
 (a refusal arriving after the room was read is shown as that sentence). Nothing is written by a refusal. Leaving the
@@ -60,15 +72,29 @@ gone. `remediation.withdraw_cold_measurement` is as on origin/main.
 
 ## Below the tag
 
-Exactly as on origin/main: a deferral writes its `item_deferrals` row and nothing else. Serving reads nothing of it
-(only the Ignition card's own pick does), the plan is not touched (no `item_skipped`, no advance: Continue serves the
-same question), the checkpoint stays (with any self-grade disclosure in it unsettled: nothing is written to the reveal
-ledger), and a late draft save is kept. The practice screen keeps Skip beside "Not right now", and `^s` skips. The
-checkpoint clearing is behind the tag because settling a disclosure writes a reveal that primes later attempts: a
-measurement effect the predecessor's records do not promise.
+Exactly as on origin/main: every deferral is accepted (origin/main refused none: not a probe, a teach-back or a check
+with a deadline) and writes its `item_deferrals` row and nothing else. Those rows drive the backoff and the third
+deferral's triage, so refusing one would change what an older vault's records mean: `deferral_refusal_now` returns
+nothing below the tag, the practice serve's `notRightNow` says `offered` with no refusal, and the phone's waiting room
+filters nothing by it. Serving reads nothing of the deferral (only the Ignition card's own pick does), the plan is not
+touched (no `item_skipped`, no displacement, no advance: Continue serves the same question), the checkpoint stays
+(with any self-grade disclosure in it unsettled: nothing is written to the reveal ledger), and a late draft save is
+kept. The practice screen keeps Skip beside "Not right now", and `^s` skips. One difference from origin/main at every
+tag: a deferral naming a session checks that this device owns it (`session_moved` otherwise), as every
+session-scoped write does; a refusal of that kind writes nothing. The desktop practice screen also offers no
+"Not right now" on an open probe presentation or a teach-back at any tag (a display choice: a probe's own skip
+abandons it, a teach-back is left from its own screen); the RPC accepts those below the tag, as before.
 
-What applies at every tag, because it changes no admission, decision record or measurement: the refusal of a
-deferral (of a probe, a teach-back, a check with a deadline). A refusal writes nothing.
+Per refusal, what origin/main did and what applies now:
+
+| Refusal | origin/main | Below the tag | From the tag |
+|---|---|---|---|
+| A due cold retry or certification check taken cold now | accepted, row written | accepted, row written | refused, nothing written |
+| A due "Check once" taken cold | accepted, row written | accepted, row written | refused, nothing written |
+| The day's randomized check | accepted, row written | accepted, row written | refused, nothing written |
+| An exam-class item (reserved, or held-out material) | accepted, row written | accepted, row written | refused, nothing written |
+| A generated probe, a microprobe, an open probe presentation | accepted, row written | accepted, row written | refused, nothing written |
+| A teach-back | accepted, row written | accepted, row written | refused, nothing written |
 
 ## The upgrade
 

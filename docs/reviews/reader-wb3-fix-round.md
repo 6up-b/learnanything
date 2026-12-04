@@ -367,3 +367,73 @@ the store, the fixture server and the real sidecar op, not in two real windows).
 first map read after any commit replays again (once per stretch between late writes). `deadline_check` reads
 `held_out_items` and the day's plan on every session serve of a practice item; not timed on a large vault. The
 harness ran with the real `HOME` (Playwright's browsers live there); it reads no LearnLoop config.
+
+## 12. Third review fix round (2026-12-04)
+
+The second scoped verification of the fix rounds (verdict: land after fixes; R1–R4 blockers, R5–R6 majors, R7
+minor; `deadline_check` lacking the draft's identity noted beside R7). Each finding was read in the code first; none
+was wrong. Three reviews in a row had found new defects in machinery the round before added, so this round removes
+two pieces instead of fixing them again, and makes narrow fixes for the rest. Ledger rows WB3T-1 to WB3T-7 and
+WB3T-X1 (found, not fixed here); WB3S-2, WB3S-4, WB3S-7 and WB3R-9 are marked superseded or narrowed. Fail-first as
+in §11: for each change, the tip before it (`a8b4dae254` for the cells, then each commit's parent) put back in place
+for the source files it touched, one run of the new or changed tests, the files restored; where the tip lacks a
+keyword the test needs (`frozen_self_grade`), a copy of the test without it was run and deleted.
+
+**Removed: keep-both on a same-cell conflict (R2, R3).** Gone: `pads/blocks.py` `_keep_cell_beside` and
+`SetTableCell.keep_both` (the file −32/+8 lines), the client model's `keepCellBeside` (`pads/model.ts` −22/+3), the
+store stamping `keepBoth` on a cell write and its `keptBothCount` (back to origin/main's `redirects.size`, −8/+3), the
+fixture server's cell branch (back to origin/main's), and `keepBoth` on the `set_table_cell` DTO. The editor that
+replaces them adds `CompareTableBlock.tsx` +68/−13 and `PadStackWindow.writeCell` +25/−8. Now `set_table_cell` carries the cell's words as they read
+when the learner began typing (`expectedBodyMd`); when the stored cell differs (and is not already these words), the
+server stores nothing and answers a conflict whose `current.body_md` is the cell's words now. The cell editor
+(`CompareTableBlock`) keeps a base captured on focus, never moved by a read arriving while typing; on a refused save
+it keeps the learner's words in the editor and shows the other window's beside them with one sentence ("This cell
+changed in another window. Yours is kept here until you save again."); a save after that names the shown words as its
+base. One save at a time (a second blur while one is on its way sends nothing). The outcome comes from the pad as the
+store holds it once the server has answered (`PadStackWindow.writeCell`: `store.settled()`, then the stored cell read);
+the client's own model refuses a write whose base its copy already contradicts, before sending. Different cells still
+merge. With no block beside the table there is no ancestry, quote or veil question (R3).
+
+**Removed: the draft-save backstop (R4).** No stored state names the retry key a deferral settled: the checkpoint is
+deleted, a submission intent is immutable and carries no status, and a deferral row carries no key. An identity-exact
+refusal would need a migration, so the option taken is the second: the refusal is removed entirely (`practice.py`
+`_put_off_draft` and its call, −25 lines). The practice screen's freeze (no autosave once "Not right now" is pressed,
+through the triage prompt) and drain (queued saves land before the deferral) remain and are what keep the deferring
+window's own late save from bringing the question back; a save from another window, or arriving later from anywhere,
+is kept as any draft is. No client handled `put_off`, so no client code changes; `save_practice_draft` now refuses
+only as before the round (`session_moved` and the like, errors both clients already surface).
+
+| # | Finding | Outcome | Commit | Fail-first |
+|---|---|---|---|---|
+| R1 | Below the tag a due check's deferral wrote no `item_deferrals` row | **Fixed.** `deferral_refusal_now` returns nothing below `NOT_RIGHT_NOW_ALGORITHM_VERSION`: every refusal is tag-gated. origin/main refused no deferral at all (`practice_defer_not_now` was `defer_item` alone), so the probe and teach-back refusals are tag-gated too (per refusal: `algorithm-*.md` for the tag, "Below the tag"). Below the tag the practice serve offers the control on each, and the waiting room filters nothing by it | `34f43c6935` | `test_not_right_now_refuses_a_deadline_check.py` below-tag test, mvp-0.77 and mvp-0.79: both failed (the due check refused) |
+| R2 | A kept cell draft sent a later render's words as its base | **Fixed** by the removal above | `59c2826af4` | `PadStackWindow.test.tsx` (2 of 2 failed at the tip: the sentence never shown, B's words beside the table), `pads/model.test.ts` (1 failed: no words in the conflict), `test_compare_table_quotes_and_provenance.py` (1 failed: no words in the conflict) |
+| R3 | The conflict block lost the table's source context | **Fixed** by the removal: no block is made beside the table | `59c2826af4` | as R2 (the "no block beside" assertions) |
+| R4 | The time-based save refusal refused legitimate drafts | **Fixed** by the removal above | `87cf1264db` | `test_not_right_now_settles_its_question.py` (2 failed: B's newer key refused after A's deferral; a new key's second save in the same second refused) |
+| R5 | Queue preparation before the refusal | **Fixed.** `practice_defer_not_now` reads the refusal first (`deferral_refusal_now`, reads only), before `plan_env_for_write` (whose `_require` runs `refresh_for_plan` and `prepare_queue_build`), and decides it again inside the transaction | `34f43c6935` | `test_a_refused_deferral_prepares_no_queue_settles_nothing_and_starts_no_job` (failed: `queue_state` updated in place and a "Check once" satisfied in `commitment_events`) |
+| R6 | A check due later exempted a put-off planned item | **Fixed.** `put_off.deferrals` leaves out only an item that is a cold check due now (`serve_eligibility.cold_check_due_now`, the read `deadline_check` now makes); `put_off.reason` lost its `cold_items` argument | `bb1f1fdb44` | `test_not_right_now_is_honoured_by_serving.py` (failed: Continue served the put-off question) |
+| R7 | Weak tests | **Strengthened.** The protected-check keyboard test asserts `^s` runs Skip (the RPC with the item) and goes back; "nothing written" compares every stored value (`tests/not_right_now_helpers.stored_rows`: the refusal tests, the below-tag test, Ignition's card read); the reopened draft saves twice in the deferral's second and a restart shows the latest words | `261ac3799f`, `34f43c6935` | `AdherenceWiring.test.tsx` with `^s → skip()` removed: 3 failed (this test among them) |
+| R7 note | `deadline_check` without the draft's identity | **Fixed.** `deadline_check` takes `submission_id` and `learner_answer_md`; the RPC and the practice serve pass the frozen self-grade read from the session checkpoint (`deferral_view.frozen_self_grade`, the handler reading the checkpoint: the session handlers import this module). Tested as an equivalence with submit's decision (`submit_eligibility_inputs` + `decide(SUBMIT)`) for the frozen trace and a changed one, and through the RPC | `34f43c6935`, `bb1f1fdb44` | a copy of the test without the new import: the deferral was accepted at the tip ("DID NOT RAISE") |
+
+**Found, not fixed (WB3T-X1).** A session serve (`get_practice_item`) of an item after its frozen self-grade's own key
+display re-times a due cold check past the display's coverage (in the test vault, past the check's window): the
+serve's cold-check hold reads the display without the draft's exemption, while submit takes the frozen answer cold.
+The serve path is origin/main's and outside this round; the ledger row asks the orchestrator to schedule it before
+the arc closes. The equivalence test serves the item before the draft, as the screen does.
+
+**Judgment calls.** (1) The idempotence exemption is kept on both sides: a stale base whose stored words already equal
+the write's is accepted (a retried save, or both windows typing the same words), so a resend never turns into a
+conflict. (2) A server-refused cell write also reaches the desk's general notice ("the desk changed elsewhere · 1
+change couldn't be saved") beside the editor's own sentence: left, rather than adding a filter for one op kind. (3) A
+deferral naming a session checks the device owns it at every tag (origin/main did not check); a refusal of that kind
+writes nothing. (4) The desktop practice screen still offers no "Not right now" on an open probe presentation or a
+teach-back at any tag (a display choice; the RPC accepts them below the tag). (5) A save outcome is read from the
+store after `settled()`: if the pad cannot be read again after a conflict (the read itself fails), the store keeps its
+optimistic copy and the editor would take the save as stored; the next read shows the other window's words.
+
+**Edits made by script** (exact-pattern replacements, each asserting its match count, then the diff read): most of
+this round's source and test edits (the Edit tool was used for the rest).
+
+**Pins, goldens, ratchets.** No identity pin moved (`tests/test_identity_pins.py` unchanged, the nine tag pins of §10
+stand); no golden changed; no ratchet rose (`modules_in_an_import_cycle` rose to 222 when `deferral_view` read the
+checkpoint through the session handlers; the handlers now read it and pass it in, back to 221). No new tag, no
+migration.
