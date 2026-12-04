@@ -7,7 +7,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SRC, learnerText } from "../fixtures/learnerText";
 import { findJargon } from "../copy/denyList";
-import { HELD_NOTICE, heldNoticeLine } from "../copy/heldNotice";
+import { HELD_GRADING_UNAVAILABLE, HELD_NOTICE, heldNoticeLine } from "../copy/heldNotice";
 import { HeldNotice } from "./HeldNotice";
 
 afterEach(cleanup);
@@ -32,11 +32,11 @@ describe("HeldNotice", () => {
         expect(findJargon(text)).toEqual([]);
       }
     }
-    for (const sentence of Object.values(HELD_NOTICE)) expect(findJargon(sentence)).toEqual([]);
+    for (const sentence of [...Object.values(HELD_NOTICE), HELD_GRADING_UNAVAILABLE]) expect(findJargon(sentence)).toEqual([]);
   });
 
   it("is the server's refusal word for word", () => {
     const server = readFileSync(join(SRC, "..", "..", "..", "src", "learnloop", "content", "sources", "exam_material.py"), "utf8");
-    for (const sentence of Object.values(HELD_NOTICE)) expect(server).toContain(`"${sentence}"`);
+    for (const sentence of [...Object.values(HELD_NOTICE), HELD_GRADING_UNAVAILABLE]) expect(server).toContain(`"${sentence}"`);
   });
 });

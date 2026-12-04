@@ -1,6 +1,6 @@
 // A later check from a lesson, held as an exam item is (owner, 2026-12-03): the phone shows the desktop's one no-help
 // line (copy/heldNotice) where its Check once banner would be, and offers no Hint, whatever hints the item had.
-import { HELD_NOTICE } from "@desktop/copy/heldNotice";
+import { HELD_GRADING_UNAVAILABLE, HELD_NOTICE } from "@desktop/copy/heldNotice";
 import {
   answers, beginSession, called, describe, expect, fireEvent, getAnswers, installFakeHost, it, item, screen, type Call
 } from "../test/fakeHost";
@@ -12,7 +12,7 @@ const BANNER = "A check on your own. Help is still here — using it makes this 
 describe("a held check on the phone", () => {
   it("keeps its answer and key for an automatic retry after grader unavailability", async () => {
     answers.get_practice_item = { ...item(), assessmentHold: { kind: "check" }, expectedAnswer: null, rubric: null };
-    const error = { code: "grading_unavailable_held", message: "Grading is unavailable. Your answer is kept.", retryable: true };
+    const error = { code: "grading_unavailable_held", message: HELD_GRADING_UNAVAILABLE, retryable: true };
     answers.submit_attempt = { status: 409, body: { ok: false, error } };
     await beginSession();
     fireEvent.click(screen.getByRole("button", { name: /^Next: Topic i1/ }));

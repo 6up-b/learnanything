@@ -60,15 +60,18 @@ def test_method_phrasing_excludes_held_from_models_reports_and_proposals(held, j
     assert not llm.prompts and not decider.decide.called
 
 
-def test_tui_keeps_held_draft_without_rendering_the_key(tmp_path, monkeypatch):
+def test_tui_keeps_a_held_draft_and_retries_automatic_grading_without_showing_the_key(tmp_path, monkeypatch):
     import asyncio
 
     from textual.app import App
+    from textual.widgets import Button
 
     from learnloop.attempts.attempts import AttemptDraft
+    from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE
     from learnloop.scheduling.scheduler import ScheduledItem
     from learnloop.tui.screens.feedback import FeedbackScreen
     from learnloop.tui.state import TuiState
+    from tests.tui_helpers import wait_for_feedback_result
 
     held = make_held("opened", tmp_path, monkeypatch)
     vault = held.lesson.vault()
@@ -76,37 +79,48 @@ def test_tui_keeps_held_draft_without_rendering_the_key(tmp_path, monkeypatch):
     state = TuiState(vault.root, vault, held.lesson.repository)
     scheduled = ScheduledItem(item.id, item.learning_object_id, 1, {}, None, "short_answer", [])
     draft = AttemptDraft(practice_item_id=item.id, learner_answer_md="My kept draft", submission_id="tui-held")
-    feedback = FeedbackScreen(state, scheduled, draft)
-    monkeypatch.setattr(feedback, "_grading_provider", lambda: ("fake", SimpleNamespace(ready=False), None))
-    monkeypatch.setattr(state, "refresh", lambda: None)
-    monkeypatch.setattr(feedback, "_run_inline_diagnosis", lambda result: None)
-    monkeypatch.setattr("learnloop.tui.screens.feedback.run_post_attempt_pipeline",
-                        lambda *args, **kwargs: SimpleNamespace(followup=None))
+    grader = {"ready": False}
+    monkeypatch.setattr(FeedbackScreen, "_grading_provider", lambda self: (
+        "fake", SimpleNamespace(ready=grader["ready"]), held.lesson.fake if grader["ready"] else None))
+
+    def attempts() -> list:
+        return held.lesson.rows("SELECT submission_id FROM practice_attempts WHERE practice_item_id = ?", (item.id,))
+
+    def shown(feedback) -> str:
+        return " ".join(str(widget.render()) for widget in feedback.query("*") if hasattr(widget, "render"))
+
+    async def try_again(pilot, feedback, grading):
+        # The learner's own door: the screen's button starts the grading worker; wait on that work.
+        with mock.patch("learnloop.tui.screens.feedback.complete_attempt_with_ai_required", grading):
+            feedback.query_one("#grade-button", Button).press()
+            result = await wait_for_feedback_result(pilot, feedback, started=lambda: grading.called)
+        assert grading.call_count == 1
+        return result
 
     async def scenario():
+        feedback = FeedbackScreen(state, scheduled, draft)
         app = App()
         async with app.run_test() as pilot:
             await app.push_screen(feedback)
             await pilot.pause()
-            assert not feedback.query("#expected-answer")
-            assert not feedback.query("#rubric")
-            assert not feedback.query("#criterion-correctness")
-            assert feedback.draft == draft and not feedback.graded
+            # No grader: no self-grade form, no key or rubric, the draft kept.
+            for widget in ("#expected-answer", "#rubric", "#criterion-correctness", "#confidence-input"):
+                assert not feedback.query(widget), widget
+            assert str(feedback.query_one("#grade-button", Button).label) == "Try again"
+            assert HELD_GRADING_UNAVAILABLE in str(feedback.query_one("#grading-status").render())
+            assert held.key not in shown(feedback)
+            assert feedback.draft == draft and not feedback.graded and attempts() == []
+            # The grader times out mid-call: still no self-grade and nothing recorded.
+            grader["ready"] = True
+            assert await try_again(pilot, feedback, mock.Mock(side_effect=TimeoutError)) is None
+            assert not feedback.graded and feedback.draft == draft and attempts() == []
+            assert HELD_GRADING_UNAVAILABLE in str(feedback.query_one("#grading-status").render())
+            assert held.key not in shown(feedback)
+            # It answers: the same submission is graded once, and the key is still not on the screen.
+            result = await try_again(pilot, feedback, mock.Mock(side_effect=commit_with_fake_grader))
+            assert result is not None and feedback.graded
+            assert attempts() == [(draft.submission_id,)]
             assert held.key not in str(feedback.query_one("#worked-answer").render())
-            assert held.lesson.rows("SELECT COUNT(*) FROM practice_attempts WHERE practice_item_id = ?", (item.id,)) == [(0,)]
-            monkeypatch.setattr(feedback, "_grading_provider",
-                                lambda: ("fake", SimpleNamespace(ready=True), held.lesson.fake))
-            with mock.patch("learnloop.tui.screens.feedback.complete_attempt_with_ai_required", side_effect=TimeoutError):
-                await feedback.auto_submit_ai()
-            assert not feedback.graded and feedback.draft == draft
-            assert not feedback.query("#expected-answer")
-            with mock.patch("learnloop.tui.screens.feedback.complete_attempt_with_ai_required",
-                            side_effect=commit_with_fake_grader):
-                result = await feedback.auto_submit_ai()
-            assert feedback.graded
-            assert held.lesson.repository.fetch_practice_attempt(result.attempt_id)["submission_id"] == draft.submission_id
-            assert held.key in str(feedback.query_one("#worked-answer").render())
-            assert held.lesson.rows("SELECT COUNT(*) FROM practice_attempts WHERE practice_item_id = ?", (item.id,)) == [(1,)]
 
     asyncio.run(scenario())
 
@@ -145,36 +159,67 @@ def test_mid_call_timeout_is_retryable_without_self_grade(tmp_path, monkeypatch)
                             (held.item_id,)) == [("retry-held",)]
 
 
-@pytest.mark.parametrize("judge", ["llm", "decider"])
-def test_method_dispatch_rechecks_membership_after_selection(held, judge, monkeypatch):
-    from learnloop.content.proposals import method_phrasing as phrasing
+def _released_exam_item(tmp_path, monkeypatch):
+    """The exam item with its pool released (no hold), and a function that reserves it again (the hold begins)."""
 
-    vault = held.lesson.vault()
-    item = vault.practice_items[held.item_id]
-    # Selection predates the reservation; the actual dispatch still sees the live class.
-    monkeypatch.setattr(phrasing, "candidate_items", lambda *args: [item])
-    monkeypatch.setattr("learnloop.content.sources.exam_material.held_item", lambda *args: None)
+    held = make_held("exam", tmp_path, monkeypatch)
+    repository = held.lesson.repository
+    [(goal_id,)] = held.lesson.rows("SELECT goal_id FROM exam_pool_items WHERE practice_item_id = ?", (held.item_id,))
+    repository.release_exam_pool(goal_id)
+
+    def reserve() -> None:
+        repository.insert_exam_pool_items([{"id": "epi_again", "goal_id": goal_id, "practice_item_id": held.item_id,
+                                            "reserved_at": "2026-11-01T00:00:00Z"}])
+
+    return held, reserve
+
+
+def test_method_phrasing_sends_nothing_of_an_item_held_after_selection(tmp_path, monkeypatch):
+    from learnloop.content.proposals.method_phrasing import run_method_phrasing
+    from learnloop.content.sources.exam_material import held_item
+
+    held, reserve = _released_exam_item(tmp_path, monkeypatch)
+    assert held_item(held.lesson.repository, held.item_id) is None
     llm = RecordingModel()
-    decider = SimpleNamespace(provider_name="openrouter_decider", model="fake",
-                              settings=SimpleNamespace(price_per_million_input=0.02), decide=mock.Mock())
-    # The loop's check preceded the reservation. The dispatch's refusal reads the real membership.
-    from learnloop.tutor import tutor_qa
-    from learnloop.content.sources.exam_material import held_items
+    polls = []
 
-    monkeypatch.setattr(tutor_qa, "held_item", lambda repository, item_id: held_items(repository).get(item_id))
-    report = phrasing.run_method_phrasing(vault, judge=judge, propose=True,
-                                        clients={"llm": llm, "decider": decider})
-    assert not llm.prompts and not decider.decide.called
-    assert report["failures"] == {"HeldForAssessment": 1}
+    def cancelled() -> bool:
+        # The run polls before each item: the exam pool is reserved after the item was selected.
+        if not polls:
+            reserve()
+        polls.append(1)
+        return False
+
+    report = run_method_phrasing(held.lesson.vault(), judge="llm", item_ids=[held.item_id], propose=True,
+                                 cancelled=cancelled, clients={"llm": llm})
+    assert polls and held_item(held.lesson.repository, held.item_id) == "exam"
+    assert llm.prompts == []
     assert report["items"] == 0 and not report["repairs"] and not report["flagged"]
 
 
-def test_planted_dispatch_rechecks_source_membership(held):
-    from learnloop.diagnosis.offline_review.planted import request_planted_scenario
-    from learnloop.tutor.tutor_qa import HeldForAssessment
+def test_the_rubric_writer_refuses_an_item_held_after_the_deciders_reading(tmp_path, monkeypatch):
+    from learnloop.content.proposals.method_phrasing import run_method_phrasing
 
-    model = RecordingModel()
-    with pytest.raises(HeldForAssessment):
-        request_planted_scenario(model, "a prompt built before reservation", repository=held.lesson.repository,
-                                 vault=held.lesson.vault(), item_ids={held.item_id, ORDINARY})
-    assert model.prompts == []
+    held, reserve = _released_exam_item(tmp_path, monkeypatch)
+    llm = RecordingModel()
+
+    def decide(state, questions, *, purpose):
+        # The Decider flags every criterion; the hold begins before the writer's call for the same item.
+        reserve()
+        return SimpleNamespace(answers={key: SimpleNamespace(choice="method", probabilities={"method": 0.99})
+                                        for key in questions})
+
+    decider = SimpleNamespace(provider_name="openrouter_decider", model="fake",
+                              settings=SimpleNamespace(price_per_million_input=0.02), decide=mock.Mock(side_effect=decide))
+    report = run_method_phrasing(held.lesson.vault(), judge="decider", item_ids=[held.item_id], propose=True,
+                                 clients={"llm": llm, "decider": decider})
+    assert decider.decide.called and llm.prompts == []
+    assert report["items"] == 0 and not report["repairs"] and not report["flagged"]
+
+
+def test_a_planted_prompt_is_refused_when_its_items_became_held_after_selection(held):
+    from learnloop.diagnosis.offline_review.planted import PlantedCaseInvalid, refuse_held_candidates
+
+    with pytest.raises(PlantedCaseInvalid, match=held.item_id):
+        refuse_held_candidates(held.lesson.repository, {held.item_id, ORDINARY})
+    refuse_held_candidates(held.lesson.repository, {ORDINARY})

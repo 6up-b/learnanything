@@ -12,6 +12,7 @@ It sits in the attempts package, below the serving doors, because an answer must
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from learnloop.attempts.reveal_ledger import production_admissibility
@@ -145,11 +146,22 @@ def for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock |
                            submission=(attempt.draft.submission_id, attempt.draft.learner_answer_md))
 
 
+def primed_if_exposed(vault: Any, repository: Any, attempt: Any, *,
+                      clock: Clock | None = None) -> tuple[Any, dict[str, Any] | None]:
+    """The attempt to apply (recorded ``primed`` when its check was exposed since its commitment) and the exposure
+    found (:func:`for_live_answer`), for :func:`record` once the attempt is written."""
+
+    exposure = for_live_answer(vault, repository, attempt, clock=clock)
+    if exposure is not None and not attempt.draft.primed:
+        attempt = replace(attempt, draft=replace(attempt.draft, primed=True))
+    return attempt, exposure
+
+
 def record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *,
            clock: Clock | None = None) -> bool:
     return record_answer_exposure(repository, exposure, attempt_id=attempt_id,
                                   algorithm_version=vault.config.algorithms.algorithm_version, clock=clock)
 
 
-__all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "answer_exposure", "for_live_answer", "record",
-           "record_answer_exposure", "topic_exposure"]
+__all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "answer_exposure", "for_live_answer", "primed_if_exposed",
+           "record", "record_answer_exposure", "topic_exposure"]

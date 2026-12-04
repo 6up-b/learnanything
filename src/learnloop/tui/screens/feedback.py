@@ -11,11 +11,12 @@ from textual.screen import Screen
 from textual.widgets import Button, Input, Label
 
 from learnloop.ai.routing import ready_client_for_task
-from learnloop.content.sources.exam_material import held_item
+from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE, held_item
 from learnloop.config import CODEX_PROVIDER_NAMES
 from learnloop.attempts.attempts import (
     AttemptDraft,
     AttemptResult,
+    AttemptValidationError,
     SelfGradeInput,
     complete_attempt_with_ai_fallback,
     complete_attempt_with_ai_required,
@@ -222,8 +223,7 @@ class FeedbackScreen(Screen):
             self._complete_result(committed)
             return committed
         if held_item(self.state.repository, self.item.practice_item_id) is not None:
-            from learnloop.attempts.attempts import AttemptValidationError
-
+            # The form below was never built for a held item, and the core refuses its self-grade anyway.
             raise AttemptValidationError("An item held for an assessment requires automatic grading.")
         self._read_form_state()
         provider_name, runtime, client = self._grading_provider()
@@ -316,7 +316,7 @@ class FeedbackScreen(Screen):
 
     def _grading_unavailable(self) -> str:
         if self.assessment_hold:
-            return "Grading is unavailable. Your answer is kept. Try again for automatic grading."
+            return HELD_GRADING_UNAVAILABLE
         return "AI grading is unavailable. Enter a self-grade below."
 
     def _committed_result(self) -> AttemptResult | None:
@@ -375,9 +375,6 @@ class FeedbackScreen(Screen):
         # Recorded before completion runs: if completion fails, the next
         # submit resumes this attempt instead of grading the answer again.
         self.result = result
-        if self.assessment_hold:
-            self.query_one("#worked-answer", TextStatic).update(self._worked_answer_content())
-            self.set_class(True, "-reveal-answer")
         if model:
             _provider_name, runtime, client = self._grading_provider()
         else:

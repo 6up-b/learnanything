@@ -73,6 +73,7 @@ from learnloop.diagnosis.offline_review.planted import (
     cases_from_manifest,
     default_start,
     plantable_learning_objects,
+    refuse_held_candidates,
     planted_history_store,
     request_planted_scenario,
     scenario_request,
@@ -1001,11 +1002,9 @@ class ReviewRun:
                     rotation += 1
                     prompt, allowed = scenario_request(self.vault, shape, lo_id, repository=self.source_repository)
                     try:
+                        refuse_held_candidates(self.source_repository, allowed)
                         with self.paid("diagnosis_generator", "diagnosis_planted_scenario", stage="planted", input_tokens=estimate_tokens(prompt), subject_id=lo_id):
-                            draft = request_planted_scenario(
-                                self.clients.generator, prompt, repository=self.source_repository,
-                                vault=self.vault, item_ids=allowed,
-                            )
+                            draft = request_planted_scenario(self.clients.generator, prompt)
                         case = case_from_draft(
                             shape, draft, vault=self.vault, learning_object_id=lo_id, allowed_items=allowed,
                             start=default_start() + timedelta(days=30 * rotation),

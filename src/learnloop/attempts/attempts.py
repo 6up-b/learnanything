@@ -40,6 +40,7 @@ from learnloop.outcome_contract import GRADE_CONTRACT_UNRECORDED
 from learnloop.ai.runs import finish_agent_run
 from learnloop.params.fitted_params import resolve_fsrs_weights
 from learnloop.attempts import delayed_check_exposure
+from learnloop.content.sources.exam_material import held_item
 from learnloop.scheduling.fsrs import (
     FSRS6_DEFAULT_WEIGHTS,
     MemoryState,
@@ -1095,9 +1096,7 @@ def complete_self_graded_attempt(
         # An empty stuck answer has nothing to self-grade either: whatever
         # door it arrives through, it is the same deterministic zero.
         return complete_empty_stuck_attempt(vault, repository, draft, clock=clock)
-    from learnloop.content.sources.exam_material import held_item
-
-    if held_item(repository, draft.practice_item_id) is not None:
+    if held_item(repository, draft.practice_item_id) is not None:  # graded only: a self-grade shows the key first
         raise AttemptValidationError("An item held for an assessment requires automatic grading.")
     now_iso = utc_now_iso(clock)
     attempt_id = attempt_id or new_ulid()
@@ -3155,11 +3154,8 @@ def _apply_attempt_in_transaction(
         )
         if normalized_draft is not attempt.draft:
             attempt = replace(attempt, draft=normalized_draft)
-    # Teacher TE6: a delayed check's answer is cold only if nothing on its topic was shown since its commitment,
-    # asked here, in its transaction; an exposed one is recorded primed (``attempts.delayed_check_exposure``).
-    delayed_exposure = delayed_check_exposure.for_live_answer(vault, repository, attempt, clock=clock)
-    if delayed_exposure is not None and not attempt.draft.primed:
-        attempt = replace(attempt, draft=replace(attempt.draft, primed=True))
+    # Asked in the answer's own transaction: a delayed check whose topic was shown since its commitment is primed.
+    attempt, delayed_exposure = delayed_check_exposure.primed_if_exposed(vault, repository, attempt, clock=clock)
 
     # Rebuild equivalence (2026-10-25): replay recomputes this attempt with the
     # whole ledger on disk, so the canonical belief cache is first brought to

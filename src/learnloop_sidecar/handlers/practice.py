@@ -9,6 +9,7 @@ from pydantic import Field
 from learnloop.clock import utc_now_iso
 from learnloop.ai.errors import CodexUnavailable
 from learnloop.config import CODEX_PROVIDER_NAMES
+from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE
 from learnloop.attempts.attempts import (
     AttemptDraft,
     AttemptResult,
@@ -1429,10 +1430,17 @@ def _grading_provider(ctx: SidecarContext, vault: Any, hold: str | None, self_gr
 
     provider_name, runtime, client = ready_grading_provider(vault, override=ctx.grading_provider_override)
     if hold is not None and self_grade is None and not (runtime.ready and client is not None):
-        raise SidecarError(GRADING_UNAVAILABLE_HELD,
-                           "Grading isn't available right now. Your answer is kept: send it again in a little while.",
-                           retryable=True)
+        raise _grading_unavailable(hold)
     return provider_name, runtime, client
+
+
+def _grading_unavailable(hold: str | None) -> SidecarError:
+    """The refusal when grading cannot answer: a self-grade for an ordinary item, the answer kept for a held one."""
+
+    if hold is not None:
+        return SidecarError(GRADING_UNAVAILABLE_HELD, HELD_GRADING_UNAVAILABLE, retryable=True)
+    return SidecarError("grading_fallback_required", "AI grading is unavailable. Grade your answer to continue.",
+                        retryable=True)
 
 
 def _refuse_phone_probe_answer(ctx: SidecarContext, probe_presentation_id: str | None) -> None:
@@ -1557,15 +1565,10 @@ def submit_attempt_on(
         )
     self_grade = _self_grade(params.self_grade)
     provider_name, runtime, client = _grading_provider(ctx, vault, assessment_hold, self_grade)
-    unavailable_label = "AI grading"
     try:
         if self_grade is None:
             if not runtime.ready or client is None:
-                raise SidecarError(
-                    "grading_fallback_required",
-                    f"{unavailable_label} is unavailable. Grade your answer to continue.",
-                    retryable=True,
-                )
+                raise _grading_unavailable(assessment_hold)
             if provider_name not in CODEX_PROVIDER_NAMES:
                 result = complete_attempt_with_ai_required(
                     vault,
@@ -1604,19 +1607,8 @@ def submit_attempt_on(
     except SidecarError:
         raise
     except (CodexUnavailable, TimeoutError):
-        from learnloop.content.sources.exam_material import held_item
-
-        if held_item(repository, item.id) is not None:
-            raise SidecarError(
-                GRADING_UNAVAILABLE_HELD,
-                "Grading isn't available right now. Your answer is kept: try again in a little while.",
-                retryable=True,
-            )
-        raise SidecarError(
-            "grading_fallback_required",
-            f"{unavailable_label} is unavailable. Grade your answer to continue.",
-            retryable=True,
-        )
+        # The grader went away mid-call: as before the call, a held answer never falls back to a self-grade.
+        raise _grading_unavailable(assessment_hold)
     except (AttemptValidationError, ValueError) as exc:
         raise SidecarError("validation_error", str(exc)) from exc
     except sqlite3.IntegrityError:

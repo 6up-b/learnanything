@@ -632,6 +632,12 @@ def _check_coverage(item: PracticeItem, returned: Sequence[str]) -> None:
         )
 
 
+def _refuse_held(repository: Repository, item: PracticeItem) -> None:
+    from learnloop.tutor.tutor_qa import refuse_held_item
+
+    refuse_held_item(repository, item)
+
+
 def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: Any, budget: _Budget,
                  *, repository: Repository, only: set[str] | None = None) -> tuple[list[CriterionReading], str]:
     """One structured call: every criterion's phrasing (and the rewrites).
@@ -642,14 +648,14 @@ def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: An
     model said.
     """
 
+    # Asked at the dispatch, before admission: the writer's call comes after the Decider's, and a hold may have begun
+    # since the item was selected (a refusal sends and counts nothing).
+    _refuse_held(repository, item)
     prompt = judge_prompt(item, item.grading_rubric, targets)
     budget.register_llm(client)
     with budget.spend.collector.observing():
         with budget.spend.request(ROUTE, LLM_PURPOSE, input_tokens=_llm_tokens(prompt),
                                   output_tokens=LLM_OUTPUT_TOKENS):
-            from learnloop.tutor.tutor_qa import refuse_held_item
-
-            refuse_held_item(repository, item)
             result = execute_structured_operation(
                 client, purpose=LLM_PURPOSE, prompt=prompt, result_model=RubricPhrasingReading, isolated=True,
             )
@@ -679,6 +685,7 @@ def decider_readings(item: PracticeItem, client: Any, budget: _Budget, *,
     """One Decider request: a choice question per criterion (a required
     method's own criteria are not asked: fact by design)."""
 
+    _refuse_held(repository, item)
     criteria = [criterion for criterion in item.grading_rubric.criteria if criterion.id not in _required_ids(item)]
     state = decider_state(item, item.grading_rubric)
     readings = [
@@ -692,9 +699,6 @@ def decider_readings(item: PracticeItem, client: Any, budget: _Budget, *,
     tokens = _decider_tokens(item)
     with budget.spend.collector.observing():
         with budget.spend.request(DECIDER_ROUTE, LLM_PURPOSE, input_tokens=tokens, output_tokens=0):
-            from learnloop.tutor.tutor_qa import refuse_held_item
-
-            refuse_held_item(repository, item)
             result = client.decide(state, questions, purpose=LLM_PURPOSE)
     missing = [key for key in questions if key not in result.answers]
     if missing:

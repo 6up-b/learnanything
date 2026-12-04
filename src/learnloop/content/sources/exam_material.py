@@ -1727,6 +1727,9 @@ HELD_REFUSALS = MappingProxyType({
     HELD_EXAM: "This is an exam: no hints, tutor or worked help. Help comes back once you finish it.",
     HELD_CHECK: "This is a check: no hints, tutor or worked help. Help comes back once you answer.",
 })
+#: What a learner reads when a held item's answer cannot be graded now: never a self-grade, the answer stays in its
+#: draft and is sent again (every screen and the server say the same words).
+HELD_GRADING_UNAVAILABLE = "Grading isn't available right now. Your answer is kept: send it again in a little while."
 
 
 def held_items(repository: Any, item_ids: Iterable[str] | None = None) -> dict[str, str]:
@@ -1781,6 +1784,7 @@ __all__ = [
     "HELD_BACK_REFUSAL",
     "HELD_CHECK",
     "HELD_EXAM",
+    "HELD_GRADING_UNAVAILABLE",
     "HELD_REFUSALS",
     "HELD_OUT",
     "HELD_OUT_ITEM_REFUSAL",

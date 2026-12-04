@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setAlgoConfig } from "../app/algoConfig";
-import { HELD_NOTICE } from "../copy/heldNotice";
+import { HELD_GRADING_UNAVAILABLE, HELD_NOTICE } from "../copy/heldNotice";
 import { PracticeScreen } from "./PracticeScreen";
 
 const { api } = vi.hoisted(() => ({ api: {
@@ -112,7 +112,7 @@ it.each([false, true])("a held answer retries automatically when gradingReady=%s
   expect(api.recordSelfGradeDisclosure).not.toHaveBeenCalled();
   expect(callbacks.onFeedback).not.toHaveBeenCalled();
   expect((answer as HTMLTextAreaElement).value).toBe("My kept answer");
-  expect(screen.getByText(/Your answer is kept/)).toBeTruthy();
+  expect(screen.getByText(HELD_GRADING_UNAVAILABLE)).toBeTruthy();
   view.rerender(<PracticeScreen {...callbacks} gradingReady />);
   expect((answer as HTMLTextAreaElement).value).toBe("My kept answer");
   fireEvent.click(screen.getByRole("button", { name: /Try again/i }));

@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal, Mapping, Sequence
+from typing import Any, Iterable, Literal, Mapping, Sequence
 
 from pydantic import Field
 
@@ -312,7 +312,9 @@ def case_from_draft(
 
 def candidate_items(vault: LoadedVault, learning_object_id: str, *,
                     repository: Repository | None = None) -> list[PracticeItem]:
-    """Items on the LO and its one-hop neighbours (cross-surface material)."""
+    """Items on the LO and its one-hop neighbours (cross-surface material), never one an assessment holds: their
+    keys and rubrics go into the generator's prompt. ``repository`` is the live vault's (a review's scratch copy may
+    predate a reservation); without it, the vault's own database."""
 
     neighborhood = learning_object_neighborhood(vault, learning_object_id)
     wanted = set(neighborhood.all_ids())
@@ -357,13 +359,17 @@ def scenario_request(vault: LoadedVault, shape: str, learning_object_id: str, *,
     return _scenario_prompt(shape, learning_object_id, payload), {item.id for item in items}
 
 
-def request_planted_scenario(client: OperationClient, prompt: str, *,
-                             repository: Repository, vault: LoadedVault, item_ids: set[str]) -> PlantedScenarioDraft:
-    from learnloop.tutor.tutor_qa import refuse_held_item
+def refuse_held_candidates(repository: Repository, item_ids: Iterable[str]) -> None:
+    """Raise :class:`PlantedCaseInvalid` when an assessment now holds one of the items a scenario prompt carries: a
+    hold that began after selection (a check served meanwhile) must not reach the generator with the prompt already
+    built. Asked before the request is admitted, so a refused prompt is neither sent nor counted as a call."""
 
-    # A source reservation made since selection must not escape through the scratch snapshot.
-    for item_id in item_ids:
-        refuse_held_item(repository, vault.practice_items[item_id])
+    held = held_items(repository, item_ids)
+    if held:
+        raise PlantedCaseInvalid(f"held for an assessment since selection: {', '.join(sorted(held))}")
+
+
+def request_planted_scenario(client: OperationClient, prompt: str) -> PlantedScenarioDraft:
     return execute_structured_operation(
         client,
         purpose="diagnosis_planted_scenario",
@@ -480,6 +486,7 @@ __all__ = [
     "default_start",
     "plantable_learning_objects",
     "planted_history_store",
+    "refuse_held_candidates",
     "request_planted_scenario",
     "scenario_request",
 ]

@@ -18,6 +18,10 @@ export const HELD_NOTICE: Readonly<Record<AssessmentHoldKind, string>> = {
   exam: "This is an exam: no hints, tutor or worked help. Help comes back once you finish it."
 };
 
+/** A held item's answer that could not be graded now: kept in its draft and sent again, never self-graded (the
+ * server's own words, exam_material.HELD_GRADING_UNAVAILABLE). */
+export const HELD_GRADING_UNAVAILABLE = "Grading isn't available right now. Your answer is kept: send it again in a little while.";
+
 /** The sentence for a hold, or null for an item nothing holds. */
 export function heldNoticeLine(hold: AssessmentHoldDto | null | undefined): string | null {
   return hold ? HELD_NOTICE[hold.kind] : null;

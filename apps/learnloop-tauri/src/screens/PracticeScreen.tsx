@@ -25,6 +25,7 @@ import { Waiting } from "../components/Waiting";
 import { WAITING_COPY } from "../copy/waiting";
 import { ItemPresentation } from "../components/ItemPresentation";
 import { HeldNotice } from "../components/HeldNotice";
+import { HELD_GRADING_UNAVAILABLE } from "../copy/heldNotice";
 import { BlockBar, COLOR, Faint, FONT_MONO, modePillColor, TermSelect } from "../components/term";
 import { algoConfig, masteryTone, setAdaptiveHelpStyle, STUCK_PROMPT_TEXT } from "../app/algoConfig";
 import { isTypingTarget } from "../app/keyboard";
@@ -1802,7 +1803,7 @@ export function PracticeScreen({
             <>
               <HeldNotice kind={assessmentHold.kind} />
               {heldGradingUnavailable ? (
-                <p role="status">Grading isn’t available right now. Your answer is kept. Try again for automatic grading.</p>
+                <p role="status">{HELD_GRADING_UNAVAILABLE}</p>
               ) : null}
             </>
           ) : intentCheck?.banner ? (
