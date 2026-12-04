@@ -5,8 +5,8 @@ Two censuses, each failing on a door added later that does not ask:
 
 * **Model prompts.** Every module under ``src/`` that reads a practice item's key or rubric and renders or sends a
   model prompt is listed here: it consults the class itself, is reached only through a named function that does, or
-  is reviewed as never seeing a held item (the grader administering the answer, authoring from a book, a command or
-  harness that is no learner door). A new such module fails until it is classified.
+  is reviewed with a precise reason or behavioural coverage. Known reachable gaps are recorded separately, never
+  described as safe exemptions. A new such module fails until it is classified.
 * **The sidecar's help doors.** Every registered method whose parameters name an item runs the class's door before
   its handler (``learnloop_sidecar.assessment_doors``), and exactly the reviewed administration methods are open to a
   held item, for an exam item and a delayed check alike (Work in Steps also on an opened check).
@@ -34,9 +34,12 @@ CLASS_READERS = frozenset({"held_item", "held_items", "refuse_held_item"})
 
 #: Modules that ask the class themselves.
 CONSULTS = {
+    "src/learnloop/content/proposals/method_phrasing.py",
+    "src/learnloop/diagnosis/offline_review/planted.py",
     "src/learnloop/hints/map_builder.py",
     "src/learnloop/practice_index/dossiers.py",
     "src/learnloop/tutor/tutor_qa.py",
+    "src/learnloop/tui/screens/feedback.py",
     "src/learnloop/workbench/check.py",
     "src/learnloop/workbench/compare_methods.py",
 }
@@ -44,23 +47,31 @@ CONSULTS = {
 VIA = {
     "src/learnloop/hints/writer.py": "learnloop.hints.service.request_hint",
 }
-#: Modules that never see a held item, and why.
+#: Reviewed readers: authorization, exact data flow, or the behavioural test below.
 REVIEWED = {
-    "src/learnloop/attempts/blind_grading.py": "the grader: administering the answer is reading its key",
-    "src/learnloop/content/authoring/exercise_authoring.py": "authoring new items from a book's exercises",
-    "src/learnloop/content/authoring/source_exercise_import.py": "importing a book's exercises as new items",
-    "src/learnloop/content/proposals/method_phrasing.py": "the owner's rubric-maintenance command, no learner door",
-    "src/learnloop/diagnosis/offline_review/planted.py": "an offline evaluation harness over fixtures",
-    "src/learnloop/diagnosis/offline_review/probes.py": "an offline evaluation harness over fixtures",
-    "src/learnloop/practice_index/retrieval.py": "find_practice ranks admitted items only: admission refuses an exam"
-                                                 " reservation and an inactive item (a published check is parked)",
-    "src/learnloop/source_retrieval/compare.py": "reads a key only to withhold a span that gives it away; a held"
-                                                 " item's retrieval is refused by its caller's policy (cold_notes)",
-    "src/learnloop/source_retrieval/find_sources.py": "reads a key only to withhold a span that gives it away; a held"
-                                                      " item's retrieval is refused by its policy (cold_notes)",
-    "src/learnloop/teacher/service.py": "a lesson's own items: a delayed check is sealed until its serve and never"
-                                        " enters a lesson (the sealed store's census)",
-    "src/learnloop/tui/screens/feedback.py": "feedback after an answer: the hold ended with it",
+    "src/learnloop/attempts/blind_grading.py": "authorized answer administration: the blind grader requires the key;"
+                                             " test_a_held_item_is_graded_never_self_graded and the retry tests",
+    "src/learnloop/content/authoring/exercise_authoring.py": "the rubric read is ExerciseAuthoredItem.grading_rubric in"
+        " author_exercises, a new model output converted to a new item; no existing PracticeItem key"
+        " or rubric is passed to the author (the AST census is module-wide)",
+    "src/learnloop/diagnosis/offline_review/probes.py": "stage_probes uses eligible_attempts: model-graded real"
+        " attempts only. A check's attempt ends its hold; exam reservation requires zero attempts. Even a partial"
+        " exam finish is excluded by the ai/codex metadata filter (test_offline_probes_exclude_partial_exam_finish)",
+    "src/learnloop/practice_index/retrieval.py": "test_reviewed_retrieval_admission_excludes_held: admission rejects"
+        " exam reservations and parked published checks before candidate context or reranking",
+    "src/learnloop/source_retrieval/compare.py": "test_reviewed_source_readers_refuse_held: caller_for reads"
+        " cold_notes; derive_policy refuses before comparison; key reads are local span-overlap exclusions",
+    "src/learnloop/source_retrieval/find_sources.py": "test_reviewed_source_readers_refuse_held: the caller-derived"
+        " cold_attempt policy returns before lookup or verification; key reads are local overlap exclusions",
+    "src/learnloop/teacher/service.py": "the sole rubric read is max_points after CK.grade_answer in _answer_check,"
+        " used to compute correctness for the administered answer, not placed in a teacher prompt; teacher"
+        " context uses its guarded SourceBook and shown_feedback; sealed delayed checks never enter a lesson",
+}
+
+#: Reachability established by tests below. Outside the four requested production fixes; tracked in the ledger.
+KNOWN_GAPS = {
+    "src/learnloop/content/authoring/source_exercise_import.py": "test_import_reverification_can_still_read_a_held_key:"
+        " _ladder_for_item verifies existing items too, and sends their keys to run_key_ladder",
 }
 
 
@@ -91,7 +102,7 @@ def _key_readers_that_prompt(base: Path = ROOT) -> dict[str, ast.AST]:
 
 def test_every_module_that_puts_a_key_or_rubric_in_a_prompt_is_classified():
     found = _key_readers_that_prompt()
-    listed = CONSULTS | set(VIA) | set(REVIEWED)
+    listed = CONSULTS | set(VIA) | set(REVIEWED) | set(KNOWN_GAPS)
     assert set(found) == listed, {"unclassified": sorted(set(found) - listed), "gone": sorted(listed - set(found))}
     for module in CONSULTS:
         assert _calls(found[module]) & CLASS_READERS, f"{module} does not ask the class"
@@ -158,3 +169,71 @@ def test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administer
     # An ordinary item is never refused by it.
     ordinary = SimpleNamespace(practice_item_id=ORDINARY, item_id=ORDINARY)
     assert not {name for name in taking if held_refusal(repository, name, ordinary) is not None}
+
+
+def test_reviewed_retrieval_admission_excludes_held(held):
+    from learnloop.practice_index.retrieval import PracticeConstraints, admissible_corpus
+
+    corpus, _ = admissible_corpus(held.lesson.vault(), held.lesson.repository, PracticeConstraints(), clock=held.clock)
+    assert held.item_id not in corpus and ORDINARY in corpus
+
+
+def test_reviewed_source_readers_refuse_held(held):
+    from learnloop.instructional.policy import caller_for
+    from learnloop.source_retrieval.compare import compare_sources
+    from learnloop.source_retrieval.find_sources import find_sources_for_caller
+    from learnloop.source_retrieval.policy import PolicyRefused
+    from tests.assessment_hold_helpers import RecordingModel
+
+    vault, repository = held.lesson.vault(), held.lesson.repository
+    caller = caller_for(repository, "tutor", item_id=held.item_id)
+    model = RecordingModel()
+    hits = find_sources_for_caller(vault, repository, "explain", caller=caller, intent="explain",
+                                   rerank_client=model, rewrite_client=model)
+    assert hits.status == "empty: cold administration"
+    with pytest.raises(PolicyRefused, match="cold administration"):
+        compare_sources(vault, repository, "compare", caller=caller, client=model,
+                        verify_client=model, embedder=None, clock=held.clock)
+    assert model.prompts == []
+
+
+def test_import_reverification_can_still_read_a_held_key(held, monkeypatch):
+    from learnloop.content.authoring import source_exercise_import as imports
+    from learnloop.content.sources.exam_material import held_item
+
+    captured = []
+
+    def ladder(*args, **kwargs):
+        captured.append(kwargs["reference"])
+        return imports.LadderResult("model_answer", "skipped", skip_reason="recording double")
+
+    monkeypatch.setattr(imports, "run_key_ladder", ladder)
+    vault = held.lesson.vault()
+    imports._ladder_for_item(vault, held.lesson.repository, vault.practice_items[held.item_id],
+                            clients={}, clock=held.clock)
+    assert captured and held.key in captured[0]
+    assert held_item(held.lesson.repository, held.item_id) == held.kind
+
+
+def test_offline_probes_exclude_partial_exam_finish(tmp_path, monkeypatch):
+    from learnloop.attempts import post_attempt
+    from learnloop.clock import FrozenClock
+    from learnloop.content.sources.exam_material import held_item
+    from learnloop.diagnosis.offline_review.runner import eligible_attempts
+    from learnloop.goals.exam_session import finish_exam, record_exam_answer
+    from tests.exam_session_helpers import _grade, _reserved_and_started
+    from tests.helpers import NOW
+
+    vault, repository, session = _reserved_and_started(tmp_path)
+    record_exam_answer(vault, repository, session["session_id"], "pi_exam_a", answer_md="Wrong", resolved_grade=_grade(0))
+
+    def interrupted(*args, **kwargs):
+        raise RuntimeError("interrupted pipeline")
+
+    monkeypatch.setattr(post_attempt, "run_exam_sitting_pipeline", interrupted)
+    with pytest.raises(RuntimeError, match="interrupted pipeline"):
+        finish_exam(vault, repository, session["session_id"], clock=FrozenClock(NOW))
+    attempt_id = repository.exam_answer(session["session_id"], "pi_exam_a")["attempt_id"]
+    assert attempt_id is not None and held_item(repository, "pi_exam_a") == "exam"
+    assert repository.fetch_attempt_feedback_metadata(attempt_id)["grading_source"] == "self"
+    assert "pi_exam_a" not in {row["practice_item_id"] for row in eligible_attempts(vault, repository)}

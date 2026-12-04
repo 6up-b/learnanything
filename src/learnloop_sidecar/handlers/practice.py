@@ -1604,6 +1604,14 @@ def submit_attempt_on(
     except SidecarError:
         raise
     except (CodexUnavailable, TimeoutError):
+        from learnloop.content.sources.exam_material import held_item
+
+        if held_item(repository, item.id) is not None:
+            raise SidecarError(
+                GRADING_UNAVAILABLE_HELD,
+                "Grading isn't available right now. Your answer is kept: try again in a little while.",
+                retryable=True,
+            )
         raise SidecarError(
             "grading_fallback_required",
             f"{unavailable_label} is unavailable. Grade your answer to continue.",

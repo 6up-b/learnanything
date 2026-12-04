@@ -492,10 +492,13 @@ def candidate_items(vault: LoadedVault, item_ids: Sequence[str] | None = None) -
     unknown = sorted(wanted - set(vault.practice_items))
     if unknown:
         raise ValueError(f"unknown practice item(s): {', '.join(unknown)}")
+    from learnloop.content.sources.exam_material import held_items
+
+    held = held_items(vault_repository(VaultPaths(vault.root, vault.config)))
     return [
         item for item in sorted(vault.practice_items.values(), key=lambda entry: entry.id)
         if item.status == "active" and item.grading_rubric is not None and item.grading_rubric.criteria
-        and (not wanted or item.id in wanted)
+        and item.id not in held and (not wanted or item.id in wanted)
     ]
 
 
@@ -630,7 +633,7 @@ def _check_coverage(item: PracticeItem, returned: Sequence[str]) -> None:
 
 
 def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: Any, budget: _Budget,
-                 *, only: set[str] | None = None) -> tuple[list[CriterionReading], str]:
+                 *, repository: Repository, only: set[str] | None = None) -> tuple[list[CriterionReading], str]:
     """One structured call: every criterion's phrasing (and the rewrites).
 
     Raises :class:`IncompleteJudgment` unless the reading covers exactly the
@@ -644,6 +647,9 @@ def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: An
     with budget.spend.collector.observing():
         with budget.spend.request(ROUTE, LLM_PURPOSE, input_tokens=_llm_tokens(prompt),
                                   output_tokens=LLM_OUTPUT_TOKENS):
+            from learnloop.tutor.tutor_qa import refuse_held_item
+
+            refuse_held_item(repository, item)
             result = execute_structured_operation(
                 client, purpose=LLM_PURPOSE, prompt=prompt, result_model=RubricPhrasingReading, isolated=True,
             )
@@ -668,7 +674,8 @@ def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: An
     return readings, _input_hash({"prompt": prompt})
 
 
-def decider_readings(item: PracticeItem, client: Any, budget: _Budget) -> tuple[list[CriterionReading], str]:
+def decider_readings(item: PracticeItem, client: Any, budget: _Budget, *,
+                     repository: Repository) -> tuple[list[CriterionReading], str]:
     """One Decider request: a choice question per criterion (a required
     method's own criteria are not asked: fact by design)."""
 
@@ -685,6 +692,9 @@ def decider_readings(item: PracticeItem, client: Any, budget: _Budget) -> tuple[
     tokens = _decider_tokens(item)
     with budget.spend.collector.observing():
         with budget.spend.request(DECIDER_ROUTE, LLM_PURPOSE, input_tokens=tokens, output_tokens=0):
+            from learnloop.tutor.tutor_qa import refuse_held_item
+
+            refuse_held_item(repository, item)
             result = client.decide(state, questions, purpose=LLM_PURPOSE)
     missing = [key for key in questions if key not in result.answers]
     if missing:
@@ -1076,6 +1086,8 @@ def run_method_phrasing(
 ) -> dict[str, Any]:
     """Read the items' criteria, report the method-phrased ones, optionally propose repairs."""
 
+    from learnloop.content.sources.exam_material import held_item, held_items
+
     if judge not in JUDGE_CHOICES:
         raise ValueError(f"--judge must be one of {', '.join(JUDGE_CHOICES)}")
     items = candidate_items(vault, item_ids)
@@ -1109,6 +1121,8 @@ def run_method_phrasing(
     for item in items:
         if cancelled is not None and cancelled():
             break
+        if held_item(repository, item.id) is not None:
+            continue
         targets = method_targets(vault, learning_object_id=item.learning_object_id,
                                  facet_ids=item.evidence_facets, capability=item.capability)
         if route.kind == "heuristic":
@@ -1116,11 +1130,11 @@ def run_method_phrasing(
             continue
         try:
             if route.kind == "llm":
-                item_readings, input_hash = llm_readings(item, targets, route.client, budget)
+                item_readings, input_hash = llm_readings(item, targets, route.client, budget, repository=repository)
                 _ledger(repository, item_readings, judge="llm", judge_model=route.model,
                         prompt_version=JUDGE_PROMPT_VERSION, input_hash=input_hash, now=now)
             else:
-                item_readings, input_hash = decider_readings(item, route.client, budget)
+                item_readings, input_hash = decider_readings(item, route.client, budget, repository=repository)
                 _ledger(repository, item_readings, judge="decider", judge_model=route.model,
                         prompt_version=DECIDER_QUESTION_SET, input_hash=input_hash, now=now)
         except Exception as exc:  # noqa: BLE001 - one item's failure is counted, never a crashed run
@@ -1138,7 +1152,8 @@ def run_method_phrasing(
             # flags with labelled deterministic drafts (review F4).
             try:
                 rewrites, writer_hash = llm_readings(
-                    item, targets, writer, budget, only={reading.criterion_id for reading in flagged_readings},
+                    item, targets, writer, budget, repository=repository,
+                    only={reading.criterion_id for reading in flagged_readings},
                 )
             except Exception as exc:  # noqa: BLE001 - the writer's failure never drops the Decider's flags
                 if type(exc).__name__ in {"SpendCancelled", "AIInterrupted"}:
@@ -1164,6 +1179,10 @@ def run_method_phrasing(
                     reading.fact_phrasing = row.fact_phrasing
                     reading.rewrite = "llm" if row.fact_phrasing else None
         readings.extend(item_readings)
+    held = held_items(repository)
+    items = [item for item in items if item.id not in held]
+    readings = [reading for reading in readings if reading.item_id not in held]
+    report.update(items=len(items), criteria=sum(len(item.grading_rubric.criteria) for item in items))
     capabilities = {item.id: item.capability for item in items}
     for reading in readings:
         reading.capability = capabilities.get(reading.item_id)

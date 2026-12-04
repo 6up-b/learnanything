@@ -96,3 +96,31 @@ it("an ordinary Check once keeps its banner and its help", async () => {
   expect(screen.getByText(BANNER)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Hint" })).toBeTruthy();
 });
+
+it.each([false, true])("a held answer retries automatically when gradingReady=%s", async (gradingReady) => {
+  setAlgoConfig({ ui: { practiceFeedback: "simple" } });
+  api.getPracticeItem.mockResolvedValue(item());
+  api.submitAttempt.mockRejectedValueOnce({ code: "grading_unavailable_held", retryable: true,
+    message: "Grading isn't available right now." }).mockResolvedValueOnce({ attemptId: "att-held" });
+  api.acknowledgePracticeSubmission.mockResolvedValue({ acknowledged: true });
+  const callbacks = props();
+  const view = render(<PracticeScreen {...callbacks} gradingReady={gradingReady} />);
+  const answer = await screen.findByRole("textbox", { name: "answer" });
+  fireEvent.change(answer, { target: { value: "My kept answer" } });
+  fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
+  await waitFor(() => expect(api.submitAttempt).toHaveBeenCalledTimes(1));
+  expect(api.recordSelfGradeDisclosure).not.toHaveBeenCalled();
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+  expect((answer as HTMLTextAreaElement).value).toBe("My kept answer");
+  expect(screen.getByText(/Your answer is kept/)).toBeTruthy();
+  view.rerender(<PracticeScreen {...callbacks} gradingReady />);
+  expect((answer as HTMLTextAreaElement).value).toBe("My kept answer");
+  fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
+  await waitFor(() => expect(callbacks.onFeedback).toHaveBeenCalledWith("att-held"));
+  const [first, second] = api.submitAttempt.mock.calls.map(([input]) => input);
+  expect(first.selfGrade).toBeNull();
+  expect(second.selfGrade).toBeNull();
+  expect(second.submissionId).toBe(first.submissionId);
+  expect(second.answerMd).toBe("My kept answer");
+  expect(api.recordSelfGradeDisclosure).not.toHaveBeenCalled();
+});

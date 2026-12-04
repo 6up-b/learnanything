@@ -753,6 +753,7 @@ class ReviewRun:
         self.scratch_path = self.run_dir / SCRATCH_FILE
         self.run_id = ""
         self.repository: Repository | None = None
+        self.source_repository: Repository | None = None
         self.notes: dict[str, Any] = {}
         self._plain_store: VaultHistoryStore | None = None
 
@@ -766,6 +767,7 @@ class ReviewRun:
     # -- setup ------------------------------------------------------------------
 
     def open(self, source_sqlite: Path, *, binding: Mapping[str, Any] | None = None) -> None:
+        self.source_repository = Repository.attach(source_sqlite, read_only=True)
         self.run_dir.mkdir(parents=True, exist_ok=True)
         run_file = self.run_dir / RUN_FILE
         if run_file.exists() and self.scratch_path.exists():
@@ -984,7 +986,7 @@ class ReviewRun:
             return
         else:
             preferred = [row["learning_object_id"] for row in self._rows("review_targets", kind="real")]
-            los = plantable_learning_objects(self.vault, preferred)
+            los = plantable_learning_objects(self.vault, preferred, repository=self.source_repository)
             if not los:
                 self.notes["planted"] = "skipped: no learning object has two practice items in its neighbourhood"
                 return
@@ -997,10 +999,13 @@ class ReviewRun:
                     tries += 1
                     lo_id = los[rotation % len(los)]
                     rotation += 1
-                    prompt, allowed = scenario_request(self.vault, shape, lo_id)
+                    prompt, allowed = scenario_request(self.vault, shape, lo_id, repository=self.source_repository)
                     try:
                         with self.paid("diagnosis_generator", "diagnosis_planted_scenario", stage="planted", input_tokens=estimate_tokens(prompt), subject_id=lo_id):
-                            draft = request_planted_scenario(self.clients.generator, prompt)
+                            draft = request_planted_scenario(
+                                self.clients.generator, prompt, repository=self.source_repository,
+                                vault=self.vault, item_ids=allowed,
+                            )
                         case = case_from_draft(
                             shape, draft, vault=self.vault, learning_object_id=lo_id, allowed_items=allowed,
                             start=default_start() + timedelta(days=30 * rotation),

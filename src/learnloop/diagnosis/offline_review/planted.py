@@ -42,9 +42,12 @@ from learnloop.diagnosis.split.history import (
     learning_object_neighborhood,
 )
 from learnloop.ids import new_ulid
+from learnloop.content.sources.exam_material import held_items
+from learnloop.db.repositories import Repository
 from learnloop.substrate.canonical_projection import surface_group_id
 from learnloop.vault.models import LoadedVault, PracticeItem
 from learnloop.vault.required_method import presented_prompt
+from learnloop.vault.paths import VaultPaths
 
 PLANTED_PROMPT_VERSION = "planted-scenario-v1"
 SHAPES = ("changed_cause", "paraphrased_recurrence", "same_answer_different_cause")
@@ -307,13 +310,16 @@ def case_from_draft(
     )
 
 
-def candidate_items(vault: LoadedVault, learning_object_id: str) -> list[PracticeItem]:
+def candidate_items(vault: LoadedVault, learning_object_id: str, *,
+                    repository: Repository | None = None) -> list[PracticeItem]:
     """Items on the LO and its one-hop neighbours (cross-surface material)."""
 
     neighborhood = learning_object_neighborhood(vault, learning_object_id)
     wanted = set(neighborhood.all_ids())
+    repository = repository or Repository.attach(VaultPaths(vault.root, vault.config).sqlite_path, read_only=True)
+    held = held_items(repository)
     return sorted(
-        (item for item in vault.practice_items.values() if item.learning_object_id in wanted),
+        (item for item in vault.practice_items.values() if item.learning_object_id in wanted and item.id not in held),
         key=lambda item: (item.learning_object_id != learning_object_id, item.id),
     )
 
@@ -331,25 +337,33 @@ def _item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]:
     }
 
 
-def plantable_learning_objects(vault: LoadedVault, preferred: Sequence[str] = ()) -> list[str]:
+def plantable_learning_objects(vault: LoadedVault, preferred: Sequence[str] = (), *,
+                               repository: Repository | None = None) -> list[str]:
     """LOs with at least two candidate items, preferred ones first."""
 
     eligible = [
         lo_id
         for lo_id in sorted(vault.learning_objects)
-        if len(candidate_items(vault, lo_id)) >= 2
+        if len(candidate_items(vault, lo_id, repository=repository)) >= 2
     ]
     first = [lo_id for lo_id in dict.fromkeys(preferred) if lo_id in eligible]
     return first + [lo_id for lo_id in eligible if lo_id not in first]
 
 
-def scenario_request(vault: LoadedVault, shape: str, learning_object_id: str, *, max_items: int = 8) -> tuple[str, set[str]]:
-    items = candidate_items(vault, learning_object_id)[:max_items]
+def scenario_request(vault: LoadedVault, shape: str, learning_object_id: str, *, max_items: int = 8,
+                     repository: Repository | None = None) -> tuple[str, set[str]]:
+    items = candidate_items(vault, learning_object_id, repository=repository)[:max_items]
     payload = [_item_payload(vault, item) for item in items]
     return _scenario_prompt(shape, learning_object_id, payload), {item.id for item in items}
 
 
-def request_planted_scenario(client: OperationClient, prompt: str) -> PlantedScenarioDraft:
+def request_planted_scenario(client: OperationClient, prompt: str, *,
+                             repository: Repository, vault: LoadedVault, item_ids: set[str]) -> PlantedScenarioDraft:
+    from learnloop.tutor.tutor_qa import refuse_held_item
+
+    # A source reservation made since selection must not escape through the scratch snapshot.
+    for item_id in item_ids:
+        refuse_held_item(repository, vault.practice_items[item_id])
     return execute_structured_operation(
         client,
         purpose="diagnosis_planted_scenario",

@@ -318,10 +318,13 @@ export function PracticeScreen({
   const hintSeenRef = useRef(hintSeen);
   hintSeenRef.current = hintSeen;
   const seeHint = useCallback(() => setHintSeen(true), []);
-  const [fallbackRequired, setFallbackRequired] = useState(!gradingReady);
+  const [fallbackRequested, setFallbackRequired] = useState(!gradingReady);
+  const fallbackRequired = !item?.assessmentHold && fallbackRequested;
+  const [heldGradingUnavailable, setHeldGradingUnavailable] = useState(false);
   // The self-grade panel is only revealed once the learner clicks Submit (and
   // grading actually needs a self-grade), never while they are still answering.
-  const [selfGradeVisible, setSelfGradeVisible] = useState(false);
+  const [selfGradeRequested, setSelfGradeVisible] = useState(false);
+  const selfGradeVisible = !item?.assessmentHold && selfGradeRequested;
   const [selfGrade, setSelfGrade] = useState<SelfGradeInputDto>({
     criterionPoints: {},
     confidence: 3,
@@ -628,10 +631,15 @@ export function PracticeScreen({
   }), [settleDraftForVaultSwitch]);
 
   useEffect(() => {
+    setFallbackRequired(!gradingReady);
+    if (gradingReady) setSelfGradeVisible(false);
+  }, [gradingReady]);
+
+  useEffect(() => {
     setAnswer(restoredAnswer ?? "");
     setHintsUsed(restoredHints ?? 0);
     setBookLeft(false);
-    setFallbackRequired(!gradingReady);
+    setHeldGradingUnavailable(false);
     // A draft whose full answer was already shown reopens locked to the
     // trace it froze, at the self-grade when it is still needed (F1).
     const frozen = restoredDisclosure
@@ -653,7 +661,7 @@ export function PracticeScreen({
     setWhyLine(frozen?.explanationMd ?? "");
     setStuck(Boolean(restoredStuck));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gradingReady, practiceItemId, restoredAnswer, restoredHints, restoredStuck, restoredDisclosure]);
+  }, [practiceItemId, restoredAnswer, restoredHints, restoredStuck, restoredDisclosure]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1478,7 +1486,9 @@ export function PracticeScreen({
         return;
       }
       const command = getCommandError(error);
-      if (command?.code === "grading_fallback_required") {
+      if (assessmentHold && (command?.code === "grading_unavailable_held" || command?.code === "grading_fallback_required")) {
+        setHeldGradingUnavailable(true);
+      } else if (command?.code === "grading_fallback_required") {
         setFallbackRequired(true);
         // The grader went away mid-submit: the plain self-grade opens the
         // same way as the first Submit, frozen before any full answer (F1).
@@ -1789,7 +1799,12 @@ export function PracticeScreen({
           {assessmentHold ? (
             // An item an assessment holds: the one no-help line, the exam screen's own (HeldNotice), in place of the
             // Check once banner, whose "help is still here" does not hold for it.
-            <HeldNotice kind={assessmentHold.kind} />
+            <>
+              <HeldNotice kind={assessmentHold.kind} />
+              {heldGradingUnavailable ? (
+                <p role="status">Grading isn’t available right now. Your answer is kept. Try again for automatic grading.</p>
+              ) : null}
+            </>
           ) : intentCheck?.banner ? (
             // DL2: the cold banner (Reader §9.3 item 10), provenance-free.
             // Reader CA2 (§7.7): it changes only after a question about the
@@ -2329,7 +2344,7 @@ export function PracticeScreen({
               // check on your own offers no hint.
               <div className="form-row" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 {fallbackRequired && selfGradeVisible && !selfGradeDetailsOpen ? null : (
-                  <PrimaryAction hotkey="^↵" onClick={() => void submit()} disabled={submitting || assistPending}>Submit</PrimaryAction>
+                  <PrimaryAction hotkey="^↵" onClick={() => void submit()} disabled={submitting || assistPending}>{heldGradingUnavailable ? "Try again" : "Submit"}</PrimaryAction>
                 )}
                 {ratingTap && !isTeachBack ? (
                   <DifficultyRatingTap sessionId={session.sessionId} value={difficultyRating}
@@ -2365,7 +2380,7 @@ export function PracticeScreen({
             <div className="form-row" style={{ marginTop: 16 }}>
               <button className="queue-row focused" type="button" onClick={() => void submit()} disabled={submitting || assistPending}>
                 <span className="queue-hotkey">^↵</span>
-                <span className="queue-title">Submit</span>
+                <span className="queue-title">{heldGradingUnavailable ? "Try again" : "Submit"}</span>
                 <span className="queue-score">
                   {selfGradeVisible ? `${scorePreview}/${item.rubric?.maxPoints ?? 4}` : ""}
                 </span>

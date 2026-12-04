@@ -545,3 +545,97 @@ practice screen and phone tests (no notice, the Check once banner shown), the ex
 A live plan transport; the desktop app and the phone as running processes (the screens by vitest, the sidecar
 in-process through its dispatcher); concurrency between processes (the lock order and the in-transaction write are
 checked in one process, by the lock holder and a second connection's `BEGIN IMMEDIATE`).
+
+## Round 6: four remaining readers of the assessment class (2026-12-03)
+
+All four requested production paths now consult the existing assessment class. No new membership predicate,
+identity pin, migration, algorithm tag or ratchet was introduced. Changes remain in the working tree; the worker
+cannot write this linked checkout's index. Base/tip: `1fe5325c4c0d799ba00e96ddf5680652c8a249aa`.
+
+### Changes and judgment calls
+
+1. **TUI and core administration.** `complete_self_graded_attempt` refuses a held nonempty answer before writing.
+   Empty declared-stuck answers retain the existing deterministic-zero path. The TUI constructs no held self-grade
+   form and no pre-commit worked answer, retains its draft, and retries the required automatic grader. Feedback
+   reveals the key only after the attempt is recorded. The direct synchronous self-grade entry refuses too.
+2. **Method phrasing.** `candidate_items` excludes membership, including explicitly requested item ids. Both judge
+   dispatches, and the Decider's optional LLM writer, revalidate with `refuse_held_item`. Final report and proposal
+   inputs are filtered again; dry-run and heuristic selection use the same exclusion. Prompts for admitted items
+   retain their existing construction (identity pins pass).
+3. **Planted generation.** Candidate selection and plantable-LO selection exclude membership. `ReviewRun.open`
+   attaches the source repository read-only, also on resume; generation reads that source, not the scratch copy's
+   potentially stale reservations. Dispatch rechecks every selected id. A changed hold refuses the request rather
+   than sending its already-built prompt. Manifest candidate validation also uses the class.
+4. **Desktop, server, phone.** Desktop derives effective fallback and self-grade visibility from the item DTO's
+   hold, so initial unavailability and restored state cannot send a self-grade. A failed held submit offers
+   “Try again” for automatic grading and retains the draft and key. Grader availability updates no longer rerun
+   draft restoration: a false-to-true readiness change had erased the answer. The server rechecks membership on mid-call
+   unavailability and returns retryable `grading_unavailable_held`. The phone already had no self-grade payload;
+   its HTTP retry policy now surfaces this code immediately, just like ordinary grading unavailability, rather
+   than delaying the learner behind transport retries. Its question screen needs no change.
+
+The four requested fixes do **not** close every census reader. Re-examination proved one more reachable path,
+recorded below and in ledger TE6-R6-5. It remains open because this task explicitly limits production fixes to
+four paths. `KNOWN_GAPS` records it honestly; its tests assert the observed reachability, not protection.
+
+### Every former exemption re-examined
+
+| Former entry | Outcome / evidence |
+|---|---|
+| `attempts/blind_grading.py` | Authorized answer administration, not a claim of unreachability: this grader must receive the key. Existing held-answer tests and the server's automatic retry test cover the boundary. |
+| `content/authoring/exercise_authoring.py` | AST false positive at module granularity: `author_exercises` reads `ExerciseAuthoredItem.grading_rubric` from the new author response to construct a new item. It does not put an existing practice item's key/rubric into that author prompt. |
+| `content/authoring/source_exercise_import.py` | **Open gap.** New authoring was not the only path: `_ladder_for_item` re-verifies existing items and supplies the held key to `run_key_ladder`. Characterization covers all three hold states; no real model invoked. |
+| `content/proposals/method_phrasing.py` | Moved to `CONSULTS`; selection/report/proposal and both dispatch routes have behavioural coverage. |
+| `diagnosis/offline_review/planted.py` | Moved to `CONSULTS`; live candidate/prompt filtering and dispatch revalidation have behavioural coverage. |
+| `diagnosis/offline_review/probes.py` | Behavioural coverage and exact eligibility reason: `stage_probes` selects model-graded real attempts from `eligible_attempts`. A check's recorded attempt ends its hold; exam reservation requires zero prior attempts. The new test interrupts actual `finish_exam` after its attempt commits but before pool release: that attempt's current feedback metadata says `self`, so the `ai`/`codex` filter excludes it. An earlier helper-created `ai` practice attempt did not represent exam finish and was replaced by this production-path test. This is a fragile eligibility dependency, not a new assessment-class guard. |
+| `practice_index/retrieval.py` | Behavioural coverage: `admissible_corpus` excludes exam reservations and parked checks in all three states, while retaining the ordinary item, before candidate context/reranking. |
+| `source_retrieval/compare.py` | Behavioural coverage: `caller_for` reads `cold_notes`; the derived cold policy refuses before comparison or a model call. Its key reads perform local span-overlap exclusions. |
+| `source_retrieval/find_sources.py` | Behavioural coverage: the server-derived cold policy returns before lookup/verification in all three states. Its key reads perform local span-overlap exclusions. |
+| `teacher/service.py` | The sole rubric read is the maximum score in `_answer_check`, after `CK.grade_answer`, to compute correctness for that administered answer. It is not an item's rubric in a teacher prompt. Teacher context uses the guarded SourceBook and `shown_feedback`; sealed delayed checks never enter a lesson. |
+| `tui/screens/feedback.py` | Moved to `CONSULTS`. Corrected “hold ended”: grading takes place on this screen, so it must suppress disclosure until commit. Initial headless regression passed; expanded retry coverage has the limitation below. |
+
+### Fail-first evidence and validation
+
+Every Python command used the prepared venv, without uv or network, with this prefix from the checkout root:
+
+```sh
+env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" CODEX_HOME="$PWD/.codex-scratch/codex" LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp"
+```
+
+The scratch directories were created before testing and removed afterwards. All pytest commands below used
+`python -m pytest -q -n 1 -p no:cacheprovider` and explicit files. Result counts are per invocation, not a sum of
+unique tests.
+
+| Command suffix / invocation | Result |
+|---|---|
+| `tests/test_assessment_hold_readers.py` before fixes | **16 failed**: 3 core self-grade, 9 method selection, 3 planted selection, 1 server timeout code |
+| `tests/test_assessment_hold_readers.py -k tui` before TUI fix | **1 failed**: expected-answer widget existed before commit |
+| Desktop `npm test -- src/screens/PracticeScreen.heldNotice.test.tsx` before fix | **2 failed, 3 passed**: initially down grader made no automatic submit; timeout offered no automatic retry |
+| `tests/test_assessment_hold_readers.py tests/test_method_phrasing_report.py tests/test_identity_pins.py` after fixes, before expanding retry coverage | **418 passed** |
+| Desktop held-notice test after fix | **5 passed** |
+| Desktop held-notice test strengthened to rerender `gradingReady=false` as true | **1 failed, 4 passed** before separating availability from draft restoration: the answer became empty |
+| `tests/test_assessment_hold_readers.py tests/test_diagnose_review.py` after expanding retry coverage | **Interrupted (exit 130)** after 12 passing dots; stalled in the expanded headless TUI success path. This batch and its stalled TUI test were not rerun. No result for the diagnosis-review file. |
+| `tests/test_assessment_hold_readers.py -k 'dispatch or mid_call'` | **10 passed**: newly added dispatch revalidation and server retry cases, which the interrupted batch had not reached |
+| Phone `npm test -- src/practice/Held.test.tsx` before HTTP handling fix | **1 failed, 2 passed**: held error remained behind transport retries |
+| Phone `npm test -- src/practice/Held.test.tsx src/api/http.test.ts` | **21 passed** |
+| `tests/test_assessment_hold_census.py tests/test_assessment_hold.py` | **3 failed, 50 passed, 4 skipped**: new source-retrieval tests initially used an incorrect test keyword; corrected to the existing rerank/rewrite clients |
+| `tests/test_assessment_hold_census.py tests/test_assessment_hold.py tests/test_identity_pins.py` | **423 passed, 4 skipped** (existing opened-check-only skips); identity pins unchanged |
+| `tests/test_assessment_hold_census.py` after replacing the helper-created exam attempt with actual interrupted `finish_exam` | **15 passed** |
+| Desktop `npm test -- src/screens/PracticeScreen.heldNotice.test.tsx src/screens/PracticeScreen.phase4.test.tsx src/screens/PracticeScreen.refusals.test.tsx` | **33 passed**, also after the readiness-rerender correction |
+| `npm run typecheck` in both desktop and mobile | Both exit 0 |
+| `lint-imports --no-cache` under the isolated prefix | **55 kept, 0 broken** |
+| `ruff check --no-cache` on the six changed Python source files and two test files | **All checks passed!** |
+| `git diff --check` | Exit 0 |
+
+No existing behavioural assertion was weakened. The census's classification assertion now includes explicit
+`KNOWN_GAPS`; this is an accounting change, not a claim those paths are safe. Existing reviewed reasons were
+replaced by exact data flow or behavioural evidence. New tests assert filtering, no prompt dispatch, no self-grade,
+unchanged retry keys/answers, committed attempts, and the additional reachable gap. The new probe audit assertion
+was corrected to test exclusion through actual interrupted `finish_exam`, rather than inclusion of a helper-created
+`ai` practice attempt; it also pins the held membership and actual feedback metadata that explain the exclusion.
+
+**Verification limits.** No live/paid model, network, socket server, browser, GUI or bubblewrap was used. Vitest ran
+in jsdom. Socket-dependent TUI HTTP tests are not runnable here and were not attempted. The initial TUI disclosure
+regression passed; the expanded TUI timeout/success test was interrupted and is not verified. Its unrelated
+post-attempt recommendation work is now stubbed, and its submission-id check reads the persisted attempt, but
+these test corrections were not rerun. No claim is made that the full offline diagnosis suite passed.

@@ -1095,6 +1095,10 @@ def complete_self_graded_attempt(
         # An empty stuck answer has nothing to self-grade either: whatever
         # door it arrives through, it is the same deterministic zero.
         return complete_empty_stuck_attempt(vault, repository, draft, clock=clock)
+    from learnloop.content.sources.exam_material import held_item
+
+    if held_item(repository, draft.practice_item_id) is not None:
+        raise AttemptValidationError("An item held for an assessment requires automatic grading.")
     now_iso = utc_now_iso(clock)
     attempt_id = attempt_id or new_ulid()
     # `draft` is rebound: the resolver may have forced `primed` from the reveal
