@@ -49,8 +49,10 @@ records of those draws on an mvp-0.78 or mvp-0.79 vault would promise the old su
 
 A question that is a measurement with a deadline is not deferrable: a due cold retry or certification check the one
 eligibility decision administers cold now, a due "Check once" taken cold (a lesson's delayed check is one), the
-day's randomized check, and an exam-class item (reserved for a goal's exam, or made from held-out material)
-(`learnloop_sidecar.deferral_view.deadline_check`). The one predicate, `deferrals.deferral_refusal`, refuses it with
+day's randomized check, and an item an assessment holds (the one held class, `exam_material.held_items`: reserved
+for a goal's exam, or a lesson's delayed check from its serve to its answer) or one made from held-out material
+(`learnloop_sidecar.deferral_view.deadline_check`). A held delayed check is stored as a generated probe but refused as
+a check, with the check's sentence. The one predicate, `deferrals.deferral_refusal`, refuses it with
 `not_deferrable`, as it refuses probes and teach-backs (`learnloop_sidecar.deferral_view.deferral_refusal_now`). It
 is decided before anything is prepared (building the plan's environment prepares the queue: a "Check once" an attempt
 answered is satisfied, measurement states settled, follow-ups queued, background work started), from a read of the
@@ -97,6 +99,7 @@ Per refusal, what origin/main did and what applies now:
 | A due "Check once" taken cold | accepted, row written | accepted, row written | refused, nothing written |
 | The day's randomized check | accepted, row written | accepted, row written | refused, nothing written |
 | An exam-class item (reserved, or held-out material) | accepted, row written | accepted, row written | refused, nothing written |
+| A delayed check an assessment holds (TE6, mvp-0.80) | accepted, row written | accepted, row written | refused as a check, nothing written |
 | A generated probe, a microprobe, an open probe presentation | accepted, row written | accepted, row written | refused, nothing written |
 | A teach-back | accepted, row written | accepted, row written | refused, nothing written |
 
