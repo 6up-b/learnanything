@@ -67,7 +67,7 @@ For system intent, use [[Architecture Overview]].
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop_sidecar/__init__|learnloop_sidecar]] | [[Reference/Modules/learnloop_sidecar/__init__#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop_sidecar/__main__|learnloop_sidecar.__main__]] | [[Reference/Modules/learnloop_sidecar/__main__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
-| [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] | [[Reference/Modules/learnloop_sidecar/assessment_doors#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
+| [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] | [[Reference/Modules/learnloop_sidecar/assessment_doors#^module-purpose|purpose]] | `ACTIVE` | 4 | 1 |
 | [[Reference/Modules/learnloop_sidecar/background_jobs|learnloop_sidecar.background_jobs]] | [[Reference/Modules/learnloop_sidecar/background_jobs#^module-purpose|purpose]] | `ACTIVE` | 10 | 4 |
 | [[Reference/Modules/learnloop_sidecar/check_hold|learnloop_sidecar.check_hold]] | [[Reference/Modules/learnloop_sidecar/check_hold#^module-purpose|purpose]] | `ACTIVE` | 8 | 0 |
 | [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] | [[Reference/Modules/learnloop_sidecar/context#^module-purpose|purpose]] | `ACTIVE` | 88 | 235 |
@@ -131,7 +131,7 @@ For system intent, use [[Architecture Overview]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 415 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 416 static module edges
 
 ### Dependency neighborhood
 
@@ -150,7 +150,7 @@ flowchart LR
     n_learnloop_reader["learnloop.reader"]
     n_learnloop_content_sources["learnloop.content.sources"]
     n_learnloop_figures["learnloop.figures"]
-    n_learnloop_sidecar_handlers -->|415| center
+    n_learnloop_sidecar_handlers -->|416| center
     center -->|5| n_learnloop_sidecar_handlers
     center -->|14| n_learnloop
     center -->|14| n_learnloop_ai

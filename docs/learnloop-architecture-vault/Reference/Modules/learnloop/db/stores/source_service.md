@@ -312,6 +312,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_answer_after_a_vault_switch_writes_no_checkpoint_and_settles_its_spend`
 - [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
   - `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end`
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_coldness_receipt.py](../../../../../../../tests/test_coldness_receipt.py) — direct import
   - `test_recent_retrieval_resets_the_cold_delay_anchor`
 - [tests/test_compare_methods.py](../../../../../../../tests/test_compare_methods.py) — direct import

@@ -211,6 +211,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_held_out_sentinel_never_reaches_ad_inputs`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
 - [tests/test_assessment_enforcement.py](../../../../../../tests/test_assessment_enforcement.py) — direct import
+- [tests/test_assessment_hold_authoring.py](../../../../../../tests/test_assessment_hold_authoring.py) — direct import
+  - `test_study_map_synthesis_leaves_out_a_held_question`
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
 - [tests/test_build_study_map_routing.py](../../../../../../tests/test_build_study_map_routing.py) — direct import
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import

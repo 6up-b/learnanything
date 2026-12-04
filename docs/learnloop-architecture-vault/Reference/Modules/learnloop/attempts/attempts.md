@@ -355,6 +355,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — direct import
 - [tests/ad23_fakes.py](../../../../../../tests/ad23_fakes.py) — direct import
+- [tests/assessment_hold_helpers.py](../../../../../../tests/assessment_hold_helpers.py) — direct import
 - [tests/assumed_known_helpers.py](../../../../../../tests/assumed_known_helpers.py) — direct import
 - [tests/causal_cold_outcomes_helpers.py](../../../../../../tests/causal_cold_outcomes_helpers.py) — direct import
 - [tests/causal_factor_deferral_helpers.py](../../../../../../tests/causal_factor_deferral_helpers.py) — direct import

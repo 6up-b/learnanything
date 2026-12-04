@@ -229,14 +229,14 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 415 static module edges
+- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 416 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 61 static module edges
 - [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] — 60 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 57 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 48 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 39 static module edges
+- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 34 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 33 static module edges
-- [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 33 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 33 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 32 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 31 static module edges
@@ -304,19 +304,19 @@ flowchart LR
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
     n_learnloop_ai["learnloop.ai"]
     n_learnloop_instructional["learnloop.instructional"]
-    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_content_sources["learnloop.content.sources"]
+    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_sidecar -->|5| center
-    center -->|415| n_learnloop_sidecar
+    center -->|416| n_learnloop_sidecar
     center -->|61| n_learnloop
     center -->|60| n_learnloop_reader
     center -->|57| n_learnloop_source_retrieval
     center -->|48| n_learnloop_ai
     center -->|39| n_learnloop_instructional
+    center -->|34| n_learnloop_content_sources
     center -->|33| n_learnloop_attempts
-    center -->|33| n_learnloop_content_sources
     center -->|33| n_learnloop_diagnosis
     center -->|32| n_learnloop_db_stores
 ```

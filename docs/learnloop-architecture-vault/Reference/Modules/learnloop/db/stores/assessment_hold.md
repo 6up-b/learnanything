@@ -84,6 +84,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]] — imports `module`; statically calls `delayed_check_states`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `module`; statically calls `delayed_check_states`
 - [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]] — imports `module`; statically calls `delayed_check_states`
 
@@ -105,7 +106,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]], [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]].
+Static participation evidence comes from [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]], [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]], [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -113,18 +114,18 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 No test imports this module directly. These tests exercise a direct production consumer:
 
-- [tests/ad1_codex_rereview_fixes_helpers.py](../../../../../../../tests/ad1_codex_rereview_fixes_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/ad23_contract_helpers.py](../../../../../../../tests/ad23_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/figures_codex_review_helpers.py](../../../../../../../tests/figures_codex_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/mcp_c1a_landing_helpers.py](../../../../../../../tests/mcp_c1a_landing_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/reread_safety_helpers.py](../../../../../../../tests/reread_safety_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/reread_safety_landing_helpers.py](../../../../../../../tests/reread_safety_landing_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/router_card_helpers.py](../../../../../../../tests/router_card_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/router_card_reading_gaps_helpers.py](../../../../../../../tests/router_card_reading_gaps_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/test_ad1_fix_round4.py](../../../../../../../tests/test_ad1_fix_round4.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/test_ad1_fix_round5.py](../../../../../../../tests/test_ad1_fix_round5.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/test_ad1_fix_round6.py](../../../../../../../tests/test_ad1_fix_round6.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
-- [tests/test_ad23_contract.py](../../../../../../../tests/test_ad23_contract.py) — imports consumer [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]]
+- [tests/exam_protection_review_helpers.py](../../../../../../../tests/exam_protection_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/protection_remaining_helpers.py](../../../../../../../tests/protection_remaining_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/reference_gate_imports_helpers.py](../../../../../../../tests/reference_gate_imports_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/source_exercise_import_helpers.py](../../../../../../../tests/source_exercise_import_helpers.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/source_service_fakes.py](../../../../../../../tests/source_service_fakes.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_attach_to_family.py](../../../../../../../tests/test_attach_to_family.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_curriculum_c3_codex_review.py](../../../../../../../tests/test_curriculum_c3_codex_review.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_discriminating_search.py](../../../../../../../tests/test_discriminating_search.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_exam_protection.py](../../../../../../../tests/test_exam_protection.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
+- [tests/test_import_split_parity.py](../../../../../../../tests/test_import_split_parity.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]]
 
 ## Modification guidance
 

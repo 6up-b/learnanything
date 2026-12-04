@@ -128,6 +128,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_build_stores_one_validated_version_with_its_receipt_and_verdict`
 - [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
   - `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end`
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
   - `test_an_attempt_graded_before_an_editing_sync_keeps_the_edited_hash`
   - `test_an_attempt_on_an_item_with_no_row_inserts_the_whole_row`

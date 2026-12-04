@@ -946,6 +946,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_generate_authoring_proposal_with_fake_client_has_lineage`
   - `test_insert_and_complete_agent_run`
   - `test_persist_authoring_proposal_records_agent_run`
+- [tests/test_ai_compare.py](../../../../../../tests/test_ai_compare.py) — direct import
+  - `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent`
 - [tests/test_annotations.py](../../../../../../tests/test_annotations.py) — direct import
   - `test_duplicate_quote_uses_context_or_needs_reanchor`
   - `test_duplicate_quote_with_glyph_context_anchors_the_right_occurrence`

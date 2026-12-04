@@ -50,26 +50,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/inspector.py](../../../../../../src/learnloop_sidecar/handlers/inspector.py) |
-| Source lines | 254 |
+| Source lines | 261 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class InspectInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 20)
-- `inspect_entity(ctx: SidecarContext, params: InspectInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 25)
+- `class InspectInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 22)
+- `inspect_entity(ctx: SidecarContext, params: InspectInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 27)
 
 ## Internal implementation anchors
 
-- `_causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 89) — FG1c, R1: the inspector shows an attempt's raw causes, whatever is held, so a probe's later answer has to know.
-- `_note_detail(vault: Any, identifier: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 99)
-- `_note_title(body: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 130)
-- `_unshown_items(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 138) — Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a workflow's probe, a lesson's), and an item held for an assessment (``exam_material.held_items``: an exam item, a lesson's delayed check until it is answered).
-- `_search_suggestions(vault: Any, query: str, *, hidden: frozenset[str]=frozenset()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 150)
-- `_match_score(query: str, value: str | None) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 220)
-- `_subsequence_score(query: str, haystack: str) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 238)
-- `_normalize(value: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 253)
+- `_causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 96) — FG1c, R1: the inspector shows an attempt's raw causes, whatever is held, so a probe's later answer has to know.
+- `_note_detail(vault: Any, identifier: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 106)
+- `_note_title(body: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 137)
+- `_unshown_items(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 145) — Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a workflow's probe, a lesson's), and an item held for an assessment (``exam_material.held_items``: an exam item, a lesson's delayed check until it is answered).
+- `_search_suggestions(vault: Any, query: str, *, hidden: frozenset[str]=frozenset()) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 157)
+- `_match_score(query: str, value: str | None) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 227)
+- `_subsequence_score(query: str, haystack: str) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 245)
+- `_normalize(value: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 260)
 
 ## Who imports or calls it
 
@@ -86,6 +86,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `ANSWER_EXPOSED`, `effective_episode_observations`; calls `effective_episode_observations`
 - [[Reference/Modules/learnloop/followup_run/marks|learnloop.followup_run.marks]] — imports `record_inspector_exposure`; calls `record_inspector_exposure`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `door_sets`
+- [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `refuse_held_attempt`; calls `refuse_held_attempt`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `to_camel`, `versioned`; calls `to_camel`, `versioned`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `attempt_detail`, `concept_detail`, `error_event_dto`, `learning_object_detail`, `practice_item_detail`, `resolve_concept_id`; calls `attempt_detail`, `concept_detail`, `error_event_dto`, `learning_object_detail`, `practice_item_detail`, `resolve_concept_id`
@@ -94,7 +95,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `dataclasses`, `re`, `typing`
+- Standard library: `__future__`, `dataclasses`, `re`, `types`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

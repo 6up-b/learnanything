@@ -320,6 +320,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/assessment_hold_helpers.py](../../../../../tests/assessment_hold_helpers.py) — direct import
 - [tests/capture_desktop_helpers.py](../../../../../tests/capture_desktop_helpers.py) — direct import
 - [tests/epp_repeat_helpers.py](../../../../../tests/epp_repeat_helpers.py) — direct import
 - [tests/figure_build_golden_helpers.py](../../../../../tests/figure_build_golden_helpers.py) — direct import

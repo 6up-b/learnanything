@@ -260,6 +260,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad23_t1_routes.py](../../../../../../tests/test_ad23_t1_routes.py) — direct import
   - `test_inside_an_ad_operation_no_route_asks_and_no_grant_serves`
 - [tests/test_ai_compare.py](../../../../../../tests/test_ai_compare.py) — direct import
+  - `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent`
   - `test_a_draft_the_tutor_would_reject_is_invalid`
   - `test_a_dry_run_may_make_the_copy_and_copy_from_needs_a_new_directory`
   - `test_a_json_repair_carries_the_budget_of_the_request_it_repairs`

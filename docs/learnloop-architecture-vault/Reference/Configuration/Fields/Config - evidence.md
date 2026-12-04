@@ -28,13 +28,13 @@ source_paths:
   - "tests/ad_interface_helpers.py"
   - "tests/apply_write_ahead_helpers.py"
   - "tests/approach_map_fakes.py"
+  - "tests/assessment_hold_helpers.py"
   - "tests/assumed_known_helpers.py"
   - "tests/attempt_facts_helpers.py"
   - "tests/attempt_predicate_helpers.py"
   - "tests/canonical_facet_helpers.py"
   - "tests/causal_cold_outcomes_helpers.py"
   - "tests/causal_factor_deferral_helpers.py"
-  - "tests/causal_orchestrator_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/evidence"
@@ -106,13 +106,13 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/ad_interface_helpers.py`
 - `tests/apply_write_ahead_helpers.py`
 - `tests/approach_map_fakes.py`
+- `tests/assessment_hold_helpers.py`
 - `tests/assumed_known_helpers.py`
 - `tests/attempt_facts_helpers.py`
 - `tests/attempt_predicate_helpers.py`
 - `tests/canonical_facet_helpers.py`
 - `tests/causal_cold_outcomes_helpers.py`
 - `tests/causal_factor_deferral_helpers.py`
-- `tests/causal_orchestrator_helpers.py`
 
 ## Extension and modification guidance
 

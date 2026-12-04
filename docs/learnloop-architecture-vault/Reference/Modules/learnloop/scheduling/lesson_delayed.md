@@ -168,6 +168,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/protection_matrix_helpers.py](../../../../../../tests/protection_matrix_helpers.py) — direct import
 - [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_teacher_te6_author_failures.py](../../../../../../tests/test_teacher_te6_author_failures.py) — direct import
   - `test_a_malformed_author_answer_leaves_no_word_of_it_in_logs_rows_or_ledger`
 - [tests/test_teacher_te6_coldness.py](../../../../../../tests/test_teacher_te6_coldness.py) — direct import

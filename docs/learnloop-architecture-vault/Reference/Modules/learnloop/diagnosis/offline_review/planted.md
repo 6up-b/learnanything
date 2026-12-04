@@ -153,7 +153,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/diagnosis_fakes.py](../../../../../../../tests/diagnosis_fakes.py) — direct import
 - [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
-  - `test_a_planted_prompt_is_refused_when_its_items_became_held_after_selection`
   - `test_method_phrasing_excludes_held_from_models_reports_and_proposals`
   - `test_planted_candidates_and_prompt_exclude_live_held_item`
 - [tests/test_required_method_round3_review.py](../../../../../../../tests/test_required_method_round3_review.py) — direct import

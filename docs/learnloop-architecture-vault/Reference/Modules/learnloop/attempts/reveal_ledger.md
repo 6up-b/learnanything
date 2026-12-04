@@ -144,6 +144,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_assumed_known.py](../../../../../../tests/test_assumed_known.py) — direct import
   - `test_a_post_reveal_answer_cannot_pass_the_check`
   - `test_a_post_reveal_answer_never_counts_toward_fast_track`

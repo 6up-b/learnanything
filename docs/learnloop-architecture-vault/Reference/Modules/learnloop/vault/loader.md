@@ -598,6 +598,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_decider_switch_off_audits_with_the_llm_only`
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
 - [tests/test_ai_compare.py](../../../../../../tests/test_ai_compare.py) — direct import
+  - `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent`
   - `test_a_draft_the_tutor_would_reject_is_invalid`
   - `test_a_dry_run_may_make_the_copy_and_copy_from_needs_a_new_directory`
   - `test_a_json_repair_carries_the_budget_of_the_request_it_repairs`

@@ -50,15 +50,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/assessment_doors.py](../../../../../src/learnloop_sidecar/assessment_doors.py) |
-| Source lines | 86 |
+| Source lines | 130 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `held_refusal(repository: Any, method: str, params: Any) -> tuple[str, str] | None` ([source](../../../../../src/learnloop_sidecar/assessment_doors.py), line 53) — ``(code, message)`` for a method naming a held item it does not administer, or None.
-- `refuse_held_item(ctx: Any, method: str, params: Any) -> None` ([source](../../../../../src/learnloop_sidecar/assessment_doors.py), line 80) — Every registered method that takes an item id runs this before its handler (``registry.method``): see :data:`ADMINISTRATION_METHODS`.
+- `held_refusal(repository: Any, method: str, params: Any) -> tuple[str, str] | None` ([source](../../../../../src/learnloop_sidecar/assessment_doors.py), line 64) — ``(code, message)`` for a method naming a held item it does not administer, or None.
+- `held_attempt_refusal(repository: Any, method: str, params: Any) -> tuple[str, str] | None` ([source](../../../../../src/learnloop_sidecar/assessment_doors.py), line 91) — ``(code, message)`` for a method naming an attempt on a held item it does not show safely, or None.
+- `refuse_held_attempt(ctx: Any, method: str, params: Any) -> None` ([source](../../../../../src/learnloop_sidecar/assessment_doors.py), line 115) — Every registered method that takes an attempt id runs this before its handler (``registry.method``): see :data:`HELD_ATTEMPT_METHODS`.
+- `refuse_held_item(ctx: Any, method: str, params: Any) -> None` ([source](../../../../../src/learnloop_sidecar/assessment_doors.py), line 124) — Every registered method that takes an item id runs this before its handler (``registry.method``): see :data:`ADMINISTRATION_METHODS`.
 
 ### Module constants
 
@@ -67,6 +69,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `ADMINISTRATION_METHODS` ([src/learnloop_sidecar/assessment_doors.py](../../../../../src/learnloop_sidecar/assessment_doors.py), line 26)
 - `OPENED_CHECK_METHODS` ([src/learnloop_sidecar/assessment_doors.py](../../../../../src/learnloop_sidecar/assessment_doors.py), line 45)
 - `WITHDRAWN_MESSAGE` ([src/learnloop_sidecar/assessment_doors.py](../../../../../src/learnloop_sidecar/assessment_doors.py), line 50)
+- `ATTEMPT_ID_FIELDS` ([src/learnloop_sidecar/assessment_doors.py](../../../../../src/learnloop_sidecar/assessment_doors.py), line 53)
+- `HELD_ATTEMPT_METHODS` ([src/learnloop_sidecar/assessment_doors.py](../../../../../src/learnloop_sidecar/assessment_doors.py), line 57)
 
 ## Internal implementation anchors
 
@@ -77,9 +81,10 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop_sidecar/handlers/inspector|learnloop_sidecar.handlers.inspector]] — imports `refuse_held_attempt`; statically calls `refuse_held_attempt`
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `ASSESSMENT_HELD`
 - [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]] — imports `ASSESSMENT_HELD`
-- [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `ITEM_ID_FIELDS`, `refuse_held_item`; statically calls `refuse_held_item`
+- [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `ATTEMPT_ID_FIELDS`, `ITEM_ID_FIELDS`, `refuse_held_attempt`, `refuse_held_item`; statically calls `refuse_held_attempt`, `refuse_held_item`
 
 ## Dependencies
 
@@ -105,13 +110,14 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]], [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]], [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]].
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/inspector|learnloop_sidecar.handlers.inspector]], [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]], [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]], [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/test_assessment_hold_census.py](../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_every_method_that_takes_an_attempt_refuses_one_on_a_held_item_unless_it_shows_only_the_submission`
   - `test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administers_it`
 
 ## Modification guidance
