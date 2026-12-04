@@ -211,8 +211,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_held_out_sentinel_never_reaches_ad_inputs`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
 - [tests/test_assessment_enforcement.py](../../../../../../tests/test_assessment_enforcement.py) — direct import
-- [tests/test_assessment_hold_authoring.py](../../../../../../tests/test_assessment_hold_authoring.py) — direct import
-  - `test_study_map_synthesis_leaves_out_a_held_question`
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
 - [tests/test_build_study_map_routing.py](../../../../../../tests/test_build_study_map_routing.py) — direct import
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import
@@ -292,9 +290,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_registry_definition_change_is_paid_again_and_repeats_reuse`
   - `test_revalidation_reuses_paid_vectors_and_makes_no_embedding_call`
 - [tests/test_guided_redo.py](../../../../../../tests/test_guided_redo.py) — direct import
-- [tests/test_held_authoring_regressions.py](../../../../../../tests/test_held_authoring_regressions.py) — direct import
-  - `test_reader_topic_retry_writes_only_the_filtered_part`
-  - `test_unrelated_numbers_and_distinct_operators_survive_import`
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
 - [tests/test_instrument_servability_journeys.py](../../../../../../tests/test_instrument_servability_journeys.py) — direct import
   - `test_the_certification_cold_probe_selects_an_instrument_as_its_held_out_item`

@@ -115,7 +115,6 @@ None found by exact static reference scan.
 - `tests/teacher_te6_helpers.py`
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_architecture.py`
-- `tests/test_held_authoring_regressions.py`
 - `tests/test_lesson_delayed_sealed_census.py`
 - `tests/test_teacher_te6_delayed_check_walk.py`
 - `tests/test_teacher_te6_delayed_evidence.py`

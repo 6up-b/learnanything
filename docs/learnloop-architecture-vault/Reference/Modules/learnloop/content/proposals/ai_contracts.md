@@ -169,7 +169,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../../../tests/ad23_contract_helpers.py) — direct import
-- [tests/held_authoring_helpers.py](../../../../../../../tests/held_authoring_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/part_read_helpers.py](../../../../../../../tests/part_read_helpers.py) — direct import
 - [tests/proposal_persistence_helpers.py](../../../../../../../tests/proposal_persistence_helpers.py) — direct import

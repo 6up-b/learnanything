@@ -128,7 +128,6 @@ Indexes and uniqueness:
 - `tests/test_cli_generate_practice.py`
 - `tests/test_migrations.py`
 - `tests/test_agent_runs.py`
-- `tests/test_assessment_hold_authoring.py`
 - `tests/test_attempt_ai_flow.py`
 - `tests/test_causal_attribution_exhibit.py`
 - `tests/test_codex_attempt_flow.py`
@@ -145,6 +144,7 @@ Indexes and uniqueness:
 - `tests/test_recall_coverage_interventions.py`
 - `tests/test_ro5_checks.py`
 - `tests/test_show.py`
+- `tests/test_sidecar_contract.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
