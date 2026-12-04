@@ -437,3 +437,26 @@ this round's source and test edits (the Edit tool was used for the rest).
 stand); no golden changed; no ratchet rose (`modules_in_an_import_cycle` rose to 222 when `deferral_view` read the
 checkpoint through the session handlers; the handlers now read it and pass it in, back to 221). No new tag, no
 migration.
+
+**Checks of the third review fix round** (on the final source).
+
+- Desktop: `npm run typecheck` clean; the whole vitest suite, `--maxWorkers=4`: **449 files, 4,694 tests passed** (the
+  deny-list and learner-text scans and the desks' class rules among them); `npm run frontend:build` clean; the harness
+  page built.
+- Phone: `npm run typecheck` clean; vitest **45 files, 474 tests passed**; `npm run build` clean. No phone contract
+  changed.
+- Python, targeted (126 files: every touched test file, deferral, adherence, plan, scheduler, serving, remediation,
+  pads, compare table, companion, sessions, drafts, phone contract, upgrade, identity pins, defaults, goldens,
+  structure, attempt-facts census, protection, architecture, test layout, CLI snapshot, retired config, Ignition):
+  **3,424 passed, 12 skipped, 1 xfailed**. `scripts/affected_tests.py --base origin/main`: 1,519 files in 16 chunks
+  of 100 at `-n 4 -m "not arc_close"` behind the suite lock: **32,550 passed, 108 skipped, 7 xfailed, 0 failed**.
+- `ruff check` clean; `lint-imports --no-cache` 55 kept; `check_gate_partition.py` 36,090 = 36,024 + 66.
+- Vault references regenerated after the last source commit (`34dc94c2b4`), a second run changing nothing; the four
+  validators pass (desktop 468/468).
+- Desk harness (`scripts/desk_harness/run.py`, every runner, the harness page rebuilt): **243 passed, 0 failed**.
+
+**Not verified, and left.** The full suite, the durability lane and the arc-close gate (the landing gate's); the visual
+comparison and persona walks (not rerun); a live two-window or two-device run of the table cell (tested through the
+fixture server, the store, the client model and the real sidecar op, not two real windows); the packaged app;
+WB3T-X1 (found, open). origin/main had not moved (`bbecc8da7b`), so nothing was merged. The harness ran with the real
+`HOME` (Playwright's browsers live there); it reads no LearnLoop config.
