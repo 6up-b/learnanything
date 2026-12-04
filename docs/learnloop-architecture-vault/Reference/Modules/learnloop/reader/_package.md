@@ -141,9 +141,9 @@ For system intent, use [[Learning System]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 61 static module edges
+- [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 60 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 28 static module edges
-- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 8 static module edges
+- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 9 static module edges
 - [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] — 7 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 7 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 6 static module edges
@@ -176,7 +176,7 @@ flowchart LR
     n_learnloop_vault["learnloop.vault"]
     n_learnloop_ingest["learnloop.ingest"]
     n_learnloop_substrate["learnloop.substrate"]
-    n_learnloop_sidecar_handlers -->|61| center
+    n_learnloop_sidecar_handlers -->|60| center
     center -->|33| n_learnloop
     n_learnloop_source_retrieval -->|28| center
     center -->|22| n_learnloop_content_sources

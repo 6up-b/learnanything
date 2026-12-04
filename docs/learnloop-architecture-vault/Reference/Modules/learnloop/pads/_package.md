@@ -23,6 +23,7 @@ source_paths:
   - "src/learnloop/pads/speech.py"
   - "src/learnloop/pads/submission.py"
   - "src/learnloop/pads/sync.py"
+  - "src/learnloop/pads/veil_marks.py"
 generated: true
 generated_at: "2026-11-02"
 package: "learnloop.pads"
@@ -63,7 +64,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] | [[Reference/Modules/learnloop/pads/blocks#^module-purpose|purpose]] | `ACTIVE` | 7 | 5 |
 | [[Reference/Modules/learnloop/pads/carried|learnloop.pads.carried]] | [[Reference/Modules/learnloop/pads/carried#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/pads/cells|learnloop.pads.cells]] | [[Reference/Modules/learnloop/pads/cells#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
-| [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] | [[Reference/Modules/learnloop/pads/compare_table#^module-purpose|purpose]] | `ACTIVE` | 4 | 2 |
+| [[Reference/Modules/learnloop/pads/compare_table|learnloop.pads.compare_table]] | [[Reference/Modules/learnloop/pads/compare_table#^module-purpose|purpose]] | `ACTIVE` | 3 | 2 |
 | [[Reference/Modules/learnloop/pads/drain|learnloop.pads.drain]] | [[Reference/Modules/learnloop/pads/drain#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] | [[Reference/Modules/learnloop/pads/emission#^module-purpose|purpose]] | `ACTIVE` | 9 | 8 |
 | [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]] | [[Reference/Modules/learnloop/pads/export#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
@@ -77,6 +78,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/pads/speech|learnloop.pads.speech]] | [[Reference/Modules/learnloop/pads/speech#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/pads/submission|learnloop.pads.submission]] | [[Reference/Modules/learnloop/pads/submission#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
 | [[Reference/Modules/learnloop/pads/sync|learnloop.pads.sync]] | [[Reference/Modules/learnloop/pads/sync#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/pads/veil_marks|learnloop.pads.veil_marks]] | [[Reference/Modules/learnloop/pads/veil_marks#^module-purpose|purpose]] | `ACTIVE` | 2 | 0 |
 
 ## Cross-package dependencies
 

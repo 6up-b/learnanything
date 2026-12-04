@@ -144,7 +144,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]] — imports `module`; statically calls `_source_id`, `session_summary`
 - [[Reference/Modules/learnloop/intent/control|learnloop.intent.control]] — imports `source_learning_objects`; statically calls `source_learning_objects`
 - [[Reference/Modules/learnloop/source_retrieval/passage_cues|learnloop.source_retrieval.passage_cues]] — imports `session_summary`, `source_learning_objects`; statically calls `session_summary`, `source_learning_objects`
-- [[Reference/Modules/learnloop_sidecar/handlers/knowledge_map_v3|learnloop_sidecar.handlers.knowledge_map_v3]] — imports `demonstrated_since`; statically calls `demonstrated_since`
+- [[Reference/Modules/learnloop_sidecar/certification_crossings|learnloop_sidecar.certification_crossings]] — imports `demonstrated_since`; statically calls `demonstrated_since`
 - [[Reference/Modules/learnloop_sidecar/handlers/recap|learnloop_sidecar.handlers.recap]] — imports `module`; statically calls `build_recap`, `build_wrap_up`, `recap_enabled`, `record_recap_event`, `wrap_up_enabled`, `wrap_up_offer`
 
 ## Dependencies

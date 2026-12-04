@@ -19,13 +19,13 @@ tags:
 # Module Catalog
 
 > [!abstract] Lookup contract
-> This catalog maps all **1453 Python source modules** under `src/learnloop` and `src/learnloop_sidecar` to one generated reference note apiece—including explicit active, compatibility, dormant, and evaluation statuses—and links the **923 TypeScript/TSX/Rust modules** in [[Desktop Module Catalog]]. It also provides **76 Python package maps**. Concepts belong in [[Architecture Overview]], [[Learning System]], [[AI Architecture]], [[State and Persistence]], and [[Configuration]]; workflows belong in their dedicated notes.
+> This catalog maps all **1456 Python source modules** under `src/learnloop` and `src/learnloop_sidecar` to one generated reference note apiece—including explicit active, compatibility, dormant, and evaluation statuses—and links the **923 TypeScript/TSX/Rust modules** in [[Desktop Module Catalog]]. It also provides **76 Python package maps**. Concepts belong in [[Architecture Overview]], [[Learning System]], [[AI Architecture]], [[State and Persistence]], and [[Configuration]]; workflows belong in their dedicated notes.
 
 ## Coverage and status
 
 | Refactor status | Modules | Meaning |
 |---|---:|---|
-| `ACTIVE` | 1433 | Live ownership after the refactor. |
+| `ACTIVE` | 1436 | Live ownership after the refactor. |
 | `COMPAT` | 2 | Live but frozen old-vault compatibility machinery. |
 | `DORMANT` | 1 | Explicitly disabled/descoped modules with no live workflow authority. |
 | `EVALUATION` | 17 | Shadow, audit, or offline evaluation code whose outputs are decision-inert. |
@@ -89,7 +89,7 @@ tags:
 | [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] | `domain` | `ACTIVE` | 10 | The notebook runtime: one supervised, sandboxed marimo server per pad or lesson, the frame proxy in front of it, and the one adapter that holds marimo's private interfaces. Serving code; the authoring harness never imports it and it never imports the harness. |
 | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] | `domain` | `ACTIVE` | 23 | Vault diagnostics, locks, settings, startup, upgrades, and operator-facing maintenance. |
 | [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] | `domain` | `ACTIVE` | 7 | Contamination detectors as shadow flags, run offline on the owner's command beside the live lexical floor. |
-| [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] | `domain` | `ACTIVE` | 18 | The Reader workbench's scratchpads: pads, their append-only block versions and anchors. The learner's own writing, never evidence; its exits to learner-text gaps and attempts are explicit. |
+| [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] | `domain` | `ACTIVE` | 19 | The Reader workbench's scratchpads: pads, their append-only block versions and anchors. The learner's own writing, never evidence; its exits to learner-text gaps and attempts are explicit. |
 | [[Reference/Modules/learnloop/params/_package|learnloop.params]] | `domain` | `ACTIVE` | 4 | Algorithm parameter registry, fitted values, and sensitivity certificates. |
 | [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] | `domain` | `ACTIVE` | 5 | The Reader workbench's per-span union read over a visible range: a read-only projection of what LearnLoop holds for each passage. |
 | [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] | `domain` | `ACTIVE` | 9 | Placement for new material through the LearnerPredictor contract; writes only its own receipts, never evidence. |
@@ -113,7 +113,7 @@ tags:
 | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] | `infrastructure` | `ACTIVE` | 15 | Filesystem layout, Markdown/YAML I/O, hashes, models, loading, and writing. |
 | [[Reference/Modules/learnloop/why/_package|learnloop.why]] | `domain` | `ACTIVE` | 4 | Why x and not y: the one reader over decision records, and the labelled reconstruction of decisions older than them (ADR-017). |
 | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] | `domain` | `ACTIVE` | 10 | The Reader workbench's checks and the help ladder's Reader side: Check my work, declared symbolic checks and the ladder. |
-| [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] | `adapter` | `ACTIVE` | 20 | Desktop sidecar process, RPC registry, transport context, DTOs, and server lifecycle. |
+| [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] | `adapter` | `ACTIVE` | 22 | Desktop sidecar process, RPC registry, transport context, DTOs, and server lifecycle. |
 | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] | `adapter` | `ACTIVE` | 90 | RPC adapters that validate requests and delegate to domain and infrastructure APIs. |
 
 ## Desktop client modules

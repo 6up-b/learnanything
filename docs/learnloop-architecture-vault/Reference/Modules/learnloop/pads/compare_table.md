@@ -65,7 +65,6 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Module constants
 
-- `VEILED_PLACEHOLDER` ([src/learnloop/pads/compare_table.py](../../../../../../src/learnloop/pads/compare_table.py), line 30)
 - `PROMPT_PROVENANCES` ([src/learnloop/pads/compare_table.py](../../../../../../src/learnloop/pads/compare_table.py), line 33)
 
 ### Explicit exports
@@ -99,7 +98,6 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `VEILED_PLACEHOLDER`
 - [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]] — imports `veiled_for_open_check`; statically calls `veiled_for_open_check`
 - [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]] — imports `module`; statically calls `veiled_for_open_check`
 - [[Reference/Modules/learnloop_sidecar/handlers/pads_v3|learnloop_sidecar.handlers.pads_v3]] — imports `module`; statically calls `add_row`, `add_source`, `create_from_compare`, `refresh_cell`, `veiled_for_open_check`
@@ -115,6 +113,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/desks/protocol|learnloop.desks.protocol]] — imports `OpConflict`, `OpRefused`; calls `OpConflict`, `OpRefused`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]] — imports `key_between`; calls `key_between`
+- [[Reference/Modules/learnloop/pads/veil_marks|learnloop.pads.veil_marks]] — imports `VEILED_PLACEHOLDER`
 
 ### Platform and third-party dependencies
 
@@ -128,7 +127,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/pads/blocks|learnloop.pads.blocks]], [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]], [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]], [[Reference/Modules/learnloop_sidecar/handlers/pads_v3|learnloop_sidecar.handlers.pads_v3]].
+Static participation evidence comes from [[Reference/Modules/learnloop/pads/export|learnloop.pads.export]], [[Reference/Modules/learnloop_sidecar/handlers/pads|learnloop_sidecar.handlers.pads]], [[Reference/Modules/learnloop_sidecar/handlers/pads_v3|learnloop_sidecar.handlers.pads_v3]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

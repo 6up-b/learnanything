@@ -50,37 +50,36 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py) |
-| Source lines | 363 |
+| Source lines | 342 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class LaunchSurfaceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 80)
-- `class SetPauseDayInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 85)
-- `class SetCliffhangerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 92)
-- `class AmbientThreadInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 99)
-- `class WrapUpSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 104)
-- `class DeferNotNowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 109)
-- `class RecordReactionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 118)
-- `class MotivationAnchorInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 123)
-- `class OverlayLearnerStepInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 131)
-- `adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 141)
-- `adherence_set_pause_day(ctx: SidecarContext, params: SetPauseDayInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 159)
-- `adherence_set_cliffhanger(ctx: SidecarContext, params: SetCliffhangerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 177)
-- `adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 194)
-- `adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 203)
-- `deferral_view(vault: Any, repository: Any, practice_item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 214) — What "Not right now" does for this item now, for the practice screen to offer it by: ``offered`` (the server's own refusal predicate), ``lets_go`` (the deferral passes the question: the plan skips it and serving holds it, from the tag; below it the screen keeps Skip beside it),…
-- `practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 249)
-- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 288)
-- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 299)
-- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 314)
+- `class LaunchSurfaceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 78)
+- `class SetPauseDayInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 83)
+- `class SetCliffhangerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 90)
+- `class AmbientThreadInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 97)
+- `class WrapUpSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 102)
+- `class DeferNotNowInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 107)
+- `class RecordReactionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 116)
+- `class MotivationAnchorInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 121)
+- `class OverlayLearnerStepInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 129)
+- `adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 139)
+- `adherence_set_pause_day(ctx: SidecarContext, params: SetPauseDayInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 157)
+- `adherence_set_cliffhanger(ctx: SidecarContext, params: SetCliffhangerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 175)
+- `adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 192)
+- `adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 201)
+- `practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 228)
+- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 267)
+- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 278)
+- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 293)
 
 ### Module constants
 
-- `ADHERENCE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 51)
-- `ADHERENCE_PHONE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 63)
+- `ADHERENCE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 49)
+- `ADHERENCE_PHONE_RPCS` ([src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 61)
 
 ### Explicit exports
 
@@ -100,8 +99,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_today_iso(explicit: str | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 74)
-- `_settle_deferred_checkpoint(repository: Any, session_id: str, practice_item_id: str, submission_id: str | None) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 233)
+- `_today_iso(explicit: str | None) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 72)
+- `_settle_deferred_checkpoint(repository: Any, session_id: str, practice_item_id: str, submission_id: str | None) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 212)
 
 ## Who imports or calls it
 
@@ -109,19 +108,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop_sidecar/handlers/__init__|learnloop_sidecar.handlers]] — imports `module`
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `deferral_view`; statically calls `deferral_view`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
 - [[Reference/Modules/learnloop/attempts/reactions|learnloop.attempts.reactions]] — imports `record_attempt_reaction`; calls `record_attempt_reaction`
-- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `SystemClock`, `utc_now_iso`; calls `SystemClock`, `utc_now_iso`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `SystemClock`; calls `SystemClock`
 - [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] — imports `get_motivation_anchor`; calls `get_motivation_anchor`
 - [[Reference/Modules/learnloop/daily_plan/adherence/ambient|learnloop.daily_plan.adherence.ambient]] — imports `build_ambient_thread`; calls `build_ambient_thread`
 - [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers|learnloop.daily_plan.adherence.cliffhangers]] — imports `MAX_CLIFFHANGER_CHARS`, `record_cliffhanger`; calls `record_cliffhanger`
-- [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `NOT_DEFERRABLE`, `active_deferred_item_ids`, `checks_outlasted`, `defer_item`, `deferral_refusal`, `next_backoff_until`; calls `active_deferred_item_ids`, `checks_outlasted`, `defer_item`, `deferral_refusal`, `next_backoff_until`
+- [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `NOT_DEFERRABLE`, `active_deferred_item_ids`, `checks_outlasted`, `defer_item`; calls `active_deferred_item_ids`, `checks_outlasted`, `defer_item`
 - [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] — imports `build_launch_surface`; calls `build_launch_surface`
 - [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] — imports `compute_humane_streak`, `set_pause_day`; calls `compute_humane_streak`, `set_pause_day`
 - [[Reference/Modules/learnloop/daily_plan/adherence/waiting_room|learnloop.daily_plan.adherence.waiting_room]] — imports `waiting_room_entries`; calls `waiting_room_entries`
@@ -129,12 +126,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `withdraw_cold_measurement`; calls `withdraw_cold_measurement`
 - [[Reference/Modules/learnloop/figures/overlay_step|learnloop.figures.overlay_step]] — imports `OverlayStepError`, `build_learner_step_overlay`; calls `build_learner_step_overlay`
-- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `is_generated_probe`; calls `is_generated_probe`
+- [[Reference/Modules/learnloop_sidecar/certification_crossings|learnloop_sidecar.certification_crossings]] — imports `certified_since`; calls `certified_since`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `deferral_view`; calls `deferral_view`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `versioned`; calls `versioned`
 - [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`
 - [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `plan_env_for_write`, `skip_deferred_in_plan`, `todays_planned_items`; calls `plan_env_for_write`, `skip_deferred_in_plan`, `todays_planned_items`
-- [[Reference/Modules/learnloop_sidecar/handlers/knowledge_map_v3|learnloop_sidecar.handlers.knowledge_map_v3]] — imports `certified_since`; calls `certified_since`
 - [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `clear_checkpoint`, `require_owned_session`; calls `clear_checkpoint`, `require_owned_session`
 - [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `method`; calls `method`
 
@@ -153,7 +150,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/__init__|learnloop_sidecar.handlers]], [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]].
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/__init__|learnloop_sidecar.handlers]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

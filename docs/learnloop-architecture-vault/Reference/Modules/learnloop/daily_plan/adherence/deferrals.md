@@ -99,7 +99,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]] — imports `BACKOFF_SCHEDULE_DAYS`, `TRIAGE_STATES`, `TRIAGE_THRESHOLD`, `active_deferred_item_ids`, `backoff_days_for_count`, `defer_item`, `latest_deferral`
-- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `NOT_DEFERRABLE`, `active_deferred_item_ids`, `checks_outlasted`, `defer_item`, `deferral_refusal`, `next_backoff_until`; statically calls `active_deferred_item_ids`, `checks_outlasted`, `defer_item`, `deferral_refusal`, `next_backoff_until`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `checks_outlasted`, `deferral_refusal`, `next_backoff_until`; statically calls `checks_outlasted`, `deferral_refusal`, `next_backoff_until`
+- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `NOT_DEFERRABLE`, `active_deferred_item_ids`, `checks_outlasted`, `defer_item`; statically calls `active_deferred_item_ids`, `checks_outlasted`, `defer_item`
 
 ## Dependencies
 
@@ -120,7 +121,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]], [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]].
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]], [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]], [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
