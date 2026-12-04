@@ -149,7 +149,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 23 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 21 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 16 static module edges
-- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 15 static module edges
+- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 16 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 13 static module edges
 - [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] — 12 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 7 static module edges
@@ -205,7 +205,7 @@ flowchart LR
     center -->|21| n_learnloop_adaptive_difficulty
     n_learnloop_sidecar_handlers -->|19| center
     center -->|16| n_learnloop_ai
-    center -->|15| n_learnloop_scheduling
+    center -->|16| n_learnloop_scheduling
     center -->|13| n_learnloop_db
 ```
 

@@ -346,6 +346,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `HELD_REFUSALS`, `held_item`; statically calls `held_item`
 - [[Reference/Modules/learnloop/workbench/compare_methods|learnloop.workbench.compare_methods]] — imports `exam_material`, `held_items`, `item_exam_status`; statically calls `exam_material`, `held_items`, `item_exam_status`
 - [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `HELD_CHECK`, `HELD_REFUSALS`, `held_items`; statically calls `held_items`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `HELD_CHECK`, `held_item`, `held_out_items`, `held_out_selection_active`; statically calls `held_item`, `held_out_items`, `held_out_selection_active`
 - [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `reference_keys`, `surface_material`; statically calls `reference_keys`, `surface_material`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `held_item`; statically calls `held_item`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `exam_reserved`; statically calls `exam_reserved`
@@ -384,7 +385,7 @@ Use this module in context through:
 
 - [[Goals Exams and Certification Workflow]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/protection|learnloop.adaptive_difficulty.protection]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 93 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/protection|learnloop.adaptive_difficulty.protection]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 94 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -517,6 +518,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mcp_tools.py](../../../../../../../tests/test_mcp_tools.py) — direct import
   - `test_learning_context_fails_closed_when_protection_cannot_be_read`
 - [tests/test_menu_protected_material.py](../../../../../../../tests/test_menu_protected_material.py) — direct import
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_delayed_check_an_assessment_holds_is_a_check_and_never_put_off`
 - [tests/test_plan_follows_path.py](../../../../../../../tests/test_plan_follows_path.py) — direct import
   - `test_an_exam_reading_plans_nothing_through_its_path`
 - [tests/test_probe_router_protection.py](../../../../../../../tests/test_probe_router_protection.py) — direct import
