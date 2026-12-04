@@ -1322,7 +1322,7 @@ def _paid_grading_request(stuck: bool) -> Callable[[], Any]:
 
     def compute() -> Any:
         from learnloop.attempts.blind_grading import BlindGradingContext
-        from learnloop.attempts.paid_grades import grading_request
+        from learnloop.attempts.grading_support import grading_request
         from learnloop.attempts.stuck import stuck_answer_prompt
 
         context = BlindGradingContext(
@@ -1343,7 +1343,7 @@ def _paid_grading_request(stuck: bool) -> Callable[[], Any]:
 IDENTITY_SITES: tuple[IdentitySite, ...] = (
     IdentitySite(
         "D8-paid-result", "a paid grading result's request hash",
-        ("src/learnloop/attempts/paid_grades.py::grading_request",),
+        ("src/learnloop/attempts/grading_support.py::grading_request",),
         "the paid-result key a retry restores by (attempts/paid_results.py)",
         "a result kept before the move is superseded on its retry and paid for again (never restored wrongly)",
         {"plain": _paid_grading_request(False), "stuck": _paid_grading_request(True)}),

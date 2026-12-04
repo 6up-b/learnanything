@@ -6,7 +6,7 @@ import logging
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
-from learnloop.attempts import paid_grades, paid_results
+from learnloop.attempts import grading_support, paid_grades, paid_results
 from learnloop.attempts.grading_support import capture_prompt
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport
@@ -249,10 +249,10 @@ def regrade_attempt(
     recovery = paid_grades.regrade_operation(vault, repository, attempt["id"], purpose, blind=blind_plan is not None)
     request = {"client": client, "sample_count": 1,
                "revisions": paid_grades.revisions(vault, graded_contract.version_id if reads_contract else None)}
-    paid = paid_grades.find(repository, recovery, lambda _binding: capture_context, **request)
+    paid = grading_support.find_paid(repository, recovery, lambda _binding: capture_context, **request)
     restored = None
     if paid is not None:
-        restored = (paid_grades.restored_run(paid) if blind_plan is not None else paid_grades.restored_proposal(paid),
+        restored = (grading_support.restored_run(paid) if blind_plan is not None else paid_grades.restored_proposal(paid),
                     paid_grades.captured_request(repository, paid, capture_context))
         # Published as the uninterrupted regrade would have published it, at its first validation.
         clock, _first = paid_results.publication_clock(repository, paid, clock)
@@ -378,7 +378,7 @@ def regrade_attempt(
                 )
         # After the request scope closed: the capture kept is the one the request was dispatched under.
         if captured is not None and (fresh_run is not None or fresh_proposal is not None):
-            paid_grades.keep(
+            grading_support.keep_paid(
                 repository, recovery, context=capture_context, prompt=captured.request, clock=clock,
                 binding={"attempt_id": attempt["id"], "request_id": agent_run_id},
                 result={"captured": asdict(captured), **({"run": paid_grades.run_values(fresh_run)}

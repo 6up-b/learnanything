@@ -65,6 +65,7 @@ from learnloop.attempts.attempts import (
     apply_attempt,
     # The paid-result mechanism as the attempt module carries it: the tutor reaches attempts only through the
     # modules its frozen cross-package edges name.
+    grading_support,
     paid_grades,
     paid_results,
 )
@@ -571,7 +572,7 @@ def finish_teach_back(
         raise TeachBackError(f"No gradable rubric criteria for {item.id}.")
 
     transcript_md = render_transcript_md(state, item)
-    vault_request = paid_grades.vault_request_context
+    vault_request = grading_support.vault_request_context
     # A finish is the conversation's operation (its id is stable across finishes; one without an id has nothing a
     # retry could name). Its validated grade is kept before the attempt is recorded, so a retried finish whose
     # request is unchanged records that grade; a changed transcript, criterion or rubric text is another request.
@@ -582,7 +583,7 @@ def finish_teach_back(
         context = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=transcript_md)
         return restrict_grading_context_to_criteria(context, item, rubric, asked_criteria)
 
-    paid = paid_grades.find(repository, recovery,
+    paid = grading_support.find_paid(repository, recovery,
                             lambda binding: vault_request(graded(binding["attempt_id"])),
                             **request)
     attempt_id = paid.binding["attempt_id"] if paid else new_ulid()
@@ -608,7 +609,7 @@ def finish_teach_back(
         received_at = utc_now_iso(clock) if first else None
 
     def keep(proposal: GradingProposal) -> None:
-        paid_grades.keep(repository, recovery, context=vault_request(context), clock=clock,
+        grading_support.keep_paid(repository, recovery, context=vault_request(context), clock=clock,
                          binding={"attempt_id": attempt_id, "grading_run_id": grading_run_id},
                          result={"proposal": proposal.model_dump(mode="json")}, admission=admission, **request)
 

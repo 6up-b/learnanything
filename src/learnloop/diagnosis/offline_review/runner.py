@@ -15,7 +15,7 @@ planted learners, and the (d) context-length sweep on the planted learners.
 
 from __future__ import annotations
 
-from learnloop.attempts import paid_grades, paid_results
+from learnloop.attempts import grading_support, paid_grades, paid_results
 from learnloop.attempts.grading_support import capture_prompt
 from learnloop.attempts.input_capture import grade_request
 from learnloop.ai import input_capture as capture_policy
@@ -1110,7 +1110,7 @@ class ReviewRun:
         the validated grade it kept (``learnloop.attempts.paid_results``)."""
 
         op = paid_grades.operation(self.vault, "offline_review", f"{self.run_id}:{purpose}:{attempt_id}")
-        return op, paid_grades.find(self.repository, op, lambda _binding: context, **self._grade_request())
+        return op, grading_support.find_paid(self.repository, op, lambda _binding: context, **self._grade_request())
 
     def _grade_request(self) -> dict[str, Any]:
         return {"client": self.clients.grading, "sample_count": 1, "revisions": paid_grades.revisions(self.vault, None)}
@@ -1124,7 +1124,7 @@ class ReviewRun:
 
     def _keep_grade(self, op: Any, context: Any, proposal_json: dict[str, Any], captured: Any, attempt_id: str) -> None:
         if captured is not None:
-            paid_grades.keep(self.repository, op, context=context, prompt=captured.request,
+            grading_support.keep_paid(self.repository, op, context=context, prompt=captured.request,
                              binding={"attempt_id": attempt_id},
                              result={"proposal": proposal_json, "captured": asdict(captured)}, **self._grade_request())
 

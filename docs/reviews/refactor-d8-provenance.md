@@ -1235,7 +1235,7 @@ what publication needs. Now every grading door keeps its paid result through one
 
 - **Key**: `paid-result:<door>:<operation>:<request hash>:<paid id>`. The operation is what the door's retry names
   (a submission, the regrade of one grading epoch, a conversation's finish, a lesson check's attempt, an offline
-  run's answer). The request hash (`paid_results.request_hash`, rendered for grading by `paid_grades.grading_request`)
+  run's answer). The request hash (`paid_results.request_hash`, rendered for grading by `grading_support.grading_request`)
   covers the complete request: the prompt bytes (question, answer, rubric texts and points, key, method rules), the
   output schema, the sample count, the model route and the revision identities (tag, contract). The paid id is minted
   per paid call, so no two calls ever share a key: there is no `ON CONFLICT DO NOTHING` collision left.
@@ -1265,9 +1265,12 @@ What was deleted: the per-door checkpoints and their comparisons. `attempts/inpu
 `live_run` and `live_identity`; `attempts/grading_support.py` lost `restore_live`, `restore_run` and
 `restore_proposal`; `tutor/teach_back.py` lost `TEACH_BACK_GRADE_PURPOSE` and `_paid_grade_key`; the regrade's
 epoch key and the CLI's `captured-live-grade:` lookup went with them. `attempts.py`'s two model-graded doors share
-one start (`_start_blind_grading`), 19 lines shorter than before the round. The door adapters
-(`attempts/paid_grades.py`) render a door's request, restore its run or proposal and check that the restored request
-capture belongs to the same attempt and request.
+one start (`_start_blind_grading`), 19 lines shorter than before the round. The door adapters are in two places:
+`attempts/paid_grades.py` names each door's operation, route, revisions and first admission and checks that a
+restored request capture belongs to the same attempt and request; the request hash, the restore of a run and the
+practice door's start and run live beside the renderers in `attempts/grading_support.py` (`grading_request`,
+`find_paid`, `keep_paid`, `restored_run`, `practice_start`, `practice_run`), which is already in the attempt step's
+import component, so `paid_grades` stays out of it (in one module the ratchet counted it in the component).
 
 There is no bound on a client retrying a deterministic domain-invalid grade: each retry pays and is refused again, as
 before D8. No hand-set limit is added. (The first round's record called this "the bounded transition"; it is not

@@ -252,7 +252,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     # The grade is saved under the answer's identity (the attempt id it is graded for, the item, the exact
     # text) the moment it is validated, before the answer's write: a crash between the two reuses it, so one answer is
     # graded (and paid for) once. Another text is another identity, graded on its own.
-    from learnloop.attempts import paid_grades, paid_results
+    from learnloop.attempts import grading_support, paid_grades, paid_results
 
     # At the capture tag the grade is kept by the one paid-result mechanism, under the answer's attempt and the
     # complete request (an edited rubric is another request, never this grade). A grade kept below the tag under the
@@ -260,7 +260,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     recovery = paid_grades.operation(vault, "lesson_check", attempt_id)
     request = {"client": client, "sample_count": 1, "revisions": paid_grades.revisions(vault, None)}
     graded = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=answer)
-    paid = paid_grades.find(repository, recovery, lambda _binding: paid_grades.vault_request_context(graded),
+    paid = grading_support.find_paid(repository, recovery, lambda _binding: grading_support.vault_request_context(graded),
                             **request)
     key = grade_checkpoint_key(attempt_id, item.id, answer)
     saved = None if paid is not None else repository.model_checkpoint(key)
@@ -289,7 +289,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             raise
         finish_agent_run(repository, run_id, client, clock=clock)
         if recovery is not None:
-            paid_grades.keep(repository, recovery, context=paid_grades.vault_request_context(context), clock=clock,
+            grading_support.keep_paid(repository, recovery, context=grading_support.vault_request_context(context), clock=clock,
                              binding={"run_id": run_id}, result={"proposal": proposal.model_dump(mode="json")},
                              **request)
         else:

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field, fields as dataclass_fields, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from learnloop.attempts import input_capture, paid_grades, paid_results
+from learnloop.attempts import grading_support, input_capture, paid_grades, paid_results
 from learnloop.attempt_types import NON_RECORDING_ATTEMPT_TYPES, SUPPORTED_ATTEMPT_TYPES, unsupported_attempt_types
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport, legacy_codex_status
@@ -2158,7 +2158,7 @@ def _grading_run_identity(blind: _BlindGradingPlan) -> dict[str, str]:
 
 def _start_blind_grading(vault, repository, draft, item, rubric, contract, *, ai_client, runtime, clock):
     """The attempt id, blind plan, grading run and restorable paid grade of one model-graded submission: a retry
-    of the same submission and request resumes the grade it paid for (``paid_grades.practice_start``)."""
+    of the same submission and request resumes the grade it paid for (``grading_support.practice_start``)."""
 
     def plan(attempt_id: str) -> _BlindGradingPlan:
         context = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=draft.learner_answer_md,
@@ -2166,7 +2166,7 @@ def _start_blind_grading(vault, repository, draft, item, rubric, contract, *, ai
         return _blind_grading_plan(vault, item, context, stuck=draft.declared_stuck,
                                    required_method=_graded_required_method(item, contract))
 
-    paid, attempt_id, blind = paid_grades.practice_start(vault, repository, draft, ai_client, plan=plan,
+    paid, attempt_id, blind = grading_support.practice_start(vault, repository, draft, ai_client, plan=plan,
                                                          new_id=new_ulid, sample_count=_blind_sample_count(vault))
     agent_run_id = paid.binding["request_id"] if paid else repository.insert_agent_run({
         "id": new_ulid(), "purpose": "grading", **agent_run_provider_fields(ai_client, runtime),
@@ -2212,7 +2212,7 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    run, captured, kept, draft, clock = paid_grades.practice_run(
+    run, captured, kept, draft, clock = grading_support.practice_run(
         vault, repository, draft, blind.context, ai_client, paid=paid, request_id=agent_run_id, rubric=rubric,
         sample_count=sample_count, request_run=request_blind_grading_run, clock=clock)
     try:
