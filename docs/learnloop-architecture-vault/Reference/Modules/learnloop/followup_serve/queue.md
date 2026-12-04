@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_serve/queue.py](../../../../../../src/learnloop/followup_serve/queue.py) |
-| Source lines | 97 |
+| Source lines | 127 |
 | Owning package | [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,15 +62,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `lesson_dedupe_key(lesson_id: str, node_id: str) -> str` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 65) — Teacher TE2: one generation per (lesson, node); the key names the lesson (no column of its own).
 - `enqueue_lesson(repository: Repository, lesson_id: str, node_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 71) — A lesson's ``serve_probe`` (teacher TE2, spec_teacher_v1 §11.3): its one generation job, deduplicated on (lesson, node); the worker writes it through FG1's authoring operation (``followup_run.lesson_probe``).
 - `skip_lesson_job(repository: Repository, lesson_id: str, node_id: str, *, reason: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 81) — A lesson probe no one will answer ("Teach it anyway", the lesson's close): its queued job never runs.
-- `pending_jobs(repository: Repository) -> int` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 91)
+- `delayed_dedupe_key(lesson_id: str, node_id: str, purpose: str='retention') -> str` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 95) — Teacher TE6: one generation per (lesson, node, purpose); the key names the check (spec_teacher_v2 §7.2).
+- `enqueue_lesson_delayed(repository: Repository, lesson_id: str, node_id: str, *, purpose: str='retention', clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 101) — A landed node's generated delayed check (teacher TE6): its one generation job, deduplicated on the check; the worker writes it through FG1's authoring operation (``teacher.delayed_generated``).
+- `delayed_job(repository: Repository, lesson_id: str, node_id: str, purpose: str='retention') -> dict | None` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 113)
+- `pending_jobs(repository: Repository) -> int` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 120)
+
+### Module constants
+
+- `LESSON_DELAYED_KIND` ([src/learnloop/followup_serve/queue.py](../../../../../../src/learnloop/followup_serve/queue.py), line 92)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `LESSON_DELAYED_KIND`
+- `delayed_dedupe_key`
+- `delayed_job`
 - `enqueue_entry`
 - `enqueue_factor`
 - `enqueue_lesson`
+- `enqueue_lesson_delayed`
 - `enqueue_need`
 - `enqueue_workflow`
 - `lesson_dedupe_key`
@@ -90,9 +101,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]] — imports `enqueue_workflow`; statically calls `enqueue_workflow`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_surface_supply|learnloop.diagnosis.diagnostic_surface_supply]] — imports `enqueue_entry`; statically calls `enqueue_entry`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `enqueue_entry`; statically calls `enqueue_entry`
-- [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `module`; statically calls `enqueue_factor`, `enqueue_workflow`
+- [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `LESSON_DELAYED_KIND`, `module`; statically calls `enqueue_factor`, `enqueue_workflow`
 - [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] — imports `enqueue_need`; statically calls `enqueue_need`
 - [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] — imports `enqueue_workflow`, `requeue_workflow`; statically calls `enqueue_workflow`, `requeue_workflow`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `delayed_job`, `enqueue_lesson_delayed`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `enqueue_lesson`, `skip_lesson_job`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `pending_jobs`; statically calls `pending_jobs`
 
@@ -102,7 +114,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
-- [[Reference/Modules/learnloop/db/stores/followup_serve|learnloop.db.stores.followup_serve]] — imports `module`; calls `enqueue_generation_job`, `present`, `requeue_generation_job`, `runnable_generation_jobs`, `skip_generation_job`
+- [[Reference/Modules/learnloop/db/stores/followup_serve|learnloop.db.stores.followup_serve]] — imports `module`; calls `enqueue_generation_job`, `generation_job`, `present`, `requeue_generation_job`, `runnable_generation_jobs`, `skip_generation_job`
 
 ### Platform and third-party dependencies
 
@@ -116,7 +128,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]], [[Reference/Modules/learnloop/diagnosis/diagnostic_surface_supply|learnloop.diagnosis.diagnostic_surface_supply]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] and 3 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]], [[Reference/Modules/learnloop/diagnosis/diagnostic_surface_supply|learnloop.diagnosis.diagnostic_surface_supply]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

@@ -28,6 +28,7 @@ import json
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.followup_serve import delayed_access
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import followup_serve as store
 
@@ -39,6 +40,12 @@ SERVED = "served"
 RETIRED = "retired"
 #: Teacher TE2 (migration 248): a lesson's probe, reserved for its lesson until served (no workflow owns it).
 LESSON_SOURCE = "lesson"
+#: Teacher TE6 (migration 279): a lesson's generated delayed retention check, given this identity when its serve
+#: publishes it (until then it is sealed and no item exists). No door opens it but its own Check once, on or after its
+#: date (``scheduling.lesson_delayed.serve_refusal``), which burns it at first open.
+LESSON_DELAYED_SOURCE = delayed_access.SOURCE
+#: The sources no workflow owns that a door never opens: each is served only by its own lesson's path.
+LESSON_OWNED_SOURCES = (LESSON_SOURCE, LESSON_DELAYED_SOURCE)
 
 #: Who a machine admission receipt, and a withdrawal, say moved the candidate.
 MACHINE_REVIEWER = "system:followup_machine_admission_v1"
@@ -83,6 +90,24 @@ def is_generated_probe(repository: Repository, practice_item_id: str) -> bool:
         return False
     with repository.connection() as connection:
         return _present(connection) and store.generated_probe(connection, practice_item_id) is not None
+
+
+def source_of(repository: Repository, practice_item_id: str) -> str | None:
+    """The identity's source (``workflow``, ``lesson``, ``lesson_delayed``...), or None for an item with none."""
+
+    if not practice_item_id:
+        return None
+    with repository.connection() as connection:
+        identity = store.generated_probe(connection, practice_item_id) if _present(connection) else None
+    return str(identity["source"]) if identity is not None else None
+
+
+def ids_of_source(repository: Repository, source: str) -> frozenset[str]:
+    with repository.connection() as connection:
+        if not _present(connection):
+            return frozenset()
+        return frozenset(str(row[0]) for row in connection.execute(
+            "SELECT practice_item_id FROM generated_probe_items WHERE source = ?", (source,)))
 
 
 def generated_probe_ids(repository: Repository) -> frozenset[str]:
@@ -258,8 +283,9 @@ def door_refusal(repository: Repository, practice_item_id: str, *, workflow_id: 
     owner = identity.get("workflow_id")
     if owner is not None and workflow_id != owner:
         return GENERATED_PROBE_RESERVED
-    if identity.get("source") == LESSON_SOURCE:
-        # Teacher TE2: reserved for its lesson, which serves it through its own ledger (never a door's).
+    if identity.get("source") in LESSON_OWNED_SOURCES:
+        # Teacher TE2: reserved for its lesson, which serves it through its own ledger (never a door's). Teacher TE6:
+        # a delayed check is reserved for its own Check once, which asks ``teacher.delayed_generated`` first.
         return GENERATED_PROBE_RESERVED
     return None
 
@@ -287,7 +313,7 @@ def door_sets(repository: Repository) -> tuple[frozenset[str], frozenset[str]]:
     """(closed, reserved): what every selector leaves out, read once.
 
     Reserved: unserved and owned by a workflow, which alone may open it, or a lesson's (teacher TE2), which only its
-    lesson serves.
+    lesson serves, or a lesson's delayed check (teacher TE6), which only its own due Check once serves.
     """
 
     with repository.connection() as connection:
@@ -296,8 +322,8 @@ def door_sets(repository: Repository) -> tuple[frozenset[str], frozenset[str]]:
         closed = store.closed_generated_probe_ids(connection)
         owned = frozenset(
             str(row[0]) for row in connection.execute(
-                "SELECT practice_item_id FROM generated_probe_items WHERE workflow_id IS NOT NULL OR source = ?",
-                (LESSON_SOURCE,))
+                "SELECT practice_item_id FROM generated_probe_items WHERE workflow_id IS NOT NULL OR source IN (?, ?)",
+                LESSON_OWNED_SOURCES)
         )
     return closed, owned - closed
 
@@ -316,9 +342,10 @@ def replay_inactive_ids(repository: Repository) -> frozenset[str]:
 
 
 __all__ = [
-    "Claim", "GENERATED_PROBE_CLOSED", "GENERATED_PROBE_RESERVED", "LESSON_SOURCE", "MACHINE_REVIEWER", "RETIRED", "SERVED",
+    "Claim", "GENERATED_PROBE_CLOSED", "GENERATED_PROBE_RESERVED", "LESSON_DELAYED_SOURCE", "LESSON_OWNED_SOURCES",
+    "LESSON_SOURCE", "MACHINE_REVIEWER", "RETIRED", "SERVED",
     "claim_serve",
     "closed_probe_ids", "door_refusal", "door_sets", "exclude_ids", "generated_probe_ids", "is_generated_probe", "item_revision",
-    "register", "replay_inactive_ids", "retire", "retire_unbound", "retired_probe_ids", "served_elsewhere",
+    "ids_of_source", "register", "replay_inactive_ids", "source_of", "retire", "retire_unbound", "retired_probe_ids", "served_elsewhere",
     "served_surface", "withdraw",
 ]

@@ -246,6 +246,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 - [tests/test_figures_fix_round2.py](../../../../../../../../tests/test_figures_fix_round2.py) — cross-boundary name contract: references uniquely owned exported name `MAX_SAFE_INTEGER`; it does **not** directly execute this source module.
 - [tests/test_figures_fix_round4.py](../../../../../../../../tests/test_figures_fix_round4.py) — direct source contract: references the exact source path.
 - [tests/test_sketch_verify.py](../../../../../../../../tests/test_sketch_verify.py) — cross-boundary name contract: references uniquely owned exported name `MAX_SUM_TERMS`; it does **not** directly execute this source module.
+- [tests/test_teacher_te6_content_access.py](../../../../../../../../tests/test_teacher_te6_content_access.py) — cross-boundary name contract: references uniquely owned exported name `RESERVED`; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader.py](../../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader_pdf_view.py](../../../../../../../../tests/test_sidecar_reader_pdf_view.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_reader_render_views.py](../../../../../../../../tests/test_reader_render_views.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

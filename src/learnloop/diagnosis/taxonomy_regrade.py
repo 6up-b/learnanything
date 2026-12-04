@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.attempts.blind_grading import BLIND_GRADING_PROMPT_VERSION
 from learnloop.db.repositories import Repository
 from learnloop.diagnosis.error_taxonomy_map import map_legacy_error_type
@@ -54,6 +55,8 @@ def run_taxonomy_regrade_checks(
         validate_codex_grading_proposal,
     )
 
+    # The re-grade puts the item's key in the grader's prompt: never an item an assessment holds.
+    held = held_items(repository)
     attempted = 0
     checked = 0
     failed = 0
@@ -70,7 +73,7 @@ def run_taxonomy_regrade_checks(
             if not original:
                 continue  # nothing attributed to compare against
             item = vault.practice_items.get(str(attempt.get("practice_item_id") or ""))
-            if item is None:
+            if item is None or item.id in held:
                 continue
             attempted += 1
             try:

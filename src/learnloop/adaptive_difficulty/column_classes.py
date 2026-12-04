@@ -272,6 +272,12 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "inputs_hash status algorithm_version created_at received_at",
         "hypothesis_ref censor_reason forecast_json inputs_json inputs_as_of parameters_json "
         "versions_json"),
+    "generated_probe_burns": (
+        "id practice_item_id kind item_revision surface presentation_id workflow_id reason created_at",
+        ""),
+    "generated_probe_items": (
+        "practice_item_id item_revision source workflow_id probe_episode_id created_at",
+        ""),
     "grade_adjudications": (
         "id observation_id administration_id reviewed_raw_event_ids_json adjudicator_source "
         "bounded_trust_weight resulting_interpretation_id superseded_adjudication_id created_at",
@@ -428,6 +434,11 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "id lesson_id screen_session seq started_at ended_at seconds foreground occurred_at received_at "
         "receipt_version",
         ""),
+    # A delayed check's lifecycle: its detail holds the screen's receipt and the job's notes (content, in doubt).
+    "lesson_delayed_checks": (
+        "id lesson_id node_id purpose learning_object_id event source item_id commitment_id generation_job_id due "
+        "reason algorithm_version created_at",
+        "detail_json"),
     "lesson_episodes": (
         "id lesson_id kind opened_by node_id learning_object_id opened_at hypothesis_count hypothesis_hash "
         "hypothesis_payload_id repair_class teacher_p teacher_forecast_receipt_id predicted_success predicted_low "

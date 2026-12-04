@@ -76,7 +76,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/content/authoring/source_exercise_import|learnloop.content.authoring.source_exercise_import]] — imports `reference_content_hash`; statically calls `reference_content_hash`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `content_hash`; statically calls `content_hash`
 - [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]] — imports `practice_item_hash`; statically calls `practice_item_hash`
-- [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]] — imports `practice_item_hash`; statically calls `practice_item_hash`
+- [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `practice_item_hash`; statically calls `practice_item_hash`
 - [[Reference/Modules/learnloop/hints/map_seeds|learnloop.hints.map_seeds]] — imports `practice_item_hash`, `skeleton_content_hash`; statically calls `practice_item_hash`, `skeleton_content_hash`
 - [[Reference/Modules/learnloop/hints/outcome|learnloop.hints.outcome]] — imports `practice_item_hash`; statically calls `practice_item_hash`
 - [[Reference/Modules/learnloop/hints/report|learnloop.hints.report]] — imports `practice_item_hash`; statically calls `practice_item_hash`
@@ -126,6 +126,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_answered_revision_protection.py](../../../../../../tests/test_answered_revision_protection.py) — direct import
 - [tests/test_approach_maps.py](../../../../../../tests/test_approach_maps.py) — direct import
   - `test_a_build_stores_one_validated_version_with_its_receipt_and_verdict`
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end`
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
   - `test_an_attempt_graded_before_an_editing_sync_keeps_the_edited_hash`
   - `test_an_attempt_on_an_item_with_no_row_inserts_the_whole_row`

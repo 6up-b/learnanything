@@ -25,13 +25,13 @@ source_paths:
   - "tests/http_provider_double.py"
   - "tests/pf_fakes.py"
   - "tests/teacher_te2_probes_helpers.py"
+  - "tests/teacher_te6_helpers.py"
   - "tests/test_agent_run_tokens.py"
   - "tests/test_cli_attempt.py"
   - "tests/test_contract_frontier_coverage.py"
   - "tests/test_contract_reachability.py"
   - "tests/test_coverage_denominator_boundary.py"
   - "tests/test_daily_loop_reader_authored_practice.py"
-  - "tests/test_daily_plan_build.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/pf"
@@ -57,15 +57,15 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 | `pf.default_path` | `"ensemble"` | string | modeled default or validator seed | Locates the default resource used by PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3311`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/ops/pf_generation.py:341` |
 | `pf.candidates_per_family` | `6` | integer | modeled default or validator seed | Controls candidates per family in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3312`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/ops/pf_generation.py:413` |
 | `pf.select_per_family` | `2` | integer | modeled default or validator seed | Controls select per family in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3313`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/ops/pf_generation.py:414` |
-| `pf.panel_solves_per_model` | `3` | integer | modeled default or validator seed | Selects the model implementation or model identifier used for PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3315`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/source_exercise_import.py:506` |
-| `pf.min_agreeing_solves` | `2` | integer | modeled default or validator seed | Sets the minimum agreeing solves required by PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3316`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/source_exercise_import.py:622` |
+| `pf.panel_solves_per_model` | `3` | integer | modeled default or validator seed | Selects the model implementation or model identifier used for PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3315`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/source_exercise_import.py:508` |
+| `pf.min_agreeing_solves` | `2` | integer | modeled default or validator seed | Sets the minimum agreeing solves required by PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3316`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/source_exercise_import.py:624` |
 | `pf.generator_test_draws` | `8` | integer | modeled default or validator seed | Controls generator test draws in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3318`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/ops/pf_generation.py:791` |
 | `pf.sandbox_cpu_seconds` | `20` | integer | modeled default or validator seed | Sets the sandbox cpu duration in seconds for PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3319`; `src/learnloop/ai/plan_fallback.py:138` |
 | `pf.sandbox_memory_mb` | `2048` | integer | modeled default or validator seed | Controls sandbox memory megabytes in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3320`; `src/learnloop/ai/plan_fallback.py:138` |
 | `pf.sandbox_wall_seconds` | `60` | integer | modeled default or validator seed | Sets the sandbox wall duration in seconds for PF-b generation, verification and capped publication of verified practice items (kill switch off by default). | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3321`; `src/learnloop/ai/plan_fallback.py:138` |
 | `pf.freshness_top_k` | `10` | integer | modeled default or validator seed | Controls freshness top k in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3323`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/ops/pf_generation.py:1429` |
-| `pf.scaling.cheap` | `[]` | array | modeled default or validator seed | Controls cheap in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3297`; `src/learnloop/ops/embedding_compare.py:120`; `src/learnloop/ops/pf_generation.py:1812` |
-| `pf.scaling.frontier` | `[]` | array | modeled default or validator seed | Controls frontier in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3298`; `src/learnloop/ops/embedding_compare.py:120`; `src/learnloop/ops/pf_generation.py:1812` |
+| `pf.scaling.cheap` | `[]` | array | modeled default or validator seed | Controls cheap in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3297`; `src/learnloop/ops/embedding_compare.py:121`; `src/learnloop/ops/pf_generation.py:1812` |
+| `pf.scaling.frontier` | `[]` | array | modeled default or validator seed | Controls frontier in PF-b generation, verification and capped publication of verified practice items (kill switch off by default), using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:3298`; `src/learnloop/ops/embedding_compare.py:121`; `src/learnloop/ops/pf_generation.py:1812` |
 
 > [!warning] Omitted does not mean frozen in the file
 > Most values are intentionally absent from `learnloop.toml`. Every effective default is one line of `tests/goldens/effective_defaults.toml`, so a changed default shows up in review, where the `algorithms.algorithm_version` decision is made, instead of every default being dumped into each vault.
@@ -79,13 +79,13 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/http_provider_double.py`
 - `tests/pf_fakes.py`
 - `tests/teacher_te2_probes_helpers.py`
+- `tests/teacher_te6_helpers.py`
 - `tests/test_agent_run_tokens.py`
 - `tests/test_cli_attempt.py`
 - `tests/test_contract_frontier_coverage.py`
 - `tests/test_contract_reachability.py`
 - `tests/test_coverage_denominator_boundary.py`
 - `tests/test_daily_loop_reader_authored_practice.py`
-- `tests/test_daily_plan_build.py`
 
 ## Extension and modification guidance
 

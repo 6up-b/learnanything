@@ -30,6 +30,7 @@ source_paths:
   - "src/learnloop/local_embeddings/fusion.py"
   - "tests/ad23_contract_helpers.py"
   - "tests/ad23_fakes.py"
+  - "tests/assessment_hold_helpers.py"
   - "tests/compare_contract_helpers.py"
   - "tests/conftest.py"
   - "tests/connection_reuse.py"
@@ -39,7 +40,6 @@ source_paths:
   - "tests/epp_receipt_repairs_helpers.py"
   - "tests/exam_pool_helpers.py"
   - "tests/exam_protection_review_helpers.py"
-  - "tests/figures_fix_round2_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/source-retrieval"
@@ -89,6 +89,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 
 - `tests/ad23_contract_helpers.py`
 - `tests/ad23_fakes.py`
+- `tests/assessment_hold_helpers.py`
 - `tests/compare_contract_helpers.py`
 - `tests/conftest.py`
 - `tests/connection_reuse.py`
@@ -98,7 +99,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/epp_receipt_repairs_helpers.py`
 - `tests/exam_pool_helpers.py`
 - `tests/exam_protection_review_helpers.py`
-- `tests/figures_fix_round2_helpers.py`
 
 ## Extension and modification guidance
 

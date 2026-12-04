@@ -9,6 +9,7 @@ from pydantic import Field
 from learnloop.clock import utc_now_iso
 from learnloop.ai.errors import CodexUnavailable
 from learnloop.config import CODEX_PROVIDER_NAMES
+from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE
 from learnloop.attempts.attempts import (
     AttemptDraft,
     AttemptResult,
@@ -64,6 +65,7 @@ from learnloop.attempts.trace_evidence import (
     decide_elicitation,
     elicited_explanations_in,
 )
+from learnloop_sidecar.assessment_doors import ASSESSMENT_HELD
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, to_camel, versioned
 from learnloop_sidecar.errors import SidecarError
@@ -357,9 +359,11 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         raise SidecarError("not_found", f"Practice item {params.practice_item_id} not found.")
     refuse_device_ineligible_item(ctx.request_origin, vault, item)
     phone_probes = phone_probes_on(ctx.request_origin)
+    # A lesson's delayed check burns on a phone whatever ``phone_probes`` says, so every phone's door takes the
+    # session pin (it runs only inside a claim; an ordinary item is refused nothing by it).
     refuse_generated_probe_door(ctx.request_origin, repository, item, serve=params.session_id is not None,
                                 phone_probes=phone_probes,
-                                owned=phone_claim_owner(ctx, repository, params.session_id, phone_probes=phone_probes))
+                                owned=phone_claim_owner(ctx, repository, params.session_id, phone_probes=True))
     if params.session_id is not None:
         item = _require_active_item(vault, params.practice_item_id)
         # A session serve of a dormant/resolved LO's item, or of one made from
@@ -1410,6 +1414,42 @@ def submit_attempt(ctx: SidecarContext, params: SubmitAttemptInput) -> dict[str,
     return submit_attempt_on(ctx, params, entry_surface=practice_surface(ctx.request_origin))
 
 
+#: A held item's answer when its grader cannot answer now: kept in its draft, sent again later (never self-graded).
+GRADING_UNAVAILABLE_HELD = "grading_unavailable_held"
+
+
+def _refuse_held_self_grade(repository: Any, item_id: str, self_grade: Any) -> str | None:
+    """The kind of hold an assessment has on the item (``exam_material.held_items``), or None; a self-grade of a held
+    item is refused: it shows the key before the answer is recorded, and a held item is graded only."""
+
+    from learnloop.content.sources.exam_material import held_item
+
+    hold = held_item(repository, item_id)
+    if hold is not None and self_grade is not None:
+        raise SidecarError(ASSESSMENT_HELD, "This answer is graded for you, so there is nothing to grade yourself.")
+    return hold
+
+
+def _grading_provider(ctx: SidecarContext, vault: Any, hold: str | None, self_grade: Any) -> tuple[Any, Any, Any]:
+    """The grading provider. A held item's answer while its grader cannot answer is refused instead of falling back to
+    a self-grade: as an exam answer waits for its grader, it stays in its draft, nothing is recorded, and the learner
+    sends it again."""
+
+    provider_name, runtime, client = ready_grading_provider(vault, override=ctx.grading_provider_override)
+    if hold is not None and self_grade is None and not (runtime.ready and client is not None):
+        raise _grading_unavailable(hold)
+    return provider_name, runtime, client
+
+
+def _grading_unavailable(hold: str | None) -> SidecarError:
+    """The refusal when grading cannot answer: a self-grade for an ordinary item, the answer kept for a held one."""
+
+    if hold is not None:
+        return SidecarError(GRADING_UNAVAILABLE_HELD, HELD_GRADING_UNAVAILABLE, retryable=True)
+    return SidecarError("grading_fallback_required", "AI grading is unavailable. Grade your answer to continue.",
+                        retryable=True)
+
+
 def _refuse_phone_probe_answer(ctx: SidecarContext, probe_presentation_id: str | None) -> None:
     """Mobile v2 V3 (D3): a phone answers a probe's presentation only with ``phone_probes`` on and the vault at the
     successor's tag. Otherwise it never names one (V2, M2a's G10 by construction): refused as the host refuses it.
@@ -1450,6 +1490,7 @@ def submit_attempt_on(
     # before a handoff completes normally.
     require_owned_session(ctx, repository, params.session_id)
     item = _require_active_item(vault, params.practice_item_id)
+    assessment_hold = _refuse_held_self_grade(repository, item.id, params.self_grade)
     before = _latent_snapshot(vault, repository, params.practice_item_id)
     held = _held_read(repository, item)
     client_hints, attempt_type = _held_assistance(repository, item, params.hints_used, params.attempt_type,
@@ -1530,16 +1571,11 @@ def submit_attempt_on(
             ctx, vault, repository, draft, params.session_id, before, hint_submitted_at=hint_submitted_at
         )
     self_grade = _self_grade(params.self_grade)
-    provider_name, runtime, client = ready_grading_provider(vault, override=ctx.grading_provider_override)
-    unavailable_label = "AI grading"
+    provider_name, runtime, client = _grading_provider(ctx, vault, assessment_hold, self_grade)
     try:
         if self_grade is None:
             if not runtime.ready or client is None:
-                raise SidecarError(
-                    "grading_fallback_required",
-                    f"{unavailable_label} is unavailable. Grade your answer to continue.",
-                    retryable=True,
-                )
+                raise _grading_unavailable(assessment_hold)
             if provider_name not in CODEX_PROVIDER_NAMES:
                 result = complete_attempt_with_ai_required(
                     vault,
@@ -1578,11 +1614,8 @@ def submit_attempt_on(
     except SidecarError:
         raise
     except (CodexUnavailable, TimeoutError):
-        raise SidecarError(
-            "grading_fallback_required",
-            f"{unavailable_label} is unavailable. Grade your answer to continue.",
-            retryable=True,
-        )
+        # The grader went away mid-call: as before the call, a held answer never falls back to a self-grade.
+        raise _grading_unavailable(assessment_hold)
     except (AttemptValidationError, ValueError) as exc:
         raise SidecarError("validation_error", str(exc)) from exc
     except sqlite3.IntegrityError:

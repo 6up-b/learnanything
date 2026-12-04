@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_ledger.py](../../../../../../src/learnloop/attempts/reveal_ledger.py) |
-| Source lines | 668 |
+| Source lines | 672 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,15 +62,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `record_reveal(repository: Repository, *, practice_item_id: str, source_kind: str, amount: float, learning_object_id: str | None=None, remediation_episode_id: str | None=None, basis: str | None=None, question_event_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 172) — Append one reveal.
 - `record_reveal_strict(repository: Repository, *, practice_item_id: str, source_kind: str, amount: float, learning_object_id: str | None=None, remediation_episode_id: str | None=None, basis: str | None=None, question_event_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 206) — :func:`record_reveal` for a caller whose action must not stand without its reveal: a failed write raises (inside the caller's transaction, so the action rolls back with it).
 - `class ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 242) — Whether a learner production counts as INDEPENDENT evidence.
-- `production_admissibility(repository: Repository, *, practice_item_id: str | None, learning_object_id: str | None=None, produced_at: str | None, since: str | None=None, strict: bool=False, production_id: str | None=None, clock: Clock | None=None, read_at: str | None=None, excluding_attempt_id: str | None=None) -> ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 258) — Admit a learner production unless a reveal preceded it in its window.
-- `repair_display_amounts(repair_suggestions: Sequence[Mapping[str, Any]] | None) -> list[tuple[str, float]]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 373) — (repair id, declared reveal budget) for suggestions that reveal anything.
-- `record_repair_display_reveals(repository: Repository, *, attempt_id: str, practice_item_id: str | None, learning_object_id: str | None=None, repair_suggestions: Sequence[Mapping[str, Any]] | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 397) — Debit the ledger for repair suggestions shown on a feedback screen.
-- `record_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, learning_object_id: str | None=None, basis: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 437) — Debit the ledger for the full expected answer shown after an attempt.
-- `class DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 482) — A routine display row the ledger holds: its id, its stamp (ledger format), and whether it was already there (a retry of the same display).
-- `class DisplayNotRecorded(Exception)` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 491) — The display row could not be written: the screen must not show the answer on its strength, and retries under the same display id.
-- `record_feedback_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, display_id: str, learning_object_id: str | None=None, surface: str='desktop', clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 542) — Record one display of the full answer on a feedback screen.
-- `record_self_grade_disclosure_display(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, display_id: str, learning_object_id: str | None=None, clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 576) — Record one display of the key on a pending plain self-grade (round 3 F1).
-- `record_self_grade_disclosure_reveal(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, learning_object_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 607) — Debit the ledger for the full answer a plain self-grade showed.
+- `production_admissibility(repository: Repository, *, practice_item_id: str | None, learning_object_id: str | None=None, produced_at: str | None, since: str | None=None, strict: bool=False, production_id: str | None=None, clock: Clock | None=None, read_at: str | None=None, excluding_attempt_id: str | None=None, exempt: Callable[[Mapping[str, Any]], bool] | None=None) -> ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 258) — Admit a learner production unless a reveal preceded it in its window.
+- `repair_display_amounts(repair_suggestions: Sequence[Mapping[str, Any]] | None) -> list[tuple[str, float]]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 377) — (repair id, declared reveal budget) for suggestions that reveal anything.
+- `record_repair_display_reveals(repository: Repository, *, attempt_id: str, practice_item_id: str | None, learning_object_id: str | None=None, repair_suggestions: Sequence[Mapping[str, Any]] | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 401) — Debit the ledger for repair suggestions shown on a feedback screen.
+- `record_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, learning_object_id: str | None=None, basis: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 441) — Debit the ledger for the full expected answer shown after an attempt.
+- `class DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 486) — A routine display row the ledger holds: its id, its stamp (ledger format), and whether it was already there (a retry of the same display).
+- `class DisplayNotRecorded(Exception)` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 495) — The display row could not be written: the screen must not show the answer on its strength, and retries under the same display id.
+- `record_feedback_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, display_id: str, learning_object_id: str | None=None, surface: str='desktop', clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 546) — Record one display of the full answer on a feedback screen.
+- `record_self_grade_disclosure_display(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, display_id: str, learning_object_id: str | None=None, clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 580) — Record one display of the key on a pending plain self-grade (round 3 F1).
+- `record_self_grade_disclosure_reveal(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, learning_object_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 611) — Debit the ledger for the full answer a plain self-grade showed.
 
 ### Module constants
 
@@ -87,14 +87,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_lapsed_routine_display(row: Mapping[str, Any], cutoff: str | None) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 142) — A routine row whose coverage no longer reaches the read (the one convention, ``reveal_coverage``: covered when stamped at or after ``cutoff``, inclusive).
-- `_production_trace(repository: Repository, production_id: str | None, practice_item_id: str | None) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 363) — (retry key, trace) of the attempt ``production_id`` names on this item, the identity its own disclosure rows must match exactly; (None, None) without an id: no exemption (``serve_eligibility.attempt_submission``).
-- `_record_routine_display(repository: Repository, *, basis: str, practice_item_id: str, learning_object_id: str | None, attempt_id: str | None, clock: Clock | None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 496) — Write one routine display row, or find it already written; raise :class:`DisplayNotRecorded` on any failure (round 3 F1).
+- `_production_trace(repository: Repository, production_id: str | None, practice_item_id: str | None) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 367) — (retry key, trace) of the attempt ``production_id`` names on this item, the identity its own disclosure rows must match exactly; (None, None) without an id: no exemption (``serve_eligibility.attempt_submission``).
+- `_record_routine_display(repository: Repository, *, basis: str, practice_item_id: str, learning_object_id: str | None, attempt_id: str | None, clock: Clock | None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 500) — Write one routine display row, or find it already written; raise :class:`DisplayNotRecorded` on any failure (round 3 F1).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `production_admissibility`; statically calls `production_admissibility`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `production_admissibility`; statically calls `production_admissibility`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `ProductionAdmissibility`, `production_admissibility`; statically calls `ProductionAdmissibility`, `production_admissibility`
 - [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] — imports `record_repair_display_reveals`; statically calls `record_repair_display_reveals`
@@ -136,13 +137,15 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]], [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]], [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] and 12 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]], [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] and 13 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_assumed_known.py](../../../../../../tests/test_assumed_known.py) — direct import
   - `test_a_post_reveal_answer_cannot_pass_the_check`
   - `test_a_post_reveal_answer_never_counts_toward_fast_track`
@@ -183,6 +186,19 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f2_an_answer_after_teaching_on_its_topic_is_instructional_and_no_cold_outcome`
 - [tests/test_teacher_te5_review_recovery.py](../../../../../../tests/test_teacher_te5_review_recovery.py) — direct import
   - `test_a_teacher_turn_returned_before_a_crash_is_not_bought_again`
+- [tests/test_teacher_te6_coldness.py](../../../../../../tests/test_teacher_te6_coldness.py) — direct import
+  - `test_the_committing_lessons_own_display_is_the_screens_not_an_exposure`
+- [tests/test_teacher_te6_content_access.py](../../../../../../tests/test_teacher_te6_content_access.py) — direct import
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_an_exposure_since_it_was_ready_withdraws_it_unserved`
+- [tests/test_teacher_te6_lifecycle.py](../../../../../../tests/test_teacher_te6_lifecycle.py) — direct import
+  - `test_an_exposure_is_recorded_by_the_worker_and_delivery_stops_counting_it_pending`
+- [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
+  - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
+  - `test_a_recorded_exposure_holds_in_the_answers_transaction`
+  - `test_exposure_while_the_lesson_is_open_is_cumulative_over_the_window`
+  - `test_one_small_reveal_while_the_lesson_is_open_does_not_expose_it`
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_f1_a_production_after_the_cold_delay_is_independent_again`
   - `test_f1_a_review_after_the_cold_delay_is_recorded_unprimed_a_retry_before_it_primed`

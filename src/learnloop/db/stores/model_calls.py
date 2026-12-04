@@ -35,7 +35,8 @@ def finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, o
         f"UPDATE model_call_receipts SET {','.join(f'{field}=?' for field in _FINISH_FIELDS)} WHERE id=? AND status='started' AND owner_kind=? AND owner_id=? RETURNING purpose",
         (*(event.get(field) for field in _FINISH_FIELDS), event["id"], owner_kind, owner_id),
     ).fetchone()
-    if finished and event.get("receipt_checkpoint") and event.get("status") == "completed":
+    if (finished and event.get("receipt_checkpoint") and event.get("status") == "completed"
+            and event.get("output_text") is not None):
         key, tokens = event["receipt_checkpoint"]
         result = json.loads(event["output_text"])
         # A crash after this receipt commits must leave the validated answer available to resume.

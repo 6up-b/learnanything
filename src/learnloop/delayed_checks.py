@@ -69,7 +69,9 @@ def candidates(vault: Any, repository: Any, learning_object_id: str, *, exclude:
     from learnloop.followup_serve.identity import generated_probe_ids
     from learnloop.vault.lifecycle import practice_item_serving_block
 
-    # FG1 §4.2 (teacher TE2): a generated single-use probe, a lesson's included, is never a delayed check.
+    # FG1 §4.2 (teacher TE2): a generated single-use question is never a vault candidate here: a lesson's probe, a
+    # follow-up's, and (teacher TE6) a lesson's generated delayed check, which is its own check's only (its commitment
+    # names it; teacher.delayed_generated) and is never picked for another check after it is answered or withdrawn.
     excluded = set(exclude) | set(generated_probe_ids(repository))
     out = []
     for item in sorted(vault.practice_items.values(), key=lambda value: value.id):

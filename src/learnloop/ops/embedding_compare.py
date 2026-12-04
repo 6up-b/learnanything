@@ -48,6 +48,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
+from learnloop.content.sources.exam_material import held_items
 from learnloop.ai.errors import AIInterrupted, AIProviderUnavailable
 from learnloop.ai.execution import content_key
 from learnloop.ai.spend import SpendCaps, SpendEstimate, SpendLimitExceeded
@@ -585,9 +586,11 @@ class ValidAlternativeSuite:
 
     def load(self, vault: LoadedVault, request: CompareRequest) -> VAData:
         wanted = set(request.family_ids)
+        # Every item's key goes to the writer, the verifier and the grader: never one an assessment holds.
+        held = held_items(Repository.attach(VaultPaths(vault.root, vault.config).sqlite_path, read_only=True))
         items = []
         for item_id, item in sorted(vault.practice_items.items()):
-            if not item.family_id or item.status == "retired":
+            if not item.family_id or item.status == "retired" or item_id in held:
                 continue
             if wanted and item.family_id not in wanted:
                 continue

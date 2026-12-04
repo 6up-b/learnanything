@@ -148,6 +148,7 @@ Indexes and uniqueness:
 - `tests/assumed_known_helpers.py`
 - `tests/ro1_interval_factor_helpers.py`
 - `tests/route_rules_in_grader_helpers.py`
+- `tests/teacher_te6_helpers.py`
 - `tests/test_ad2_model.py`
 - `tests/test_ad3_reading.py`
 - `tests/test_ad3_subject_view.py`
@@ -163,7 +164,6 @@ Indexes and uniqueness:
 - `tests/test_daily_loop_reader_retire.py`
 - `tests/test_debug_advance.py`
 - `tests/test_deferred_regrade.py`
-- `tests/test_demonstrated_needs_certification_not_a_number.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

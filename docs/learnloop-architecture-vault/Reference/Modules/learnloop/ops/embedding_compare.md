@@ -47,62 +47,62 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py) |
-| Source lines | 905 |
+| Source lines | 908 |
 | Owning package | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `va_trace_bytes(vault: LoadedVault) -> int` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 82) — A trace in the grading prompt is bounded by the writer's output (bytes upper-bound tokens).
-- `class CompareRequest` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 92)
-- `tier_routes(vault: LoadedVault, tier: str | None) -> list[str] | None` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 115)
-- `class CompareContext` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 126)
-  - `__init__(self, vault: LoadedVault, caller: PFCaller, *, clients: Mapping[str, Any] | None, embedding_clients: Mapping[str, Any] | None, embedding_price: float | None, output_dir: Path, tier: str | None=None) -> None` (line 127; internal)
-  - `role(self, name: str) -> list[RoleClient]` (line 141; public)
-  - `embedder(self, model: str, dims: int) -> Any` (line 147; public)
-  - `price_for(self, model: str) -> float | None` (line 156; public)
-  - `embedding_config(self, model: str) -> dict[str, Any]` (line 159; public) — What besides model, width and prefix identifies the vectors (cache key).
-  - `vectors(self, model: str, texts: list[str], *, dims: int, task_prefix: str='similarity') -> dict[str, np.ndarray]` (line 169; public) — Unit vectors of width ``dims`` by text, embedding only uncached texts.
-- `class VectorCache` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 212) — Content-addressed float32 unit vectors in the output directory, not the vault.
-  - `__init__(self, root: Path, model: str, task_prefix: str, *, dims: int, config: Mapping[str, Any] | None=None) -> None` (line 219; internal)
-  - `key(text: str) -> str` (line 239; public)
-  - `get(self, text: str) -> np.ndarray | None` (line 242; public)
-  - `put_many(self, texts: list[str], vectors: list[list[float]]) -> None` (line 246; public)
-- `roc_auc(scores: list[float], labels: list[bool]) -> float | None` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 268)
-- `blocking_cutoff(scores: list[float], labels: list[bool], target_recall: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 277) — The highest cutoff whose recall on positives reaches the target (R4).
-- `binary_metrics(predictions: list[bool | None], labels: list[bool]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 292) — Confusion counts and rates; a ``None`` prediction is an abstention.
-- `judge_prediction(verdict: str) -> bool | None` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 315) — A freshness verdict as a duplicate prediction; no verdict is an abstention (``None``).
-- `centered_cosines(pairs: list[tuple[np.ndarray, np.ndarray]], dims: int) -> list[float]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 322) — Mean-centered cosine on MRL-truncated vectors, as retrieval scores them.
-- `class CompareSuite(Protocol)` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 343)
-  - `load(self, vault: LoadedVault, request: CompareRequest) -> Any` (line 347; public)
-  - `plan(self, vault: LoadedVault, data: Any, request: CompareRequest) -> dict[str, Any]` (line 349; public)
-  - `run(self, data: Any, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 351; public)
-- `class B2Case` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 369)
-- `class B2Data` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 379)
-- `b2_case_identity(revision: str, case: B2Case) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 392) — A tier- and model-independent identity for one labelled pair.
-- `class B2Suite` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 403)
-  - `load(self, vault: LoadedVault, request: CompareRequest) -> B2Data` (line 408; public)
-  - `_skeleton_texts(self, data: B2Data) -> list[str]` (line 441; internal)
-  - `plan(self, vault: LoadedVault, data: B2Data, request: CompareRequest) -> dict[str, Any]` (line 445; public)
-  - `run(self, data: B2Data, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 470; public)
-- `class VAItem` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 568)
-- `class VAData` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 576)
-- `class ValidAlternativeSuite` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 581)
-  - `load(self, vault: LoadedVault, request: CompareRequest) -> VAData` (line 586; public)
-  - `plan(self, vault: LoadedVault, data: VAData, request: CompareRequest) -> dict[str, Any]` (line 597; public) — Calls and input-plus-output tokens per role, from the actual prompts (no request).
-  - `run(self, data: VAData, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 621; public)
-- `run_compare(vault: LoadedVault, *, request: CompareRequest, caps: SpendCaps, price_per_million: float | None=None, embedding_price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, clients: Mapping[str, Any] | None=None, embedding_clients: Mapping[str, Any] | None=None, input_price_per_million: float | None=None, output_price_per_million: float | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 699) — Plan (or run) one registered suite and write an aggregate report.
-- `spend_lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 828) — The bill first, then cap accounting (owner batch 2: in the owner's B1 run "charged" overstated the provider's bill about 17x).
+- `va_trace_bytes(vault: LoadedVault) -> int` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 83) — A trace in the grading prompt is bounded by the writer's output (bytes upper-bound tokens).
+- `class CompareRequest` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 93)
+- `tier_routes(vault: LoadedVault, tier: str | None) -> list[str] | None` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 116)
+- `class CompareContext` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 127)
+  - `__init__(self, vault: LoadedVault, caller: PFCaller, *, clients: Mapping[str, Any] | None, embedding_clients: Mapping[str, Any] | None, embedding_price: float | None, output_dir: Path, tier: str | None=None) -> None` (line 128; internal)
+  - `role(self, name: str) -> list[RoleClient]` (line 142; public)
+  - `embedder(self, model: str, dims: int) -> Any` (line 148; public)
+  - `price_for(self, model: str) -> float | None` (line 157; public)
+  - `embedding_config(self, model: str) -> dict[str, Any]` (line 160; public) — What besides model, width and prefix identifies the vectors (cache key).
+  - `vectors(self, model: str, texts: list[str], *, dims: int, task_prefix: str='similarity') -> dict[str, np.ndarray]` (line 170; public) — Unit vectors of width ``dims`` by text, embedding only uncached texts.
+- `class VectorCache` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 213) — Content-addressed float32 unit vectors in the output directory, not the vault.
+  - `__init__(self, root: Path, model: str, task_prefix: str, *, dims: int, config: Mapping[str, Any] | None=None) -> None` (line 220; internal)
+  - `key(text: str) -> str` (line 240; public)
+  - `get(self, text: str) -> np.ndarray | None` (line 243; public)
+  - `put_many(self, texts: list[str], vectors: list[list[float]]) -> None` (line 247; public)
+- `roc_auc(scores: list[float], labels: list[bool]) -> float | None` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 269)
+- `blocking_cutoff(scores: list[float], labels: list[bool], target_recall: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 278) — The highest cutoff whose recall on positives reaches the target (R4).
+- `binary_metrics(predictions: list[bool | None], labels: list[bool]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 293) — Confusion counts and rates; a ``None`` prediction is an abstention.
+- `judge_prediction(verdict: str) -> bool | None` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 316) — A freshness verdict as a duplicate prediction; no verdict is an abstention (``None``).
+- `centered_cosines(pairs: list[tuple[np.ndarray, np.ndarray]], dims: int) -> list[float]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 323) — Mean-centered cosine on MRL-truncated vectors, as retrieval scores them.
+- `class CompareSuite(Protocol)` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 344)
+  - `load(self, vault: LoadedVault, request: CompareRequest) -> Any` (line 348; public)
+  - `plan(self, vault: LoadedVault, data: Any, request: CompareRequest) -> dict[str, Any]` (line 350; public)
+  - `run(self, data: Any, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 352; public)
+- `class B2Case` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 370)
+- `class B2Data` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 380)
+- `b2_case_identity(revision: str, case: B2Case) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 393) — A tier- and model-independent identity for one labelled pair.
+- `class B2Suite` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 404)
+  - `load(self, vault: LoadedVault, request: CompareRequest) -> B2Data` (line 409; public)
+  - `_skeleton_texts(self, data: B2Data) -> list[str]` (line 442; internal)
+  - `plan(self, vault: LoadedVault, data: B2Data, request: CompareRequest) -> dict[str, Any]` (line 446; public)
+  - `run(self, data: B2Data, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 471; public)
+- `class VAItem` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 569)
+- `class VAData` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 577)
+- `class ValidAlternativeSuite` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 582)
+  - `load(self, vault: LoadedVault, request: CompareRequest) -> VAData` (line 587; public)
+  - `plan(self, vault: LoadedVault, data: VAData, request: CompareRequest) -> dict[str, Any]` (line 600; public) — Calls and input-plus-output tokens per role, from the actual prompts (no request).
+  - `run(self, data: VAData, request: CompareRequest, ctx: CompareContext) -> dict[str, Any]` (line 624; public)
+- `run_compare(vault: LoadedVault, *, request: CompareRequest, caps: SpendCaps, price_per_million: float | None=None, embedding_price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, clients: Mapping[str, Any] | None=None, embedding_clients: Mapping[str, Any] | None=None, input_price_per_million: float | None=None, output_price_per_million: float | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 702) — Plan (or run) one registered suite and write an aggregate report.
+- `spend_lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 831) — The bill first, then cap accounting (owner batch 2: in the owner's B1 run "charged" overstated the provider's bill about 17x).
 
 ### Module constants
 
-- `HARNESS_VERSION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 74)
-- `DEFAULT_TARGET_RECALL` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 75)
-- `EMBED_BATCH` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 76)
-- `EMBEDDING_PRICES_PER_MILLION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 86)
-- `B2_CASE_IDENTITY_VERSION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 389)
-- `SUITES` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 696)
+- `HARNESS_VERSION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 75)
+- `DEFAULT_TARGET_RECALL` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 76)
+- `EMBED_BATCH` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 77)
+- `EMBEDDING_PRICES_PER_MILLION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 87)
+- `B2_CASE_IDENTITY_VERSION` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 390)
+- `SUITES` ([src/learnloop/ops/embedding_compare.py](../../../../../../src/learnloop/ops/embedding_compare.py), line 699)
 
 ### Explicit exports
 
@@ -128,11 +128,11 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_embedding_client(vault: LoadedVault, model: str, dims: int) -> Any` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 197)
-- `_read_manifest(directory: Path) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 354)
-- `_count(values) -> dict[str, int]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 560)
-- `_usd(value: Any) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 824)
-- `_markdown(report: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 866)
+- `_embedding_client(vault: LoadedVault, model: str, dims: int) -> Any` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 198)
+- `_read_manifest(directory: Path) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 355)
+- `_count(values) -> dict[str, int]` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 561)
+- `_usd(value: Any) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 827)
+- `_markdown(report: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/embedding_compare.py), line 869)
 
 ## Who imports or calls it
 
@@ -157,6 +157,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/config/retired|learnloop.config.retired]] — imports `identity_dump`; calls `identity_dump`
 - [[Reference/Modules/learnloop/content/authoring/pf_contracts|learnloop.content.authoring.pf_contracts]] — imports `module`; calls `equivalence_prompt`, `freshness_prompt`, `skeleton_prompt`, `valid_alternative_prompt`
 - [[Reference/Modules/learnloop/content/authoring/pf_sandbox|learnloop.content.authoring.pf_sandbox]] — imports `equivalence_confirmations`, `run_equivalence_checks`, `sandbox_available`; calls `equivalence_confirmations`, `run_equivalence_checks`, `sandbox_available`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/ops/pf_calls|learnloop.ops.pf_calls]] — imports `PFCaller`, `PFUnavailable`, `ROLE_TASKS`, `RoleClient`, `estimate_tokens`, `planned_role_clients`, `pricing_basis`, `resolve_role_clients`, `validate_pricing`; calls `PFCaller`, `PFUnavailable`, `estimate_tokens`, `planned_role_clients`, `pricing_basis`, `resolve_role_clients`, `validate_pricing`
@@ -183,6 +184,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/recurrence_benchmarks_helpers.py](../../../../../../tests/recurrence_benchmarks_helpers.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_the_pfc_report_and_the_valid_alternative_suite_never_take_a_held_item`
 - [tests/test_embedding_compare.py](../../../../../../tests/test_embedding_compare.py) — direct import
   - `test_a_larger_dimension_sweep_never_reuses_narrower_cached_vectors`
   - `test_b2_dry_run_sends_nothing_and_writes_nothing`

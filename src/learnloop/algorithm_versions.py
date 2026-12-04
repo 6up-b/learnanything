@@ -1098,12 +1098,18 @@ WB3_ALGORITHM_VERSION = "mvp-0.78"
 # as the observation that revision would have made. One constant: renumbering the tag is this line.
 # Built on mvp-0.77 under its reserved name while mvp-0.78 landed first; the successor of mvp-0.78.
 REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
+# Teacher v2 TE6 (docs/reviews/algorithm-mvp-0.80.md): a lesson's delayed retention check may be a generated question,
+# drawn against a vault item where one exists, reserved for its check from admission to serve or expiry; the
+# lesson-weight fit learns a difficulty offset for generated checks. The successor of mvp-0.79. One constant:
+# renumbering the tag is this line.
+DELAYED_GENERATED_ALGORITHM_VERSION = "mvp-0.80"
 # "Not right now" lets go of the question (docs/reviews/algorithm-<this tag>.md): serving withholds a deferred item for
 # its backoff (the routine gate and the follow-up door, so exploration and the randomized check draw over the support
 # without it), a deferral in a session skips the question in today's open plan, and a deferral that would outlast an
 # open check's window ends that check with its typed disposition. Below it a deferral writes its row and nothing else
 # reads it but the Ignition card, as before. One constant: renumbering the tag is this line.
-NOT_RIGHT_NOW_ALGORITHM_VERSION = "mvp-0.80"
+# Built as mvp-0.80 while TE6 landed first; the successor of mvp-0.80.
+NOT_RIGHT_NOW_ALGORITHM_VERSION = "mvp-0.81"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1182,6 +1188,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
     REVISED_PROBE_READING_ALGORITHM_VERSION,
+    DELAYED_GENERATED_ALGORITHM_VERSION,
     NOT_RIGHT_NOW_ALGORITHM_VERSION,
 )
 
@@ -1444,6 +1451,16 @@ def cutoff_reads_the_view(algorithm_version: str | None) -> bool:
 
 
 PROBE_ROUTER_FIXES_VERSIONS = successors_from(PROBE_ROUTER_FIXES_ALGORITHM_VERSION)
+DELAYED_GENERATED_VERSIONS = successors_from(DELAYED_GENERATED_ALGORITHM_VERSION)
+
+
+def delayed_generated_on(algorithm_version: str | None) -> bool:
+    """Teacher TE6 (mvp-0.80): a landed node's retention check is drawn between a vault item and a generated question
+    (generated when no vault item exists), the generated one reserved for its check until served or expired, and the
+    lesson-weight fit reads a generated check's outcome with a learned difficulty offset. Below it mvp-0.79's exactly.
+    Takes the vault's tag."""
+
+    return algorithm_version in DELAYED_GENERATED_VERSIONS
 
 
 def probe_router_fixes_on(algorithm_version: str | None) -> bool:

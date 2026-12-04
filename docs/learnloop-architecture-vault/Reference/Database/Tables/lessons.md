@@ -47,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -95,6 +95,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/attempts/delayed_check_exposure.py`
 - `src/learnloop/cli/router.py`
 - `src/learnloop/daily_plan/lesson_offer.py`
 - `src/learnloop/db/stores/lessons.py`
@@ -126,6 +127,7 @@ None found by exact static reference scan.
 
 - `tests/check_credit_report_helpers.py`
 - `tests/conftest.py`
+- `tests/protection_matrix_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te1_migration_helpers.py`
 - `tests/teacher_te2_probes_helpers.py`
@@ -143,7 +145,6 @@ None found by exact static reference scan.
 - `tests/test_followups_batch6_router_report.py`
 - `tests/test_ih2_lessons_compete.py`
 - `tests/test_ih3_learner_preferences.py`
-- `tests/test_ih7_lesson_sources_follow_diagnosis.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

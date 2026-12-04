@@ -200,9 +200,9 @@ Indexes and uniqueness:
 - `tests/test_ad3_relatedness.py`
 - `tests/test_ad_protected_readings.py`
 - `tests/test_ad_protected_tables.py`
+- `tests/test_assessment_hold.py`
 - `tests/test_batch3_landing.py`
 - `tests/test_capture_desktop.py`
-- `tests/test_capture_route_recovery.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -165,9 +165,11 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
     (``content.sources.exam_material``: exam members and units, held-out
     units, the unreleased exam pools, and items whose own source is any of
     them, by ``item_exam_status``: the canonical exercise and every
-    provenance form, block locators and namespaced span ids included), live
-    assessment reservations, items an open cold check or a repair's cold
-    retry holds, and diagnostic probes. Any predicate that fails, or
+    provenance form, block locators and namespaced span ids included), items
+    held for an assessment (``exam_material.held_items``: an exam item, or a
+    lesson's delayed check until it is answered), live assessment
+    reservations, items an open cold check or a repair's cold retry holds,
+    and diagnostic probes. Any predicate that fails, or
     protection metadata that cannot be trusted (:func:`protection_issues`),
     makes the whole set unavailable (fail closed)."""
 
@@ -179,7 +181,8 @@ def withheld_items(vault: Any, repository: Any) -> Withheld:
     try:
         from learnloop.content.sources import exam_material as EM
 
-        reserved = frozenset(str(item_id) for item_id in repository.reserved_exam_pool_item_ids())
+        # Held for an assessment: an exam item, or a lesson's delayed check until it is answered (one class).
+        reserved = frozenset(EM.held_items(repository))
         for item_id in reserved:
             reasons.setdefault(item_id, WITHHELD_EXAM)
         for item_id in EM.held_out_items(vault, repository):

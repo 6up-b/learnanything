@@ -109,6 +109,10 @@ class ServingExclusions:
     #: Items the learner put off with "Not right now", inside their backoff and not attempted since. Empty below
     #: ``NOT_RIGHT_NOW_ALGORITHM_VERSION``.
     learner_deferred_item_ids: frozenset[str] = frozenset()
+    #: Teacher TE6: the generated delayed checks whose own Check once may serve them now (ready, on or after their
+    #: date, unanswered, not exposed). They stay in the reserved set for every other selector; only a request for
+    #: them (their check) passes the reservation (:func:`admission_reason`).
+    lesson_delayed_due_ids: frozenset[str] = frozenset()
 
     @property
     def item_ids(self) -> frozenset[str]:
@@ -151,6 +155,7 @@ def routine_serving_exclusions(vault: Any, repository: Repository, *, now: datet
         generated_probe_closed_ids=closed,
         generated_probe_reserved_ids=reserved,
         generated_probe_ids=all_generated_probe_ids(repository),
+        lesson_delayed_due_ids=_lesson_delayed_due(repository, now),
         staged_owned_item_ids=frozenset(controller_ownership.staged_owned_practice_item_ids(vault, repository)),
         held_out_item_ids=held_out_items(vault, repository) if held_out_selection_active(vault) else frozenset(),
         cold_check_reserved_item_ids=frozenset(cold_reserved),
@@ -216,7 +221,20 @@ def hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingEx
     return kept
 
 
-def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
+def _lesson_delayed_due(repository: Repository, now: datetime) -> frozenset[str]:
+    """Teacher TE6's due generated checks (``scheduling.lesson_delayed.due_items``), read at the caller's instant."""
+
+    from learnloop.followup_serve.identity import LESSON_DELAYED_SOURCE, ids_of_source
+
+    if not ids_of_source(repository, LESSON_DELAYED_SOURCE):
+        return frozenset()
+    from learnloop.scheduling.lesson_delayed import due_items
+
+    return due_items(repository, now=_iso(now))
+
+
+def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions, *,
+                            own_check: bool = False) -> str | None:
     """Why routine serving never offers ``item`` now, or None.
 
     The checks ``serve_due_queue`` runs first for every item, in its order and
@@ -224,13 +242,16 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     inactive state, an exam reservation, held-out material, a pending-variant
     hold, staged ownership, a dialogue-turn instance, an administered
     diagnostic probe, a stimulus the practice surface cannot render, no
-    learning object, and a put-away LO or adopted reference card."""
+    learning object, and a put-away LO or adopted reference card.
+
+    ``own_check``: the item is a due generated delayed check asked for by its own Check once (teacher TE6). Its
+    question stays parked (inactive) and reserved for everything else, so only those two gates let it through."""
 
     item_id = item.id
     # Learner-retired items are never served, independent of sync ordering.
     if item.status != "active":
         return "retired"
-    if state is not None and not state.active:
+    if state is not None and not state.active and not own_check:
         return "inactive_state"
     if item_id in exclusions.reserved_exam_item_ids:
         return "reserved_exam"
@@ -252,7 +273,7 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     # FG1 §4.2: single use, by one durable identity, before any mode or attempt rule.
     if item_id in exclusions.generated_probe_closed_ids:
         return "generated_probe_closed"
-    if item_id in exclusions.generated_probe_reserved_ids:
+    if item_id in exclusions.generated_probe_reserved_ids and not own_check:
         return "generated_probe_reserved"
     # "Not right now": serving it again at once would ignore the learner's answer to this very question.
     if item_id in exclusions.learner_deferred_item_ids:
@@ -279,6 +300,15 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     if not practice_item_servable(vault, item):
         return "lifecycle_put_away"
     return None
+
+
+def reachable_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
+    """The routine gate as the build's reachable set asks it: a due generated delayed check (teacher TE6) passes its
+    reservation and parking here, so it reaches the admission, which serves it only as its own Check once (a
+    request) and refuses it to every routine path."""
+
+    return routine_withhold_reason(vault, item, state, exclusions,
+                                   own_check=item.id in exclusions.lesson_delayed_due_ids)
 
 
 #: The routine gate's reason codes, in the order :func:`routine_withhold_reason` asks.
@@ -371,10 +401,13 @@ def admission_reason(
     device's (last, so every other reason keeps its own code). ``gates``
     None asks the routine gate only (a selector outside the build)."""
 
-    reason = routine_withhold_reason(vault, item, state, exclusions)
+    # Teacher TE6: a due generated delayed check, asked for as a request (its Check once is the only request that
+    # names it: no other selector lists a reserved question), passes its reservation and its parking.
+    own_check = requested and item.id in exclusions.lesson_delayed_due_ids
+    reason = routine_withhold_reason(vault, item, state, exclusions, own_check=own_check)
     if reason is not None:
         return reason
-    if requested and item.id in exclusions.generated_probe_ids:
+    if requested and item.id in exclusions.generated_probe_ids and not own_check:
         # FG1 §4.2: shared admission, so "Check once" and its standing assignments too.
         return "generated_probe_reserved"
     if intent_gate is not None and (reason := intent_gate(item.id)) is not None:

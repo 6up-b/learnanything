@@ -96,6 +96,7 @@ from learnloop.ai.transport import (
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.config.schema import DECIDER_PROFILE_TYPE, DEFAULT_DECIDER_PROVIDER
 from learnloop.db.connection import connect
+from learnloop.content.sources.exam_material import HELD_REFUSALS, held_item, held_items
 from learnloop.db.repositories import Repository
 from learnloop.diagnosis.offline_review.spend import ReviewSpend, RouteInfo
 from learnloop.diagnosis.recurrence.judging import receipt_sink
@@ -492,10 +493,11 @@ def candidate_items(vault: LoadedVault, item_ids: Sequence[str] | None = None) -
     unknown = sorted(wanted - set(vault.practice_items))
     if unknown:
         raise ValueError(f"unknown practice item(s): {', '.join(unknown)}")
+    held = held_items(vault_repository(VaultPaths(vault.root, vault.config)))
     return [
         item for item in sorted(vault.practice_items.values(), key=lambda entry: entry.id)
         if item.status == "active" and item.grading_rubric is not None and item.grading_rubric.criteria
-        and (not wanted or item.id in wanted)
+        and item.id not in held and (not wanted or item.id in wanted)
     ]
 
 
@@ -629,8 +631,18 @@ def _check_coverage(item: PracticeItem, returned: Sequence[str]) -> None:
         )
 
 
+class HeldForAssessment(ValueError):
+    """An item an assessment holds (``exam_material.held_items``): its criteria and key go to no judge or writer."""
+
+
+def _refuse_held(repository: Repository, item: PracticeItem) -> None:
+    kind = held_item(repository, item.id)
+    if kind is not None:
+        raise HeldForAssessment(HELD_REFUSALS[kind])
+
+
 def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: Any, budget: _Budget,
-                 *, only: set[str] | None = None) -> tuple[list[CriterionReading], str]:
+                 *, repository: Repository, only: set[str] | None = None) -> tuple[list[CriterionReading], str]:
     """One structured call: every criterion's phrasing (and the rewrites).
 
     Raises :class:`IncompleteJudgment` unless the reading covers exactly the
@@ -639,6 +651,9 @@ def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: An
     model said.
     """
 
+    # Asked at the dispatch, before admission: the writer's call comes after the Decider's, and a hold may have begun
+    # since the item was selected (a refusal sends and counts nothing).
+    _refuse_held(repository, item)
     prompt = judge_prompt(item, item.grading_rubric, targets)
     budget.register_llm(client)
     with budget.spend.collector.observing():
@@ -668,10 +683,12 @@ def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: An
     return readings, _input_hash({"prompt": prompt})
 
 
-def decider_readings(item: PracticeItem, client: Any, budget: _Budget) -> tuple[list[CriterionReading], str]:
+def decider_readings(item: PracticeItem, client: Any, budget: _Budget, *,
+                     repository: Repository) -> tuple[list[CriterionReading], str]:
     """One Decider request: a choice question per criterion (a required
     method's own criteria are not asked: fact by design)."""
 
+    _refuse_held(repository, item)
     criteria = [criterion for criterion in item.grading_rubric.criteria if criterion.id not in _required_ids(item)]
     state = decider_state(item, item.grading_rubric)
     readings = [
@@ -1109,6 +1126,8 @@ def run_method_phrasing(
     for item in items:
         if cancelled is not None and cancelled():
             break
+        if held_item(repository, item.id) is not None:
+            continue
         targets = method_targets(vault, learning_object_id=item.learning_object_id,
                                  facet_ids=item.evidence_facets, capability=item.capability)
         if route.kind == "heuristic":
@@ -1116,11 +1135,11 @@ def run_method_phrasing(
             continue
         try:
             if route.kind == "llm":
-                item_readings, input_hash = llm_readings(item, targets, route.client, budget)
+                item_readings, input_hash = llm_readings(item, targets, route.client, budget, repository=repository)
                 _ledger(repository, item_readings, judge="llm", judge_model=route.model,
                         prompt_version=JUDGE_PROMPT_VERSION, input_hash=input_hash, now=now)
             else:
-                item_readings, input_hash = decider_readings(item, route.client, budget)
+                item_readings, input_hash = decider_readings(item, route.client, budget, repository=repository)
                 _ledger(repository, item_readings, judge="decider", judge_model=route.model,
                         prompt_version=DECIDER_QUESTION_SET, input_hash=input_hash, now=now)
         except Exception as exc:  # noqa: BLE001 - one item's failure is counted, never a crashed run
@@ -1138,7 +1157,8 @@ def run_method_phrasing(
             # flags with labelled deterministic drafts (review F4).
             try:
                 rewrites, writer_hash = llm_readings(
-                    item, targets, writer, budget, only={reading.criterion_id for reading in flagged_readings},
+                    item, targets, writer, budget, repository=repository,
+                    only={reading.criterion_id for reading in flagged_readings},
                 )
             except Exception as exc:  # noqa: BLE001 - the writer's failure never drops the Decider's flags
                 if type(exc).__name__ in {"SpendCancelled", "AIInterrupted"}:
@@ -1164,6 +1184,10 @@ def run_method_phrasing(
                     reading.fact_phrasing = row.fact_phrasing
                     reading.rewrite = "llm" if row.fact_phrasing else None
         readings.extend(item_readings)
+    held = held_items(repository)
+    items = [item for item in items if item.id not in held]
+    readings = [reading for reading in readings if reading.item_id not in held]
+    report.update(items=len(items), criteria=sum(len(item.grading_rubric.criteria) for item in items))
     capabilities = {item.id: item.capability for item in items}
     for reading in readings:
         reading.capability = capabilities.get(reading.item_id)

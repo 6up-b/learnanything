@@ -44,6 +44,7 @@ from learnloop.algorithm_versions import (
     LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
     OUTCOME_FIXES_ALGORITHM_VERSION,
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
+    DELAYED_GENERATED_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
     REVISED_PROBE_READING_ALGORITHM_VERSION,
     NOT_RIGHT_NOW_ALGORITHM_VERSION,
@@ -340,6 +341,9 @@ UPGRADES: tuple[Link, ...] = (
     # released or replaced is read anew, so the episodes holding one believe otherwise and their stored misconception
     # marginals are persisted again; no raw row is rewritten.
     Link(REVISED_PROBE_READING_ALGORITHM_VERSION, revised_probe_beliefs_then_rebuild),
+    # Teacher TE6: only lessons whose nodes land after the upgrade draw a generated check, and the fit's difficulty
+    # offset reads only a generated check's answer; no stored check, forecast or attempt is reinterpreted.
+    Link(DELAYED_GENERATED_ALGORITHM_VERSION, idempotent_projection),
     # "Not right now" lets go of the question: serving and the open plan read the deferral rows from the upgrade on
     # (a row still inside its backoff at the upgrade holds its item too: the learner's own recent choice); nothing
     # stored is derived from them, so nothing is rebuilt.

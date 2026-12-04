@@ -168,6 +168,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — direct import
 - [tests/reader_ca3_codex_review_helpers.py](../../../../../../tests/reader_ca3_codex_review_helpers.py) — direct import
 - [tests/source_service_fakes.py](../../../../../../tests/source_service_fakes.py) — direct import
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_reviewed_source_readers_refuse_held`
 - [tests/test_compare_contracts.py](../../../../../../tests/test_compare_contracts.py) — direct import
   - `test_a_requested_point_no_book_addresses_is_an_honest_first_answer`
   - `test_coverage_checks_preserve_honest_negative_answers_and_local_filtering`

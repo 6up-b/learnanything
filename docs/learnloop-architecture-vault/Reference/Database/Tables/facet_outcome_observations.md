@@ -109,6 +109,7 @@ None found by exact static reference scan.
 - `tests/test_facet_outcome_view.py`
 - `tests/test_held_grade_composition.py`
 - `tests/test_rebuild_orchestrator.py`
+- `tests/test_teacher_te6_delayed_evidence.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

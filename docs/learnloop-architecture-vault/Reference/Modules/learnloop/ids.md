@@ -320,6 +320,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/assessment_hold_helpers.py](../../../../../tests/assessment_hold_helpers.py) — direct import
 - [tests/capture_desktop_helpers.py](../../../../../tests/capture_desktop_helpers.py) — direct import
 - [tests/epp_repeat_helpers.py](../../../../../tests/epp_repeat_helpers.py) — direct import
 - [tests/figure_build_golden_helpers.py](../../../../../tests/figure_build_golden_helpers.py) — direct import
@@ -334,8 +335,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/probe_robust_cutover_helpers.py](../../../../../tests/probe_robust_cutover_helpers.py) — direct import
 - [tests/reader_tutor_retrieval_helpers.py](../../../../../tests/reader_tutor_retrieval_helpers.py) — direct import
 - [tests/reread_safety_helpers.py](../../../../../tests/reread_safety_helpers.py) — direct import
+- [tests/teacher_te6_helpers.py](../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_the_record_stream_is_monotonic_and_apart_from_the_shared_one`
+- [tests/test_assessment_hold_readers.py](../../../../../tests/test_assessment_hold_readers.py) — direct import
 - [tests/test_capture_desktop.py](../../../../../tests/test_capture_desktop.py) — direct import
   - `test_desktop_photo_preview_rpc_reads_only_the_capture_original`
   - `test_image_capture_kind_matches_desktop_dto`
@@ -385,6 +388,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ulid_moves_to_the_next_millisecond_when_randomness_is_exhausted`
   - `test_ulids_minted_in_one_millisecond_sort_in_creation_order`
   - `test_ulids_stay_ordered_when_the_wall_clock_steps_backwards`
+- [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
+  - `test_a_miss_on_protected_material_adds_nothing`
 - [tests/test_learner_blindness_relax_codex_review.py](../../../../../tests/test_learner_blindness_relax_codex_review.py) — direct import
 - [tests/test_lp_claim_fixes_rereview.py](../../../../../tests/test_lp_claim_fixes_rereview.py) — direct import
   - `test_f7_an_attempt_reserved_before_a_gap_and_graded_after_it_replays_after_it`
@@ -401,6 +406,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_grade_lane.py](../../../../../tests/test_model_grade_lane.py) — direct import
 - [tests/test_notes_linked.py](../../../../../tests/test_notes_linked.py) — direct import
   - `test_r6_review_f2_a_clock_correction_and_restart_never_blocks_later_refreshes`
+- [tests/test_one_instant_per_grade.py](../../../../../tests/test_one_instant_per_grade.py) — direct import
+  - `test_an_ordinary_grade_interleaved_with_a_legacy_finish_replays_where_it_was_applied`
 - [tests/test_p2_leakage_suite.py](../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_pfc_unassessed_readers.py](../../../../../tests/test_pfc_unassessed_readers.py) — direct import
 - [tests/test_probe_audit.py](../../../../../tests/test_probe_audit.py) — direct import
@@ -432,6 +439,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_mid_check_stop_queues_the_blind_answers_diagnosis`
 - [tests/test_teacher_te2_landing_r1.py](../../../../../tests/test_teacher_te2_landing_r1.py) — direct import
   - `test_fg1s_presentation_path_stamps_the_submissions_identity_and_its_regrade_the_replacements`
+- [tests/test_teacher_te6_coldness.py](../../../../../tests/test_teacher_te6_coldness.py) — direct import
+  - `test_an_exposure_between_opening_and_submitting_makes_the_answer_primed_and_the_check_exposed`
+- [tests/test_teacher_te6_content_access.py](../../../../../tests/test_teacher_te6_content_access.py) — direct import
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
+- [tests/test_teacher_te6_delayed_evidence.py](../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
 - [tests/test_voi_merge_composition.py](../../../../../tests/test_voi_merge_composition.py) — direct import
   - `test_the_report_scores_a_project_probe_through_r1s_plan_block`
 - [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import

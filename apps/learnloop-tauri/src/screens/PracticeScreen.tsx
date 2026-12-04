@@ -25,6 +25,8 @@ import { CardControls } from "../components/CardControls";
 import { Waiting } from "../components/Waiting";
 import { WAITING_COPY } from "../copy/waiting";
 import { ItemPresentation } from "../components/ItemPresentation";
+import { HeldNotice } from "../components/HeldNotice";
+import { HELD_GRADING_UNAVAILABLE } from "../copy/heldNotice";
 import { BlockBar, COLOR, Faint, FONT_MONO, modePillColor, TermSelect } from "../components/term";
 import { algoConfig, masteryTone, setAdaptiveHelpStyle, STUCK_PROMPT_TEXT } from "../app/algoConfig";
 import { isTypingTarget } from "../app/keyboard";
@@ -323,10 +325,13 @@ export function PracticeScreen({
   const hintSeenRef = useRef(hintSeen);
   hintSeenRef.current = hintSeen;
   const seeHint = useCallback(() => setHintSeen(true), []);
-  const [fallbackRequired, setFallbackRequired] = useState(!gradingReady);
+  const [fallbackRequested, setFallbackRequired] = useState(!gradingReady);
+  const fallbackRequired = !item?.assessmentHold && fallbackRequested;
+  const [heldGradingUnavailable, setHeldGradingUnavailable] = useState(false);
   // The self-grade panel is only revealed once the learner clicks Submit (and
   // grading actually needs a self-grade), never while they are still answering.
-  const [selfGradeVisible, setSelfGradeVisible] = useState(false);
+  const [selfGradeRequested, setSelfGradeVisible] = useState(false);
+  const selfGradeVisible = !item?.assessmentHold && selfGradeRequested;
   const [selfGrade, setSelfGrade] = useState<SelfGradeInputDto>({
     criterionPoints: {},
     confidence: 3,
@@ -477,6 +482,8 @@ export function PracticeScreen({
   // the server (stored state), so the footer never says less than Submit.
   const [serverRecord, setServerRecord] = useState<HelpRecordDto | null>(null);
   const openAsk = (options?: { proactiveOpen?: boolean }) => {
+    // No tutor on an item an assessment holds (its notice says so; the server refuses it too).
+    if (item?.assessmentHold) return;
     if (panelOn && !options?.proactiveOpen) {
       if (stepsShown.current) {
         // §7.6: Ask about the focused step, under it.
@@ -639,10 +646,15 @@ export function PracticeScreen({
   }), [settleDraftForVaultSwitch]);
 
   useEffect(() => {
+    setFallbackRequired(!gradingReady);
+    if (gradingReady) setSelfGradeVisible(false);
+  }, [gradingReady]);
+
+  useEffect(() => {
     setAnswer(restoredAnswer ?? "");
     setHintsUsed(restoredHints ?? 0);
     setBookLeft(false);
-    setFallbackRequired(!gradingReady);
+    setHeldGradingUnavailable(false);
     // A draft whose full answer was already shown reopens locked to the
     // trace it froze, at the self-grade when it is still needed (F1).
     const frozen = restoredDisclosure
@@ -664,7 +676,7 @@ export function PracticeScreen({
     setWhyLine(frozen?.explanationMd ?? "");
     setStuck(Boolean(restoredStuck));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gradingReady, practiceItemId, restoredAnswer, restoredHints, restoredStuck, restoredDisclosure]);
+  }, [practiceItemId, restoredAnswer, restoredHints, restoredStuck, restoredDisclosure]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1119,10 +1131,17 @@ export function PracticeScreen({
     return score;
   }, [item, selfGrade]);
 
+  // An item an assessment holds (a later check from a lesson, served here as
+  // its own Check once): no help of any kind until it is answered, as on the
+  // exam screen. The server sends no key, rubric or hints for it and refuses
+  // every help request; this card shows no help control and HeldNotice says
+  // why and when help comes back.
+  const assessmentHold = item?.assessmentHold ?? null;
   // A check on your own: a hint would void it (apply_attempt rejects a hinted
   // or primed cold retry), so the plain card offers none and says why.
   const onYourOwnCheck =
-    item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe";
+    item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe" ||
+    assessmentHold !== null;
 
   // Daily-loop DL2: a due "Check once" is a check on your own (Reader §9.3
   // item 10). Help is never blocked: the first press opens the help ladder,
@@ -1141,7 +1160,7 @@ export function PracticeScreen({
   // hint may be taken (never in a diagnostic block or on a cold follow-up,
   // which a hint would void) and not in steps, where this screen has no book
   // (UX §5.1: hidden while the book is hidden).
-  const asPrinted = useAsPrinted(item?.id);
+  const asPrinted = useAsPrinted(assessmentHold ? undefined : item?.id);
   const originalPageOffered = !probeActive && !onYourOwnCheck && !isTeachBack && !intentCheck?.locatorsHidden;
   function openOriginalPage(target: { extractionId: string; spanId: string; outlineSpanIds: string[] }) {
     if (!pageSeen && !bookCounts) firstHint.mark(attemptProgressRef.current);
@@ -1154,7 +1173,7 @@ export function PracticeScreen({
   // Reader CA2 (§15 Q4): a cold follow-up the server serves with the take
   // step (its view carries the ladder header) offers help like any check on
   // your own; without it, the predecessor's "no hints on this one" stands.
-  const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader);
+  const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader) && assessmentHold === null;
   const coldCheck = Boolean(intentCheck?.cold) || onYourOwnCheck;
 
   /** Reader CA2: the practice Ask's target, the attempt's key and the live
@@ -1242,7 +1261,8 @@ export function PracticeScreen({
   }
 
   function revealHint() {
-    if (!practiceReady) return;
+    // A held item's notice already says there is no help (the key does nothing, as the absent button does).
+    if (!practiceReady || assessmentHold) return;
     if (simple && onYourOwnCheck && !coldTakeStep) {
       setRefusal(NO_HINTS_ON_YOUR_OWN);
       return;
@@ -1493,7 +1513,9 @@ export function PracticeScreen({
         return;
       }
       const command = getCommandError(error);
-      if (command?.code === "grading_fallback_required") {
+      if (assessmentHold && (command?.code === "grading_unavailable_held" || command?.code === "grading_fallback_required")) {
+        setHeldGradingUnavailable(true);
+      } else if (command?.code === "grading_fallback_required") {
         setFallbackRequired(true);
         // The grader went away mid-submit: the plain self-grade opens the
         // same way as the first Submit, frozen before any full answer (F1).
@@ -1810,7 +1832,16 @@ export function PracticeScreen({
               the factor) this check verifies would point the learner straight at
               the material the check exists to measure them retrieving unaided.
               What it verifies is said afterwards, in the feedback banner. */}
-          {intentCheck?.banner ? (
+          {assessmentHold ? (
+            // An item an assessment holds: the one no-help line, the exam screen's own (HeldNotice), in place of the
+            // Check once banner, whose "help is still here" does not hold for it.
+            <>
+              <HeldNotice kind={assessmentHold.kind} />
+              {heldGradingUnavailable ? (
+                <p role="status">{HELD_GRADING_UNAVAILABLE}</p>
+              ) : null}
+            </>
+          ) : intentCheck?.banner ? (
             // DL2: the cold banner (Reader §9.3 item 10), provenance-free.
             // Reader CA2 (§7.7): it changes only after a question about the
             // maths; a clarification leaves it as it was.
@@ -1819,7 +1850,7 @@ export function PracticeScreen({
               {askConverted ? ASK_COPY.convertedBanner : figureConverted ? PANEL_FIGURE_COPY.banner : intentCheck.banner}
             </div>
           ) : null}
-          {coldTakeStep ? null : simple && onYourOwnCheck ? (
+          {coldTakeStep || assessmentHold ? null : simple && onYourOwnCheck ? (
             // The quiet line (§7.4, Reader doc U11), provenance-free: naming
             // what it checks would hand over the material it measures.
             <div style={{ ...quietLine, marginTop: 8 }}>
@@ -2349,7 +2380,7 @@ export function PracticeScreen({
               // check on your own offers no hint.
               <div className="form-row" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 {fallbackRequired && selfGradeVisible && !selfGradeDetailsOpen ? null : (
-                  <PrimaryAction hotkey="^↵" onClick={() => void submit()} disabled={submitting || assistPending}>Submit</PrimaryAction>
+                  <PrimaryAction hotkey="^↵" onClick={() => void submit()} disabled={submitting || assistPending}>{heldGradingUnavailable ? "Try again" : "Submit"}</PrimaryAction>
                 )}
                 {ratingTap && !isTeachBack ? (
                   <DifficultyRatingTap sessionId={session.sessionId} value={difficultyRating}
@@ -2363,7 +2394,7 @@ export function PracticeScreen({
                 {!stuck && !selfGradeVisible ? (
                   <QuietAction onClick={pressStuck} disabled={submitting}>I'm stuck</QuietAction>
                 ) : null}
-                {!probeActive && !selfGradeVisible ? (
+                {!probeActive && !selfGradeVisible && !assessmentHold ? (
                   <QuietAction onClick={() => openAsk()} disabled={submitting}>Ask</QuietAction>
                 ) : null}
                 {!selfGradeVisible && !deferReplacesSkip ? (
@@ -2385,7 +2416,7 @@ export function PracticeScreen({
             <div className="form-row" style={{ marginTop: 16 }}>
               <button className="queue-row focused" type="button" onClick={() => void submit()} disabled={submitting || assistPending}>
                 <span className="queue-hotkey">^↵</span>
-                <span className="queue-title">Submit</span>
+                <span className="queue-title">{heldGradingUnavailable ? "Try again" : "Submit"}</span>
                 <span className="queue-score">
                   {selfGradeVisible ? `${scorePreview}/${item.rubric?.maxPoints ?? 4}` : ""}
                 </span>

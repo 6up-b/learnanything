@@ -37,7 +37,7 @@ from learnloop.db.stores.practice_index import (
     dossier_exists,
     insert_dossier,
 )
-from learnloop.goals.exam_pool import reserved_item_ids as reserved_exam_pool_item_ids
+from learnloop.content.sources.exam_material import held_items
 from learnloop.ids import new_ulid
 from learnloop.ingest.locators import parse_block_span
 from learnloop.practice_index.catalog import (
@@ -229,7 +229,9 @@ def build_plans(vault: LoadedVault, repository: Repository, *,
         unknown = sorted(set(facet_ids) - set(facets))
         if unknown:
             raise ValueError(f"Unknown or retired facets: {', '.join(unknown)}")
-    reserved = reserved_exam_pool_item_ids(repository)
+    # Held for an assessment (an exam item, a lesson's delayed check until it is answered): never grounds the
+    # LLM-written dossier, whose text is embedded and retrieved.
+    reserved = set(held_items(repository))
     grounding_items = [
         item for item in vault.practice_items.values()
         if item.status == "active" and item.practice_mode not in DIAGNOSTIC_MODES

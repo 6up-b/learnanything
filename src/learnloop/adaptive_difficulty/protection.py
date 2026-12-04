@@ -4,7 +4,8 @@ Held-out exam and problem-set units are never quoted to any AD prompt (the
 feature audit, the outside forecasters), never written into an AD receipt or
 payload, and never read as an AD input. AD asks the one held-out predicate
 (``content.sources.exam_material``): an item made from held-out material, or
-reserved for a goal's held-out exam, is *protected*. A protected item is not
+held for an assessment (``exam_material.held_items``: reserved for a goal's
+held-out exam, or a lesson's delayed check until it is answered), is *protected*. A protected item is not
 audited, not forecast by any model, gets no serve inputs, and never appears in
 another item's history card.
 
@@ -42,7 +43,7 @@ class Protection:
 
     ids: frozenset[str]
     material: Any | None
-    #: The items a goal's held-out exam reserves (part of :attr:`ids`; the operation's epoch).
+    #: The items held for an assessment (``exam_material.held_items``; part of :attr:`ids`; the operation's epoch).
     reserved: frozenset[str] = frozenset()
 
     def __contains__(self, practice_item_id: object) -> bool:
@@ -86,7 +87,7 @@ class Protection:
 def protection(vault: Any, repository: Any) -> Protection:
     """The held-out predicate for one pass (fails closed)."""
 
-    from learnloop.content.sources.exam_material import held_out_item_ids, surface_material
+    from learnloop.content.sources.exam_material import held_items, held_out_item_ids, surface_material
 
     from learnloop.adaptive_difficulty.operation import Scope, scoped
 
@@ -95,8 +96,7 @@ def protection(vault: Any, repository: Any) -> Protection:
         material = scoped(Scope.PREDICATE, lambda: surface_material(vault, repository, "ad_forecast"))
         items = list(getattr(vault, "practice_items", {}).values())
         held = set(held_out_item_ids(items, material)) if items else set()
-        reserved = scoped(Scope.PREDICATE, lambda: frozenset(
-            str(item_id) for item_id in repository.reserved_exam_pool_item_ids()))
+        reserved = scoped(Scope.PREDICATE, lambda: frozenset(held_items(repository)))
         held.update(reserved)
     except Exception:  # noqa: BLE001 - an unreadable predicate protects everything
         warn_failure(LOG, "held-out predicate unavailable: every item treated as protected")
@@ -116,7 +116,7 @@ def guard(vault: Any, repository: Any, protected: Any = None) -> Protection:
 
 
 def protected_items(vault: Any, repository: Any) -> frozenset[str]:
-    """Items made from held-out material, or reserved for a held-out exam.
+    """Items made from held-out material, or held for an assessment.
 
     Fails closed: if the predicate cannot be evaluated, every item is
     protected (the caller then sends nothing)."""

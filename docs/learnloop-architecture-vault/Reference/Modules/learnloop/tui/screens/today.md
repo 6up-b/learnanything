@@ -138,6 +138,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_tui_start_asks_for_minutes_only_and_starts_on_the_remembered_minutes`
 - [tests/test_e2e_tui.py](../../../../../../../tests/test_e2e_tui.py) — direct import
   - `test_tui_end_to_end_self_graded_practice`
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
+  - `test_the_plan_previews_a_published_checks_question_and_never_its_key_rubric_or_hints`
 - [tests/test_tui_app.py](../../../../../../../tests/test_tui_app.py) — direct import
   - `test_tui_app_launches_start_screen_and_syncs_state`
   - `test_tui_today_screen_renders_queue_details_and_refreshes`

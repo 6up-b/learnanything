@@ -54,7 +54,9 @@ from typing import Any, Callable, Mapping, Sequence
 
 from learnloop import confidence_events
 from learnloop.clock import Clock, parse_utc, utc_now_iso
-from learnloop.content.sources.exam_material import held_out_among, held_out_refusal, surface_material
+from learnloop.content.sources.exam_material import (
+    HELD_REFUSALS, held_item, held_out_among, held_out_refusal, surface_material,
+)
 from learnloop.ai.transport import OperationClient, execute_structured_operation
 from learnloop.tutor.ai_contracts import (
     READER_GOAL_SUFFIX,
@@ -377,6 +379,25 @@ class TutorQAError(ValueError):
 class HeldOutMaterialRefused(TutorQAError):
     """A Reader question about held-out material (exam protection, 2026-10-13):
     refused before anything is written or sent, with the learner-facing reason."""
+
+
+class HeldForAssessment(TutorQAError):
+    """A question about an item an assessment holds (``exam_material.held_items``: an exam item, or a lesson's delayed
+    check until it is answered): no help of any kind, so refused before anything is written or sent."""
+
+    def __init__(self, message: str, *, kind: str) -> None:
+        super().__init__(message)
+        self.kind = kind
+
+
+def refuse_held_item(repository: Repository, item: PracticeItem | None) -> None:
+    """Raise :class:`HeldForAssessment` when an assessment holds ``item``. Every place this module puts an item's stem,
+    key or rubric into a model's context asks it first, so an exam item's question goes out no more than a check's
+    (it used to go out "cold", key and rubric included)."""
+
+    kind = held_item(repository, item.id) if item is not None else None
+    if kind is not None:
+        raise HeldForAssessment(HELD_REFUSALS[kind], kind=kind)
 
 
 @dataclass(frozen=True)
@@ -880,6 +901,9 @@ def ask_question(
         item = vault.practice_items.get(practice_item_id)
         if item is None:
             raise TutorQAError(f"Practice item {practice_item_id} was not found.")
+        refuse_held_item(repository, item)
+    if context == "reader" and reader_binding is not None:
+        refuse_held_item(repository, reader_binding.item)
     if context == "library":
         if note_id is None:
             raise TutorQAError("Library questions require note_id.")
@@ -1722,6 +1746,23 @@ def span_answer_overlap(text: str, expected_answer: str | dict[str, Any]) -> flo
     return overlap
 
 
+def span_answer_measurable(expected_answer: str | dict[str, Any]) -> bool:
+    """Whether :func:`span_answer_overlap` can measure this answer at all: False for an empty answer and for a
+    one-token answer it deliberately leaves to ``answer_leak_overlap`` (a single character, or a word with no digit:
+    ``0``, ``No``), whose presence in a span says nothing about whether the span gave it away."""
+
+    expected_text = (
+        expected_answer if isinstance(expected_answer, str) else json.dumps(expected_answer, sort_keys=True)
+    )
+    tokens = _normalize(expected_text).split()
+    if not tokens:
+        return False
+    content = [token for token in tokens if len(token) > 2]
+    if len(tokens) > _SHORT_ANSWER_MAX_TOKENS or len(content) >= _LEAK_MIN_TOKENS or len(tokens) > 1:
+        return True
+    return len(tokens[0]) >= 2 and any(character.isdigit() for character in tokens[0])
+
+
 def span_leaks_expected(text: str, expected_answer: str | dict[str, Any]) -> bool:
     """A source span that gives the expected answer away (withheld from the tutor)."""
 
@@ -2151,6 +2192,11 @@ def _build_context(
     context ``ask_question`` built; off, its manifest carries no learner
     ability reading (design A.2)."""
 
+    # Every context that carries an item's stem, key or rubric is built here: a caller that skipped the question's own
+    # refusal (an opening, a later context) still sends nothing of an item an assessment holds.
+    refuse_held_item(repository, item)
+    if reader_binding is not None:
+        refuse_held_item(repository, reader_binding.item)
     settings = vault.config.tutor_qa
     if context == "reader" and provided_source_spans is not None:
         # RW4a: a reader question grounded in the learner's pinned passages

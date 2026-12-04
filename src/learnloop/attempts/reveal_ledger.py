@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from learnloop.clock import Clock, utc_now_iso
 from learnloop import serve_eligibility
@@ -267,6 +267,7 @@ def production_admissibility(
     clock: Clock | None = None,
     read_at: str | None = None,
     excluding_attempt_id: str | None = None,
+    exempt: Callable[[Mapping[str, Any]], bool] | None = None,
 ) -> ProductionAdmissibility:
     """Admit a learner production unless a reveal preceded it in its window.
 
@@ -291,7 +292,9 @@ def production_admissibility(
     ``read_at`` stands in for this reader's clock in that rule: a stored production judged later passes a
     persisted instant (when its own record was written), so the same database gives the same verdict whenever it is
     read. ``excluding_attempt_id``: reveals linked to that attempt (its own feedback, shown after it in the same
-    second at the ledger's precision) never count against it. Both default to the live reading.
+    second at the ledger's precision) never count against it. Both default to the live reading. ``exempt``: rows
+    the caller's own rule attributes to the production itself (a delayed check's own self-grade disclosure, judged
+    before its attempt exists), dropped like the production's own disclosure.
 
     Best-effort by construction. A lookup that fails ADMITS, because refusing
     evidence on the strength of a database error would silently starve the lane
@@ -336,6 +339,7 @@ def production_admissibility(
             for row in reveals
             if not _lapsed_routine_display(row, cutoff) and not is_own_disclosure(row, own_key, own_trace)
             and not (excluding_attempt_id and str(row.get("attempt_id") or "") == excluding_attempt_id)
+            and not (exempt is not None and exempt(row))
         ]
     except Exception:  # pragma: no cover - defensive
         if strict:

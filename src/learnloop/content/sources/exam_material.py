@@ -1720,6 +1720,53 @@ def exam_reserved(repository: Any, item_id: str | None) -> bool:
     return str(item_id) in set(repository.reserved_exam_pool_item_ids())
 
 
+#: The kinds of item an assessment holds (:func:`held_items`).
+HELD_EXAM, HELD_CHECK = "exam", "check"
+#: What a learner reads when a door refuses help on a held item: the screens' own sentence (``HeldNotice``).
+HELD_REFUSALS = MappingProxyType({
+    HELD_EXAM: "This is an exam: no hints, tutor or worked help. Help comes back once you finish it.",
+    HELD_CHECK: "This is a check: no hints, tutor or worked help. Help comes back once you answer.",
+})
+#: What a learner reads when a held item's answer cannot be graded now: never a self-grade, the answer stays in its
+#: draft and is sent again (every screen and the server say the same words).
+HELD_GRADING_UNAVAILABLE = "Grading isn't available right now. Your answer is kept: send it again in a little while."
+
+
+def held_items(repository: Any, item_ids: Iterable[str] | None = None) -> dict[str, str]:
+    """``{item id: kind}``: the items an assessment holds until its administration ends (owner, 2026-12-03: a lesson's
+    delayed check is held as an exam item is).
+
+    :data:`HELD_EXAM`: reserved for a goal's held-out exam, until the pool is released. :data:`HELD_CHECK`: a lesson's
+    delayed check from its serve to its answer (for good once it was withdrawn unanswered). A held item gets no help
+    of any kind, no door shows its key, rubric or hints, no model context carries it, and it is graded, never
+    self-graded. Serving is not decided here: each kind is served only by its own administration (an exam item in
+    its sitting, a check as its own Check once). ``item_ids`` narrows the read (None: every held item).
+
+    The exam pool is read through the repository's own reservation reader (the one every exam-pool reader uses), the
+    checks through ``db.stores.assessment_hold`` (the states the item door reads too)."""
+
+    from learnloop.db.stores import assessment_hold
+
+    wanted = None if item_ids is None else {str(item_id) for item_id in item_ids if item_id}
+    found = {str(item_id): HELD_EXAM for item_id in repository.reserved_exam_pool_item_ids()
+             if wanted is None or str(item_id) in wanted}
+    if wanted is not None and not wanted:
+        return found
+    with repository.connection() as connection:
+        for item_id, state in assessment_hold.delayed_check_states(connection, wanted).items():
+            if state in assessment_hold.HELD_STATES:
+                found.setdefault(item_id, HELD_CHECK)
+    return found
+
+
+def held_item(repository: Any, item_id: str | None) -> str | None:
+    """The kind of hold on one item (:func:`held_items`), or None."""
+
+    if not item_id:
+        return None
+    return held_items(repository, [str(item_id)]).get(str(item_id))
+
+
 __all__ = [
     "ALL_EXAM",
     "AMBIGUOUS_MARK",
@@ -1735,6 +1782,10 @@ __all__ = [
     "ExamVerdict",
     "HELD_OUT_EVALUATION",
     "HELD_BACK_REFUSAL",
+    "HELD_CHECK",
+    "HELD_EXAM",
+    "HELD_GRADING_UNAVAILABLE",
+    "HELD_REFUSALS",
     "HELD_OUT",
     "HELD_OUT_ITEM_REFUSAL",
     "HELD_OUT_MATERIAL",
@@ -1759,6 +1810,8 @@ __all__ = [
     "exam_withheld",
     "exposed_items",
     "held_out_among",
+    "held_item",
+    "held_items",
     "held_out_item_ids",
     "held_out_items",
     "held_out_material",

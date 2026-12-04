@@ -193,6 +193,17 @@ def fallback_snapshot(candidates: Mapping[str, Any], reserved_surface_ids: froze
     )
 
 
+def _lesson_delayed_due(repository: Any, clock: Any) -> frozenset[str]:
+    from learnloop.clock import utc_now_iso
+    from learnloop.followup_serve.identity import LESSON_DELAYED_SOURCE, ids_of_source
+
+    if not ids_of_source(repository, LESSON_DELAYED_SOURCE):
+        return frozenset()
+    from learnloop.scheduling.lesson_delayed import due_items
+
+    return due_items(repository, now=utc_now_iso(clock))
+
+
 def evaluate_mandatory(
     vault: Any,
     repository: Any,
@@ -225,6 +236,14 @@ def evaluate_mandatory(
             refusals={item.practice_item_id: refusal for item in known},
             inputs_error=f"constraint_inputs:{type(exc).__name__}",
         )
+    own_checks = _lesson_delayed_due(repository, clock)
+    if own_checks:
+        # Teacher TE6: a due generated delayed check stays parked (inactive) for every other path; as its own check it
+        # is a card the frame may administer. Only the serving gates ever ask for it, and only as that check.
+        from types import SimpleNamespace
+
+        states = {**states, **{item_id: SimpleNamespace(active=True, due_at=getattr(states[item_id], "due_at", None))
+                               for item_id in own_checks if item_id in states}}
     reserved_surface_ids = frozenset(str(row["id"]) for row in reserved_rows)
     reserved_items = frozenset(
         str(row["legacy_practice_item_id"]) for row in reserved_rows if row.get("legacy_practice_item_id")

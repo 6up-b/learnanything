@@ -230,6 +230,78 @@ def screen_practice_payload(payload: dict[str, Any], inventory: HeldOutInventory
 # --- questions still reserved (FG1, the owner's ruling of Nov 4, 2026) ------
 
 
+def text_digest(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class SealedDigests:
+    """The sealed delayed checks' questions (teacher TE6, ``db.stores.lesson_delayed_sealed``) as hashes of what the
+    gate compares: their word shingles, distinctive numbers and whole stems. The gate hashes a text's own shingles,
+    numbers and stem-length windows and looks them up, so a sealed question's words never leave its store."""
+
+    shingles: frozenset[str] = frozenset()
+    numerics: frozenset[str] = frozenset()
+    #: (token count, hash) of each whole stem.
+    stems: frozenset[tuple[int, str]] = frozenset()
+    shingle_n: int = DEFAULT_SHINGLE_N
+
+    @property
+    def empty(self) -> bool:
+        return not (self.shingles or self.numerics or self.stems)
+
+
+def sealed_digests_of(payload: dict[str, Any]) -> dict[str, Any]:
+    """What the sealed store keeps of a question for the gate: hashes of everything a learner would see of it (stem,
+    key, rubric, hints), never the words. Written once, when the question is sealed."""
+
+    text = learner_visible_text(payload)
+    stem = _normalize_tokens(str(payload.get("prompt") or ""))
+    return {
+        "shingle_n": DEFAULT_SHINGLE_N,
+        "shingles": sorted({text_digest(shingle) for shingle in _shingles(_normalize_tokens(text), DEFAULT_SHINGLE_N)}),
+        "numerics": sorted({text_digest(numeric) for numeric in _numeric_literals(text)}),
+        "stem": {"tokens": len(stem), "digest": text_digest(" ".join(stem))} if stem else None,
+        "prompt": text_digest(str(payload.get("prompt") or "").strip()),
+    }
+
+
+def _sealed(repository: Repository, ordinary: HeldOutInventory) -> SealedDigests:
+    """The questions sealed for delayed checks still waiting, less what an ordinary item already shows (as for the
+    reserved items' own inventory)."""
+
+    from learnloop.db.stores.lesson_delayed_sealed import reserved_digests
+
+    with repository.connection() as connection:
+        rows = reserved_digests(connection)
+    if not rows:
+        return SealedDigests()
+    shown_shingles = {text_digest(shingle) for shingle in ordinary.shingles}
+    shown_numerics = {text_digest(numeric) for numeric in ordinary.numerics}
+    return SealedDigests(
+        shingles=frozenset(h for row in rows for h in row.get("shingles") or ()) - shown_shingles,
+        numerics=frozenset(h for row in rows for h in row.get("numerics") or ()) - shown_numerics,
+        stems=frozenset((int(row["stem"]["tokens"]), str(row["stem"]["digest"])) for row in rows if row.get("stem")))
+
+
+def _sealed_findings(text: str, sealed: SealedDigests, shows: Callable[[str], bool]) -> list[dict[str, str]]:
+    """What ``text`` reproduces of a sealed question, in ``text``'s own words (the hashes matched)."""
+
+    if sealed.empty or not text:
+        return []
+    tokens = _normalize_tokens(text)
+    findings = [{"kind": "wording", "value": shingle} for shingle in sorted(_shingles(tokens, sealed.shingle_n))
+                if text_digest(shingle) in sealed.shingles and not shows(shingle)]
+    findings.extend({"kind": "numeric", "value": numeric} for numeric in sorted(_numeric_literals(text))
+                    if text_digest(numeric) in sealed.numerics)
+    for count, digest in sorted(sealed.stems):
+        windows = {" ".join(tokens[start:start + count]) for start in range(len(tokens) - count + 1)}
+        findings.extend({"kind": "stem", "value": window} for window in sorted(windows) if text_digest(window) == digest)
+    return findings
+
+
 @dataclass(frozen=True)
 class ReservedQuestions:
     """What a generated probe's words may not reproduce, as this module's gate reads it."""
@@ -242,6 +314,8 @@ class ReservedQuestions:
     #: Each reserved stem's words that no other item's prompt, answer or rubric shows (document frequency 1 over the
     #: vault's items); :func:`distinctive_words` also asks the readable passages.
     item_rare_words: Mapping[str, frozenset[str]] = field(default_factory=dict, compare=False, repr=False)
+    #: The sealed delayed checks' questions, as hashes (teacher TE6): no reserved item holds them until served.
+    sealed: SealedDigests = field(default_factory=SealedDigests)
 
 
 def reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any) -> ReservedQuestions:
@@ -282,6 +356,7 @@ def reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any
         stems=frozenset(stems - {""}),
         source_shows=_source_shows(repository, withheld),
         item_rare_words={stem: frozenset(words) for stem, words in rare.items() if words},
+        sealed=_sealed(repository, ordinary),
     )
 
 
@@ -324,6 +399,8 @@ def reserved_findings(text: str, reserved: ReservedQuestions) -> list[dict[str, 
     ]
     shown = f" {' '.join(_normalize_tokens(text))} "
     findings.extend({"kind": "stem", "value": stem} for stem in sorted(reserved.stems) if f" {stem} " in shown)
+    findings.extend(finding for finding in _sealed_findings(text, reserved.sealed, reserved.source_shows)
+                    if finding not in findings)
     return findings
 
 

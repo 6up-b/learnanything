@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/delayed_checks.py](../../../../../src/learnloop/delayed_checks.py) |
-| Source lines | 193 |
+| Source lines | 195 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,11 +58,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `revealed_items(repository: Any, lesson_id: str) -> set[str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 31) — Items this lesson exposed (a reveal row with basis ``lesson:<id>``), and items whose summed exposure already reaches the auto-prime threshold (an answer would be primed: never cold).
 - `lineage(item: Any) -> set[str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 46) — The structural kin an item declares: its family, its contrast pair, its shared stimulus and the source exercise it presents (any shared key makes two items the same material).
 - `candidates(vault: Any, repository: Any, learning_object_id: str, *, exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str] | frozenset[str]=frozenset()) -> list[Any]` ([source](../../../../../src/learnloop/delayed_checks.py), line 64) — The candidate rule (§13 step 1) for one LO, in id order.
-- `check_available(vault: Any, repository: Any, learning_object_id: str, *, withheld: Any, attempted: set[str]) -> bool` ([source](../../../../../src/learnloop/delayed_checks.py), line 88) — Whether a delayed check could be committed on the LO now: the candidate rule finds an unseen, unrevealed, unwithheld, servable question, before any lesson shows anything (no exclusion of a lesson's own items).
-- `predicted_item_success(vault: Any, repository: Any, item: Any) -> float | None` ([source](../../../../../src/learnloop/delayed_checks.py), line 99) — The active predictor's predicted unassisted success on this item: the LO's mastery (its first update's prior when it has no evidence yet) through the item's own IRT parameters.
-- `seed_for(seed_key: str) -> str` ([source](../../../../../src/learnloop/delayed_checks.py), line 133) — The seed of a tie's draw: a function of the decision the pick serves (``seed_key``, a persisted id), never of the candidates or the run, and recorded on the pick's receipt with the draw it gives.
-- `pick_with_receipt(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> tuple[Any | None, dict[str, Any]]` ([source](../../../../../src/learnloop/delayed_checks.py), line 140) — The candidate pitched nearest the band's middle by its own prediction, and what was decided.
-- `due_days(vault: Any, repository: Any, *, purpose: str, lesson_item_ids: Sequence[str]) -> tuple[float, str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 170) — Days until the check is due, and how they were set (``retrievability`` or ``fallback``).
+- `check_available(vault: Any, repository: Any, learning_object_id: str, *, withheld: Any, attempted: set[str]) -> bool` ([source](../../../../../src/learnloop/delayed_checks.py), line 90) — Whether a delayed check could be committed on the LO now: the candidate rule finds an unseen, unrevealed, unwithheld, servable question, before any lesson shows anything (no exclusion of a lesson's own items).
+- `predicted_item_success(vault: Any, repository: Any, item: Any) -> float | None` ([source](../../../../../src/learnloop/delayed_checks.py), line 101) — The active predictor's predicted unassisted success on this item: the LO's mastery (its first update's prior when it has no evidence yet) through the item's own IRT parameters.
+- `seed_for(seed_key: str) -> str` ([source](../../../../../src/learnloop/delayed_checks.py), line 135) — The seed of a tie's draw: a function of the decision the pick serves (``seed_key``, a persisted id), never of the candidates or the run, and recorded on the pick's receipt with the draw it gives.
+- `pick_with_receipt(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> tuple[Any | None, dict[str, Any]]` ([source](../../../../../src/learnloop/delayed_checks.py), line 142) — The candidate pitched nearest the band's middle by its own prediction, and what was decided.
+- `due_days(vault: Any, repository: Any, *, purpose: str, lesson_item_ids: Sequence[str]) -> tuple[float, str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 172) — Days until the check is due, and how they were set (``retrievability`` or ``fallback``).
 
 ### Module constants
 
@@ -86,8 +86,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_band_middle(vault: Any) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 121)
-- `_uniform(seed: str) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 126) — A uniform in [0, 1) from the seed (53 bits of a SHA-256, as the router's draws).
+- `_band_middle(vault: Any) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 123)
+- `_uniform(seed: str) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 128) — A uniform in [0, 1) from the seed (53 bits of a SHA-256, as the router's draws).
 
 ## Who imports or calls it
 
@@ -98,6 +98,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/daily_plan/measurement|learnloop.daily_plan.measurement]] — imports `module`; statically calls `attempted_items`, `candidates`, `due_days`, `pick_with_receipt`, `revealed_items`
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `module`; statically calls `candidates`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `PICK_VERSION`, `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `revealed_items`; statically calls `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `revealed_items`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `lineage`; statically calls `lineage`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `check_available`; statically calls `check_available`
 
 ## Dependencies
@@ -125,7 +126,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/check_inputs|learnloop.daily_plan.check_inputs]], [[Reference/Modules/learnloop/daily_plan/measurement|learnloop.daily_plan.measurement]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]], [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]].
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/check_inputs|learnloop.daily_plan.check_inputs]], [[Reference/Modules/learnloop/daily_plan/measurement|learnloop.daily_plan.measurement]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]], [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -150,6 +151,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_from_the_label_retirement_no_reader_fetches_the_empirical_difficulty_rows`
 - [tests/test_serve_tie_breaks.py](../../../../../tests/test_serve_tie_breaks.py) — direct import
   - `test_a_delayed_picks_tie_is_one_answer_in_any_candidate_order_and_replays_from_its_receipt`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_before_its_date_it_is_sealed_and_no_build_publishes_it`
 
 ## Modification guidance
 

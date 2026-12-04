@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/admission.py](../../../../../../src/learnloop/followup_run/admission.py) |
-| Source lines | 451 |
+| Source lines | 497 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,10 +62,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `blind_generator(probe: AuthoredProbe) -> Any` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 80) — Bundles over the deterministic sensor's vocabulary, uniform across hypotheses.
 - `manipulation_contract(probe: AuthoredProbe, *, system_axes: Iterable[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 132)
 - `author_probe(vault: Any, repository: Repository, *, workflow: Mapping[str, Any], factor_id: str, decision: Mapping[str, Any], client: Any, avoid_phrases: Sequence[str]=(), rejection_reason: str | None=None, retry_deadline: datetime | None=None, clock: Clock | None=None, contract_job: Any=None) -> tuple[AuthoredProbe, Any, Any]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 174) — The one authoring call for this workflow, and its output checks.
-- `persist_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, source: str='workflow', client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 240) — The mint's persistence and single-use handling, reused (§4.1).
-- `admit(repository: Repository, *, candidate_id: str, receipt: Mapping[str, Any], clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 340) — The machine admission receipt: the ladder, walked by what actually checked it.
-- `commission_only(vault: Any, repository: Repository, probe: AuthoredProbe, *, factor_id: str, practice_item_id: str, client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 352) — An entry or a failed lane's later generation: an active candidate, pinned by no one yet.
-- `commission_and_pin(vault: Any, repository: Repository, probe: AuthoredProbe, *, workflow: Mapping[str, Any], factor_id: str, router_decision_id: str | None, practice_item_id: str, client: Any=None, clock: Clock | None=None) -> AdmittedProbe` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 389) — Commissioning of the explicit item, machine admission, and the pinned offer.
+- `class GatedItem` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 241) — An authored question that passed admission's checks, not written anywhere yet: the practice item it becomes, its family link (``Repository.link_probe_item_family``'s arguments) and its identity revision.
+  - `id(self) -> str` (line 250; public)
+- `gated_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, client: Any=None, clock: Clock | None=None, practice_mode: str='diagnostic_probe', attempt_types: Sequence[str]=('diagnostic_probe', 'dont_know')) -> GatedItem` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 254) — The mint's payload and checks (§4.1), nothing written: reserved questions (a sealed delayed check's by its hashes), the structural instance gate, never-before-seen, and no repeat of a sealed delayed check's id, surface family or prompt (which no vault item holds until it is serv…
+- `persist_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, source: str='workflow', client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 362) — The mint's persistence and single-use handling, reused (§4.1).
+- `admit(repository: Repository, *, candidate_id: str, receipt: Mapping[str, Any], clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 386) — The machine admission receipt: the ladder, walked by what actually checked it.
+- `commission_only(vault: Any, repository: Repository, probe: AuthoredProbe, *, factor_id: str, practice_item_id: str, client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 398) — An entry or a failed lane's later generation: an active candidate, pinned by no one yet.
+- `commission_and_pin(vault: Any, repository: Repository, probe: AuthoredProbe, *, workflow: Mapping[str, Any], factor_id: str, router_decision_id: str | None, practice_item_id: str, client: Any=None, clock: Clock | None=None) -> AdmittedProbe` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 435) — Commissioning of the explicit item, machine admission, and the pinned offer.
 
 ### Module constants
 
@@ -86,6 +89,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `blind_generator`
 - `commission_and_pin`
 - `commission_only`
+- `GatedItem`
+- `gated_item`
 - `manipulation_contract`
 - `persist_item`
 
@@ -95,6 +100,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_template_and_card(vault: Any, repository: Repository, learning_object_id: str, clock: Clock | None) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 143)
 - `_restore_open_set_arm(repository: Repository, factor: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 157) — A factor written before the tag lost its ``H_OTHER`` arm when its episode was materialized a second time; every open factor on the owner's copies has.
 - `_reserved(vault: Any, repository: Repository) -> Any` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 231)
+- `_sealed_repeats(repository: Repository, payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 340) — The instance gate's duplication rule against the questions sealed for delayed checks on the same LO (teacher TE6): the same id, surface family or prompt, compared by the sealed store's index and the prompt's hash, never by reading a sealed question.
 
 ## Who imports or calls it
 
@@ -102,6 +108,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `module`; statically calls `OfferRefused`, `author_probe`, `commission_and_pin`, `commission_only`, `persist_item`
+- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `module`; statically calls `_template_and_card`, `gated_item`
 - [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]] — imports `module`; statically calls `_template_and_card`, `persist_item`
 
 ## Dependencies
@@ -109,8 +116,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
-- [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] — imports `learner_visible_text`, `matching_phrases`, `reserved_payload_findings`; calls `learner_visible_text`, `matching_phrases`, `reserved_payload_findings`
+- [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] — imports `learner_visible_text`, `matching_phrases`, `reserved_payload_findings`, `text_digest`; calls `learner_visible_text`, `matching_phrases`, `reserved_payload_findings`, `text_digest`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
+- [[Reference/Modules/learnloop/db/stores/lesson_delayed_sealed|learnloop.db.stores.lesson_delayed_sealed]] — imports `module`; calls `index`
 - [[Reference/Modules/learnloop/diagnosis/ai_contracts|learnloop.diagnosis.ai_contracts]] — imports `FOLLOWUP_PROBE_PROMPT_VERSION`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `with_open_set_arm`; calls `with_open_set_arm`
 - [[Reference/Modules/learnloop/diagnosis/causal_probe_coherence|learnloop.diagnosis.causal_probe_coherence]] — imports `build_causal_hypothesis_set`, `transition_probe_candidate`; calls `build_causal_hypothesis_set`, `transition_probe_candidate`
@@ -121,10 +129,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/diagnosis/probe_offer|learnloop.diagnosis.probe_offer]] — imports `accept_probe_offer`; calls `accept_probe_offer`
 - [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `AuthoredProbe`, `AuthoringRejected`, `QUESTION_MATCHES_RESERVED`, `build_context`, `causes_coverage`, `check_output`, `request_authored_probe`, `reserved_view`; calls `build_context`, `causes_coverage`, `check_output`, `request_authored_probe`, `reserved_view`
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `CorrectionDeferred`
-- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `item_revision`, `register`
-- [[Reference/Modules/learnloop/vault/hashes|learnloop.vault.hashes]] — imports `practice_item_hash`; calls `practice_item_hash`
-- [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `PracticeItem`
-- [[Reference/Modules/learnloop/vault/writer|learnloop.vault.writer]] — imports `upsert_practice_item`; calls `upsert_practice_item`
+- [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `item_revision`
+- [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `publish_parked`; calls `publish_parked`
 
 ### Platform and third-party dependencies
 
@@ -138,7 +144,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]].
+Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]], [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -149,6 +155,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f3_a_crash_after_the_pin_ends_the_pin_with_the_retired_item`
 - [tests/test_followup_reserved_only.py](../../../../../../tests/test_followup_reserved_only.py) — direct import
   - `test_f20_what_a_crashed_run_pinned_closes_with_the_exhausted_job`
+- [tests/test_teacher_te6_content_access.py](../../../../../../tests/test_teacher_te6_content_access.py) — direct import
+  - `test_the_shared_model_context_withholding_covers_it_until_it_is_answered`
+- [tests/test_teacher_te6_opaque_metadata.py](../../../../../../tests/test_teacher_te6_opaque_metadata.py) — direct import
+  - `test_the_authors_labels_stay_inside_the_seal`
 
 ## Modification guidance
 

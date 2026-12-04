@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/algorithm_versions.py"
+  - "src/learnloop/attempts/delayed_check_exposure.py"
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/db/writer_fence.py"
   - "src/learnloop/evsi_calibration/forecast_report.py"
-  - "src/learnloop/learner/lesson_weight.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -102,6 +102,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/attempts/delayed_check_exposure.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`
 - `src/learnloop/learner/lesson_weight.py`
@@ -129,6 +130,8 @@ None found by exact static reference scan.
 - `tests/test_teacher_te1_weight.py`
 - `tests/test_teacher_te2log_episodes.py`
 - `tests/test_teacher_te5_grade_curves.py`
+- `tests/test_teacher_te6_delayed_evidence.py`
+- `tests/test_teacher_te6_retry_and_exposure.py`
 - `tests/test_writer_fence.py`
 - `tests/test_writer_fence_recovery.py`
 - `tests/test_writer_fence_scopes.py`

@@ -1,113 +1,97 @@
-# mvp-0.80: "Not right now" lets go of the question
+# mvp-0.80: generated delayed retention checks (teacher v2 TE6)
 
-The reader workbench v3 review fix round (`docs/reviews/reader-wb3-fix-round.md`, "Review fix round", item 1). One
-constant (`NOT_RIGHT_NOW_ALGORITHM_VERSION` in `algorithm_versions.py`, read through `not_right_now_on`), one upgrade
-row (`ops/upgrades.py`: `idempotent_projection`), one test row (`tests/test_upgrades.py`). No migration. No kill switch
-(owner rule, 2026-11-16). This file is the one place in the docs that writes the tag: every other record names the
-constant, so the tag can be renumbered at landing (another unlanded branch may claim the same number).
-
-**Why a tag.** The fix round first shipped these changes under `mvp-0.78` (WB3), reasoning that nothing new is stored
-that replay reads. The adversarial review refuted that (the playbook's 2026-10-17 rule): a change to which items are
-served, and to what the plan records, changes future admissions and decision records even when replay is unchanged.
-The same seed over a different support draws a different exploration pick and a different randomized check, and the
-records of those draws on an mvp-0.78 or mvp-0.79 vault would promise the old support.
+The successor of mvp-0.79 for teacher v2 TE6 (spec `docs/specs/spec_teacher_v2.md` §7.2-§7.3; record
+`docs/reviews/teacher-te6.md`). Built on mvp-0.77 under its reserved name while mvp-0.78 (WB3) and mvp-0.79 (K9.17)
+landed first; merged onto them with one constant (`DELAYED_GENERATED_ALGORITHM_VERSION` in `algorithm_versions.py`,
+read through `delayed_generated_on`) last in `SUCCESSOR_CHAIN`, one upgrade row (`ops/upgrades.py`: an idempotent
+projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migration 279
+(`279_teacher_te6_delayed_generated.sql`; 278 is another branch's). Below the tag every answer and every stored byte is mvp-0.79's.
 
 ## What changes at the tag
 
-- **Serving holds a deferred item** (`scheduling/serving_exclusions.py`, `learner_deferred_item_ids`, the routine gate
-  `learner_deferred`): an item whose latest deferral is inside its backoff, with no attempt since, is left out of every
-  routine selection (Today's list, the plan's pool, the quick check, the objective's candidates) before exploration
-  and randomized-check eligibility. The follow-up door holds the item's other follow-ups for the backoff
-  (`hold_deferred_followups`), never a cold measurement (below).
-- **The open plan lets it go.** A deferral in a session writes the plan's own `item_skipped` event
-  (`learnloop_sidecar/handlers/adherence.py`, `practice.defer_not_now` through `daily_plan.skip_deferred_in_plan`), so
-  Continue serves something else; the practice screen shows "Not right now" in place of Skip (`notRightNow.letsGo`).
-  A stored plan that still holds a put-off item (one built or served before the deferral, a deferral made below the
-  tag and still in its backoff at the upgrade, a phone deferral that named no session) is reconciled the same way:
-  `daily_plan.engine._reconcile_changes` appends `item_displaced` with reason `learner_deferred` before the item is
-  served, and nothing the plan recorded earlier is rewritten. A learner pick made after the deferral is the learner's
-  own choice and is kept. Only a measurement due now keeps a put-off item in the plan: a cold check due now that the
-  one eligibility decision administers cold (`serve_eligibility.cold_check_due_now`, the read the refusal below makes;
-  the deferral would have been refused). A cold check due later exempts nothing: the question is displaced for its
-  backoff and the check is served through the follow-up door when it falls due. The item comes back in a later plan
-  once its backoff ends.
-- **The put-off draft goes with it.** The deferral clears the session's checkpoint under the draft's retry key, in
-  the deferral's one transaction, so a restart never restores the question. A self-grade disclosure the draft showed
-  is settled exactly as the skip that clears a checkpoint settles it (`sessions.clear_checkpoint`); a draft that
-  showed none writes nothing to the reveal ledger. A newer draft's checkpoint (another window, a newer retry key) is
-  left alone. The practice screen stops saving once "Not right now" is pressed and drains its queued saves before it
-  asks for the deferral, so its own late save never brings the question back. The server refuses no draft save: no
-  stored state names the retry key a deferral settled (the checkpoint is deleted, a submission intent is immutable and
-  carries no status, a deferral row carries no key), so a refusal by time refused legitimate newer drafts too, and an
-  identity-exact one would need a migration.
-
-## A check with a deadline is never put off (from the tag)
-
-A question that is a measurement with a deadline is not deferrable: a due cold retry or certification check the one
-eligibility decision administers cold now, a due "Check once" taken cold (a lesson's delayed check is one), the
-day's randomized check, and an exam-class item (reserved for a goal's exam, or made from held-out material)
-(`learnloop_sidecar.deferral_view.deadline_check`). The one predicate, `deferrals.deferral_refusal`, refuses it with
-`not_deferrable`, as it refuses probes and teach-backs (`learnloop_sidecar.deferral_view.deferral_refusal_now`). It
-is decided before anything is prepared (building the plan's environment prepares the queue: a "Check once" an attempt
-answered is satisfied, measurement states settled, follow-ups queued, background work started), from a read of the
-vault's state, and decided again inside the deferral's transaction (the check's `not_before`, its window and the
-item's coldness now). Coldness is read as submit reads it: a plain self-grade frozen in the session's checkpoint for
-this item passes its retry key and frozen trace, so the display of its own key is exempt here as at submit (without
-them the display read as an exposure, the check as practice, and the deferral went through while the answer,
-submitted, would have been taken cold). Every surface reads that predicate:
-the practice serve offers no "Not right now" and says in one sentence why ("This is a check: answer it now, or leave
-it and it stays due."), the `d` key and `^s` put nothing off, and the phone's waiting room never lists such an item
-(a refusal arriving after the room was read is shown as that sentence). Nothing is written by a refusal. Leaving the
-check without answering is what it was on origin/main: Skip stays on the screen, and an unanswered check keeps its
-normal expiry accounting.
-
-A check that falls due later is none of these: the deferral holds the ordinary question, and the follow-up door
-never holds a cold check, so it is served when it falls due, inside its window, whatever the backoff.
-
-This replaces the rule an earlier fix round shipped ("a deferral whose backoff outlasts a check's window ends the
-check", recorded as a declined cold opportunity with `stage = "deferral"`). Ending a measurement on the learner's word
-recorded a declined opportunity whether or not the learner had seen the question, and held checks could still lapse;
-the withdrawal, its censoring, `checks_outlasted`, `endsCheckBy`/`endedChecks` and the "ends this check" wording are
-gone. `remediation.withdraw_cold_measurement` is as on origin/main.
-
-## Below the tag
-
-Exactly as on origin/main: every deferral is accepted (origin/main refused none: not a probe, a teach-back or a check
-with a deadline) and writes its `item_deferrals` row and nothing else. Those rows drive the backoff and the third
-deferral's triage, so refusing one would change what an older vault's records mean: `deferral_refusal_now` returns
-nothing below the tag, the practice serve's `notRightNow` says `offered` with no refusal, and the phone's waiting room
-filters nothing by it. Serving reads nothing of the deferral (only the Ignition card's own pick does), the plan is not
-touched (no `item_skipped`, no displacement, no advance: Continue serves the same question), the checkpoint stays
-(with any self-grade disclosure in it unsettled: nothing is written to the reveal ledger), and a late draft save is
-kept. The practice screen keeps Skip beside "Not right now", and `^s` skips. One difference from origin/main at every
-tag: a deferral naming a session checks that this device owns it (`session_moved` otherwise), as every
-session-scoped write does; a refusal of that kind writes nothing. The desktop practice screen also offers no
-"Not right now" on an open probe presentation or a teach-back at any tag (a display choice: a probe's own skip
-abandons it, a teach-back is left from its own screen); the RPC accepts those below the tag, as before.
-
-Per refusal, what origin/main did and what applies now:
-
-| Refusal | origin/main | Below the tag | From the tag |
-|---|---|---|---|
-| A due cold retry or certification check taken cold now | accepted, row written | accepted, row written | refused, nothing written |
-| A due "Check once" taken cold | accepted, row written | accepted, row written | refused, nothing written |
-| The day's randomized check | accepted, row written | accepted, row written | refused, nothing written |
-| An exam-class item (reserved, or held-out material) | accepted, row written | accepted, row written | refused, nothing written |
-| A generated probe, a microprobe, an open probe presentation | accepted, row written | accepted, row written | refused, nothing written |
-| A teach-back | accepted, row written | accepted, row written | refused, nothing written |
+- **A landed node's retention check is a commitment made as the node lands**, recorded in `lesson_delayed_checks`
+  (`committed`), with its source drawn: where the delayed picker has a vault item for the node, a fair coin (owner
+  Q2, `teacher.delayed_draw.VAULT_SHARE = 0.5`) between that item and a generated question, its seed, draw and
+  propensity on the commitment; where it has none, generated with propensity 1. The node's retention forecast
+  (`teacher.checks.cold_reference`) and its check's mass read the same draw: a generated reference names no item and
+  uses the LO's own item parameters. Stored meaning: the forecast receipts' `reference` and the lesson checks'
+  `weight_inputs.pool.reference` carry the draw; a generated node's reference has `item_id: null`.
+- **The close commits each node by its draw** (`teacher.delayed.commit_checks(draw_for=...)`): a vault-drawn node
+  as before; a generated one commits no vault item (its would-be pick is not given to another node, so the allocation
+  stays the one each forecast read), and its receipt entry carries `source: generated`, its date, its draw and its
+  state at the close. A vault draw whose item was gone by the close is generated (`draw.fallback = vault_item_gone`).
+  The transfer check is unchanged (TE6b).
+- **The generated question** is authored by FG1's operation (job kind `lesson_delayed`) and **sealed**
+  (`lesson_delayed_sealed`: no practice item, file or state row holds it), screened against the whole lesson from
+  the seal, and published as an ordinary parked item with source `lesson_delayed` by the first serving build of
+  Today on or after its date (ledger event `served`), then served only as its own Check once (record, "Review round
+  3: the sealed store"). Stored meaning: the seal's rows, the `served` event, the receipt's `delayed_screen` for every
+  generated check, and the author's model-call receipts without prompt or answer text.
+- **Exposure** (`attempts.delayed_check_exposure.topic_exposure`): from the commitment; while the committing lesson
+  is open, the other reveals on the item or the LO summed over the window against the house threshold; the answer's
+  own self-grade disclosure (its exact frozen trace) never counts; a reading as of an instant sees only answers known
+  by then. Any other reveal on the check's own item since the commitment exposes it, with no routine-display coverage
+  lapse and no threshold; an `exposed` already recorded is terminal in the answer's transaction (review round 4,
+  TE6-D5). A sealed check the vault can no longer hold at its serve is `missing` with `content_gone` (TE6-D8).
+- **Stored names** (review round 4, TE6-D3): a generated check's criteria are `c1`, `c2`... in the author's order and
+  its surface family `followup_<template>_delayed_<job hash>`; the `admitted` event's `criteria` is a count.
+- **Held as an exam item is** (TE6-D4, review round 5; owner, 2026-12-03): from its serve to its answer (for good once
+  withdrawn) a check is a member of the exam class, `exam_material.held_items`: no model context, AD input, help door,
+  approach map, Check my work or key-bearing detail, and it is graded, never self-graded (`grading_unavailable_held`
+  keeps the answer in its draft while the grader is down). Membership is derived from raw rows (the identity, its
+  burns, the attempts, the delayed-check ledger, the exam pool), never stored, so nothing is written to start or end
+  it and replay reads the same; no exam stratum, sitting, score or stored exam attempt changes. The same class now also
+  refuses help on an exam item by id and keeps its key out of the item detail (it was never served outside its
+  sitting, so no stored evidence changes). Round 6: every other reader asks the same fact. A held item's imported
+  key is re-verified only once its hold ends (its import's check stays pending), and the owner's maintenance and
+  evaluation tools leave held items out; neither writes or reinterprets stored evidence. Today's plan keeps a
+  published check's question preview, never its key or rubric (TE6-D4b, owner, 2026-12-04). Round 7: an exam
+  answer awaiting its pool's release shows only its submission and status by its attempt id (no open is recorded
+  then); the import check of a check withdrawn unanswered ends not verified (`not_verified_held_for_assessment`). Nothing stored is
+  reinterpreted, and the offline review and `ai compare` ask the hold before each request. Round 9 removes the
+  general duplicate screen: authors see existing held items' question excerpts in the do-not-duplicate list,
+  never their key, rubric, hints, solution or criteria. A diagnostic author's held source contributes no key-bearing
+  source block. A sealed, unpublished check is not an item and is not shown to a general author; a similar question
+  is an accepted possibility under the owner's proportionate-protection rule (like R5's paraphrase case).
+  Follow-up admission still screens against sealed digests.
+- **The lesson-weight fit learns δ_gen**, the generated checks' difficulty offset (prior N(0, 0.5²) on the logit
+  scale, basis simulation, centred on no difference; an 81-point grid over ±4 prior sds, numerical resolution). A
+  generated check's cold answer is read with δ̂_gen (the posterior mean before it, prequential) added to its
+  difficulty when it resolves a lesson check or forecast (`difficulty_offset` on the trace detail), and then moves
+  δ_gen by its own likelihood: the mastery model's prediction as mastery applied it (the recorded prior, item
+  parameters and instant), with the difficulty moved by δ. The state row `source_offset:generated` exists only once
+  a generated answer was read, so a vault without one keeps every row it had. An answer with no recorded application
+  moves nothing and says so.
+- **The delivery reader pools generated checks apart** (`daily_plan.check_delivery.GENERATED_REGIME`): a generated
+  entry's question and commitment are read from the ledger as of the decision; never written by its date, failed
+  screen or exposed is a failure, still being written is censored. `statistics` (what the offer prices) reads the
+  vault regime alone, as before: a generated trial never enters it.
+- **The router's population** (`lesson_store.pending_delayed_checks`) sees a generated check once the ledger says it
+  is ready, and never while it is being written, missing or exposed. The brief's `last_lessons` reads a generated
+  check's state from the ledger.
 
 ## The upgrade
 
-`idempotent_projection`: nothing stored is derived from the deferral rows. A deferral made shortly before the upgrade
-and still inside its backoff holds its item from the upgrade on, in serving and in a stored plan (reconciled as
-above): the learner's own recent "not right now", at most seven days old.
+`Link(mvp-0.80, idempotent_projection)`: only lessons whose nodes land after the upgrade draw a generated check (an
+inline check answered after the upgrade reads its node's landing draw, none for a node landed before it), and
+δ_gen reads only a generated check's answer, which no vault below the tag has. No stored check, forecast, attempt or
+receipt is reinterpreted, and the rebuild reproduces the same derived rows (the offset row is written only once a
+generated answer exists). Migration 279 widens two CHECKs (rebuilds, rows kept) and adds two empty tables (the
+ledger and the seal); it is applied by the vault's normal migration step before the activation.
 
-## Identity pins
+## Both sides, tested
 
-Nine pins move, all by the default tag a new vault's config carries (`init_config`): `A1-A4.manifest_hash.init`,
-`C3.boundary.init`, `C3.boundary_offer.init`, `C3b.chooser`, `C3b.chooser_offer`, `C3b.start_key`,
-`C3b.start_key_offer`, `C5.init`, `C6.init`. With `LATEST_ALGORITHM_VERSION` set back to the previous tag every pin
-holds (370 passed), so nothing else in them moved. Regenerated with `tests/test_identity_pins.py --write`; the
-effective defaults golden shows the new `algorithms.algorithm_version` line; `tests/goldens/placement_stored_misses.json`
-records the vault's tag and moves with it. Chain-position pins in 48 test files shift one place (a scripted
-exact-pattern change: negative indices and slices one further, latest pins name the constant).
+- `tests/test_teacher_te6_delayed_generated.py::test_below_the_tag_nothing_is_drawn_and_the_receipt_is_the_predecessors`:
+  at mvp-0.79 a lesson that lands and closes writes no ledger row and no job, and its receipt entries carry none of
+  `source`, `draw`, `state`.
+- `tests/test_teacher_te6_delayed_evidence.py::test_below_the_tag_a_generated_answer_moves_nothing` and
+  `::test_a_vault_without_a_generated_answer_writes_no_offset_row`.
+- `tests/test_upgrades.py` runs the row (activation, recovery after a death at each point, an idempotent re-run).
+
+## Identities
+
+The nine identity pins whose input carries the init config's tag moved with it, as with every tag
+(`A1-A4.manifest_hash.init`, `C3.boundary.init`, `C3.boundary_offer.init`, `C3b.chooser`, `C3b.chooser_offer`,
+`C3b.start_key`, `C3b.start_key_offer`, `C5.init`, `C6.init`); regenerated with `tests/test_identity_pins.py --write`.
+No other pin moved. `tests/goldens/effective_defaults.toml` shows the new `algorithm_version` line;
+`tests/cli_surface.json` the new `upgrade --to` default.

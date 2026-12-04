@@ -50,23 +50,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py) |
-| Source lines | 36 |
+| Source lines | 63 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 14)
-- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 23)
+- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 16)
+- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 45)
 
 ### Module constants
 
-- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 20)
+- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 22)
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_held_door(name: str, handler: Handler, *, items: bool, attempts: bool) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 25) — ``handler`` behind the held-item door (``assessment_doors``): a method that takes an item id is refused an item an assessment holds (an exam item, a lesson's delayed check until it is answered) unless it administers it, and one that takes an attempt id is refused an attempt on s…
 
 ## Who imports or calls it
 
@@ -165,11 +165,12 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `ATTEMPT_ID_FIELDS`, `ITEM_ID_FIELDS`, `refuse_held_attempt`, `refuse_held_item`; calls `refuse_held_attempt`, `refuse_held_item`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `EmptyParams`, `ParamsModel`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `typing`
+- Standard library: `__future__`, `collections`, `dataclasses`, `functools`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -237,6 +238,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_approach_maps.py](../../../../../tests/test_approach_maps.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_a_figure_authors_one_word_unsupported_kind_never_leaves_through_why`
+- [tests/test_assessment_hold_census.py](../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_every_method_that_takes_an_attempt_refuses_one_on_a_held_item_unless_it_shows_only_the_submission`
+  - `test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administers_it`
 - [tests/test_causal_repair_sidecar_rpcs.py](../../../../../tests/test_causal_repair_sidecar_rpcs.py) — direct import
   - `test_causal_repair_methods_are_registered_and_accept_the_client_payloads`
 - [tests/test_chatgpt_plan_sidecar.py](../../../../../tests/test_chatgpt_plan_sidecar.py) — direct import

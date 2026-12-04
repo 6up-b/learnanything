@@ -1,4 +1,5 @@
 import type { SourceCategory } from "./sourceKinds";
+import type { AssessmentHoldDto } from "../copy/heldNotice";
 export type IsoTimestamp = string;
 export type Ulid = string;
 
@@ -1037,7 +1038,11 @@ export interface PracticeItemDetail {
    *  the learner to ANSWER must render `presentation` instead. */
   prompt: string;
   presentation: ItemPresentationDto;
-  expectedAnswer: string | Record<string, unknown>;
+  /** Set when an assessment holds the item (an exam item, a lesson's later check until it is answered): it then
+   *  carries no key, rubric or hints, and no help is offered (copy/heldNotice). Absent from an older sidecar. */
+  assessmentHold?: AssessmentHoldDto | null;
+  /** Null for an item an assessment holds: graded, never self-graded, so no key reaches the screen before. */
+  expectedAnswer: string | Record<string, unknown> | null;
   difficulty: number | null;
   hints: string[];
   hintPolicy: {
@@ -10540,8 +10545,21 @@ export type LessonFeedEntryDto =
   | { kind: "notice"; text: string }
   /** Reader RW5d P4b: the step's figure (the teacher's visual), inline; `figure` only while it may be shown. */
   | { kind: "figure"; node?: string | null; goal?: string | null; status: LessonFigureStatus; figure: FigureViewDto | null }
-  | { kind: "close"; reason: string; recap?: string | null;
-      delayedChecks: Array<{ learningObjectId: string; title?: string | null; purpose: string; due: string }> };
+  | { kind: "close"; reason: string; recap?: string | null; delayedChecks: LessonDelayedCheckDto[] };
+
+/** Teacher TE6: where a lesson's later cold check stands (no state: one set before generated checks, committed). */
+export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed";
+
+/** One of a closed lesson's later cold checks, as the lesson view lists it: never its question. `due` is null when no
+ *  day was set (a check that went missing before it had one); `reason` says why a check is missing or exposed. */
+export interface LessonDelayedCheckDto {
+  learningObjectId: string;
+  title?: string | null;
+  purpose: string;
+  due: string | null;
+  state?: LessonDelayedCheckState | null;
+  reason?: string | null;
+}
 
 /** lesson.turn / lesson.view: the lesson as the screen shows it (never a check's solution). */
 export interface LessonViewDto {

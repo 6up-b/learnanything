@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py) |
-| Source lines | 1658 |
+| Source lines | 1682 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,44 +55,44 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 158) — What one build or merge did.
-  - `as_dict(self) -> dict[str, Any]` (line 178; public)
-- `maps_enabled(config: Any) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 182)
-- `maps_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 190) — ``hints.maps.max_daily_cost_usd`` as a durable, atomic daily cap in the vault's spend ledger (``source_service_spend``) under its own envelope: each metered map request reserves its estimate in one BEGIN IMMEDIATE transaction checking today's total plus the estimate against the…
-- `maps_spend_today(vault: LoadedVault, connection: sqlite3.Connection, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 206) — Today's map spend as the cap counts it, with the cap and what remains.
-- `current_map(vault: LoadedVault, repository: Repository, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 231) — The item's map for its current revision, or None.
-- `build_prompt(seeds: MapSeeds, *, feedback: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 311)
-- `merge_prompt(item: PracticeItem, current: Mapping[str, Any], attempts: Sequence[SeedAttempt], facet_ids: Sequence[str], *, feedback: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 342)
-- `map_context(vault: LoadedVault, seeds: MapSeeds) -> MapContext` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 356)
-- `claim_key(practice_item_id: str) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 699)
-- `build_map(vault: LoadedVault, repository: Repository, practice_item_id: str, *, trigger: str, client: Any | None=None, clock: Clock | None=None, deadline: float | None=None, wait_seconds: float | None=0.0, find: Callable[..., Any] | None=None, fence: 'BuildFence | None'=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 855) — Build and store the item's map unless its current revision has one.
-- `build_map_inline(vault: LoadedVault, repository: Repository, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, deadline: float | None=None, find: Callable[..., Any] | None=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 975) — H2's entry when a hint finds no map (§4.3.1, row 2): build it now, in the same request, and store it.
-- `class BuildFence` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1001) — One background build's ticket: the registry's vault generation when it was admitted.
-  - `__init__(self, registry: 'BackgroundBuilds', generation: str) -> None` (line 1006; internal)
-  - `live(self) -> bool` (line 1010; public)
-  - `enter_commit(self) -> bool` (line 1013; public) — Under the registry's generation lock: still this generation?
-  - `leave_commit(self) -> None` (line 1019; public)
-- `class BackgroundBuilds` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1023) — The lifecycle of build-on-serve workers, owned by the sidecar (fix round 2, M4): a registry keyed to the loaded vault with a generation token.
-  - `__init__(self, *, drain_seconds: float=DRAIN_SECONDS) -> None` (line 1037; internal)
-  - `generation(self) -> str` (line 1053; public)
-  - `_live(self, generation: str) -> bool` (line 1056; internal)
-  - `_enter_commit(self, generation: str) -> bool` (line 1059; internal)
-  - `_leave_commit(self) -> None` (line 1066; internal)
-  - `committing(self) -> int` (line 1073; public)
-  - `bind(self, sqlite_path: Any) -> None` (line 1077; public) — Key the registry to the loaded vault; a different vault (or a closed registry) closes the previous generation (draining it only if no close has drained it yet) and opens a new one.
-  - `halt(self) -> None` (line 1093; public) — Stop admitting and fence every running build's later writes, at once: the bound vault stopped being served.
-  - `admit(self, sqlite_path: Any) -> BuildFence | None` (line 1104; public)
-  - `launch(self, sqlite_path: Any, work: Callable[[BuildFence], Callable[[], None]], *, name: str) -> threading.Thread | None` (line 1110; public) — Admit, register and start one build atomically with :meth:`close` (fix round 3, R4): under the registry lock the build is refused once closed, and registered before it starts, so a close either refuses it or joins it.
-  - `track(self, thread: threading.Thread) -> None` (line 1130; public)
-  - `close(self, timeout: float | None=None) -> bool` (line 1134; public) — Stop admitting, cancel, and join for at most ``timeout`` seconds (default ``drain_seconds``; never hangs).
-  - `running(self) -> int` (line 1175; public)
-- `schedule_build_on_serve(vault: LoadedVault, sqlite_path: Any, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, find: Callable[..., Any] | None=None, builds: BackgroundBuilds | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1183) — Start a background build for a served item (``hints.maps.build_on_serve``).
-- `schedule_merge_after_hint(vault: LoadedVault, sqlite_path: Any, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, builds: BackgroundBuilds | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1247) — Start the lazy learner-route merge after a hint is shown (§4.3.1 row 3; H2a review F9): background, never on the request path, so it may use the map route's Codex.
-- `wait_for_background_builds(timeout: float=30.0) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1314) — Join the background builds started so far, of every registry (tests; the sidecar's shutdown path closes its own registry, :meth:`BackgroundBuilds.close`).
-- `new_learner_attempts(vault: LoadedVault, repository: Repository, practice_item_id: str) -> list[SeedAttempt]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1340) — The learner's correct answers in the item's family the current map has not seen (§4.3.1 row 3: "the map predates the learner's latest correct answers"), newest first, at most ``MAX_ATTEMPTS``.
-- `merge_learner_routes(vault: LoadedVault, repository: Repository, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, deadline: float | None=None, fence: 'BuildFence | None'=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1358) — Merge the learner's new correct routes into the item's map (lazy: H2 calls it after a hint is shown on an item whose map predates them, :func:`schedule_merge_after_hint`).
-- `select_items(vault: LoadedVault, *, item_id: str | None=None, family_id: str | None=None, learning_object_id: str | None=None) -> list[PracticeItem]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1497) — The active items one ``hints maps build`` selector names (all, without one).
-- `plan_item(vault: LoadedVault, repository: Repository, item: PracticeItem, *, client: Any | None=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1528) — A dry run for one item: is a map due, and what would the call cost?
-- `backfill(vault: LoadedVault, repository: Repository, items: Iterable[PracticeItem], *, dry_run: bool, limit: int | None=None, client: Any | None=None, clock: Clock | None=None, find: Callable[..., Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1562) — ``learnloop hints maps build``: build the items without a current map.
+  - `as_dict(self) -> dict[str, Any]` (line 179; public)
+- `maps_enabled(config: Any) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 183)
+- `maps_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 191) — ``hints.maps.max_daily_cost_usd`` as a durable, atomic daily cap in the vault's spend ledger (``source_service_spend``) under its own envelope: each metered map request reserves its estimate in one BEGIN IMMEDIATE transaction checking today's total plus the estimate against the…
+- `maps_spend_today(vault: LoadedVault, connection: sqlite3.Connection, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 207) — Today's map spend as the cap counts it, with the cap and what remains.
+- `current_map(vault: LoadedVault, repository: Repository, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 232) — The item's map for its current revision, or None.
+- `build_prompt(seeds: MapSeeds, *, feedback: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 312)
+- `merge_prompt(item: PracticeItem, current: Mapping[str, Any], attempts: Sequence[SeedAttempt], facet_ids: Sequence[str], *, feedback: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 343)
+- `map_context(vault: LoadedVault, seeds: MapSeeds) -> MapContext` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 357)
+- `claim_key(practice_item_id: str) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 700)
+- `build_map(vault: LoadedVault, repository: Repository, practice_item_id: str, *, trigger: str, client: Any | None=None, clock: Clock | None=None, deadline: float | None=None, wait_seconds: float | None=0.0, find: Callable[..., Any] | None=None, fence: 'BuildFence | None'=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 856) — Build and store the item's map unless its current revision has one.
+- `build_map_inline(vault: LoadedVault, repository: Repository, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, deadline: float | None=None, find: Callable[..., Any] | None=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 995) — H2's entry when a hint finds no map (§4.3.1, row 2): build it now, in the same request, and store it.
+- `class BuildFence` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1021) — One background build's ticket: the registry's vault generation when it was admitted.
+  - `__init__(self, registry: 'BackgroundBuilds', generation: str) -> None` (line 1026; internal)
+  - `live(self) -> bool` (line 1030; public)
+  - `enter_commit(self) -> bool` (line 1033; public) — Under the registry's generation lock: still this generation?
+  - `leave_commit(self) -> None` (line 1039; public)
+- `class BackgroundBuilds` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1043) — The lifecycle of build-on-serve workers, owned by the sidecar (fix round 2, M4): a registry keyed to the loaded vault with a generation token.
+  - `__init__(self, *, drain_seconds: float=DRAIN_SECONDS) -> None` (line 1057; internal)
+  - `generation(self) -> str` (line 1073; public)
+  - `_live(self, generation: str) -> bool` (line 1076; internal)
+  - `_enter_commit(self, generation: str) -> bool` (line 1079; internal)
+  - `_leave_commit(self) -> None` (line 1086; internal)
+  - `committing(self) -> int` (line 1093; public)
+  - `bind(self, sqlite_path: Any) -> None` (line 1097; public) — Key the registry to the loaded vault; a different vault (or a closed registry) closes the previous generation (draining it only if no close has drained it yet) and opens a new one.
+  - `halt(self) -> None` (line 1113; public) — Stop admitting and fence every running build's later writes, at once: the bound vault stopped being served.
+  - `admit(self, sqlite_path: Any) -> BuildFence | None` (line 1124; public)
+  - `launch(self, sqlite_path: Any, work: Callable[[BuildFence], Callable[[], None]], *, name: str) -> threading.Thread | None` (line 1130; public) — Admit, register and start one build atomically with :meth:`close` (fix round 3, R4): under the registry lock the build is refused once closed, and registered before it starts, so a close either refuses it or joins it.
+  - `track(self, thread: threading.Thread) -> None` (line 1150; public)
+  - `close(self, timeout: float | None=None) -> bool` (line 1154; public) — Stop admitting, cancel, and join for at most ``timeout`` seconds (default ``drain_seconds``; never hangs).
+  - `running(self) -> int` (line 1195; public)
+- `schedule_build_on_serve(vault: LoadedVault, sqlite_path: Any, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, find: Callable[..., Any] | None=None, builds: BackgroundBuilds | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1203) — Start a background build for a served item (``hints.maps.build_on_serve``).
+- `schedule_merge_after_hint(vault: LoadedVault, sqlite_path: Any, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, builds: BackgroundBuilds | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1269) — Start the lazy learner-route merge after a hint is shown (§4.3.1 row 3; H2a review F9): background, never on the request path, so it may use the map route's Codex.
+- `wait_for_background_builds(timeout: float=30.0) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1338) — Join the background builds started so far, of every registry (tests; the sidecar's shutdown path closes its own registry, :meth:`BackgroundBuilds.close`).
+- `new_learner_attempts(vault: LoadedVault, repository: Repository, practice_item_id: str) -> list[SeedAttempt]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1364) — The learner's correct answers in the item's family the current map has not seen (§4.3.1 row 3: "the map predates the learner's latest correct answers"), newest first, at most ``MAX_ATTEMPTS``.
+- `merge_learner_routes(vault: LoadedVault, repository: Repository, practice_item_id: str, *, client: Any | None=None, clock: Clock | None=None, deadline: float | None=None, fence: 'BuildFence | None'=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1382) — Merge the learner's new correct routes into the item's map (lazy: H2 calls it after a hint is shown on an item whose map predates them, :func:`schedule_merge_after_hint`).
+- `select_items(vault: LoadedVault, *, item_id: str | None=None, family_id: str | None=None, learning_object_id: str | None=None) -> list[PracticeItem]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1521) — The active items one ``hints maps build`` selector names (all, without one).
+- `plan_item(vault: LoadedVault, repository: Repository, item: PracticeItem, *, client: Any | None=None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1552) — A dry run for one item: is a map due, and what would the call cost?
+- `backfill(vault: LoadedVault, repository: Repository, items: Iterable[PracticeItem], *, dry_run: bool, limit: int | None=None, client: Any | None=None, clock: Clock | None=None, find: Callable[..., Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1586) — ``learnloop hints maps build``: build the items without a current map.
 
 ### Module constants
 
@@ -110,20 +110,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `BUILDS_ENV` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 149)
 - `TRIGGERS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 150)
 - `_CAPS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 154)
-- `_INSTRUCTIONS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 262)
-- `_MERGE_INSTRUCTIONS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 290)
-- `_LOCKS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 527)
-- `_LOCKS_GUARD` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 528)
-- `PROCESS_TOKEN` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 540)
-- `CLAIM_TASK` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 541)
-- `CLAIM_LEASE_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 544)
-- `CLAIM_HEARTBEAT_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 545)
-- `_CLAIM_POLL_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 546)
-- `_INFLIGHT` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 992)
-- `_INFLIGHT_GUARD` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 993)
-- `_THREADS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 994)
-- `DRAIN_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 998)
-- `_DEFAULT_BUILDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 1180)
+- `_INSTRUCTIONS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 263)
+- `_MERGE_INSTRUCTIONS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 291)
+- `_LOCKS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 528)
+- `_LOCKS_GUARD` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 529)
+- `PROCESS_TOKEN` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 541)
+- `CLAIM_TASK` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 542)
+- `CLAIM_LEASE_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 545)
+- `CLAIM_HEARTBEAT_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 546)
+- `_CLAIM_POLL_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 547)
+- `_INFLIGHT` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 1012)
+- `_INFLIGHT_GUARD` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 1013)
+- `_THREADS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 1014)
+- `DRAIN_SECONDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 1018)
+- `_DEFAULT_BUILDS` ([src/learnloop/hints/map_builder.py](../../../../../../src/learnloop/hints/map_builder.py), line 1200)
 
 ### Explicit exports
 
@@ -161,40 +161,41 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_active_item(vault: LoadedVault, item_id: str) -> PracticeItem | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 226)
-- `_revision_key(item_hash: str, structure: str) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 246)
-- `_failed_before(connection: sqlite3.Connection, item_id: str, right_kind: str, right_id: str) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 250)
-- `_clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 302)
-- `_expected_text(expected: Any) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 307)
-- `_route_client(vault: LoadedVault, route: PaidRoute) -> tuple[Any | None, str | None]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 368) — The route's pinned client (patched by tests; never a silent fallback).
-- `class _Unpriced(Exception)` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 374)
-- `class _Caller` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 379)
-- `_ledger(repository: Repository, *, item_id: str, right_kind: str, right_id: str, prompt: str, verdict: str, validation: Validation | None, extra_reasons: Sequence[str]=(), round_: int, trigger: str, clock: Clock | None, prompt_version: str=PROMPT_VERSION, claim: '_Claim | None'=None) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 444)
-- `class _Stored` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 462) — What :func:`_store` did: ``stored`` (a new row), ``current`` (a build found its revision's map stored by another builder first) or ``stale`` (the claim was lost, or a merge's base is no longer the newest row).
-- `_store(repository: Repository, *, item: PracticeItem, item_hash: str, structure: str, seeds_hash: str, seeds_record: Mapping[str, Any], validated: ApproachMapV1, validation: Validation, trigger: str, model: str | None, prompt_version: str, prompt: str, clock: Clock | None, claim: '_Claim | None', base_map_id: str | None=None, vault: LoadedVault | None=None) -> _Stored` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 472) — Insert the new version, fenced in the same BEGIN IMMEDIATE transaction (Codex review F3): only while ``claim`` is this worker's lease, unexpired (owner, epoch and expiry; fix round 2, M3) and its vault still loaded (M4); a build (``base_map_id`` None) only when no map of its rev…
-- `_item_lock(sqlite_path: Any, item_id: str) -> threading.Lock` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 531)
-- `class _Claim` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 550)
-- `class _LeaseLost(Exception)` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 564) — The build's lease or vault is gone: stop without paying or writing more.
-- `_holds(connection: sqlite3.Connection, claim: _Claim) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 568) — Owner, epoch and expiry (fix round 2, M3), and the heartbeat's own signal.
-- `_alive(repository: Repository, claim: _Claim) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 576)
-- `_require_live(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 583)
-- `_renew_live(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 588) — Renew the claim's full lease now, while it is still this worker's and unexpired, or raise ``_LeaseLost`` (reader RW6b part 2, final verify F3).
-- `_fenced_txn(repository: Repository, claim: _Claim | None, *, fence: 'BuildFence | None'=None, lease: bool=True) -> Iterator[sqlite3.Connection]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 607) — One fenced write transaction (fix rounds 3 and 4).
-- `class _FencedRepository` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 641) — The repository a build's paid calls write through: receipts and checkpoints are written in a :func:`_fenced_txn`, so they commit only while the build's lease and vault hold (fix rounds 2 and 3).
-- `_lease_now() -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 693) — Wall-clock time for leases: process liveness, never the vault's clock.
-- `_try_claim(repository: Repository, item_id: str, fence: 'BuildFence | None'=None, *, key: str | None=None, task: str=CLAIM_TASK, producer: str=OWNER_KIND, lease_seconds: int=CLAIM_LEASE_SECONDS) -> _Claim | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 703)
-- `_claim(repository: Repository, item_id: str, until: float | None, fence: 'BuildFence | None'=None, *, key: str | None=None, task: str=CLAIM_TASK, producer: str=OWNER_KIND, lease_seconds: int=CLAIM_LEASE_SECONDS) -> _Claim | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 720) — Claim the item's builds across processes, waiting until ``until`` (``time.monotonic()``; None: until claimed; a dead holder's lease lapses within ``CLAIM_LEASE_SECONDS``).
-- `_release(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 740)
-- `_claimed(repository: Repository, item_id: str, until: float | None, *, fence: 'BuildFence | None'=None, key: str | None=None, task: str=CLAIM_TASK, producer: str=OWNER_KIND, lease_seconds: int=CLAIM_LEASE_SECONDS) -> Iterator[_Claim | None]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 754) — Hold the item's durable claim for the block, renewing its lease while the block runs; yields None (and holds nothing) when another process has it.
-- `_two_rounds(caller: _Caller, *, purpose: str, first_prompt: str, reprompt: Callable[[Mapping[str, Any]], str], result_model: type[BaseModel], check: Callable[[Any], tuple[Validation, list[str]]], ledger: Callable[..., None], metadata: Mapping[str, Any]) -> tuple[Validation | None, str, int, list[str]]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 799) — Ask, validate, re-ask once with the reasons, validate; never a third time.
-- `_paid(outcome: MapOutcome, caller: _Caller, body: Callable[[], MapOutcome]) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 827) — Run ``body`` with the paid-call failures mapped to an outcome.
-- `_settled_build(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 904) — True (``outcome`` set) when no build is due: the revision has a map, or a serve meets a revision whose build was not stored.
-- `_build_claimed(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome, claim: _Claim, *, client: Any | None, clock: Clock | None, deadline: float | None, find: Callable[..., Any] | None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 924)
-- `_route_kinds(value: ApproachMapV1) -> dict[str, int]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 971)
-- `_known_attempts(current: Mapping[str, Any]) -> set[str]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1330) — The attempts the map has mined: those a route records (Codex review F4).
-- `_settled_merge(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome) -> tuple[dict[str, Any], list[SeedAttempt]] | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1395) — ``(current map, new attempts)`` when a merge is due, else None with ``outcome`` set (no map, or nothing new).
-- `_merge_claimed(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome, claim: _Claim, *, client: Any | None, clock: Clock | None, deadline: float | None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1411)
-- `_planned_seeds(seeds: MapSeeds) -> MapSeeds` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1519) — The dry run's seeds: the worked examples counted at their cap.
+- `_active_item(vault: LoadedVault, item_id: str) -> PracticeItem | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 227)
+- `_revision_key(item_hash: str, structure: str) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 247)
+- `_failed_before(connection: sqlite3.Connection, item_id: str, right_kind: str, right_id: str) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 251)
+- `_clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 303)
+- `_expected_text(expected: Any) -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 308)
+- `_route_client(vault: LoadedVault, route: PaidRoute) -> tuple[Any | None, str | None]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 369) — The route's pinned client (patched by tests; never a silent fallback).
+- `class _Unpriced(Exception)` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 375)
+- `class _Caller` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 380)
+- `_ledger(repository: Repository, *, item_id: str, right_kind: str, right_id: str, prompt: str, verdict: str, validation: Validation | None, extra_reasons: Sequence[str]=(), round_: int, trigger: str, clock: Clock | None, prompt_version: str=PROMPT_VERSION, claim: '_Claim | None'=None) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 445)
+- `class _Stored` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 463) — What :func:`_store` did: ``stored`` (a new row), ``current`` (a build found its revision's map stored by another builder first) or ``stale`` (the claim was lost, or a merge's base is no longer the newest row).
+- `_store(repository: Repository, *, item: PracticeItem, item_hash: str, structure: str, seeds_hash: str, seeds_record: Mapping[str, Any], validated: ApproachMapV1, validation: Validation, trigger: str, model: str | None, prompt_version: str, prompt: str, clock: Clock | None, claim: '_Claim | None', base_map_id: str | None=None, vault: LoadedVault | None=None) -> _Stored` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 473) — Insert the new version, fenced in the same BEGIN IMMEDIATE transaction (Codex review F3): only while ``claim`` is this worker's lease, unexpired (owner, epoch and expiry; fix round 2, M3) and its vault still loaded (M4); a build (``base_map_id`` None) only when no map of its rev…
+- `_item_lock(sqlite_path: Any, item_id: str) -> threading.Lock` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 532)
+- `class _Claim` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 551)
+- `class _LeaseLost(Exception)` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 565) — The build's lease or vault is gone: stop without paying or writing more.
+- `_holds(connection: sqlite3.Connection, claim: _Claim) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 569) — Owner, epoch and expiry (fix round 2, M3), and the heartbeat's own signal.
+- `_alive(repository: Repository, claim: _Claim) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 577)
+- `_require_live(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 584)
+- `_renew_live(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 589) — Renew the claim's full lease now, while it is still this worker's and unexpired, or raise ``_LeaseLost`` (reader RW6b part 2, final verify F3).
+- `_fenced_txn(repository: Repository, claim: _Claim | None, *, fence: 'BuildFence | None'=None, lease: bool=True) -> Iterator[sqlite3.Connection]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 608) — One fenced write transaction (fix rounds 3 and 4).
+- `class _FencedRepository` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 642) — The repository a build's paid calls write through: receipts and checkpoints are written in a :func:`_fenced_txn`, so they commit only while the build's lease and vault hold (fix rounds 2 and 3).
+- `_lease_now() -> str` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 694) — Wall-clock time for leases: process liveness, never the vault's clock.
+- `_try_claim(repository: Repository, item_id: str, fence: 'BuildFence | None'=None, *, key: str | None=None, task: str=CLAIM_TASK, producer: str=OWNER_KIND, lease_seconds: int=CLAIM_LEASE_SECONDS) -> _Claim | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 704)
+- `_claim(repository: Repository, item_id: str, until: float | None, fence: 'BuildFence | None'=None, *, key: str | None=None, task: str=CLAIM_TASK, producer: str=OWNER_KIND, lease_seconds: int=CLAIM_LEASE_SECONDS) -> _Claim | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 721) — Claim the item's builds across processes, waiting until ``until`` (``time.monotonic()``; None: until claimed; a dead holder's lease lapses within ``CLAIM_LEASE_SECONDS``).
+- `_release(repository: Repository, claim: _Claim) -> None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 741)
+- `_claimed(repository: Repository, item_id: str, until: float | None, *, fence: 'BuildFence | None'=None, key: str | None=None, task: str=CLAIM_TASK, producer: str=OWNER_KIND, lease_seconds: int=CLAIM_LEASE_SECONDS) -> Iterator[_Claim | None]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 755) — Hold the item's durable claim for the block, renewing its lease while the block runs; yields None (and holds nothing) when another process has it.
+- `_two_rounds(caller: _Caller, *, purpose: str, first_prompt: str, reprompt: Callable[[Mapping[str, Any]], str], result_model: type[BaseModel], check: Callable[[Any], tuple[Validation, list[str]]], ledger: Callable[..., None], metadata: Mapping[str, Any]) -> tuple[Validation | None, str, int, list[str]]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 800) — Ask, validate, re-ask once with the reasons, validate; never a third time.
+- `_paid(outcome: MapOutcome, caller: _Caller, body: Callable[[], MapOutcome]) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 828) — Run ``body`` with the paid-call failures mapped to an outcome.
+- `_settled_build(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 908) — True (``outcome`` set) when no build is due: the revision has a map, or a serve meets a revision whose build was not stored.
+- `_held(repository: Repository, item_id: str) -> bool` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 928) — Whether an assessment holds the item (an exam item, a lesson's delayed check until it is answered): its map's prompt carries the key and the reference route, so none is built for it.
+- `_build_claimed(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome, claim: _Claim, *, client: Any | None, clock: Clock | None, deadline: float | None, find: Callable[..., Any] | None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 940)
+- `_route_kinds(value: ApproachMapV1) -> dict[str, int]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 991)
+- `_known_attempts(current: Mapping[str, Any]) -> set[str]` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1354) — The attempts the map has mined: those a route records (Codex review F4).
+- `_settled_merge(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome) -> tuple[dict[str, Any], list[SeedAttempt]] | None` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1419) — ``(current map, new attempts)`` when a merge is due, else None with ``outcome`` set (no map, or nothing new).
+- `_merge_claimed(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome, claim: _Claim, *, client: Any | None, clock: Clock | None, deadline: float | None) -> MapOutcome` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1435)
+- `_planned_seeds(seeds: MapSeeds) -> MapSeeds` ([source](../../../../../../src/learnloop/hints/map_builder.py), line 1543) — The dry run's seeds: the worked examples counted at their cap.
 
 ## Who imports or calls it
 
@@ -223,6 +224,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`, `spend_envelopes`; calls `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`, `spend_envelopes`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `render_structured_prompt`; calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_item`; calls `held_item`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/approach_maps|learnloop.db.stores.approach_maps]] — imports `module`; calls `current_map`, `insert_map`, `next_version`
@@ -315,6 +317,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_u3_an_expired_lease_is_never_released`
   - `test_without_an_injected_client_the_test_guard_starts_no_build`
   - `test_worked_examples_come_from_t6_under_the_item_bound_policy`
+- [tests/test_assessment_hold.py](../../../../../../tests/test_assessment_hold.py) — direct import
+  - `test_no_approach_map_is_built_or_scheduled_for_a_held_item`
 - [tests/test_chat_total_transport_deadline.py](../../../../../../tests/test_chat_total_transport_deadline.py) — direct import
   - `test_rw6b2_f3_the_narration_lease_is_the_enforced_bound_plus_the_claim_margin`
 - [tests/test_hint_h2a_review.py](../../../../../../tests/test_hint_h2a_review.py) — direct import
@@ -346,6 +350,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_narration_lease_outlives_the_routes_request_timeout`
 - [tests/test_reader_rw6b_p2_landing.py](../../../../../../tests/test_reader_rw6b_p2_landing.py) — direct import
   - `test_iii_the_narration_claim_and_the_reading_path_claims_are_distinct_and_independent`
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
+  - `test_an_opened_checks_sessioned_serve_and_its_steps_send_nothing_to_a_model`
 - [tests/test_workbench_check.py](../../../../../../tests/test_workbench_check.py) — direct import
 
 ## Modification guidance

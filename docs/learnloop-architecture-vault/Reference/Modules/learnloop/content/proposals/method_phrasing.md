@@ -48,61 +48,62 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py) |
-| Source lines | 1231 |
+| Source lines | 1255 |
 | Owning package | [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `default_caps(items: int) -> SpendCaps` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 141) — Two requests per item at most (a reading and a rewrite), and $0.50.
-- `class CriterionPhrasingReading(WireModel)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 167)
-- `class RubricPhrasingReading(WireModel)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 178)
-- `judge_prompt(item: PracticeItem, rubric: Any, targets: Sequence[MethodTarget]) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 196)
-- `decider_state(item: PracticeItem, rubric: Any) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 211) — What the Decider reads: the item and its criteria.
-- `decider_question(criterion: Any) -> Any` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 225)
-- `class JudgeRoute` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 241)
-  - `as_dict(self) -> dict[str, Any]` (line 253; public)
-- `writer_name(vault: LoadedVault) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 282) — The chat profile that judges as the LLM judge and writes fact phrasings.
-- `writer_names(vault: LoadedVault) -> list[str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 302) — Every chat profile a run may write with, in the order it tries them (re-review F11): :func:`writer_name`, then ``ai.fallback_provider`` exactly where :func:`_ready_writer` falls back to it (an unset route without an environment override and with a serving provider, as the task r…
-- `can_write(client: Any) -> bool` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 334) — Can ``client`` serve the writer's call (an isolated structured completion)?
-- `decider_profile_name(vault: LoadedVault) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 389) — The decider profile ``ai.routing.rubric_phrasing_judge`` names, or the Tier-1 Decider's (``ai.routing.tier1_decider``, else the code default) when the route is unset; None when it names a chat profile.
-- `ready_profile_client(vault: LoadedVault, name: str | None) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 397) — A ready client for the profile ``name`` on the judge route, or None.
-- `ready_writer(vault: LoadedVault, injected: Mapping[str, Any] | None=None) -> tuple[Any | None, str | None]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 403) — The LLM judge (and writer) on the judge route: (client, profile), or (None, profile) when none can serve an isolated structured completion.
-- `resolve_judge(vault: LoadedVault, requested: str='auto', *, clients: Mapping[str, Any] | None=None) -> JudgeRoute` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 410) — Decider, else the LLM judge, else the heuristic (or the one ``requested``).
-- `class CriterionReading` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 451)
-  - `as_dict(self) -> dict[str, Any]` (line 477; public)
-  - `judgment_ids(self) -> list[str]` (line 480; public)
-- `class IncompleteJudgment(ValueError)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 484) — A judge's reading that does not cover exactly the item's criteria, once each.
-- `candidate_items(vault: LoadedVault, item_ids: Sequence[str] | None=None) -> list[PracticeItem]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 488) — Active items with their own rubric (the default rubrics are doctor's), sorted.
-- `heuristic_readings(item: PracticeItem) -> list[CriterionReading]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 506)
-- `deterministic_fact_draft(description: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 533) — A DRAFT fact phrasing: the criterion with its method clause removed.
-- `llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: Any, budget: _Budget, *, only: set[str] | None=None) -> tuple[list[CriterionReading], str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 632) — One structured call: every criterion's phrasing (and the rewrites).
-- `decider_readings(item: PracticeItem, client: Any, budget: _Budget) -> tuple[list[CriterionReading], str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 671) — One Decider request: a choice question per criterion (a required method's own criteria are not asked: fact by design).
-- `repair_plan(vault: LoadedVault, item: PracticeItem, readings: Sequence[CriterionReading]) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 743) — One item's repair: the updated rubric (and required method).
-- `persist_repairs(vault: LoadedVault, repository: Repository, plans: Sequence[Mapping[str, Any]], *, judge: JudgeRoute, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 855) — One pending proposal batch (never auto-applied): an update per item.
-- `plan_dry_run(vault: LoadedVault, items: Sequence[PracticeItem], *, judge: str, caps: SpendCaps, price_per_million: float | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 919) — What a run would send and cost, from configuration alone (review F7).
-- `run_method_phrasing(vault: LoadedVault, *, judge: str='auto', item_ids: Sequence[str] | None=None, propose: bool=False, dry_run: bool=False, caps: SpendCaps | None=None, price_per_million: float | None=None, clients: Mapping[str, Any] | None=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 1064) — Read the items' criteria, report the method-phrased ones, optionally propose repairs.
-- `write_report(report: Mapping[str, Any], output_dir: Path) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 1193)
+- `default_caps(items: int) -> SpendCaps` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 142) — Two requests per item at most (a reading and a rewrite), and $0.50.
+- `class CriterionPhrasingReading(WireModel)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 168)
+- `class RubricPhrasingReading(WireModel)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 179)
+- `judge_prompt(item: PracticeItem, rubric: Any, targets: Sequence[MethodTarget]) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 197)
+- `decider_state(item: PracticeItem, rubric: Any) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 212) — What the Decider reads: the item and its criteria.
+- `decider_question(criterion: Any) -> Any` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 226)
+- `class JudgeRoute` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 242)
+  - `as_dict(self) -> dict[str, Any]` (line 254; public)
+- `writer_name(vault: LoadedVault) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 283) — The chat profile that judges as the LLM judge and writes fact phrasings.
+- `writer_names(vault: LoadedVault) -> list[str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 303) — Every chat profile a run may write with, in the order it tries them (re-review F11): :func:`writer_name`, then ``ai.fallback_provider`` exactly where :func:`_ready_writer` falls back to it (an unset route without an environment override and with a serving provider, as the task r…
+- `can_write(client: Any) -> bool` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 335) — Can ``client`` serve the writer's call (an isolated structured completion)?
+- `decider_profile_name(vault: LoadedVault) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 390) — The decider profile ``ai.routing.rubric_phrasing_judge`` names, or the Tier-1 Decider's (``ai.routing.tier1_decider``, else the code default) when the route is unset; None when it names a chat profile.
+- `ready_profile_client(vault: LoadedVault, name: str | None) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 398) — A ready client for the profile ``name`` on the judge route, or None.
+- `ready_writer(vault: LoadedVault, injected: Mapping[str, Any] | None=None) -> tuple[Any | None, str | None]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 404) — The LLM judge (and writer) on the judge route: (client, profile), or (None, profile) when none can serve an isolated structured completion.
+- `resolve_judge(vault: LoadedVault, requested: str='auto', *, clients: Mapping[str, Any] | None=None) -> JudgeRoute` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 411) — Decider, else the LLM judge, else the heuristic (or the one ``requested``).
+- `class CriterionReading` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 452)
+  - `as_dict(self) -> dict[str, Any]` (line 478; public)
+  - `judgment_ids(self) -> list[str]` (line 481; public)
+- `class IncompleteJudgment(ValueError)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 485) — A judge's reading that does not cover exactly the item's criteria, once each.
+- `candidate_items(vault: LoadedVault, item_ids: Sequence[str] | None=None) -> list[PracticeItem]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 489) — Active items with their own rubric (the default rubrics are doctor's), sorted.
+- `heuristic_readings(item: PracticeItem) -> list[CriterionReading]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 508)
+- `deterministic_fact_draft(description: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 535) — A DRAFT fact phrasing: the criterion with its method clause removed.
+- `class HeldForAssessment(ValueError)` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 634) — An item an assessment holds (``exam_material.held_items``): its criteria and key go to no judge or writer.
+- `llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: Any, budget: _Budget, *, repository: Repository, only: set[str] | None=None) -> tuple[list[CriterionReading], str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 644) — One structured call: every criterion's phrasing (and the rewrites).
+- `decider_readings(item: PracticeItem, client: Any, budget: _Budget, *, repository: Repository) -> tuple[list[CriterionReading], str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 686) — One Decider request: a choice question per criterion (a required method's own criteria are not asked: fact by design).
+- `repair_plan(vault: LoadedVault, item: PracticeItem, readings: Sequence[CriterionReading]) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 760) — One item's repair: the updated rubric (and required method).
+- `persist_repairs(vault: LoadedVault, repository: Repository, plans: Sequence[Mapping[str, Any]], *, judge: JudgeRoute, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 872) — One pending proposal batch (never auto-applied): an update per item.
+- `plan_dry_run(vault: LoadedVault, items: Sequence[PracticeItem], *, judge: str, caps: SpendCaps, price_per_million: float | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 936) — What a run would send and cost, from configuration alone (review F7).
+- `run_method_phrasing(vault: LoadedVault, *, judge: str='auto', item_ids: Sequence[str] | None=None, propose: bool=False, dry_run: bool=False, caps: SpendCaps | None=None, price_per_million: float | None=None, clients: Mapping[str, Any] | None=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 1081) — Read the items' criteria, report the method-phrased ones, optionally propose repairs.
+- `write_report(report: Mapping[str, Any], output_dir: Path) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 1217)
 
 ### Module constants
 
-- `REPORT_VERSION` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 117)
-- `JUDGE_PROMPT_VERSION` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 120)
-- `DECIDER_QUESTION_SET` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 121)
-- `LEDGER_TASK` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 122)
-- `LEDGER_LEFT_KIND` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 123)
-- `PROPOSAL_PURPOSE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 124)
-- `RECEIPT_OWNER_KIND` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 125)
-- `ROUTE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 126)
-- `DECIDER_ROUTE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 127)
-- `LLM_PURPOSE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 128)
-- `JUDGE_CHOICES` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 130)
-- `DECIDER_OPTIONS` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 132)
-- `DECIDER_METHOD_THRESHOLD` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 137)
-- `LLM_OUTPUT_TOKENS` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 138)
-- `_JUDGE_TASK` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 182)
-- `_THIRD` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 517)
+- `REPORT_VERSION` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 118)
+- `JUDGE_PROMPT_VERSION` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 121)
+- `DECIDER_QUESTION_SET` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 122)
+- `LEDGER_TASK` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 123)
+- `LEDGER_LEFT_KIND` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 124)
+- `PROPOSAL_PURPOSE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 125)
+- `RECEIPT_OWNER_KIND` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 126)
+- `ROUTE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 127)
+- `DECIDER_ROUTE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 128)
+- `LLM_PURPOSE` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 129)
+- `JUDGE_CHOICES` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 131)
+- `DECIDER_OPTIONS` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 133)
+- `DECIDER_METHOD_THRESHOLD` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 138)
+- `LLM_OUTPUT_TOKENS` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 139)
+- `_JUDGE_TASK` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 183)
+- `_THIRD` ([src/learnloop/content/proposals/method_phrasing.py](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 519)
 
 ### Explicit exports
 
@@ -140,24 +141,25 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Internal implementation anchors
 
-- `_estimate_tokens(text: str) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 149) — An upper bound on the input tokens of ``text``: its UTF-8 bytes (the PF convention, ``learnloop.ops.pf_calls.estimate_tokens``).
-- `_route_names(vault: LoadedVault) -> tuple[str | None, str | None]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 263) — (decider profile, chat profile) the judge route names, or would default to.
-- `_ready(vault: LoadedVault, name: str | None) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 347)
-- `_ready_writer(vault: LoadedVault, injected: Mapping[str, Any]) -> tuple[Any | None, str | None]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 356) — (the writer client, its profile), or (None, profile) when none can write.
-- `_required_ids(item: PracticeItem) -> set[str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 502)
-- `_third_person(verb: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 520)
-- `class _Budget` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 563) — Route registration and admission over one review spend.
-- `_input_hash(payload: Any) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 583)
-- `_ledger(repository: Repository, readings: Sequence[CriterionReading], *, judge: str, judge_model: Any, prompt_version: str, input_hash: str, now: str, writer: bool=False) -> None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 587) — Append each JUDGED reading's verdict and keep its id (a required method's own criterion, fact by design, is not a verdict).
-- `_check_coverage(item: PracticeItem, returned: Sequence[str]) -> None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 616) — Exactly the item's criteria, once each (review F5): a missing, duplicated or unknown id is an incomplete judgment, never a verdict.
-- `_judged_criteria(item: PracticeItem) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 707)
-- `_decider_tokens(item: PracticeItem) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 711) — The input tokens one Decider request for ``item`` is admitted with (an upper bound: the state and every question's instructions and options).
-- `_llm_tokens(prompt: str) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 722) — The input tokens one LLM judge or writer request is admitted with (an upper bound: the prompt and the result schema the transport sends).
-- `_source_statement(item: PracticeItem) -> bool` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 732) — A source-authored statement: never rewritten, and its required method is decided once at import (or by the owner), never by a repair.
-- `_teach_back(item: PracticeItem) -> bool` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 739)
-- `_attempted_items(repository: Repository, item_ids: Sequence[str]) -> set[str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 904)
-- `_profile(vault: LoadedVault, name: str | None) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 915)
-- `_priced_step(spend: ReviewSpend, info: RouteInfo, step: str, count_key: str, count: int, input_tokens: int, output_tokens: int, owner_price: float | None, refused: list[str]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 1037)
+- `_estimate_tokens(text: str) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 150) — An upper bound on the input tokens of ``text``: its UTF-8 bytes (the PF convention, ``learnloop.ops.pf_calls.estimate_tokens``).
+- `_route_names(vault: LoadedVault) -> tuple[str | None, str | None]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 264) — (decider profile, chat profile) the judge route names, or would default to.
+- `_ready(vault: LoadedVault, name: str | None) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 348)
+- `_ready_writer(vault: LoadedVault, injected: Mapping[str, Any]) -> tuple[Any | None, str | None]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 357) — (the writer client, its profile), or (None, profile) when none can write.
+- `_required_ids(item: PracticeItem) -> set[str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 504)
+- `_third_person(verb: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 522)
+- `class _Budget` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 565) — Route registration and admission over one review spend.
+- `_input_hash(payload: Any) -> str` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 585)
+- `_ledger(repository: Repository, readings: Sequence[CriterionReading], *, judge: str, judge_model: Any, prompt_version: str, input_hash: str, now: str, writer: bool=False) -> None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 589) — Append each JUDGED reading's verdict and keep its id (a required method's own criterion, fact by design, is not a verdict).
+- `_check_coverage(item: PracticeItem, returned: Sequence[str]) -> None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 618) — Exactly the item's criteria, once each (review F5): a missing, duplicated or unknown id is an incomplete judgment, never a verdict.
+- `_refuse_held(repository: Repository, item: PracticeItem) -> None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 638)
+- `_judged_criteria(item: PracticeItem) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 724)
+- `_decider_tokens(item: PracticeItem) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 728) — The input tokens one Decider request for ``item`` is admitted with (an upper bound: the state and every question's instructions and options).
+- `_llm_tokens(prompt: str) -> int` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 739) — The input tokens one LLM judge or writer request is admitted with (an upper bound: the prompt and the result schema the transport sends).
+- `_source_statement(item: PracticeItem) -> bool` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 749) — A source-authored statement: never rewritten, and its required method is decided once at import (or by the owner), never by a repair.
+- `_teach_back(item: PracticeItem) -> bool` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 756)
+- `_attempted_items(repository: Repository, item_ids: Sequence[str]) -> set[str]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 921)
+- `_profile(vault: LoadedVault, name: str | None) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 932)
+- `_priced_step(spend: ReviewSpend, info: RouteInfo, step: str, count_key: str, count: int, input_tokens: int, output_tokens: int, owner_price: float | None, refused: list[str]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/method_phrasing.py), line 1054)
 
 ## Who imports or calls it
 
@@ -179,6 +181,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/config/schema|learnloop.config.schema]] — imports `DECIDER_PROFILE_TYPE`, `DEFAULT_DECIDER_PROVIDER`
 - [[Reference/Modules/learnloop/content/proposals/patches|learnloop.content.proposals.patches]] — imports `compute_target_hash`; calls `compute_target_hash`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `HELD_REFUSALS`, `held_item`, `held_items`; calls `held_item`, `held_items`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
@@ -208,6 +211,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_method_phrasing_excludes_held_from_models_reports_and_proposals`
+  - `test_method_phrasing_sends_nothing_of_an_item_held_after_selection`
+  - `test_the_rubric_writer_refuses_an_item_held_after_the_deciders_reading`
 - [tests/test_method_explicit_landing.py](../../../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_the_judges_decider_defaults_to_the_tier1_deciders_profile`
 - [tests/test_method_phrasing_report.py](../../../../../../../tests/test_method_phrasing_report.py) — direct import

@@ -24,6 +24,8 @@ from learnloop.followup_serve import identity
 from learnloop.followup_serve import workflow as wf
 from learnloop.followup_serve import queue
 from learnloop.followup_serve.gates import generate_and_serve_on
+from learnloop.followup_serve.queue import LESSON_DELAYED_KIND
+from learnloop.followup_run.lesson_delayed import Parked
 
 LOG = logging.getLogger(__name__)
 
@@ -85,6 +87,7 @@ def process_next_job(
 
     if cancelled is not None and cancelled():
         return None
+    _record_delayed_exposures(vault, repository, clock)
     now = utc_now_iso(clock)
     with repository.atomic(), repository.connection() as connection:
         job = store.lease_next_generation_job(
@@ -99,9 +102,14 @@ def process_next_job(
     try:
         # Teacher TE2: a lesson's probe is the teacher's (lessons on), not FG1's switch.
         from learnloop.followup_run import lesson_probe
+        from learnloop.teacher import delayed_generated
 
         lesson_job = job["kind"] == "lesson"
-        if not (lesson_probe.enabled(vault) if lesson_job else generate_and_serve_on(vault.config)):
+        # Teacher TE6: a lesson's delayed check is the lesson's record, gated by its tag alone (no switch).
+        delayed_job = job["kind"] == LESSON_DELAYED_KIND
+        enabled = (lesson_probe.enabled(vault) if lesson_job else delayed_generated.on(vault) if delayed_job
+                   else generate_and_serve_on(vault.config))
+        if not enabled:
             if lesson_job:
                 lesson_probe.refuse(vault, repository, job, "switch_off", clock=clock)
             _finish(repository, job, "skipped", "switch_off", clock)
@@ -112,11 +120,20 @@ def process_next_job(
             # ``_run_probe_lane``, where other ways out cost nothing and it has feedback to release.
             if lesson_job:
                 lesson_probe.refuse(vault, repository, job, "generation_failed", clock=clock)
+            if delayed_job:
+                delayed_generated.refuse(vault, repository, job, "generation_failed", clock=clock)
             _finish(repository, job, "failed", ATTEMPTS_EXHAUSTED, clock)
             outcome.state, outcome.error = "failed", ATTEMPTS_EXHAUSTED
             return outcome
         _run(vault, repository, job, clients=clients, clock=clock, cancelled=cancelled)
         _finish(repository, job, "done", None, clock)
+        return outcome
+    except Parked as parked:
+        # Teacher TE6: the plan route is down and nothing was sent; the check waits for it (until its date).
+        with repository.atomic(), repository.connection() as connection:
+            store.park_generation_job(connection, job, at=utc_now_iso(clock), not_before=parked.not_before,
+                                      error=parked.reason)
+        outcome.state, outcome.error = "parked", parked.reason
         return outcome
     except (QuestionEcho, AuthoringContractRetry) as echo:
         _finish(repository, job, "queued", str(echo), clock)
@@ -126,7 +143,22 @@ def process_next_job(
         return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock)
     except Exception as exc:  # noqa: BLE001 - a job's failure is a typed outcome, never the worker's
         LOG.warning("follow-up generation job %s failed", job["id"], exc_info=True)
-        return _retry_or_fail(vault, repository, job, outcome, type(exc).__name__, clock)
+        # A failure that carries only its kind (``lesson_delayed.AuthorFailed``) is recorded as that kind.
+        return _retry_or_fail(vault, repository, job, outcome,
+                              str(getattr(exc, "failure_kind", "") or type(exc).__name__), clock)
+
+
+def _record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None:
+    """Teacher TE6: this worker writes the delayed checks' lifecycle, so each pass records the exposures of ready
+    questions no door has reached (every queue leaves an exposed one out, so no door would)."""
+
+    from learnloop.teacher import delayed_generated
+
+    if not delayed_generated.on(vault):
+        return
+    from learnloop.scheduling.lesson_delayed import record_exposures
+
+    record_exposures(repository, algorithm_version=vault.config.algorithms.algorithm_version, clock=clock)
 
 
 def _finish(repository: Repository, job: Mapping[str, Any], state: str, error: str | None, clock: Clock | None,
@@ -153,7 +185,18 @@ def _retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], o
         from learnloop.followup_run import lesson_probe
 
         lesson_probe.refuse(vault, repository, job, lesson_probe.failure_reason(error), clock=clock)
+    if job.get("kind") == LESSON_DELAYED_KIND:
+        # Teacher TE6: its two runs failed; the check is missing, with the last error as its reason.
+        from learnloop.teacher import delayed_generated
+
+        delayed_generated.refuse(vault, repository, job, lesson_probe_failure(error), clock=clock)
     return outcome
+
+
+def lesson_probe_failure(error: str) -> str:
+    from learnloop.followup_run import lesson_probe
+
+    return lesson_probe.failure_reason(error)
 
 
 def fail_workflow(vault: Any, repository: Repository, workflow_id: str, *, reason: str, clock: Clock | None) -> None:
@@ -228,6 +271,12 @@ def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients:
             from learnloop.followup_run import lesson_probe
 
             lesson_probe.run(vault, repository, job, clients=clients, clock=clock)
+        elif kind == LESSON_DELAYED_KIND:
+            # Teacher TE6 (spec_teacher_v2 §7.2): a lesson's generated delayed check, through FG1's authoring.
+            from learnloop.followup_run import lesson_delayed
+
+            lesson_delayed.run(vault, repository, job, author_client=_author_client(vault, clients),
+                               max_attempts=MAX_GENERATION_ATTEMPTS, wait_seconds=NEED_RETRY_DELAY_SECONDS, clock=clock)
         elif job.get("need_id"):
             _run_need(vault, repository, str(job["need_id"]), clients=clients, clock=clock)
         else:

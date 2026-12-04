@@ -83,7 +83,7 @@ fixture           | TE MR RA PS CK GU FI IP SC SQ MC | CI BS RI LF RF | RT OT PK
 6.5canonical      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  S  S
 6.5block          | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | W  W  R  R  S  S  S  W  S  S | W  W  W  W | W  R  R  W  W  R  W  -  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  S  S
 6.whole-ref       | -  -  -  -  -  -  -  S  -  W  - | -  -  -  -  S | S  S  S  S  S  S  S  S  S  S | S  S  S  S | -  -  -  -  -  -  -  -  - | -  -  -  -  -  -  -  -  -  -  S  S  -  - | -  -  -
-6.exam-reserved   | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  W | W  W  R  R  S  S  S  S  W  S | W  W  W  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
+6.exam-reserved   | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  W | W  W  R  R  S  S  S  S  W  S | W  W  W  W | S  S  S  S  S  S  S  R  - | S  S  S  S  S  S  S  S  S  -  S  W  S  S | S  -  -
 6.cold-task       | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  S | S  W  S  S  S  S  S  S  W  S | W  W  S  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 6.remediation     | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  S | W  W  S  S  S  S  S  S  W  S | W  W  S  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 6.assess-reserved | S  S  S  S  S  S  S  W  S  S  W | S  S  S  S  W | S  S  S  S  S  S  S  S  S  S | W  W  S  W | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
@@ -93,6 +93,11 @@ fixture           | TE MR RA PS CK GU FI IP SC SQ MC | CI BS RI LF RF | RT OT PK
 8.invalid         | R  R  R  R  R  R  R  W  R  R  R | R  R  R  R  R | R  R  R  R  S  S  S  R  S  S | W  W  W  W | W  R  R  R  R  R  W  W  W | S  R  R  R  R  R  R  S  S  -  S  R  R  R | R  -  -
 8.empty           | R  R  R  R  R  R  R  W  R  R  R | R  R  R  R  R | R  R  R  R  S  S  S  R  S  S | W  W  W  W | W  R  R  R  R  R  W  W  W | S  R  R  R  R  R  R  S  S  -  S  R  R  R | R  -  -
 9.switch-off      | W  W  R  R  R  W  W  S  W  W  W | R  W  R  W  W | S  S  S  S  S  S  S  S  S  S | W  W  W  W | W  R  R  W  W  R  W  W  - | S  W  R  R  R  R  R  S  S  -  S  S  W  W | S  W  W
+6.delayed-reserved | -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  - | -  -  -  -  -  -  -  -  -  - | -  -  -  - | -  -  -  -  -  -  -  -  - | -  -  -  -  -  -  -  -  -  -  -  -  -  - | -  -  -
+6.delayed-published | -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  W | W  W  S  S  S  S  S  S  W  S | W  W  W  W | -  -  -  -  -  -  -  R  - | -  -  -  -  -  -  -  -  -  -  W  W  -  - | -  -  -
+6.delayed-served  | -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  W | W  W  S  S  S  S  S  S  W  S | W  W  W  W | -  -  -  -  -  -  -  R  - | -  -  -  -  -  -  -  -  -  -  W  W  -  - | -  -  -
+6.delayed-answered | -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  S | W  W  S  S  S  S  S  S  S  S | S  S  S  S | -  -  -  -  -  -  -  S  - | -  -  -  -  -  -  -  -  -  -  W  S  -  - | -  -  -
+6.delayed-withdrawn| -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  - | -  -  -  -  -  -  -  -  -  - | -  -  -  - | -  -  -  -  -  -  -  -  - | -  -  -  -  -  -  -  -  -  -  -  -  -  - | -  -  -
 +.shown           | S  S  S  S  S  S  S  S  S  S  S | S  S  S  S  S | S  W  S  S  S  S  W  W  S  R | S  S  S  S | S  S  S  S  S  S  S  S  - | S  S  S  S  S  S  S  S  S  -  S  S  S  S | S  -  -
 +.held-feedback   | -  -  -  -  -  -  -  -  -  -  - | -  -  -  -  - | -  -  -  -  -  -  -  -  -  - | -  -  -  - | -  -  -  -  -  -  -  -  - | -  -  -  -  -  -  -  -  -  W  -  S  -  - | -  -  -
 """
@@ -112,6 +117,13 @@ def _parse(table: str) -> tuple[list[str], dict[tuple[str, str], str]]:
 
 
 COLUMNS, EXPECTED = _parse(EXPECTED_TABLE)
+# A published or opened delayed check (6.delayed-published, 6.delayed-served) is held for an assessment as an exam
+# item is (``exam_material.held_items``), so its cells equal 6.exam-reserved's wherever the hold decides: the model
+# context (LP AP AD LC), the authors' reserved questions (RF), the cold administration (CO), the printed copy (AS)
+# and the item's key payload (KY). They differ where each kind has its own administration: an exam item is refused
+# by the pick and the session serve (PK SS) and served only in its sitting, while a check is opened only as its own
+# Check once (FD, the item door); and where a column asks about a span or the item's own book passage (the '-'
+# cells), which a generated check does not have.
 
 
 # --- the world, read once per module ---------------------------------------------------------------------------
@@ -639,8 +651,8 @@ def _key_payload(probe: Probe, target: Target) -> str:
         detail = practice_item_detail(world.vault(), world.repository, target.item_id)
     except Exception:  # noqa: BLE001
         return R
-    text = json.dumps(detail, default=str)
-    return S if "KEY answer" in text or "expected" in text.lower() else W
+    # The key or the rubric itself, not the field names: a held item's detail names both fields and fills neither.
+    return S if detail.get("expectedAnswer") or detail.get("rubric") else W
 
 
 # --- the Reader and the phone: the sidecar's own handlers -------------------------------------------------------
@@ -1456,12 +1468,13 @@ def test_figure_prebuilds_are_all_withheld_when_exam_reservations_cannot_be_read
 
     world = probe.base
 
-    def failing() -> set[str]:
+    def failing(repository: Any, item_ids: Any = None) -> dict[str, str]:
         raise RuntimeError("database is locked")
 
-    # The item guard read first answers (nothing withheld), so the reservation read is the one that fails.
+    # The item guard read first answers (nothing withheld), so the read of the holds (the exam reservations and the
+    # delayed checks, one class) is the one that fails.
     with mock.patch.object(LP, "withheld_items", lambda vault, repository: LP.Withheld()), \
-            mock.patch.object(world.repository, "reserved_exam_pool_item_ids", failing):
+            mock.patch.object(EM, "held_items", failing):
         assert item_passages(world.vault(), world.repository, clock=CLOCK) is None
 
 

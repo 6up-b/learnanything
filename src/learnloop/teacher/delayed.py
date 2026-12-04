@@ -33,14 +33,17 @@ tutor; the answer is an ordinary attempt with full evidence and FSRS.
   own checks left on the LO; with no FSRS state, the seeded fallbacks (3 days for
   retention, 7 for transfer, basis ``legacy``); never later than
   ``teacher.delayed.max_wait_days`` (``keep``).
-* **No fitting item:** recorded on the receipt as missing (the existing need step
-  may generate one as an ordinary item); the teacher never authors its own.
+* **No fitting item:** below mvp-0.80, recorded on the receipt as missing (the existing need step may generate one as
+  an ordinary item). From mvp-0.80 (teacher v2 TE6) the retention check is not left to the vault: where a vault item
+  exists, a logged draw chooses between it and a generated question, and where none exists the check is generated
+  (:mod:`learnloop.teacher.delayed_generated`: authored by FG1's operation, never by the teacher, and reserved for its
+  check). The transfer check stays this picker's (TE6b).
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import timedelta
 from typing import Any
 
@@ -51,6 +54,10 @@ from learnloop.delayed_checks import revealed_items as _revealed
 from learnloop.teacher.brief import downstream_learning_objects
 
 PURPOSES = ("retention", "transfer")
+#: A plan slot whose check is generated (TE6): no vault item is committed for it.
+GENERATED_SLOT = object()
+#: The fallback policy when a node drawn to the vault has no vault item left by the close (TE6).
+VAULT_ITEM_GONE = "vault_item_gone"  # scheduling.lesson_delayed.VAULT_ITEM_GONE
 DEPTH_PRESET = "keep_in_touch"
 VIA = "lesson"
 
@@ -179,12 +186,20 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
                   goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]],
                   shown_items: Iterable[str], taught_learning_objects: Sequence[str] = (),
                   forecast_items: Mapping[str, str] | None = None,
+                  draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None = None,
                   clock: Clock | None = None) -> tuple[list[dict[str, Any]], list[str]]:
     """Commit one retention check per landed node with an LO and one transfer check; returns
     ``(delayed_checks, warnings)`` for the receipt. ``shown_items``: the lesson's own check items and
     the vault items it showed (excluded with their lineage). ``forecast_items``: per node, the cold item its
     check's retention forecast (``checks.cold_reference``) named; when the allocation commits another (the item was
-    answered meanwhile), the entry records the forecast's item and the mismatch (the check's mass stands)."""
+    answered meanwhile), the entry records the forecast's item and the mismatch (the check's mass stands).
+
+    ``draw_for(node id, vault pick or None)`` (TE6, from mvp-0.80): the node's vault-or-generated draw, or None for a
+    node whose allocation is its predecessor's (landed before the tag). A node drawn generated, or drawn vault with no
+    vault item left by the close, commits no vault item: its entry says ``source: generated`` with its date and its
+    draw as it was made, plus ``realized`` (the source, its propensity and the fallback policy) when the fallback
+    decided, and ``teacher.delayed_generated.at_close`` gives it its question. Its would-be pick is not given to
+    another node, so the allocation stays the one each node's forecast read."""
 
     from learnloop.curriculum import commitments as C
     from learnloop.learner_protection import withheld_items
@@ -202,6 +217,8 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     plan: list[tuple[str, str | None, str, Any]] = []
     landed_los: list[str] = []
     item_picks: dict[str, dict[str, Any]] = {}
+    generated: dict[str, dict[str, Any]] = {}
+    drawn: dict[str, dict[str, Any]] = {}
 
     def picked_for(found: Sequence[Any], seed_key: str) -> Any | None:
         """The pick among ``found``; its receipt is kept for the check's row."""
@@ -215,6 +232,19 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
                                                    withheld=withheld, attempted=attempted, revealed=revealed,
                                                    excluded_lineage=shown_lineage):
         landed_los.append(lo)
+        assigned = draw_for(str(node.get("id")), item) if draw_for is not None else None
+        if assigned is not None:
+            draw = dict(assigned)
+            if draw.get("source") != "vault" or item is None:
+                realized = None
+                if item is None and draw.get("source") == "vault":
+                    # The assignment stays as it was drawn; what was served is the fallback's, which made a
+                    # generated question certain for this node (both arms now give one).
+                    realized = {"source": "generated", "propensity": 1.0, "policy": VAULT_ITEM_GONE}
+                generated[str(node.get("id"))] = {"draw": draw, **({"realized": realized} if realized else {})}
+                plan.append(("retention", str(node.get("id")), lo, GENERATED_SLOT))
+                continue
+            drawn[str(node.get("id"))] = draw
         if item is None:
             warnings.append(f"no unseen question for a cold check on {lo}")
             plan.append(("retention", str(node.get("id")), lo, None))
@@ -225,7 +255,7 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     if landed_los:
         transfer = None
         facets = taught_facets(vault, [*landed_los, *taught_learning_objects])
-        picked = [entry[3] for entry in plan if entry[3] is not None]
+        picked = [entry[3] for entry in plan if entry[3] is not None and entry[3] is not GENERATED_SLOT]
         avoid = shown_presentations | {p for p in (presentation(item) for item in picked) if p}
         for lo in downstream_learning_objects(vault, landed_los):
             found = [item for item in candidates(vault, repository, lo, exclude=used, withheld=withheld,
@@ -252,6 +282,14 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
             used.add(transfer.id)
             plan.append(("transfer", None, transfer.learning_object_id, transfer))
     for purpose, node_id, lo, item in plan:
+        if item is GENERATED_SLOT:
+            days, basis = due_days(vault, repository, purpose=purpose,
+                                   lesson_item_ids=list(lesson_items_by_lo.get(lo, ())))
+            out.append({"purpose": purpose, "node_id": node_id, "learning_object_id": lo, "item_id": None,
+                        "commitment_id": None, "due": (now + timedelta(days=days)).strftime("%Y-%m-%d"),
+                        "dated_by": basis, "days": round(days, 3), "source": "generated",
+                        **generated[str(node_id)]})
+            continue
         if item is None:
             out.append({"purpose": purpose, "node_id": node_id, "learning_object_id": lo, "item_id": None,
                         "commitment_id": None, "due": None, "missing": True})
@@ -274,7 +312,8 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
             clock=clock,
         )
         out.append({"purpose": purpose, "node_id": node_id, "learning_object_id": lo, "item_id": item.id,
-                    "commitment_id": commitment.id, "due": due, "dated_by": basis, "days": round(days, 3), **picked})
+                    "commitment_id": commitment.id, "due": due, "dated_by": basis, "days": round(days, 3), **picked,
+                    **({"source": "vault", "draw": drawn[str(node_id)]} if str(node_id) in drawn else {})})
     for entry in out:
         forecast = (forecast_items or {}).get(str(entry["node_id"])) if entry["purpose"] == "retention" else None
         if forecast and forecast != entry["item_id"]:
