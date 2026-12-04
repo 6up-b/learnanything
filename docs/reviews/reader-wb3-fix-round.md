@@ -458,5 +458,9 @@ migration.
 **Not verified, and left.** The full suite, the durability lane and the arc-close gate (the landing gate's); the visual
 comparison and persona walks (not rerun); a live two-window or two-device run of the table cell (tested through the
 fixture server, the store, the client model and the real sidecar op, not two real windows); the packaged app;
-WB3T-X1 (found, open). origin/main had not moved (`bbecc8da7b`), so nothing was merged. The harness ran with the real
+WB3T-X1 (found, open). The merge with origin/main: it had not moved when the round began (`bbecc8da7b`); by its end
+it had (85 commits to `0470fe6aa7`, TE6, which claims mvp-0.80 and migration 279). Not merged here: the merge
+conflicts in `algorithm_versions.py`, `ops/upgrades.py`, `serving_exclusions.py`, this tag's algorithm record and
+several tests, and needs this branch's tag renumbered (the constant, its record's name, the nine pins, the goldens
+and the chain-position pins), a step of its own. The harness ran with the real
 `HOME` (Playwright's browsers live there); it reads no LearnLoop config.
