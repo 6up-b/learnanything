@@ -1005,3 +1005,131 @@ not done here. The golden was not rewritten (the brief forbids `--write`).
 - Socket, browser and live-provider tests were not selected; no model or network call was made.
 - The full suite as such was not run (the orchestrator runs it at landing); the affected set above reached nearly every test file because `algorithm_versions.py` changed.
 - Item 6 tails listed in the table above.
+
+## Review fix round (2026-12-04, Opus)
+
+Answers the adversarial review of part 6 (verdict: do not land; four blockers, one major, one minor). Base
+`12448eca08`; each fix is its own commit on `refactor/d8-provenance`. Every finding was verified in the code before it
+was fixed; none was refuted.
+
+### Per finding
+
+| Finding | Outcome | Where | Fail-first |
+|---|---|---|---|
+| 1. Historical certification (blocker) | fixed (D8-32) | `db/stores/legacy_captures.py` rewritten; `ops/upgrades.py` no longer passes today's titles | `tests/test_legacy_capture_certification.py`: 15 of 27 failed against the previous certifier, among them the review's two cases (the renamed topic's original title quoted in the learner's words, for a diagnosis and for a gap reading) and the unrelated-output case; `tests/test_capture_tag_activation.py::test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing` released the statement through `upgrade` before and withholds it now |
+| 2. Phone/workbench retry (blocker) | fixed (D8-33) | `attempts/input_capture.py` (`_grading_identity`, `first_admission`, `restore_live`) | `tests/test_paid_grade_door_retries.py`: both doors raised "paid grading inputs changed" on the retry |
+| 3. Rejected grade occupying the checkpoint (blocker) | fixed (D8-34) | `attempts/input_capture.reject_run`, called on a domain-invalid grade in `_complete_blind_graded_attempt` | `tests/test_rejected_grade_retry.py`: the TUI's retry of the same submission failed again under the previous code |
+| 4. Doors that pay twice (blocker 5, and part 6's item-6 tails) | fixed for the CLI attempt, the teach-back finish and the vault-door regrade (D8-35); the exam-answer doors recorded (D8-38) | `cli/app.py` (`--submission-id`, `_attempt_submission_id`, `_report_paid_grade`), `attempts/regrade.py` + `attempts/input_capture.py` (`restore_proposal`, `save_regrade_proposal`), `tutor/teach_back.py` (`_paid_grade_key`) | `tests/test_paid_grade_door_retries.py::test_a_failed_cli_attempt_...` (nothing to resume before), `tests/test_teach_back_paid_grade_recovery.py` (both paid twice before) |
+| 5. Copies of certified legacy text (major 4) | fixed (D8-36) | `input_captures.origin_selections` (the one resolver), `diagnosis/copy_capture.py`, `write_provenance.carry_captures`; a legacy capture keeps its verdict in one selectable fragment and, when certified, names the items and topics it proved | `tests/test_capture_copies.py`: the four new cases (promotion and same-text version, certified and incomplete history) all failed before |
+| 6. Equal-length payload test (minor) | fixed (D8-37) | `tests/test_capture_payload_states.py` (`SVD` to `QRD`) | with both hash comparisons removed from `packet_detail`, the old test still passed and the new one fails |
+| 7. Predecessor walk and activation cost | run (below) | | |
+| 8. Draft repair for non-reader sources | left recorded (D8-39): it needs each source's owner and a race matrix, not a small extension of the reader-owned repair | | |
+
+Two judgments to read: (a) the rejected-grade transition does not retry inside the call (no new count): the
+response is kept under `captured-live-grade-rejected:<request>`, the submission is freed, the call raises
+`AttemptValidationError` as before the tag, and the caller's own retry is the bounded transition, under a new request
+and capture. (b) The CLI names a submission (`cli:<ulid>`) only at the tag; below it nothing is kept, so nothing
+changes there. `--submission-id` is a compatible addition (`tests/cli_surface.json` unchanged).
+
+### Certification rules after the round
+
+The rule is "when in doubt, incomplete". A pre-tag write is certified only as follows; every other case is frozen
+incomplete with its labels, the original row kept verbatim, and no current row (no title, no contract) is read in
+place of a historical one.
+
+- **Model writes** (diagnosis/diagnoser, candidate/gap_reader, learning_object/prerequisite_drafter). Exactly one
+  completed root call of the producer's own purpose and owner kind, whose owner is the one the write's row names (the
+  diagnosis's attempt; the learner text a gap row targeting the candidate, or creating the topic, was read from), and
+  whose output field the writer stored (`analysis_md`; `belief_statement` space-collapsed; `learning_object_title`
+  stripped) hashes to the row's text. None: `legacy_payload_missing`; two: `legacy_producing_call_ambiguous`; no kept
+  prompt: `legacy_payload_missing`. The prompt must parse as that producer's structure (its title line, its JSON body),
+  else `legacy_payload_unparsed`. A snapshot diagnosis read a workspace no prompt keeps:
+  `legacy_snapshot_workspace_unretained`.
+- **Names.** A generated topic (one with a `learning_object` row) is proven only in a title field bound to it: the
+  diagnosis prompt's neighbourhood entry carrying its id; the gap reader's `context.learning_objects` and the
+  drafter's `asking_learning_objective.title` only when the write names exactly one topic and the field shows exactly
+  one title. The title shown must be the text of one of the topic's certified rows. A string elsewhere in the prompt
+  (the learner's answer) proves nothing. An authored topic's name is vault text (rule (a)), as before.
+- **Revisions.** Each claimed contract's statement (or the statement with its frozen method's instruction) in the
+  question field of that attempt's own rendered object (the diagnosis's `attempt_id`/`item_prompt` objects; the gap
+  reader's and drafter's single `item_prompt` when the write read one answer), and the key in that object's
+  `reference_solution` for an item whose solution it read. Every item read must be proven so. C4 history:
+  incomplete, as before.
+- **Grading rows** (the three "where the design was silent", re-examined). Certified only when the grade's own
+  `grading_evidence` rows, written in its transaction, pin the contract the row claims for an item the row names, and
+  the grader was shown no other answer (an extra answer in the record or a C4 receipt: incomplete). No grader prompt
+  names a topic, so a grading row proves no name and needs none.
+- **Copies.** Certified only when every origin is and the copy's text is bound to one: equal to an origin's text, or
+  a string of the output of the one call that certified a model origin; else `legacy_copy_text_unbound`.
+- **Learner text** (`learner_text_gap` rows): incomplete (`legacy_learner_text_context_unproven`): what the words were
+  written beside is in no retained payload. At the tag these rows were already held back (part 6, deviation 5).
+- **Sources** and **tutor questions**: never certified by a payload (`legacy_source_payload_unproven`,
+  `legacy_question_unproven`), now for every kind of write, not only model writes.
+
+On the migration-head fixture the counts are unchanged by the round: before and after, 0 historical writes
+certified, 71 frozen incomplete (the hypotheses the predecessor's replay appends, whose graders were never recorded:
+`legacy_record_incomplete`, `legacy_origin_unproven`, `legacy_copy_text_unbound`), and 6 `no_context_recorded`
+inventory rows. A real predecessor diagnosis (split vault at the predecessor, `ProvenanceFake`) is still certified
+whole: its grading, its diagnosis and both materialized causes.
+
+### Grading doors
+
+| Door | Operation identity | Checkpoints before publication (at the tag) | Recovery tested through the door |
+|---|---|---|---|
+| Sidecar practice submit (desktop) | the client's submission id (or `probe:<presentation>`) | yes: the paid response is retained, released if validation rejects it | through `submit_attempt` (the phone's test drives the same handler); the core path in `test_grading_capture.py::test_paid_grade_survives_interrupted_publication` |
+| Phone | the client's submission id | yes | `test_paid_grade_door_retries.py` (rollback, retry with a later latency, no second call) |
+| Workbench | the workbench submission's id | yes | `test_paid_grade_door_retries.py` |
+| TUI | the practice screen's submission id | yes | `test_rejected_grade_retry.py` (a rejected grade, then a valid retry of the same submission); a failed publication through the TUI is not tested separately (same core path) |
+| CLI `learnloop attempt` | `cli:<ulid>` at the tag, or `--submission-id` | yes; a failed recording prints how to resume | `test_paid_grade_door_retries.py::test_a_failed_cli_attempt_...` |
+| Exam answer (CLI, sidecar) | the sitting and item (the answer row) | no (D8-38, as before D8) | no |
+| Inline check | `IA.attempt_submission_key` through the practice handler | yes (the practice handler) | not separately |
+| Teacher lesson check | the attempt, item and answer text | yes (since its own landing) | its own tests |
+| Regrade, blind (practice door) | the attempt, its grading epoch and purpose | yes: the validated run | `test_regrade_paid_recovery.py` |
+| Regrade, non-blind (vault door: teach-back) | the same key | yes: the validated proposal | `test_teach_back_paid_grade_recovery.py` |
+| Teach-back finish | the conversation id, the transcript and asked criteria | yes: the validated proposal | `test_teach_back_paid_grade_recovery.py` (`finish_teach_back`, which the sidecar's finish calls) |
+| Offline review | the run, purpose and attempt | yes: the validated review row | `test_offline_grading_capture.py` |
+
+A sidecar submit whose client sends no submission id has no identity a retry could name (D8-38).
+
+### Activation cost and the predecessor walk
+
+On the migration-head fixture (put at the predecessor, then `upgrade` to the tag; three runs, the same each time):
+0.52 s in all, of which the predecessor's whole-vault replay 0.20 s, the freeze 0.016 s and the projection 0.002 s
+(the rest is the upgrade's own migration and copy work). Rows added: 71 `causal_hypotheses` and 71
+`text_write_provenance` (the replay), 77 `diagnosis_input_captures` (71 frozen writes, 6 inventory rows). The upgrade
+tests' predecessor matrix (`tests/test_upgrades.py`, every supported predecessor to the tag) ran in the verification
+below. No owner vault was looked for or used.
+
+### Verification
+
+Every command ran inside `systemd-run --user --scope -p MemoryMax=5G -p MemorySwapMax=1G` through an `env -i` wrapper
+(empty HOME, CODEX_HOME and config dir), with explicit file lists; no model or network call was made.
+
+- **Targeted D8 gate** (186 files: capture, provenance, legacy, grading, regrade, teach-back, upgrade, migration,
+  fixture, table roles, rebuild, doctor, identity pins, defaults, goldens, attempt facts, answer doors, TUI practice,
+  stuck prompt, retired identities, CLI surface) at -n 4: 3,256 passed, 3 failed, 14 skipped, 2 xfailed. The three
+  failures were the grade-application and diagnosis-journey goldens, which record the paid-grade checkpoint: after
+  keeping a whole origin capture whole (so at-tag copy captures keep their bytes) the only difference left was the
+  checkpoint's new shape (`state`, `grading`, `admitted_at` in place of `draft`), and both goldens were regenerated
+  by their writers. Identity pins: no pin moved.
+- **Affected tests against origin/main** (`scripts/affected_tests.py` with the fixture, its README and the migration
+  left out as inputs) name the whole suite (`pyproject.toml` and `tests/helpers.py` changed on the branch): all 1,688
+  test files in 17 chunks of 100 at -n 4 behind the full-suite lock: **35,990 passed, 2 failed, 130 skipped,
+  43 xfailed**. The failures: `test_notebook_isolation.py` (the notebook-isolation import contract did not name
+  `learnloop.input_capture`, the root module an earlier part added; fixed in `pyproject.toml`, then that file,
+  `test_architecture.py` and `test_test_layout.py` at -n 2: 25 passed) and `test_structure_ratchets.py` (D8-40,
+  identical at the branch tip). Chunks 00 to 08 ran before the contract fix; it touches only import contracts.
+- **Structure ratchets**: every number is the same as at `12448eca08` (measured on a `git archive` copy), except
+  golden JSON lines, down 57; the largest import component stays at 89.
+- `ruff check`: clean. `lint-imports --no-cache`: 55 kept, 0 broken. `scripts/check_gate_partition.py`: 36,165
+  collected, landing 36,099 + arc close 66.
+- Vault references regenerated after the last source commit; a second run changed nothing; the four validators
+  passed.
+
+### Not run or not verified
+
+- Owner-lane copies and owner-scale activation cost: none made or looked for; the census above is the head fixture's.
+- The upgrade's death-point and predecessor walks ran only as `tests/test_upgrades.py` runs them (in the gate).
+- A failed publication through the TUI and the desktop's own RPC (the phone test drives the same `submit_attempt`
+  handler), and the inline-check door, are not tested separately.
+- The exam-answer doors (D8-38) and the non-reader draft repair (D8-39) are open.

@@ -37,6 +37,12 @@ below the tag are held when their history cannot be proven (Q1).
   mandatory producer's text with no capture. Only a live repair (a re-diagnosis or a re-reading) replaces one.
 - **EP2**: `input_captures.packet_detail` is the packet's detail row for one model input; its request is `exact` only
   where a kept receipt holds the captured bytes, else `missing`; snapshot export entries are always `missing`.
+- **Paid grades**: a grading door that names its operation keeps the paid answer before it publishes it, so a failed
+  publication is recovered by the same operation's retry instead of paid again: the practice, phone, workbench, TUI and
+  inline-check submits (the submission, compared by its grading inputs only), `learnloop attempt` (a `cli:` submission,
+  resumed with `--submission-id`), both regrade doors (the attempt's grading epoch) and the teach-back finish (its
+  conversation). A response the grade's validation rejects is kept as evidence and frees its operation; the call fails
+  as before the tag. The exam-answer doors keep nothing yet (ledger D8-38).
 
 ## The activation
 
@@ -46,12 +52,15 @@ In the activation's one transaction (`_legacy_inputs_then_project`):
    it (on the migration-head fixture: 71 hypothesis versions of old diagnoses and their records, plus the activity,
    calibration and outcome-schema seeds its first rebuild always writes). On a vault the predecessor already rebuilt
    (every vault that took the predecessor's own whole-vault activation) it appends nothing;
-2. every text written before the tag frozen once (`db/stores/legacy_captures.py`): certified only where retained exact
-   payloads prove it (a model write's linked calls all kept their prompts, which show every generated topic under the
-   title its own record certifies and the statement of every contract revision claimed; a grading row whose grader
-   saw no C4 history; a copy or learner text whose origins are all certified); all others frozen incomplete, each
-   unproven part labelled, the original row kept verbatim; an attempt no context-bearing write names gets a
-   `no_context_recorded` inventory row;
+2. every text written before the tag frozen once (`db/stores/legacy_captures.py`): certified only from evidence bound
+   to the field it proves, else frozen incomplete with each unproven part labelled and the original row kept
+   verbatim. A model write needs exactly one retained root call of its own producer (purpose, the owner its row
+   names, the output field it stored), whose prompt, read as that producer's structure, shows each generated topic
+   in its own title field under a title the topic's certified record wrote and each claimed revision in its own
+   answer's question field; a grading row needs its own evidence rows to pin the contract it claims and no other
+   answer shown; a copy needs every origin certified and its text to be an origin's text or a string of the
+   certifying call's output. Learner text, sources, tutor questions and snapshot diagnoses stay incomplete. Today's
+   titles are never read. An attempt no context-bearing write names gets a `no_context_recorded` inventory row;
 3. the idempotent projection, whose receipt is the committed predicate.
 
 No model is called. A second run adds nothing. A death at any point rolls everything back with the transaction.
