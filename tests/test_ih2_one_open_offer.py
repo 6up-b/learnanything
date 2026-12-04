@@ -66,7 +66,7 @@ def _to_boundary(env, draw) -> None:
             item = next((entry for entry in current.items if not entry.resolved), None) if current else None
             if item is None:
                 break
-            E._skip(env, E.latest_today(env), item.practice_item_id)
+            E.skip_planned_item(env, E.latest_today(env), item.practice_item_id)
     assert E.latest_today(env).current_block() is None
 
 
