@@ -522,7 +522,8 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     const sentence = "This is a check: answer it now, or leave it and it stays due.";
     api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "check", reason: sentence, letsGo: true } });
     api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
-    render(<PracticeScreen {...practiceProps()} />);
+    const props = practiceProps();
+    render(<PracticeScreen {...props} />);
     await screen.findByText("Decompose log p(X) into ELBO + KL.");
 
     expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
@@ -531,8 +532,15 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     expect(screen.queryByText(/ends this check/)).toBeNull();
     await act(async () => {
       fireEvent.keyDown(window, { key: "d" });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    expect(api.skipPracticeItem).not.toHaveBeenCalled();
+    // ^s is Skip on a check, as anywhere: it leaves the check due, and the screen goes back.
+    await act(async () => {
       fireEvent.keyDown(window, { key: "s", ctrlKey: true });
     });
+    expect(api.skipPracticeItem).toHaveBeenCalledExactlyOnceWith({ sessionId: "s_1", practiceItemId: "pi_elbo_1" });
+    await waitFor(() => expect(props.onBack).toHaveBeenCalledOnce());
     expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
   });
 
