@@ -42,6 +42,8 @@ GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (the authored question's passage).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
+# From the capture tag, what the reader was sent, frozen before the call: a receipt of model input, never learner state.
+GAP_TABLES = GAP_TABLES | {"diagnosis_input_captures"}
 
 
 def _missed(repo, *, check="partly", answer="U and V are just invertible", style="next_step", spans=("s1",)):

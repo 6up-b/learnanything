@@ -59,6 +59,8 @@ GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (the passage the note is linked to by hand).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
+# From the capture tag, what the reader was sent, frozen before the call: a receipt of model input, never learner state.
+GAP_TABLES = GAP_TABLES | {"diagnosis_input_captures"}
 #: Evidence, mastery, grading, scheduling and claims: never written by a note's reading.
 NEVER_TABLES = ("practice_attempts", "grading_evidence", "facet_recall_state", "facet_capability_evidence",
                 "probe_observations", "fsrs_states", "learner_claims", "learner_gap_check_advances",

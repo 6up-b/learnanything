@@ -39,6 +39,8 @@ GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (its item's passages, or its learning object).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
+# From the capture tag, what the reader was sent, frozen before the call: a receipt of model input, never learner state.
+GAP_TABLES = GAP_TABLES | {"diagnosis_input_captures"}
 #: A misconception reading may record a belief sighting or candidate (the
 #: pipeline's own tables, content only).
 BELIEF_TABLES = {"misconception_sightings", "belief_candidates", "misconception_candidates"}

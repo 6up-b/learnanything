@@ -36,6 +36,8 @@ GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (the workbench problem's passages).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
+# From the capture tag, what the reader was sent, frozen before the call: a receipt of model input, never learner state.
+GAP_TABLES = GAP_TABLES | {"diagnosis_input_captures"}
 BELIEF_TABLES = {"misconception_sightings", "belief_candidates", "misconception_candidates"}
 EVIDENCE = ("practice_attempts", "reveal_events", "facet_capability_evidence", "attempt_diagnoses", "help_assists",
             "probe_observations", "grading_evidence", "facet_recall_state")

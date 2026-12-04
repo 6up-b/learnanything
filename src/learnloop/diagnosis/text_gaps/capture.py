@@ -95,9 +95,17 @@ def reader_request(text: Any) -> CapturedContext | None:
         return None
     from learnloop.diagnosis.text_gaps.judges import reader_prompt, reader_version
 
-    fragments = text.capture_fragments or _fragments(
-        text, WriteRecord.incomplete("reader_source_revision_unrecorded"),
-    )
+    # The fragment layout the prompt renders from; a source with no prepared capture (anything but a stuck answer)
+    # is read inside the capture's snapshot, keeping every input its record names, labelled unverified.
+    fragments = text.capture_fragments or _fragments(text, WriteRecord())
+
+    def read(connection):
+        if text.capture_fragments:
+            return text.capture_fragments
+        from learnloop.diagnosis.text_gaps.provenance import text_record
+
+        return _fragments(text, text_record(connection, text).join(
+            WriteRecord.incomplete("reader_source_revision_unrecorded")))
 
     def render(values):
         context = {}
@@ -116,7 +124,7 @@ def reader_request(text: Any) -> CapturedContext | None:
         owner.repository, owner_kind="learner_text_gap_job", owner_id=owner.owner_id,
         owner_revision=owner.owner_revision, purpose="learner_gap_reading", algorithm_version=owner.algorithm_version,
         builder_version="gap_reader_capture_v1", prompt_version=reader_version(text), cutoff={},
-        read=lambda connection: fragments, render=render, owner_guard=lambda connection: owner.guard(),
+        read=read, render=render, owner_guard=lambda connection: owner.guard(),
         recorded_at=utc_now_iso(owner.clock),
     )
 
@@ -146,7 +154,15 @@ def repair_checkpoint(vault, text, state, checkpoint):
     from learnloop.db.stores.input_captures import get
 
     reading = (state.get("decided") or {}).get("reading") or state.get("reading")
-    if not reading or text.context_judge != "gap_reader":
+    if not reading:
+        # A creation checkpointed with no reading (saved by an earlier attempt, before the tag or before its reading
+        # was kept) still owes its publication: a draft without this tag's capture is retained and labelled, never
+        # published as if its inputs were known, and never refused for good.
+        draft = state.get("created") or {}
+        if draft.get("draft") and not _draft_capture_current(draft.get("capture_id"), owner):
+            _repair_partial_publication(vault, state, checkpoint, owner)
+        return
+    if text.context_judge != "gap_reader":
         return
     ref = reading.get("capture_id")
     with owner.repository.connection() as connection:
@@ -180,6 +196,19 @@ def repair_checkpoint(vault, text, state, checkpoint):
         "reason": "stale_algorithm" if frozen else "capture_missing", "recorded_at": utc_now_iso(owner.clock),
     }]
     checkpoint(reading=None, decided=None, created=None, capture_repairs=repairs)
+
+
+def _draft_capture_current(ref, owner):
+    from learnloop.db.stores.input_captures import get
+    from learnloop.diagnosis.text_gaps.contract import DRAFT_PURPOSE
+
+    with owner.repository.connection() as connection:
+        frozen = get(connection, ref) if ref else None
+    if frozen is None:
+        return False
+    if (frozen.owner_kind, frozen.owner_id, frozen.purpose) != ("learner_text_gap_job", owner.owner_id, DRAFT_PURPOSE):
+        raise CaptureIntegrityError("draft capture belongs to another job; live repair required")
+    return frozen.algorithm_version == owner.algorithm_version
 
 
 def _repair_partial_publication(vault, state, checkpoint, owner):

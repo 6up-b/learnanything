@@ -517,6 +517,8 @@ def test_no_door_calls_the_joint_grading_operation():
         "learnloop/attempts/ai_contracts.py",  # the definition
         "learnloop/attempts/grading.py",  # request_grading_proposal
         "learnloop/diagnosis/offline_review/runner.py",  # M1's joint baseline, on a scratch copy
+        # The capture tag freezes the exact request a joint door sends before it sends it; it calls no model.
+        "learnloop/attempts/input_capture.py",
     }
 
 
