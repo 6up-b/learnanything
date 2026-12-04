@@ -135,11 +135,9 @@ function activeProbeContract(contract: ProbeContractDto): ProbeContractDto | nul
   return contract;
 }
 
-/** "Not right now" in words: when it would end an open check whose window closes first, it says so before it is
- *  pressed (the check is recorded as not taken, never moved past its window). */
-export function notRightNowLabel(view: NotRightNowDto | null, options: { key?: boolean } = {}): string {
-  const key = options.key === false ? "" : " (d)";
-  return view?.endsCheckBy ? `Not right now${key}: ends this check` : `Not right now${key}`;
+/** "Not right now", its key shown on it where the row shows keys. */
+export function notRightNowLabel(options: { key?: boolean } = {}): string {
+  return options.key === false ? "Not right now" : "Not right now (d)";
 }
 
 export function PracticeScreen({
@@ -549,7 +547,15 @@ export function PracticeScreen({
   // Mobile M2a (§6.5): this session continued on a phone; stop writing until it comes back.
   const sessionMovedRef = useRef(sessionMoved);
   sessionMovedRef.current = sessionMoved;
-  const draftSavingDisabled = () => suppressDraftFlush.current || teachBackRef.current || sessionMovedRef.current;
+  // Set while "Not right now" settles this question and kept after it (the triage prompt included): the edits that
+  // re-enable autosave never reach a question put off, or a save landing after the server cleared its checkpoint
+  // would restore it on the next start.
+  const deferralFreeze = useRef(false);
+  useEffect(() => {
+    deferralFreeze.current = false;
+  }, [practiceItemId]);
+  const draftSavingDisabled = () =>
+    suppressDraftFlush.current || deferralFreeze.current || teachBackRef.current || sessionMovedRef.current;
 
   /** Queue a save of the latest draft behind any save already in flight. */
   const saveDraft = useCallback(() => {
@@ -1232,7 +1238,7 @@ export function PracticeScreen({
     // Codex review F1: recorded on the draft at once (its checkpoint is what
     // the submit counts), then the record is read back.
     latestDraft.current = { ...latestDraft.current, submissionId: key, earlierOpened: true };
-    void saveDraft().catch(() => undefined).then(() => refreshHelpRecord());
+    void (draftSavingDisabled() ? Promise.resolve() : saveDraft()).catch(() => undefined).then(() => refreshHelpRecord());
   }
 
   function revealHint() {
@@ -1525,7 +1531,11 @@ export function PracticeScreen({
     if (!item || !interactionReady || deferring || submitting || !canDefer) return;
     const deferredIdentity = { practiceItemId: item.id, submissionId: submissionId.current };
     setDeferring(true);
+    // No save starts from here on, and the ones already queued land before the deferral: the server then clears
+    // the checkpoint they wrote, and nothing writes it again.
+    deferralFreeze.current = true;
     try {
+      await draftWrites.current.catch(() => undefined);
       // The server settles this draft's checkpoint with the deferral (only under this retry key), so a restart
       // never restores the question put off.
       const raw = await api.practiceDeferNotNow({
@@ -1543,6 +1553,8 @@ export function PracticeScreen({
       onCheckpointCleared(deferredIdentity);
       onBack();
     } catch (error) {
+      // Refused or failed: the question is still the learner's, and its draft is saved again.
+      deferralFreeze.current = false;
       if (mountedRef.current) onError(errorMessage(error, "Could not defer this practice item."));
     } finally {
       if (mountedRef.current) setDeferring(false);
@@ -2361,9 +2373,9 @@ export function PracticeScreen({
                   <QuietAction
                     onClick={() => void deferNotNow()}
                     disabled={submitting || deferring}
-                    ariaLabel={notRightNowLabel(notRightNow)}
+                    ariaLabel={notRightNowLabel()}
                   >
-                    {notRightNowLabel(notRightNow)}
+                    {notRightNowLabel()}
                   </QuietAction>
                 ) : null}
                 <span style={{ flex: 1 }} />
@@ -2393,7 +2405,7 @@ export function PracticeScreen({
                   disabled={submitting || deferring}
                 >
                   <span className="queue-hotkey">d</span>
-                  <span className="queue-title">{notRightNowLabel(notRightNow, { key: false })}</span>
+                  <span className="queue-title">{notRightNowLabel({ key: false })}</span>
                 </button>
               ) : null}
               {ratingTap && !isTeachBack ? (
@@ -2402,6 +2414,13 @@ export function PracticeScreen({
               ) : null}
             </div>
             )}
+            {notRightNow?.refusal === "check" && notRightNow.reason ? (
+              // A check with a deadline is never put off: said in one sentence where "Not right now" would be.
+              <div data-testid="practice-check-not-deferrable" role="note"
+                   style={{ marginTop: 8, color: COLOR.textDim, fontFamily: FONT_MONO, fontSize: 12 }}>
+                {notRightNow.reason}
+              </div>
+            ) : null}
             {deferNotice?.needsTriage ? (
               <div
                 data-testid="practice-defer-triage-banner"

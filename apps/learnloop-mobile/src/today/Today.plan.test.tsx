@@ -1080,4 +1080,19 @@ describe("the 2-minute waiting room (WB3 DA3)", () => {
     expect(called("plan_learner_pick")[0].params).toMatchObject({ sessionId: "s1", practiceItemId: "i2" });
     expect(called("get_practice_item").every((call) => call.params.practiceItemId !== "i2" || call.params.sessionId)).toBe(true);
   });
+
+  it("a check the desktop refuses to put off is said in one sentence and leaves the room", async () => {
+    const sentence = "This is a check: answer it now, or leave it and it stays due.";
+    answers.get_daily_plan = reply();
+    answers["adherence.launch_surface"] = surface([{ practiceItemId: "i2", title: "Topic i2", kind: "spoken_explain_back", estimatedSeconds: 60 }]);
+    answers["practice.defer_not_now"] = { status: 409, body: { ok: false, error: { code: "not_deferrable", message: sentence, retryable: false } } };
+    render(<App />);
+    fireEvent.click(await screen.findByTestId("mobile-waiting-room-btn"));
+
+    fireEvent.click(await screen.findByTestId("waiting-room-defer-i2"));
+
+    expect((await screen.findByTestId("waiting-room-notice")).textContent).toBe(sentence);
+    expect(screen.queryByTestId("waiting-room-item-i2")).toBeNull();
+    expect(document.body.textContent).not.toContain("no penalty");
+  });
 });

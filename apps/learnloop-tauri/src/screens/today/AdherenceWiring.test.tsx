@@ -187,7 +187,7 @@ const SAMPLE_ITEM: PracticeItemDetail = {
   rubric: { maxPoints: 4, criteria: [{ id: "c1", description: "Correct identity", points: 4 }], fatalErrors: [] },
   mastery: { mean: 0.6, variance: 0.1 },
   elicitation: null,
-  notRightNow: { offered: true, refusal: null, letsGo: true, endsCheckBy: null }
+  notRightNow: { offered: true, refusal: null, reason: null, letsGo: true }
 } as unknown as PracticeItemDetail;
 
 const SAMPLE_FEEDBACK: FeedbackBundle = {
@@ -473,7 +473,7 @@ describe("PracticeScreen WB3 deferral wiring", () => {
   });
 
   it("below the tag, where a deferral lets nothing go, Skip stays beside it and ^s skips", async () => {
-    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: true, refusal: null, letsGo: false, endsCheckBy: null } });
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: true, refusal: null, reason: null, letsGo: false } });
     api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
     render(<PracticeScreen {...practiceProps()} />);
     await screen.findByText("Decompose log p(X) into ELBO + KL.");
@@ -488,7 +488,7 @@ describe("PracticeScreen WB3 deferral wiring", () => {
   });
 
   it("no control, button or key puts off what the server refuses (a probe, a teach-back)", async () => {
-    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "probe", letsGo: true, endsCheckBy: null } });
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "probe", reason: "This short check is part of a diagnosis: skip it to leave it.", letsGo: true } });
     api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
     render(<PracticeScreen {...practiceProps()} />);
     await screen.findByText("Decompose log p(X) into ELBO + KL.");
@@ -518,12 +518,54 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
   });
 
-  it("says before it is pressed when it would end a check whose window closes first", async () => {
-    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: true, refusal: null, letsGo: true, endsCheckBy: "2026-10-12T15:00:00Z" } });
+  it("a check with a deadline offers no deferral, says why in one sentence, and neither d nor ^s puts it off", async () => {
+    const sentence = "This is a check: answer it now, or leave it and it stays due.";
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "check", reason: sentence, letsGo: true } });
+    api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
     render(<PracticeScreen {...practiceProps()} />);
     await screen.findByText("Decompose log p(X) into ELBO + KL.");
 
-    expect(screen.getByRole("button", { name: "Not right now (d): ends this check" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
+    expect(screen.queryByTestId("practice-defer-not-now")).toBeNull();
+    expect(screen.getByTestId("practice-check-not-deferrable").textContent).toBe(sentence);
+    expect(screen.queryByText(/ends this check/)).toBeNull();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "d" });
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+  });
+
+  it("waits for the draft saves already queued and saves nothing after, the triage prompt included", async () => {
+    let release: (value: unknown) => void = () => undefined;
+    api.savePracticeDraft.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
+    api.practiceDeferNotNow.mockResolvedValueOnce({
+      version: 1, deferCountInRun: 3, backoffDays: 7, needsTriage: true,
+      triagePrompt: "Deferred 3× — rewrite, attach to a passage/goal, or retire?"
+    });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+    fireEvent.change(screen.getByRole("textbox", { name: "answer" }), { target: { value: "half an answer" } });
+    await waitFor(() => expect(api.savePracticeDraft).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Not right now (d)" }));
+    });
+    // The save in flight lands first: the server's clearing of the checkpoint is then the last word.
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    await act(async () => {
+      release({});
+    });
+    await waitFor(() => expect(api.practiceDeferNotNow).toHaveBeenCalledOnce());
+    expect(await screen.findByTestId("practice-defer-triage-banner")).toBeTruthy();
+
+    const saves = api.savePracticeDraft.mock.calls.length;
+    fireEvent.change(screen.getByRole("textbox", { name: "answer" }), { target: { value: "half an answer, typed on" } });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    });
+    cleanup();
+    expect(api.savePracticeDraft.mock.calls.length).toBe(saves);
   });
 });
 

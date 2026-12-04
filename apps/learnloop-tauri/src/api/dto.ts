@@ -1071,13 +1071,13 @@ export interface PracticeItemDetail {
 }
 
 /** "Not right now" for one serve: offered by the server's own predicate (a probe or a teach-back keeps its own way
- *  out); `letsGo` when the deferral passes the question (the plan skips it and serving holds it), else Skip stays
- *  beside it; `endsCheckBy` when it would end an open check whose window closes before the deferral does. */
+ *  out; a check with a deadline is answered or left, never put off), `reason` the plain sentence for a refusal;
+ *  `letsGo` when the deferral passes the question (the plan skips it and serving holds it), else Skip stays beside it. */
 export interface NotRightNowDto {
   offered: boolean;
-  refusal: "probe" | "teach_back" | null;
+  refusal: "probe" | "teach_back" | "check" | null;
+  reason: string | null;
   letsGo: boolean;
-  endsCheckBy: string | null;
 }
 
 // ── Daily-loop DL2: intent (spec_daily_loop_v1.md §5) ─────────────────────────
@@ -10944,7 +10944,10 @@ export type PadOpDto =
       versionId?: string }
   // The learner's own cell of a comparison table, patched onto the stored table: the client's copy may be a check's
   // veiled view, so the whole table is never sent back.
-  | { op: "set_table_cell"; blockId: string; rowId: string; colId: string; bodyMd: string; versionId?: string };
+  // `expectedBodyMd`: the cell as this client last read it. Written meanwhile in another window, the newer words stay
+  // and these land beside them (`keepBoth`), never over them.
+  | { op: "set_table_cell"; blockId: string; rowId: string; colId: string; bodyMd: string; versionId?: string;
+      expectedBodyMd?: string; keepBoth?: { blockId: string; versionId?: string; label?: string } };
 
 export interface PadApplyInput { clientId: string; seq: number; padId: string; ops: PadOpDto[] }
 export interface PadApplyDto {

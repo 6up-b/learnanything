@@ -214,6 +214,13 @@ export function PlanToday({
         res.triagePrompt ?? `Deferred for ${res.backoffDays} ${res.backoffDays === 1 ? "day" : "days"} — no penalty.`
       );
     } catch (error) {
+      // A check with a deadline (or a probe) is never put off: the desktop says why in one sentence, and the room,
+      // which never offers one, drops it (it stays due where it is served).
+      if ((error as CommandError | undefined)?.code === "not_deferrable") {
+        setDeferredIds((current) => new Set([...current, item.id]));
+        setWaitingNotice((error as CommandError).message);
+        return;
+      }
       onError(error);
     }
   }
