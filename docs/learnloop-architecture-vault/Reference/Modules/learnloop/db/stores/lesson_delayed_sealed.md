@@ -121,6 +121,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/protection_matrix_helpers.py](../../../../../../../tests/protection_matrix_helpers.py) — direct import
+- [tests/test_held_authoring_regressions.py](../../../../../../../tests/test_held_authoring_regressions.py) — direct import
+  - `test_legacy_sealed_prompt_hash_still_drops_an_exact_duplicate`
+  - `test_unrelated_numbers_and_distinct_operators_survive_import`
 - [tests/test_lesson_delayed_sealed_census.py](../../../../../../../tests/test_lesson_delayed_sealed_census.py) — direct import
   - `test_the_open_names_return_no_word_of_the_question`
 

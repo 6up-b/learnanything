@@ -33,9 +33,7 @@ from learnloop.ingest.resolution import ResolvedSource, resolve_source
 from learnloop.ingest.source_kinds import source_kind
 from learnloop.ai.runs import finish_agent_run
 from learnloop.content.sources.pdf_extraction import PdfExtractionError, extract_pdf_markdown
-from learnloop.content.proposals.proposals import (
-    auto_apply_rows, proposal_item_row, reproduces_held_question, without_held_questions,
-)
+from learnloop.content.proposals.proposals import auto_apply_rows, proposal_item_row
 from learnloop.vault.loader import add_subject, load_vault
 from learnloop.vault.paths import VaultPaths
 from learnloop.vault.yaml_io import read_yaml, write_markdown_with_frontmatter, write_yaml
@@ -328,11 +326,8 @@ def ingest_canonical_source(
         )
         if change_analysis.summary:
             merged = _proposal_with_change_summary(merged, change_analysis.summary)
-        vault_for_validation = load_vault(vault.root)
-        # Before the instrument gates (a model grades each item), the stronger provider's retry, and persistence.
-        reproduces = reproduces_held_question(vault_for_validation, repository)
-        merged = without_held_questions(merged, reproduces)
         proposal_payload = merged.model_dump(mode="json", exclude_none=False)
+        vault_for_validation = load_vault(vault.root)
         rows = [
             proposal_item_row(item, now, vault=vault_for_validation, proposal=merged, provider=provider_fields["provider"] or "codex")
             for item in merged.items
@@ -382,7 +377,6 @@ def ingest_canonical_source(
             )
             if change_analysis.summary:
                 merged = _proposal_with_change_summary(merged, change_analysis.summary)
-            merged = without_held_questions(merged, reproduces)
             proposal_payload = merged.model_dump(mode="json", exclude_none=False)
             vault_for_validation = load_vault(vault.root)
             rows = [

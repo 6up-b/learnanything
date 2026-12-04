@@ -415,32 +415,6 @@ def test_the_rung_backfill_sends_nothing_of_a_held_item(held):
     assert model.prompts and not [prompt for prompt in model.prompts if held.key in prompt or held.item_id in prompt]
 
 
-def test_a_diagnostic_authoring_context_carries_no_held_source_item(held):
-    from learnloop.content.proposals.proposals import build_diagnostic_authoring_context
-
-    vault = held.lesson.vault()
-
-    def context(item_id: str) -> str:
-        need = {"id": "need_after_a_miss", "practice_item_id": item_id,
-                "learning_object_id": vault.practice_items[item_id].learning_object_id}
-        return repr(build_diagnostic_authoring_context(vault, held.lesson.repository, need))
-
-    assert held.key not in context(held.item_id) and held.item_id not in context(held.item_id)
-    assert vault.practice_items[ORDINARY].prompt[:40] in context(ORDINARY)
-
-
-def test_an_authoring_request_lists_no_held_item_among_the_existing_ones(held):
-    from learnloop.content.proposals.proposals import generate_authoring_proposal
-    from tests.assessment_hold_helpers import Stopped
-
-    model = RecordingModel()
-    with pytest.raises(Stopped):
-        generate_authoring_proposal(held.lesson.paths.root, model, instructions="Write one more question.")
-    [prompt] = model.prompts
-    assert ORDINARY in prompt
-    assert held.item_id not in prompt and held.key not in prompt
-
-
 @pytest.mark.parametrize("which", ["target", "history"])
 def test_a_resumed_offline_review_sends_nothing_of_a_planted_case_whose_item_became_held(tmp_path, which):
     import json

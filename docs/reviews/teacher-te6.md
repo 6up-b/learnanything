@@ -890,3 +890,283 @@ raised. Final Ruff: **All checks passed**. Final import linter: **55 kept, 0 bro
 
 Tip remains **ef6062f042d366fe6e901398cd8efefe0233f2ed**. No git add or commit was attempted. No source-rule exception
 was needed. The only unavailable test was the named TUI case; the one-worker binding rule was used throughout.
+
+
+## Round 9: the duplicate screen removed
+
+The owner ruled that the universal duplicate screen is the wrong tool after three reviews found further leaks,
+false positives and formatting bypasses. It is removed, including its filters on generic whole-call and per-topic
+proposals, imported proposals, diagnostic proposals, both ingestion providers and synthesis; trusted batch prose
+replacement, all-filtered status/retry identities, filtered synthesis target rebuilding, screen-only refusals and
+additive operator-aware authoring digests are removed with it. The three screen-specific test/helper files are deleted.
+
+Verified by reading `git show origin/main:src/learnloop/content/proposals/proposals.py`: at main lines 241–245,
+`build_authoring_context` lists every in-scope existing item (including exam-reserved items), sorted by id, as
+`id`, `learning_object_id`, and `prompt: _excerpt(item.prompt, 120)`. `_excerpt` collapses whitespace and truncates
+at the limit. No expected answer, rubric, hints, solution or criterion text is in that list. Diagnostic authoring
+reuses it at main line 864. Its separate source block at main lines 837–847 carries `id`, a 400-character prompt
+excerpt, a string expected answer (or the placeholder `(structured answer)`), surface family and evidence facets.
+That source block is distinct from the do-not-duplicate list.
+
+Both unreleased exam items and published, unanswered delayed checks again contribute their question excerpt and
+identifiers to the do-not-duplicate list, with no key, rubric, hints, solution or criteria. The builder and ordinary
+authoring route are exactly main's bytes. The diagnostic held-source guard from round 6 remains: its key-bearing
+source block is absent while held, even though its question appears in the existing-item list.
+
+The hold census now names `test_authors_see_held_questions_to_avoid_duplicates_but_never_their_keys_or_rubrics`:
+exam, published and opened checks across whole-call, per-topic and diagnostic authoring. It checks the outgoing
+prompt, question presence, key/rubric/hint absence, the exact three-field entry, and the missing diagnostic source
+block; an ordinary diagnostic source still appears. This supersedes the two reader tests that asserted no held id
+in any authoring context. Their key exclusion and ordinary-item checks remain covered; the id/question exclusion
+is intentionally reversed by the owner's ruling. Screen-specific assertions disappear with the deleted screen.
+
+Knowingly not covered: a **SEALED, not yet published delayed check is not an item**, so a general author is never
+shown it and could write a similar question. This is accepted under the owner's proportionate-protection rule,
+like the paraphrase case R5, and recorded as open TE6-R9-1. Follow-up admission still screens against sealed digests
+as before round 7. No migration, tag, ratchet or identity golden changes are needed.
+
+Diff audit against `2a7a6e8533` and `origin/main`:
+- `practice_leakage.py`, `source_ingestion.py`, and `source_set_synthesis.py` are byte-identical to `2a7a6e8533`.
+  Ingestion and synthesis are also byte-identical to main. Leakage retains only TE6's sealed digest generation,
+  inventory loading and matching relative to main.
+- `proposals.py` differs from `2a7a6e8533` only by removing the held exclusion parameter, its imports and call-site
+  arguments to restore main's context. Relative to main, only the `held_item` import and diagnostic source guard remain.
+- The shared hold helper loses screen-only fixtures but keeps `exam_answer_awaiting_release`; the readers lose only
+  the two superseded authoring tests. Their resumed-review and feedback-accounting regressions remain intact.
+- All other round 7/8 work remains: resumed offline review admission, `ai compare`, attempt-id doors and
+  `held_attempt_projection`, terminal import-check state, and round 8's held-feedback accounting test.
+
+Validation results are recorded below after the checkout-only runs. Tests use the prepared venv with isolated
+HOME/config/tmp and `-n 1`, following the binding sandbox rule rather than the later request for `-n 2`.
+
+
+### Round 9 validation commands
+
+Every command below uses this environment prefix (all paths are relative to this checkout):
+
+```sh
+env -i PATH="$PWD/.venv/bin:$PATH" HOME="$PWD/.codex-scratch/home" CODEX_HOME="$PWD/.codex-scratch/codex" \
+  LEARNLOOP_CONFIG_DIR="$PWD/.codex-scratch/cfg" LANG=C.UTF-8 TMPDIR="$PWD/.codex-scratch/tmp"
+```
+
+`python scripts/affected_tests.py --files src/learnloop/content/authoring/practice_leakage.py
+src/learnloop/content/proposals/proposals.py src/learnloop/content/pipeline/source_ingestion.py
+src/learnloop/content/synthesis/source_set_synthesis.py` selected 772 candidates. A second selection used
+`--depth 0 --files src/learnloop/content/authoring/practice_generation.py src/learnloop/followup_run/admission.py`
+to include generation/admission callers through shared test helpers. The scoped union below includes the previous
+round's surviving route files, affected authoring/proposal/diagnostic/AD23/ingestion/synthesis files, and checkpoint
+and readmission coverage; it does not run the whole 772-file candidate set or the whole suite.
+
+The attempted 105-file affected command is `python -m pytest -q -n 1 -p no:cacheprovider` with these explicit file arguments:
+
+```text
+tests/test_ad23_contract.py
+tests/test_ad23_fix_r5.py
+tests/test_ad23_fix_r6.py
+tests/test_ad23_fix_r7.py
+tests/test_ad23_fix_r8.py
+tests/test_ad23_fix_r9.py
+tests/test_ad23_fix_review.py
+tests/test_ad23_owner_decisions.py
+tests/test_ad23_successor.py
+tests/test_ad2_serving.py
+tests/test_ad_epoch.py
+tests/test_ad_guard.py
+tests/test_ad_guard_reachable_reads.py
+tests/test_ad_projection.py
+tests/test_affected_tests.py
+tests/test_answered_revision_protection.py
+tests/test_append_split_passes.py
+tests/test_authoring_context.py
+tests/test_authoring_contract.py
+tests/test_authoring_create_ids.py
+tests/test_build_study_map_routing.py
+tests/test_cli_generate_practice.py
+tests/test_contract_commissioning.py
+tests/test_contract_readmission.py
+tests/test_contrast_pairs.py
+tests/test_daily_plan_reading.py
+tests/test_daily_plan_rpc.py
+tests/test_diagnostic_generation.py
+tests/test_diagnostic_review_policy.py
+tests/test_difficulty_band_guards.py
+tests/test_difficulty_kinds_apart.py
+tests/test_epp_prediction_snapshots.py
+tests/test_epp_receipt_repairs.py
+tests/test_epp_repeat_receipts.py
+tests/test_exercise_authoring.py
+tests/test_facet_diagnostics_v03.py
+tests/test_facet_identity_ingest.py
+tests/test_family_proposals.py
+tests/test_followup_authoring_retry.py
+tests/test_followup_codex_review.py
+tests/test_followup_generate_e2e.py
+tests/test_followup_reserved_only.py
+tests/test_forced_withdrawal_records.py
+tests/test_generated_content_checkpoint.py
+tests/test_generated_content_contracts.py
+tests/test_goal_scope_material.py
+tests/test_graph_edit_proposals.py
+tests/test_graph_nomination_ingest.py
+tests/test_ih2_lessons_compete.py
+tests/test_ih2_offer_ceiling_and_unseen.py
+tests/test_ih2_one_open_offer.py
+tests/test_ih3_phone_host.py
+tests/test_ih4_preferences_inform_router.py
+tests/test_ih6_workbench_open_item.py
+tests/test_ih_numeric_seed.py
+tests/test_ingest_decision_records.py
+tests/test_ingest_eligibility_contract.py
+tests/test_ingest_instrument_gates.py
+tests/test_ingest_jobs.py
+tests/test_ingest_latency_journey.py
+tests/test_ingest_ownership.py
+tests/test_ingest_runner.py
+tests/test_ingest_transcripts.py
+tests/test_ingestion_checkpoints.py
+tests/test_k1_source_sets_gate.py
+tests/test_learner_pick_proposal.py
+tests/test_lesson_delayed_sealed_census.py
+tests/test_mobile_v2_feedback.py
+tests/test_mobile_v4_plan.py
+tests/test_normalize_cases.py
+tests/test_persona_gate.py
+tests/test_practice_item_quality_gates.py
+tests/test_practice_leakage.py
+tests/test_practice_proposal_caller_columns.py
+tests/test_prediction_target.py
+tests/test_probe_records.py
+tests/test_probe_router.py
+tests/test_probe_router_authority.py
+tests/test_probe_router_decision_integrity.py
+tests/test_proposal_impressions.py
+tests/test_proposal_persistence.py
+tests/test_proposal_review_policy.py
+tests/test_reader_progression.py
+tests/test_recall_coverage_interventions.py
+tests/test_rerun_proposals.py
+tests/test_section_end.py
+tests/test_section_question_parts.py
+tests/test_source_append.py
+tests/test_source_ingestion.py
+tests/test_source_ingestion_adapters.py
+tests/test_source_ingestion_v2lite.py
+tests/test_source_set_synthesis.py
+tests/test_sqlite_file_copies.py
+tests/test_synthesis_answer_reuse.py
+tests/test_synthesis_criterion_dependencies.py
+tests/test_synthesis_eval.py
+tests/test_synthesis_identifiability.py
+tests/test_synthesis_tail_golden.py
+tests/test_teacher_exam_question_guard.py
+tests/test_teacher_te6_content_access.py
+tests/test_teacher_te6_opaque_metadata.py
+tests/test_tutor_promotion_w2.py
+tests/test_ux_phase2_error_type_proposals.py
+tests/test_why_cases.py
+tests/test_why_reader.py
+```
+
+
+The 105-file batch was interrupted after it stopped progressing at
+`test_ih3_phone_host.py::test_a_lesson_kept_at_a_finished_block_draws_nothing_through_its_reply`.
+There is no final aggregate or traceback report for that run. Seven failure markers appeared earlier; inspection
+found seven HTTP-server cases in `test_cli_generate_practice.py`, which are not runnable in this no-sockets sandbox.
+Their attribution could not be confirmed from final tracebacks because the run did not finish. No socket workaround
+or assertion changes were made. The stalled phone-host case and the TUI hold-reader case are not runnable here.
+
+Two earlier batches were also interrupted: the initial unfiltered hold run (TUI case) and the 106-file selection
+before test output, when `test_cli_ingest.py`'s HTTP server was noticed. None has a final aggregate. Subsequent
+selections exclude those cases. The 105-file batch is not rerun; its remaining scoped files are run separately below.
+
+The seven socket-dependent CLI-generation cases are:
+- `test_generate_practice_runs_codex_http_and_persists_proposal`
+- `test_generate_diagnostics_runs_codex_http_and_marks_need_fulfilled`
+- `test_accepting_diagnostic_proposal_queues_today_followup`
+- `test_rejecting_review_required_diagnostic_reopens_need_for_regeneration`
+- `test_generate_diagnostics_resolves_diagnostic_need_source_refs`
+- `test_populate_goal_generates_and_auto_accepts`
+- `test_populate_goal_review_flag_leaves_proposal_pending`
+
+`test_cli_ingest_runs_canonical_endpoint_and_reports_json` is also not runnable here (HTTP server). Its two
+non-server companion tests run with the structural checks, deselecting that case explicitly.
+
+One rule caveat: the auxiliary `test_affected_tests.py::test_a_rename_lists_the_old_path_too` internally runs Git
+add/commit in its temporary fixture repository (two commits, creating then renaming a fixture module). This was an
+unintended exception to the no-Git-write rule. No task source commit was made and this linked checkout's index/HEAD
+were not written. Its temporary fixture directory is removed during cleanup.
+
+The remaining 39-file command uses the same pytest prefix with these explicit arguments:
+
+```text
+tests/test_ingest_decision_records.py
+tests/test_ingest_eligibility_contract.py
+tests/test_ingest_instrument_gates.py
+tests/test_ingest_jobs.py
+tests/test_ingest_latency_journey.py
+tests/test_ingest_ownership.py
+tests/test_ingest_runner.py
+tests/test_ingest_transcripts.py
+tests/test_ingestion_checkpoints.py
+tests/test_k1_source_sets_gate.py
+tests/test_learner_pick_proposal.py
+tests/test_lesson_delayed_sealed_census.py
+tests/test_normalize_cases.py
+tests/test_persona_gate.py
+tests/test_practice_item_quality_gates.py
+tests/test_practice_leakage.py
+tests/test_practice_proposal_caller_columns.py
+tests/test_proposal_impressions.py
+tests/test_proposal_persistence.py
+tests/test_proposal_review_policy.py
+tests/test_reader_progression.py
+tests/test_recall_coverage_interventions.py
+tests/test_rerun_proposals.py
+tests/test_section_question_parts.py
+tests/test_source_append.py
+tests/test_source_ingestion.py
+tests/test_source_ingestion_adapters.py
+tests/test_source_ingestion_v2lite.py
+tests/test_source_set_synthesis.py
+tests/test_synthesis_answer_reuse.py
+tests/test_synthesis_criterion_dependencies.py
+tests/test_synthesis_eval.py
+tests/test_synthesis_identifiability.py
+tests/test_synthesis_tail_golden.py
+tests/test_teacher_exam_question_guard.py
+tests/test_teacher_te6_content_access.py
+tests/test_teacher_te6_opaque_metadata.py
+tests/test_tutor_promotion_w2.py
+tests/test_ux_phase2_error_type_proposals.py
+```
+
+
+### Round 9 results
+
+All completed pytest commands use `python -m pytest -q -n 1 -p no:cacheprovider` after the isolated environment
+prefix above. Counts below are per completed command; interrupted batches are not included in totals.
+
+| Explicit arguments / command | Result |
+| --- | --- |
+| `tests/test_identity_pins.py` | 370 passed in 17.37s; no pin or golden changes |
+| `tests/test_assessment_hold.py tests/test_assessment_hold_census.py tests/test_assessment_hold_readers.py -k 'not tui'` | 102 passed, 4 skipped in 36.00s; all nine new authoring-context variants pass |
+| `tests/test_structure_ratchets.py tests/test_architecture.py tests/test_test_layout.py tests/test_cli_ingest.py -k 'not test_cli_ingest_runs_canonical_endpoint_and_reports_json'` | 26 passed in 56.43s |
+| Remaining 39-file argument list above | 601 passed, 5 warnings in 164.51s; warnings are SQLite datetime-adapter deprecations in existing v2lite ingestion tests |
+| `ruff check --no-cache` on the four changed production modules, `tests/assessment_hold_helpers.py`, `tests/test_assessment_hold_census.py`, and `tests/test_assessment_hold_readers.py` | All checks passed |
+| `lint-imports --no-cache` | Contracts: 55 kept, 0 broken |
+| `git diff --check` | exit 0 |
+
+The 105-file run's earlier authoring, AD23 and follow-up cases have no completed aggregate; they were not rerun
+after interruption. The seven failure markers from that run remain unconfirmed without its final tracebacks.
+The 772-file candidate set and the full suite were not run. No live provider, browser or GUI verification was done.
+
+Proof of retained behavior is scoped: byte comparisons against `2a7a6e8533` for leakage, ingestion and synthesis;
+byte comparisons against main for ingestion and synthesis; function-source comparison against main for proposals
+(all functions identical except the diagnostic held-source guard); and the completed tests above. There is no claim
+that removing the universal screen preserves its behavior: accepting author responses again and showing held
+question excerpts are intentional changes. No migrations, algorithm tags, identity goldens or ratchet limits changed.
+
+Task HEAD remains `c7f811a350ddf40a4daf60c72af331286dda229b`; main was
+`bbecc8da7b36e86e635a01c3ac596d70f1bff151`. No task commit was made. Generated architecture-vault notes already
+dirty at entry were left alone. `.codex-scratch` and the interrupted batch's temporary fixture repository are removed
+at cleanup; all task changes remain in the working tree for the orchestrator.

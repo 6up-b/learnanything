@@ -40,7 +40,6 @@ CLASS_READERS = frozenset({"held_item", "held_items", "refuse_held_item"})
 CONSULTS = {
     "src/learnloop/content/authoring/source_exercise_import.py",
     "src/learnloop/content/proposals/method_phrasing.py",
-    "src/learnloop/content/proposals/proposals.py",
     "src/learnloop/curriculum/rung_backfill.py",
     "src/learnloop/diagnosis/offline_review/planted.py",
     "src/learnloop/diagnosis/offline_review/probes.py",
@@ -55,9 +54,13 @@ CONSULTS = {
 VIA = {
     "src/learnloop/hints/writer.py": "learnloop.hints.service.request_hint",
 }
-#: Reviewed readers: why each sends nothing of a held item, and the test in this file that checks it (a reason no test
-#: checks is how every earlier miss got in).
+#: Reviewed readers: why each keeps held keys and rubrics out of prompts, and the test here that checks it.
+#: A named behavioral check prevents a new reader from relying on an untested exemption.
 REVIEWED = {
+    "src/learnloop/content/proposals/proposals.py": (
+        "existing items contribute only ids and question excerpts to the do-not-duplicate list; a held diagnostic"
+        " source never contributes its key-bearing block",
+        "test_authors_see_held_questions_to_avoid_duplicates_but_never_their_keys_or_rubrics"),
     "src/learnloop/attempts/blind_grading.py": (
         "the grader itself: which existing items reach it is decided by its callers, each classified by",
         "test_every_module_that_grades_an_existing_item_is_classified"),
@@ -367,3 +370,56 @@ def test_the_misconception_veto_reads_rubric_maxima_only():
     reads = _key_reads(tree)
     assert reads and all(node in list(ast.walk(veto)) for node in reads)
     assert ast.unparse(veto.returns) == "bool" and not _calls(veto) & (PROMPT_CALLS | GRADER_CALLS)
+
+
+@pytest.mark.parametrize("state", STATES)
+@pytest.mark.parametrize("route", ["whole", "topic", "diagnostic"])
+def test_authors_see_held_questions_to_avoid_duplicates_but_never_their_keys_or_rubrics(
+    tmp_path, monkeypatch, state, route,
+):
+    import json
+
+    from learnloop.content.proposals import proposals
+    from tests.assessment_hold_helpers import RecordingModel, Stopped
+
+    held = make_held(state, tmp_path, monkeypatch)
+    vault = held.lesson.vault()
+    item = vault.practice_items[held.item_id]
+    question = "Which eigenvalue belongs to the held question?"
+    rubric_text, hint_text = "HELD_RUBRIC_CRITERION", "HELD_HINT_SOLUTION"
+    rubric = item.grading_rubric or vault.rubric_for_item(item)
+    criterion = rubric.criteria[0].model_copy(update={"description": rubric_text})
+    vault.practice_items[item.id] = item.model_copy(update={
+        "prompt": question, "hints": [hint_text],
+        "grading_rubric": rubric.model_copy(update={"criteria": [criterion]}),
+    })
+    monkeypatch.setattr(proposals, "load_vault", lambda root: vault)
+    if route == "diagnostic":
+        def context(source_id):
+            return proposals.build_diagnostic_authoring_context(vault, held.lesson.repository, {
+                "id": "need_after_a_miss", "practice_item_id": source_id,
+                "learning_object_id": vault.practice_items[source_id].learning_object_id,
+            })
+
+        built = context(item.id)
+        target = json.loads(built.instructions.split("DIAGNOSTIC_TARGET:\n", 1)[1])
+        assert target["source_item"] is None
+        ordinary = context(ORDINARY)
+        ordinary_target = json.loads(ordinary.instructions.split("DIAGNOSTIC_TARGET:\n", 1)[1])
+        assert ordinary_target["source_item"]["id"] == ORDINARY
+        assert vault.practice_items[ORDINARY].prompt[:40] in proposals.authoring_prompt(ordinary)
+        prompt = proposals.authoring_prompt(built)
+    else:
+        model = RecordingModel()
+        kwargs = ({"part_requests": [{"topic_id": "topic", "subjects": vault.subjects_for_item(item)}],
+                   "part_scopes": ["held-question-context"]} if route == "topic" else {})
+        with pytest.raises(Stopped):
+            proposals.generate_authoring_proposal(vault.root, model, instructions="Write one more question.", **kwargs)
+        [prompt] = model.prompts
+    assert question in prompt and item.id in prompt
+    assert ORDINARY in prompt
+    assert held.key not in prompt
+    assert rubric_text not in prompt
+    assert hint_text not in prompt
+    entry = next(row for row in proposals.build_authoring_context(vault).practice_items if row["id"] == item.id)
+    assert entry == {"id": item.id, "learning_object_id": item.learning_object_id, "prompt": question}

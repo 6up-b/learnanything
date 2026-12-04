@@ -169,6 +169,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/held_authoring_helpers.py](../../../../../../../tests/held_authoring_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/part_read_helpers.py](../../../../../../../tests/part_read_helpers.py) — direct import
 - [tests/proposal_persistence_helpers.py](../../../../../../../tests/proposal_persistence_helpers.py) — direct import
@@ -185,7 +186,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_agent_runs.py](../../../../../../../tests/test_agent_runs.py) — direct import
   - `test_generate_authoring_proposal_with_fake_client_has_lineage`
   - `test_persist_authoring_proposal_records_agent_run`
-- [tests/test_assessment_hold_authoring.py](../../../../../../../tests/test_assessment_hold_authoring.py) — direct import
 - [tests/test_authoring_create_ids.py](../../../../../../../tests/test_authoring_create_ids.py) — direct import
   - `test_fresh_and_checkpointed_authoring_keep_the_same_minted_and_named_ids`
   - `test_named_recorded_answer_produces_byte_identical_rows`

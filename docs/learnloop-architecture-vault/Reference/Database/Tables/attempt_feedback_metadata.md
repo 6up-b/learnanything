@@ -125,6 +125,7 @@ Indexes and uniqueness:
 - `tests/test_joint_grading_builder.py`
 - `tests/test_migrations.py`
 - `tests/test_sim_teach_back.py`
+- `tests/test_assessment_hold_readers.py`
 - `tests/test_causal_attribution_p1.py`
 - `tests/test_deferred_regrade.py`
 - `tests/test_diagnosis_pipeline.py`

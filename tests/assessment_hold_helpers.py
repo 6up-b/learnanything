@@ -20,9 +20,7 @@ STATES = ("exam", "published", "opened")
 class KeyAuthor(DelayedAuthor):
     def run_followup_probe_authoring(self, context: Any) -> Any:
         authored = super().run_followup_probe_authoring(context)
-        authored = authored.model_copy(update={"expected_answer_md": f"{SENTINEL} {authored.expected_answer_md}"})
-        self.authored = [*getattr(self, "authored", []), authored]
-        return authored
+        return authored.model_copy(update={"expected_answer_md": f"{SENTINEL} {authored.expected_answer_md}"})
 
 
 class Stopped(Exception):
@@ -78,39 +76,6 @@ def make_held(state: str, tmp_path: Any, monkeypatch: Any) -> Held:
         assert identity.claim_serve(lesson.repository, check.item_id, surface="desktop", presentation_id=None,
                                     clock=due).granted
     return Held(lesson, check.item_id, SENTINEL, "check", state, due)
-
-
-#: The states of a question held from the learner that a generated question may not repeat: an exam item, a delayed
-#: check sealed (no item yet: only its digests are kept) and published.
-QUESTION_STATES = ("exam", "sealed", "published")
-
-
-@dataclass
-class HeldQuestion:
-    lesson: DelayedLesson
-    #: Its learning object, its question and its key as the learner would see them.
-    learning_object_id: str
-    prompt: str
-    key: str
-
-
-def held_question(state: str, tmp_path: Any, monkeypatch: Any) -> HeldQuestion:
-    """The lesson vault with a question in ``state`` (:data:`QUESTION_STATES`)."""
-
-    if state != "sealed":
-        held = make_held(state, tmp_path, monkeypatch)
-        item = held.lesson.vault().practice_items[held.item_id]
-        return HeldQuestion(held.lesson, item.learning_object_id, item.prompt, str(item.expected_answer))
-    force_arm(monkeypatch, "generated")
-    author = KeyAuthor()
-    lesson = DelayedLesson(tmp_path, [plan_turn], author=author)
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    lesson.run_jobs()
-    lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
-    check = lesson.check()
-    assert check.item_id not in lesson.vault().practice_items
-    [authored] = author.authored
-    return HeldQuestion(lesson, "lo_eigen", authored.prompt_md, authored.expected_answer_md)
 
 
 def exam_answer_awaiting_release(held: Held) -> str:
