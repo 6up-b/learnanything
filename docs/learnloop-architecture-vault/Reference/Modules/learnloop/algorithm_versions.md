@@ -259,7 +259,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `probe_router_on`; statically calls `probe_router_on`
 - [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `not_right_now_on`; statically calls `not_right_now_on`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `not_right_now_on`; statically calls `not_right_now_on`
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `not_right_now_on`; statically calls `not_right_now_on`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `probe_router_fixes_on`; statically calls `probe_router_fixes_on`
 - [[Reference/Modules/learnloop_sidecar/handlers/remediation|learnloop_sidecar.handlers.remediation]] — imports `probe_router_on`; statically calls `probe_router_on`
 
@@ -287,7 +286,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]], [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 63 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]], [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 62 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -593,6 +592,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
   - `test_after_the_upgrade_a_question_put_off_below_the_tag_is_not_served_from_the_stored_plan`
   - `test_below_the_tag_a_deferral_changes_no_serving_and_no_plan`
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_below_the_tag_a_due_check_and_a_probe_are_put_off_and_recorded_as_before`
 - [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
   - `test_below_the_tag_a_deferral_writes_its_row_and_nothing_else`
 - [tests/test_objective_decision_record.py](../../../../../tests/test_objective_decision_record.py) — direct import

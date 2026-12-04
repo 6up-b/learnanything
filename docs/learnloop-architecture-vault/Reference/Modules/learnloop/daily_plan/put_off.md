@@ -47,15 +47,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/put_off.py](../../../../../../src/learnloop/daily_plan/put_off.py) |
-| Source lines | 42 |
+| Source lines | 49 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `deferrals(env: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 19) — The items put off with "Not right now" and still in their backoff, with when (none below the tag).
-- `reason(item: Any, deferred: Mapping[str, str], cold_items: Collection[str]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 31) — :data:`PUT_OFF` for a planned item the learner put off, else None.
+- `deferrals(env: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 19) — The items put off with "Not right now" and still in their backoff, with when (none below the tag), less any that is a cold check due now: that one is a measurement taken cold now, which the deferral would refuse, so the plan keeps it.
+- `reason(item: Any, deferred: Mapping[str, str]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 39) — :data:`PUT_OFF` for a planned item the learner put off, else None.
 
 ### Module constants
 
@@ -87,6 +87,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
 - [[Reference/Modules/learnloop/daily_plan/records|learnloop.daily_plan.records]] — imports `ORIGIN_LEARNER_PICK`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `learner_deferrals`; calls `learner_deferrals`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `cold_check_due_now`; calls `cold_check_due_now`
 
 ### Platform and third-party dependencies
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/model.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/model.ts) |
-| Source lines | 360 |
+| Source lines | 341 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -63,15 +63,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function fromPadView(view: PadViewDto): PadState` — function, line 38
 - `export function keyBetween(a: string | null, b: string | null): string` — function, line 53
 - `export function keyAfter(blocks: PadBlockDto[], after: string | null): string` — function, line 77
-- `export const VEILED_PLACEHOLDER = "veiled during cold check"` — const, line 149
-- `export function carriesVeil(payload: unknown): boolean` — function, line 153
-- `export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string): Pads` — function, line 167
-- `export function anchorHead(state: PadState, blockId: string, extractionId: string, spanId: string): string | null` — function, line 296
-- `export type KeptBothRedirects = Map<string,` — type, line 306
-- `export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: string, redirects?: KeptBothRedirects):` — function, line 311
-- `export function isLearnersWords(block: PadBlockDto): boolean` — function, line 345
-- `export function firstLine(text: string): string` — function, line 352
-- `export function plainLine(text: string): string` — function, line 358
+- `export const VEILED_PLACEHOLDER = "veiled during cold check"` — const, line 130
+- `export function carriesVeil(payload: unknown): boolean` — function, line 134
+- `export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string): Pads` — function, line 148
+- `export function anchorHead(state: PadState, blockId: string, extractionId: string, spanId: string): string | null` — function, line 277
+- `export type KeptBothRedirects = Map<string,` — type, line 287
+- `export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: string, redirects?: KeptBothRedirects):` — function, line 292
+- `export function isLearnersWords(block: PadBlockDto): boolean` — function, line 326
+- `export function firstLine(text: string): string` — function, line 333
+- `export function plainLine(text: string): string` — function, line 339
 
 ## Internal implementation anchors
 
@@ -94,40 +94,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const keep = op.keepBoth as NonNullable<typeof op.keepBoth>` — const, line 109
 - `const kind = head?.kind ?? "text"` — const, line 111
 - `const kept: PadBlockDto =` — const, line 113
-- `function keepCellBeside(pads: Pads, padId: string, state: PadState, op: Extract<PadOpDto,` — function, line 129
-- `const keep = op.keepBoth as NonNullable<typeof op.keepBoth>` — const, line 130
-- `const kept: PadBlockDto =` — const, line 132
-- `const rows = (payload as` — const, line 154
-- `const state = requirePad(pads, padId)` — const, line 176
-- `const pad =` — const, line 182
-- `const block: PadBlockDto =` — const, line 189
-- `const current = state.blocks.find((block)` — const, line 199
-- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 203
-- `const tableMarks = head.kind === "compare_table" && op.bodyMd === undefined` — const, line 206
-- `const next: PadBlockDto =` — const, line 208
-- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 223
-- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 227
-- `const lifted: PadBlockDto =` — const, line 229
-- `const stub: PadBlockDto =` — const, line 230
-- `const created: PadState =` — const, line 234
-- `const current = anchorHead(state, op.blockId, op.extractionId, op.spanId)` — const, line 244
-- `const others = state.anchors.filter((anchor)` — const, line 246
-- `const anchor: PadAnchorDto =` — const, line 251
-- `const block = state.blocks.find((each)` — const, line 256
-- `const next: PadBlockDto =` — const, line 262
-- `const block = state.blocks.find((each)` — const, line 269
-- `const table = block.payload as` — const, line 272
-- `const target = (table.rows ?? []).find((row)` — const, line 276
-- `const standing = String(target.cells?.[op.colId]?.body_md ?? "")` — const, line 278
-- `const rows = (table.rows ?? []).map((row)` — const, line 285
-- `const next: PadBlockDto =` — const, line 288
-- `const found = state.anchors.filter((anchor)` — const, line 297
-- `const state = pads[padId]` — const, line 312
-- `let stamped: PadOpDto = op` — let, line 313
-- `const moved = redirects?.get(op.expectedHead)` — const, line 317
-- `const target = stamped as Extract<PadOpDto,` — const, line 320
-- `const head = state.blocks.find((block)` — const, line 321
-- `const head = state.blocks.find((block)` — const, line 330
+- `const rows = (payload as` — const, line 135
+- `const state = requirePad(pads, padId)` — const, line 157
+- `const pad =` — const, line 163
+- `const block: PadBlockDto =` — const, line 170
+- `const current = state.blocks.find((block)` — const, line 180
+- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 184
+- `const tableMarks = head.kind === "compare_table" && op.bodyMd === undefined` — const, line 187
+- `const next: PadBlockDto =` — const, line 189
+- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 204
+- `const head = requireHead(state, op.blockId, op.expectedHead)` — const, line 208
+- `const lifted: PadBlockDto =` — const, line 210
+- `const stub: PadBlockDto =` — const, line 211
+- `const created: PadState =` — const, line 215
+- `const current = anchorHead(state, op.blockId, op.extractionId, op.spanId)` — const, line 225
+- `const others = state.anchors.filter((anchor)` — const, line 227
+- `const anchor: PadAnchorDto =` — const, line 232
+- `const block = state.blocks.find((each)` — const, line 237
+- `const next: PadBlockDto =` — const, line 243
+- `const block = state.blocks.find((each)` — const, line 250
+- `const table = block.payload as` — const, line 253
+- `const target = (table.rows ?? []).find((row)` — const, line 257
+- `const standing = String(target.cells?.[op.colId]?.body_md ?? "")` — const, line 259
+- `const rows = (table.rows ?? []).map((row)` — const, line 266
+- `const next: PadBlockDto =` — const, line 269
+- `const found = state.anchors.filter((anchor)` — const, line 278
+- `const state = pads[padId]` — const, line 293
+- `let stamped: PadOpDto = op` — let, line 294
+- `const moved = redirects?.get(op.expectedHead)` — const, line 298
+- `const target = stamped as Extract<PadOpDto,` — const, line 301
+- `const head = state.blocks.find((block)` — const, line 302
+- `const head = state.blocks.find((block)` — const, line 311
 
 ## Who imports or calls it
 

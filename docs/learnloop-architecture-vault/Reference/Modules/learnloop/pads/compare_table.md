@@ -136,6 +136,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_compare_table_quotes_and_provenance.py](../../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
   - `test_a_row_without_provenance_is_not_the_learners_words`
   - `test_an_added_row_without_provenance_is_unknown`
+  - `test_two_windows_writing_different_cells_both_land`
 - [tests/test_wb3_pads_craft.py](../../../../../../tests/test_wb3_pads_craft.py) — direct import
   - `test_compare_table_crud_anchor_sync_and_veiling`
   - `test_compare_table_emission_firewall_only_emits_learner_you_and_prompts`

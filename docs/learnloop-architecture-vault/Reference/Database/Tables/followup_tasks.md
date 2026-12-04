@@ -154,7 +154,6 @@ Indexes and uniqueness:
 - `src/learnloop/scheduling/serving_exclusions.py`
 - `src/learnloop/serve_eligibility.py`
 - `src/learnloop_sidecar/context.py`
-- `src/learnloop_sidecar/deferral_view.py`
 - `src/learnloop_sidecar/handlers/knowledge_map.py`
 - `src/learnloop_sidecar/handlers/serializers.py`
 

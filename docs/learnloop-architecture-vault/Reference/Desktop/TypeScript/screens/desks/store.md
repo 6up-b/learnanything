@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/store.ts](../../../../../../../apps/learnloop-tauri/src/screens/desks/store.ts) |
-| Source lines | 463 |
+| Source lines | 458 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -57,57 +57,56 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface DeskStoreTransport extends OutboxTransport` — interface, line 19
 - `export type DeskNotice = |` — type, line 25
 - `export const FLUSH_IDLE_MS = 250` — const, line 34
-- `export class DeskStore` — class, line 66
-- `export function deskStoreFor(vaultKey: string, transport: DeskStoreTransport, timers: Timers, clientId: ()` — function, line 451
+- `export class DeskStore` — class, line 61
+- `export function deskStoreFor(vaultKey: string, transport: DeskStoreTransport, timers: Timers, clientId: ()` — function, line 446
 
 ## Internal implementation anchors
 
 - `function keptBothRedirects(batch:` — function, line 37
 - `const redirects: KeptBothRedirects = new Map()` — const, line 38
 - `const result = results[index]` — const, line 40
-- `function keptBothCount(results: WriteOpResultDto[]): number` — function, line 49
-- `function keptLabel(now: string): string` — function, line 54
-- `const at = new Date(now)` — const, line 55
-- `const time = Number.isNaN(at.getTime()) ? "" : ` · $` — const, line 56
-- `function errorText(error: unknown): string` — function, line 60
-- `const known = this.padReads.get(padId)` — const, line 116
-- `const read = this.transport.padGet(` — const, line 119
-- `const state = this.pads[padId]` — const, line 150
-- `const blocks = state.blocks.map((block)` — const, line 152
-- `let pads = this.pads` — let, line 165
-- `const before = this.padChanges.get(padId) ?? 0` — const, line 188
-- `const view = await this.transport.padGet(` — const, line 190
-- `const run = this.flushChain.then(()` — const, line 285
-- `const kind = await this.flushReporting()` — const, line 306
-- `const outcome = await this.outbox.flush()` — const, line 315
-- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 320
-- `const kept = keptBothCount(outcome.reply.results)` — const, line 321
-- `const dropped = outcome.reply.results.filter((result)` — const, line 322
-- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 327
-- `const kept = keptBothCount(outcome.reply.results)` — const, line 329
-- `let state: DeskStateDto` — let, line 350
-- `const snapshot = this.outbox.queued()` — const, line 358
-- `const taken = new Set(snapshot.map((batch)` — const, line 359
-- `const queued: BatchBody[] = [...(first ? [first] : []), ...snapshot]` — const, line 360
-- `const head = state.serverSeq.find((entry)` — const, line 361
-- `let ws: Workspace =` — let, line 362
-- `const still = entries.filter((entry)` — const, line 364
-- `let pads: Pads =` — let, line 368
-- `const padIds = [...new Set([...Object.keys(this.pads), ...queued.flatMap((batch)` — const, line 369
-- `const read = async (ids: string[])` — const, line 370
-- `const reads = await Promise.all(ids.map((padId)` — const, line 371
-- `const tail = this.outbox.queued().filter((batch)` — const, line 380
-- `const unread = [...new Set(tail.flatMap((batch)` — const, line 384
-- `const now = new Date().toISOString()` — const, line 389
-- `let lost = 0` — let, line 390
-- `const rebased: BatchBody[] = []` — const, line 391
-- `const padOps: PadOpDto[] = []` — const, line 403
-- `const next = restampPadOp(pads, batch.pad.padId, op, now, redirects)` — const, line 406
-- `const ops: DeskOpDto[] = []` — const, line 417
-- `const next = restampOp(ws, op)` — const, line 420
-- `const STORES = new WeakMap<object, Map<string, DeskStore>>()` — const, line 448
-- `let byVault = STORES.get(transport)` — let, line 452
-- `let store = byVault.get(vaultKey)` — let, line 457
+- `function keptLabel(now: string): string` — function, line 49
+- `const at = new Date(now)` — const, line 50
+- `const time = Number.isNaN(at.getTime()) ? "" : ` · $` — const, line 51
+- `function errorText(error: unknown): string` — function, line 55
+- `const known = this.padReads.get(padId)` — const, line 111
+- `const read = this.transport.padGet(` — const, line 114
+- `const state = this.pads[padId]` — const, line 145
+- `const blocks = state.blocks.map((block)` — const, line 147
+- `let pads = this.pads` — let, line 160
+- `const before = this.padChanges.get(padId) ?? 0` — const, line 183
+- `const view = await this.transport.padGet(` — const, line 185
+- `const run = this.flushChain.then(()` — const, line 280
+- `const kind = await this.flushReporting()` — const, line 301
+- `const outcome = await this.outbox.flush()` — const, line 310
+- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 315
+- `const kept = redirects.size` — const, line 316
+- `const dropped = outcome.reply.results.filter((result)` — const, line 317
+- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 322
+- `const kept = redirects.size` — const, line 324
+- `let state: DeskStateDto` — let, line 345
+- `const snapshot = this.outbox.queued()` — const, line 353
+- `const taken = new Set(snapshot.map((batch)` — const, line 354
+- `const queued: BatchBody[] = [...(first ? [first] : []), ...snapshot]` — const, line 355
+- `const head = state.serverSeq.find((entry)` — const, line 356
+- `let ws: Workspace =` — let, line 357
+- `const still = entries.filter((entry)` — const, line 359
+- `let pads: Pads =` — let, line 363
+- `const padIds = [...new Set([...Object.keys(this.pads), ...queued.flatMap((batch)` — const, line 364
+- `const read = async (ids: string[])` — const, line 365
+- `const reads = await Promise.all(ids.map((padId)` — const, line 366
+- `const tail = this.outbox.queued().filter((batch)` — const, line 375
+- `const unread = [...new Set(tail.flatMap((batch)` — const, line 379
+- `const now = new Date().toISOString()` — const, line 384
+- `let lost = 0` — let, line 385
+- `const rebased: BatchBody[] = []` — const, line 386
+- `const padOps: PadOpDto[] = []` — const, line 398
+- `const next = restampPadOp(pads, batch.pad.padId, op, now, redirects)` — const, line 401
+- `const ops: DeskOpDto[] = []` — const, line 412
+- `const next = restampOp(ws, op)` — const, line 415
+- `const STORES = new WeakMap<object, Map<string, DeskStore>>()` — const, line 443
+- `let byVault = STORES.get(transport)` — let, line 447
+- `let store = byVault.get(vaultKey)` — let, line 452
 
 ## Who imports or calls it
 

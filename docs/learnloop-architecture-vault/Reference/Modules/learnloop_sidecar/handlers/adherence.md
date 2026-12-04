@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/adherence.py](../../../../../../src/learnloop_sidecar/handlers/adherence.py) |
-| Source lines | 338 |
+| Source lines | 349 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -72,9 +72,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 190)
 - `adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 199)
 - `practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 228)
-- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 263)
-- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 274)
-- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 289)
+- `practice_record_reaction(ctx: SidecarContext, params: RecordReactionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 274)
+- `practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 285)
+- `figure_overlay_learner_step(ctx: SidecarContext, params: OverlayLearnerStepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adherence.py), line 300)
 
 ### Module constants
 
@@ -132,7 +132,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `versioned`; calls `versioned`
 - [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`
 - [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `plan_env_for_write`, `skip_deferred_in_plan`, `todays_planned_items`; calls `plan_env_for_write`, `skip_deferred_in_plan`, `todays_planned_items`
-- [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `clear_checkpoint`, `require_owned_session`; calls `clear_checkpoint`, `require_owned_session`
+- [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `clear_checkpoint`, `draft_self_grade_disclosure`, `require_owned_session`; calls `clear_checkpoint`, `draft_self_grade_disclosure`, `require_owned_session`
 - [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `method`; calls `method`
 
 ### Platform and third-party dependencies

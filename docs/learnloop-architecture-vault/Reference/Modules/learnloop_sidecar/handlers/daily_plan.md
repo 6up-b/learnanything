@@ -221,6 +221,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_none_origin_never_enters_the_device_branch`
 - [tests/test_mobile_v3_probes.py](../../../../../../tests/test_mobile_v3_probes.py) — direct import
   - `test_the_plans_step_filter_holds_only_what_the_phone_may_not_open`
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_refused_deferral_prepares_no_queue_settles_nothing_and_starts_no_job`
 - [tests/test_reader_rw4b_admission_idempotency.py](../../../../../../tests/test_reader_rw4b_admission_idempotency.py) — direct import
 - [tests/test_reader_rw4b_fix6.py](../../../../../../tests/test_reader_rw4b_fix6.py) — direct import
   - `test_f13_a_failure_after_the_serve_and_before_the_delivery_leaves_nothing_and_the_retry_makes_all_once`

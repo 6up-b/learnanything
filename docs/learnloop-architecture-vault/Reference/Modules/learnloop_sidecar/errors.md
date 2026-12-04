@@ -437,6 +437,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_section_range_is_its_blocks_in_the_same_shape`
   - `test_the_phones_ask_and_save_refuse_protected_passages_before_any_model`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`
 - [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
   - `test_a_generated_probe_is_not_put_off_and_the_screen_is_told`
 - [tests/test_notebook_lessons.py](../../../../../tests/test_notebook_lessons.py) — direct import

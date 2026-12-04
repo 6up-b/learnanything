@@ -248,6 +248,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_phone_opens_its_question_burns_it_as_the_phones_and_the_desktop_is_refused`
   - `test_the_phones_answer_releases_the_held_feedback_and_the_question_is_never_served_again`
   - `test_without_phone_probes_the_phone_is_v2s`
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_below_the_tag_a_due_check_and_a_probe_are_put_off_and_recorded_as_before`
 - [tests/test_not_right_now_settles_its_question.py](../../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
   - `test_a_generated_probe_is_not_put_off_and_the_screen_is_told`
 - [tests/test_protection_surface_matrix.py](../../../../../../tests/test_protection_surface_matrix.py) — direct import

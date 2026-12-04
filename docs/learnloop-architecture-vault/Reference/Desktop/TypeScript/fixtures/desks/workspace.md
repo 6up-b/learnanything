@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/workspace.ts](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/workspace.ts) |
-| Source lines | 208 |
+| Source lines | 209 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -70,19 +70,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const results: WriteOpResultDto[] = []` — const, line 118
 - `const heads:` — const, line 119
 - `const now = new Date().toISOString()` — const, line 120
-- `const keep = (op.op === "edit_block" || op.op === "set_table_cell") ? op.keepBoth : undefined` — const, line 124
-- `const keptBefore = keep ? Boolean(this.pads[input.padId]?.blocks.some((block)` — const, line 125
+- `const before = op.op === "edit_block" && op.keepBoth ? this.pads[input.padId]?.blocks.find((block)` — const, line 124
+- `const keeps = op.op === "edit_block" && op.keepBoth !== undefined && (!before || before.headVersionId !== op.expectedHead)` — const, line 125
 - `const head = Object.values(this.pads).flatMap((pad)` — const, line 128
-- `const kept = keep && !keptBefore ? this.pads[input.padId]?.blocks.find((block)` — const, line 131
-- `const last = this.seqs.get(input.clientId) ?? 0` — const, line 151
-- `const last = this.seqs.get(input.clientId) ?? 0` — const, line 160
-- `const results: WriteOpResultDto[] = []` — const, line 163
-- `const touched = new Set<string>()` — const, line 164
-- `const conflict = this.stale(op)` — const, line 166
-- `const runningBefore = new Set(this.ws.runningPadIds ?? [])` — const, line 172
-- `const now = new Date().toISOString()` — const, line 176
-- `const desk = deskById(this.ws, op.deskId)` — const, line 199
-- `const to = deskById(this.ws, op.toDeskId)` — const, line 203
+- `const kept = this.pads[input.padId].blocks.find((block)` — const, line 132
+- `const last = this.seqs.get(input.clientId) ?? 0` — const, line 152
+- `const last = this.seqs.get(input.clientId) ?? 0` — const, line 161
+- `const results: WriteOpResultDto[] = []` — const, line 164
+- `const touched = new Set<string>()` — const, line 165
+- `const conflict = this.stale(op)` — const, line 167
+- `const runningBefore = new Set(this.ws.runningPadIds ?? [])` — const, line 173
+- `const now = new Date().toISOString()` — const, line 177
+- `const desk = deskById(this.ws, op.deskId)` — const, line 200
+- `const to = deskById(this.ws, op.toDeskId)` — const, line 204
 
 ## Who imports or calls it
 
