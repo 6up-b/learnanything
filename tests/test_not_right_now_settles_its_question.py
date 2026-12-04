@@ -3,8 +3,8 @@ way out.
 
 Before: below the tag a deferral also cleared the session's checkpoint and settled its self-grade disclosure (a
 reveal written, later attempts primed) where the predecessor wrote the deferral's row alone; a queued or second
-window's save of the put-off draft could land after the deferral and restore the question on the next start; and a
-probe or a teach-back accepted the deferral through the `d` key and the classic button, with no server check, so a
+window's save of a newer draft of the same question was refused after an older draft was put off, so its words were
+lost on the next start; and a probe or a teach-back accepted the deferral through the `d` key and the classic button, with no server check, so a
 generated probe was held instead of abandoned by its own skip.
 """
 
@@ -173,20 +173,45 @@ def test_a_draft_that_showed_its_answer_is_settled_as_skip_settles_it(tmp_path, 
     assert settled["defer"] == settled["skip"] and len(settled["defer"]) == 1
 
 
-def test_a_save_of_the_put_off_draft_arriving_late_does_not_bring_it_back(vault):
+def _save(ctx: SidecarContext, session_id: str, item_id: str, submission_id: str, words: str) -> dict:
+    return _call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": item_id, "answerMd": words,
+                                              "submissionId": submission_id})
+
+
+def _restored_answer(root, session_id: str) -> tuple[str | None, str | None]:
+    checkpoint = _ctx(root).require_vault()[1].fetch_session_checkpoint(session_id)
+    if checkpoint is None:
+        return None, None
+    practice = (checkpoint.get("focus_block_state") or {}).get("practice") or {}
+    return practice.get("submissionId"), checkpoint["current_answer"]
+
+
+def test_a_newer_draft_in_another_window_keeps_saving_after_an_older_one_is_put_off(vault):
+    ctx = _ctx(vault.root)
+    session_id, item_id = _served(ctx)
+    _save(ctx, session_id, item_id, "sub_window_a", "A began")
+    _save(ctx, session_id, item_id, "sub_window_b", "B began")
+
+    reply = _call(ctx, "practice.defer_not_now",
+                  {"practiceItemId": item_id, "sessionId": session_id, "submissionId": "sub_window_a"})
+    assert reply["draftCleared"] is False
+
+    assert _save(ctx, session_id, item_id, "sub_window_b", "B went on") == {"ok": True}
+    assert _save(ctx, session_id, item_id, "sub_window_b", "B went on, and on") == {"ok": True}
+    assert _restored_answer(vault.root, session_id) == ("sub_window_b", "B went on, and on")
+
+
+def test_a_question_opened_again_after_it_was_put_off_keeps_every_save_in_the_same_second(vault):
     ctx = _ctx(vault.root)
     session_id, item_id = _served(ctx)
     _draft(ctx, session_id, item_id, "sub_1")
     _call(ctx, "practice.defer_not_now", {"practiceItemId": item_id, "sessionId": session_id, "submissionId": "sub_1"})
+    assert _restored_answer(vault.root, session_id) == (None, None)
 
-    late = _call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": item_id,
-                                              "answerMd": "half an answer, typed on", "submissionId": "sub_1"})
-
-    assert late == {"ok": False, "status": "put_off"}
-    assert _ctx(vault.root).require_vault()[1].fetch_session_checkpoint(session_id) is None
-    # Opened again on purpose, the question drafts under a new key, kept as any draft is.
-    _draft(ctx, session_id, item_id, "sub_2")
-    assert ctx.require_vault()[1].fetch_session_checkpoint(session_id)["current_practice_item_id"] == item_id
+    # The clock has not moved: the new key's first save, its deferral and its second save share one second.
+    assert _save(ctx, session_id, item_id, "sub_2", "opened again") == {"ok": True}
+    assert _save(ctx, session_id, item_id, "sub_2", "opened again, answered further") == {"ok": True}
+    assert _restored_answer(vault.root, session_id) == ("sub_2", "opened again, answered further")
 
 
 def test_a_generated_probe_is_not_put_off_and_the_screen_is_told(vault, monkeypatch):
