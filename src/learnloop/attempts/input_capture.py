@@ -1,6 +1,7 @@
 """A grade request's exact input, bound to the epoch only in publication."""
 
 from contextlib import contextmanager
+import json
 from dataclasses import asdict, dataclass
 
 from learnloop.clock import utc_now_iso
@@ -109,6 +110,14 @@ def publish(repository, captured, *, attempt_id, request_id, clock=None):
     return published.capture_id
 
 
+def _draft_identity(draft):
+    """The draft as the owner of its paid run, in JSON: a callable a door hands in with it (the workbench's held
+    reader) is not part of what was answered, so it is marked, never serialized."""
+
+    return json.loads(json.dumps(asdict(draft), sort_keys=True,
+                                 default=lambda value: "<callable>" if callable(value) else repr(value)))
+
+
 def live_checkpoint(vault, repository, draft):
     """A submission id owns paid work; equal answer text alone never permits reuse."""
     if not policy.enabled(vault) or not draft.submission_id:
@@ -117,7 +126,7 @@ def live_checkpoint(vault, repository, draft):
     if saved is None:
         return None
     saved = saved["result"]
-    if saved["draft"] != asdict(draft) or saved["captured"]["algorithm_version"] != vault.config.algorithms.algorithm_version:
+    if saved["draft"] != _draft_identity(draft) or saved["captured"]["algorithm_version"] != vault.config.algorithms.algorithm_version:
         raise CaptureIntegrityError("paid grading inputs changed; live repair required")
     return saved
 
@@ -143,16 +152,48 @@ def restore_run(repository, saved, context, *, sample_count):
     return BlindGradingRun(**values), captured
 
 
-def save_run(repository, draft, run, captured, *, sample_count):
+def _run_values(run):
     from dataclasses import fields
 
-    if captured is None:
-        return
     values = {field.name: getattr(run, field.name) for field in fields(run)}
     for key in ("proposal", "ungated_proposal", "stuck_reading"):
         if values[key] is not None:
             values[key] = values[key].model_dump(mode="json")
+    return values
+
+
+def save_run(repository, draft, run, captured, *, sample_count):
+    if captured is None:
+        return
     key = "captured-live-grade:" + (draft.submission_id or captured.request_id)
     repository.save_model_checkpoint(key, purpose="captured_live_grade", result={
-        "draft": asdict(draft), "captured": asdict(captured), "run": values, "sample_count": sample_count,
+        "draft": _draft_identity(draft), "captured": asdict(captured), "run": _run_values(run),
+        "sample_count": sample_count,
+    })
+
+
+def regrade_key(repository, attempt_id, purpose):
+    """A regrade's paid work belongs to the attempt's grading epoch it regrades: a retry after its publication
+    failed finds it; once a regrade publishes, the epoch moves and a later regrade is a new request."""
+
+    epoch = current_epoch(repository.fetch_grading_evidence(attempt_id))
+    return f"captured-regrade:{attempt_id}:{purpose}:{epoch.key if epoch is not None else 'ungraded'}"
+
+
+def saved_regrade(vault, repository, key):
+    if not policy.enabled(vault):
+        return None
+    saved = repository.model_checkpoint(key)
+    if saved is None:
+        return None
+    saved = saved["result"]
+    # Captured under another tag: not this tag's evidence, so the regrade asks again live.
+    return saved if saved["captured"]["algorithm_version"] == vault.config.algorithms.algorithm_version else None
+
+
+def save_regrade(repository, key, run, captured, *, sample_count):
+    if captured is None:
+        return
+    repository.save_model_checkpoint(key, purpose="captured_regrade", result={
+        "captured": asdict(captured), "run": _run_values(run), "sample_count": sample_count,
     })

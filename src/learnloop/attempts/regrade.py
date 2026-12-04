@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 import logging
 
 from dataclasses import dataclass, replace
@@ -238,7 +239,22 @@ def regrade_attempt(
     else:
         identity = vault_grading_run_identity(context)
     now = utc_now_iso(clock)
-    agent_run_id = repository.insert_agent_run(
+    from learnloop.attempts.input_capture import regrade_key, restore_run, save_regrade, saved_regrade
+
+    # At the capture tag a blind regrade's paid run outlives a failed publication: the retry of the same regrade
+    # (same attempt, same epoch) publishes it under its original request instead of paying again.
+    recovery = regrade_key(repository, attempt["id"], purpose) if blind_plan is not None else None
+    paid = saved_regrade(vault, repository, recovery) if recovery is not None else None
+    restored = None
+    if paid:
+        from learnloop.db.stores.input_captures import CaptureIntegrityError
+
+        try:
+            restored = restore_run(repository, paid, blind_plan.context, sample_count=1)
+        except CaptureIntegrityError:
+            # What the paid run was sent is not what this regrade would send now: a fresh live request.
+            restored = None
+    agent_run_id = restored[1].request_id if restored else repository.insert_agent_run(
         {
             "id": new_ulid(),
             "purpose": purpose,
@@ -249,6 +265,7 @@ def regrade_attempt(
             "status": "running",
         }
     )
+    fresh_run = None
     blind_record: dict | None = None
     # mvp-0.13 (review F6): a regrade of a stuck answer re-reads it; that
     # reading is a new judgment superseding the attempt's current one.
@@ -261,8 +278,10 @@ def regrade_attempt(
 
     capture_context = blind_plan.context if blind_plan is not None else blind_context_from_grading_context(context)
     try:
-        with grade_request(vault, repository, capture_context, request_id=agent_run_id, clock=clock, rubric=rubric,
-                           assessment_contract_version_id=graded_contract.version_id if reads_contract else None) as captured:
+        request_scope = nullcontext(restored[1]) if restored else grade_request(
+            vault, repository, capture_context, request_id=agent_run_id, clock=clock, rubric=rubric,
+            assessment_contract_version_id=graded_contract.version_id if reads_contract else None)
+        with request_scope as captured:
             if blind_plan is not None:
                 from learnloop.attempts.blind_grading import (
                     BLIND_GRADER_OUTPUT_SCHEMA_VERSION,
@@ -276,8 +295,12 @@ def regrade_attempt(
                 # mvp-0.20: the own-route rule runs inside the grading run, over
                 # the grader's own output (no second call that could fail apart
                 # from the grade: a failed regrade writes nothing, so a hold stays).
-                run = request_blind_grading_run(client, blind_plan.context, rubric=rubric,
-                                                **({"captured_prompt": captured.request} if captured else {}))
+                if restored:
+                    run = restored[0]
+                else:
+                    run = fresh_run = request_blind_grading_run(
+                        client, blind_plan.context, rubric=rubric,
+                        **({"captured_prompt": captured.request} if captured else {}))
                 validated_blind = validate_blind_grading_proposal(
                     run.proposal,
                     attempt_id=attempt["id"],
@@ -349,6 +372,9 @@ def regrade_attempt(
                     learner_answer_md=attempt.get("learner_answer_md") or "",
                     rubric=rubric,
                 )
+        if fresh_run is not None:
+            # After the request scope closed: the capture saved is the one the request was dispatched under.
+            save_regrade(repository, recovery, fresh_run, captured, sample_count=1)
     except Exception as exc:
         finish_agent_run(
             repository, agent_run_id, client,
