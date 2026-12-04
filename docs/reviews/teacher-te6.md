@@ -646,3 +646,62 @@ not move; no migration, tag or ratchet golden changed.
 A live plan transport; the desktop app, the phone and the TUI as running processes (vitest in jsdom, the sidecar
 in-process, the TUI headless); socket-dependent TUI tests ran here only as part of the listed files; concurrency
 between processes.
+
+## Round 7: the resumed review, generated duplicates and the attempt doors (2026-12-04)
+
+The verification of round 6 (Codex Astra, "land after fixes": 2 blockers, 2 majors, 1 minor) found doors around the
+class that each ran on state chosen before the hold began, or on an id other than the item's. Each finding was
+checked in the code first; all six held. Ledger rows TE6-R7-1 to TE6-R7-8.
+
+### What changed
+
+| Finding | Before | Now |
+|---|---|---|
+| Resumed offline review (blocker) | a run interrupted after checkpointing a planted case, resumed after one of its items became held (an exam reservation or a check's serve changes no vault file, so the resume is accepted), graded, diagnosed and judged the held item from the saved case | every grading, diagnosis, judging, Decider and probe request asks the live hold immediately before its admission (`HeldSinceSelection`, raised before `ReviewRun.paid`: not sent, no paid-call receipt); a planted target carries its case's history items too; the target's remaining work is skipped and named in the run's notes (`held_targets`); the embedding preparation leaves held items' attempts out |
+| Generated practice repeating a held question (blocker) | authors no longer saw a held item (round 6), but one returned under a new id was persisted for review or auto-applied | `practice_leakage.held_question_screen`, the follow-up admission's matcher (`reserved_payload_findings`: contiguous wording, distinctive numbers, a whole stem; withheld items and sealed checks, no held-out source text), screens every generated practice payload before repair, model gates and persistence: generic authoring (whole and per topic, and what a repair returns), an imported proposal, diagnostic authoring (its need stays open when nothing is left), source ingestion (both providers) and study-map synthesis. A repeating item is left out; the batch says how many, with no words of it |
+| `ai compare --diagnosis-attempt` (major) | explicit selection checked existence only | explicit grading and diagnosis targets on a held item are refused (`held_for_assessment`); every call asks the hold again before its admission |
+| Attempt-id doors (major) | between an exam answer's commit and its pool's release, `get_feedback`, `get_attempt`, the inspector and every method acting on the attempt showed or used the key, criteria and feedback | the shared projection (`serializers.held_attempt_projection`) keeps the submission and status fields only while the item is held (`assessmentHold` says why); `get_feedback` records no open and charges nothing then; the registry runs the class's door before every method that takes an attempt id, open only to `get_feedback`, `get_attempt`, `diagnosis_status` and the tutor transcript; an error event in the inspector asks the attempt's door |
+| Test of a hold after selection (minor) | called `refuse_held_candidates` directly | drives the runner; the hold begins after the scenario prompt is built; no transport call, no paid-call receipt |
+| Import check on an item held for good | a check withdrawn unanswered left its import pending for ever | the recovery ends it: `key_status` stays `model_answer` (not verified, never checked), `reason = not_verified_held_for_assessment`; a hold that ends still waits |
+
+A lesson's delayed check is never held after its answer: its answered attempt's feedback shows its key and rubric,
+tested beside the exam answer's. The TUI and MCP have no attempt-id door (the TUI's feedback screen is its own
+answer's, round 6; MCP's answer traces carry no key); the desktop and the phone read the sidecar's projection.
+
+### The census
+
+`tests/test_assessment_hold_census.py` covers the attempt-id doors as it covers the item-id doors: every registered
+method that takes an `attempt_id` dispatches through the door, exactly the reviewed methods are open to an attempt on
+a held item, the feedback doors are named, and an answered check's attempt is refused by none.
+
+### Judgment calls (for the owner)
+
+1. **A held attempt keeps its score and status** (rubric score, maximum, correctness, schedule, mastery movement):
+   they say how it went, not what the key was. The question is blanked with the key: an exam question is shown only
+   in its sitting. The desktop shows the projection on its feedback screen as it is (no held notice there).
+2. **A repeated question is left out, not held for review**: the review queue is learner-visible, and a repair or a
+   gate would send it to a model again. The matcher is the follow-up admission's (exact and near-exact only; R5's
+   paraphrase decision is not reopened, no threshold added); its numbers rule is the same one.
+3. **The offline review's real targets read their history as live diagnosis does**: an earlier attempt on an item an
+   exam now reserves still appears, by its question (never its key), in another target's history (TE6-R7-7, open).
+
+### Validation
+
+All on the final source (`3e0e7ff60b`, vault `4d85d1a1d7`), every pytest run in a 5 GB scope with explicit paths:
+
+| Check | Result |
+|---|---|
+| `scripts/affected_tests.py` against `origin/main` (`bbecc8da7b`, not moved; the fixture, its README and migration 279 left out as inputs) plus the named list (TE6, the hold class, census and authoring tests, the sealed-store census, protection matrix and sets, exams, offline and diagnose review, ai compare, inspector and feedback, source import, proposals and practice generation, TUI, MCP, identity pins, structure ratchets, attempt-facts census): 1,593 files, 16 chunks at `-n 4` (`-m "not arc_close"`) | 34,296 passed, 113 skipped, 7 xfailed (pre-existing), 0 failed |
+| `test_architecture`, `test_test_layout`, the writer-fence and RD0 fence files at `-n 2` | 105 passed |
+| Identity pins, structure ratchets, retired-config identities, effective-defaults golden, CLI help snapshot, attempt-facts, sealed-store and hold censuses | 453 passed; no pin moved, no ratchet golden changed |
+| `ruff check`; `lint-imports --no-cache`; `scripts/check_gate_partition.py` | clean; 55 kept, 0 broken; 36,214 = 36,148 landing + 66 arc-close |
+| Vault: `generate_all.py` after the last source commit, a second run | changes nothing; the four validators 0 |
+
+No frontend file changed, so no typecheck, vitest or frontend build was run. No migration, tag or identity pin moved.
+
+### Not verified here
+
+A live plan transport; the desktop app, the phone and the TUI as running processes; concurrency between processes
+(each recheck is a read immediately before admission, so a hold that begins between that read and the request is
+not seen). Practice written outside the proposal routes (the Reader's quick check escalation, probe re-minting,
+PF publication, teach-back items) was not re-examined for the matcher (TE6-R7-8).

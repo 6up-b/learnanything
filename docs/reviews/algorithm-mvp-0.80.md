@@ -45,7 +45,11 @@ projection) after mvp-0.79's and one test row (`tests/test_upgrades.py`). Migrat
   sitting, so no stored evidence changes). Round 6: every other reader asks the same fact. A held item's imported
   key is re-verified only once its hold ends (its import's check stays pending), and the owner's maintenance and
   evaluation tools leave held items out; neither writes or reinterprets stored evidence. Today's plan keeps a
-  published check's question preview, never its key or rubric (TE6-D4b, owner, 2026-12-04).
+  published check's question preview, never its key or rubric (TE6-D4b, owner, 2026-12-04). Round 7: an exam
+  answer awaiting its pool's release shows only its submission and status by its attempt id (no open is recorded
+  then); a generated practice question repeating a held one is left out on every proposal route; the import check of
+  a check withdrawn unanswered ends not verified (`not_verified_held_for_assessment`). Nothing stored is
+  reinterpreted, and the offline review and `ai compare` ask the hold before each request.
 - **The lesson-weight fit learns δ_gen**, the generated checks' difficulty offset (prior N(0, 0.5²) on the logit
   scale, basis simulation, centred on no difference; an 81-point grid over ±4 prior sds, numerical resolution). A
   generated check's cold answer is read with δ̂_gen (the posterior mean before it, prequential) added to its
