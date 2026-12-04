@@ -82,3 +82,53 @@ def test_a_plan_step_still_carries_the_desk_to_fall_back_on(conn: sqlite3.Connec
     # client opens this desk instead.
     assert step["kind"] == "plan_next"
     assert step["desk_id"] == "desk_1"
+
+
+def _row_counts(root: Path) -> dict[str, int]:
+    from learnloop.db.connection import connect
+
+    with connect(root / "state.sqlite", read_only=True) as connection:
+        tables = [str(row[0]) for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
+        return {table: int(connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]) for table in tables}
+
+
+def test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve(tmp_path, monkeypatch):
+    # The card is a read: no decision record, presentation, offer, serve input or exposure is written by showing it
+    # (the stem it once showed was an unrecorded exposure). Pressing it is the plan's own serve, recorded as one.
+    from datetime import UTC, datetime
+
+    import learnloop.clock as clock_module
+    import learnloop_sidecar.handlers  # noqa: F401 -- populate METHOD_REGISTRY
+    from learnloop_sidecar.context import SidecarContext
+    from learnloop_sidecar.registry import METHOD_REGISTRY
+    from tests.helpers import create_daily_plan_vault
+    from tests.ih2_lessons_compete_helpers import QUIET
+    from tests.router_model_fakes import never_stop_or_offer_draws
+
+    never_stop_or_offer_draws(monkeypatch)
+    monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: datetime(2026, 10, 12, 9, 0, tzinfo=UTC))
+    paths = create_daily_plan_vault(tmp_path / "vault", learning_objects={"lo_extra": [("pi_extra_1", 2.0)]},
+                                    plan_toml=QUIET)
+    ctx = SidecarContext()
+    ctx.load(paths.root)
+    ctx.grading_provider_override = "manual"
+
+    def call(name: str, params: dict):
+        spec = METHOD_REGISTRY[name]
+        return spec.handler(ctx, spec.params_model.model_validate(params))
+
+    session_id = call("start_session", {"availableMinutes": 25})["sessionId"]
+    call("get_daily_plan", {"sessionId": session_id})
+    before = _row_counts(paths.root)
+
+    surface = call("adherence.launch_surface", {})
+
+    assert surface["ignitionStep"]["kind"] == "plan_next" and surface["ignitionStep"]["practiceItemId"] is None
+    assert _row_counts(paths.root) == before
+
+    step = call("next_plan_item", {"sessionId": session_id, "serve": True})["step"]
+    after = _row_counts(paths.root)
+
+    assert step["kind"] == "item" and step.get("presentationId")
+    assert after["plan_presentations"] == before["plan_presentations"] + 1
