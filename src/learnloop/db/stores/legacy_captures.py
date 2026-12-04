@@ -441,14 +441,15 @@ class _Certifier:
 
     @staticmethod
     def _shows_revision(contract: Mapping[str, Any], shown: Any, *, needs_key: bool) -> bool:
-        from learnloop.vault.required_method import presented_prompt
-
         statement, key = contract.get("prompt"), contract.get("expected_answer")
         if not isinstance(statement, str) or not statement:
             return False
-        presented = {statement, presented_prompt(statement, contract.get("required_method"))}
         for question, reference in shown:
-            if question in presented and (not needs_key or (isinstance(key, str) and key and reference == key)):
+            # The question as presented: the statement, then (for a contract that froze a required method) the
+            # method's instruction as its own final paragraph (``vault.required_method.presented_prompt``).
+            presented = question == statement or (
+                bool(contract.get("required_method")) and question.startswith(statement.rstrip() + "\n\n"))
+            if presented and (not needs_key or (isinstance(key, str) and key and reference == key)):
                 return True
         return False
 
