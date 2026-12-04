@@ -279,7 +279,9 @@ def _legacy_inputs_then_project(
     finally:
         vault.config.algorithms.algorithm_version = tag
     with repository.connection() as connection:
-        reconstruct_legacy(connection, algorithm_version=tag, recorded_at=utc_now_iso(clock))
+        from learnloop.vault.required_method import presented_prompt
+
+        reconstruct_legacy(connection, algorithm_version=tag, recorded_at=utc_now_iso(clock), presented=presented_prompt)
     activate_p0_projection(vault, repository, from_version=predecessor, clock=clock)
 
 

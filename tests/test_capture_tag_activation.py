@@ -73,7 +73,7 @@ def _read(root, repository) -> dict[str, Any]:
     return learning_context(load_vault(root), repository, limits=ContextLimits(traces=40))
 
 
-def test_live_history_is_certified_from_its_retained_prompt_once_and_released_at_the_tag(tmp_path, monkeypatch):
+def test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag(tmp_path, monkeypatch):
     paths, vault, repository = split_vault(tmp_path, seed=False, version=OLD)
     client = ProvenanceFake()
     wrong = submit(vault, repository, client, answer=SVD_WRONG, when=at(1))
@@ -93,12 +93,17 @@ def test_live_history_is_certified_from_its_retained_prompt_once_and_released_at
         (diagnosis,) = [frozen[row_id] for row_id, kind in rows if kind == "diagnosis"]
         (node,) = [node for node in json.loads(diagnosis.dependencies_json)["nodes"]
                    if node["kind"] == "text_write_provenance"]
-        assert diagnosis.record.complete and node["certification"]["proof"] == "retained_payload"
-        assert json.loads(diagnosis.rendering_json)["request"]["payload_state"] == "exact"
+        # Its one producing call is bound and its prompt shows the graded revision whole (question, key, rubric),
+        # but which title each authored topic in its neighbourhood had then is in no retained record.
+        assert node["certification"]["proof"] == "retained_payload" and not diagnosis.record.complete
+        unproven = {label for label in diagnosis.record.missing if label.startswith("legacy_")}
+        assert unproven == {"legacy_shown_names_unknown", "legacy_dependency_revision_unknown"} | {
+            f"legacy_shown_name_unproven:{topic}" for topic in diagnosis.record.inputs.topics}
+        assert json.loads(diagnosis.rendering_json)["request"]["payload_state"] == "missing"
         # Twice-run is a no-op: everything is frozen already.
         assert reconstruct_legacy(connection, algorithm_version=TAG, recorded_at="again") == 0
     trace = _trace(_read(paths.root, repository), wrong.attempt_id)
-    assert trace["diagnosis"]["summary"] == "The learner keeps the last factor untransposed."
+    assert trace["diagnosis"]["summary"] is None
 
 
 def _world_at_old(tmp_path, monkeypatch):
@@ -219,6 +224,14 @@ def test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_wri
     _no_model(monkeypatch)
     assert upgrade(root, to=TAG, clock=CLOCK).upgraded
     repository = Repository(root / "state.sqlite")
+    with repository.connection() as connection:
+        writes = [row_id for (row_id,) in connection.execute("SELECT id FROM text_write_provenance")]
+        certified = [row_id for row_id in writes if input_captures.legacy_for_write(connection, row_id).record.complete]
+        (inventory,) = connection.execute("SELECT count(*) FROM diagnosis_input_captures "
+                                          "WHERE owner_kind = 'legacy_attempt'").fetchone()
+    # The fixture's history is the hypotheses the predecessor's replay appends, whose graders were never recorded:
+    # nothing in it is proven, so every write is frozen incomplete.
+    assert (len(certified), len(writes) - len(certified), inventory) == (0, 71, 6)
     raw = _rows(root / "state.sqlite", RAW)
     assert raw["diagnosis_input_captures"]
     rebuild_all_derived_state(load_vault(root), repository, clock=CLOCK)

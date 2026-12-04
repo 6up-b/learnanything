@@ -110,8 +110,10 @@ def test_replay_refuses_previously_unseen_hypothesis_before_raw_writes(tmp_path,
 
 
 def _history_at_the_tag(tmp_path, *, kept):
-    """A diagnosis and its causes written by the predecessor (its call's prompt kept or not), then the upgrade:
-    the activation certifies them from that prompt, or freezes them labelled incomplete."""
+    """A diagnosis and its causes written by the predecessor (its call's prompt kept or not), then the upgrade. Kept
+    or not, the activation freezes the cause labelled incomplete: its words are not the diagnosis's own text (they
+    are bound to no field of a proven origin), and the diagnosis names authored topics whose shown titles no record
+    keeps."""
 
     from learnloop.clock import FrozenClock
     from learnloop.db.repositories import Repository
@@ -135,16 +137,15 @@ def _history_at_the_tag(tmp_path, *, kept):
         (row_id, hypothesis_id) = connection.execute(
             "SELECT id, record_id FROM text_write_provenance WHERE kind = 'hypothesis' ORDER BY id").fetchone()
         frozen = input_captures.legacy_for_write(connection, row_id)
-    assert frozen.record.complete is kept
+    assert not frozen.record.complete and "legacy_copy_text_unbound" in frozen.record.missing
     return load_vault(paths.root), repository, hypothesis_id, frozen
 
 
 @pytest.mark.parametrize("kept", [True, False])
 def test_promoting_a_historical_cause_carries_the_activation_s_frozen_record(tmp_path, kept):
     """Upgrade, then the cause (a projected candidate) is promoted: the belief's statement speaks through the
-    capture the activation froze for its origin. Certified history is released; history frozen incomplete keeps
-    every label it was frozen with. Before, the copy read only explicit references and called a certified
-    historical origin uncaptured, so the promoted belief was held back."""
+    capture the activation froze for its origin, keeping every label it was frozen with (never "uncaptured", which
+    would lose why)."""
 
     from learnloop.diagnosis.misconceptions import promote_candidate
     from learnloop.learner_context import captured_write_provenance
@@ -158,10 +159,9 @@ def test_promoting_a_historical_cause_carries_the_activation_s_frozen_record(tmp
                                          reason="independent_recurrence", clock=None)
     with repository.connection() as connection:
         released = captured_write_provenance(connection, "misconception", misconception_id)
-    assert released is not None and released.complete is kept
+    assert released is not None and not released.complete
     assert not any(reason.startswith("copy_origin_uncaptured") for reason in released.missing)
-    if not kept:
-        assert set(frozen.record.missing) <= set(released.missing)
+    assert set(frozen.record.missing) <= set(released.missing)
 
 
 @pytest.mark.parametrize("kept", [True, False])
@@ -181,4 +181,4 @@ def test_a_same_text_version_of_a_historical_cause_carries_the_activation_s_froz
                                  "WHERE kind = 'hypothesis' AND record_id = ?", (new["id"],)).fetchone()
         assert input_captures.resolve_references(connection, *row) == frozen.record
         released = captured_write_provenance(connection, "hypothesis", new["id"])
-    assert released.complete is kept
+    assert not released.complete and set(frozen.record.missing) <= set(released.missing)

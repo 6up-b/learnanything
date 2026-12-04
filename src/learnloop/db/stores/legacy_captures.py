@@ -10,15 +10,17 @@ certifies it only from evidence bound to the field it proves. When in doubt the 
   names (the diagnosed attempt, the learner text the gap was read from), and the output field the writer took its
   text from holds that text. No call, two calls, or a call that kept no prompt leaves it incomplete. The prompt is
   read as that producer's structure, never searched as text: each generated topic must be shown in its title field
-  under a title its own (certified) record wrote, and each claimed contract revision's question in the question
-  field of its own answer (with the key in the key field, for an item whose solution it read). A list of titles
-  names no topic, so it binds only a write that names one topic. A snapshot diagnosis read files no prompt keeps;
-  a source or a tutor question is never proven by a payload;
+  under a title its own (certified) record wrote (an authored topic's shown title is bound to no retained revision,
+  so a write naming one stays incomplete), and each claimed contract revision must be shown whole by its own
+  answer's one rendered object: the question as presented (with the required method's exact instruction), the key
+  and every rubric criterion's id, points and text; a field the object does not show establishes nothing. A list of
+  titles names no topic, so it binds only a write that names one topic. A snapshot diagnosis read files no prompt
+  keeps; a source or a tutor question is never proven by a payload;
 * a grading row is written in the grading's own transaction: it is certified when its grade's own evidence rows pin
-  the contract it claims and its grader was shown no other answer (an id-only C4 receipt never proves which
+  exactly the contract it claims and its grader was shown no other answer (an id-only C4 receipt never proves which
   revision a history answer had). No grader prompt names a topic, so it proves no name and needs none;
-* a deterministic copy is certified when every origin it names is and its text is bound to one: an origin's own
-  text, or a string of the output of the call that certified a model origin;
+* a deterministic copy is certified when every origin it names is and its text is an origin's own stored text;
+  words found elsewhere in a producing call's output are bound to no field the copy was taken from;
 * a learner's own words carry what they were written beside, which no retained payload shows: incomplete.
 
 A row that fails any of these is frozen incomplete, labelled with each unproven part. No model is called and no
@@ -84,13 +86,14 @@ def _one_title(record: WriteRecord, title: Any) -> dict[str, set[str]]:
     return {topic: {title}}
 
 
-def _one_question(record: WriteRecord, question: Any) -> dict[str, list[tuple[str, str | None]]]:
-    """A question field with no attempt beside it: it is the question of the write's answer only when it read one."""
+def _one_question(record: WriteRecord, question: Any) -> dict[str, list[Mapping[str, Any]]]:
+    """A question field with no attempt beside it: it is the question of the write's answer only when it read one.
+    It shows the question alone (no key, no rubric), so it never establishes a contract revision on its own."""
 
     if len(record.inputs.answers) != 1 or not isinstance(question, str):
         return {}
     (attempt,) = record.inputs.answers
-    return {attempt: [(question, None)]}
+    return {attempt: [{"item_prompt": question}]}
 
 
 # -- the three model producers' structures, as they were sent before the tag ------------------------------------
@@ -107,15 +110,14 @@ def _diagnosis_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[st
     return names
 
 
-def _diagnosis_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[tuple[str, str | None]]]:
-    # Every rendered attempt (the current one, each history row) carries its own id beside its question; only the
-    # current one shows the reference solution.
-    found: dict[str, list[tuple[str, str | None]]] = {}
+def _diagnosis_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[Mapping[str, Any]]]:
+    # Every rendered attempt (the current one, each history row) is its own object, with its id beside its question;
+    # the current one also shows the key and the rubric it was graded under.
+    found: dict[str, list[Mapping[str, Any]]] = {}
     for entry in _dicts(_context(payload)):
         attempt, question = entry.get("attempt_id"), entry.get("item_prompt")
         if isinstance(attempt, str) and isinstance(question, str):
-            key = entry.get("reference_solution")
-            found.setdefault(attempt, []).append((question, key if isinstance(key, str) else None))
+            found.setdefault(attempt, []).append(entry)
     return found
 
 
@@ -124,7 +126,7 @@ def _reader_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, 
     return _one_title(record, shown[0]) if isinstance(shown, list) and len(shown) == 1 else {}
 
 
-def _reader_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[tuple[str, str | None]]]:
+def _reader_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[Mapping[str, Any]]]:
     return _one_question(record, _context(payload).get("item_prompt"))
 
 
@@ -133,7 +135,7 @@ def _draft_names(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, s
     return _one_title(record, asking.get("title")) if isinstance(asking, Mapping) else {}
 
 
-def _draft_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[tuple[str, str | None]]]:
+def _draft_questions(payload: Mapping[str, Any], record: WriteRecord) -> dict[str, list[Mapping[str, Any]]]:
     about = _context(payload).get("about")
     return _one_question(record, about.get("item_prompt")) if isinstance(about, Mapping) else {}
 
@@ -173,7 +175,7 @@ class _Producer:
     output_field: str
     stored: Callable[[str], str]
     names: Callable[[Mapping[str, Any], WriteRecord], dict[str, set[str]]]
-    questions: Callable[[Mapping[str, Any], WriteRecord], dict[str, list[tuple[str, str | None]]]]
+    questions: Callable[[Mapping[str, Any], WriteRecord], dict[str, list[Mapping[str, Any]]]]
 
 
 _PRODUCERS: dict[tuple[str, str], _Producer] = {
@@ -200,17 +202,6 @@ class _Verdict:
     evidence: dict[str, Any] = field(default_factory=dict)
 
 
-def _string_leaves(value: Any):
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, Mapping):
-        for member in value.values():
-            yield from _string_leaves(member)
-    elif isinstance(value, list):
-        for member in value:
-            yield from _string_leaves(member)
-
-
 def _output(text: Any) -> Any:
     try:
         return json.loads(text)
@@ -219,8 +210,11 @@ def _output(text: Any) -> Any:
 
 
 class _Certifier:
-    def __init__(self, connection: Any) -> None:
+    def __init__(self, connection: Any, presented: Callable[[str, Any], str] | None = None) -> None:
         self.connection = connection
+        #: The question as a contract presented it (``vault.required_method.presented_prompt``): the statement, then
+        #: the required method's exact instruction. Without it no contract with a required method is established.
+        self.presented = presented
         self.verdicts: dict[str, _Verdict] = {}
         self.open: set[str] = set()
         self._calls: dict[_Producer, list[tuple[str, str, str | None, Any]]] = {}
@@ -240,10 +234,6 @@ class _Certifier:
                     f"AND owner_kind IN ({','.join('?' * len(kinds))}) ORDER BY started_at, id",
                     (*purposes, *kinds))]
         return self._calls[producer]
-
-    def output_of(self, call_id: str) -> Any:
-        row = self.connection.execute("SELECT output_text FROM model_call_receipts WHERE id = ?", (call_id,)).fetchone()
-        return _output(row[0]) if row else None
 
     def rows(self, kind: str, record_id: str) -> list[dict[str, Any]]:
         cursor = self.connection.execute(
@@ -358,7 +348,9 @@ class _Certifier:
         contracts = record.inputs.answers.get(attempt) or (None,)
         for contract_id in contracts:
             item, _payload = self.contract(contract_id) if contract_id else (None, {})
-            if contract_id is None or contract_id not in pinned or item not in record.inputs.items:
+            # The attempt's evidence must pin this contract and no other: with two (a regrade under another
+            # revision), which grading this row records is not established by the pins.
+            if contract_id is None or pinned != {contract_id} or item not in record.inputs.items:
                 reasons.append(f"legacy_revision_unproven:{attempt}")
         evidence.update(proof="grading_transaction", pinned_contracts=sorted(pinned))
         return reasons
@@ -369,20 +361,11 @@ class _Certifier:
             return ["legacy_copy_origin_unknown"]
         text = row["text_sha256"]
         bound = None
+        # The copy's text is bound only to an origin's own stored text (its certified text field). Words found
+        # anywhere in a producing call's output are not bound to the field this copy was taken from.
         for (kind, origin), rows in sorted(origins.items()):
-            for origin_row in rows:
-                if text is not None and origin_row["text_sha256"] == text:
-                    bound = {"proof": "origin_text", "origin": [kind, origin]}
-                    break
-                if origin_row["provenance_version"] == REFERENCE_VERSION:
-                    continue
-                for call in self.verdict(origin_row).evidence.get("receipt_ids") or ():
-                    if text is not None and text in {digest(leaf) for leaf in _string_leaves(self.output_of(call))}:
-                        bound = {"proof": "origin_output", "origin": [kind, origin], "receipt_id": call}
-                        break
-                if bound:
-                    break
-            if bound:
+            if text is not None and any(origin_row["text_sha256"] == text for origin_row in rows):
+                bound = {"proof": "origin_text", "origin": [kind, origin]}
                 break
         if bound is None:
             return ["legacy_copy_text_unbound"]
@@ -419,7 +402,10 @@ class _Certifier:
         for topic in sorted(record.inputs.topics):
             written = self.rows("learning_object", topic)
             if not written:
-                continue  # an authored topic: its name is vault text, released by rule (a)
+                # An authored topic: which of its titles was shown is in no retained record (vault text keeps no
+                # history), so a title field cannot be bound to a revision of it.
+                reasons.append(f"legacy_shown_name_unproven:{topic}")
+                continue
             certified = {origin["text_sha256"] for origin in written if origin["text_sha256"]
                          and (origin["provenance_version"] == REFERENCE_VERSION or self.verdict(origin).certified)}
             if not names.get(topic) or not {digest(title) for title in names[topic]} <= certified:
@@ -429,8 +415,7 @@ class _Certifier:
         for attempt, contracts in sorted(record.inputs.answers.items()):
             for contract_id in contracts:
                 item, contract = self.contract(contract_id) if contract_id else (None, {})
-                if not self._shows_revision(contract, questions.get(attempt, ()),
-                                            needs_key=item in record.inputs.solution_items):
+                if not self._shows_revision(contract, questions.get(attempt, ())):
                     reasons.append(f"legacy_revision_unproven:{attempt}")
                     continue
                 proven_items.add(item)
@@ -439,19 +424,30 @@ class _Certifier:
                 reasons.append(f"legacy_item_revision_unproven:{item}")
         return reasons
 
-    @staticmethod
-    def _shows_revision(contract: Mapping[str, Any], shown: Any, *, needs_key: bool) -> bool:
+    def _shows_revision(self, contract: Mapping[str, Any], shown: Any) -> bool:
+        """Whether the attempt's one rendered object shows exactly this revision: every contract-bearing field it
+        retains, compared whole. The question as presented (the statement, then the required method's exact
+        instruction), the key, and each rubric criterion's id, points and text; a revision with fatal errors is
+        never established (no producer's prompt shows them). Two objects for one attempt, or a field the object
+        does not show, establish nothing."""
+
         statement, key = contract.get("prompt"), contract.get("expected_answer")
-        if not isinstance(statement, str) or not statement:
+        if not isinstance(statement, str) or not statement or not isinstance(key, str) or contract.get("fatal_errors"):
             return False
-        for question, reference in shown:
-            # The question as presented: the statement, then (for a contract that froze a required method) the
-            # method's instruction as its own final paragraph (``vault.required_method.presented_prompt``).
-            presented = question == statement or (
-                bool(contract.get("required_method")) and question.startswith(statement.rstrip() + "\n\n"))
-            if presented and (not needs_key or (isinstance(key, str) and key and reference == key)):
-                return True
-        return False
+        method = contract.get("required_method")
+        if method and self.presented is None:
+            return False
+        question = self.presented(statement, method) if method else statement
+        criteria = [(criterion.get("id"), criterion.get("max_points"), criterion.get("description"))
+                    for criterion in contract.get("criteria") or () if isinstance(criterion, Mapping)]
+        if len(shown) != 1:
+            return False
+        (rendered,) = shown
+        rubric = rendered.get("rubric")
+        return (rendered.get("item_prompt") == question and rendered.get("reference_solution") == key
+                and isinstance(rubric, list) and len(rubric) == len(criteria)
+                and [(row.get("id"), row.get("points"), row.get("description")) if isinstance(row, Mapping) else None
+                     for row in rubric] == criteria)
 
 
 def _payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]:
@@ -483,12 +479,14 @@ def _proven_dependencies(verdict: _Verdict, evidence: str) -> list[dict[str, Any
     return nodes
 
 
-def reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str) -> int:
+def reconstruct_legacy(connection: Any, *, algorithm_version: str, recorded_at: str,
+                       presented: Callable[[str, Any], str] | None = None) -> int:
     """Activation only: freeze every historical text write once, certified or labelled (module doc), and record
     the attempts no context-bearing write names as an inventory. Returns the captures added; a second run adds none.
-    Today's titles are never read: a name is proven only by the retained prompt that showed it."""
+    Today's titles are never read: a name is proven only by the retained prompt that showed it. ``presented``
+    renders a contract's question with its required method (the activation passes the vault's renderer)."""
 
-    certifier = _Certifier(connection)
+    certifier = _Certifier(connection, presented)
     cursor = connection.execute("SELECT * FROM text_write_provenance ORDER BY created_at, id")
     columns = [column[0] for column in cursor.description]
     rows = [dict(zip(columns, row, strict=True)) for row in cursor]
