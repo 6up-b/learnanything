@@ -243,6 +243,15 @@ export interface LaunchSurfaceDto {
   readonly trends28d: Trends28dDto;
   readonly freshStart: FreshStartDto;
   readonly evergreenRevisit: Record<string, unknown> | null;
+  /** Today's planned micro-drills the waiting room offers, decided by the server: no stem (absent on an older host). */
+  readonly waitingRoom?: readonly WaitingRoomEntryDto[];
+}
+
+export interface WaitingRoomEntryDto {
+  readonly practiceItemId: string;
+  readonly title: string;
+  readonly kind: "re3_setup_only" | "re3_spot_it" | "spoken_explain_back" | "pass2_contrast";
+  readonly estimatedSeconds: number;
 }
 
 export interface PauseDayEventDto {
@@ -419,6 +428,9 @@ export const phone = {
     call<ElicitingResponseResultDto>("submit_eliciting_response", { attemptId, suggestionIndex, responseMd }),
   // ── Mobile v2 V2, J1: Today is the shared plan, filtered at the step (§2.2). ──
   getDailyPlan: (sessionId: string | null) => call<PhonePlanDto>("get_daily_plan", { sessionId }),
+  /** A planned question opened by name (the waiting room): the plan serves it and records the serve, as its Next does. */
+  planLearnerPick: (sessionId: string, practiceItemId: string, idempotencyKey: string) =>
+    call<PhonePlanDto>("plan_learner_pick", { sessionId, practiceItemId, idempotencyKey }),
   /** Long-capable (§2.2): a decision at a boundary can call a model, so this is a job under `requestId`.
    *  Always a serve: the phone makes no peek, because a peek can cross a boundary and write its decision. */
   nextPlanItem: (sessionId: string, requestId: string, skipPracticeItemId?: string | null) =>

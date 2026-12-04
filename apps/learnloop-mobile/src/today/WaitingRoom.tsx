@@ -1,7 +1,8 @@
 // WB3 DA3: Mobile "2-Minute Waiting Room" pen-free micro-session view.
-// Filters items strictly to pen-free, <= 90s micro-drills (RE3 Setup-Only, Spot-It,
-// 1-sentence spoken Explain-Back, light Pass-2 contrast checks). Pure mobile component
-// with zero Tauri imports (verified by desktopImports.test.ts).
+// Its entries are the server's (adherence.launch_surface's waitingRoom): today's planned pen-free, <= 90s micro-drills
+// (RE3 Setup-Only, Spot-It, 1-sentence spoken Explain-Back, light Pass-2 contrast checks), each named by its title and
+// kind, never by its stem: the question is shown only once the plan serves it. Pure mobile component with zero Tauri
+// imports (verified by desktopImports.test.ts).
 import { useMemo } from "react";
 
 export type WaitingRoomItemKind =
@@ -15,7 +16,6 @@ export type WaitingRoomItemKind =
 export interface WaitingRoomCandidate {
   id: string;
   title: string;
-  prompt: string;
   kind: WaitingRoomItemKind;
   estimatedSeconds: number;
   penFree: boolean;
@@ -86,7 +86,6 @@ export function WaitingRoom({ items, onStartItem, onDeferNotNow, onExit }: Waiti
                 <strong>{item.title}</strong>
                 <span className="dim">{item.estimatedSeconds}s · pen-free</span>
               </div>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>{item.prompt}</p>
               <div style={{ display: "flex", gap: 8 }}>
                 <button
                   type="button"

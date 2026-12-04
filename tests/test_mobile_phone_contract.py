@@ -257,6 +257,9 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
         request_id="act_contract")
     rpc("plan_reading_ended", {"outcome": "left_reader", "sessionId": session_id})
     rpc("get_practice_item", {"practiceItemId": second["practiceItemId"], "sessionId": session_id})
+    # The waiting room opens a planned question through the plan's pick (on this plan-off vault, the plan's "off").
+    rpc("plan_learner_pick", {"sessionId": session_id, "practiceItemId": second["practiceItemId"],
+                              "idempotencyKey": "k_contract"})
     rpc("skip_practice_item", {"sessionId": session_id, "practiceItemId": second["practiceItemId"]})
     # WB3 DA1–DA8 / WC3: adherence launch surface, pause days, cliffhangers, wrap-up, deferrals, reactions, anchors, spoken.
     rpc("adherence.launch_surface", {})

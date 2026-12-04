@@ -25,6 +25,7 @@ from learnloop.daily_plan.adherence.cliffhangers import MAX_CLIFFHANGER_CHARS, r
 from learnloop.algorithm_versions import not_right_now_on
 from learnloop.daily_plan.adherence.deferrals import (
     NOT_DEFERRABLE,
+    active_deferred_item_ids,
     checks_outlasted,
     defer_item,
     deferral_refusal,
@@ -32,6 +33,7 @@ from learnloop.daily_plan.adherence.deferrals import (
 )
 from learnloop.daily_plan.adherence.ignition import build_launch_surface
 from learnloop.daily_plan.adherence.pause_days import compute_humane_streak, set_pause_day
+from learnloop.daily_plan.adherence.waiting_room import waiting_room_entries
 from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
 from learnloop.clock import SystemClock, utc_now_iso
 from learnloop.companion.hunch import get_motivation_anchor
@@ -42,7 +44,7 @@ from learnloop.attempts.reactions import record_attempt_reaction
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
-from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan
+from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan, todays_planned_items
 from learnloop_sidecar.handlers.sessions import clear_checkpoint, require_owned_session
 from learnloop_sidecar.registry import method
 
@@ -146,6 +148,10 @@ def adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) ->
             today,
             planned_recall_target=params.planned_recall_target,
         )
+        deferred = active_deferred_item_ids(connection)
+    # The phone's waiting room: today's planned micro-drills, named without their stems (opened through the plan).
+    titles = {lo_id: lo.title for lo_id, lo in vault.learning_objects.items()}
+    payload["waiting_room"] = waiting_room_entries(todays_planned_items(ctx), vault.practice_items, titles, deferred)
     return versioned(payload)
 
 

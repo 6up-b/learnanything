@@ -1051,3 +1051,33 @@ describe("the live walk sectionend-1 on the phone: the whole book read during it
     expect(findJargon(`${cause.textContent} ${detail.textContent}`)).toEqual([]);
   });
 });
+
+describe("the 2-minute waiting room (WB3 DA3)", () => {
+  const surface = (waitingRoom: unknown[]) => ({
+    version: 1, enabled: true, today: "2026-11-06", headline: "h", headlineSource: "default", cliffhanger: null, eventAnchor: null,
+    ignitionStep: { kind: "plan_next", ctaLabel: "Start 60s Ignition" },
+    rings: { rings: { showUp: { progress: 0 }, activeRecall: { progress: 0 }, readingSynthesis: { progress: 0 } } },
+    streak: { label: "", today: "2026-11-06", todayPaused: false }, rhythm14d: [], trends28d: {}, freshStart: { needed: false, message: null },
+    evergreenRevisit: null, waitingRoom,
+  });
+
+  it("lists the server's entries with no stem and opens one through the plan's pick", async () => {
+    answers.get_daily_plan = reply({ blocks: [block({ items: [{ practiceItemId: "i1", learningObjectId: "lo", learningObjectTitle: "Topic i1",
+      practiceMode: "short_answer", promptPreview: "The stem of i1, which must not show", lane: "maintain", estMinutes: 1, state: "planned",
+      origin: "randomized_check", servedAt: null, doneAt: null }] })] });
+    answers["adherence.launch_surface"] = surface([{ practiceItemId: "i2", title: "Topic i2", kind: "spoken_explain_back", estimatedSeconds: 60 }]);
+    answers.plan_learner_pick = reply({}, { step: itemStep("i2") });
+    render(<App />);
+    fireEvent.click(await screen.findByTestId("mobile-waiting-room-btn"));
+
+    // Only the server's entry: the planned recall question is not dressed up as a setup-only drill, and no stem shows.
+    expect(await screen.findByTestId("waiting-room-item-i2")).toBeTruthy();
+    expect(screen.queryByTestId("waiting-room-item-i1")).toBeNull();
+    expect(document.body.textContent).not.toContain("The stem of i1");
+    fireEvent.click(screen.getByTestId("waiting-room-start-i2"));
+
+    await waitFor(() => expect(called("plan_learner_pick")).toHaveLength(1));
+    expect(called("plan_learner_pick")[0].params).toMatchObject({ sessionId: "s1", practiceItemId: "i2" });
+    expect(called("get_practice_item").every((call) => call.params.practiceItemId !== "i2" || call.params.sessionId)).toBe(true);
+  });
+});

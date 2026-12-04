@@ -675,17 +675,30 @@ function Phone({ credential }: { credential: Credential }) {
     if (sessionRef.current) await planNext();
   }
 
-  /** WB3 DA1/DA3: 60s Ignition or Waiting Room micro-drill launch; starts a short session if none is open. */
-  async function startIgnition(practiceItemId: string | null) {
+  /** WB3 DA1: 60s Ignition, the plan's (or the list's) own next step; starts a short session if none is open. */
+  async function startIgnition() {
     if (!sessionRef.current) await begin(5);
     const open = sessionRef.current;
     if (!open) return;
-    if (practiceItemId) {
-      setView({ name: "question", target: { practiceItemId, schedulerCandidateId: null } });
-      return;
-    }
     if (planModeRef.current === "queue") await queueNext(null);
     else await planNext();
+  }
+
+  /** WB3 DA3: a waiting-room entry is a planned question, served through the plan's pick (the serve and its
+   *  presentation recorded, a randomized check answered cold), never opened by id with no serving record. */
+  async function startWaitingItem(practiceItemId: string) {
+    if (!sessionRef.current) await begin(5);
+    const open = sessionRef.current;
+    if (!open) return;
+    setChoosing(true);
+    try {
+      openStep(await phone.planLearnerPick(open.sessionId, practiceItemId, newUlid()), open.sessionId);
+    } catch (error) {
+      reportError(error);
+      setView({ name: "today" });
+    } finally {
+      setChoosing(false);
+    }
   }
 
   /** WB3 DA7: append-only 1-tap reaction chip on feedback (never mutates scheduling or grading). */
@@ -835,7 +848,8 @@ function Phone({ credential }: { credential: Credential }) {
       onEnd={() => void endSession()}
       onMode={setPlanMode}
       onSomethingElse={(reply) => session && openStep(reply, session.sessionId)}
-      onStartIgnition={(practiceItemId) => void startIgnition(practiceItemId)}
+      onStartIgnition={() => void startIgnition()}
+      onStartWaitingItem={(practiceItemId) => void startWaitingItem(practiceItemId)}
       onResume={resume}
       onError={reportError}
     />

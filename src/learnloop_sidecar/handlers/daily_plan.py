@@ -578,6 +578,19 @@ def next_plan_item(ctx: SidecarContext, params: NextPlanItemInput) -> dict[str, 
     return result
 
 
+def todays_planned_items(ctx: SidecarContext) -> list[Any]:
+    """Today's open plan's items as stored (a read: nothing is built, decided or served), or none when the plan is
+    off or not open."""
+
+    vault, repository = ctx.require_vault()
+    if not plan_active(vault):
+        return []
+    from learnloop.daily_plan.engine import latest_today
+
+    record = latest_today(_env(ctx, vault, repository, None))
+    return [] if record is None or not record.is_open else record.items()
+
+
 def plan_env_for_write(ctx: SidecarContext, session_id: str) -> PlanEnv | None:
     """The plan's environment for a write naming ``session_id`` (its owner checked, as for any plan write), or None
     when the plan is off. Built before the caller's transaction: building it may start the plan's background work."""
