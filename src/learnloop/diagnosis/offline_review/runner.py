@@ -15,6 +15,7 @@ planted learners, and the (d) context-length sweep on the planted learners.
 
 from __future__ import annotations
 
+from learnloop.attempts import paid_grades, paid_results
 from learnloop.attempts.grading_support import capture_prompt
 from learnloop.attempts.input_capture import grade_request
 from learnloop.ai import input_capture as capture_policy
@@ -39,6 +40,7 @@ from learnloop.ai.transport import ISOLATED_TURN, READ_ONLY_WORKSPACE
 from learnloop.attempts.ai_contracts import GradingProposal
 from learnloop.attempts.blind_grading import (
     BLIND_GRADING_PROMPT_VERSION,
+    BlindGradingProposal,
     blind_grading_context,
     blind_grading_context_hash,
     blind_grading_prompt,
@@ -1054,15 +1056,22 @@ class ReviewRun:
         )
         prompt = blind_grading_prompt(context)
         status, record, proposal_json, error = "failed", None, None, None
+        op, paid = self._kept_grade(purpose, attempt_id, context)
         try:
-            with grade_request(self.vault, self.repository, context, render=capture_prompt, request_id=f"{self.run_id}:{purpose}:{attempt_id}") as captured, \
-                    self.paid("grading", "blind_grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id):
-                proposal = request_blind_grading_proposal(self.clients.grading, context,
-                                                         **({"captured_prompt": captured.request} if captured else {}))
+            if paid is not None:
+                proposal = BlindGradingProposal.model_validate(paid.result["proposal"])
+                captured = paid_grades.captured_request(self.repository, paid, context)
+            else:
+                with grade_request(self.vault, self.repository, context, render=capture_prompt, request_id=f"{self.run_id}:{purpose}:{attempt_id}") as captured, \
+                        self.paid("grading", "blind_grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id):
+                    proposal = request_blind_grading_proposal(self.clients.grading, context,
+                                                             **({"captured_prompt": captured.request} if captured else {}))
             proposal_json = proposal.model_dump(mode="json")
-            validated = validate_blind_grading_proposal(
+            validated = self._validated_grade(paid, lambda: validate_blind_grading_proposal(
                 proposal, attempt_id=attempt_id, item=item, vault=self.vault, learner_answer_md=answer,
-            )
+            ))
+            if paid is None:
+                self._keep_grade(op, context, proposal_json, captured, attempt_id)
             record = validated.as_record()
             if captured is not None:
                 record["input_capture_id"] = captured.capture_id
@@ -1092,7 +1101,32 @@ class ReviewRun:
                 },
                 or_replace=True,
             )
+            if status == "completed":
+                paid_results.published(connection, op)
         return record
+
+    def _kept_grade(self, purpose: str, attempt_id: str, context: Any):
+        """The answer's operation and, when a run's earlier pass paid for this request and did not write its row,
+        the validated grade it kept (``learnloop.attempts.paid_results``)."""
+
+        op = paid_grades.operation(self.vault, "offline_review", f"{self.run_id}:{purpose}:{attempt_id}")
+        return op, paid_grades.find(self.repository, op, lambda _binding: context, **self._grade_request())
+
+    def _grade_request(self) -> dict[str, Any]:
+        return {"client": self.clients.grading, "sample_count": 1, "revisions": paid_grades.revisions(self.vault, None)}
+
+    def _validated_grade(self, paid: Any, validate: Any) -> Any:
+        try:
+            return validate()
+        except GradingValidationError as exc:
+            paid_results.reject(self.repository, paid, reason=str(exc))  # never restored again
+            raise
+
+    def _keep_grade(self, op: Any, context: Any, proposal_json: dict[str, Any], captured: Any, attempt_id: str) -> None:
+        if captured is not None:
+            paid_grades.keep(self.repository, op, context=context, prompt=captured.request,
+                             binding={"attempt_id": attempt_id},
+                             result={"proposal": proposal_json, "captured": asdict(captured)}, **self._grade_request())
 
     def _grade_checkpoint(self, existing, attempt_id, purpose):
         if not existing:
@@ -1214,13 +1248,21 @@ class ReviewRun:
         )
         prompt = grading_prompt(context)
         status, record, proposal, error = "failed", None, None, None
+        op, paid = self._kept_grade(purpose, attempt_id, context)
         try:
-            with grade_request(self.vault, self.repository, context, render=capture_prompt, request_id=f"{self.run_id}:{purpose}:{attempt_id}",
-                               history_stamps=self.plain_store().grading_marks() if capture_policy.enabled(self.vault) else None) as captured, \
-                    self.paid("grading", "grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id, arm="a"):
-                proposal = request_grading_proposal(self.clients.grading, context,
-                                                   **({"captured_prompt": captured.request} if captured else {}))
-            validated = validate_codex_grading_proposal(proposal, attempt_id=attempt_id, item=item, vault=self.vault, learner_answer_md=answer)
+            if paid is not None:
+                proposal = GradingProposal.model_validate(paid.result["proposal"])
+                captured = paid_grades.captured_request(self.repository, paid, context)
+            else:
+                with grade_request(self.vault, self.repository, context, render=capture_prompt, request_id=f"{self.run_id}:{purpose}:{attempt_id}",
+                                   history_stamps=self.plain_store().grading_marks() if capture_policy.enabled(self.vault) else None) as captured, \
+                        self.paid("grading", "grading", stage=stage, input_tokens=estimate_tokens(prompt), subject_id=attempt_id, arm="a"):
+                    proposal = request_grading_proposal(self.clients.grading, context,
+                                                       **({"captured_prompt": captured.request} if captured else {}))
+            validated = self._validated_grade(paid, lambda: validate_codex_grading_proposal(
+                proposal, attempt_id=attempt_id, item=item, vault=self.vault, learner_answer_md=answer))
+            if paid is None:
+                self._keep_grade(op, context, proposal.model_dump(mode="json"), captured, attempt_id)
             record = {
                 "grader_mode": "joint",
                 "rubric_score": validated.rubric_score,
@@ -1258,6 +1300,8 @@ class ReviewRun:
                 },
                 or_replace=True,
             )
+            if status == "completed":
+                paid_results.published(connection, op)
         return proposal, record
 
     def real_store(self) -> VaultHistoryStore:

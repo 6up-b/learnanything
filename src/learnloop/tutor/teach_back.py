@@ -63,6 +63,10 @@ from learnloop.attempts.attempts import (
     ResolvedGrade,
     agent_run_provider_fields,
     apply_attempt,
+    # The paid-result mechanism as the attempt module carries it: the tutor reaches attempts only through the
+    # modules its frozen cross-package edges name.
+    paid_grades,
+    paid_results,
 )
 from learnloop.learner.facet_diagnostics import mastery_diagnostic_view
 from learnloop.attempts.grading import (
@@ -506,25 +510,6 @@ def render_transcript_md(state: TeachBackState, item: PracticeItem) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
-#: The checkpoint purpose of a teach-back transcript's paid grade.
-TEACH_BACK_GRADE_PURPOSE = "captured_teach_back_grade"
-
-
-def _paid_grade_key(vault: LoadedVault, conversation_id: str | None, transcript_md: str,
-                    asked: list[str]) -> str | None:
-    """The operation a teach-back grade belongs to: the conversation (stable across its finishes) and what is
-    graded (the transcript, the asked criteria). At the capture tag only: below it nothing is kept, as before;
-    a finish without a conversation id has no identity a retry could name."""
-
-    from learnloop.ai.execution import content_key
-    from learnloop.ai.input_capture import enabled
-
-    if not conversation_id or not enabled(vault):
-        return None
-    return f"{TEACH_BACK_GRADE_PURPOSE}:{conversation_id}:" + content_key(
-        {"transcript": transcript_md, "asked": sorted(asked)})
-
-
 def finish_teach_back(
     vault: LoadedVault,
     repository: Repository,
@@ -586,15 +571,23 @@ def finish_teach_back(
         raise TeachBackError(f"No gradable rubric criteria for {item.id}.")
 
     transcript_md = render_transcript_md(state, item)
-    key = _paid_grade_key(vault, conversation_id, transcript_md, asked)
-    paid = repository.model_checkpoint(key) if key else None
-    paid = paid["result"] if paid else None
-    attempt_id = paid["attempt_id"] if paid else new_ulid()
-    context = build_grading_context(
-        vault, item, attempt_id=attempt_id, learner_answer_md=transcript_md
-    )
-    context = restrict_grading_context_to_criteria(context, item, rubric, asked_criteria)
-    grading_run_id = paid["grading_run_id"] if paid else repository.insert_agent_run(
+    vault_request = paid_grades.vault_request_context
+    # A finish is the conversation's operation (its id is stable across finishes; one without an id has nothing a
+    # retry could name). Its validated grade is kept before the attempt is recorded, so a retried finish whose
+    # request is unchanged records that grade; a changed transcript, criterion or rubric text is another request.
+    recovery = paid_grades.operation(vault, "teach_back_finish", conversation_id)
+    request = {"client": client, "sample_count": 1, "revisions": paid_grades.revisions(vault, None)}
+
+    def graded(attempt_id: str) -> Any:
+        context = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=transcript_md)
+        return restrict_grading_context_to_criteria(context, item, rubric, asked_criteria)
+
+    paid = paid_grades.find(repository, recovery,
+                            lambda binding: vault_request(graded(binding["attempt_id"])),
+                            **request)
+    attempt_id = paid.binding["attempt_id"] if paid else new_ulid()
+    context = graded(attempt_id)
+    grading_run_id = paid.binding["grading_run_id"] if paid else repository.insert_agent_run(
         {
             "id": new_ulid(),
             "purpose": "grading",
@@ -606,13 +599,18 @@ def finish_teach_back(
             "status": "running",
         }
     )
+    admission = {"latency_seconds": latency_seconds, "active_seconds": active_seconds}
+    received_at = publish_clock = None
+    if paid is not None:
+        # The first finish's timing, observed when the uninterrupted finish would have recorded it.
+        admission = paid.admission
+        publish_clock, first = paid_results.publication_clock(repository, paid, clock)
+        received_at = utc_now_iso(clock) if first else None
 
     def keep(proposal: GradingProposal) -> None:
-        # Validated and not yet recorded: a failed recording leaves it to the same conversation's retry.
-        if key:
-            repository.save_model_checkpoint(key, purpose=TEACH_BACK_GRADE_PURPOSE, result={
-                "attempt_id": attempt_id, "grading_run_id": grading_run_id,
-                "proposal": proposal.model_dump(mode="json")})
+        paid_grades.keep(repository, recovery, context=vault_request(context), clock=clock,
+                         binding={"attempt_id": attempt_id, "grading_run_id": grading_run_id},
+                         result={"proposal": proposal.model_dump(mode="json")}, admission=admission, **request)
 
     try:
         result, graded_criterion_ids = _grade_and_apply_transcript(
@@ -630,20 +628,22 @@ def finish_teach_back(
                 learner_answer_md=transcript_md,
                 attempt_type=TEACH_BACK_ATTEMPT_TYPE,
                 hints_used=0,
-                latency_seconds=latency_seconds,
-                active_seconds=active_seconds,
+                latency_seconds=admission.get("latency_seconds"),
+                active_seconds=admission.get("active_seconds"),
                 session_id=session_id,
                 scheduler_candidate_id=state.scheduler_candidate_id,
                 entry_surface=entry_surface,
                 evidence_origin=evidence_origin,
                 awaits_completion=awaits_completion,
+                received_at=received_at,
             ),
             conversation_id=conversation_id,
             grading_source=grading_source,
             grading_run_id=grading_run_id,
-            clock=clock,
-            paid=GradingProposal.model_validate(paid["proposal"]) if paid else None,
+            clock=publish_clock if paid is not None else clock,
+            paid=paid,
             keep=keep,
+            recovery=recovery,
         )
     except Exception as exc:
         finish_agent_run(
@@ -677,8 +677,9 @@ def _grade_and_apply_transcript(
     grading_source: str,
     grading_run_id: str,
     clock: Clock | None,
-    paid: GradingProposal | None = None,
+    paid: Any = None,
     keep: Any = None,
+    recovery: Any = None,
 ) -> tuple[AttemptResult, list[str]]:
     """Request the grade for the restricted context (or take the one ``paid`` for already) and record the attempt.
 
@@ -688,7 +689,8 @@ def _grade_and_apply_transcript(
     recorded.
     """
 
-    proposal = paid if paid is not None else request_vault_grading_proposal(vault, client, context)
+    proposal = (paid_grades.restored_proposal(paid) if paid is not None
+                else request_vault_grading_proposal(vault, client, context))
     try:
         validated = validate_codex_grading_proposal(
             proposal,
@@ -698,6 +700,8 @@ def _grade_and_apply_transcript(
             learner_answer_md=draft.learner_answer_md,
         )
     except GradingValidationError as exc:
+        # A restored grade this validation refuses is never restored again.
+        paid_results.reject(repository, paid, reason=str(exc))
         raise AttemptValidationError(str(exc)) from exc
     if paid is None and keep is not None:
         keep(proposal)
@@ -746,22 +750,27 @@ def _grade_and_apply_transcript(
         repair_suggestions=list(validated.repair_suggestions or []),
         fatal_errors=list(validated.fatal_errors),
     )
-    result = apply_attempt(
-        vault,
-        repository,
-        ApplyAttemptInput(
-            draft=draft,
-            attempt_id=attempt_id,
-            grade=grade,
-            grading_source=grading_source,
-            grading_agent_run_id=grading_run_id,
-            # Review F11: a split vault graded this transcript blind, so its
-            # raw grade and calibration lookups take the blind identity
-            # (replay reads it back from the raw grade; no blind record).
-            grader_identity=vault_grading_calibration_identity(),
-        ),
-        clock=clock,
-    )
+    with repository.atomic():
+        result = apply_attempt(
+            vault,
+            repository,
+            ApplyAttemptInput(
+                draft=draft,
+                attempt_id=attempt_id,
+                grade=grade,
+                grading_source=grading_source,
+                grading_agent_run_id=grading_run_id,
+                # Review F11: a split vault graded this transcript blind, so its
+                # raw grade and calibration lookups take the blind identity
+                # (replay reads it back from the raw grade; no blind record).
+                grader_identity=vault_grading_calibration_identity(),
+                # A recovered grade dated at its first finish counts only the reveals stamped by then.
+                reveal_window_bounded=draft.received_at is not None,
+            ),
+            clock=clock,
+        )
+        # The kept grade is published with the attempt, or not at all.
+        paid_results.published(repository.connection(), recovery)
     return result, sorted(criterion_points)
 
 

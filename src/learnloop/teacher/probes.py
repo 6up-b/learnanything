@@ -479,6 +479,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
             apply_attempt(loaded, repository, replace(prepared, diagnostic_exposure=(
                 None if independence.admissible else (independence.reason or "exposed"))),
                 forecast_prepared=True, clock=clock)
+            from learnloop.attempts import paid_grades, paid_results
+
+            # The kept grade (``CK.grade_answer``) is published with the probe's attempt, or not at all.
+            paid_results.published(connection, paid_grades.operation(loaded, "lesson_check", probe.attempt_id))
         else:
             correctness = max(0.0, min(1.0, float(stored.get("correctness") or 0.0)))
             feedback = _stored_feedback(repository, probe.attempt_id)

@@ -252,9 +252,21 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     # The grade is saved under the answer's identity (the attempt id it is graded for, the item, the exact
     # text) the moment it is validated, before the answer's write: a crash between the two reuses it, so one answer is
     # graded (and paid for) once. Another text is another identity, graded on its own.
+    from learnloop.attempts import paid_grades, paid_results
+
+    # At the capture tag the grade is kept by the one paid-result mechanism, under the answer's attempt and the
+    # complete request (an edited rubric is another request, never this grade). A grade kept below the tag under the
+    # answer's identity is still read as it was kept.
+    recovery = paid_grades.operation(vault, "lesson_check", attempt_id)
+    request = {"client": client, "sample_count": 1, "revisions": paid_grades.revisions(vault, None)}
+    graded = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=answer)
+    paid = paid_grades.find(repository, recovery, lambda _binding: paid_grades.vault_request_context(graded),
+                            **request)
     key = grade_checkpoint_key(attempt_id, item.id, answer)
-    saved = repository.model_checkpoint(key)
+    saved = None if paid is not None else repository.model_checkpoint(key)
     proposal = None
+    if paid is not None:
+        proposal, run_id = paid_grades.restored_proposal(paid), str(paid.binding["run_id"])
     if saved is not None:
         try:
             proposal = GradingProposal.model_validate(saved["result"]["proposal"])
@@ -276,11 +288,24 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             finish_agent_run(repository, run_id, client, status="failed", error_message=str(exc), clock=clock)
             raise
         finish_agent_run(repository, run_id, client, clock=clock)
-        repository.save_model_checkpoint(key, purpose=GRADE_CHECKPOINT_PURPOSE,
-                                         result={"proposal": proposal.model_dump(mode="json"), "run_id": run_id})
+        if recovery is not None:
+            paid_grades.keep(repository, recovery, context=paid_grades.vault_request_context(context), clock=clock,
+                             binding={"run_id": run_id}, result={"proposal": proposal.model_dump(mode="json")},
+                             **request)
+        else:
+            repository.save_model_checkpoint(key, purpose=GRADE_CHECKPOINT_PURPOSE,
+                                             result={"proposal": proposal.model_dump(mode="json"), "run_id": run_id})
     else:
         # Validation is pure: the saved proposal is validated again exactly as it was when it returned.
-        validated = _validated(proposal, attempt_id=attempt_id, item=item, vault=vault, answer=answer)
+        try:
+            validated = _validated(proposal, attempt_id=attempt_id, item=item, vault=vault, answer=answer)
+        except Exception as exc:
+            # A restored grade this validation refuses is never restored again.
+            paid_results.reject(repository, paid, reason=str(exc))
+            raise
+    if paid is not None:
+        # Its evidence is dated when the uninterrupted check would have dated it.
+        clock, _first = paid_results.publication_clock(repository, paid, clock)
     now = utc_now_iso(clock)
     criterion_points = {evidence.criterion_id: evidence.points_awarded for evidence in validated.criterion_evidence}
     grade = ResolvedGrade(
@@ -345,6 +370,10 @@ def record_answered_check(vault: Any, repository: Any, *, lesson_id: str, node_i
             "weight_inputs": dict(mass), "created_at": created_at,
         })
         result = apply_attempt(vault, repository, prepared, forecast_prepared=True, clock=clock)
+        from learnloop.attempts import paid_grades, paid_results
+
+        # The kept grade is published with the check's attempt, or not at all.
+        paid_results.published(connection, paid_grades.operation(vault, "lesson_check", prepared.attempt_id))
     return result
 
 

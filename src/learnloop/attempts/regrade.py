@@ -3,10 +3,11 @@ from __future__ import annotations
 from contextlib import nullcontext
 import logging
 
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
-from learnloop.attempts.grading_support import capture_prompt, restore_proposal, restore_run
+from learnloop.attempts import paid_grades, paid_results
+from learnloop.attempts.grading_support import capture_prompt
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport
 from learnloop.clock import Clock, utc_now_iso
@@ -239,29 +240,24 @@ def regrade_attempt(
         }
     else:
         identity = vault_grading_run_identity(context)
-    now = utc_now_iso(clock)
     from learnloop.attempts.blind_grading import blind_context_from_grading_context
-    from learnloop.attempts.input_capture import (
-        regrade_key, save_regrade, save_regrade_proposal, saved_regrade,
-    )
 
     capture_context = blind_plan.context if blind_plan is not None else blind_context_from_grading_context(context)
-    # At the capture tag a regrade's paid answer outlives a failed publication, through either door (the practice
-    # door's blind run, the vault door's proposal for a teach-back): the retry of the same regrade (same attempt,
-    # same epoch) publishes it under its original request instead of paying again.
-    recovery = regrade_key(repository, attempt["id"], purpose)
-    paid = saved_regrade(vault, repository, recovery)
+    # A regrade's paid answer outlives a failed publication, through either door (the practice door's blind run,
+    # the vault door's proposal for a teach-back): the retry of the same regrade (same attempt and epoch) whose
+    # request is unchanged publishes it under its original request instead of paying again.
+    recovery = paid_grades.regrade_operation(vault, repository, attempt["id"], purpose, blind=blind_plan is not None)
+    request = {"client": client, "sample_count": 1,
+               "revisions": paid_grades.revisions(vault, graded_contract.version_id if reads_contract else None)}
+    paid = paid_grades.find(repository, recovery, lambda _binding: capture_context, **request)
     restored = None
-    if paid and ("run" in paid) is (blind_plan is not None):
-        from learnloop.db.stores.input_captures import CaptureIntegrityError
-
-        try:
-            restored = (restore_run(repository, paid, blind_plan.context, sample_count=1) if blind_plan is not None
-                        else restore_proposal(repository, paid, capture_context))
-        except CaptureIntegrityError:
-            # What the paid answer was sent is not what this regrade would send now: a fresh live request.
-            restored = None
-    agent_run_id = restored[1].request_id if restored else repository.insert_agent_run(
+    if paid is not None:
+        restored = (paid_grades.restored_run(paid) if blind_plan is not None else paid_grades.restored_proposal(paid),
+                    paid_grades.captured_request(repository, paid, capture_context))
+        # Published as the uninterrupted regrade would have published it, at its first validation.
+        clock, _first = paid_results.publication_clock(repository, paid, clock)
+    now = utc_now_iso(clock)
+    agent_run_id = paid.binding["request_id"] if paid is not None else repository.insert_agent_run(
         {
             "id": new_ulid(),
             "purpose": purpose,
@@ -380,12 +376,18 @@ def regrade_attempt(
                     learner_answer_md=attempt.get("learner_answer_md") or "",
                     rubric=rubric,
                 )
-        # After the request scope closed: the capture saved is the one the request was dispatched under.
-        if fresh_run is not None:
-            save_regrade(repository, recovery, fresh_run, captured, sample_count=1)
-        if fresh_proposal is not None:
-            save_regrade_proposal(repository, recovery, fresh_proposal, captured)
+        # After the request scope closed: the capture kept is the one the request was dispatched under.
+        if captured is not None and (fresh_run is not None or fresh_proposal is not None):
+            paid_grades.keep(
+                repository, recovery, context=capture_context, prompt=captured.request, clock=clock,
+                binding={"attempt_id": attempt["id"], "request_id": agent_run_id},
+                result={"captured": asdict(captured), **({"run": paid_grades.run_values(fresh_run)}
+                        if fresh_run is not None else {"proposal": fresh_proposal.model_dump(mode="json")})},
+                **request)
     except Exception as exc:
+        if isinstance(exc, GradingValidationError):
+            # A restored answer this regrade's validation refuses is never restored again.
+            paid_results.reject(repository, paid, reason=str(exc))
         finish_agent_run(
             repository, agent_run_id, client,
             status="failed", error_message=str(exc), clock=clock,
@@ -511,6 +513,7 @@ def regrade_attempt(
                 clock=clock,
                 grading_source=grading_source,
                 captured=captured,
+                recovery=recovery,
             )
             from learnloop.attempts.grading_support import record_route_rule_judgment
 
@@ -573,6 +576,7 @@ def _publish_regrade(
     clock: Clock | None,
     grading_source: str = "ai",
     captured: Any = None,
+    recovery: Any = None,
 ) -> None:
     """Every write of one regrade, in order, inside the caller's transaction."""
 
@@ -751,6 +755,7 @@ def _publish_regrade(
 
     capture_id = publish(repository, captured, attempt_id=attempt["id"], request_id=agent_run_id, clock=clock)
     record_grading(connection, attempt_id=attempt["id"], writer="regrade", clock=clock, capture_id=capture_id)
+    paid_results.published(connection, recovery)
     # mvp-0.79: a probe answer's episode reads the new grade at the answer's place, so its stored misconception
     # marginals are persisted again here, in the regrade's transaction, after the replay re-minted the error events
     # the new reading classifies with.

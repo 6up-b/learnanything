@@ -3402,8 +3402,11 @@ def _attempt_submission_id(loaded: Any, given: str | None) -> str | None:
 def _report_paid_grade(repository: Any, draft: Any, json_output: bool) -> None:
     """When the command paid for a grade it could not record, say how to record it without paying again."""
 
+    from learnloop.attempts import paid_results
+    from learnloop.attempts.paid_grades import PRACTICE
+
     submission = getattr(draft, "submission_id", None)
-    if not submission or repository.model_checkpoint(f"captured-live-grade:{submission}") is None:
+    if not submission or not paid_results.awaiting(repository, paid_results.Operation(PRACTICE, submission)):
         return
     message = (f"The grade was paid for and kept. Run the same command with --submission-id {submission} to record "
                "it without paying again.")

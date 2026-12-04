@@ -1317,7 +1317,36 @@ def _diagnosis_input_capture_identity():
     return capture.id, capture.semantic_hash
 
 
+def _paid_grading_request(stuck: bool) -> Callable[[], Any]:
+    """A paid grading result's request hash at a fixed blind context, route and revisions."""
+
+    def compute() -> Any:
+        from learnloop.attempts.blind_grading import BlindGradingContext
+        from learnloop.attempts.paid_grades import grading_request
+        from learnloop.attempts.stuck import stuck_answer_prompt
+
+        context = BlindGradingContext(
+            attempt_id="att_pin", practice_item_id="pi_pin", prompt="Write the SVD of A.",
+            expected_answer="U Sigma V^T", learner_answer_md="A = U Sigma V",
+            rubric={"max_points": 4, "criteria": [{"id": "setup", "points": 2, "description": "setup is right."},
+                                                  {"id": "result", "points": 2, "description": "result is right."}]},
+            answer_prompt=stuck_answer_prompt() if stuck else None)
+
+        class Route:
+            provider_name, provider_type, model = "pin", "fake", "pin-model"
+
+        return grading_request(context, sample_count=1, client=Route(),
+                               revisions={"algorithm_version": "pin", "contract_version_id": "acv_pin"})
+    return compute
+
+
 IDENTITY_SITES: tuple[IdentitySite, ...] = (
+    IdentitySite(
+        "D8-paid-result", "a paid grading result's request hash",
+        ("src/learnloop/attempts/paid_grades.py::grading_request",),
+        "the paid-result key a retry restores by (attempts/paid_results.py)",
+        "a result kept before the move is superseded on its retry and paid for again (never restored wrongly)",
+        {"plain": _paid_grading_request(False), "stuck": _paid_grading_request(True)}),
     IdentitySite(
         "D8-input-capture", "immutable context capture identity",
         ("src/learnloop/db/stores/input_captures.py::Capture.build",

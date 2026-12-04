@@ -8,8 +8,7 @@ from dataclasses import dataclass, field, fields as dataclass_fields, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from learnloop.attempts.grading_support import capture_prompt, restore_live
-from learnloop.attempts import input_capture as paid_grades
+from learnloop.attempts import input_capture, paid_grades, paid_results
 from learnloop.attempt_types import NON_RECORDING_ATTEMPT_TYPES, SUPPORTED_ATTEMPT_TYPES, unsupported_attempt_types
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport, legacy_codex_status
@@ -718,31 +717,8 @@ def _complete_attempt_with_agent_fallback(
             vault, repository, draft, fallback_grade, fallback_reason=reason, clock=clock,
         )
 
-    paid, attempt_id = paid_grades.live_identity(vault, repository, draft, new_id=new_ulid)
-    context = build_grading_context(
-        vault,
-        item,
-        attempt_id=attempt_id,
-        learner_answer_md=draft.learner_answer_md,
-        rubric=rubric,
-        assessment_contract=contract,
-    )
-    blind = _blind_grading_plan(
-        vault, item, context, stuck=draft.declared_stuck,
-        required_method=_graded_required_method(item, contract),
-    )
-    now = utc_now_iso(clock)
-    agent_run_id = paid["captured"]["request_id"] if paid else repository.insert_agent_run(
-        {
-            "id": new_ulid(),
-            "purpose": "grading",
-            **agent_run_provider_fields(ai_client, runtime),
-            "prompt_template": "grading",
-            **_grading_run_identity(blind),
-            "started_at": now,
-            "status": "running",
-        }
-    )
+    attempt_id, blind, agent_run_id, paid = _start_blind_grading(
+        vault, repository, draft, item, rubric, contract, ai_client=ai_client, runtime=runtime, clock=clock)
     try:
         result = _complete_blind_graded_attempt(
             vault,
@@ -755,6 +731,7 @@ def _complete_attempt_with_agent_fallback(
             agent_run_id=agent_run_id,
             grading_source=grading_source,
             clock=clock,
+            paid=paid,
         )
     except sqlite3.IntegrityError as exc:
         _finish_superseded_grading_run(repository, agent_run_id, ai_client, exc, clock=clock)
@@ -1027,31 +1004,8 @@ def _complete_attempt_with_agent_required(
         raise CodexUnavailable(reason)
 
     contract = _assessment_contract(repository, draft)
-    paid, attempt_id = paid_grades.live_identity(vault, repository, draft, new_id=new_ulid)
-    context = build_grading_context(
-        vault,
-        item,
-        attempt_id=attempt_id,
-        learner_answer_md=draft.learner_answer_md,
-        rubric=rubric,
-        assessment_contract=contract,
-    )
-    blind = _blind_grading_plan(
-        vault, item, context, stuck=draft.declared_stuck,
-        required_method=_graded_required_method(item, contract),
-    )
-    now = utc_now_iso(clock)
-    agent_run_id = paid["captured"]["request_id"] if paid else repository.insert_agent_run(
-        {
-            "id": new_ulid(),
-            "purpose": "grading",
-            **agent_run_provider_fields(ai_client, runtime),
-            "prompt_template": "grading",
-            **_grading_run_identity(blind),
-            "started_at": now,
-            "status": "running",
-        }
-    )
+    attempt_id, blind, agent_run_id, paid = _start_blind_grading(
+        vault, repository, draft, item, rubric, contract, ai_client=ai_client, runtime=runtime, clock=clock)
     try:
         result = _complete_blind_graded_attempt(
             vault,
@@ -1064,6 +1018,7 @@ def _complete_attempt_with_agent_required(
             agent_run_id=agent_run_id,
             grading_source=grading_source,
             clock=clock,
+            paid=paid,
         )
     except sqlite3.IntegrityError as exc:
         _finish_superseded_grading_run(repository, agent_run_id, ai_client, exc, clock=clock)
@@ -1252,12 +1207,14 @@ def complete_codex_graded_attempt(
     manual_review_override: str | None = None,
     unverified_criterion_ids: Iterable[str] = (),
     grade_held_for_review: bool = False,
+    reveal_window_bounded: bool = False,
     clock: Clock | None = None,
 ) -> AttemptResult:
     # `draft` is rebound: the resolver may have forced `primed` from the reveal
     # ledger, and everything downstream (grading context, the recorded row,
     # the IRT easiness shift) must use that draft, not the client's.
-    item, _learning_object, rubric, draft = _resolve_attempt_target(vault, repository, draft, clock=clock)
+    item, _learning_object, rubric, draft = _resolve_attempt_target(
+        vault, repository, draft, clock=clock, window_bounded=reveal_window_bounded)
     expected_attempt_id = attempt_id or proposal.attempt_id
     try:
         validated = validate_codex_grading_proposal(
@@ -1320,6 +1277,7 @@ def complete_codex_graded_attempt(
             grader_identity=grader_identity,
             unverified_criterion_ids=unverified,
             grade_held_for_review=grade_held_for_review,
+            reveal_window_bounded=reveal_window_bounded,
         ),
         clock=clock,
     )
@@ -2198,6 +2156,25 @@ def _grading_run_identity(blind: _BlindGradingPlan) -> dict[str, str]:
     }
 
 
+def _start_blind_grading(vault, repository, draft, item, rubric, contract, *, ai_client, runtime, clock):
+    """The attempt id, blind plan, grading run and restorable paid grade of one model-graded submission: a retry
+    of the same submission and request resumes the grade it paid for (``paid_grades.practice_start``)."""
+
+    def plan(attempt_id: str) -> _BlindGradingPlan:
+        context = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=draft.learner_answer_md,
+                                        rubric=rubric, assessment_contract=contract)
+        return _blind_grading_plan(vault, item, context, stuck=draft.declared_stuck,
+                                   required_method=_graded_required_method(item, contract))
+
+    paid, attempt_id, blind = paid_grades.practice_start(vault, repository, draft, ai_client, plan=plan,
+                                                         new_id=new_ulid, sample_count=_blind_sample_count(vault))
+    agent_run_id = paid.binding["request_id"] if paid else repository.insert_agent_run({
+        "id": new_ulid(), "purpose": "grading", **agent_run_provider_fields(ai_client, runtime),
+        "prompt_template": "grading", **_grading_run_identity(blind), "started_at": utc_now_iso(clock),
+        "status": "running"})
+    return attempt_id, blind, agent_run_id, paid
+
+
 def _complete_blind_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -2210,6 +2187,7 @@ def _complete_blind_graded_attempt(
     agent_run_id: str,
     grading_source: str,
     clock: Clock | None = None,
+    paid: Any = None,
 ) -> AttemptResult:
     """Grade blind, apply the grade and its blind record in one transaction.
 
@@ -2234,9 +2212,9 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    run, captured, draft = paid_grades.live_run(
-        vault, repository, draft, blind.context, ai_client, request_id=agent_run_id, rubric=rubric,
-        sample_count=sample_count, request_run=request_blind_grading_run, restore=restore_live, render=capture_prompt, clock=clock)
+    run, captured, kept, draft, clock = paid_grades.practice_run(
+        vault, repository, draft, blind.context, ai_client, paid=paid, request_id=agent_run_id, rubric=rubric,
+        sample_count=sample_count, request_run=request_blind_grading_run, clock=clock)
     try:
         validated = validate_blind_grading_proposal(
             run.proposal,
@@ -2257,8 +2235,9 @@ def _complete_blind_graded_attempt(
             rubric=rubric,
         )
     except GradingValidationError as exc:
-        paid_grades.reject_run(repository, draft, run, captured, sample_count=sample_count, reason=str(exc))
+        paid_results.reject(repository, kept, reason=str(exc))
         raise AttemptValidationError(str(exc)) from exc
+    kept = paid_results.validated(repository, kept, observed_at=utc_now_iso(clock))
     record = validated.as_record()
     # held-grade-evidence F1: the shortfall over the grade validation kept.
     support = revalidated_support(run.grading_support, record, rubric)
@@ -2311,6 +2290,8 @@ def _complete_blind_graded_attempt(
             # mvp-0.20: the own-route rule held it (the record half of THE
             # held predicate; the attempt step evaluates the rest in flight).
             grade_held_for_review=grade_held_for_review(support),
+            # A recovered grade dated at its first admission counts only the reveals stamped by then.
+            reveal_window_bounded=draft.received_at is not None,
             clock=clock,
         )
         repository.insert_blind_grade_record(
@@ -2322,8 +2303,8 @@ def _complete_blind_graded_attempt(
             record=record,
             clock=clock,
         )
-        paid_grades.record_published_grade(repository, captured, attempt_id=result.attempt_id,
-                                           request_id=agent_run_id, clock=clock)
+        input_capture.record_published_grade(repository, captured, attempt_id=result.attempt_id, request_id=agent_run_id,
+                                             clock=clock, operation=paid_grades.practice_operation(vault, draft))
         # mvp-0.20 (review F4): the grader's route verdict and the rule's
         # outcome, a ledger verdict in the same transaction (no model call).
         record_route_rule_judgment(

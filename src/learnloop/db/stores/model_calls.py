@@ -55,6 +55,28 @@ def insert_checkpoint(connection: Any, cache_key: str, *, purpose: str, result: 
     )
 
 
+def update_checkpoint(connection: Any, cache_key: str, *, expected: Any, result: Any) -> bool:
+    """Replace one checkpoint's answer while it is still ``expected`` (the stored text, compared as
+    :func:`delete_checkpoint` compares it), on the caller's connection: a change another process made first is never
+    overwritten. Whether the row changed."""
+
+    cursor = connection.execute(
+        "UPDATE model_work_checkpoints SET result_json=? WHERE cache_key=? AND result_json=?",
+        (json.dumps(result, sort_keys=True), cache_key, json.dumps(expected, sort_keys=True)),
+    )
+    return cursor.rowcount == 1
+
+
+def checkpoints_under(connection: Any, prefix: str) -> list[dict[str, Any]]:
+    """Every checkpoint whose key starts with ``prefix``, oldest first."""
+
+    rows = connection.execute(
+        "SELECT cache_key, result_json, created_at FROM model_work_checkpoints WHERE cache_key >= ? AND cache_key < ? "
+        "ORDER BY created_at, cache_key", (prefix, prefix + "\U0010ffff"),
+    ).fetchall()
+    return [{"key": row[0], "result": json.loads(row[1]), "created_at": row[2]} for row in rows]
+
+
 def delete_checkpoint(connection: Any, cache_key: str, *, result: Any = None) -> None:
     """Delete one checkpoint on the caller's connection (the caller owns the transaction).
 
@@ -193,6 +215,15 @@ class ModelCallStoreMixin:
         # rejecting it.
         with allow_late_model_records(), closing(connect(self.sqlite_path, read_only=self._read_only)) as connection, connection:
             insert_checkpoint(connection, cache_key, purpose=purpose, result=result, usage=usage)
+
+    def model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]:
+        with self.connection() as connection:
+            return checkpoints_under(connection, prefix)
+
+    def update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool:
+        # A short connection of its own, as a save is (a borrowed, fenced connection would refuse it).
+        with allow_late_model_records(), closing(connect(self.sqlite_path, read_only=self._read_only)) as connection, connection:
+            return update_checkpoint(connection, cache_key, expected=expected, result=result)
 
     def discard_model_checkpoint(self, cache_key: str, *, result: Any = None) -> None:
         """Delete a checkpoint whose stored result no longer validates, or
