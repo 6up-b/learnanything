@@ -135,27 +135,38 @@ def _smoothed(rate: Any) -> float | None:
 
 
 def _z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]:
-    if getattr(item, "difficulty_source", None) != SOLVER_PANEL:
-        return {"value": None, "available": False, "why": "not_solver_panel"}
-    if not store.has_table(connection, "pf_candidates"):
-        return {"value": None, "available": False, "why": "no_panel_rates"}
+    # Availability comes from the published candidate's recorded rates, never from the item's
+    # ``difficulty_source``: a PF item published without a label carries no ``solver_panel`` marker, and keying on
+    # the marker would drop its measurement. Every item the label-writing publisher produced had the marker exactly
+    # when its candidate had both rates, so the signal (and its ``why``) is what it was for those items.
+    not_panel = {"value": None, "available": False, "why": "not_solver_panel"}
+    source = getattr(item, "difficulty_source", None)
+    if source is not None and source != SOLVER_PANEL:
+        # Another label source on an item can only be a later edit of an existing item: it was served without the
+        # panel's signal, and stays so.
+        return not_panel
     import json
 
     from learnloop.adaptive_difficulty.material_view import current_view
 
-    found = current_view().rows(connection, "pf_candidates", "published_item_id = ? AND status = 'published'",
-                                (str(item.id),), order="published_at DESC, id DESC")
+    found = (current_view().rows(connection, "pf_candidates", "published_item_id = ? AND status = 'published'",
+                                 (str(item.id),), order="published_at DESC, id DESC")
+             if store.has_table(connection, "pf_candidates") else [])
     row = (found[0]["id"], found[0]["panel_json"], found[0]["published_at"]) if found else None
+    try:
+        panel = json.loads(row[1] or "{}") if row is not None else {}
+    except (TypeError, ValueError):
+        panel = {}
+    parent, variant = _smoothed(panel.get("parent_rate")), _smoothed(panel.get("variant_rate"))
+    rated = parent is not None and variant is not None
+    if source is None and not rated:
+        # No panel measured this item (not a PF variant, or one published without rates).
+        return not_panel
     if row is None:
         return {"value": None, "available": False, "why": "no_panel_rates"}
     if not _before(row[2], served_at):
         return {"value": None, "available": False, "why": "received_after_serve", "receipt_id": str(row[0])}
-    try:
-        panel = json.loads(row[1] or "{}")
-    except (TypeError, ValueError):
-        panel = {}
-    parent, variant = _smoothed(panel.get("parent_rate")), _smoothed(panel.get("variant_rate"))
-    if parent is None or variant is None:
+    if not rated:
         return {"value": None, "available": False, "why": "no_panel_rates", "receipt_id": str(row[0])}
     return {"value": round(_logit(parent) - _logit(variant), 8), "available": True, "receipt_id": str(row[0]),
             "received_at": str(row[2]), "source": "pf_candidates.panel_json"}
