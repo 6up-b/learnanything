@@ -17,12 +17,12 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/174_pf_generation.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
+  - "src/learnloop/adaptive_difficulty/material_view.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/adaptive_difficulty/serve_inputs.py"
   - "src/learnloop/db/stores/pf.py"
   - "src/learnloop/ops/pf_generation.py"
   - "src/learnloop/ops/pf_publish.py"
-  - "src/learnloop/ops/pf_reports.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"

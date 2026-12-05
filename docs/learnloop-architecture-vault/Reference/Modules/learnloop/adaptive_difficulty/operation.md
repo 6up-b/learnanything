@@ -292,6 +292,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_probe_candidates_are_taken_in_reading_order_not_span_id_order`
   - `test_probe_markdown_level_two_fallback`
 - [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
+  - `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_feature_audit_ledgered_with_fallback`
 - [tests/test_epp_repeat_receipts.py](../../../../../../tests/test_epp_repeat_receipts.py) — direct import

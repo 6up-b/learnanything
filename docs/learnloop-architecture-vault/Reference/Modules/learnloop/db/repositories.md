@@ -935,6 +935,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_kl_matches_production_observation_trace_and_prefix_forecasts`
   - `test_observation_kl_is_zero_for_repeats_and_positive_for_updates`
 - [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
+  - `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_a_failed_decider_hands_every_dimension_to_the_llm`
   - `test_ad1_switches_restore_predecessor`
@@ -1748,6 +1749,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_counts_before_and_after_the_upgrade_and_their_comparison`
 - [tests/test_label_writers_stopped.py](../../../../../../tests/test_label_writers_stopped.py) — direct import
   - `test_a_stored_proposal_carrying_a_label_applies_without_writing_one`
+  - `test_an_owners_edited_payload_keeps_the_label_it_sets_or_clears`
 - [tests/test_laddered_stems.py](../../../../../../tests/test_laddered_stems.py) — direct import
 - [tests/test_large_practice_flow.py](../../../../../../tests/test_large_practice_flow.py) — direct import
   - `test_many_open_text_practice_items_schedule_and_record_attempt`

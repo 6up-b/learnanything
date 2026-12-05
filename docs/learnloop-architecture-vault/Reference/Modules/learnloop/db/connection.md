@@ -458,6 +458,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_newer_nonempty_diagnosis_does_not_leave_an_old_negative_label`
   - `test_task_timing_cannot_be_bypassed_through_a_completed_episode`
 - [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
+  - `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
   - `test_agent_run_token_columns_exist_and_default_to_zero`
 - [tests/test_answer_signal_arms.py](../../../../../../tests/test_answer_signal_arms.py) — direct import

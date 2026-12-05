@@ -205,6 +205,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad_epoch.py](../../../../../../tests/test_ad_epoch.py) — direct import
   - `test_frozen_serve_signals_trained_on_a_newly_protected_answer_are_not_replayed`
 - [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
+  - `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_a_failed_decider_hands_every_dimension_to_the_llm`
   - `test_feature_audit_ledgered_with_fallback`
