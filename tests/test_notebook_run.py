@@ -171,6 +171,26 @@ def test_receipts_say_what_ran_where_with_kinds_sizes_and_kernel_time():
     assert recorded['cells'][4]['behind_held']
 
 
+def test_a_cell_below_one_that_raised_is_not_counted_again_as_not_run():
+    raised = {'type': 'exception', 'exception_type': 'ValueError', 'msg': 'no', 'raising_cell': None}
+
+    def broken(index):
+        rows = [kernel_ready()] + cell_run(0, start=100.0, output=('text/plain', ''))
+        rows += cell_run(1, start=100.1, error=raised)  # ``square`` reads ``controls`` and so never runs
+        return state('locked', index, rows + [message('completed-run', run_id='r', outcome='succeeded')])
+
+    recorded = record([broken(0), released(), broken(1)])
+    assert _receipt(recorded, 0, 'square')['behind_error'] and not _receipt(recorded, 0, 'square')['ran']
+    assert sorted({f['check'] for f in findings(recorded)}) == ['errors']
+    # Without the raise, the same silence is a cell that did not run.
+    _receipt(recorded, 0, 'square')['behind_error'] = False
+    assert 'due_cells_ran' in {f['check'] for f in findings(recorded)}
+    # A cell marimo refused to run with an error of its own (a name defined twice, a cycle) is the error only.
+    _receipt(recorded, 0, 'square')['errors'] = [{'type': 'multiple-defs', 'exception_type': None, 'msg': 'x',
+                                                  'raising_cell': None}]
+    assert sorted({f['check'] for f in findings(recorded)}) == ['errors']
+
+
 def test_a_markdown_cell_the_kernel_rendered_without_a_run_is_not_a_cell_not_run():
     # marimo renders a Markdown-only cell at instantiate and never runs it: its output arrives with no run before.
     def rendered(index):

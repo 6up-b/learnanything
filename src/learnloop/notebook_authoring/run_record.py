@@ -190,6 +190,11 @@ def build_record(states: Sequence[dict[str, Any]], *, artifact: bytes, structure
                              **(seen or {'ran': False, 'runs': 0, 'finished': False, 'status': None, 'ms': None,
                                          'errors': [], 'stopped': False, 'output': None, 'rendered': False,
                                          'console': {'stdout': 0, 'stderr': 0}})})
+        # marimo does not run what reads a cell that raised; the raise is the finding, the cells below it are not.
+        raised = {structure[r['index']]['id'] for r in receipts if r['errors']}
+        below = _descendants(structure, raised)
+        for receipt in receipts:
+            receipt['behind_error'] = structure[receipt['index']]['id'] in below
         rows.append({'state': state['state'], 'pass': state['pass_index'], 'outcome': state['outcome'],
                      'reason': state.get('reason'), 'seconds': state.get('seconds'),
                      'released': list(state.get('released') or ()), 'session': dict(state.get('session') or {}),
@@ -234,12 +239,14 @@ def check_errors(record: dict[str, Any], context: dict[str, Any]) -> list[Findin
 
 def check_due_cells_ran(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]:
     """Every cell due in a state ran there (not held, not downstream of a held cell; in the released state, the
-    released cells and their dependents), or, for a Markdown-only cell, was rendered by the kernel without a run."""
+    released cells and their dependents), or, for a Markdown-only cell, was rendered by the kernel without a run.
+    A cell marimo refused to run with an error (a name defined twice, a cycle), or downstream of one that raised,
+    is not counted again: the error is the ``errors`` check's."""
 
     return [_finding('cell_not_run', f"Cell {r['cell']} was due to run in the {_label(s)} state and did not.",
                      cells=[r['cell']], state=_label(s))
             for s in record['states'] for r in s['receipts']
-            if r['due'] and not r['ran'] and not r.get('rendered')]
+            if r['due'] and not r['ran'] and not r['errors'] and not r.get('rendered') and not r.get('behind_error')]
 
 
 def check_cells_finished(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]:
