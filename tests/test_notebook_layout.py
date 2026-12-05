@@ -167,6 +167,15 @@ def test_only_the_first_sessions_states_are_measured_and_a_page_with_other_cells
     assert [f['cells'] for f in findings(build_layout(lost, run_record()))] == [['figure']]
 
 
+def test_a_function_cells_mark_on_the_page_is_its_name_and_findings_carry_the_cells_position():
+    marked = deepcopy(states())
+    marked[0]['observed']['cells'][1]['cell'] = '*figure'
+    marked[0]['observed']['cells'][1]['overlaps'] = [{'a': 'span', 'b': 'span', 'x': 9, 'y': 9, 'rects': [],
+                                                      'excepted_by': []}]
+    found = findings(build_layout(marked, run_record()))
+    assert [(f['kind'], f['cells'], f['index']) for f in found] == [('text_overlap', ['figure'], 1)]
+
+
 def test_a_state_that_did_not_complete_is_the_run_checks_not_a_layout_gap():
     crashed = deepcopy(states())
     crashed[1].update(outcome='crashed', observed=None)
@@ -211,7 +220,7 @@ def test_the_owners_presentation_values_are_unset_and_placement_fails_nothing_wh
     _cell(recorded, 0, 'figure')['placement'].update(narrower_by=480, off_center=-230)
     assert findings(recorded) == []
     rows = layout_record.placements(recorded)
-    assert {'state': 'locked#0', 'cell': 'figure', 'box_width': 508, 'content_width': 308, 'narrower_by': 480,
+    assert {'state': 'locked#0', 'cell': 'figure', 'index': 1, 'box_width': 508, 'content_width': 308, 'narrower_by': 480,
             'off_center': -230, 'prose_only': False} in rows
     recorded['presentation'] = {'narrow_output_px': None, 'off_center_px': 200}
     assert [(f['kind'], f['state']) for f in findings(recorded)] == [('off_center', 'locked#0')]

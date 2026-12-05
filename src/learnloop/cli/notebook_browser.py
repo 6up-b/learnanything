@@ -140,10 +140,10 @@ async def measure_page(page: Any, probe: str, probe_args: Mapping[str, Any],
     facts = await page.evaluate(probe, {**args, "op": "page"})
     names = await page.evaluate(probe, {**args, "op": "cells"})
     cells = []
-    for name in names:
-        await page.evaluate(probe, {**args, "op": "scroll", "name": name})
+    for index, name in enumerate(names):
+        await page.evaluate(probe, {**args, "op": "scroll", "index": index, "name": name})
         settled = await quiet() and settled
-        cells.append(await page.evaluate(probe, {**args, "op": "measure", "name": name}))
+        cells.append(await page.evaluate(probe, {**args, "op": "measure", "index": index, "name": name}))
     return {"page": facts, "cells": cells, "settled": settled}
 
 

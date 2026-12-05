@@ -68,12 +68,13 @@ def broken_layout_notebook() -> str:
             + '\n\nif __name__ == "__main__":\n    app.run()\n')
 
 
-def static_page(cells: dict[str, str]) -> str:
+def static_page(cells: dict[str, str] | list[tuple[str, str]]) -> str:
     """A page shaped like marimo's app view for the probe alone: each cell a ``data-cell-name`` container holding an
-    ``output-area`` (its theme variables are the page's palette)."""
+    ``output-area`` (its theme variables are the page's palette). Pairs allow repeated names, as marimo's do."""
 
+    pairs = cells.items() if isinstance(cells, dict) else cells
     body = ''.join(f'<div class="marimo-cell" data-cell-name="{name}"><div class="output-area">{html}</div></div>'
-                   for name, html in cells.items())
+                   for name, html in pairs)
     return ('<!doctype html><html><head><meta charset="utf-8"><style>'
             ':root { --background: #f7f5f0; --foreground: #1f1e1c; --border: #e3e0d8; }'
             'html, body { margin: 0; background: var(--background); color: var(--foreground); '

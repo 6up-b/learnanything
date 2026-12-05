@@ -94,6 +94,18 @@ def test_a_registered_exception_holds_in_the_page(fixture_record):
         assert (cell, check, (exception,)) in covered
 
 
+def test_cells_with_the_same_name_are_measured_each_in_its_place(browser_workdir):
+    # Every anonymous marimo cell is named "_": only the second of these is broken.
+    cells = [('_', HTML_CELLS['clean_html']), ('_', HTML_CELLS['overlap_break']), ('_', HTML_CELLS['clean_html'])]
+    observed = measure(browser_workdir, cells)
+    run_record = {'activity_sha256': sha256(SOURCE).hexdigest(), 'notebook_pins': PINS,
+                  'cells': [{'name': '_'}] * 3}
+    recorded = build_layout([{'state': 'locked', 'pass_index': 0, 'outcome': 'completed', 'observed': observed}],
+                            run_record)
+    assert [(f['check'], f['index']) for f in layout_findings(recorded, artifact=SOURCE, pins=PINS)] == [
+        ('layout.overlap', 1)]
+
+
 def test_the_page_records_no_text_only_boxes(fixture_record):
     import json
 

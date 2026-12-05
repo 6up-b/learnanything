@@ -86,7 +86,9 @@ def build_layout(states: Sequence[dict[str, Any]], run_record: dict[str, Any]) -
                                'measured': isinstance(observed, dict) and 'cells' in observed,
                                'error': observed.get('error') if isinstance(observed, dict) else None}
         if row['measured']:
-            page_cells = [cell.get('cell') for cell in observed['cells']]
+            # marimo's page marks a cell that defines one reusable function or class with a "*" round its name, and
+            # marimo's own lookups compare names with it stripped.
+            page_cells = [str(cell.get('cell')).strip('*') for cell in observed['cells']]
             row.update(page=observed.get('page') or {}, settled=bool(observed.get('settled')),
                        refused_origins=list(observed.get('refused_origins') or ()),
                        console_errors=int(observed.get('console_errors') or 0), page_cells=page_cells,
@@ -156,7 +158,8 @@ def _per_candidate(kind: str, list_name: str, check: str, message: Callable[[dic
                     findings.append(_finding(kind, f"Cell {cell['cell']} in the {_label(s)} state: "
                                              + '; '.join(message(cell, c) for c in kept[:3])
                                              + (f' (and {len(kept) - 3} more)' if len(kept) > 3 else '') + '.',
-                                             cells=[cell['cell']], state=_label(s), candidates=kept))
+                                             cells=[cell['cell']], index=cell['index'], state=_label(s),
+                                             candidates=kept))
         return findings
     return run
 
@@ -175,8 +178,8 @@ check_overflow = _per_candidate(
     'content_overflow', 'overflow', 'overflow',
     lambda cell, c: f"{c['el']} holds {c['scroll'][0]} x {c['scroll'][1]} px of content in a "
                     f"{c['client'][0]} x {c['client'][1]} px box")
-check_overflow.__doc__ = ('No cell or output area is wider or taller than its content box allows, and no box that '
-                          'clips its overflow has more content than it shows (scrollWidth > clientWidth).')
+check_overflow.__doc__ = ('No output area shows text or painted boxes past its edges, and no box inside it that '
+                          'clips its overflow holds more than it shows (scrollWidth > clientWidth).')
 
 check_svg_text = _per_candidate(
     'svg_text_outside', 'svg_text', 'svg_text',
@@ -203,8 +206,8 @@ def check_palette(record: dict[str, Any], context: dict[str, Any]) -> list[Findi
                 findings.append(_finding('off_palette', f"Cell {cell['cell']} in the {_label(s)} state paints "
                                          + '; '.join(f"rgb({c['colour']}) on {c['elements']} box(es), first "
                                                      f"{c['first']}" for c in off[:3])
-                                         + ', not a colour of the page.', cells=[cell['cell']], state=_label(s),
-                                         candidates=off))
+                                         + ', not a colour of the page.', cells=[cell['cell']],
+                                         index=cell['index'], state=_label(s), candidates=off))
     return findings
 
 
@@ -217,7 +220,7 @@ def placements(record: dict[str, Any]) -> list[dict[str, Any]]:
             p = cell.get('placement') or {}
             if not cell.get('found') or p.get('empty', True):
                 continue
-            rows.append({'state': _label(s), 'cell': cell['cell'], 'box_width': p['box'][2],
+            rows.append({'state': _label(s), 'cell': cell['cell'], 'index': cell['index'], 'box_width': p['box'][2],
                          'content_width': p['content'][2], 'narrower_by': p['narrower_by'],
                          'off_center': p['off_center'], 'prose_only': bool(p.get('prose_only'))})
     return rows
@@ -234,11 +237,11 @@ def check_placement(record: dict[str, Any], context: dict[str, Any]) -> list[Fin
         if narrow is not None and row['narrower_by'] >= narrow:
             findings.append(_finding('narrow_output', f"Cell {row['cell']} in the {row['state']} state: its output is "
                                      f"{row['narrower_by']:g} px narrower than the cell.", cells=[row['cell']],
-                                     state=row['state']))
+                                     index=row['index'], state=row['state']))
         if off is not None and abs(row['off_center']) >= off:
             findings.append(_finding('off_center', f"Cell {row['cell']} in the {row['state']} state: its output sits "
                                      f"{row['off_center']:g} px off the cell's centre.", cells=[row['cell']],
-                                     state=row['state']))
+                                     index=row['index'], state=row['state']))
     return findings
 
 

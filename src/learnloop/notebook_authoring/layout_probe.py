@@ -5,7 +5,7 @@ scrolls and runs :data:`PROBE` with an ``op``:
 
 * ``cells``: the names of the page's cells, in page order (marimo's app view marks each cell's container with
   ``data-cell-name``, checked on the pinned marimo by ``tests/test_notebook_layout_browser.py``);
-* ``scroll``: scroll one cell into view (marimo renders lazily inside its own scroll container, so a cell is measured
+* ``scroll``: scroll one cell (``index``, ``name``) into view (marimo renders lazily inside its own scroll container, so a cell is measured
   only once it has been on screen);
 * ``measure``: one cell's facts, below;
 * ``page``: the page's own facts (viewport, the palette).
@@ -74,10 +74,15 @@ PROBE = r"""
   const op = args.op;
   const TOL = args.tolerance || 0;
   const cellsOf = () => [...document.querySelectorAll('[data-cell-name]')];
+  // By position: names repeat (every anonymous cell is "_"); the name only confirms the page did not change.
+  const cellAt = (index, name) => {
+    const cell = cellsOf()[index];
+    return cell && cell.getAttribute('data-cell-name') === name ? cell : null;
+  };
 
   if (op === 'cells') return cellsOf().map(c => c.getAttribute('data-cell-name'));
   if (op === 'scroll') {
-    const cell = cellsOf().find(c => c.getAttribute('data-cell-name') === args.name);
+    const cell = cellAt(args.index, args.name);
     if (cell) cell.scrollIntoView({block: 'start', inline: 'nearest'});
     return !!cell;
   }
@@ -205,7 +210,7 @@ PROBE = r"""
   const past = (r, g) => ({x: Math.max(0, g.left - r.left, r.right - g.right),
                            y: Math.max(0, g.top - r.top, r.bottom - g.bottom)});
 
-  const cell = cellsOf().find(c => c.getAttribute('data-cell-name') === args.name);
+  const cell = cellAt(args.index, args.name);
   if (!cell) return {cell: args.name, found: false};
   const output = cell.querySelector('.output-area') || cell;
   const limit = args.limit || 20;
