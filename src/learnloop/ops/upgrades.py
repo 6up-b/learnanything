@@ -34,6 +34,7 @@ from learnloop import activation_journal
 from learnloop.algorithm_versions import (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
+    OWN_DISCLOSURE_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
@@ -394,6 +395,10 @@ UPGRADES: tuple[Link, ...] = (
     # A new exam reservation ties on no difficulty stratum: only reservations made after the upgrade differ, and a
     # reservation is a raw row, never replayed; recorded reservations keep their stratum as written.
     Link(EXAM_STRATA_RETIRED_ALGORITHM_VERSION, idempotent_projection),
+    # An answer's own key display is no exposure of it: the intervention outcomes, a replayed projection, move for
+    # past answers, and the whole-vault rebuild is the one existing activation that re-derives them (the projection
+    # activation does not run their replayer). Coldness receipts are raw receipts: those written before keep v4.
+    Link(OWN_DISCLOSURE_ALGORITHM_VERSION, whole_vault_rebuild),
 )
 
 

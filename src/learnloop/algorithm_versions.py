@@ -1127,6 +1127,12 @@ AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION = "mvp-0.83"
 # written; nothing stored is rewritten or re-derived. One constant: renumbering the tag is this line. The successor of
 # mvp-0.83.
 EXAM_STRATA_RETIRED_ALGORITHM_VERSION = "mvp-0.84"
+# A cold answer's own key display is no exposure of it (docs/reviews/algorithm-mvp-0.85.md): the coldness receipt (its
+# administration and final stages, receipt v5) and the intervention outcomes leave out the disclosure rows attributable
+# to the answer (or to the serving draft) by its exact retry key and trace, as submit always did. Receipts recorded
+# before keep v4 as written; the outcomes are re-derived by a whole-vault rebuild. One constant: renumbering the tag
+# is this line. The successor of mvp-0.84.
+OWN_DISCLOSURE_ALGORITHM_VERSION = "mvp-0.85"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1210,6 +1216,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
+    OWN_DISCLOSURE_ALGORITHM_VERSION,
 )
 
 
@@ -1420,6 +1427,16 @@ def exam_strata_retired(algorithm_version: str | None) -> bool:
     retirement's tag); below it the predecessor's stratified reservation exactly. Takes the vault's tag."""
 
     return algorithm_version in EXAM_STRATA_RETIRED_VERSIONS
+
+
+OWN_DISCLOSURE_VERSIONS: frozenset[str] = successors_from(OWN_DISCLOSURE_ALGORITHM_VERSION)
+
+
+def own_disclosure_exempt(algorithm_version: str | None) -> bool:
+    """The coldness receipt and the intervention outcomes leave out an answer's own disclosure, by its exact retry key
+    and trace (the own-disclosure tag); below it, the predecessor's readings exactly. Takes the vault's tag."""
+
+    return algorithm_version in OWN_DISCLOSURE_VERSIONS
 
 
 # Versions where surprise is scored from AD's forecast probability directly and a delayed check's tie draw is seeded

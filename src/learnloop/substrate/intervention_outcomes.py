@@ -44,7 +44,8 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores.source_service import interventions, replace_outcomes
 from learnloop.held_grades import held_for_review_attempts
 from learnloop.outcome_contract import GRADE_HELD_FOR_REVIEW, HELD_ROW_KEY
-from learnloop.serve_eligibility import answer_shown
+from learnloop.algorithm_versions import own_disclosure_exempt
+from learnloop.serve_eligibility import answer_shown, is_attributable
 from learnloop.vault.models import LoadedVault
 
 #: v4 (the merge onto main): a held grade is no outcome (held-grade-evidence).
@@ -74,8 +75,8 @@ def _parse(value: str) -> datetime:
 def _attempts(connection: Any) -> list[dict[str, Any]]:
     rows = connection.execute(
         "SELECT id, practice_item_id, learning_object_id, created_at, session_id, correctness, rubric_score, "
-        "error_type, attempt_type, hints_used, primed, latency_seconds, declared_dont_know, evidence_facets_json "
-        "FROM practice_attempts ORDER BY created_at, id").fetchall()
+        "error_type, attempt_type, hints_used, primed, latency_seconds, declared_dont_know, evidence_facets_json, "
+        "submission_id, learner_answer_md FROM practice_attempts ORDER BY created_at, id").fetchall()
     # THE held predicate (held-grade-evidence): a held grade's score is the
     # grader's provisional one, never read as an outcome below.
     held = held_for_review_attempts(connection)
@@ -121,7 +122,8 @@ def exposure_evidence(connection: Any, *, cutoff: datetime | None = None) -> dic
     evidence: dict[str, Any] = {"reveals": [], "source_exposures": [], "coldness_failures": {}}
     if _table(connection, "reveal_events"):
         evidence["reveals"] = standing(connection.execute(
-            "SELECT id, practice_item_id, learning_object_id, created_at FROM reveal_events ORDER BY created_at, id"))
+            "SELECT id, practice_item_id, learning_object_id, created_at, source_kind, basis FROM reveal_events "
+            "ORDER BY created_at, id"))
     if _table(connection, "source_exposure_events"):
         evidence["source_exposures"] = standing(connection.execute(
             "SELECT id, extraction_id, span_id, entity_type, entity_id, created_at FROM source_exposure_events "
@@ -169,8 +171,12 @@ def _passes_intervention_coldness_checks(
 
     item_id = str(attempt.get("practice_item_id") or "")
     lo_id = attempt.get("learning_object_id")
+    # The answer's own key display, shown after its trace was frozen, is no exposure of it (the own-disclosure tag).
+    own = ((attempt.get("submission_id"), attempt.get("learner_answer_md"))
+           if own_disclosure_exempt(vault.config.algorithms.algorithm_version) else (None, None))
     revealed = answer_shown(evidence.get("reveals") or (), practice_item_id=item_id, learning_object_id=lo_id or None,
-                            rule=lambda row: inside(row["created_at"])).any_shown
+                            rule=lambda row: inside(row["created_at"]) and not is_attributable(
+                                row, practice_item_id=item_id, submission_id=own[0], learner_answer_md=own[1])).any_shown
     spans = {str(key) for key in (intervention.get("assets") or {}).get("span_keys") or ()}
     item = vault.practice_items.get(item_id)
     canonical = getattr(item, "canonical_exercise", None) if item is not None else None

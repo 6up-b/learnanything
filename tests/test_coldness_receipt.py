@@ -27,6 +27,7 @@ from learnloop.attempts.attempts import (
 from learnloop.diagnosis.causal_cold_verification import record_cold_verification_from_task
 from learnloop.attempts.coldness_receipt import (
     COLDNESS_RECEIPT_VERSION,
+    OWN_DISCLOSURE_RECEIPT_VERSION,
     TELEMETRY_COVERAGE_VERSION,
     evaluate_final_coldness,
     record_administration_snapshot,
@@ -264,7 +265,8 @@ def test_happy_path_snapshot_verification_and_final_receipt(tmp_path):
 
     final = repository.coldness_receipt_for_task_stage(str(task["id"]), "final")
     assert final is not None
-    assert final["receipt_version"] == COLDNESS_RECEIPT_VERSION
+    # The basic vault is at the head, where a receipt reads the own-disclosure rule (v5; v4 below the tag).
+    assert final["receipt_version"] == OWN_DISCLOSURE_RECEIPT_VERSION
     assert final["cold_attempt_id"] == cold.attempt_id
     assert final["cold_verification_id"] == receipt["id"]
     assert final["source_attempt_id"] == primed.attempt_id

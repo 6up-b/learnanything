@@ -126,12 +126,23 @@ from typing import Any, Mapping
 
 from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.db.repositories import Repository
-from learnloop.serve_eligibility import read_answer_shown
+from learnloop.algorithm_versions import own_disclosure_exempt
+from learnloop.serve_eligibility import ServingDraft, attempt_submission, draft_on, is_attributable, read_answer_shown
 from learnloop.vault.models import LoadedVault
 
 logger = logging.getLogger(__name__)
 
 COLDNESS_RECEIPT_VERSION = "coldness_receipt_v4"
+#: From the own-disclosure tag (``algorithm_versions.own_disclosure_exempt``): the scan leaves out the cold answer's own
+#: key display (by its exact retry key and trace), or the serving draft's at the administration. v4 rows stay as written.
+OWN_DISCLOSURE_RECEIPT_VERSION = "coldness_receipt_v5"
+
+
+def receipt_version(vault: LoadedVault | None) -> str:
+    """The version a receipt written now for ``vault`` carries."""
+
+    tag = vault.config.algorithms.algorithm_version if vault is not None else None
+    return OWN_DISCLOSURE_RECEIPT_VERSION if own_disclosure_exempt(tag) else COLDNESS_RECEIPT_VERSION
 TELEMETRY_COVERAGE_VERSION = "coldness_telemetry_v4"
 
 #: The repair and certification producers share one schema; lane remains open
@@ -412,8 +423,10 @@ def _scan_exposures(
     additional_relevant_los: set[str] | None = None,
     additional_relevant_facets: set[str] | None = None,
     additional_relevant_case_refs: set[str] | None = None,
+    own: tuple[str | None, str | None] = (None, None),
 ) -> dict[str, Any]:
-    """Typed intervening-exposure scan over the enumerated ledgers.
+    """Typed intervening-exposure scan over the enumerated ledgers. ``own``: the cold answer's (or the serving
+    draft's) retry key and trace, whose own disclosure is no exposure of it (``serve_eligibility.is_attributable``).
 
     Event types: ``hard`` (the cold item's own answer reveal or a same
     surface-group administration), ``retrieval`` (an attempt on overlapping
@@ -706,6 +719,8 @@ def _scan_exposures(
             learning_object_id=cold_learning_object_id,
             since=interval_start,
             until=interval_end,
+            rule=lambda row: not is_attributable(row, practice_item_id=cold_item_id or "", submission_id=own[0],
+                                                 learner_answer_md=own[1]),
         ).rows:
             reveal_item_id = str(reveal.get("practice_item_id") or "")
             reveal_item = vault.practice_items.get(reveal_item_id)
@@ -1634,6 +1649,7 @@ def _evaluate(
     cold_attempt_id: str | None,
     open_at: str | None,
     now_iso: str,
+    draft: ServingDraft | None = None,
 ) -> ColdnessEvaluation:
     context = task.get("context")
     context = context if isinstance(context, Mapping) else {}
@@ -1679,6 +1695,12 @@ def _evaluate(
         for value in (source_attempt_id, cold_attempt_id)
         if value
     }
+    # The answer's own key display, shown after its trace was frozen, is no exposure of it (the own-disclosure tag):
+    # the committed answer's identity at the final stage, the serving draft's at the administration.
+    own: tuple[str | None, str | None] = (None, None)
+    if own_disclosure_exempt(vault.config.algorithms.algorithm_version):
+        own = (attempt_submission(repository, cold_attempt_id, cold_item_id) if cold_attempt_id
+               else draft_on(draft, cold_item_id or ""))
 
     scan: dict[str, Any] | None = None
     if interval_start and interval_end and interval_start < interval_end:
@@ -1716,6 +1738,7 @@ def _evaluate(
             }
             if lane == LANE_CERTIFICATION_COLD_PROBE
             else None,
+            own=own,
         )
 
     dimensions: dict[str, Any] = {}
@@ -1902,8 +1925,9 @@ def record_administration_snapshot(
     *,
     task: Mapping[str, Any],
     clock: Clock | None = None,
+    draft: ServingDraft | None = None,
 ) -> dict[str, Any] | None:
-    """Stage 1: the serving-time snapshot, idempotent per follow-up task.
+    """Stage 1: the serving-time snapshot, idempotent per follow-up task. ``draft``: the serving session's.
 
     Called when the practice-item detail is served for an item carrying an
     active repair or certification cold task. The snapshot's ``created_at`` is the
@@ -1931,6 +1955,7 @@ def record_administration_snapshot(
             cold_attempt_id=None,
             open_at=now_iso,
             now_iso=now_iso,
+            draft=draft,
         )
     except Exception as exc:
         logger.warning(
@@ -1969,7 +1994,7 @@ def record_administration_snapshot(
         dimensions=evaluation.dimensions,
         derived=derived,
         telemetry_coverage=evaluation.telemetry_coverage,
-        receipt_version=COLDNESS_RECEIPT_VERSION,
+        receipt_version=receipt_version(vault),
         clock=clock,
     )
 
@@ -1980,13 +2005,14 @@ def record_certification_administration_snapshot(
     *,
     task: Mapping[str, Any],
     clock: Clock | None = None,
+    draft: ServingDraft | None = None,
 ) -> dict[str, Any] | None:
     """Named certification-lane adapter for callers that require lane clarity."""
 
     if str(task.get("kind") or "") != "certification_cold_probe":
         return None
     return record_administration_snapshot(
-        vault, repository, task=task, clock=clock
+        vault, repository, task=task, clock=clock, draft=draft
     )
 
 
@@ -2000,11 +2026,13 @@ def record_final_receipt(
     cold_verification_id: str | None = None,
     lane: str = LANE_REPAIR_COLD_RETRY,
     clock: Clock | None = None,
+    vault: LoadedVault | None = None,
 ) -> dict[str, Any] | None:
     """Stage 2: the terminal receipt — measured verifications AND refusals.
 
     Idempotent per (task, stage) through the migration-149 unique slot;
     replaying the same terminal event returns the row that holds it.
+    ``vault``: the one the evaluation was made for (its tag names the version).
     """
 
     task_id = str(task.get("id") or "") or None
@@ -2046,7 +2074,7 @@ def record_final_receipt(
         dimensions=evaluation.dimensions,
         derived=derived,
         telemetry_coverage=evaluation.telemetry_coverage,
-        receipt_version=COLDNESS_RECEIPT_VERSION,
+        receipt_version=receipt_version(vault),
         clock=clock,
     )
 
@@ -2129,6 +2157,7 @@ def record_schedule_refusal_receipt(
 
 __all__ = [
     "COLDNESS_RECEIPT_VERSION",
+    "OWN_DISCLOSURE_RECEIPT_VERSION",
     "TELEMETRY_COVERAGE_VERSION",
     "LANE_REPAIR_COLD_RETRY",
     "LANE_CERTIFICATION_COLD_PROBE",

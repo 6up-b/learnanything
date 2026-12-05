@@ -330,12 +330,13 @@ def answered_presentation(item: PracticeItem, contract: Mapping[str, Any] | None
 
 @pinned_repository_call
 def practice_item_detail(
-    vault: LoadedVault, repository: Repository, practice_item_id: str, *, administer: bool = False
+    vault: LoadedVault, repository: Repository, practice_item_id: str, *, administer: bool = False, draft: Any = None
 ) -> dict[str, Any]:
     """An item's detail. ``administer``: this is a real serve (a session serve,
     behind the cold-check guard), and opens the cold administration of an
     active cold task (UX Phase 4 round 6). A read (feedback, the inspector, a
-    sibling or primed-item preview) never opens one or writes its receipt."""
+    sibling or primed-item preview) never opens one or writes its receipt.
+    ``draft``: the serving session's (``reveal_ledger.serving_draft``), read by the administration's receipt."""
 
     item = _require_item(vault, practice_item_id)
     learning_object = vault.learning_object_for_item(item)
@@ -367,7 +368,7 @@ def practice_item_detail(
             )
 
             record_administration_snapshot(
-                vault, repository, task=active_cold_retry
+                vault, repository, task=active_cold_retry, draft=draft
             )
         except Exception:  # pragma: no cover - serve must not fail on receipts
             import logging
@@ -387,7 +388,7 @@ def practice_item_detail(
             )
 
             record_certification_administration_snapshot(
-                vault, repository, task=active_certification_probe
+                vault, repository, task=active_certification_probe, draft=draft
             )
         except Exception:  # pragma: no cover - serve must not fail on receipts
             import logging

@@ -189,7 +189,7 @@ def record_cold_verification_from_task(
                 outcome=outcome,
                 cold_attempt_id=cold_attempt_id,
                 cold_verification_id=cold_verification_id,
-                clock=clock,
+                clock=clock, vault=vault,
             )
         except Exception:  # pragma: no cover - receipts must not fail an attempt
             logging.getLogger(__name__).warning(
@@ -423,7 +423,7 @@ def sweep_expired_cold_retries(
                         clock=clock,
                     ),
                     outcome=outcome,
-                    clock=clock,
+                    clock=clock, vault=vault,
                 )
             except Exception:  # pragma: no cover - receipts must not fail sweeps
                 logging.getLogger(__name__).warning(

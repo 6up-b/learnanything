@@ -1455,7 +1455,7 @@ def _record_probe_outcome(
             outcome=verdict,
             cold_attempt_id=attempt_id,
             lane=LANE_CERTIFICATION_COLD_PROBE,
-            clock=clock,
+            clock=clock, vault=vault,
         )
     except Exception:  # pragma: no cover - receipt cannot erase ground truth
         logger.warning(

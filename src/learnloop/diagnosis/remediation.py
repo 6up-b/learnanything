@@ -1468,7 +1468,7 @@ def withdraw_cold_measurement(
                             vault, repository, task=task, cold_attempt_id=None, clock=clock
                         ),
                         outcome=WITHDRAWN_COLD_RETRY_OUTCOME,
-                        clock=clock,
+                        clock=clock, vault=vault,
                     )
                 except Exception:  # pragma: no cover - receipts must not fail a serve
                     logging.getLogger(__name__).warning(

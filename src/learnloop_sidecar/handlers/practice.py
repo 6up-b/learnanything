@@ -397,7 +397,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
     # above; a read without a session (feedback, the inspector) never does
     # (round 6).
     detail = practice_item_detail(
-        vault, repository, params.practice_item_id, administer=params.session_id is not None
+        vault, repository, params.practice_item_id, administer=params.session_id is not None, draft=draft
     )
     if params.session_id is not None:
         # Slice 1 E7: a session serve is the decision the lag rate counts.

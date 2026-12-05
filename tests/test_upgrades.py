@@ -28,6 +28,7 @@ from learnloop.activation_journal import InterruptedActivation, journal_path
 from learnloop.algorithm_versions import (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
+    OWN_DISCLOSURE_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
@@ -112,6 +113,7 @@ EXPECTED_ACTIVATIONS = {
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION: legacy_diagnosis_inputs_then_projection,
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION: whole_vault_rebuild,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION: idempotent_projection,
+    OWN_DISCLOSURE_ALGORITHM_VERSION: whole_vault_rebuild,
 }
 
 LINKS = pytest.mark.parametrize("link", UPGRADES, ids=lambda link: link.tag)
