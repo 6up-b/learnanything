@@ -44,7 +44,9 @@ from learnloop.content.authoring.practice_leakage import (
 
 #: Who the machine admission receipt says moved the candidate.
 MACHINE_REVIEWER = identity.MACHINE_REVIEWER
-#: The axes only the system writes on a generated item, always incidental to the question.
+#: The axes only the system writes on a generated item, always incidental to the question. ``difficulty`` is inert
+#: (no audit compares it since the label's retirement) but stays: the contract is stored on the item and hashed into
+#: the manipulation audit's content id, so dropping it would move both at a fixed input.
 SYSTEM_AXES: tuple[str, ...] = ("practice_mode", "surface_family", "measurement_targets", "trace_contract", "difficulty")
 OUTCOME_SCHEMA = "deterministic_criterion_features_v1"
 

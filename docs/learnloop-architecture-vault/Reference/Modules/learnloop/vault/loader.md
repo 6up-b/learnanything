@@ -596,6 +596,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
   - `test_kl_matches_production_observation_trace_and_prefix_forecasts`
   - `test_observation_kl_is_zero_for_repeats_and_positive_for_updates`
+- [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
+  - `test_an_unlabelled_pf_item_gets_the_panel_signal_a_marked_one_always_got`
+  - `test_items_without_a_rated_panel_or_with_another_source_keep_their_reason`
+  - `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_a_failed_decider_hands_every_dimension_to_the_llm`
   - `test_ad1_switches_restore_predecessor`
@@ -2076,6 +2080,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_render_never_calls_a_model_or_writes`
 - [tests/test_label_retirement_counts.py](../../../../../../tests/test_label_retirement_counts.py) — direct import
   - `test_the_counts_before_and_after_the_upgrade_and_their_comparison`
+- [tests/test_label_writers_stopped.py](../../../../../../tests/test_label_writers_stopped.py) — direct import
+  - `test_a_stored_proposal_carrying_a_label_applies_without_writing_one`
+  - `test_an_owners_edited_payload_keeps_the_label_it_sets_or_clears`
 - [tests/test_laddered_stems.py](../../../../../../tests/test_laddered_stems.py) — direct import
 - [tests/test_large_practice_flow.py](../../../../../../tests/test_large_practice_flow.py) — direct import
   - `test_many_open_text_practice_items_schedule_and_record_attempt`
@@ -2424,7 +2431,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_published_variant_of_a_textbook_exercise_keeps_its_own_verification`
   - `test_a_quote_check_without_its_span_support_verdict_is_never_verified`
   - `test_a_selection_whose_parent_contract_changed_is_never_published`
-  - `test_an_unparseable_parent_reference_gives_a_neutral_difficulty_basis`
+  - `test_an_unparseable_parent_reference_records_the_parents_zero_rate_and_no_label`
   - `test_an_unrelated_or_contradicted_quote_never_verifies_a_reference`
   - `test_an_unverified_candidate_cannot_be_published`
   - `test_declared_isomorph_without_a_passing_structure_check_is_never_published_as_isomorph`

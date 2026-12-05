@@ -209,8 +209,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_quote_check_without_its_span_support_verdict_is_never_verified`
   - `test_an_unrelated_or_contradicted_quote_never_verifies_a_reference`
   - `test_generator_path_writes_a_tested_program_and_publishes_cas_verified_draws`
-  - `test_panel_difficulty_is_a_logit_offset_from_the_parent`
   - `test_panel_disagreement_is_never_published_even_by_an_eager_judge`
+  - `test_the_proposer_contract_carries_no_self_labelled_difficulty`
 - [tests/test_pf_reports.py](../../../../../../../tests/test_pf_reports.py) — direct import
   - `test_each_scaling_tier_runs_its_own_program_writer_on_identical_inputs`
 - [tests/test_pf_sandbox.py](../../../../../../../tests/test_pf_sandbox.py) — direct import

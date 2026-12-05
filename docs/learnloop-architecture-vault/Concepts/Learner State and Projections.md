@@ -22,7 +22,7 @@ Learner state is a collection of projections with distinct authority, not one mu
 
 ## LO mastery calibration
 
-`learner.mastery` maintains a probability-space EKF over a per-learning-object latent. Item difficulty enters as the IRT observation parameter; coverage, reliability, and assistance govern observation weight. Under canonical versions the filter calibrates predicted performance only and grants no certification credit.
+`learner.mastery` maintains a probability-space EKF over a per-learning-object latent. From the difficulty label's retirement (mvp-0.71) the IRT observation has no item term: the model-estimated label (`PracticeItem.difficulty`, `LearningObject.difficulty_prior`) is read by no estimate, and since H6 no writer sets it; an item's predicted difficulty is adaptive difficulty's (a vault below that tag still maps the label to the item's `b`). Coverage, reliability, and assistance govern observation weight. Under canonical versions the filter calibrates predicted performance only and grants no certification credit.
 
 ## Canonical facet/capability state
 

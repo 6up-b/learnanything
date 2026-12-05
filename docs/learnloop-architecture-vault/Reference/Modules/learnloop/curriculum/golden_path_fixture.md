@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/golden_path_fixture.py](../../../../../../src/learnloop/curriculum/golden_path_fixture.py) |
-| Source lines | 414 |
+| Source lines | 412 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class GoldenPathFixture` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 152)
   - `content_hashes(self) -> dict[str, str]` (line 163; public) — The timestamp/id-independent content identity of the fixture (§12.8).
   - `as_dict(self) -> dict[str, Any]` (line 171; public)
-- `build_golden_path_fixture(root: Path, *, clock: Clock | None=None) -> GoldenPathFixture` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 329) — Deterministically build the P2 golden-path fixture vault and confirm the run.
+- `build_golden_path_fixture(root: Path, *, clock: Clock | None=None) -> GoldenPathFixture` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 327) — Deterministically build the P2 golden-path fixture vault and confirm the run.
 
 ### Module constants
 
@@ -82,9 +82,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_practice_item(item_id: str, prompt: str, *, now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 183)
-- `_seed_vault(root: Path, *, clock: Clock, now_iso: str) -> VaultPaths` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 219)
-- `_pin_algorithm_version(root: Path, version: str) -> None` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 315)
-- `_vault_item(vault: Any, item_id: str) -> Any` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 410)
+- `_seed_vault(root: Path, *, clock: Clock, now_iso: str) -> VaultPaths` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 218)
+- `_pin_algorithm_version(root: Path, version: str) -> None` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 313)
+- `_vault_item(vault: Any, item_id: str) -> Any` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 408)
 
 ## Who imports or calls it
 

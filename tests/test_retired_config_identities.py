@@ -311,6 +311,11 @@ def _pre_arc_c_shape(dump: dict) -> dict:
         "show_me_enabled", "sketch_enabled", "checked_labels_enabled")})
     # The probe ranking's family multiplier, retired at mvp-0.77 (G2-R33), at its default.
     shaped["probe"]["block"]["family_redundancy_penalty"] = 0.6
+    # The difficulty label's config, read by nothing since mvp-0.83/0.84 and retired at H6, at its defaults (the
+    # practice generation section lost its last field and goes whole).
+    shaped["adaptive_difficulty"]["priors"] = "ad_priors_v1"
+    shaped["practice_generation"] = {"practice_success_band": [0.7, 0.85], "probe_success_band": [0.45, 0.55],
+                                     "difficulty_floor": 0.15, "min_band_width": 0.1}
     return shaped
 
 
@@ -661,3 +666,30 @@ def test_the_lesson_suggestions_section_still_refuses_an_unknown_key_but_loads_i
     path.write_text("[router.lesson_suggestions]\nenabled = false\nin_objective = false\n", encoding="utf-8")
     loaded = load_config(path, load_environment=False)
     assert loaded.router.lesson_suggestions.model_dump() == {"ceiling_per_day": 3}
+
+
+def test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_dump_shows_it(tmp_path):
+    """``adaptive_difficulty.priors`` and ``[practice_generation]`` are read by nothing since the label's retirement.
+    A vault that still sets them loads, no model carries them, and an identity dump shows what the vault set (a
+    tuple band as the list its JSON dump was), else the defaults."""
+
+    from learnloop.config.retired import identity_dump
+
+    path = tmp_path / "learnloop.toml"
+    path.write_text('[adaptive_difficulty]\npriors = "ad_priors_v1"\n\n[practice_generation]\n'
+                    "practice_success_band = [0.6, 0.8]\ndifficulty_floor = 0.2\n", encoding="utf-8")
+    loaded = load_config(path, load_environment=False)
+    assert "priors" not in type(loaded.adaptive_difficulty).model_fields
+    assert "practice_generation" not in type(loaded).model_fields
+    # The ordinary dump (``learnloop config effective``) shows neither, not even as a raw extra table.
+    plain = loaded.model_dump(mode="json", exclude_none=True)
+    assert "practice_generation" not in plain and "priors" not in plain["adaptive_difficulty"]
+    assert loaded.model_extra is None or "practice_generation" not in loaded.model_extra
+    dump = identity_dump(loaded)
+    assert dump["adaptive_difficulty"]["priors"] == "ad_priors_v1"
+    assert dump["practice_generation"] == {"practice_success_band": [0.6, 0.8], "probe_success_band": [0.45, 0.55],
+                                           "difficulty_floor": 0.2, "min_band_width": 0.1}
+    default = identity_dump(LearnLoopConfig())
+    assert default["practice_generation"] == {"practice_success_band": [0.7, 0.85],
+                                              "probe_success_band": [0.45, 0.55], "difficulty_floor": 0.15,
+                                              "min_band_width": 0.1}

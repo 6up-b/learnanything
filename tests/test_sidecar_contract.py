@@ -2576,11 +2576,11 @@ def test_sidecar_get_facet_mastery_shape_on_fixture_vault(tmp_path):
             assert 0.0 <= lo["facetMastery"] <= 1.0
             seen_los.add(lo["id"])
         for item in facet["practiceItems"]:
-            assert set(item) == {"id", "title", "learningObjectId", "weight", "difficulty", "isProbe", "queued"}
+            # The difficulty label left the DTO (H6).
+            assert set(item) == {"id", "title", "learningObjectId", "weight", "isProbe", "queued"}
             assert item["id"] in loaded.practice_items
             assert len(item["title"]) <= 80
             assert item["weight"] is None or isinstance(item["weight"], (int, float))
-            assert item["difficulty"] is None or 0.0 <= item["difficulty"] <= 1.0
             assert isinstance(item["isProbe"], bool)
             assert isinstance(item["queued"], bool)
             if item["isProbe"]:
@@ -2637,7 +2637,6 @@ def test_sidecar_get_knowledge_map_shape_on_fixture_vault(tmp_path):
             "isProbe",
             "queued",
             "assumed",
-            "difficulty",
             "facets",
             "neighbors",
             "neighborBasis",
@@ -2647,7 +2646,6 @@ def test_sidecar_get_knowledge_map_shape_on_fixture_vault(tmp_path):
         assert -1.0 <= point["y"] <= 1.0
         assert point["mastery"] is None or 0.0 <= point["mastery"] <= 1.0
         assert point["predictedCorrect"] is None or 0.0 <= point["predictedCorrect"] <= 1.0
-        assert point["difficulty"] is None or 0.0 <= point["difficulty"] <= 1.0
         assert isinstance(point["isProbe"], bool)
         assert isinstance(point["queued"], bool)
         item = loaded.practice_items[point["id"]]

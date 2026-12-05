@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py) |
-| Source lines | 572 |
+| Source lines | 570 |
 | Owning package | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,12 +62,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `published_item_id(candidate_id: str) -> str` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 114)
 - `variant_method_verdict(connection: Any, row: Mapping[str, Any], parent: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 118) — The one-time publication judgment recorded for this candidate's stem against the parent's required method (``consistent`` / ``contradicts``), or None (the parent requires none, or nothing is recorded yet).
 - `build_item_payload(vault: LoadedVault, parent: PracticeItem, row: dict[str, Any], *, item_id: str, now_iso: str, method_verdict: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 132) — The published item's payload, copied from the parent's contract.
-- `judged_inputs(vault: LoadedVault, parent: PracticeItem, family: ActivityFamily) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 231) — The parent/family revisions and effective rubric a family run is judged against.
-- `stale_inputs(vault: LoadedVault, row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 253) — The judged inputs that no longer hold (empty when the selection is current).
-- `class StaleSelection(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 269) — The selection was judged against a parent or family that has since changed.
-- `publish_candidate(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None=None) -> tuple[LoadedVault, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 273) — Publish one selected, verified candidate; idempotent after a crash.
-- `judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], method_judge: Any, *, owner: tuple[str, str], clock: Clock | None=None, strict: bool=False) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 479) — The one-time publication judgment of a variant's stem (redesign 2026-10-14): does it prohibit or contradict the parent's required method?
-- `publish_selected(vault: LoadedVault, repository: Repository, candidate_ids: list[str], *, clock: Clock | None=None, method_judge: Any=None, judge_owner: tuple[str, str]=PUBLISH_JUDGE_OWNER) -> tuple[LoadedVault, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 526) — Publish in order while today's cap allows; the rest stay ``selected``.
+- `judged_inputs(vault: LoadedVault, parent: PracticeItem, family: ActivityFamily) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 229) — The parent/family revisions and effective rubric a family run is judged against.
+- `stale_inputs(vault: LoadedVault, row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 251) — The judged inputs that no longer hold (empty when the selection is current).
+- `class StaleSelection(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 267) — The selection was judged against a parent or family that has since changed.
+- `publish_candidate(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None=None) -> tuple[LoadedVault, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 271) — Publish one selected, verified candidate; idempotent after a crash.
+- `judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], method_judge: Any, *, owner: tuple[str, str], clock: Clock | None=None, strict: bool=False) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 477) — The one-time publication judgment of a variant's stem (redesign 2026-10-14): does it prohibit or contradict the parent's required method?
+- `publish_selected(vault: LoadedVault, repository: Repository, candidate_ids: list[str], *, clock: Clock | None=None, method_judge: Any=None, judge_owner: tuple[str, str]=PUBLISH_JUDGE_OWNER) -> tuple[LoadedVault, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 524) — Publish in order while today's cap allows; the rest stay ``selected``.
 
 ### Module constants
 
@@ -106,13 +106,13 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_contract_view(vault: LoadedVault, parent: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 218) — What the judges compared against and what publication copies from the parent.
-- `_publish_locked(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None) -> tuple[LoadedVault, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 289)
-- `_record_variant_key_check(connection: Any, item: PracticeItem, row: Mapping[str, Any], *, now_iso: str, decision_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 384) — A published variant of a textbook exercise records PF's verification of it as a reference-key check bound to its own content (idempotent).
-- `_refuse_stale(repository: Repository, row: Mapping[str, Any], changed: list[str], now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 417) — Ledger the refusal and retire the selection from the backlog (regenerate to retry).
-- `_refuse_contradiction(repository: Repository, row: Mapping[str, Any], reason: str, now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 434) — Ledger the refusal and reject the candidate (re-review F10; regenerate to retry).
-- `_check_ledger(row: dict[str, Any], verdicts: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 451) — Publication reads the authoritative verdicts (§5.8), never workflow JSON.
-- `_initialize_scheduling(repository: Repository, item: PracticeItem, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 470) — Fresh scheduling state, as the next state sync would derive it, only when absent.
+- `_contract_view(vault: LoadedVault, parent: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 216) — What the judges compared against and what publication copies from the parent.
+- `_publish_locked(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None) -> tuple[LoadedVault, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 287)
+- `_record_variant_key_check(connection: Any, item: PracticeItem, row: Mapping[str, Any], *, now_iso: str, decision_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 382) — A published variant of a textbook exercise records PF's verification of it as a reference-key check bound to its own content (idempotent).
+- `_refuse_stale(repository: Repository, row: Mapping[str, Any], changed: list[str], now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 415) — Ledger the refusal and retire the selection from the backlog (regenerate to retry).
+- `_refuse_contradiction(repository: Repository, row: Mapping[str, Any], reason: str, now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 432) — Ledger the refusal and reject the candidate (re-review F10; regenerate to retry).
+- `_check_ledger(row: dict[str, Any], verdicts: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 449) — Publication reads the authoritative verdicts (§5.8), never workflow JSON.
+- `_initialize_scheduling(repository: Repository, item: PracticeItem, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 468) — Fresh scheduling state, as the next state sync would derive it, only when absent.
 
 ## Who imports or calls it
 

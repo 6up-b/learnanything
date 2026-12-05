@@ -456,7 +456,6 @@ class PracticeScreen(Screen):
         return Content.assemble(*items)
 
     def _mastery_content(self) -> Content:
-        difficulty = self._difficulty()
         mean, sd = self._mastery_mean_sd()
         facets = self.practice_item.evidence_facets or []
         if facets:
@@ -464,10 +463,7 @@ class PracticeScreen(Screen):
         else:
             facets_part = ("—", "$text-disabled")
         return Content.assemble(
-            ("difficulty  ", "$text-disabled"),
-            block_bar(difficulty, 6, "$primary"),
-            (f" {difficulty:.2f}", "$text-muted"),
-            ("     mastery  ", "$text-disabled"),
+            ("mastery  ", "$text-disabled"),
             block_bar(mean, 6, mastery_token(mean)),
             (f" {mean:.2f} ", "$text-muted"),
             (f"±{sd:.2f}", "$text-disabled"),
@@ -532,16 +528,6 @@ class PracticeScreen(Screen):
     def _primary_subject(self) -> str:
         subjects = self.state.vault.subjects_for_item(self.practice_item)
         return subjects[0] if subjects else "—"
-
-    def _difficulty(self) -> float:
-        if self.practice_item.difficulty is not None:
-            return self.practice_item.difficulty
-        state = self.state.repository.practice_item_states().get(self.practice_item.id)
-        if state and state.difficulty is not None:
-            return state.difficulty
-        if self.learning_object.difficulty_prior is not None:
-            return self.learning_object.difficulty_prior
-        return 0.5
 
     def _mastery_mean_sd(self) -> tuple[float, float]:
         state = self.state.repository.mastery_states().get(self.learning_object.id)

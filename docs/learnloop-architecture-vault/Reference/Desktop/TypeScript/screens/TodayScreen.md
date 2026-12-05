@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/TodayScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/TodayScreen.tsx) |
-| Source lines | 2088 |
+| Source lines | 2081 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -215,37 +215,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const components = detail?.scheduler?.components ?? item.components` — const, line 1641
 - `const variance = detail?.mastery?.variance ?? item.masteryVariance ?? 0.1` — const, line 1642
 - `const mastery = detail?.mastery?.mean ?? item.mastery` — const, line 1643
-- `const evidenceFacetButtonStyle: CSSProperties =` — const, line 1796
-- `function QueueRankingStrip(` — function, line 1803
-- `function scheduleChoiceClaim(item: ScheduledItemDto, producerVersion: string): ClaimCandidateDto` — function, line 1825
-- `function OverconfidenceList(` — function, line 1841
-- `const key = `$` — const, line 1872
-- `const done = started.has(key)` — const, line 1873
-- `function ReentryPanel(` — function, line 1899
-- `const named = summary.slippedTop.map((f)` — const, line 1900
-- `const sessionLine = reentryRefresherLine(refreshers)` — const, line 1901
-- `function NoGoalFallback(` — function, line 1931
-- `const action = (label: string, onClick: ()` — const, line 1944
-- `const dismiss = ( <button type="button" onClick=` — const, line 1960
-- `const dismissBannerButtonStyle: CSSProperties =` — const, line 2018
-- `function unique(values: string[]): string[]` — function, line 2029
-- `function queueItems(snapshot: QueueSnapshot | null): ScheduledItemDto[]` — function, line 2033
-- `function firstGoalFrontierItem(snapshot: QueueSnapshot | null): ScheduledItemDto | null` — function, line 2037
-- `function useNowMinute(): Date` — function, line 2041
-- `const id = window.setInterval(()` — const, line 2044
-- `function remainingSessionMinutes(session: SessionSnapshot | null, now: Date): number | null` — function, line 2050
-- `const startedAt = new Date(session.startedAt).getTime()` — const, line 2052
-- `const elapsedMinutes = Math.max(0, Math.floor((now.getTime() - startedAt) / 60_000))` — const, line 2054
-- `function formatHeroTime(date: Date): string` — function, line 2058
-- `function formatSessionNumber(sessionId: string): string` — function, line 2062
-- `const matches = sessionId.match(/\d+/g)` — const, line 2063
-- `const digits = matches ? matches[matches.length - 1] : undefined` — const, line 2064
-- `function relativeDue(item: ScheduledItemDto, now: Date): string` — function, line 2070
-- `const due = new Date(item.dueAt).getTime()` — const, line 2073
-- `const diffMs = due - now.getTime()` — const, line 2075
-- `const past = diffMs < 0` — const, line 2076
-- `const minutes = Math.round(Math.abs(diffMs) / 60_000)` — const, line 2077
-- `const span = minutes < 1 ? "now" : minutes < 60 ? `$` — const, line 2078
+- `const evidenceFacetButtonStyle: CSSProperties =` — const, line 1789
+- `function QueueRankingStrip(` — function, line 1796
+- `function scheduleChoiceClaim(item: ScheduledItemDto, producerVersion: string): ClaimCandidateDto` — function, line 1818
+- `function OverconfidenceList(` — function, line 1834
+- `const key = `$` — const, line 1865
+- `const done = started.has(key)` — const, line 1866
+- `function ReentryPanel(` — function, line 1892
+- `const named = summary.slippedTop.map((f)` — const, line 1893
+- `const sessionLine = reentryRefresherLine(refreshers)` — const, line 1894
+- `function NoGoalFallback(` — function, line 1924
+- `const action = (label: string, onClick: ()` — const, line 1937
+- `const dismiss = ( <button type="button" onClick=` — const, line 1953
+- `const dismissBannerButtonStyle: CSSProperties =` — const, line 2011
+- `function unique(values: string[]): string[]` — function, line 2022
+- `function queueItems(snapshot: QueueSnapshot | null): ScheduledItemDto[]` — function, line 2026
+- `function firstGoalFrontierItem(snapshot: QueueSnapshot | null): ScheduledItemDto | null` — function, line 2030
+- `function useNowMinute(): Date` — function, line 2034
+- `const id = window.setInterval(()` — const, line 2037
+- `function remainingSessionMinutes(session: SessionSnapshot | null, now: Date): number | null` — function, line 2043
+- `const startedAt = new Date(session.startedAt).getTime()` — const, line 2045
+- `const elapsedMinutes = Math.max(0, Math.floor((now.getTime() - startedAt) / 60_000))` — const, line 2047
+- `function formatHeroTime(date: Date): string` — function, line 2051
+- `function formatSessionNumber(sessionId: string): string` — function, line 2055
+- `const matches = sessionId.match(/\d+/g)` — const, line 2056
+- `const digits = matches ? matches[matches.length - 1] : undefined` — const, line 2057
+- `function relativeDue(item: ScheduledItemDto, now: Date): string` — function, line 2063
+- `const due = new Date(item.dueAt).getTime()` — const, line 2066
+- `const diffMs = due - now.getTime()` — const, line 2068
+- `const past = diffMs < 0` — const, line 2069
+- `const minutes = Math.round(Math.abs(diffMs) / 60_000)` — const, line 2070
+- `const span = minutes < 1 ? "now" : minutes < 60 ? `$` — const, line 2071
 
 ## Who imports or calls it
 

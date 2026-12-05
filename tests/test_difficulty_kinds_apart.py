@@ -173,14 +173,18 @@ def test_from_the_label_retirement_every_caller_reads_no_label(monkeypatch, case
     assert _caller_values(monkeypatch, vault, repository, item, lo)[caller] == EXPECTED[2][caller]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="H1-1: the scalar display falls back to FSRS D on a different scale")
-def test_scalar_display_uses_lo_prior_when_item_scalar_is_absent():
+def test_the_terminal_practice_line_shows_no_difficulty_scalar():
+    """H1-1: the scalar bar fell back from the absent item label to FSRS D (1-10) ahead of the LO's 0-1 prior.
+    The bar is gone with the label: neither the prior (0.2) nor FSRS D (9) is shown as a difficulty."""
+    pytest.importorskip("textual")
     from learnloop.tui.screens.practice import PracticeScreen
 
     vault, repository, item, lo = _literal_inputs(None, 0.2)
-    screen = NS(practice_item=item, learning_object=lo, state=NS(vault=vault, repository=repository))
-    assert PracticeScreen._difficulty(screen) == 0.2
+    screen = NS(practice_item=item, learning_object=lo, state=NS(vault=vault, repository=repository),
+                _mastery_mean_sd=lambda: (0.6, 0.1))
+    line = PracticeScreen._mastery_content(screen).plain
+    assert line.startswith("mastery")
+    assert "difficulty" not in line and "0.20" not in line and "9.0" not in line
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -223,6 +227,12 @@ AUDITED_READERS = {
             'grade_application: next_memory.difficulty': 1,
         },
     ),
+    'src/learnloop/attempts/measurement_corrections.py': (
+        'scalar: the corrected copy is written without the source item\'s label (key names, no reading)',
+        {
+            "create_measurement_correction: 'difficulty'": 1,
+        },
+    ),
     'src/learnloop/cli/success_head.py': (
         'metadata: difficulty-feature coverage flag, neither numerical difficulty',
         {
@@ -230,23 +240,13 @@ AUDITED_READERS = {
             "success_head_eval: coverage['difficulty']": 1,
         },
     ),
-    'src/learnloop/content/authoring/exercise_authoring.py': (
-        'metadata: the import summary names the field (always None) until its DTO goes (H6)',
-        {
-            "author_exercises: 'difficulty'": 1,
-        },
-    ),
     'src/learnloop/content/proposals/patches.py': (
-        'FSRS: preserve memory state while deactivating a rejected item',
+        'separate: the label keys a stored proposal may carry are dropped on apply (key names, no reading); FSRS: '
+        'preserve memory state while deactivating a rejected item',
         {
+            "<module>: 'difficulty'": 1,
+            "<module>: 'difficulty_prior'": 1,
             '_apply_reject_side_effect: state.difficulty': 1,
-        },
-    ),
-    'src/learnloop/curriculum/golden_path_fixture.py': (
-        'scalar: synthetic authoring payloads, no numerical reading',
-        {
-            "_practice_item: 'difficulty'": 1,
-            "_seed_vault: 'difficulty_prior'": 1,
         },
     ),
     'src/learnloop/daily_plan/lesson_suggestion.py': (
@@ -320,7 +320,7 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/followup_run/admission.py': (
-        'scalar: system-owned instrument axis list, no numerical reading',
+        'scalar: system-owned instrument axis name, no numerical reading; frozen (stored on the item, hashed into the audit id)',
         {
             "<module>: 'difficulty'": 1,
         },
@@ -346,29 +346,6 @@ AUDITED_READERS = {
             "item_irt_params: getattr(item, 'difficulty', None)": 1,
             "item_irt_params: getattr(learning_object, 'difficulty_prior', None)": 1,
             'resolve_item_irt_params: item_irt_params(item, learning_object, config, algorithm_version=algorithm_version)': 1,
-        },
-    ),
-    'src/learnloop/learner/recall_calibration.py': (
-        'scalar: synthetic calibration item payload',
-        {
-            "_fresh_calibration_vault: 'difficulty'": 1,
-        },
-    ),
-    'src/learnloop/ops/pf_generation.py': (
-        'scalar: the panel-to-label writer chain (offset from the parent label, row transport, the solver_panel '
-        'marker z_panel keys on), until H6 stops the writer',
-        {
-            "_candidate_from_row: 'difficulty'": 1,
-            "_candidate_from_row: row['difficulty']": 1,
-            '_finalize_difficulty: self.parent.difficulty': 3,
-            '_write: candidate.difficulty': 2,
-        },
-    ),
-    'src/learnloop/ops/pf_publish.py': (
-        'scalar: candidate-to-item payload',
-        {
-            "build_item_payload: 'difficulty'": 3,
-            "build_item_payload: row['difficulty']": 2,
         },
     ),
     'src/learnloop/placement/predictor.py': (
@@ -448,14 +425,6 @@ AUDITED_READERS = {
             'cold_reference: resolve_item_irt_params(found, vault.learning_objects.get(learning_object_id), vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
         },
     ),
-    'src/learnloop/tui/screens/practice.py': (
-        'known crossing H1-1: scalar display falls back to FSRS D; strict xfail, fix due at arc H close',
-        {
-            '_difficulty: self.learning_object.difficulty_prior': 2,
-            '_difficulty: self.practice_item.difficulty': 2,
-            '_difficulty: state.difficulty': 2,
-        },
-    ),
     'src/learnloop/vault/hashes.py': (
         'scalar: frozen hash input; persisted key must keep its bytes',
         {
@@ -470,27 +439,9 @@ AUDITED_READERS = {
             "<module>: 'difficulty_prior'": 1,
         },
     ),
-    'src/learnloop_sidecar/handlers/facets.py': (
-        'scalar: facet map DTO',
-        {
-            "get_facet_mastery: 'difficulty'": 1,
-            'get_facet_mastery: item.difficulty': 1,
-        },
-    ),
-    'src/learnloop_sidecar/handlers/knowledge_map.py': (
-        'scalar: knowledge map DTO',
-        {
-            "get_knowledge_map: 'difficulty'": 1,
-            'get_knowledge_map: item.difficulty': 1,
-        },
-    ),
     'src/learnloop_sidecar/handlers/serializers.py': (
-        'separate DTOs: item/LO scalar fields and FSRS practice-item state field',
+        'FSRS: the practice-item state DTO (D); the label leaves the item and LO DTOs',
         {
-            "learning_object_detail: 'difficulty_prior'": 1,
-            'learning_object_detail: learning_object.difficulty_prior': 1,
-            "practice_item_detail: 'difficulty'": 1,
-            'practice_item_detail: item.difficulty': 1,
             "practice_item_state_dto: 'difficulty'": 1,
             'practice_item_state_dto: state.difficulty': 1,
         },

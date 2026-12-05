@@ -74,9 +74,9 @@ def test_import_writes_verbatim_anchored_item_with_full_contract(tmp_path):
     }
     assert item.grading_rubric is not None and len(item.grading_rubric.criteria) == 2
     assert item.hints == ["Think factorization.", "Three factors."]
-    # No difficulty label is asked for or written; the summary still names the field, empty.
+    # No difficulty label is asked for or written, and the import summary no longer names the field.
     assert item.difficulty is None and item.difficulty_source is None
-    assert summary["difficulty"] is None
+    assert "difficulty" not in summary
     assert item.provenance.origin == "canonical_extract"
     locators = [ref.locator for ref in item.provenance.source_refs]
     assert locators == ["span:ext1/s1", "span:ext1/s2"]

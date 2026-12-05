@@ -27,7 +27,7 @@ function practiceItem(attempts: Array<{ attemptType: string }>) {
     id: "pi_det",
     detail: {
       id: "pi_det", learningObjectId: "lo_det", learningObjectTitle: "Determinants", subject: null, subjects: [],
-      practiceMode: "constructed_response", attemptTypesAllowed: [], difficulty: null,
+      practiceMode: "constructed_response", attemptTypesAllowed: [],
       presentation: { practiceItemId: "pi_det", blocks: [{ kind: "prompt", markdown: "Compute det(A).", label: null }] },
       prompt: "Compute det(A).", expectedAnswer: ANSWER, hints: [HINT], hintPolicy: { maxUsefulHints: 0 },
       rubric: { maxPoints: 2, criteria: [{ id: "expansion", description: CRITERION, points: 2 }], fatalErrors: [] },

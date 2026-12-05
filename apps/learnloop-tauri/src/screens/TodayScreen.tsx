@@ -1722,13 +1722,6 @@ function QueueDetail({
             <Faint>±{Math.sqrt(variance).toFixed(2)}</Faint>
           </>
         )}
-        <span style={{ flex: 1 }} />
-        {detail?.difficulty != null ? (
-          <>
-            <Faint>difficulty</Faint>
-            <Dim style={{ fontFamily: FONT_MONO }}>{detail.difficulty.toFixed(2)}</Dim>
-          </>
-        ) : null}
       </div>
 
       {/* F5 reason column as a schedule_choice policy claim (§4.3). Affordances

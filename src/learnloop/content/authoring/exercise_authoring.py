@@ -926,8 +926,6 @@ def author_exercises(
                 "capability": capability or "",
                 "task_features": features or {},
                 "evidence_facets": facets,
-                # The desktop's import summary still names the field until its DTO goes; no label is written.
-                "difficulty": None,
                 "hint_count": len(hints),
                 "classification_reason": entry.classification_reason.strip(),
             },

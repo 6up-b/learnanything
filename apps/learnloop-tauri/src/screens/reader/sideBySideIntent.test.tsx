@@ -1147,7 +1147,7 @@ it("F12 round 3: moving the second pane among its book's sections keeps its open
 
 const IMPORTED = {
   practiceItemId: "pi_axler", title: "Exercise 7.A.1", prompt: SIDE_TEXT, learningObjectTitle: "self-adjoint operators",
-  capability: null, taskFeatures: {}, difficulty: null, evidenceFacets: [], hintCount: 0, classificationReason: null,
+  capability: null, taskFeatures: {}, evidenceFacets: [], hintCount: 0, classificationReason: null,
 };
 
 it("finding 1: an exercise imported from the second pane is worked through in that book (its reading and passages), never under the main book", async () => {

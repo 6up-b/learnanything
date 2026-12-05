@@ -402,13 +402,6 @@ function PracticeItemBody({
         onChanged={onRefresh}
         onError={onError}
       />
-      {detail.difficulty != null ? (
-        <InspectorRow label="difficulty">
-          <BlockBar value={detail.difficulty} width={10} />
-          {"  "}
-          <Dim style={{ fontFamily: FONT_MONO }}>{detail.difficulty.toFixed(2)}</Dim>
-        </InspectorRow>
-      ) : null}
 
       <SectionHeader>FSRS · practice_item_state</SectionHeader>
       {state ? (
@@ -652,13 +645,6 @@ function LearningObjectBody({
       </InspectorRow>
       {/* Adaptive difficulty AD2+AD3 (§9.5): the readiness line, labelled as a prediction. */}
       <ReadinessLine learningObjectId={detail.id} />
-      {detail.difficultyPrior != null ? (
-        <InspectorRow label="difficulty_prior">
-          <BlockBar value={detail.difficultyPrior} width={10} />
-          {"  "}
-          <Dim style={{ fontFamily: FONT_MONO }}>{detail.difficultyPrior.toFixed(2)}</Dim>
-        </InspectorRow>
-      ) : null}
       {childPracticeItemId ? (
         <InspectorRow label="child_practice_item">
           <IdLink id={childPracticeItemId} onGo={onGo} /> <Faint>· ← to return</Faint>

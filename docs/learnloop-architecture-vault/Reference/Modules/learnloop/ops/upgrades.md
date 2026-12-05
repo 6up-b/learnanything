@@ -184,6 +184,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f1_a_denial_after_the_upgrade_returned_stays_live`
   - `test_v2_f1_an_unmarked_upgrade_leaves_the_log_live`
 - [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
+  - `test_a_vault_born_at_the_tag_replays_as_an_upgraded_one`
   - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
 - [tests/test_batch3_landing.py](../../../../../../tests/test_batch3_landing.py) — direct import
   - `test_i_a_figure_goal_from_the_ask_rail_or_the_tutor_never_spends_an_ask_question`

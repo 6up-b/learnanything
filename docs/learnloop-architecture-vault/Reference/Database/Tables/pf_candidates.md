@@ -17,12 +17,12 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/174_pf_generation.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
+  - "src/learnloop/adaptive_difficulty/material_view.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/adaptive_difficulty/serve_inputs.py"
   - "src/learnloop/db/stores/pf.py"
   - "src/learnloop/ops/pf_generation.py"
   - "src/learnloop/ops/pf_publish.py"
-  - "src/learnloop/ops/pf_reports.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -127,6 +127,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/required_method_round3_review_helpers.py`
+- `tests/test_ad_z_panel_rates.py`
 - `tests/test_pf_reports.py`
 - `tests/test_required_method_round3.py`
 - `tests/test_required_method_round3_rereview.py`

@@ -42,6 +42,10 @@ class RetiredField:
     #: The field was left out of every dump at its default (``exclude_if``): an identity dump puts it back only
     #: when the input set it to something else, as the dump that hashed it did.
     omit_at_default: bool = False
+    #: The key is taken out of the model's input after its value is remembered, so a model that keeps unknown keys
+    #: (``extra="allow"``) does not carry the retired section on as a raw extra into its plain dump and
+    #: ``config effective``. Off for the entries retired before it, whose plain dumps kept such an extra.
+    drop_from_input: bool = False
 
 
 #: Every retired field an identity dump still carries, with its type and default at ``88607cb3fe`` (arc C's base;
@@ -101,6 +105,20 @@ RETIRED_FIELDS: tuple[RetiredField, ...] = (
     # The probe ranking's hand-set family multiplier (owner decision 2026-11-26: rank on expected information
     # over the observed posterior). Read below mvp-0.77 only, through :func:`retired_value`.
     RetiredField("ProbeBlockConfig", ("family_redundancy_penalty",), float, 0.6, "G2-R33"),
+    # Read by nothing since the difficulty label's retirement (arc H): AD builds its banks from the prior set its tag
+    # names (mvp-0.83), and the success bands were the inputs of the label band generation no longer asks for
+    # (mvp-0.84). ``[practice_generation]`` lost its last field, so it goes whole. A default is written as its JSON
+    # dump (a tuple dumped as a list).
+    RetiredField("AdaptiveDifficultyConfig", ("priors",), Literal["ad_priors_v1"], "ad_priors_v1", "H6",
+                 drop_from_input=True),
+    RetiredField("LearnLoopConfig", ("practice_generation", "practice_success_band"), tuple[float, float],
+                 [0.70, 0.85], "H6", drop_from_input=True),
+    RetiredField("LearnLoopConfig", ("practice_generation", "probe_success_band"), tuple[float, float],
+                 [0.45, 0.55], "H6", drop_from_input=True),
+    RetiredField("LearnLoopConfig", ("practice_generation", "difficulty_floor"), float, 0.15, "H6",
+                 drop_from_input=True),
+    RetiredField("LearnLoopConfig", ("practice_generation", "min_band_width"), float, 0.10, "H6",
+                 drop_from_input=True),
 )
 
 _BY_MODEL: dict[str, tuple[RetiredField, ...]] = {}
@@ -120,7 +138,9 @@ def _coerce(field: RetiredField, raw: Any) -> Any:
     """``raw`` as the removed field read it (lax pydantic validation of its old type), JSON-safe."""
 
     try:
-        return _adapter(field.annotation).validate_python(raw)
+        adapter = _adapter(field.annotation)
+        # The JSON dump of the old value: a tuple field dumped a list.
+        return adapter.dump_python(adapter.validate_python(raw), mode="json")
     except ValidationError:
         # The old model refused this value, so no identity was ever recorded with it.
         return field.default
@@ -156,13 +176,15 @@ class KeepsRetiredFields(BaseModel):
 
 
 def _without_retired_keys(cls: type[BaseModel], data: Any) -> Any:
-    """``data`` without this model's retired keys where the model refuses unknown keys: there a vault that still sets
-    a retired key would no longer load. Every other model ignores or keeps the key itself, and its plain dump keeps
-    what it did."""
+    """``data`` without this model's retired keys where the model refuses unknown keys (there a vault that still sets
+    a retired key would no longer load), and without those marked ``drop_from_input``. Every other model ignores or
+    keeps the key itself, and its plain dump keeps what it did."""
 
-    if cls.model_config.get("extra") != "forbid" or not isinstance(data, Mapping):
+    if not isinstance(data, Mapping):
         return data
-    retired = {field.path[0] for field in _BY_MODEL.get(cls.__name__, ())}
+    fields = _BY_MODEL.get(cls.__name__, ())
+    forbid = cls.model_config.get("extra") == "forbid"
+    retired = {field.path[0] for field in fields if forbid or field.drop_from_input}
     return {key: value for key, value in data.items() if key not in retired} if retired & set(data) else data
 
 

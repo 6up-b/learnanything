@@ -45659,7 +45659,7 @@
 "versions": {
 "algorithm": "mvp-0.69",
 "code": "<code-version>",
-"config": "a29e77bbeb0782e57edfc94ce2701579a4215058f0e569abbb163b772e9ee5bb",
+"config": "1fcf92965510d71b154d1c35e6f7e108e69c9ac0e626c636e971ae513b404471",
 "fsrs_weights": "a00444e09ca114a3ce9704158c2abb90200f9aa76e4892ef87fe7d4c79b85f56"
 }
 }
@@ -47314,7 +47314,7 @@
 "versions": {
 "algorithm": "mvp-0.69",
 "code": "<code-version>",
-"config": "a29e77bbeb0782e57edfc94ce2701579a4215058f0e569abbb163b772e9ee5bb",
+"config": "1fcf92965510d71b154d1c35e6f7e108e69c9ac0e626c636e971ae513b404471",
 "fsrs_weights": "a00444e09ca114a3ce9704158c2abb90200f9aa76e4892ef87fe7d4c79b85f56"
 }
 }

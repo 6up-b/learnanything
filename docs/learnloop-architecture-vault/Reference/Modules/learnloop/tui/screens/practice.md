@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tui/screens/practice.py](../../../../../../../src/learnloop/tui/screens/practice.py) |
-| Source lines | 596 |
+| Source lines | 582 |
 | Owning package | [[Reference/Modules/learnloop/tui/screens/_package|learnloop.tui.screens]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -85,15 +85,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `_stuck_content(self) -> Content` (line 431; internal)
   - `_hints_content(self) -> Content` (line 444; internal)
   - `_mastery_content(self) -> Content` (line 458; internal)
-  - `_attempt_row_content(self) -> Content` (line 478; internal)
-  - `_why_text_content(self) -> Content` (line 495; internal)
-  - `_why_metrics_content(self) -> Content` (line 505; internal)
-  - `_is_probe(self) -> bool` (line 527; internal)
-  - `_primary_subject(self) -> str` (line 532; internal)
-  - `_difficulty(self) -> float` (line 536; internal)
-  - `_mastery_mean_sd(self) -> tuple[float, float]` (line 546; internal)
-  - `_queue_position(self) -> tuple[int, int]` (line 554; internal)
-  - `_attempt_number(self) -> int` (line 562; internal)
+  - `_attempt_row_content(self) -> Content` (line 474; internal)
+  - `_why_text_content(self) -> Content` (line 491; internal)
+  - `_why_metrics_content(self) -> Content` (line 501; internal)
+  - `_is_probe(self) -> bool` (line 523; internal)
+  - `_primary_subject(self) -> str` (line 528; internal)
+  - `_mastery_mean_sd(self) -> tuple[float, float]` (line 532; internal)
+  - `_queue_position(self) -> tuple[int, int]` (line 540; internal)
+  - `_attempt_number(self) -> int` (line 548; internal)
 
 ### Module constants
 
@@ -102,8 +101,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_join(parts: list[Content], sep: str=' ') -> Content` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 569)
-- `_relative(iso: str, now: datetime) -> str` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 578)
+- `_join(parts: list[Content], sep: str=' ') -> Content` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 555)
+- `_relative(iso: str, now: datetime) -> str` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 564)
 
 ## Who imports or calls it
 
@@ -154,7 +153,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_daily_loop_start_minutes.py](../../../../../../../tests/test_daily_loop_start_minutes.py) — direct import
   - `test_tui_next_opens_the_head_of_the_live_queue`
 - [tests/test_difficulty_kinds_apart.py](../../../../../../../tests/test_difficulty_kinds_apart.py) — direct import
-  - `test_scalar_display_uses_lo_prior_when_item_scalar_is_absent`
+  - `test_the_terminal_practice_line_shows_no_difficulty_scalar`
 - [tests/test_e2e_tui.py](../../../../../../../tests/test_e2e_tui.py) — direct import
   - `test_tui_end_to_end_self_graded_practice`
 - [tests/test_probe_router_continuation.py](../../../../../../../tests/test_probe_router_continuation.py) — direct import

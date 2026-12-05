@@ -360,6 +360,23 @@ def test_commissioning_turns_identifiability_findings_into_requests(tmp_path):
     ]
 
 
+def test_a_commissioned_request_asks_for_members_close_in_difficulty_not_a_band():
+    """No generation target carries a difficulty band, so the request names none: the pair rule's wording."""
+
+    from learnloop.learner.identifiability import IdentifiabilityFinding
+
+    from learnloop.diagnosis import contrast_pairs as CP
+
+    finding = IdentifiabilityFinding(kind="generate_discriminator", facet_ids=("f_a", "f_b"), capability="",
+                                     target_key="f_a|f_b", message="always co-occur",
+                                     suggested_action="generate a discriminator", detail="duplicate_signature",
+                                     check=1)
+    request = CP.ContrastPairRequest(finding=finding, disposition=ContrastPairDisposition.COMMISSION, queue_rank=0,
+                                     subject_id=None, reason=None).as_dict()["request"]
+    assert "close to each other in difficulty" in request
+    assert "band" not in request
+
+
 def test_the_commissioning_queue_keeps_its_deferrals_with_a_reason(tmp_path):
     """A queue that silently omits uncommissionable rows hides its own backlog."""
 

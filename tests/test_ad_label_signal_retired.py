@@ -124,9 +124,60 @@ def test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand(befo
     assert versions == {P.LABEL_FREE_PRIORS_VERSION}
 
 
-def test_a_vault_born_at_the_tag_replays_as_an_upgraded_one(at_tag):
+def _predictions(settings, events) -> list[dict]:
+    """Each update's prediction row (the mixture before the answer, per point), in replay order, without its attempt
+    id (the two vaults mint their own ids)."""
+    return [{key: value for key, value in row.items() if key != "attempt_id"}
+            for row in RP.run(events, settings, trace=True).trace]
+
+
+def test_a_vault_born_at_the_tag_replays_as_an_upgraded_one(before, at_tag, tmp_path):
     settings, events, snapshot = _replayed(at_tag.root)
     assert not settings.label_signal and json.loads(settings.key())["label_signal"] is False
     assert _carrying_label(events) == set()
     assert len(events.attempts) == len(HISTORY)
     assert not snapshot.subject.bank.has("alpha:z_llm")
+    # The same history served below the tag and upgraded replays to the same state and the same per-attempt
+    # predictions: its frozen rows still hold the label as served, and the replay skips it. The receipts each vault
+    # recorded at its serves stand as recorded and are not compared.
+    root = tmp_path / "upgraded"
+    copy_tree_with_databases(before.root, root)
+    assert upgrade(root, to=TAG).upgraded
+    upgraded_settings, upgraded_events, upgraded = _replayed(root)
+    assert upgraded_settings.key() == settings.key()
+    assert upgraded.state_hash() == snapshot.state_hash()
+    fresh = _predictions(settings, events)
+    assert fresh and _predictions(upgraded_settings, upgraded_events) == fresh
+
+
+def _event_readers(root) -> tuple[set[str], list, list]:
+    from learnloop.adaptive_difficulty import history_resolve, scoring
+
+    vault = load_vault(root)
+    repository = Repository(VaultPaths(vault.root, vault.config).sqlite_path)
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        carrying = _carrying_label(RP.load_events(connection, vault, repository))
+        scores = scoring.score_rows(connection, vault, repository)
+        resolved = history_resolve.resolve(connection, vault, repository, now="2027-01-01T00:00:00Z")
+    return carrying, scores, resolved
+
+
+def test_a_reader_of_the_events_without_settings_takes_the_vaults_label_flag(before, at_tag, monkeypatch):
+    """The scoring pass, the history resolver and the report's dry run read the events without settings. From the
+    tag they rebuild no label signal and read no frozen ``z_llm``; below it the predecessor's. What they return
+    does not move: no forecast or state of theirs ever read the signal (same rows with it read, as before)."""
+
+    below, at = _event_readers(before.root), _event_readers(at_tag.root)
+    assert below[0] == set(LLM_LABELLED) and at[0] == set()
+    assert at[1], "the vault's forecast receipts are scored"
+    original = RP.load_events
+
+    def label_read(*args, settings=None, **kwargs):
+        return original(*args, settings=settings or RP.ReplaySettings(), **kwargs)
+
+    monkeypatch.setattr(RP, "load_events", label_read)
+    before_fix = _event_readers(at_tag.root)
+    # The call as it was: the historical path rebuilt the label for pi_eig_hard's repeat (no frozen row of a vault
+    # served at the tag holds a value), and the readers discarded it.
+    assert before_fix[0] == {"pi_eig_hard"}
+    assert before_fix[1:] == at[1:]

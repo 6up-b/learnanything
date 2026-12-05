@@ -445,7 +445,6 @@ export interface FacetMasteryPracticeItem {
   title: string;
   learningObjectId: string;
   weight: number | null;
-  difficulty: number | null;
   isProbe: boolean;
   queued: boolean;
 }
@@ -482,7 +481,6 @@ export interface KnowledgeMapPoint {
   predictedCorrect: number | null;
   isProbe: boolean;
   queued: boolean;
-  difficulty: number | null;
   facets: string[];
   /**
    * Top-4 nearest items (never the lossy 2D embedding). `distance` is always the
@@ -1043,7 +1041,6 @@ export interface PracticeItemDetail {
   assessmentHold?: AssessmentHoldDto | null;
   /** Null for an item an assessment holds: graded, never self-graded, so no key reaches the screen before. */
   expectedAnswer: string | Record<string, unknown> | null;
-  difficulty: number | null;
   hints: string[];
   hintPolicy: {
     maxUsefulHints: number;
@@ -2511,7 +2508,6 @@ export interface ToolPracticeItemDto {
   facetIds: string[];
   practiceMode: string;
   prompt: string;
-  difficulty: number | null;
   expectedMinutes: number | null;
   sourceLabel: string | null;
   rationale: string | null;
@@ -3198,7 +3194,6 @@ export interface LearningObjectDetail {
   confusables: string[];
   prerequisiteConcepts?: ConceptReferenceDto[];
   confusableConcepts?: ConceptReferenceDto[];
-  difficultyPrior: number | null;
   tags: string[];
   mastery: MasteryDto | null;
   // Raw on-disk requirement recipes (§7.2) — the editable source of readiness,
@@ -8021,7 +8016,6 @@ export interface ReaderExerciseImportedItem {
   capability: string;
   taskFeatures: Record<string, unknown>;
   evidenceFacets: string[];
-  difficulty: number | null;
   hintCount: number;
   classificationReason: string;
 }
