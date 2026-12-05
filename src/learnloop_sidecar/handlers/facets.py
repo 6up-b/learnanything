@@ -119,7 +119,6 @@ def get_facet_mastery(ctx: SidecarContext, _params) -> dict[str, Any]:
                     "title": _item_title(item.prompt),
                     "learning_object_id": item.learning_object_id,
                     "weight": item.evidence_weights.get(raw_facet_id),
-                    "difficulty": item.difficulty,
                     "is_probe": item_id in probe_ids,
                     "queued": item_id in queued_ids,
                 }

@@ -167,7 +167,6 @@ def get_knowledge_map(ctx: SidecarContext, _params) -> dict[str, Any]:
                     # F2: the item's LO is assumed known (not tested). A label
                     # only; nothing about mastery or prediction changes.
                     "assumed": item.learning_object_id in assumed_los,
-                    "difficulty": item.difficulty,
                     "facets": top_facets,
                     "neighbors": neighbor_lists[index],
                     "neighbor_basis": neighbor_basis[index],

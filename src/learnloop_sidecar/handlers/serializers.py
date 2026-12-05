@@ -425,7 +425,6 @@ def practice_item_detail(
             # screen offers no help (``assessment_hold`` says why).
             "assessment_hold": {"kind": hold} if hold is not None else None,
             "expected_answer": None if hold is not None else item.expected_answer,
-            "difficulty": item.difficulty,
             "hints": [] if hold is not None else item.hints,
             "hint_policy": {
                 "max_useful_hints": item.hint_policy.max_useful_hints,
@@ -550,7 +549,6 @@ def learning_object_detail(vault: LoadedVault, repository: Repository, learning_
             "confusables": learning_object.confusables,
             "prerequisite_concepts": prerequisite_concepts,
             "confusable_concepts": confusable_concepts,
-            "difficulty_prior": learning_object.difficulty_prior,
             "tags": learning_object.tags,
             "mastery": mastery_dto(repository, learning_object.id, vault),
             # Raw on-disk requirement recipes (§7.2) so the recipe-tree editor can

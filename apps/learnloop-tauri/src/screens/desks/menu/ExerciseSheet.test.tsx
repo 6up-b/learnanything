@@ -24,7 +24,7 @@ describe("the exercise sheet", () => {
     const readStatus = vi.fn(async (): Promise<ReaderExerciseImportStatusDto> => (done
       ? { status: "completed", result: { extractionId: "e", anchorStatus: "exact", warnings: [], skipped: [],
         items: [{ practiceItemId: "pi1", title: "weights sum to one", prompt: "Show that the weights sum to one.", learningObjectId: "lo1", learningObjectTitle: "softmax",
-          practiceMode: "free_response", capability: "", taskFeatures: {}, evidenceFacets: [], difficulty: null, hintCount: 0, classificationReason: "" }] } }
+          practiceMode: "free_response", capability: "", taskFeatures: {}, evidenceFacets: [], hintCount: 0, classificationReason: "" }] } }
       : { status: "running" }));
     render(<ExerciseSheet readWords={async () => words()} startImport={startImport} readStatus={readStatus} poller={poller} owner="w1" onClose={() => undefined} onError={() => undefined} />);
     await screen.findByText("Exercise 3. Show that the weights sum to one.");

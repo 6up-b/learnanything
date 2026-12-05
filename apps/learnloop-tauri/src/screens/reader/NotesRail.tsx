@@ -348,9 +348,6 @@ export function NotesRail(props: NotesRailProps) {
                       {typeof item.taskFeatures.span === "string" ? (
                         <Pill color="cyan">{String(item.taskFeatures.span).replace(/_/g, " ")}</Pill>
                       ) : null}
-                      {item.difficulty != null ? (
-                        <Pill color="amber">difficulty {Math.round(item.difficulty * 100) / 100}</Pill>
-                      ) : null}
                     </div>
                     <Faint style={{ fontSize: 10 }}>
                       verbatim from the source · {item.evidenceFacets.length} facet{item.evidenceFacets.length === 1 ? "" : "s"} · {item.hintCount} hint{item.hintCount === 1 ? "" : "s"} · scheduled as practice

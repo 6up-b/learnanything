@@ -18,7 +18,7 @@ const PRACTICE_RUN = {
   result: {
     proposalId: "pp_1",
     items: [{ practiceItemId: "pi_det_2", learningObjectId: "lo", facetIds: [], practiceMode: "short_answer",
-              prompt: "What happens to a determinant when two rows are swapped?", difficulty: 0.5,
+              prompt: "What happens to a determinant when two rows are swapped?",
               expectedMinutes: 2, sourceLabel: null, rationale: "same rule" }],
     sourceExercises: [{ key: "srcex:ext:t7", spanKeys: ["ext:t7"], sourceLabel: "From Matrix Theory, p. 9 · not yet in your practice",
                         page: 9, statement: "Solve 3x + 5 = 20 for x.", rationale: null }]

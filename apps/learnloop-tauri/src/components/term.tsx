@@ -661,7 +661,7 @@ export function HelpTooltip({ label, children }: { label: string; children: Reac
   );
 }
 
-// Unicode block bar for difficulty / mastery / progress.
+// Unicode block bar for mastery / progress / severity.
 export function BlockBar({
   value,
   max = 1,
