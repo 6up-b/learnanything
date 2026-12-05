@@ -100,6 +100,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `CreateGoalLo`, `TeacherTurnEpisodesV1`, `TeacherTurnTE2EpisodesV1`, `TeacherTurnTE2V1`, `TeacherTurnTE2VisualsEpisodesV1`, `TeacherTurnTE2VisualsV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `TeacherTurnVisualsV1`
 - [[Reference/Modules/learnloop/teacher/visuals|learnloop.teacher.visuals]] — imports `PROMPT_VERSION`, `PlannedVisualV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `TeacherTurnVisualsV1`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py)
+
 ## Dependencies
 
 ### LearnLoop dependencies

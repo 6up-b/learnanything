@@ -106,6 +106,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/router_objective/stop_coin|learnloop.router_objective.stop_coin]] — imports `module`; statically calls `rows`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `EXPERIMENTS`, `TABLE`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `rows`
+
 ## Dependencies
 
 ### LearnLoop dependencies

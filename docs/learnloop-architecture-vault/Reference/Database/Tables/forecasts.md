@@ -137,13 +137,13 @@ Indexes and uniqueness:
 - `tests/test_ad23_contract.py`
 - `tests/test_ad23_fix_r5.py`
 - `tests/test_ad23_fix_r8.py`
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_adaptive_difficulty_ad1.py`
 - `tests/test_architecture.py`
 - `tests/test_chatgpt_plan_landing.py`
 - `tests/test_config_refactor.py`
 - `tests/test_coordinated_migrations.py`
 - `tests/test_data_capture_codex_review.py`
-- `tests/test_doctor.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -238,6 +238,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `lessons_active`; statically calls `lessons_active`
 - [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`; statically calls `Clients`, `lessons_active`, `open_lesson`, `open_lessons`, `require_active`, `retry_kind`, `take_turn`, `view_lesson`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `_displayed`, `_stored_turn`
+
 ## Dependencies
 
 ### LearnLoop dependencies

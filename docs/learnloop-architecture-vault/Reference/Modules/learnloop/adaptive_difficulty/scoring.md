@@ -107,6 +107,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]] — imports `history_report`; statically calls `history_report`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `rebuild`; statically calls `rebuild`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `_calibration`, `brier`, `log_loss`, `score_rows`
+
 ## Dependencies
 
 ### LearnLoop dependencies

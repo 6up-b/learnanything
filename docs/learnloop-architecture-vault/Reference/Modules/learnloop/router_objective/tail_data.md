@@ -161,6 +161,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/router_objective/tail_report|learnloop.router_objective.tail_report]] — imports `module`; statically calls `contrasts`, `cross_check`, `features_version`, `fits`, `logged`, `predicted_improvement`
 - [[Reference/Modules/learnloop/router_objective/tail_serve|learnloop.router_objective.tail_serve]] — imports `module`; statically calls `_parse`, `contrasts`, `features_version`, `fits`, `logged`, `snapshot_mastery`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `logged`
+
 ## Dependencies
 
 ### LearnLoop dependencies

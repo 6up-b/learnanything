@@ -150,7 +150,7 @@ Indexes and uniqueness:
 - `tests/test_reader_workbench_rw2a.py`
 - `tests/test_regrade_contract_successor.py`
 - `tests/test_required_method_round3_final_verify.py`
-- `tests/test_voi_forecasts.py`
+- `tests/test_reveal_adjudication_stored_script.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -98,6 +98,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `MEMBER_FACET`, `MEMBER_ITEM`, `MEMBER_LEARNING_OBJECT`, `MEMBER_SURFACE_GROUP`, `PredictionTarget`, `TargetMember`; statically calls `PredictionTarget`, `TargetMember`
 - [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]] — imports `MEMBER_FACET`, `MEMBER_ITEM`, `MEMBER_LEARNING_OBJECT`, `PredictionTarget`, `TargetMember`; statically calls `PredictionTarget`, `TargetMember`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py)
+
 ## Dependencies
 
 ### LearnLoop dependencies

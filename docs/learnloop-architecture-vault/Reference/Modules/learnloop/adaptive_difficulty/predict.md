@@ -108,6 +108,7 @@ No private top-level function or class definition is declared in this file.
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `mixture_weights`, `predict`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `predict`
 
 ## Dependencies

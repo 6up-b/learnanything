@@ -142,6 +142,7 @@ None found by exact static reference scan.
 - `tests/test_architecture.py`
 - `tests/test_epp_prediction_snapshots.py`
 - `tests/test_epp_repeat_receipts.py`
+- `tests/test_offline_policy_readiness_script.py`
 - `tests/test_ro2_ad_raw_document_reads.py`
 - `tests/test_surprise_reads_ad_forecast.py`
 

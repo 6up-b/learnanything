@@ -99,6 +99,7 @@ None found by exact static reference scan.
 - `tests/test_followups_batch5_recap_dependencies.py`
 - `tests/test_followups_batch5_recap_protection.py`
 - `tests/test_reader_rw5d_p4b_teacher_visuals.py`
+- `tests/test_reveal_adjudication_stored_script.py`
 - `tests/test_te3a_lesson_opportunity.py`
 - `tests/test_teacher_exam_question_guard.py`
 - `tests/test_teacher_from_check.py`

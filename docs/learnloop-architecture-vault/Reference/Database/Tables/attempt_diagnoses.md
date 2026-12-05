@@ -159,6 +159,7 @@ Database triggers:
 ## Tests that define behavior
 
 - `tests/help_outcomes_helpers.py`
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_chatgpt_plan_landing.py`
 - `tests/test_curriculum_c1_fix_round3.py`
 - `tests/test_diagnosis_input_provenance.py`
@@ -168,6 +169,7 @@ Database triggers:
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_ih7_lesson_sources_follow_diagnosis.py`
 - `tests/test_learner_text_gaps_flow.py`
+- `tests/test_offline_policy_readiness_script.py`
 - `tests/test_sg_slip_vs_gap.py`
 - `tests/test_workbench_step_graph.py`
 - `tests/test_workbench_text_gaps.py`
@@ -176,8 +178,6 @@ Database triggers:
 - `tests/mcp_world.py`
 - `tests/test_coldness_receipt.py`
 - `tests/test_diagnosis_input_provenance_landing.py`
-- `tests/test_diagnosis_pipeline.py`
-- `tests/test_held_grade_composition.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

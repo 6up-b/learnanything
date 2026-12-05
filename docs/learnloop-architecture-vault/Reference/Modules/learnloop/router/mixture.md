@@ -125,6 +125,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/router_objective/stop_coin|learnloop.router_objective.stop_coin]] — imports `module`; statically calls `_pick`, `uniform`
 - [[Reference/Modules/learnloop/scheduling/randomization_layer|learnloop.scheduling.randomization_layer]] — imports `module`; statically calls `component_distributions`, `draw`, `effective_weights`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `component_distributions`, `effective_weights`, `mixture`, `uniform`
+
 ## Dependencies
 
 ### LearnLoop dependencies

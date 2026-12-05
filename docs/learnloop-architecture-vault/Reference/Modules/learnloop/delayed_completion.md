@@ -117,6 +117,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/router/first_delayed_success|learnloop.router.first_delayed_success]] — imports `module`
 - [[Reference/Modules/learnloop/router/outcomes|learnloop.router.outcomes]] — imports `module`; statically calls `Presentation`, `classify`, `help_question`, `other_exclusions`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../scripts/offline_policy_readiness.py); calls `Presentation`, `classify`, `last_before`
+
 ## Dependencies
 
 ### LearnLoop dependencies

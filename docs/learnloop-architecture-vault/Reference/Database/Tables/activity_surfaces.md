@@ -135,6 +135,7 @@ Indexes and uniqueness:
 - `tests/test_probe_router_continuation.py`
 - `tests/test_probe_router_replay.py`
 - `tests/test_replay_writes_no_ledger.py`
+- `tests/test_reveal_adjudication_stored_script.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/test_administration_adapters.py`
 - `tests/test_contamination_report.py`

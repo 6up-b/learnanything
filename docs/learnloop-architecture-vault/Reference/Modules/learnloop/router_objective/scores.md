@@ -142,6 +142,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/router_objective/preferences|learnloop.router_objective.preferences]] — imports `module`; statically calls `Bounded`, `observed_returns`
 - [[Reference/Modules/learnloop/router_objective/tail_data|learnloop.router_objective.tail_data]] — imports `module`; statically calls `Bounded`, `_day_prices`, `_lessons_on`, `_price_rows`, `dated_use_date`, `exam_result_known`, `observed_returns`, `window_cost`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `_distribution`, `_lessons_on`, `observed_returns`, `scores`
+
 ## Dependencies
 
 ### LearnLoop dependencies
@@ -175,6 +179,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_decision_of_one_kind_has_nothing_to_test`
   - `test_missing_terms_are_read_at_the_fill_least_favourable_to_it`
   - `test_w_itself_never_reads_a_preference_or_a_pick`
+- [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
+  - `test_mixture_ess_and_shared_outcomes`
 - [tests/test_ro5_checks.py](../../../../../../tests/test_ro5_checks.py) — direct import
   - `test_a_closed_window_scores_from_a_completed_check_with_r_from_the_assignment_and_completion`
   - `test_a_coin_forced_decision_a_fallback_and_agreement_carry_no_score`

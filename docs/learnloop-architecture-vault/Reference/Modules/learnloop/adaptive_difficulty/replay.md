@@ -161,7 +161,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `run`, `update_attempt`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `events_fingerprint`, `load_events`, `run`
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `load_events`
 
 ## Dependencies
 
@@ -264,6 +266,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_legacy_grade_interpretation_reads_its_pooled_alphas_with_zero_denials`
 - [tests/test_ad_protected_readings.py](../../../../../../tests/test_ad_protected_readings.py) — direct import
   - `test_attempt_evidence_from_a_visible_span_of_a_mixed_reading_is_unchanged`
+- [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
+  - `test_kl_matches_production_observation_trace_and_prefix_forecasts`
 - [tests/test_epp_repeat_receipts.py](../../../../../../tests/test_epp_repeat_receipts.py) — direct import
   - `test_the_subject_receipt_is_the_predecessors_own_prediction_at_the_serve`
 - [tests/test_evidence_cutoff.py](../../../../../../tests/test_evidence_cutoff.py) — direct import

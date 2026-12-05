@@ -120,6 +120,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] — imports `SPLITS`, `arm_scores`, `build`, `render_markdown`; statically calls `arm_scores`, `build`, `render_markdown`
 - [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]] — imports `aliased_coordinates`, `feature_time_correlation`; statically calls `aliased_coordinates`, `feature_time_correlation`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `_delayed_exposures`, `_offer_outcomes`
+
 ## Dependencies
 
 ### LearnLoop dependencies

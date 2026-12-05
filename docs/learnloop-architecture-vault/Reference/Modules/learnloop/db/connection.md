@@ -292,9 +292,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `connect`
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `connect`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `connect`
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py); calls `connect`
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `connect`
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `connect`
 
 ## Dependencies
 
@@ -448,6 +451,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_probe_candidates_are_taken_in_reading_order_not_span_id_order`
 - [tests/test_ad_protected_tables.py](../../../../../../tests/test_ad_protected_tables.py) — direct import
   - `test_every_column_of_every_readable_table_is_metadata_or_content`
+- [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
+  - `test_json_and_markdown_export_only_aggregates`
+  - `test_newer_nonempty_diagnosis_does_not_leave_an_old_negative_label`
+  - `test_task_timing_cannot_be_bypassed_through_a_completed_episode`
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
   - `test_agent_run_token_columns_exist_and_default_to_zero`
 - [tests/test_answer_signal_arms.py](../../../../../../tests/test_answer_signal_arms.py) — direct import
@@ -757,6 +764,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_predicate_refuses_a_teach_back_a_microprobe_and_an_open_probe_presentation`
 - [tests/test_notes_vault_search.py](../../../../../../tests/test_notes_vault_search.py) — direct import
   - `test_c2b_f1_a_note_under_a_protected_section_header_is_no_note`
+- [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
+  - `test_counts_and_private_output`
+  - `test_duplicate_backup_and_overlapping_history_refused`
+  - `test_gate_execution_survives_without_gate_record`
+  - `test_probability_discrepancy_on_synthetic_vault`
+  - `test_snapshot_rejects_wrong_revision_future_inputs_and_missing_provenance`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
   - `test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_applied`
 - [tests/test_openai_embedding_client.py](../../../../../../tests/test_openai_embedding_client.py) — direct import
@@ -879,6 +892,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f8_the_attempt_time_revision_settles_it`
 - [tests/test_retrieval_spaces_migration.py](../../../../../../tests/test_retrieval_spaces_migration.py) — direct import
   - `test_220_on_the_durability_lane`
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_migration_154_adds_the_ledger_and_the_question_event_columns`
 - [tests/test_ro1_availability_reads.py](../../../../../../tests/test_ro1_availability_reads.py) — direct import

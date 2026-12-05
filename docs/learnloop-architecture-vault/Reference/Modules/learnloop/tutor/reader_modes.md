@@ -130,6 +130,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `module`; statically calls `deliver`, `displayed_text`, `finalize`, `plan_bound_delivery`, `run_retrieval`
 - [[Reference/Modules/learnloop_sidecar/handlers/reader_tutor|learnloop_sidecar.handlers.reader_tutor]] — imports `BoundAsk`, `ReaderTutorRequest`; statically calls `BoundAsk`, `ReaderTutorRequest`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `displayed_text`
+
 ## Dependencies
 
 ### LearnLoop dependencies

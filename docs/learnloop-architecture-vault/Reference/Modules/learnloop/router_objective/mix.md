@@ -122,6 +122,7 @@ No private top-level function or class definition is declared in this file.
 ### Repository tooling consumers
 
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py); calls `recompute`
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `components`, `effective_weights`, `recompute`
 
 ## Dependencies
 

@@ -130,6 +130,7 @@ Indexes and uniqueness:
 - `tests/test_contamination_report.py`
 - `tests/test_golden_path_confirm.py`
 - `tests/test_intent_fix_round5.py`
+- `tests/test_reveal_adjudication_stored_script.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/test_administration_adapters.py`
 

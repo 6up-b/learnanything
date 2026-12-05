@@ -118,6 +118,7 @@ None found by exact static reference scan.
 - `tests/test_live_dialogue_contract_baseline.py`
 - `tests/test_reader_rd9a_fix.py`
 - `tests/test_reader_rw5d_p4b_teacher_visuals.py`
+- `tests/test_reveal_adjudication_stored_script.py`
 - `tests/test_salience_firewall.py`
 - `tests/test_te3a_lesson_opportunity.py`
 - `tests/test_teacher_exam_question_guard.py`
@@ -126,7 +127,6 @@ None found by exact static reference scan.
 - `tests/test_teacher_te1_review_fixes.py`
 - `tests/test_teacher_te2_lessons.py`
 - `tests/test_teacher_te2_probes.py`
-- `tests/test_teacher_te2_review_fixes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
