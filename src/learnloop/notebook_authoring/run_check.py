@@ -29,6 +29,13 @@ def record_run(source: bytes, *, run: Runner, limits: dict[str, Any], state_seco
     """The record and findings of one revision: parsed with the pinned parser (never imported), run through
     ``run``, checked by every entry of ``RUN_CHECKS``."""
 
+    return run_and_record(source, run=run, limits=limits, state_seconds=state_seconds)[0]
+
+
+def run_and_record(source: bytes, *, run: Runner, limits: dict[str, Any],
+                   state_seconds: float) -> tuple[dict[str, Any], Sequence[dict[str, Any]]]:
+    """:func:`record_run`'s result and the states ``run`` returned (a layout run reads their page measurements)."""
+
     structure = inspect_cells(source.decode('utf-8'))
     cells = structure['cells']
     held = [cell['name'] for cell in cells if cell.get('options', {}).get('disabled')]
@@ -36,8 +43,8 @@ def record_run(source: bytes, *, run: Runner, limits: dict[str, Any], state_seco
     pins = notebook_pins()
     record = build_record(states, artifact=source, structure=cells, pins=pins, limits=limits,
                           state_seconds=state_seconds, volatile=volatile_patterns(TOOL_NOTES))
-    return {'record': record, 'findings': run_findings(record, artifact=source, pins=pins),
-            'structure_findings': structure['findings']}
+    return ({'record': record, 'findings': run_findings(record, artifact=source, pins=pins),
+             'structure_findings': structure['findings']}, states)
 
 
 def summarize(result: dict[str, Any]) -> str:
