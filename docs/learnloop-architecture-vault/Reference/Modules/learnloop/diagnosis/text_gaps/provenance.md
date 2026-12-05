@@ -112,7 +112,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `GRADING`, `Inputs`, `WriteRecord`, `answer_inputs`, `closure`, `fold_topic_records`, `source_ref`; calls `WriteRecord`, `answer_inputs`, `closure`, `fold_topic_records`, `source_ref`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/figure_inputs|learnloop.diagnosis.text_gaps.figure_inputs]] — imports `figure_input_keys`, `figure_input_manifest`, `figure_prediction_id`; calls `figure_input_keys`, `figure_input_manifest`, `figure_prediction_id`
 - [[Reference/Modules/learnloop/ingest/locators|learnloop.ingest.locators]] — imports `parse_block_span`; calls `parse_block_span`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `items_shown`; calls `items_shown`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `shown_exists`; calls `shown_exists`
 
 ### Platform and third-party dependencies
 

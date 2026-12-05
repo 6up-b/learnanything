@@ -155,6 +155,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_outcome_states`
   - `test_the_replayer_is_registered_deterministic_and_calls_nothing`
   - `test_the_replayer_reads_persisted_exposure`
+- [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_rw2c_fix_round2.py](../../../../../../tests/test_rw2c_fix_round2.py) — direct import
   - `test_fr2_5_the_s5_historical_read_leaves_current_behaviour_alone`
 - [tests/test_sources_merge_composition.py](../../../../../../tests/test_sources_merge_composition.py) — direct import

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/serve_eligibility.py](../../../../../src/learnloop/serve_eligibility.py) |
-| Source lines | 1262 |
+| Source lines | 1275 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -68,32 +68,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `answer_shown(reveals: Iterable[Any], *, practice_item_id: str | None=None, learning_object_id: str | None=None, since: str | None=None, until: str | None=None, rule: Callable[[Any], bool] | None=None) -> AnswerShown` ([source](../../../../../src/learnloop/serve_eligibility.py), line 361) — THE read of "was this answer shown", from ledger rows (:class:`RevealRow` or mappings).
 - `read_answer_shown(repository: Any, *, practice_item_id: str | None, learning_object_id: str | None=None, since: str | None=None, until: str | None=None, rule: Callable[[Any], bool] | None=None) -> AnswerShown` ([source](../../../../../src/learnloop/serve_eligibility.py), line 394) — :func:`answer_shown` over the rows the ledger holds on the item or its learning object in ``(since, until]`` (``Repository.reveal_events_for_target``, oldest first; with neither target, nothing), for a reader that holds a repository rather than rows.
 - `answer_shown_where(*, items: Sequence[str] | None=None, basis: str | None=None, since: str | None=None, since_inclusive: bool=False, until: str | None=None, linked_attempt_id: str | None=None, linked_kinds: Sequence[str]=(), routine_from: str | None=None, routine_by_coverage_only: bool=False, bound: str | None=None, unlinked_kinds: Sequence[str]=(), exclude_ids: Sequence[str]=()) -> tuple[str, list[Any]]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 418) — The ``WHERE`` clause (empty: every row) and its parameters of one reader's window over ``reveal_events``: * ``items``: rows on these items only; ``basis``: rows with exactly this basis; * ``since`` (exclusive, or inclusive with ``since_inclusive``) and ``until`` (inclusive): the…
-- `items_shown(connection: Any, *, cutoff: float | None=None, **window: Any) -> set[str]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 497) — The items whose answer was shown in the window (:func:`answer_shown_where`): any row (``cutoff`` None), or rows summing to ``cutoff`` or more (SQLite's compensated ``SUM``, as :class:`AnswerShown` sums).
-- `rows_shown(connection: Any, columns: Sequence[str], *, distinct: bool=False, order: str | None=None, **window: Any) -> list[Any]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 511) — The rows that count in the window (:func:`answer_shown_where`), as ``columns``: in ``order`` when it names columns, else in the order SQLite reads them (a reader that records the row ids keeps the order it always had).
-- `total_shown(connection: Any, **window: Any) -> float` ([source](../../../../../src/learnloop/serve_eligibility.py), line 522) — The rows' summed amount in the window (:func:`answer_shown_where`); 0.0 for none.
-- `shown_before_sql(*, alias: str, item: str, before: str) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 531) — ``EXISTS`` a row on the outer query's item stamped strictly before its instant (``item`` and ``before`` are the outer query's column expressions), for a reader that filters its own rows in SQL.
-- `class FollowupTask` ([source](../../../../../src/learnloop/serve_eligibility.py), line 540) — One open (``pending`` or ``served``) follow-up task selecting the item.
-  - `cold(self) -> bool` (line 551; public)
-  - `unexpired(self, at: str) -> bool` (line 554; public)
-  - `due(self, at: str) -> bool` (line 557; public)
-  - `from_row(cls, row: Mapping[str, Any]) -> FollowupTask` (line 562; public)
-- `class EligibilityInputs` ([source](../../../../../src/learnloop/serve_eligibility.py), line 574) — Everything the decision reads, as of one instant.
-- `class EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 627) — What a path may do with the item now, and why (inspectable: callers log :meth:`record` where they already record serving decisions).
-  - `serves(self) -> bool` (line 656; public) — Can the path serve the item as it asked?
-  - `writes(self) -> bool` (line 662; public) — Does acting on the decision write anything (a re-time, a withdrawal)?
-  - `record(self) -> dict[str, Any]` (line 667; public)
-- `class SubmitExposure` ([source](../../../../../src/learnloop/serve_eligibility.py), line 706) — Submit's reading of the item's exposure at one instant.
-- `submit_exposure(inputs: EligibilityInputs) -> SubmitExposure` ([source](../../../../../src/learnloop/serve_eligibility.py), line 720) — Submit's auto-prime total, exactly as its SQL twin :func:`total_shown` computes it (and ``attempts.reveal_total_for_submission`` subtracts the draft's own disclosure), row for row: * the item's rows only; * a routine display counts by its coverage: stamped at or after ``routine_…
-- `active_task(inputs: EligibilityInputs) -> FollowupTask | None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 788) — The task submit answers: the first due, unexpired open task of ANY kind selecting the item (``Repository.active_followup_task_for_item``, its order).
-- `cold_task_holds(inputs: EligibilityInputs, task: FollowupTask) -> list[tuple[RevealRow, str, str]]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 799) — The serving holds on one cold task now, each ``(row, released_at, reason)``: the scheduler's deferral scope, the item or anywhere in its learning object.
-- `decide(inputs: EligibilityInputs, request: str) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 846) — THE decision.
-- `gather(repository: Any, *, practice_item_id: str, learning_object_id: str | None, at: str, window_until: str | None=None, submission_id: str | None=None, learner_answer_md: str | None=None, declared_primed: bool=False, auto_primed: bool=False, hints_used: int=0, attempt_type: str | None=None, reveal_rows: Sequence[Mapping[str, Any]] | None=None, check_created_at: str | None=None) -> EligibilityInputs` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1037) — Read the decision's inputs for one item from ``repository``.
-- `cold_check_due_now(repository: Any, *, practice_item_id: str, learning_object_id: str | None, at: str, submission_id: str | None=None, learner_answer_md: str | None=None) -> bool` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1091) — Is the item a cold follow-up check taken now: a cold task selecting it is due at ``at`` (``not_before`` passed, window open) and :func:`decide` administers it cold (an item whose answer was shown or that was practised since is practice).
-- `check_once_at_attempt(repository: Any, *, practice_item_id: str, learning_object_id: str | None, attempt_id: str, attempt_at: str, check_created_at: str | None) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1113) — The ``CHECK_ONCE`` decision as it stood when an attempt was submitted (daily-loop DL2 Codex re-review F3): only an attempt the decision would have served cold can answer a "Check once".
-- `pending_writes(decision: EligibilityDecision) -> dict[str, str | None]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1169) — The decision's writes as one map, for a reader that must judge as if they were made without making them (the CLI's validation before it prompts, a dry run): task id -> its new ``not_before``, or None for a withdrawn task.
-- `with_pending_writes(inputs: EligibilityInputs, writes: Mapping[str, str | None] | None) -> EligibilityInputs` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1180) — ``inputs`` as they would read once ``writes`` (:func:`pending_writes`) were made: re-timed tasks pushed (monotone), withdrawn ones gone.
-- `retime(repository: Any, decision: EligibilityDecision, *, clock: Any=None) -> None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1196) — Apply a decision's re-times (monotone pushes of ``not_before``; never the expiry, so an episode that keeps being revealed still censors at its original end).
-- `log_decision(decision: EligibilityDecision, *, path: str) -> None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1205) — The decision's trace line, at the path that acted on it.
+- `items_shown(connection: Any, *, cutoff: float | None=None, **window: Any) -> set[str]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 500) — The items whose answer was shown in the window (:func:`answer_shown_where`): any row (``cutoff`` None), or rows summing to ``cutoff`` or more (SQLite's compensated ``SUM``, as :class:`AnswerShown` sums).
+- `shown_exists(connection: Any, **window: Any) -> bool` ([source](../../../../../src/learnloop/serve_eligibility.py), line 514) — Whether any row counts in the window (:func:`answer_shown_where`): the first match answers, so the work does not grow with an item's history.
+- `rows_shown(connection: Any, columns: Sequence[str], *, distinct: bool=False, order: str | None=None, **window: Any) -> list[Any]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 523) — The rows that count in the window (:func:`answer_shown_where`), as ``columns``: in ``order`` when it names columns, else in the order SQLite reads them (a reader that records the row ids keeps the order it always had).
+- `total_shown(connection: Any, **window: Any) -> float` ([source](../../../../../src/learnloop/serve_eligibility.py), line 534) — The rows' summed amount in the window (:func:`answer_shown_where`); 0.0 for none.
+- `shown_before_sql(*, alias: str, item: str, before: str) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 543) — ``EXISTS`` a row on the outer query's item stamped strictly before its instant (``item`` and ``before`` are the outer query's column expressions), for a reader that filters its own rows in SQL.
+- `class FollowupTask` ([source](../../../../../src/learnloop/serve_eligibility.py), line 552) — One open (``pending`` or ``served``) follow-up task selecting the item.
+  - `cold(self) -> bool` (line 563; public)
+  - `unexpired(self, at: str) -> bool` (line 566; public)
+  - `due(self, at: str) -> bool` (line 569; public)
+  - `from_row(cls, row: Mapping[str, Any]) -> FollowupTask` (line 574; public)
+- `class EligibilityInputs` ([source](../../../../../src/learnloop/serve_eligibility.py), line 586) — Everything the decision reads, as of one instant.
+- `class EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 639) — What a path may do with the item now, and why (inspectable: callers log :meth:`record` where they already record serving decisions).
+  - `serves(self) -> bool` (line 668; public) — Can the path serve the item as it asked?
+  - `writes(self) -> bool` (line 674; public) — Does acting on the decision write anything (a re-time, a withdrawal)?
+  - `record(self) -> dict[str, Any]` (line 679; public)
+- `class SubmitExposure` ([source](../../../../../src/learnloop/serve_eligibility.py), line 718) — Submit's reading of the item's exposure at one instant.
+- `submit_exposure(inputs: EligibilityInputs) -> SubmitExposure` ([source](../../../../../src/learnloop/serve_eligibility.py), line 732) — Submit's auto-prime total, exactly as its SQL twin :func:`total_shown` computes it (and ``attempts.reveal_total_for_submission`` subtracts the draft's own disclosure), row for row: * the item's rows only; * a routine display counts by its coverage: stamped at or after ``routine_…
+- `active_task(inputs: EligibilityInputs) -> FollowupTask | None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 800) — The task submit answers: the first due, unexpired open task of ANY kind selecting the item (``Repository.active_followup_task_for_item``, its order).
+- `cold_task_holds(inputs: EligibilityInputs, task: FollowupTask) -> list[tuple[RevealRow, str, str]]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 811) — The serving holds on one cold task now, each ``(row, released_at, reason)``: the scheduler's deferral scope, the item or anywhere in its learning object.
+- `decide(inputs: EligibilityInputs, request: str) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 858) — THE decision.
+- `gather(repository: Any, *, practice_item_id: str, learning_object_id: str | None, at: str, window_until: str | None=None, submission_id: str | None=None, learner_answer_md: str | None=None, declared_primed: bool=False, auto_primed: bool=False, hints_used: int=0, attempt_type: str | None=None, reveal_rows: Sequence[Mapping[str, Any]] | None=None, check_created_at: str | None=None) -> EligibilityInputs` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1049) — Read the decision's inputs for one item from ``repository``.
+- `cold_check_due_now(repository: Any, *, practice_item_id: str, learning_object_id: str | None, at: str, submission_id: str | None=None, learner_answer_md: str | None=None) -> bool` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1103) — Is the item a cold follow-up check taken now: a cold task selecting it is due at ``at`` (``not_before`` passed, window open) and :func:`decide` administers it cold (an item whose answer was shown or that was practised since is practice).
+- `check_once_at_attempt(repository: Any, *, practice_item_id: str, learning_object_id: str | None, attempt_id: str, attempt_at: str, check_created_at: str | None) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1125) — The ``CHECK_ONCE`` decision as it stood when an attempt was submitted (daily-loop DL2 Codex re-review F3): only an attempt the decision would have served cold can answer a "Check once".
+- `pending_writes(decision: EligibilityDecision) -> dict[str, str | None]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1181) — The decision's writes as one map, for a reader that must judge as if they were made without making them (the CLI's validation before it prompts, a dry run): task id -> its new ``not_before``, or None for a withdrawn task.
+- `with_pending_writes(inputs: EligibilityInputs, writes: Mapping[str, str | None] | None) -> EligibilityInputs` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1192) — ``inputs`` as they would read once ``writes`` (:func:`pending_writes`) were made: re-timed tasks pushed (monotone), withdrawn ones gone.
+- `retime(repository: Any, decision: EligibilityDecision, *, clock: Any=None) -> None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1208) — Apply a decision's re-times (monotone pushes of ``not_before``; never the expiry, so an episode that keeps being revealed still censors at its original end).
+- `log_decision(decision: EligibilityDecision, *, path: str) -> None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1217) — The decision's trace line, at the path that acted on it.
 
 ### Module constants
 
@@ -177,6 +178,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `read_answer_shown`
 - `retime`
 - `rows_shown`
+- `shown_exists`
 - `shown_before_sql`
 - `submit_exposure`
 - `total_shown`
@@ -187,15 +189,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 220) — Reject a JSON object that names a field twice (``json.loads`` would keep the last value, round 6): such an identity is malformed.
 - `_column(row: Any, name: str) -> Any` ([source](../../../../../src/learnloop/serve_eligibility.py), line 329) — A ledger row's column, from a :class:`RevealRow` or a row read as a mapping (readers keep the rows they read).
-- `_where(clause: str) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 493)
-- `_iso(moment: datetime) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 688)
-- `_parsed(value: str) -> datetime | None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 692)
-- `_plus(stamp: str, delta: timedelta) -> str | None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 700)
-- `_ids(rows: Iterable[RevealRow]) -> tuple[str, ...]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 829)
-- `_shown(rows: Sequence[RevealRow]) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 836) — "its answer was shown (tutor answer at …)" for a refusal.
-- `_decide_submit(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 883)
-- `_decide_cold_check(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 924)
-- `_decide_check_once(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 997) — A learner's "Check once" (daily-loop DL2) asks the cold check's question without a task: the same holds (:func:`cold_task_holds`, counted from the check's choice), the same standing exposure.
+- `_where(clause: str) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 496)
+- `_iso(moment: datetime) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 700)
+- `_parsed(value: str) -> datetime | None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 704)
+- `_plus(stamp: str, delta: timedelta) -> str | None` ([source](../../../../../src/learnloop/serve_eligibility.py), line 712)
+- `_ids(rows: Iterable[RevealRow]) -> tuple[str, ...]` ([source](../../../../../src/learnloop/serve_eligibility.py), line 841)
+- `_shown(rows: Sequence[RevealRow]) -> str` ([source](../../../../../src/learnloop/serve_eligibility.py), line 848) — "its answer was shown (tutor answer at …)" for a refusal.
+- `_decide_submit(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 895)
+- `_decide_cold_check(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 936)
+- `_decide_check_once(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision` ([source](../../../../../src/learnloop/serve_eligibility.py), line 1009) — A learner's "Check once" (daily-loop DL2) asks the cold check's question without a task: the same holds (:func:`cold_task_holds`, counted from the check's choice), the same standing exposure.
 
 ## Who imports or calls it
 
@@ -219,12 +221,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/diagnosis/probe_presentations|learnloop.diagnosis.probe_presentations]] — imports `module`; statically calls `decide`, `gather`, `log_decision`
 - [[Reference/Modules/learnloop/diagnosis/quick_check|learnloop.diagnosis.quick_check]] — imports `module`; statically calls `decide`, `gather`, `log_decision`
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `COLD_CHECK_HELP_TAKEN`
-- [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `items_shown`; statically calls `items_shown`
+- [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `shown_exists`; statically calls `shown_exists`
 - [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]] — imports `rows_shown`; statically calls `rows_shown`
 - [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]] — imports `rows_shown`; statically calls `rows_shown`
 - [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `module`; statically calls `check_once_at_attempt`, `decide`, `gather`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `shown_before_sql`; statically calls `shown_before_sql`
-- [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `items_shown`; statically calls `items_shown`
+- [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `shown_exists`; statically calls `shown_exists`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `COLD_FOLLOWUP_TASK_KINDS`
 - [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] — imports `items_shown`; statically calls `items_shown`
 - [[Reference/Modules/learnloop/scheduling/intent/followup_gate|learnloop.scheduling.intent.followup_gate]] — imports `COLD_RETRIEVAL_DELAY`

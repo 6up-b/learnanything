@@ -98,6 +98,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_item4_with_help_off_and_no_rw2b_assist_the_counts_equal_the_base_codes`
 - [tests/test_reader_rw2b_fix11.py](../../../../../tests/test_reader_rw2b_fix11.py) — direct import
   - `test_item3_a_book_opened_during_grading_leaves_the_count_and_type_as_the_base_stores_them`
+- [tests/test_reveal_read_identity.py](../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_rw2c_fix_round2.py](../../../../../tests/test_rw2c_fix_round2.py) — direct import
   - `test_fr2_3_with_every_switch_off_a_problem_with_rw2c_history_restores_the_base_payload`
 - [tests/test_rw2c_switch_off.py](../../../../../tests/test_rw2c_switch_off.py) — direct import
