@@ -29,8 +29,6 @@ class FindPracticeArguments(BaseModel):
     facet_ids: list[str] = Field(default_factory=list, description="Only items testing these facets.")
     practice_modes: list[str] = Field(default_factory=list, description="Only these practice modes.")
     exclude_item_ids: list[str] = Field(default_factory=list, description="Never propose these items.")
-    min_difficulty: float | None = Field(default=None, ge=0, le=1)
-    max_difficulty: float | None = Field(default=None, ge=0, le=1)
 
 
 FIND_PRACTICE_TOOL: dict[str, Any] = {

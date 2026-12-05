@@ -436,12 +436,6 @@ AUDITED_READERS = {
             '_item: resolve_item_irt_params(practice_item, learning_object, self._vault.config.mastery, self._item_params.get(item), algorithm_version=self._vault.config.algorithms.algorithm_version)': 1,
         },
     ),
-    'src/learnloop/practice_index/retrieval.py': (
-        'scalar: min/max index filters',
-        {
-            '_base_matches: item.difficulty': 4,
-        },
-    ),
     'src/learnloop/router_objective/decision_state.py': (
         'FSRS: item memory projection in the decision receipt',
         {

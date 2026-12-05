@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from learnloop.ai.spend import SpendCaps
@@ -123,8 +124,20 @@ def test_sidecar_rpcs(vault_paths):
     with pytest.raises(SidecarError):
         call("record_practice_usage", {"proposalId": result["proposalId"],
                                        "practiceItemId": item_id, "signal": "bogus"})
+    # A constraint the service refuses is a validation error of the RPC.
     with pytest.raises(SidecarError):
-        call("find_practice", {"query": "x", "minDifficulty": 0.9, "maxDifficulty": 0.1})
+        call("find_practice", {"query": "x", "facetMatch": "most"})
+    # The difficulty-label filters are gone from the contract: named, they are refused, never ignored.
+    with pytest.raises(ValidationError, match="minDifficulty"):
+        call("find_practice", {"query": "x", "minDifficulty": 0.1})
+
+
+def test_the_agent_tool_names_no_difficulty_label_filter():
+    from learnloop.practice_index.tool import FIND_PRACTICE_TOOL, FindPracticeArguments
+
+    assert not {"min_difficulty", "max_difficulty"} & set(FIND_PRACTICE_TOOL["input_schema"]["properties"])
+    with pytest.raises(ValidationError, match="max_difficulty"):
+        FindPracticeArguments.model_validate({"query": "x", "max_difficulty": 0.5})
 
 
 def _schema_166_rollback_database(paths) -> None:

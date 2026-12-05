@@ -171,8 +171,6 @@ class PracticeConstraints:
     facet_ids: tuple[str, ...] = ()
     practice_modes: tuple[str, ...] = ()
     exclude_item_ids: tuple[str, ...] = ()
-    min_difficulty: float | None = None
-    max_difficulty: float | None = None
     rerank: bool | None = None
     intent: str = "practice"
     kinds: str | None = None
@@ -207,13 +205,6 @@ class PracticeConstraints:
         object.__setattr__(self, "target_hypotheses", tuple(refs))
         if self.limit is not None and not 1 <= self.limit <= 20:
             raise ValueError("limit must be between 1 and 20")
-        for name in ("min_difficulty", "max_difficulty"):
-            value = getattr(self, name)
-            if value is not None and not 0.0 <= value <= 1.0:
-                raise ValueError(f"{name} must be within [0, 1]")
-        if (self.min_difficulty is not None and self.max_difficulty is not None
-                and self.min_difficulty > self.max_difficulty):
-            raise ValueError("min_difficulty must not exceed max_difficulty")
 
     @classmethod
     def from_mapping(cls, values: Mapping[str, Any] | None) -> PracticeConstraints:
@@ -235,7 +226,8 @@ class PracticeConstraints:
     def as_dict(self) -> dict[str, Any]:
         """The receipt form. Fields added after Phase 5b are left out at their
         defaults, so a request that uses none of them writes the receipt Phase
-        5b wrote."""
+        5b wrote, less its two difficulty-label filters (removed: the label is
+        not a filter anyone can ask for)."""
         values = {key: list(value) if isinstance(value, tuple) else value
                   for key, value in asdict(self).items()}
         for key, default in _LATER_FIELD_DEFAULTS.items():
@@ -288,10 +280,6 @@ class PracticeConstraints:
         if self.practice_modes and item.practice_mode not in self.practice_modes:
             return False
         if item_id in self.exclude_item_ids:
-            return False
-        if self.min_difficulty is not None and (item.difficulty is None or item.difficulty < self.min_difficulty):
-            return False
-        if self.max_difficulty is not None and (item.difficulty is None or item.difficulty > self.max_difficulty):
             return False
         return True
 

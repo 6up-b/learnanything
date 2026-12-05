@@ -32,10 +32,10 @@ def test_without_a_caller_the_receipt_is_phase_5b_s(tmp_path):
     row = _row(repository, result["proposal_id"])
     assert (row["caller"], row["caller_ref"], row["intent"]) == (None, None, None)
     assert set(json.loads(row["proposed_json"])[0]) == {"practice_item_id", "rank", "relevance"}
-    # New constraint fields at their defaults leave the stored constraints as before.
+    # New constraint fields at their defaults leave the stored constraints as before, less the two
+    # difficulty-label filters, which no request can name any more.
     assert set(json.loads(row["constraints_json"])) == {
-        "limit", "learning_object_ids", "subjects", "facet_ids", "practice_modes", "exclude_item_ids",
-        "min_difficulty", "max_difficulty", "rerank"}
+        "limit", "learning_object_ids", "subjects", "facet_ids", "practice_modes", "exclude_item_ids", "rerank"}
 
 
 def test_reader_intent_aliases_are_canonicalized():

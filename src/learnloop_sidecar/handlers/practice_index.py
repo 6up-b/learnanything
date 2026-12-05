@@ -24,8 +24,6 @@ class FindPracticeInput(ParamsModel):
     facet_ids: list[str] = Field(default_factory=list)
     practice_modes: list[str] = Field(default_factory=list)
     exclude_item_ids: list[str] = Field(default_factory=list)
-    min_difficulty: float | None = Field(default=None, ge=0, le=1)
-    max_difficulty: float | None = Field(default=None, ge=0, le=1)
     rerank: bool | None = None
     # Canonical sources S0-S2a: what the request is for, which arms answer it,
     # the rival hypotheses it targets and the exact filters (§8.1).
