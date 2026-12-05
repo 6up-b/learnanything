@@ -124,6 +124,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]] — imports `rebuild_all_derived_state`, `rebuild_live_derived_state`
+- [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]] — imports `rebuild_all_derived_state`; statically calls `rebuild_all_derived_state`
 - [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `rebuild_all_derived_state`; statically calls `rebuild_all_derived_state`
 - [[Reference/Modules/learnloop/substrate/shadow_rebuild|learnloop.substrate.shadow_rebuild]] — imports `OrchestratedRebuildResult`, `rebuild_all_derived_state`; statically calls `rebuild_all_derived_state`
 
@@ -175,7 +176,7 @@ Use this module in context through:
 
 - [[Rebuild and Shadow Compare]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]], [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]], [[Reference/Modules/learnloop/substrate/shadow_rebuild|learnloop.substrate.shadow_rebuild]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]], [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]], [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]], [[Reference/Modules/learnloop/substrate/shadow_rebuild|learnloop.substrate.shadow_rebuild]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -207,6 +208,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_placement_receipts_survive_rebuild_with_zero_model_calls`
 - [tests/test_attempt_chain_records.py](../../../../../../tests/test_attempt_chain_records.py) — direct import
   - `test_replay_writes_no_grade_record`
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
+  - `test_import_leaves_history_equal_to_a_second_rebuild_and_reports_stored_rows`
+  - `test_import_with_a_lesson_on_record_moves_mastery_and_reports_the_fit_unmoved`
+  - `test_late_rebuild_failure_rolls_back_models_and_every_stored_row`
 - [tests/test_daily_plan_composition.py](../../../../../../tests/test_daily_plan_composition.py) — direct import
   - `test_an_empty_stuck_answer_on_a_plan_item_is_done_and_labelled_daily_plan`
 - [tests/test_daily_plan_replay.py](../../../../../../tests/test_daily_plan_replay.py) — direct import

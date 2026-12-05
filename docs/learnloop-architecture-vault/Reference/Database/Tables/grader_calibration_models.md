@@ -132,6 +132,7 @@ Indexes and uniqueness:
 - `src/learnloop/curriculum/golden_path_assessment.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/diagnosis/probe_robust.py`
+- `src/learnloop/ops/calibration.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.
@@ -139,6 +140,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/conftest.py`
+- `tests/test_calibration_import_rebuild.py`
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_outcome_schema_ids.py`
 - `tests/teacher_te2_review_fixes_helpers.py`

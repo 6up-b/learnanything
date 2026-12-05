@@ -18,22 +18,21 @@ def calibration_import_bundle(
 
     import json as _json_module
 
-    from learnloop.attempts.grader_calibration import import_calibration_bundle
+    from learnloop.ops.calibration import import_calibration_bundle
     from learnloop.vault.yaml_io import read_yaml
 
     if bundle_path.suffix.lower() in (".yaml", ".yml"):
         bundle = read_yaml(bundle_path)
     else:
         bundle = _json_module.loads(bundle_path.read_text())
-    repository = _repository(_root(vault))
-    imported = import_calibration_bundle(repository, bundle)
+    root = _root(vault)
+    loaded = _load_vault_or_exit(root, json_output=json_output)
+    repository = _repository(root)
+    report = import_calibration_bundle(loaded, repository, bundle)
     if json_output:
-        typer.echo(_dump({"version": 1, "imported_model_ids": imported}))
+        typer.echo(_dump(report))
         return
-    if imported:
-        typer.echo(f"Imported {len(imported)} calibration model(s): {', '.join(imported)}")
-    else:
-        typer.echo("Bundle already imported (content-hash match); nothing to do.")
+    typer.echo(report["message"])
 
 @calibration_app.command("bootstrap-sample")
 def calibration_bootstrap_sample(

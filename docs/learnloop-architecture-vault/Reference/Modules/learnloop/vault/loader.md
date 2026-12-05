@@ -739,6 +739,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_section_being_written_names_its_topic_and_this_librarys_time_per_topic`
   - `test_the_topic_keeps_its_place_only_while_one_job_writes`
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
+  - `test_import_leaves_history_equal_to_a_second_rebuild_and_reports_stored_rows`
+  - `test_import_with_a_lesson_on_record_moves_mastery_and_reports_the_fit_unmoved`
 - [tests/test_calibration_sessions.py](../../../../../../tests/test_calibration_sessions.py) — direct import
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
   - `test_a_noop_refresh_skips_the_fold_and_commits_nothing`

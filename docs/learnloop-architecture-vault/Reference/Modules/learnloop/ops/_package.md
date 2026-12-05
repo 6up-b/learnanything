@@ -6,6 +6,7 @@ refactor_status: "ACTIVE"
 version: "1.0.0"
 source_paths:
   - "src/learnloop/ops/__init__.py"
+  - "src/learnloop/ops/calibration.py"
   - "src/learnloop/ops/capture_report.py"
   - "src/learnloop/ops/content_fixes.py"
   - "src/learnloop/ops/debug_time.py"
@@ -66,6 +67,7 @@ For system intent, use [[State and Persistence]], [[Configuration]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/ops/__init__|learnloop.ops]] | [[Reference/Modules/learnloop/ops/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
+| [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]] | [[Reference/Modules/learnloop/ops/calibration#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/ops/capture_report|learnloop.ops.capture_report]] | [[Reference/Modules/learnloop/ops/capture_report#^module-purpose|purpose]] | `ACTIVE` | 1 | 10 |
 | [[Reference/Modules/learnloop/ops/content_fixes|learnloop.ops.content_fixes]] | [[Reference/Modules/learnloop/ops/content_fixes#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/ops/debug_time|learnloop.ops.debug_time]] | [[Reference/Modules/learnloop/ops/debug_time#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
@@ -97,15 +99,15 @@ For system intent, use [[State and Persistence]], [[Configuration]].
 
 ### This package imports
 
+- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 43 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 42 static module edges
-- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 42 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 26 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 21 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 27 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 22 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 17 static module edges
-- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 14 static module edges
+- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 17 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 10 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 9 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 7 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 8 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 6 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 6 static module edges
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 4 static module edges
@@ -129,7 +131,7 @@ For system intent, use [[State and Persistence]], [[Configuration]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 18 static module edges
+- [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 19 static module edges
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 10 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 8 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 3 static module edges
@@ -149,8 +151,8 @@ This diagram compresses package-level static imports; edge labels are distinct m
 ```mermaid
 flowchart LR
     center["learnloop.ops"]
-    n_learnloop_ai["learnloop.ai"]
     n_learnloop_vault["learnloop.vault"]
+    n_learnloop_ai["learnloop.ai"]
     n_learnloop["learnloop"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_cli["learnloop.cli"]
@@ -159,14 +161,14 @@ flowchart LR
     n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_config["learnloop.config"]
+    center -->|43| n_learnloop_vault
     center -->|42| n_learnloop_ai
-    center -->|42| n_learnloop_vault
     n_learnloop -->|1| center
-    center -->|26| n_learnloop
-    center -->|21| n_learnloop_db
-    n_learnloop_cli -->|18| center
+    center -->|27| n_learnloop
+    center -->|22| n_learnloop_db
+    n_learnloop_cli -->|19| center
     center -->|17| n_learnloop_db_stores
-    center -->|14| n_learnloop_substrate
+    center -->|17| n_learnloop_substrate
     n_learnloop_content_authoring -->|3| center
     center -->|10| n_learnloop_content_authoring
     n_learnloop_sidecar_handlers -->|10| center

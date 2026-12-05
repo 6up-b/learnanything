@@ -207,6 +207,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_joint_context_with_history_gives_a_blind_context_and_prompt_without_it`
   - `test_reporting_only_a_zero_weight_criterion_cannot_award_the_omitted_points`
   - `test_validator_rejects_unknown_criterion_and_duplicate_trace_ids`
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
 - [tests/test_causal_attribution_p0.py](../../../../../../tests/test_causal_attribution_p0.py) — direct import
   - `test_missing_step_divergence_must_reference_authored_checkpoint`
   - `test_partial_credit_is_positive_projection_evidence_but_not_firewall_protection`
