@@ -251,6 +251,8 @@ OCCURRENCE_TIME_READS: dict[tuple[str, str], str] = {
     ("learnloop/hints/report.py", "_other_assistance"): "report: the hints report",
     ("learnloop/learner/lesson_weight.py", "recorded_trajectory"):
         "outcome: the lesson check's recorded mastery updates, in the order they were applied",
+    ("learnloop/learner/lesson_weight.py", "qualifying_outcomes"):
+        "outcome: the cold attempts that resolve a lesson check",
     ("learnloop/placement/decisions.py", "bind_quick_check_answers"):
         "write path: binds a placement quick check's answers inside its own session window",
     ("learnloop/placement/state.py", "evaluate_independence"):
@@ -280,10 +282,61 @@ def _calls(function: ast.AST) -> set[str]:
     return names
 
 
+def _helper_texts() -> dict[str, str]:
+    """Module-level functions in ``src`` that return SQL text built from literals (``serve_eligibility.
+    shown_before_sql``): name -> every text they return, so a query that splices a call of one is read whole."""
+
+    texts: dict[str, list[str]] = {}
+    for path in sorted(SRC.rglob("*.py")):
+        for node in ast.parse(path.read_text(encoding="utf-8")).body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            returned = [_literal(child.value) for child in ast.walk(node)
+                        if isinstance(child, ast.Return) and child.value is not None]
+            if returned and all(text is not None for text in returned):
+                texts.setdefault(node.name, []).extend(text for text in returned if text is not None)
+    return {name: " ".join(values) for name, values in texts.items()}
+
+
+def _fragments(function: ast.AST, name: str) -> list[str]:
+    """Every literal ``name`` is given in ``function`` (``x = "..."``, ``x += "..."``): what a query splicing it
+    may hold."""
+
+    found = []
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            found.append(_literal(node.value))
+        elif isinstance(node, (ast.AugAssign, ast.AnnAssign)) and isinstance(node.target, ast.Name) \
+                and node.target.id == name and node.value is not None:
+            found.append(_literal(node.value))
+    return [text for text in found if text]
+
+
+def _assembled(node: ast.JoinedStr, function: ast.AST, helpers: dict[str, str]) -> str:
+    """An f-string's SQL with each spliced piece read as what it holds, when that is a literal: a local name's
+    literal values, or a helper's returned text (:func:`_helper_texts`); any other piece stays ``{}``."""
+
+    parts = []
+    for part in node.values:
+        if isinstance(part, ast.Constant):
+            parts.append(str(part.value))
+            continue
+        value = part.value if isinstance(part, ast.FormattedValue) else part
+        if isinstance(value, ast.Name) and _fragments(function, value.id):
+            parts.append(" ".join(_fragments(function, value.id)))
+        elif isinstance(value, ast.Call):
+            callee = value.func.attr if isinstance(value.func, ast.Attribute) else getattr(value.func, "id", "")
+            parts.append(helpers.get(callee, "{}"))
+        else:
+            parts.append("{}")
+    return "".join(parts)
+
+
 def _cutoff_reads() -> Iterator[tuple[str, str, int, bool]]:
     """(module, function, line, asks the predicate) for each SQL literal reading attempts with an upper
-    time bound on ``created_at``."""
+    time bound on ``created_at``, an f-string read with its spliced fragments (:func:`_assembled`)."""
 
+    helpers = _helper_texts()
     for path in sorted(SRC.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
@@ -291,11 +344,13 @@ def _cutoff_reads() -> Iterator[tuple[str, str, int, bool]]:
             text = _literal(node)
             if text is None or isinstance(parents.get(node), ast.JoinedStr):
                 continue
-            if not (_READS_ATTEMPTS.search(text) and _UPPER_BOUND.search(text)):
-                continue
             function: ast.AST = node
             while function in parents and not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 function = parents[function]
+            if isinstance(node, ast.JoinedStr):
+                text = _assembled(node, function, helpers)
+            if not (_READS_ATTEMPTS.search(text) and _UPPER_BOUND.search(text)):
+                continue
             name = getattr(function, "name", "<module>")
             yield str(path.relative_to(SRC)), name, node.lineno, bool(_calls(function) & PREDICATE)
 
@@ -312,7 +367,6 @@ def test_every_time_cutoff_read_of_attempts_uses_the_predicate_or_is_allowlisted
     assert set(OCCURRENCE_TIME_READS) <= found, sorted(set(OCCURRENCE_TIME_READS) - found)
 
 
-@pytest.mark.xfail(strict=True, reason="the scan reads one literal at a time: a cutoff held in a fragment is missed")
 def test_a_cutoff_assembled_from_fragments_is_discovered():
     """``lesson_weight.qualifying_outcomes`` bounds attempts with ``AND a.created_at <= ?`` held in a variable
     (``bound``) and spliced into the query that names ``FROM practice_attempts``, beside a reveal subquery from
@@ -320,6 +374,8 @@ def test_a_cutoff_assembled_from_fragments_is_discovered():
 
     found = {(module, function) for module, function, _line, _asks in _cutoff_reads()}
     assert ("learnloop/learner/lesson_weight.py", "qualifying_outcomes") in found
+    # The shared helper's text is read into a query that splices it.
+    assert _UPPER_BOUND.search(_helper_texts()["shown_before_sql"])
 
 
 def test_the_decision_time_readers_ask_the_predicate():
