@@ -3,8 +3,10 @@
 Branch `refactor/h6-label-writers`, from H5's tip `6f101982f8` (mvp-0.84, migration head 280). The design is
 [refactor-h3-h6-design.md](refactor-h3-h6-design.md) §6 (with §3.4, Q8 and Q10 on the version floor). The owner said
 "Go ahead with H4-H6" on Dec 3 and took the recommendations. **No tag, no migration, no config key, no kill switch.**
-Nothing stored is rewritten and no projection, served choice or compared hash moves at a fixed input (shown per part
-below); the one provenance hash that moves is named in "Pins and goldens".
+Nothing stored is rewritten. Three things differ at a fixed input, each accepted by the orchestrator after the
+adversarial review (2026-12-05) and each with a ledger row: an owner-unlabelled existing PF item gains `z_panel`
+(H6-3), a supported vault below mvp-0.71 gets new items without a label (H6-4), and the decision state's provenance
+digest of the config moves (H6-2). Everything else is shown per part below.
 
 The label is `PracticeItem.difficulty` and `LearningObject.difficulty_prior` (0 to 1), with `difficulty_source` beside
 them, and `pf_candidates.difficulty`. FSRS's D (`practice_item_state.difficulty`, `PracticeItemStateDto.difficulty`,
@@ -20,8 +22,12 @@ which seeds FSRS D) and AD's own quantities are not the label and are untouched.
 | `ee468335a0` | The journey golden's decision-state config hash after that retirement |
 | `7c3dee6379` | AD's event readers take the vault's label flag (H4-2); the fresh/upgraded comparison (H4-3); the pair request's wording (H5-3); `SYSTEM_AXES` kept |
 | `feb1bbdb9a` | Structure ratchets: H5's two lowered numbers |
-| this commit | This record, the status row, the ledger, the vault note |
-| next | The vault's generated references |
+| `6718faa8a4` … `19759a100c` | This record, the status row, the ledger, the vault note; the generated references |
+| `1fcc836e18` | Fix round (after the gate and the adversarial review): the owner-lane facet map and knowledge map shapes lose the key |
+| `d23560df7f` | Fix round: an owner's `edited_payload` keeps the label it sets or clears |
+| `b7665c0fe4` | Fix round: one read of the published PF panels per operation |
+| `51618de7ab` | Fix round: the label's retired config keys leave the live config's input |
+| fix-round records | This record's corrections, ledger H6-2 to H6-4, the status row; then the references regenerated |
 
 ## Every remaining writer, DTO and display of the label, and its fate
 
@@ -40,7 +46,7 @@ builds a new item from another item's dump (`model_dump` beside `upsert_practice
 | `ops/pf_publish.py` `build_item_payload` | copied the row's value and the marker onto the new item | **Gone**: a PF item is written without the fields |
 | `curriculum/golden_path_fixture.py` (item `difficulty`, LO `difficulty_prior`) | the demo vault's authored labels | **Gone** |
 | `learner/recall_calibration.py` synthetic item | `difficulty: 0.55` | **Gone** |
-| `content/proposals/patches.py` (practice item and LO compile) | a proposal stored before H5's schemas lost the fields still carried them, and applying it wrote them | **Dropped on apply** (`_LABEL_KEYS`); an existing entity keeps its own value as written |
+| `content/proposals/patches.py` (practice item and LO compile) | a proposal stored before H5's schemas lost the fields still carried them, and applying it wrote them | **Dropped on apply from a generated payload** (`_LABEL_KEYS`); an existing entity keeps its own value as written. The owner's `edited_payload` is applied as given, a set value or an explicit null included (`d23560df7f`, after the review) |
 | `attempts/measurement_corrections.py` | the corrected item (a new item) copied the source's label from its dump | **Not copied**; fields the owner's corrected YAML names are theirs (a hand edit, like editing the YAML) |
 | `content/authoring/exercise_authoring.py` | the import summary's `"difficulty": None` | **Gone** with its DTO |
 | `vault/writer.py` (`difficulty_prior`, `difficulty_source`, `difficulty` in the order lists) | YAML key order | **Stays** while the fields exist |
@@ -101,23 +107,40 @@ whatever the marker. Two cases keep their reasons exactly:
 - an item with no marker and no rated panel (every non-PF item, and a PF item published without rates, the source
   anchored path) stays `not_solver_panel`, so its frozen row's bytes are as before.
 
-**Why this is the same at a fixed input for every existing item:** since the first PF version that wrote rates
-(`326313e010`), `parent_rate` is written into `panel_json` in the same loop that sets the candidate's value, and the
-marker was written exactly when that value was not None. So a published candidate has both rates if and only if its
-item carries the marker (`b6731f0754`, the first version, wrote neither rate, so its items read `no_panel_rates`
-under both rules).
+**Why this is the same for every item the label-writing publisher produced, as it wrote it:** since the first PF
+version that wrote rates (`326313e010`), `parent_rate` is written into `panel_json` in the same loop that sets the
+candidate's value, and the marker was written exactly when that value was not None. So, as published, a candidate has
+both rates if and only if its item carries the marker (`b6731f0754`, the first version, wrote neither rate, so its
+items read `no_panel_rates` under both rules).
+
+**What this does not cover (accepted, ledger H6-3):** rates alone cannot tell a new label-free publication from an
+existing rated PF item whose label and `difficulty_source` the owner removed by hand in its YAML. Such an item, served
+for the first time after H6, read `not_solver_panel` before and now reads the panel's signal (or
+`received_after_serve` at a serve before its publication). That value is frozen in `item_serve_inputs` and read by
+decision-time scoring: a stored difference on that path, with no tag. The orchestrator accepted it under the
+proportionate-protection rule: it needs an owner hand edit, and its outcome is a measured signal becoming available.
 
 **The proof** (`tests/test_ad_z_panel_rates.py`, through the public `signal_vector` in an AD operation, on items the
 real PF pipeline publishes with fakes): the rule before is written out in the test, and for every published item at
 a serve after and before publication the marked item (as the old publisher wrote it), the unlabelled item (as it is
-written now) and the item as stored all read the old rule's value, availability, receipt and reason. The second test
+written now) and the item as stored all read the old rule's value, availability, receipt and reason **for the marked
+item**. The proof compares an unlabelled item with the marked predecessor: it shows a new PF item keeps the measurement
+an old one had, not that a previously unmarked existing item reads as before (that is H6-3). The second test
 covers the authored parent (`not_solver_panel`), an item edited to `llm_estimate` (`not_solver_panel`) and a
 candidate published without rates (`not_solver_panel` unmarked, `no_panel_rates` marked), each against the old
 rule. **Fail-first:** against the base `_z_panel` the first test fails (the unlabelled item read
 `not_solver_panel`); the second passes on both.
 
-AD's stored state does not move: replay never computes `z_panel` (it reads frozen rows), the frozen rows' bytes are
-the same for every item the old writer produced, and the new value is only ever frozen for a new PF item.
+AD's stored state does not move for anything already stored: replay never computes `z_panel` (it reads frozen
+rows). A new serve freezes the old bytes for every item as the old writer produced it; the new value is frozen for a
+new PF item and, by H6-3, for an owner-unlabelled old one.
+
+**One read per operation (review minor, fixed in `b7665c0fe4`).** Before H6 an unmarked item returned at once; now
+every unlabelled item reaches the panel read, inside slot scoring and the commission pool, and `published_item_id`
+has no index. The material view reads the published candidates once per operation and connection
+(`MaterialView.published_panels`: the latest kept row per item by `published_at`, then id, descending, exactly the
+row the per-item read chose). `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`: one
+read for all of the vault's items, signals equal to a fresh read per item; it fails on the previous tip (4 reads).
 
 The field's success-head `+difficulty` arm also keys on the marker (`field/success_head.py`). It is the field
 comparator's, H3-R11's territory, and at the label retirement's tag its `b` is the seam's 0 for every item, so it
@@ -130,6 +153,15 @@ label applies without one), `tests/test_pf_generation.py` (published PF items ca
 is recorded beside the variant's; the proposer contract carries no label), `tests/test_measurement_corrections.py`
 (the corrected item does not copy the source's label). **Fail-first:** with the four writer sources at the base, five
 of these fail (the proposal, the correction, and three PF tests).
+`test_an_owners_edited_payload_keeps_the_label_it_sets_or_clears`: a generated update leaves the item's 0.55, the
+owner's edit clears it (an explicit null) and sets the LO's prior; on the tip before the review fix the cleared item
+kept 0.55.
+
+**Supported vaults below mvp-0.71 (accepted, ledger H6-4).** The version floor is mvp-0.58. In a vault below H3's tag
+that has not been upgraded, a new corrected item or a newly published PF item is now written without a label, so the
+predecessor's mastery path reads the LO prior or `difficulty_default` for it (a corrected item labelled 0.8 under an LO
+without a prior: `b` 0 instead of 1.5). The writers carry no tag gate on purpose: the design note §6 stops them for
+every vault, as H5 already stopped authoring labels everywhere, and the owner's vaults are upgraded.
 
 The golden path fixture and the recall calibration harness build fresh synthetic vaults pinned at old tags (mvp-0.8,
 mvp-0.6), where mastery still maps the label to the item's `b`. Without the label their item's `b` is
@@ -154,7 +186,11 @@ inputs of the band H5 deleted) leave the models and go into `RETIRED_FIELDS` wit
 last field and goes whole (as `[locks]` did). `_coerce` now returns the JSON dump of a remembered value, so a tuple
 band reads back as the list its old dump held; every other retired type (bool, float, str, a Literal, None) dumps as
 itself, so no earlier entry's value changes. A vault that still sets the keys loads; only an identity dump shows them
-(`test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_dump_shows_it`).
+(`test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_dump_shows_it`). After the review
+(`51618de7ab`) the five entries are also taken out of the model's input once remembered (`drop_from_input`), so a
+`[practice_generation]` table a vault or user config still sets is no raw extra on `LearnLoopConfig`: the ordinary
+dump and `learnloop config effective` omit it, the identity dump keeps its bytes. Earlier retirements keep their
+behaviour (their plain dumps kept such an extra, and provenance digests read that dump).
 
 **Identity pins:** none moved (`tests/test_identity_pins.py`, both recorded config digests in
 `test_retired_config_identities.py`, the predictor version hashes, the embedding-compare report name).
@@ -195,7 +231,11 @@ number rose. Per-file numbers that drifted on the base (`attempts/attempts.py` 5
 - **`tests/fixtures/diagnosis_journey_golden.json`** (its own writer, `DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`, two cases):
   `decision_state.versions.config`, the router decision state's provenance hash of the plain config dump, in
   `fg1_wait` and `fg1_refused_before_authoring`. Provenance compared by nothing (`config/retired.py`'s rule: a
-  receipt's config hash dumps the live model). Nothing else in the golden moved.
+  receipt's config hash dumps the live model). Nothing else in the golden moved. The review (major) holds this
+  against the "no hash at a fixed input" rule. Hashing the identity dump instead does not restore it: that dump puts
+  back every field retired since arc C, so it would move the digest for every vault. So it is left, the golden keeps
+  the new value, and ledger **H6-2** (open, arc H's close) records that nothing reads the digest and what a durable
+  fix is (its own explicit view, pinned).
 - **Structure ratchets:** the two numbers above.
 - **Identity pins, CLI surface:** unchanged.
 
@@ -234,6 +274,20 @@ number rose. Per-file numbers that drifted on the base (`attempts/attempts.py` 5
 - The vault references: regenerated in `03647c0be8` (the `[practice_generation]` section note removed by hand: the
   generator counts one note per section and keeps a stale one), a second run changes nothing; the two hand-written
   leaf counts corrected in `f547eb0486`. The four validators pass.
+
+### The fix round (after the full gate and the adversarial review, 2026-12-05)
+
+- The full gate failed only two owner-lane tests, `test_sidecar_contract.py::test_sidecar_get_facet_mastery_shape_on_fixture_vault`
+  and `::test_sidecar_get_knowledge_map_shape_on_fixture_vault`, which expected the removed key. Updated; the owner lane
+  (backup-API copies of the three owner vaults at the floor, made with the gate's copy script under `fixtures-local/`,
+  deleted afterwards) over every owner-lane file that touches a changed DTO, the config or AD's serve
+  (`test_sidecar_contract`, `test_graph_editor_reads`, `test_goal_scope_material`, `test_config_refactor`,
+  `test_ad23_successor`, `test_ad2_model`, `test_router_r2a_serving`, `test_router_r2b_serving`): 19 passed, 1 skipped
+  (no copy of the retired `arxiv` vault). No other owner-lane test names a removed key.
+- The affected set by import against `19759a100c` (561 files) with the pins, retired-config identities, effective
+  defaults, ratchets, architecture, test layout, CLI surface, the proposals, AD serve and label tests (564 files), six
+  chunks at `-n 4` behind the suite lock, `-m "not arc_close"`: 19,681 passed, 0 failed, 28 skipped, 3 xfailed.
+- `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken. No frontend file changed in the fix round.
 
 ## Not verified
 
