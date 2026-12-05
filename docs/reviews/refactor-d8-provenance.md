@@ -1524,3 +1524,13 @@ machinery (ledger D8-45 to D8-48):
   evidence was dated at the first try).
 
 The grade-application golden moved by its writer (the regrade's paid-result key carries the request hash).
+
+Then origin/main `053f54d28f` was merged (the calibration import rebuild, three offline experiment harnesses; no tag,
+no migration): conflicts only in the ledger and generated notes; the chain's tail stays mvp-0.80, mvp-0.81, mvp-0.82
+and the migration head 280. Verification on the merged source (memory-capped, `env -i` wrapper, no model call):
+`scripts/affected_tests.py --base origin/main` names the whole suite; all 1,722 test files in 18 chunks at -n 4:
+**36,488 passed, 0 failed, 134 skipped, 43 xfailed**; `scripts/check_gate_partition.py` 36,665 collected (landing
+36,599 + arc close 66); `ruff check` clean; `lint-imports --no-cache` 55 kept, 0 broken; structure numbers unchanged
+(largest component 86, cycles 221, root modules 37, private patch sites 467, `attempts.py` 5,965 lines, golden JSON
+lines 322,396); identity pins: only `D8-paid-result.{plain,stuck}` moved. Vault references regenerated after the
+last source commit; a second run changed nothing; the four validators pass. Not run: owner-lane copies.
