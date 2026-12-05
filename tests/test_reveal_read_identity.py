@@ -421,7 +421,20 @@ def cold_deferrals(env: SimpleNamespace) -> Any:
             for name, moment in PROBES.items()}
 
 
+def tutor_context(env: SimpleNamespace) -> Any:
+    from learnloop.learner_context import learning_context
+
+    los = sorted({item.learning_object_id for item in env.vault.practice_items.values()})
+    out = {}
+    for name, moment in PROBES.items():
+        context = learning_context(env.vault, env.repository, learning_object_ids=los, now=moment,
+                                   alias_key=b"reveal-read-identity")
+        out[name] = sorted((trace["at"], trace["revealed_before"]) for trace in context["recent_answer_traces"])
+    return out
+
+
 READERS: dict[str, Callable[[SimpleNamespace], Any]] = {
+    "learner_context.learning_context.revealed_before": tutor_context,
     "serve_eligibility.submit_exposure+decide+cold_task_holds": submit_and_serve,
     "serve_eligibility.check_once_at_attempt": check_once,
     "reveal_ledger.production_admissibility": admissibility,
