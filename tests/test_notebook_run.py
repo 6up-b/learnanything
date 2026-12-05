@@ -171,6 +171,28 @@ def test_receipts_say_what_ran_where_with_kinds_sizes_and_kernel_time():
     assert recorded['cells'][4]['behind_held']
 
 
+def test_a_markdown_cell_the_kernel_rendered_without_a_run_is_not_a_cell_not_run():
+    # marimo renders a Markdown-only cell at instantiate and never runs it: its output arrives with no run before.
+    def rendered(index):
+        rows = [kernel_ready(), message('cell-op', cell_id=IDS[2], status='idle', timestamp=100.0,
+                                        output={'channel': 'output', 'mimetype': 'text/markdown', 'data': 'prose'})]
+        rows += cell_run(0, start=100.0, output=('text/plain', ''))
+        rows += cell_run(1, start=100.1, output=('text/html', "<marimo-ui-element object-id='MJUe-0'>"))
+        return state('locked', index, rows + [message('completed-run', run_id='r', outcome='succeeded')])
+
+    recorded = record([rendered(0), released(), rendered(1)])
+    square = _receipt(recorded, 0, 'square')
+    assert square['rendered'] and not square['ran'] and square['output']['mimetype'] == 'text/markdown'
+    assert findings(recorded) == []
+    # A due cell that neither ran nor was rendered is still one.
+    _receipt(recorded, 0, 'square')['rendered'] = False
+    assert [f['check'] for f in findings(recorded)] == ['due_cells_ran']
+    # And a rendered output that differs between the locked passes is still caught.
+    again = record([rendered(0), released(), rendered(1)])
+    _receipt(again, 2, 'square')['output']['sha256'] = '0' * 64
+    assert [f['check'] for f in findings(again)] == ['reproducible']
+
+
 def test_marimos_per_run_identifiers_do_not_count_as_a_changed_output():
     a = reduce_state(locked(0, slider_id='one')['messages'])['cells']['MJUe']['output']['sha256']
     b = reduce_state(locked(1, slider_id='two')['messages'])['cells']['MJUe']['output']['sha256']

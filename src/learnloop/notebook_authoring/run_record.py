@@ -101,7 +101,7 @@ def reduce_state(messages: Iterable[tuple[float, str]], *,
         elif op == CELL_OP and isinstance(body.get('cell_id'), str):
             cell = cells.setdefault(body['cell_id'], {'ran': False, 'runs': 0, 'finished': False, 'status': None,
                                                       'ms': None, 'errors': [], 'stopped': False, 'output': None,
-                                                      'console': {'stdout': 0, 'stderr': 0}})
+                                                      'rendered': False, 'console': {'stdout': 0, 'stderr': 0}})
             status, stamp = body.get('status'), body.get('timestamp')
             if status == 'running':
                 cell.update(ran=True, runs=cell['runs'] + 1, finished=False, errors=[], stopped=False, output=None,
@@ -116,6 +116,10 @@ def reduce_state(messages: Iterable[tuple[float, str]], *,
                 cell['status'] = status
             output = body.get('output')
             if isinstance(output, dict) and output.get('mimetype') is not None:
+                if not cell['ran'] and output.get('mimetype') != ERROR_MIMETYPE:
+                    # marimo's kernel renders a cell that is only Markdown itself when the notebook is
+                    # instantiated, and never runs it: the output arrives with no run before it.
+                    cell['rendered'] = True
                 if output.get('mimetype') == ERROR_MIMETYPE:
                     errors = _errors(output)
                     cell['stopped'] = any(error['type'] == STOPPED_ERROR for error in errors)
@@ -184,7 +188,7 @@ def build_record(states: Sequence[dict[str, Any]], *, artifact: bytes, structure
             seen = reduced['cells'].get(marimo_id) if marimo_id is not None else None
             receipts.append({'index': index, 'cell': cell['name'], 'due': cell['id'] in due,
                              **(seen or {'ran': False, 'runs': 0, 'finished': False, 'status': None, 'ms': None,
-                                         'errors': [], 'stopped': False, 'output': None,
+                                         'errors': [], 'stopped': False, 'output': None, 'rendered': False,
                                          'console': {'stdout': 0, 'stderr': 0}})})
         rows.append({'state': state['state'], 'pass': state['pass_index'], 'outcome': state['outcome'],
                      'reason': state.get('reason'), 'seconds': state.get('seconds'),
@@ -230,11 +234,12 @@ def check_errors(record: dict[str, Any], context: dict[str, Any]) -> list[Findin
 
 def check_due_cells_ran(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]:
     """Every cell due in a state ran there (not held, not downstream of a held cell; in the released state, the
-    released cells and their dependents)."""
+    released cells and their dependents), or, for a Markdown-only cell, was rendered by the kernel without a run."""
 
     return [_finding('cell_not_run', f"Cell {r['cell']} was due to run in the {_label(s)} state and did not.",
                      cells=[r['cell']], state=_label(s))
-            for s in record['states'] for r in s['receipts'] if r['due'] and not r['ran']]
+            for s in record['states'] for r in s['receipts']
+            if r['due'] and not r['ran'] and not r.get('rendered')]
 
 
 def check_cells_finished(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]:
@@ -276,7 +281,8 @@ def check_reproducible(record: dict[str, Any], context: dict[str, Any]) -> list[
     findings = []
     for other in passes[1:]:
         for first, again in zip(passes[0]['receipts'], other['receipts'], strict=False):
-            if not (first['finished'] and again['finished']) or first['errors'] or again['errors']:
+            if (not ((first['finished'] or first.get('rendered')) and (again['finished'] or again.get('rendered')))
+                    or first['errors'] or again['errors']):
                 continue
             if (first['output'] or {}).get('sha256') != (again['output'] or {}).get('sha256'):
                 findings.append(_finding('not_reproducible', f"Cell {first['cell']} showed different output in "
