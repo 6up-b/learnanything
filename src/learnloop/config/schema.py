@@ -403,31 +403,6 @@ class ProbeConfig(BaseModel):
     block: ProbeBlockConfig = Field(default_factory=ProbeBlockConfig)
 
 
-class PracticeGenerationConfig(BaseModel):
-    """Difficulty-calibration targets for authored Practice Items and probes.
-
-    Difficulty is calibrated to a target *success rate*, inverted through the mastery 2PL link at the learner's ability.
-    Practice items sit in the desirable-difficulty band - effortful but usually
-    successful. Probes sit on the learner's boundary, where outcome variance (and
-    thus diagnostic information / EIG) is maximized. Each band is ``(low, high)``
-    on the success-probability scale.
-    """
-
-    practice_success_band: tuple[float, float] = (0.70, 0.85)
-    probe_success_band: tuple[float, float] = (0.45, 0.55)
-    #: Floor on authored difficulty, and the minimum width of a recommended band.
-    #:
-    #: Inverting the success band at a low ability estimate asks for an item
-    #: easier than the difficulty scale can express, so the band collapses onto
-    #: 0.0 and every generated item is authored at the very bottom. Those items
-    #: certify nothing: the model already predicts success, so a correct answer
-    #: carries almost no information and the ability estimate that produced the
-    #: floor never gets the evidence that would lift it. The floor keeps items
-    #: informative even when the learner model is (possibly wrongly) pessimistic.
-    difficulty_floor: float = 0.15
-    min_band_width: float = 0.10
-
-
 class SeverityExampleConfig(KeepsRetiredFields):
     attempt_type: str = "independent_attempt"
     hints_used: int = 0
@@ -4617,7 +4592,6 @@ class AdaptiveDifficultyConfig(KeepsRetiredFields):
     #: card's entries are trimmed oldest first within each rung and the card states what it left
     #: out. A size bound, never a judgement: nothing weights it.
     history_card_token_budget: int = Field(default=48_000, ge=4_000)
-    priors: Literal["ad_priors_v1"] = "ad_priors_v1"
     hyper: Literal["ad_hyper_v1"] = "ad_hyper_v1"
     ladder: Literal["ad_ladder_v1"] = "ad_ladder_v1"
 
@@ -4689,7 +4663,6 @@ class LearnLoopConfig(KeepsRetiredFields):
     recall_coverage: RecallCoverageConfig = Field(default_factory=RecallCoverageConfig)
     facet_diagnostic: FacetDiagnosticConfig = Field(default_factory=FacetDiagnosticConfig)
     misconceptions: MisconceptionsConfig = Field(default_factory=MisconceptionsConfig)
-    practice_generation: PracticeGenerationConfig = Field(default_factory=PracticeGenerationConfig)
     exam_seeding: ExamSeedingConfig = Field(default_factory=ExamSeedingConfig)
     tutor_qa: TutorQAConfig = Field(default_factory=TutorQAConfig)
     tutor_promotion: TutorPromotionConfig = Field(default_factory=TutorPromotionConfig)
