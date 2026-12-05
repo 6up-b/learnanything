@@ -86,6 +86,7 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
+- `src/learnloop/attempts/paid_results.py`
 - `src/learnloop/daily_plan/router_teach_back.py`
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/db/stores/practice_index.py`

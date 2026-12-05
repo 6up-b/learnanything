@@ -364,6 +364,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_grade_forecast.py](../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_lesson_forecast_is_prepared_once_outside_the_writer`
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
+- [tests/test_lesson_paid_grade_recovery.py](../../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
+  - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+  - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
 - [tests/test_live_dialogue_contract_baseline.py](../../../../../../tests/test_live_dialogue_contract_baseline.py) — direct import

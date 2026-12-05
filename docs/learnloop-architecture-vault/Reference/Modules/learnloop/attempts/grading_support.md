@@ -205,7 +205,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]] — imports `ClarificationRequest`, `CriterionEvidence`, `DiscriminationProfileMatch`, `ErrorHuntReport`, `ExercisedFacetObservation`, `GradingProposal`, `grading_prompt`, `grading_prompt_version`; calls `grading_prompt`, `grading_prompt_version`
 - [[Reference/Modules/learnloop/attempts/answer_check|learnloop.attempts.answer_check]] — imports `final_answer_check`; calls `final_answer_check`
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `BlindErrorAttribution`, `BlindGradingContext`, `BlindGradingProposal`, `BlindRepairedTrace`, `StuckBlindGradingProposal`, `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`; calls `blind_grading_prompt`, `blind_prompt_version`, `validate_blind_grading_proposal`
-- [[Reference/Modules/learnloop/attempts/grading_admission|learnloop.attempts.grading_admission]] — imports `admit_grading_call`; calls `admit_grading_call`
+- [[Reference/Modules/learnloop/attempts/grading_admission|learnloop.attempts.grading_admission]] — imports `admit_grading_call`, `grading_allowance`; calls `admit_grading_call`, `grading_allowance`
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `grade_request`; calls `grade_request`
 - [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `module`; calls `captured_request`, `operation`, `revisions`, `route`, `serialized_run`
 - [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `module`; calls `keep_validated`, `request_hash`, `restorable`, `retain`
@@ -251,6 +251,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f1_a_blank_or_unknown_criterion_id_names_no_criterion`
   - `test_f1_the_shortfall_is_recomputed_over_the_validated_grade`
   - `test_f2_a_regrade_that_validates_nothing_keeps_the_hold`
+- [tests/test_paid_result_recovery.py](../../../../../../tests/test_paid_result_recovery.py) — direct import
+  - `test_two_retries_that_restored_one_regrade_publish_it_once`
 - [tests/test_pfc_unassessed_readers.py](../../../../../../tests/test_pfc_unassessed_readers.py) — direct import
   - `test_retention_exclusions_distinguish_the_review_reasons`
   - `test_the_pfc_flag_is_the_reason_only_when_it_is_the_sole_concern`

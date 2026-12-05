@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py) |
-| Source lines | 445 |
+| Source lines | 453 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -71,14 +71,15 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
   - `_output_limit(self, route: str, profile_max_tokens: Any) -> int` (line 235; internal)
   - `register(self, route: str, client: Any, *, model_id: str | None=None) -> RouteInfo` (line 238; public)
   - `register_profile(self, route: str, *, provider: str | None, model: str | None, subscription: bool, max_tokens: int | None=None) -> RouteInfo` (line 256; public) — Classify a route from configuration alone (a dry run builds no client).
-  - `output_limit(self, route: str) -> int` (line 278; public)
-  - `_usd(self, info: RouteInfo, tokens: int) -> float | None` (line 282; internal)
-  - `estimate(self, route: str, *, calls: int, input_tokens: int, output_tokens: int, candidates: int=0, pairs: int=0) -> SpendEstimate` (line 287; public)
-  - `check(self, estimate: SpendEstimate) -> SpendEstimate` (line 300; public)
-  - `request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None=None, retry: bool=False, retry_truncation: bool=True, candidates: int=0, pairs: int=0) -> Iterator[AdmittedCall]` (line 304; public) — Admit one unit of paid work on ``route``, then meter what it used.
-  - `_accumulate(self, route: str, info: RouteInfo, usage: CallUsage, input_estimate: int, output_estimate: int) -> None` (line 391; internal)
-  - `call_cost(self, route: str, usage: CallUsage, input_estimate: int, output_estimate: int) -> float | None` (line 404; public)
-  - `summary(self) -> dict[str, Any]` (line 410; public)
+  - `generation_allowance(self, route: str, *, output_tokens: int | None=None) -> int | None` (line 278; public) — The output limit :meth:`request` holds a call on ``route`` to (metered routes only), or None.
+  - `output_limit(self, route: str) -> int` (line 285; public)
+  - `_usd(self, info: RouteInfo, tokens: int) -> float | None` (line 289; internal)
+  - `estimate(self, route: str, *, calls: int, input_tokens: int, output_tokens: int, candidates: int=0, pairs: int=0) -> SpendEstimate` (line 294; public)
+  - `check(self, estimate: SpendEstimate) -> SpendEstimate` (line 307; public)
+  - `request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None=None, retry: bool=False, retry_truncation: bool=True, candidates: int=0, pairs: int=0) -> Iterator[AdmittedCall]` (line 311; public) — Admit one unit of paid work on ``route``, then meter what it used.
+  - `_accumulate(self, route: str, info: RouteInfo, usage: CallUsage, input_estimate: int, output_estimate: int) -> None` (line 399; internal)
+  - `call_cost(self, route: str, usage: CallUsage, input_estimate: int, output_estimate: int) -> float | None` (line 412; public)
+  - `summary(self) -> dict[str, Any]` (line 418; public)
 
 ### Module constants
 

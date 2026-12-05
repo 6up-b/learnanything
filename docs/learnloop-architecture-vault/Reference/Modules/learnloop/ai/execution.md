@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py) |
-| Source lines | 683 |
+| Source lines | 691 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -97,11 +97,12 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
   - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 479; public)
 - `record_model_calls(store: ModelEventStore, *, owner_kind: str, owner_id: str)` ([source](../../../../../../src/learnloop/ai/execution.py), line 483) — Observe every model call in this context into ``store`` under one owner.
 - `declared_budgets(budgets: dict[str, Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 496) — Record the token budgets an operation runs under on its root receipts.
-- `generation_limit(output_tokens: int | None, *, ceiling: int | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 511) — Hold the calls in this context to ``output_tokens``, the size an answer is asked to aim for (a route that takes no output cap states it in the prompt).
-- `output_limit() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 540)
-- `generation_ceiling() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 544) — The most a complete answer in this context may be (at least :func:`output_limit`), or None when nothing holds it.
-- `observed_sdk_turn(function)` ([source](../../../../../../src/learnloop/ai/execution.py), line 551)
-- `model_call(client: Any, *, purpose: str, prompt: Any=None, schema: Any=None, budget: int | None=None, wrapper: bool=False, capture_payload: Any=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 562) — One model call: a receipt for the observer and, unless ``wrapper`` (an operation around the physical requests a provider makes), admission through the context's request gate before anything is sent.
+- `limits_under(output_tokens: int | None, *, ceiling: int | None=None) -> tuple[int | None, int | None]` ([source](../../../../../../src/learnloop/ai/execution.py), line 510) — The output limit and ceiling :func:`generation_limit` (``output_tokens``, ``ceiling``) would hold calls in this context to, without entering it: an inner context never loosens an outer one.
+- `generation_limit(output_tokens: int | None, *, ceiling: int | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 525) — Hold the calls in this context to ``output_tokens``, the size an answer is asked to aim for (a route that takes no output cap states it in the prompt).
+- `output_limit() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 548)
+- `generation_ceiling() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 552) — The most a complete answer in this context may be (at least :func:`output_limit`), or None when nothing holds it.
+- `observed_sdk_turn(function)` ([source](../../../../../../src/learnloop/ai/execution.py), line 559)
+- `model_call(client: Any, *, purpose: str, prompt: Any=None, schema: Any=None, budget: int | None=None, wrapper: bool=False, capture_payload: Any=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 570) — One model call: a receipt for the observer and, unless ``wrapper`` (an operation around the physical requests a provider makes), admission through the context's request gate before anything is sent.
 
 ### Module constants
 
@@ -111,9 +112,9 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 
 ## Internal implementation anchors
 
-- `_observed_call(client: Any, *, purpose: str, prompt: Any, schema: Any, budget: int | None, collect_usage: bool=False, reservation_ref: str | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 606)
-- `_failure_status(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 664)
-- `_record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str, metadata: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 672) — Best-effort: the durable start is the safety guarantee, the finish is telemetry.
+- `_observed_call(client: Any, *, purpose: str, prompt: Any, schema: Any, budget: int | None, collect_usage: bool=False, reservation_ref: str | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 614)
+- `_failure_status(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 672)
+- `_record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str, metadata: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 680) — Best-effort: the durable start is the safety guarantee, the finish is telemetry.
 
 ## Who imports or calls it
 
@@ -135,7 +136,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/ai/review_spend|learnloop.ai.review_spend]] — imports `generation_limit`, `observe_model_calls`, `truncation_retry_allowed`; statically calls `generation_limit`, `observe_model_calls`, `truncation_retry_allowed`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `declared_budgets`; statically calls `declared_budgets`
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `ModelCheckpoint`, `annotate_calls`, `content_key`; statically calls `annotate_calls`, `content_key`
-- [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `background_model_work_active`, `generation_ceiling`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; statically calls `background_model_work_active`, `generation_ceiling`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
+- [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; statically calls `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
 - [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]] — imports `generation_limit`, `single_request`; statically calls `generation_limit`, `single_request`
 - [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `annotate_calls`, `content_key`, `generation_limit`, `tee_model_calls`; statically calls `annotate_calls`, `content_key`, `generation_limit`, `tee_model_calls`
 - [[Reference/Modules/learnloop/cli/field_classification|learnloop.cli.field_classification]] — imports `generation_limit`; statically calls `generation_limit`

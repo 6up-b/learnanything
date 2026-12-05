@@ -636,6 +636,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_outcome_assessed.py](../../../../../tests/test_lesson_outcome_assessed.py) — direct import
   - `test_an_unapplied_answer_resolves_no_lesson_check_from_the_tag`
   - `test_the_routers_miss_cause_learning_credits_no_lesson_with_an_unapplied_answer`
+- [tests/test_lesson_paid_grade_recovery.py](../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
+  - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+  - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
 - [tests/test_lesson_weight_facts.py](../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_reanchoring_claim_breaks_the_chain_on_both_sides_of_the_tag`
   - `test_every_reader_of_a_lesson_outcome_takes_the_fits_order`
@@ -688,11 +691,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_check_grade_is_kept_per_request_and_a_rubric_edit_is_a_new_request`
   - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
   - `test_a_response_validation_refuses_is_kept_as_evidence_and_the_retry_asks_again`
+  - `test_a_retry_after_the_provider_s_output_cap_changed_pays_once_more_and_supersedes`
   - `test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request`
   - `test_a_retry_under_another_reasoning_effort_pays_once_more_and_supersedes_the_kept_grade`
   - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
   - `test_an_offline_review_grade_whose_row_was_not_written_is_restored_not_paid_again`
   - `test_an_unchanged_retry_pays_once_and_publishes_the_retry_s_own_timing_and_instant`
+  - `test_restoring_a_paid_grade_keeps_the_tokens_its_run_recorded`
+  - `test_two_retries_that_restored_one_regrade_publish_it_once`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
   - `test_joint_grades_replay_untouched_beside_blind_unverified_ones`
 - [tests/test_placement_diagnosis_decides.py](../../../../../tests/test_placement_diagnosis_decides.py) — direct import

@@ -47,20 +47,22 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/grading_admission.py](../../../../../../src/learnloop/attempts/grading_admission.py) |
-| Source lines | 54 |
+| Source lines | 64 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `grading_admission(guard: Guard | None) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 26) — Admit every practice grading call made inside this block through ``guard``.
-- `admit_grading_call(purpose: str, prompt: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 37) — Wrap ONE logical grading call (one sample); a no-op without a guard.
-- `estimated_prompt_tokens(prompt: str) -> int` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 48) — The same bytes/4 input estimate the diagnosis plans use.
+- `grading_admission(guard: Guard | None, *, allowance: int | None=None) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 27) — Admit every practice grading call made inside this block through ``guard``.
+- `grading_allowance() -> int | None` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 40) — The output limit the installed guard holds each grading call to, or None.
+- `admit_grading_call(purpose: str, prompt: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 47) — Wrap ONE logical grading call (one sample); a no-op without a guard.
+- `estimated_prompt_tokens(prompt: str) -> int` ([source](../../../../../../src/learnloop/attempts/grading_admission.py), line 58) — The same bytes/4 input estimate the diagnosis plans use.
 
 ### Module constants
 
 - `_GUARD` ([src/learnloop/attempts/grading_admission.py](../../../../../../src/learnloop/attempts/grading_admission.py), line 22)
+- `_ALLOWANCE` ([src/learnloop/attempts/grading_admission.py](../../../../../../src/learnloop/attempts/grading_admission.py), line 23)
 
 ### Explicit exports
 
@@ -70,6 +72,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `admit_grading_call`
 - `estimated_prompt_tokens`
 - `grading_admission`
+- `grading_allowance`
 
 ## Internal implementation anchors
 
@@ -82,7 +85,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `estimated_prompt_tokens`; statically calls `estimated_prompt_tokens`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `admit_grading_call`; statically calls `admit_grading_call`
-- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `admit_grading_call`; statically calls `admit_grading_call`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `admit_grading_call`, `grading_allowance`; statically calls `admit_grading_call`, `grading_allowance`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `estimated_prompt_tokens`, `grading_admission`; statically calls `estimated_prompt_tokens`, `grading_admission`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `estimated_prompt_tokens`; statically calls `estimated_prompt_tokens`
 

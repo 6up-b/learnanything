@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/paid_results.py](../../../../../../src/learnloop/attempts/paid_results.py) |
-| Source lines | 184 |
+| Source lines | 203 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -68,7 +68,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `keep_validated(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 129) — Keep a response the door validated as it returned, awaiting publication.
 - `validated(repository: Any, paid: Paid | None) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 136) — The retained response passed the door's validation: restorable until it is published.
 - `reject(repository: Any, paid: Paid | None, *, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 144) — The door's validation refused the response: kept as evidence, never restored.
-- `published(connection: Any, operation: Operation | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 152) — Mark the operation's validated results published, on the publication's own connection inside its transaction: the mark commits with the rows it published or not at all, so a committed result is never restored again.
+- `class AlreadyPublished(Exception)` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 152) — The selected paid result was published (or superseded) since it was restored: another retry got there first.
+- `claim(connection: Any, paid: Paid | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 157) — Move exactly this paid result from validated to published, on the publication's connection inside its transaction, or raise :class:`AlreadyPublished`: two retries that restored one result publish it once.
+- `published(connection: Any, operation: Operation | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 171) — Mark the operation's validated results published, on the publication's own connection inside its transaction: the mark commits with the rows it published or not at all, so a committed result is never restored again.
 
 ### Module constants
 
@@ -78,9 +80,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 `__all__` declares:
 
+- `AlreadyPublished`
 - `Operation`
 - `PUBLISHED`
 - `awaiting`
+- `claim`
 - `PURPOSE`
 - `Paid`
 - `REJECTED`
@@ -98,8 +102,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_rows(rows: list[dict[str, Any]], operation: Operation) -> list[Paid]` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 91)
-- `_insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 164)
-- `_move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 174)
+- `_insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 183)
+- `_move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 193)
 
 ## Who imports or calls it
 
@@ -109,8 +113,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `reject`, `validated`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `keep_validated`, `request_hash`, `restorable`, `retain`
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `published`; statically calls `published`
-- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `Operation`, `module`; statically calls `Operation`
-- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `published`, `reject`
+- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `Operation`, `module`; statically calls `AlreadyPublished`, `Operation`
+- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `claim`, `reject`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`; statically calls `Operation`, `awaiting`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `published`, `reject`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `published`, `reject`
@@ -141,20 +145,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/ad23_fakes.py](../../../../../../tests/ad23_fakes.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/assessment_hold_helpers.py](../../../../../../tests/assessment_hold_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/assumed_known_helpers.py](../../../../../../tests/assumed_known_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/causal_cold_outcomes_helpers.py](../../../../../../tests/causal_cold_outcomes_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/causal_factor_deferral_helpers.py](../../../../../../tests/causal_factor_deferral_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/causal_p2_acceptance_helpers.py](../../../../../../tests/causal_p2_acceptance_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/certification_cold_probe_helpers.py](../../../../../../tests/certification_cold_probe_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/cold_retry_reschedule_helpers.py](../../../../../../tests/cold_retry_reschedule_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnosis_journey_helpers.py](../../../../../../tests/diagnosis_journey_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnosis_split_helpers.py](../../../../../../tests/diagnosis_split_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnostic_augmentation_helpers.py](../../../../../../tests/diagnostic_augmentation_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
+- [tests/test_lesson_paid_grade_recovery.py](../../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
+  - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+  - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
 
 ## Modification guidance
 
