@@ -377,7 +377,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         # would prime it (rounds 5 and 6; the eligibility stage).
         from learnloop_sidecar.handlers.queue import revalidate_cold_check
 
-        eligibility = revalidate_cold_check(vault, repository, item.id)
+        eligibility = revalidate_cold_check(vault, repository, item.id, session_id=params.session_id)
     else:
         eligibility = None
     pick = None

@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Any
 
 from learnloop.algorithm_versions import not_right_now_on
+from learnloop.attempts.reveal_ledger import frozen_self_grade
 from learnloop.clock import SystemClock
 from learnloop.content.sources.exam_material import HELD_CHECK, held_item
 from learnloop.daily_plan.adherence.deferrals import deferral_refusal
@@ -21,22 +22,6 @@ CHECK_ONCE = "check_once"
 RANDOMIZED_CHECK = "randomized_check"
 EXAM_ITEM = "exam_item"
 DELAYED_CHECK = "delayed_check"
-
-
-def frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str,
-                      submission_id: str | None = None) -> tuple[str | None, str | None]:
-    """The retry key and trace a plain self-grade frozen for this item would submit: the identity its own disclosure
-    rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``). ``disclosure`` is the
-    session checkpoint's frozen self-grade as ``sessions.draft_self_grade_disclosure`` reads it (the caller reads it:
-    the session handlers import this module). ``(None, None)`` without one, for another item, or when
-    ``submission_id`` names another draft."""
-
-    from learnloop.attempts.trace_evidence import compose_learner_trace
-
-    if disclosure is None or disclosure["practice_item_id"] != practice_item_id or (
-            submission_id is not None and disclosure["submission_id"] != submission_id):
-        return None, None
-    return disclosure["submission_id"], compose_learner_trace(disclosure["answer_md"], disclosure["explanation_md"])
 
 
 def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime,

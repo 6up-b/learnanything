@@ -139,6 +139,81 @@ def disclosure_basis(submission_id: str, frozen_hash: str, display_id: str | Non
     return _DISCLOSURE_PREFIX + json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
+#: The practice envelope's key, in a session checkpoint, for the trace a plain
+#: self-grade froze before showing a full answer (UX Phase 4, Codex review F1;
+#: no schema change).
+SELF_GRADE_DISCLOSURE_CHECKPOINT_KEY = "selfGradeDisclosure"
+
+
+def draft_self_grade_disclosure(checkpoint: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The trace a plain self-grade froze for the checkpoint's draft, or None.
+
+    Only while the draft is still the one it froze: the same item and the
+    same retry key. ``{"practice_item_id", "learning_object_id",
+    "submission_id", "answer_md", "explanation_md"}``.
+    """
+
+    if not checkpoint:
+        return None
+    focus = checkpoint.get("focus_block_state")
+    practice = focus.get("practice") if isinstance(focus, dict) else None
+    if not isinstance(practice, dict):
+        return None
+    stored = practice.get(SELF_GRADE_DISCLOSURE_CHECKPOINT_KEY)
+    if not isinstance(stored, dict):
+        return None
+    item_id = stored.get("practiceItemId")
+    submission_id = stored.get("submissionId")
+    draft_key = practice.get("submissionId") or practice.get("submission_id")
+    if (
+        not isinstance(item_id, str)
+        or not isinstance(submission_id, str)
+        or item_id != checkpoint.get("current_practice_item_id")
+        or submission_id != draft_key
+        or not isinstance(stored.get("answerMd"), str)
+    ):
+        return None
+    explanation = stored.get("explanationMd")
+    return {
+        "practice_item_id": item_id,
+        "learning_object_id": stored.get("learningObjectId") if isinstance(stored.get("learningObjectId"), str) else None,
+        "submission_id": submission_id,
+        "answer_md": stored["answerMd"],
+        "explanation_md": explanation if isinstance(explanation, str) and explanation.strip() else None,
+    }
+
+
+def frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str,
+                      submission_id: str | None = None) -> tuple[str | None, str | None]:
+    """The retry key and trace a plain self-grade frozen for this item would submit: the identity its own disclosure
+    rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``). ``disclosure`` is the
+    session checkpoint's frozen self-grade (:func:`draft_self_grade_disclosure`). ``(None, None)`` without one, for
+    another item, or when ``submission_id`` names another draft."""
+
+    from learnloop.attempts.trace_evidence import compose_learner_trace
+
+    if disclosure is None or disclosure["practice_item_id"] != practice_item_id or (
+            submission_id is not None and disclosure["submission_id"] != submission_id):
+        return None, None
+    return disclosure["submission_id"], compose_learner_trace(disclosure["answer_md"], disclosure["explanation_md"])
+
+
+def session_frozen_self_grade(repository: Repository, session_id: str | None,
+                              practice_item_id: str) -> tuple[str | None, str | None]:
+    """The draft a serve of ``practice_item_id`` in ``session_id`` would submit, when a plain self-grade froze it:
+    its retry key and trace (:func:`frozen_self_grade` over the session's checkpoint), else ``(None, None)`` (no
+    session, no frozen draft, or one on another item).
+
+    Every serve-time judgment of the item's cold check names this draft, so its own key display is exempt there as at
+    submit: the display came after the trace was frozen, and the screen submits that trace. Read without it, a serve
+    after the display would hold or re-time a check that submit takes cold."""
+
+    if not session_id:
+        return None, None
+    return frozen_self_grade(draft_self_grade_disclosure(repository.fetch_session_checkpoint(session_id)),
+                             practice_item_id)
+
+
 def _lapsed_routine_display(row: Mapping[str, Any], cutoff: str | None) -> bool:
     """A routine row whose coverage no longer reaches the read (the one
     convention, ``reveal_coverage``: covered when stamped at or after

@@ -259,11 +259,14 @@ def attributable_disclosure_ids(
 
     The one exemption every reader grants a submission's own self-grade (the
     key was shown only after the trace was frozen, so it was not seen before
-    the answer): submit's exposure total and auto-prime (:func:`gather`), and
-    a "Check once" read at that attempt (:func:`check_once_at_attempt`), where
-    it is exempt from the exposure and from the learning object's hold alike.
-    A disclosure of another item, of another draft or trace, a legacy row, or
-    any other display is never attributable (orchestrator ruling R2)."""
+    the answer): submit's exposure total and auto-prime (:func:`gather`), a
+    "Check once" read at that attempt (:func:`check_once_at_attempt`), and a
+    serve's cold-check hold, which names the draft the serve would submit
+    (``scheduler.cold_check_decision``, the deferral's ``deadline_check``) so
+    that serve and submit judge one display alike; in each it is exempt from
+    the exposure and from the learning object's hold alike. A disclosure of
+    another item, of another draft or trace, a legacy row, or any other
+    display is never attributable (orchestrator ruling R2)."""
 
     if not submission_id:
         return frozenset()

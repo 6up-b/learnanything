@@ -2286,7 +2286,8 @@ def _routine_holds(env: PlanEnv, item_ids: Sequence[str]) -> dict[str, str]:
     for item_id in item_ids:
         if item_id not in cold:
             continue
-        until = cold_check_hold_until(env.vault, env.repository, item_id, clock=env.clock, persist=False)
+        until = cold_check_hold_until(env.vault, env.repository, item_id, clock=env.clock, persist=False,
+                                      session_id=env.session_id)
         if until is not None:
             holds[item_id] = until
     return holds
@@ -4079,7 +4080,8 @@ def _reconcile_changes(
             if item.served_at is None and item.practice_item_id in cold_items:
                 from learnloop.scheduling.scheduler import cold_check_serve_hold
 
-                hold = cold_check_serve_hold(vault, env.repository, item.practice_item_id, clock=env.clock)
+                hold = cold_check_serve_hold(vault, env.repository, item.practice_item_id, clock=env.clock,
+                                             session_id=env.session_id)
                 if hold is not None:
                     writes.append(
                         (item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": hold})
@@ -5848,7 +5850,8 @@ def _held_cold_check(env: PlanEnv, block: PlannedBlock, item: PlannedItem) -> tu
     from learnloop import serve_eligibility
     from learnloop.scheduling.scheduler import cold_check_serve_decision
 
-    decision = cold_check_serve_decision(env.vault, env.repository, item.practice_item_id, clock=env.clock)
+    decision = cold_check_serve_decision(env.vault, env.repository, item.practice_item_id, clock=env.clock,
+                                         session_id=env.session_id)
     if decision.verdict == serve_eligibility.SERVE:
         return False, None
     if decision.verdict == serve_eligibility.SERVE_AS_ORDINARY:

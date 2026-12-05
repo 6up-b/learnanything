@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
+from learnloop.attempts.reveal_ledger import SELF_GRADE_DISCLOSURE_CHECKPOINT_KEY, draft_self_grade_disclosure
 from learnloop.daily_plan.next_practice import next_practice_or_none
 from learnloop.db.stores.session_ownership import SessionOwnershipError
 from learnloop.router_objective import ask_availability
@@ -963,9 +964,9 @@ def _with_submission_id(focus: dict[str, Any] | None, submission_id: str | None)
     return payload
 
 
-#: The practice envelope's key for the trace a plain self-grade froze before
-#: showing a full answer (UX Phase 4, Codex review F1; no schema change).
-_SELF_GRADE_DISCLOSURE_KEY = "selfGradeDisclosure"
+#: The checkpoint's frozen self-grade is read in the core (the serve's cold-check hold names that draft, as submit
+#: does): one reader, ``reveal_ledger.draft_self_grade_disclosure``, beside the writer here.
+_SELF_GRADE_DISCLOSURE_KEY = SELF_GRADE_DISCLOSURE_CHECKPOINT_KEY
 
 
 def with_self_grade_disclosure(focus: dict[str, Any] | None, disclosure: dict[str, Any] | None) -> dict[str, Any]:
@@ -991,44 +992,6 @@ def _kept_disclosure(focus: dict[str, Any] | None, current_item: Any) -> dict[st
     if disclosure is None and isinstance(practice, dict) and _SELF_GRADE_DISCLOSURE_KEY in practice:
         return with_self_grade_disclosure(focus, None)
     return focus
-
-
-def draft_self_grade_disclosure(checkpoint: dict[str, Any] | None) -> dict[str, Any] | None:
-    """The trace a plain self-grade froze for the checkpoint's draft, or None.
-
-    Only while the draft is still the one it froze: the same item and the
-    same retry key. ``{"practice_item_id", "learning_object_id",
-    "submission_id", "answer_md", "explanation_md"}``.
-    """
-
-    if not checkpoint:
-        return None
-    focus = checkpoint.get("focus_block_state")
-    practice = focus.get("practice") if isinstance(focus, dict) else None
-    if not isinstance(practice, dict):
-        return None
-    stored = practice.get(_SELF_GRADE_DISCLOSURE_KEY)
-    if not isinstance(stored, dict):
-        return None
-    item_id = stored.get("practiceItemId")
-    submission_id = stored.get("submissionId")
-    draft_key = practice.get("submissionId") or practice.get("submission_id")
-    if (
-        not isinstance(item_id, str)
-        or not isinstance(submission_id, str)
-        or item_id != checkpoint.get("current_practice_item_id")
-        or submission_id != draft_key
-        or not isinstance(stored.get("answerMd"), str)
-    ):
-        return None
-    explanation = stored.get("explanationMd")
-    return {
-        "practice_item_id": item_id,
-        "learning_object_id": stored.get("learningObjectId") if isinstance(stored.get("learningObjectId"), str) else None,
-        "submission_id": submission_id,
-        "answer_md": stored["answerMd"],
-        "explanation_md": explanation if isinstance(explanation, str) and explanation.strip() else None,
-    }
 
 
 def settle_self_grade_disclosure(repository, checkpoint: dict[str, Any] | None) -> None:

@@ -344,7 +344,6 @@ def _submit_takes_it_cold(repository, task_id: str, at) -> None:
     assert (submitted.verdict, submitted.reason, submitted.task_ids) == (SERVE, ELIGIBLE, (task_id,))
 
 
-@pytest.mark.xfail(strict=True, reason="WB3T-X1: the serve's hold reads the draft's own key display as an exposure")
 @pytest.mark.parametrize("door", ["get_practice_item", "get_today_queue", "next_plan_item"])
 def test_a_serve_after_a_frozen_self_grades_own_key_display_judges_the_check_as_submit_does(vault, door):
     # The other order of the test above: the key is shown first, then the session serves the item. Submit takes the
@@ -372,7 +371,6 @@ def test_a_serve_after_a_frozen_self_grades_own_key_display_judges_the_check_as_
     _submit_takes_it_cold(repository, task_id, DAY1)
 
 
-@pytest.mark.xfail(strict=True, reason="WB3T-X1: the queue's held-back list reads the draft's own key display")
 def test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_display(vault, monkeypatch):
     # The queue lists a cold check as held back when a reveal since it was set will hold it. The draft's own display
     # will not: when the check falls due inside the display's coverage the session serves it as the check.
@@ -392,7 +390,6 @@ def test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_di
     _submit_takes_it_cold(repository, task_id, later(DAY1, hours=3))
 
 
-@pytest.mark.xfail(strict=True, reason="WB3T-X1: the plan's put-off reconciliation reads the draft's own key display")
 def test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_drafts_own_key_display(vault, monkeypatch):
     # A question put off before its check fell due stays in the plan once the check is due and taken cold; the draft's
     # own display does not make it practice there either (submit takes the frozen answer as the check).
@@ -410,3 +407,44 @@ def test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_
 
     assert "pi_extra_1" not in deferrals(plan_env_for_write(due, session_id))
     _submit_takes_it_cold(repository, task_id, later(DAY1, hours=4))
+
+
+def test_the_serves_reading_of_its_own_draft_is_never_replayed(vault, monkeypatch):
+    # Why the fix needs no algorithm tag: the serve's judgment of its draft (a hold, a re-time) is a live decision on a
+    # workflow row, and no replayer asks it. The frozen answer, served after its own key display, is taken cold and
+    # answers the check; a rebuild of every derived table over that history never reaches the serve's decision or the
+    # session's draft, and gives what the rebuild before it gave.
+    from learnloop.attempts import reveal_ledger
+    from learnloop.db.table_roles import TableRole, tables_for_role
+    from learnloop.scheduling import scheduler
+    from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
+
+    ctx = sidecar(vault.root)
+    vault_now, repository = ctx.require_vault()
+    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=-1), expires=later(DAY1, hours=6))
+    _frozen_and_displayed(ctx, session_id)
+    assert "eligibility" not in call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+    result = call(ctx, "submit_attempt", {
+        "sessionId": session_id, "practiceItemId": "pi_extra_1", "answerMd": "my answer",
+        "attemptType": "independent_attempt", "submissionId": "sub_1",
+        "selfGrade": {"criterionPoints": {}, "confidence": 3}})
+    assert repository.fetch_practice_attempt(result["attemptId"])["primed"] == 0
+    assert task_status(vault.root, task_id) not in ("pending", "served")
+
+    derived = tables_for_role(TableRole.DERIVED)
+
+    def rebuilt() -> dict[str, list[tuple]]:
+        rebuild_all_derived_state(vault_now, repository)
+        return {table: rows for table, rows in stored_rows(vault.root).items() if table in derived}
+
+    before = rebuilt()
+    asked: list[str] = []
+    for module, name in ((scheduler, "cold_check_decision"), (reveal_ledger, "session_frozen_self_grade"),
+                         (reveal_ledger, "frozen_self_grade")):
+        original = getattr(module, name)
+        monkeypatch.setattr(module, name, lambda *args, _name=name, _original=original, **kwargs:
+                            asked.append(_name) or _original(*args, **kwargs))
+
+    assert rebuilt() == before
+    assert asked == []

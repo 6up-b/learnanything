@@ -394,7 +394,7 @@ def _due_queue(
     # task was created must be DEFERRED, not served. Burning the one single-use
     # measurement on contaminated evidence is the failure this prevents.
     pending_followups, cold_deferrals = _defer_revealed_cold_followups(
-        vault, repository, pending_followups, clock=clock, persist=serving
+        vault, repository, pending_followups, clock=clock, persist=serving, session_id=session.session_id
     )
     # KM2b: canonical shared facet state under mvp-0.7 (byte-identical legacy
     # per-LO reads under mvp-0.6). One reader build feeds the whole vault sweep.
@@ -2056,6 +2056,8 @@ def _cold_task_reveals(
     learning_object_id: str | None,
     since: str,
     now_iso: str,
+    submission_id: str | None = None,
+    learner_answer_md: str | None = None,
 ) -> list[tuple[dict[str, Any], str]]:
     """The reveals that hold a cold task back now, each with the first moment it
     no longer holds it (ledger format), oldest first.
@@ -2068,7 +2070,10 @@ def _cold_task_reveals(
     Phase 4 round 4): whenever it was stamped, until its coverage ends, and
     also when stamped after now (the clock went back). So the queue never
     serves a cold task whose submission auto-prime would refuse ("a cold retry
-    must be unassisted and unprimed").
+    must be unassisted and unprimed"). ``submission_id`` and
+    ``learner_answer_md`` name the draft a serve would submit
+    (``reveal_ledger.session_frozen_self_grade``): its own disclosure holds
+    nothing, as at submit (``serve_eligibility.attributable_disclosure_ids``).
     """
 
     from learnloop import serve_eligibility
@@ -2093,7 +2098,10 @@ def _cold_task_reveals(
         repository, practice_item_id=item_id or None, learning_object_id=learning_object_id,
         rule=lambda row: release(row) is not None,
     )
-    held = [(row, str(release(row))) for row in shown.rows]
+    exempt = serve_eligibility.attributable_disclosure_ids(
+        shown.rows, practice_item_id=item_id, submission_id=submission_id, learner_answer_md=learner_answer_md,
+    )
+    held = [(row, str(release(row))) for row in shown.rows if str(row.get("id") or "") not in exempt]
     return sorted(held, key=lambda pair: (str(pair[0].get("created_at") or ""), str(pair[0].get("id") or "")))
 
 
@@ -2105,18 +2113,27 @@ def cold_check_decision(
     clock: Clock | None = None,
     now_iso: str | None = None,
     learning_object_id: str | None = None,
+    session_id: str | None = None,
 ):
     """The one eligibility decision for serving the item's cold check now
     (``serve_eligibility.decide(..., COLD_CHECK)``): serve it, serve the item
     as ordinary practice (re-timing the due cold task), or defer it until a
-    time-bounded hold lifts. Every cold-check serve path asks this."""
+    time-bounded hold lifts. Every cold-check serve path asks this.
+
+    ``session_id`` is the serving session: the draft it would submit, when a
+    plain self-grade froze it (``reveal_ledger.session_frozen_self_grade``),
+    is read as submit reads it, its own key display exempt. Without a session
+    the serve opens a new draft, which submit would judge by that display."""
 
     from learnloop import serve_eligibility
+    from learnloop.attempts.reveal_ledger import session_frozen_self_grade
 
     item = vault.practice_items.get(practice_item_id)
     lo = (str(getattr(item, "learning_object_id", "") or "") or None) if item is not None else learning_object_id
+    submission_id, learner_answer_md = session_frozen_self_grade(repository, session_id, practice_item_id)
     inputs = serve_eligibility.gather(
         repository, practice_item_id=practice_item_id, learning_object_id=lo, at=now_iso or utc_now_iso(clock),
+        submission_id=submission_id, learner_answer_md=learner_answer_md,
     )
     return serve_eligibility.decide(inputs, serve_eligibility.COLD_CHECK)
 
@@ -2151,9 +2168,11 @@ def _defer_revealed_cold_followups(
     *,
     clock: Clock | None = None,
     persist: bool = True,
+    session_id: str | None = None,
 ) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
     """The queue's cold lane: hold back, or withdraw, due cold tasks that
-    cannot be served as cold checks now.
+    cannot be served as cold checks now (for the session's own draft, as
+    :func:`cold_check_decision` reads it).
 
     It asks the one eligibility decision (``serve_eligibility``) per item, so
     the lane never serves a cold check submit would refuse:
@@ -2207,7 +2226,7 @@ def _defer_revealed_cold_followups(
             if decision is None:
                 decision = decisions[item_id] = cold_check_decision(
                     vault, repository, item_id, now_iso=now_iso,
-                    learning_object_id=str(task.get("learning_object_id") or "") or None,
+                    learning_object_id=str(task.get("learning_object_id") or "") or None, session_id=session_id,
                 )
         except Exception:  # pragma: no cover - a ledger read must not break the queue
             kept.append(pending)
@@ -2304,6 +2323,7 @@ def cold_check_hold_until(
     *,
     clock: Clock | None = None,
     persist: bool = True,
+    session_id: str | None = None,
 ) -> str | None:
     """When a cold check's hold lifts (ledger format), or None when it is not
     held: the one eligibility decision's ``defer_until``
@@ -2322,7 +2342,8 @@ def cold_check_hold_until(
 
     from learnloop import serve_eligibility
 
-    decision = cold_check_serve_decision(vault, repository, practice_item_id, clock=clock, persist=persist)
+    decision = cold_check_serve_decision(vault, repository, practice_item_id, clock=clock, persist=persist,
+                                         session_id=session_id)
     if decision.verdict != serve_eligibility.DEFER_UNTIL:
         return None
     return decision.until or COLD_CHECK_HOLD_UNKNOWN_RELEASE
@@ -2335,6 +2356,7 @@ def cold_check_serve_hold(
     *,
     clock: Clock | None = None,
     persist: bool = True,
+    session_id: str | None = None,
 ) -> str | None:
     """Revalidate a cold check at the moment it would be served (UX Phase 4,
     rounds 5 to 7; one eligibility decision): the reason it cannot be served
@@ -2346,7 +2368,8 @@ def cold_check_serve_hold(
 
     from learnloop import serve_eligibility
 
-    decision = cold_check_serve_decision(vault, repository, practice_item_id, clock=clock, persist=persist)
+    decision = cold_check_serve_decision(vault, repository, practice_item_id, clock=clock, persist=persist,
+                                         session_id=session_id)
     return decision.reason if decision.verdict == serve_eligibility.DEFER_UNTIL else None
 
 
@@ -2357,14 +2380,15 @@ def cold_check_serve_decision(
     *,
     clock: Clock | None = None,
     persist: bool = True,
+    session_id: str | None = None,
 ):
-    """:func:`cold_check_decision` at a serve, with its writes applied
-    (persisted when ``persist``: :func:`apply_eligibility_writes`) and its
-    record logged."""
+    """:func:`cold_check_decision` at a serve in ``session_id`` (its draft
+    read as submit reads it), with its writes applied (persisted when
+    ``persist``: :func:`apply_eligibility_writes`) and its record logged."""
 
     from learnloop import serve_eligibility
 
-    decision = cold_check_decision(vault, repository, practice_item_id, clock=clock)
+    decision = cold_check_decision(vault, repository, practice_item_id, clock=clock, session_id=session_id)
     if persist and decision.writes:
         apply_eligibility_writes(vault, repository, decision, clock=clock)
     if persist and (decision.verdict != serve_eligibility.SERVE or decision.writes):
@@ -2378,6 +2402,7 @@ def deferred_cold_followups(
     repository: Repository,
     *,
     clock: Clock | None = None,
+    session_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """Live cold tasks currently held back because their answer was shown.
 
@@ -2390,11 +2415,14 @@ def deferred_cold_followups(
 
     A future ``not_before`` alone is not evidence of a deferral (every cold task
     spends its first day that way), so the reveal ledger is re-consulted for the
-    same window the deferral used. Nothing is written and nothing is decided
-    here; a task whose push has elapsed simply does not appear.
+    same window the deferral used, for ``session_id``'s own draft as the
+    deferral reads it (:func:`cold_check_decision`). Nothing is written and
+    nothing is decided here; a task whose push has elapsed simply does not
+    appear.
     """
 
     from learnloop.attempts.attempts import COLD_FOLLOWUP_TASK_KINDS
+    from learnloop.attempts.reveal_ledger import session_frozen_self_grade
 
     now_iso = utc_now_iso(clock)
     deferred: list[dict[str, Any]] = []
@@ -2415,6 +2443,7 @@ def deferred_cold_followups(
                 else (str(task.get("learning_object_id") or "") or None)
             )
             try:
+                submission_id, learner_answer_md = session_frozen_self_grade(repository, session_id, item_id)
                 reveals = [
                     row
                     for row, _until in _cold_task_reveals(
@@ -2423,6 +2452,8 @@ def deferred_cold_followups(
                         learning_object_id=learning_object_id,
                         since=str(task.get("created_at") or ""),
                         now_iso=now_iso,
+                        submission_id=submission_id,
+                        learner_answer_md=learner_answer_md,
                     )
                 ]
             except Exception:  # pragma: no cover - ledger read is advisory here

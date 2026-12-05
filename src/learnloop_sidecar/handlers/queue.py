@@ -224,7 +224,7 @@ def get_today_queue(ctx: SidecarContext, params: QueueInput) -> dict[str, Any]:
                 else row.get("learning_object_id")
             ),
         }
-        for row in deferred_cold_followups(vault, repository)
+        for row in deferred_cold_followups(vault, repository, session_id=params.session_id)
     ]
     return versioned(
         {
@@ -422,7 +422,7 @@ def open_queue_item(ctx: SidecarContext, params: PracticeItemInput) -> dict[str,
     return detail
 
 
-def revalidate_cold_check(vault, repository, practice_item_id: str):
+def revalidate_cold_check(vault, repository, practice_item_id: str, *, session_id: str | None = None):
     """A serve revalidates a cold check (UX Phase 4 rounds 5 and 6; the one
     eligibility decision, ``scheduler.cold_check_serve_decision``). A due cold
     task whose hold time clears (a routine display, a reveal since it was
@@ -431,12 +431,13 @@ def revalidate_cold_check(vault, repository, practice_item_id: str):
     was set) is withdrawn with its typed disposition. Both persisted, so the
     serve opens no cold administration and the answer is an ordinary one,
     accepted. Nothing is refused. Returns the decision when it is not a plain
-    serve, else None."""
+    serve, else None. ``session_id``: the serving session, whose frozen draft
+    is read as submit reads it."""
 
     from learnloop import serve_eligibility
     from learnloop.scheduling.scheduler import cold_check_serve_decision
 
-    decision = cold_check_serve_decision(vault, repository, practice_item_id)
+    decision = cold_check_serve_decision(vault, repository, practice_item_id, session_id=session_id)
     return None if decision.verdict == serve_eligibility.SERVE else decision
 
 
