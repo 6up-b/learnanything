@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/practice_index.py](../../../../../../../src/learnloop/db/stores/practice_index.py) |
-| Source lines | 375 |
+| Source lines | 370 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -75,7 +75,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `judgments_for_task(connection: sqlite3.Connection, task: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 318)
 - `attempts_after(connection: sqlite3.Connection, *, practice_item_ids: Collection[str], since: str, until: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 326) — Attempts on these items in [since, until], oldest first (usage join).
 - `items_revealed_between(connection: sqlite3.Connection, *, since: str, until: str, exclude_ids: Iterable[str] | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 340) — Items whose answer the reveal ledger recorded in (since, until]; a routine full-answer display by its coverage instead: from the renewal grace before ``since``, and also when stamped after ``until`` (the clock went back), ``learnloop.reveal_coverage`` (UX Phase 4 round 4).
-- `stored_vector_hashes(connection: sqlite3.Connection, *, record_kind: str, field: str, model_id: str, task_prefix: str) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 363) — Content hashes stored per record for one recipe view (completeness checks).
+- `stored_vector_hashes(connection: sqlite3.Connection, *, record_kind: str, field: str, model_id: str, task_prefix: str) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 358) — Content hashes stored per record for one recipe view (completeness checks).
 
 ### Module constants
 
@@ -112,7 +112,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `routine_coverage_sql`, `routine_window_start`; calls `routine_coverage_sql`, `routine_window_start`
+- [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `routine_window_start`; calls `routine_window_start`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `items_shown`; calls `items_shown`
 
 ### Platform and third-party dependencies
 
@@ -144,6 +145,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_practice_index_find.py](../../../../../../../tests/test_practice_index_find.py) — direct import
 - [tests/test_practice_index_paid.py](../../../../../../../tests/test_practice_index_paid.py) — direct import
   - `test_a_rejected_answer_stays_on_a_failed_receipt_and_only_the_correction_is_recoverable`
+- [tests/test_reveal_read_identity.py](../../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_router_r2a_serving.py](../../../../../../../tests/test_router_r2a_serving.py) — direct import
   - `test_an_unplanned_proposal_pick_delivers_with_its_blocks_decision`
 - [tests/test_valuation_calibration_fields.py](../../../../../../../tests/test_valuation_calibration_fields.py) — direct import

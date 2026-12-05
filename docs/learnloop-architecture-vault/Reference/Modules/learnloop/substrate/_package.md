@@ -99,7 +99,7 @@ For system intent, use [[Learning System]], [[State and Persistence]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 34 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 35 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 29 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 19 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 19 static module edges
@@ -176,7 +176,7 @@ flowchart LR
     n_learnloop_ops["learnloop.ops"]
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_cli["learnloop.cli"]
-    center -->|34| n_learnloop
+    center -->|35| n_learnloop
     center -->|29| n_learnloop_db
     n_learnloop_diagnosis -->|23| center
     center -->|5| n_learnloop_diagnosis

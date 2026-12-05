@@ -2029,6 +2029,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reveal_under_threshold_leaves_the_attempt_unprimed`
   - `test_reveals_accumulate_across_channels`
   - `test_reveals_before_the_last_attempt_do_not_prime_the_next_one`
+- [tests/test_reveal_read_identity.py](../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_review_log.py](../../../../../tests/test_review_log.py) — direct import
 - [tests/test_ro0_codex_review.py](../../../../../tests/test_ro0_codex_review.py) — direct import
   - `test_f1_a_refused_disclosure_write_leaves_the_question_and_warns`

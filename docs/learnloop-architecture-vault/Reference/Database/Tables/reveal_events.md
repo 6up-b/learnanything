@@ -22,12 +22,12 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/coldness_receipt.py"
-  - "src/learnloop/attempts/delayed_check_exposure.py"
   - "src/learnloop/attempts/facts.py"
   - "src/learnloop/attempts/reveal_ledger.py"
   - "src/learnloop/diagnosis/quick_check.py"
   - "src/learnloop/diagnosis/remediation.py"
   - "src/learnloop/intent/inline_administration.py"
+  - "src/learnloop/scheduling/scheduler.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -93,30 +93,18 @@ Database triggers:
 - `Repository.insert_reveal_event()`
 - `Repository.reveal_events()`
 - `Repository.reveal_events_for_target()`
-- `Repository.total_reveal_amount()`
 
 ### Direct SQL readers
 
 - `src/learnloop/adaptive_difficulty/material_view.py`
-- `src/learnloop/attempts/delayed_check_exposure.py`
-- `src/learnloop/daily_plan/objective_inputs.py`
-- `src/learnloop/db/stores/practice_index.py`
 - `src/learnloop/db/stores/questions.py`
-- `src/learnloop/db/stores/source_service.py`
-- `src/learnloop/delayed_checks.py`
 - `src/learnloop/diagnosis/split/card.py`
-- `src/learnloop/diagnosis/text_gaps/provenance.py`
 - `src/learnloop/hints/report.py`
-- `src/learnloop/instructional/exposure.py`
-- `src/learnloop/instructional/reader_followups.py`
-- `src/learnloop/learner/lesson_weight.py`
-- `src/learnloop/learner_context.py`
-- `src/learnloop/practice_index/retrieval.py`
 - `src/learnloop/recognition/ledger.py`
 - `src/learnloop/router/outcomes.py`
 - `src/learnloop/router_objective/picks.py`
 - `src/learnloop/router_objective/question_state.py`
-- `src/learnloop/source_retrieval/deliverable_path.py`
+- `src/learnloop/serve_eligibility.py`
 - `src/learnloop/substrate/intervention_outcomes.py`
 - `src/learnloop/teacher/service.py`
 - `src/learnloop_sidecar/handlers/figures.py`
@@ -127,7 +115,6 @@ Database triggers:
 
 ### Upstream callers of the repository access surface
 
-- `src/learnloop/attempts/coldness_receipt.py`
 - `src/learnloop/attempts/reveal_ledger.py`
 - `src/learnloop/diagnosis/quick_check.py`
 - `src/learnloop/diagnosis/remediation.py`

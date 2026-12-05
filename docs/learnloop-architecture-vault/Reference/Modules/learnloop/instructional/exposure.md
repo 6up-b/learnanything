@@ -47,30 +47,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py) |
-| Source lines | 389 |
+| Source lines | 386 |
 | Owning package | [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class EquivalenceJudgment(WireModel)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 61)
-- `class EquivalenceVerdicts(WireModel)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 67)
-- `studied_worked_examples(repository: Repository, extraction_ids: Sequence[str], *, since: str) -> list[tuple[str, str, str, str]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 94) — Worked-example blocks shown to the learner, or in sections they read, since ``since``: ``(extraction_id, span_id, text, studied_at)``, where ``studied_at`` is the latest exposure or reading-progress stamp (S5's time since the related exposure, router §15.2's covariate).
-- `independent_check_eligibility(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], *, intent: str, at: Any | None=None, picked_proposal_id: str | None=None, judge_client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 132) — Whether ``candidate`` may stand as an independent check now, and why not.
-- `practice_label(reasons: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 237) — The label for a candidate served as practice, not as an independent check.
-- `apply_dominance(entries: list[dict[str, Any]], eligibility: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 357) — A ``related``-labelled candidate never goes ahead of an unlabelled one whose robust value interval overlaps its own (a documented tie-break, decision-value §6.4).
+- `class EquivalenceJudgment(WireModel)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 62)
+- `class EquivalenceVerdicts(WireModel)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 68)
+- `studied_worked_examples(repository: Repository, extraction_ids: Sequence[str], *, since: str) -> list[tuple[str, str, str, str]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 95) — Worked-example blocks shown to the learner, or in sections they read, since ``since``: ``(extraction_id, span_id, text, studied_at)``, where ``studied_at`` is the latest exposure or reading-progress stamp (S5's time since the related exposure, router §15.2's covariate).
+- `independent_check_eligibility(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], *, intent: str, at: Any | None=None, picked_proposal_id: str | None=None, judge_client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 133) — Whether ``candidate`` may stand as an independent check now, and why not.
+- `practice_label(reasons: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 234) — The label for a candidate served as practice, not as an independent check.
+- `apply_dominance(entries: list[dict[str, Any]], eligibility: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 354) — A ``related``-labelled candidate never goes ahead of an unlabelled one whose robust value interval overlaps its own (a documented tie-break, decision-value §6.4).
 
 ### Module constants
 
-- `EXPOSURE_RULE_VERSION` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 47)
-- `INDEPENDENT_INTENTS` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 48)
-- `EQUIVALENCE_PROMPT_VERSION` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 49)
-- `SHORTLIST` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 51)
-- `_EQUIVALENCE_INSTRUCTIONS` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 52)
-- `EQUIVALENCE_TASK` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 72)
-- `_PRACTICE_LABELS` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 229)
-- `SEEN_SINCE_LABEL` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 234)
+- `EXPOSURE_RULE_VERSION` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 48)
+- `INDEPENDENT_INTENTS` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 49)
+- `EQUIVALENCE_PROMPT_VERSION` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 50)
+- `SHORTLIST` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 52)
+- `_EQUIVALENCE_INSTRUCTIONS` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 53)
+- `EQUIVALENCE_TASK` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 73)
+- `_PRACTICE_LABELS` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 226)
+- `SEEN_SINCE_LABEL` ([src/learnloop/instructional/exposure.py](../../../../../../src/learnloop/instructional/exposure.py), line 231)
 
 ### Explicit exports
 
@@ -88,14 +88,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_iso(moment: Any) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 83)
-- `_family_items(vault: LoadedVault, item_id: str) -> set[str]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 87)
-- `_seconds_since(now: Any, created_at: str) -> float | None` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 249)
-- `_solution_spans(connection: Any, extraction_id: str, span_ids: Sequence[str], candidate: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 256) — The exercise's own book solution, when the import found one.
-- `_candidate_text(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], item: Any) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 274)
-- `_worked_example_rule(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], item: Any, extraction_id: str | None, *, since: str, judge_client: Any | None, now: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 280)
-- `_judge_equivalence(vault, repository, prompt, refs, candidate, text, judge_client, validate)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 330)
-- `_equivalence_result(refs, outcome) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 345)
+- `_iso(moment: Any) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 84)
+- `_family_items(vault: LoadedVault, item_id: str) -> set[str]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 88)
+- `_seconds_since(now: Any, created_at: str) -> float | None` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 246)
+- `_solution_spans(connection: Any, extraction_id: str, span_ids: Sequence[str], candidate: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 253) — The exercise's own book solution, when the import found one.
+- `_candidate_text(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], item: Any) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 271)
+- `_worked_example_rule(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], item: Any, extraction_id: str | None, *, since: str, judge_client: Any | None, now: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 277)
+- `_judge_equivalence(vault, repository, prompt, refs, candidate, text, judge_client, validate)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 327)
+- `_equivalence_result(refs, outcome) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 342)
 
 ## Who imports or calls it
 
@@ -123,7 +123,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `COLD_RETRIEVAL_DELAY`
 - [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]] — imports `ListwiseTask`, `judge_listwise`, `listwise_caps`; calls `ListwiseTask`, `judge_listwise`, `listwise_caps`
 - [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `plan_route`; calls `plan_route`
-- [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `routine_coverage_sql`, `routine_window_start`; calls `routine_coverage_sql`, `routine_window_start`
+- [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `routine_window_start`; calls `routine_window_start`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `rows_shown`; calls `rows_shown`
 - [[Reference/Modules/learnloop/source_retrieval/corpus|learnloop.source_retrieval.corpus]] — imports `role_keys`, `teaching_scope`; calls `role_keys`, `teaching_scope`
 - [[Reference/Modules/learnloop/source_retrieval/service_spend|learnloop.source_retrieval.service_spend]] — imports `service_spend`; calls `service_spend`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
@@ -158,6 +159,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f5_an_unjudged_worked_example_is_refreshed_in_the_background_under_both_envelopes`
 - [tests/test_retrieval_interventions_write_points.py](../../../../../../tests/test_retrieval_interventions_write_points.py) — direct import
   - `test_an_opened_offer_records_exposure_that_independence_reads`
+- [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_f1i_an_independent_check_is_not_offered_inside_a_display_s_coverage`
 - [tests/test_valuation_calibration_fields.py](../../../../../../tests/test_valuation_calibration_fields.py) — direct import

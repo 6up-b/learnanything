@@ -99,7 +99,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/source_retrieval/compare_scope|learnloop.source_retrieval.compare_scope]] | [[Reference/Modules/learnloop/source_retrieval/compare_scope#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/source_retrieval/contracts|learnloop.source_retrieval.contracts]] | [[Reference/Modules/learnloop/source_retrieval/contracts#^module-purpose|purpose]] | `ACTIVE` | 5 | 7 |
 | [[Reference/Modules/learnloop/source_retrieval/corpus|learnloop.source_retrieval.corpus]] | [[Reference/Modules/learnloop/source_retrieval/corpus#^module-purpose|purpose]] | `ACTIVE` | 47 | 29 |
-| [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] | [[Reference/Modules/learnloop/source_retrieval/deliverable_path#^module-purpose|purpose]] | `ACTIVE` | 7 | 27 |
+| [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] | [[Reference/Modules/learnloop/source_retrieval/deliverable_path#^module-purpose|purpose]] | `ACTIVE` | 7 | 28 |
 | [[Reference/Modules/learnloop/source_retrieval/deliverables|learnloop.source_retrieval.deliverables]] | [[Reference/Modules/learnloop/source_retrieval/deliverables#^module-purpose|purpose]] | `ACTIVE` | 10 | 23 |
 | [[Reference/Modules/learnloop/source_retrieval/dense|learnloop.source_retrieval.dense]] | [[Reference/Modules/learnloop/source_retrieval/dense#^module-purpose|purpose]] | `ACTIVE` | 5 | 12 |
 | [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] | [[Reference/Modules/learnloop/source_retrieval/display_accounting#^module-purpose|purpose]] | `ACTIVE` | 5 | 0 |
@@ -149,7 +149,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 95 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 71 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 58 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 46 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 47 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 45 static module edges
 - [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] — 35 static module edges
 - [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] — 28 static module edges
@@ -216,7 +216,7 @@ flowchart LR
     center -->|71| n_learnloop_db
     center -->|58| n_learnloop_db_stores
     n_learnloop_sidecar_handlers -->|57| center
-    center -->|46| n_learnloop
+    center -->|47| n_learnloop
     center -->|45| n_learnloop_vault
     center -->|35| n_learnloop_practice_index
     center -->|28| n_learnloop_local_embeddings
