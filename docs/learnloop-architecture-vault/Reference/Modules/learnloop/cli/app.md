@@ -314,6 +314,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_other_wire_entry_points_reserve_vault_ids`
 - [tests/test_auto_build_spend_report.py](../../../../../../tests/test_auto_build_spend_report.py) — direct import
   - `test_sources_report_shows_it_beside_the_source_services`
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
+  - `test_late_rebuild_failure_rolls_back_models_and_every_stored_row`
 - [tests/test_capture_desktop.py](../../../../../../tests/test_capture_desktop.py) — direct import
   - `test_summary_listing_banner_dismiss_purge_and_cli`
 - [tests/test_causal_attribution_p1.py](../../../../../../tests/test_causal_attribution_p1.py) — direct import

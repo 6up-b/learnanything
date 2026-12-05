@@ -113,6 +113,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_certification_cold_probe.py`
 - `tests/test_diagnosis_history_modes.py`
 - `tests/test_evidence_cutoff_readers.py`

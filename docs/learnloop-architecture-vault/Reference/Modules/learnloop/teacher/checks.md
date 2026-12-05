@@ -105,6 +105,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `grade_answer`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `check_mass`, `cold_reference`, `grade_answer`, `lesson_item`, `mint_check_item`, `prepare_check_attempt`, `record_answered_check`, `withdraw_check`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `render_prompt`
+
 ## Dependencies
 
 ### LearnLoop dependencies

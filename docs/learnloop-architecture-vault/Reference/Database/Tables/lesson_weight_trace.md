@@ -20,6 +20,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/learner/lesson_weight.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
+  - "src/learnloop/substrate/shadow_rebuild.py"
   - "src/learnloop/teacher/report.py"
 tags:
   - "learnloop/database/table"

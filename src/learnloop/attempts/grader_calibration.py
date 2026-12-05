@@ -131,7 +131,7 @@ def heuristic_alphas(
     return alphas
 
 
-def _model_content_hash(*, identity: Mapping[str, Any], scope: Mapping[str, Any],
+def model_content_hash(*, identity: Mapping[str, Any], scope: Mapping[str, Any],
                         alphas: Mapping[str, Mapping[str, float]], status: str) -> str:
     return canonical_hash(
         {
@@ -195,7 +195,7 @@ def seed_heuristic_priors(
             "domain": None,
             "length_bucket": None,
         }
-        content_hash = _model_content_hash(
+        content_hash = model_content_hash(
             identity=identity, scope=scope, alphas=alphas, status="heuristic"
         )
         existing = repository.find_calibration_model_by_hash(content_hash)
@@ -257,7 +257,7 @@ def seed_heuristic_priors(
                 "domain": None,
                 "length_bucket": None,
             }
-            gi_hash = _model_content_hash(
+            gi_hash = model_content_hash(
                 identity=gi_identity, scope=gi_scope, alphas=gi_alphas, status="heuristic"
             )
             if repository.find_calibration_model_by_hash(gi_hash) is not None:
@@ -287,86 +287,6 @@ def seed_heuristic_priors(
             )
             seeded[f"identity::{policy}::{schema.slug}"] = gi_model_id
     return seeded
-
-
-def import_calibration_bundle(
-    repository: Repository,
-    bundle: Mapping[str, Any],
-    *,
-    clock: Clock | None = None,
-) -> list[str]:
-    """Import a shipped grader-calibration bundle (warm priors, §grader cold start).
-
-    Grader reliability is a property of provider + model revision + prompt +
-    schema — not of the vault — so a new vault should not relearn it from a
-    concentration-2 heuristic prior. A bundle carries pre-fitted Dirichlet
-    alphas per grader identity/scope with their evidence manifest; models
-    import as ``simulation_validated`` (never ``live_calibrated`` — that
-    promotion still requires this vault's adjudicated anchors). Idempotent via
-    the same content-hash used by the heuristic seeds.
-    """
-
-    imported: list[str] = []
-    for entry in bundle.get("models", []):
-        schema_slug = str(entry.get("outcome_schema_slug") or "")
-        version_row = repository.fetch_outcome_schema_version(slug=schema_slug)
-        if version_row is None:
-            raise ValueError(f"bundle references unknown outcome schema {schema_slug!r}")
-        alphas = {str(k): dict(v) for k, v in (entry.get("alphas") or {}).items()}
-        if not alphas:
-            raise ValueError("bundle model entry has no alphas")
-        identity = {
-            "grader_provider": entry.get("grader_provider"),
-            "grader_model_revision": entry.get("grader_model_revision"),
-            "grading_prompt_version": entry.get("grading_prompt_version") or GRADING_PROMPT_VERSION,
-            "grader_output_schema_version": (
-                entry.get("grader_output_schema_version") or GRADER_OUTPUT_SCHEMA_VERSION
-            ),
-        }
-        identity["grader_identity_hash"] = grader_identity_hash(
-            provider=identity["grader_provider"],
-            model_revision=identity["grader_model_revision"],
-            prompt_version=identity["grading_prompt_version"],
-            output_schema_version=identity["grader_output_schema_version"],
-        )
-        scope = {
-            "scope_level": str(entry.get("scope_level") or "grader_identity"),
-            "outcome_schema_id": version_row["schema_id"],
-            "outcome_schema_version": int(version_row["version"]),
-            "domain": entry.get("domain"),
-            "length_bucket": entry.get("length_bucket"),
-        }
-        status = "simulation_validated"
-        content_hash = _model_content_hash(
-            identity=identity, scope=scope, alphas=alphas, status=status
-        )
-        if repository.find_calibration_model_by_hash(content_hash) is not None:
-            continue
-        model_id = repository.insert_calibration_model(
-            model={
-                **identity,
-                **scope,
-                "semver": str(entry.get("semver") or "0.1.0"),
-                "parent_model_id": None,
-                "content_hash": content_hash,
-                "backoff_chain_json": canonical_json([]),
-                "status": status,
-                "count_heuristic_prior": 0,
-                "prior_concentration": float(entry.get("prior_concentration") or 0.0),
-                "provenance_json": canonical_json(
-                    {
-                        "source": "calibration_bundle",
-                        "bundle_name": bundle.get("name"),
-                        "bundle_version": bundle.get("version"),
-                        "evidence_manifest": entry.get("evidence_manifest") or {},
-                    }
-                ),
-            },
-            alphas=alphas,
-            clock=clock,
-        )
-        imported.append(model_id)
-    return imported
 
 
 # ---------------------------------------------------------------------------

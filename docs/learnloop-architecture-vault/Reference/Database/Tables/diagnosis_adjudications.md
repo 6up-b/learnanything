@@ -131,6 +131,7 @@ Database triggers:
 
 ## Tests that define behavior
 
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_certification_cold_probe.py`
 - `tests/test_diagnose_review.py`
 - `tests/test_diagnosis_adjudication.py`

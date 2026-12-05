@@ -187,6 +187,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/daily_plan/ad_slot|learnloop.daily_plan.ad_slot]] — imports `ad_operation`, `is_denial`, `take_denials`; statically calls `ad_operation`, `is_denial`, `take_denials`
 - [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `is_denial`, `optional_operation`, `suspended`; statically calls `is_denial`, `optional_operation`, `suspended`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `entry`
+
 ## Dependencies
 
 ### LearnLoop dependencies

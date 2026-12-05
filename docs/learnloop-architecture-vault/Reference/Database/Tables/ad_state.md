@@ -22,6 +22,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/snapshot_parts.py"
   - "src/learnloop/db/stores/ad_serving.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
+  - "src/learnloop/substrate/shadow_rebuild.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/derived"

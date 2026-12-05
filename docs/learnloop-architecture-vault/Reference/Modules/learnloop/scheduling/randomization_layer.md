@@ -96,6 +96,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/scheduling/staged_policy|learnloop.scheduling.staged_policy]] — imports `module`; statically calls `epsilon_tiebreak`
 - [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]] — imports `draw_from`, `reading_dose_propensities`; statically calls `draw_from`, `reading_dose_propensities`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `draw_from`, `reading_dose_propensities`
+
 ## Dependencies
 
 ### LearnLoop dependencies

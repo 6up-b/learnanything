@@ -111,6 +111,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/router_objective/calibration_report|learnloop.router_objective.calibration_report]] — imports `module`; statically calls `posterior`, `unique_assessments`, `weight`
 - [[Reference/Modules/learnloop/router_objective/scores|learnloop.router_objective.scores]] — imports `module`; statically calls `Scored`, `Use`, `carries_score`, `score`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `unique_assessments`
+
 ## Dependencies
 
 ### LearnLoop dependencies
@@ -135,6 +139,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
+  - `test_mixture_ess_and_shared_outcomes`
 - [tests/test_ro4_weight.py](../../../../../../tests/test_ro4_weight.py) — direct import
   - `test_a_check_linked_to_ten_decisions_counts_once`
   - `test_the_numeric_policy_gains_nothing_from_a_wrong_critic`

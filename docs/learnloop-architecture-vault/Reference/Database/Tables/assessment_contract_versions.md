@@ -22,12 +22,12 @@ source_paths:
   - "src/learnloop/db/stores/answered_contracts.py"
   - "src/learnloop/db/stores/answered_revision.py"
   - "src/learnloop/db/stores/attempts.py"
-  - "src/learnloop/db/stores/input_captures.py"
-  - "src/learnloop/db/stores/legacy_captures.py"
+  - "src/learnloop/db/stores/observation_ledger.py"
+  - "src/learnloop/db/stores/source_service.py"
   - "src/learnloop/adaptive_difficulty/surprise_forecast.py"
   - "src/learnloop/attempts/attempts.py"
-  - "src/learnloop/attempts/input_capture.py"
   - "src/learnloop/attempts/measurement_corrections.py"
+  - "src/learnloop/learner/assessment_contracts.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -97,8 +97,6 @@ Indexes and uniqueness:
 - `src/learnloop/db/stores/answered_contracts.py`
 - `src/learnloop/db/stores/answered_revision.py`
 - `src/learnloop/db/stores/attempts.py`
-- `src/learnloop/db/stores/input_captures.py`
-- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/observation_ledger.py`
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/db/stores/write_provenance.py`
@@ -120,7 +118,6 @@ Indexes and uniqueness:
 
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
 - `src/learnloop/attempts/attempts.py`
-- `src/learnloop/attempts/input_capture.py`
 - `src/learnloop/attempts/measurement_corrections.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/learner/assessment_contracts.py`
@@ -134,7 +131,6 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
-- `tests/diagnosis_input_provenance_helpers.py`
 - `tests/mcp_world.py`
 - `tests/required_method_rereview_helpers.py`
 - `tests/required_method_round3_rereview_helpers.py`
@@ -145,15 +141,16 @@ Indexes and uniqueness:
 - `tests/test_collection_dataset.py`
 - `tests/test_diagnosis_input_provenance_landing.py`
 - `tests/test_field_workbench_signals.py`
-- `tests/test_grading_capture.py`
-- `tests/test_input_capture_context.py`
 - `tests/test_learner_protection_predicates.py`
-- `tests/test_legacy_capture_certification.py`
 - `tests/test_mcp_c1a_narrow.py`
 - `tests/test_mcp_c1a_review.py`
 - `tests/test_mcp_runtime.py`
 - `tests/test_re0_capture.py`
 - `tests/test_reader_rd7a_inline_checks.py`
+- `tests/test_reader_workbench_rw2a.py`
+- `tests/test_regrade_contract_successor.py`
+- `tests/test_required_method_round3_final_verify.py`
+- `tests/test_reveal_adjudication_stored_script.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -460,6 +460,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_blind_grading_contract.py](../../../../../../tests/test_blind_grading_contract.py) — direct import
   - `test_ordinary_grade_requires_every_criterion`
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
 - [tests/test_canonical_projection_rollout.py](../../../../../../tests/test_canonical_projection_rollout.py) — direct import
   - `test_startup_records_one_recalibration_for_an_unstamped_practised_vault`

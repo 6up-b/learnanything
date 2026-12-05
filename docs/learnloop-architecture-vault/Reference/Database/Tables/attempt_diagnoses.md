@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/diagnoses.py"
-  - "src/learnloop/db/stores/legacy_captures.py"
   - "src/learnloop/db/stores/recurrence.py"
   - "src/learnloop/db/stores/write_provenance.py"
-  - "src/learnloop/db/writer_fence.py"
+  - "src/learnloop/diagnosis/chain_records.py"
+  - "src/learnloop/diagnosis/recurrence/report.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/coldness_receipt.py"
   - "src/learnloop/cli/app.py"
@@ -53,7 +53,7 @@ It belongs to the **attempts and measurement** navigation family. The family con
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/170_blind_grading_diagnosis_split.sql`.
-- **Schema touched by:** `170_blind_grading_diagnosis_split.sql`, `176_recurrence_groups.sql`, `182_learner_text_gaps.sql`, `208_learner_text_source_kinds.sql`, `212_hint_feedback_source_kind.sql`, `231_learner_note_source_kind.sql`, `248_teacher_te2_sources.sql`, `266_reader_workbench_pads.sql`, `280_diagnosis_input_captures.sql`.
+- **Schema touched by:** `170_blind_grading_diagnosis_split.sql`, `176_recurrence_groups.sql`, `182_learner_text_gaps.sql`, `208_learner_text_source_kinds.sql`, `212_hint_feedback_source_kind.sql`, `231_learner_note_source_kind.sql`, `248_teacher_te2_sources.sql`, `266_reader_workbench_pads.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -97,7 +97,6 @@ Database triggers:
 
 - `attempt_diagnoses_no_delete` — schema-enforced lifecycle or immutability constraint.
 - `attempt_diagnoses_no_update` — schema-enforced lifecycle or immutability constraint.
-- `writer_fence_attempt_diagnoses_insert` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it
 
@@ -118,7 +117,6 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/diagnoses.py`
-- `src/learnloop/db/stores/legacy_captures.py`
 - `src/learnloop/db/stores/recurrence.py`
 - `src/learnloop/db/stores/write_provenance.py`
 - `src/learnloop/diagnosis/recurrence/report.py`
@@ -161,9 +159,7 @@ Database triggers:
 ## Tests that define behavior
 
 - `tests/help_outcomes_helpers.py`
-- `tests/input_capture_migration_helpers.py`
-- `tests/test_capture_copies.py`
-- `tests/test_capture_tag_activation.py`
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_chatgpt_plan_landing.py`
 - `tests/test_curriculum_c1_fix_round3.py`
 - `tests/test_diagnosis_input_provenance.py`
@@ -172,14 +168,16 @@ Database triggers:
 - `tests/test_goal_series.py`
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_ih7_lesson_sources_follow_diagnosis.py`
-- `tests/test_input_capture_rebuild.py`
 - `tests/test_learner_text_gaps_flow.py`
-- `tests/test_legacy_capture_certification.py`
+- `tests/test_offline_policy_readiness_script.py`
 - `tests/test_sg_slip_vs_gap.py`
-- `tests/test_split_diagnosis_capture.py`
 - `tests/test_workbench_step_graph.py`
 - `tests/test_workbench_text_gaps.py`
 - `tests/diagnosis_input_provenance_helpers.py`
+- `tests/diagnosis_journey_helpers.py`
+- `tests/mcp_world.py`
+- `tests/test_coldness_receipt.py`
+- `tests/test_diagnosis_input_provenance_landing.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

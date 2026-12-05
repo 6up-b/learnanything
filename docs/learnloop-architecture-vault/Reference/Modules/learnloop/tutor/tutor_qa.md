@@ -186,6 +186,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop_sidecar/handlers/tutor_qa|learnloop_sidecar.handlers.tutor_qa]] — imports `AttemptAliases`, `QuestionLimitReached`, `READER_ANSWER_MODES`, `TutorQAError`, `WITHHELD_NOT_SAVED`, `answer_withheld`, `ask_panel_enabled`, `ask_question`, `build_tutor_opening`, `build_tutor_qa_note`, `delivered_answer_md`, `earlier_threads`, `help_style_answer_mode`, `hint_equivalents_for_submission`, `practice_thread_events`, `question_usage`; statically calls `AttemptAliases`, `answer_withheld`, `ask_panel_enabled`, `ask_question`, `build_tutor_opening`, `build_tutor_qa_note`, `delivered_answer_md`, `earlier_threads`, `help_style_answer_mode`, `hint_equivalents_for_submission`, `practice_thread_events`, `question_usage`
 - [[Reference/Modules/learnloop_sidecar/handlers/workbench|learnloop_sidecar.handlers.workbench]] — imports `hint_equivalents_for_submission`; statically calls `hint_equivalents_for_submission`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `answer_leak_overlap`
+
 ## Dependencies
 
 ### LearnLoop dependencies

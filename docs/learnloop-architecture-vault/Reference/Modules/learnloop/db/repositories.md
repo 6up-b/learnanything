@@ -396,6 +396,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/learner/residual_diagnostics|learnloop.learner.residual_diagnostics]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/session_learning_diff|learnloop.learner.session_learning_diff]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/surfaced_beliefs|learnloop.learner.surfaced_beliefs]] — imports `Repository`
+- [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]] — imports `Repository`
 - [[Reference/Modules/learnloop/ops/contamination/detectors|learnloop.ops.contamination.detectors]] — imports `Repository`
 - [[Reference/Modules/learnloop/ops/contamination/judge|learnloop.ops.contamination.judge]] — imports `Repository`
 - [[Reference/Modules/learnloop/ops/contamination/recipes|learnloop.ops.contamination.recipes]] — imports `Repository`
@@ -562,9 +563,11 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py)
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py)
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py)
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py)
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py)
 
 ## Dependencies
 
@@ -623,7 +626,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]], [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]], [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 419 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]], [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]], [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 420 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -926,6 +929,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_probe_marker_toc_page_range_units`
   - `test_probe_raw_section_membership_in_the_dose_arm`
   - `test_which_blocks_are_withheld_changes_nothing`
+- [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
+  - `test_kl_matches_production_observation_trace_and_prefix_forecasts`
+  - `test_observation_kl_is_zero_for_repeats_and_positive_for_updates`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_a_failed_decider_hands_every_dimension_to_the_llm`
   - `test_ad1_switches_restore_predecessor`
@@ -1011,10 +1017,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_before_any_topic_is_timed_nothing_is_measured`
   - `test_the_reply_is_named_once_received_and_no_output_is_then_in_flight`
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
 - [tests/test_calibration_sessions.py](../../../../../../tests/test_calibration_sessions.py) — direct import
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
 - [tests/test_canonical_projection_rollout.py](../../../../../../tests/test_canonical_projection_rollout.py) — direct import
-- [tests/test_capture_copies.py](../../../../../../tests/test_capture_copies.py) — direct import
 - [tests/test_capture_desktop.py](../../../../../../tests/test_capture_desktop.py) — direct import
   - `test_desktop_photo_preview_rpc_reads_only_the_capture_original`
   - `test_image_capture_kind_matches_desktop_dto`
@@ -1025,16 +1031,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_routes_dismiss_and_readonly_status`
 - [tests/test_capture_originals_race.py](../../../../../../tests/test_capture_originals_race.py) — direct import
   - `test_source_publication_and_capture_purge_share_writer_reservation`
-- [tests/test_capture_tag_activation.py](../../../../../../tests/test_capture_tag_activation.py) — direct import
-  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
-  - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
-  - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
-  - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
-  - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
-- [tests/test_capture_transport.py](../../../../../../tests/test_capture_transport.py) — direct import
-  - `test_capture_failure_prevents_physical_send`
-  - `test_physical_and_corrected_requests_freeze_before_send`
-  - `test_physical_envelope_includes_instructions_outside_input`
 - [tests/test_card_lineage.py](../../../../../../tests/test_card_lineage.py) — direct import
 - [tests/test_causal_activity_policy.py](../../../../../../tests/test_causal_activity_policy.py) — direct import
   - `test_canonical_projection_version_change_is_a_recalibration_boundary`
@@ -1687,7 +1683,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_truncation_or_exhausted_repair_budget_records_usage_without_repaying`
 - [tests/test_init.py](../../../../../../tests/test_init.py) — direct import
   - `test_bootstrap_seeds_subject_and_starting_level`
-- [tests/test_input_capture_context.py](../../../../../../tests/test_input_capture_context.py) — direct import
 - [tests/test_instruct_handoff_ih0.py](../../../../../../tests/test_instruct_handoff_ih0.py) — direct import
   - `test_a_no_op_while_the_answers_diagnosis_is_out`
   - `test_a_read_only_attach_reads_the_due_followup_tasks_and_leaves_them`
@@ -1850,9 +1845,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_emitting_template_creates_attempt_through_attempt_service`
   - `test_register_rejects_invalid_template`
   - `test_valid_template_registers_and_loads`
-- [tests/test_offline_grading_capture.py](../../../../../../tests/test_offline_grading_capture.py) — direct import
-  - `test_offline_diagnosis_receipts_retain_captures`
-  - `test_planted_joint_evaluation_retains_actual_request_capture`
+- [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
+  - `test_probability_discrepancy_on_synthetic_vault`
 - [tests/test_one_ai_ok.py](../../../../../../tests/test_one_ai_ok.py) — direct import
   - `test_jobs_wait_for_the_ok_and_saying_it_resumes_each_once`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
@@ -2298,6 +2292,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_repaired_candidate_equal_to_a_rejected_proposal_is_refused`
 - [tests/test_residual_diagnostics.py](../../../../../../tests/test_residual_diagnostics.py) — direct import
   - `test_positive_residual_dependence_flags_missing_factor`
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+  - `test_shown_citation_excerpt_and_reader_bridge_reach_judge`
+  - `test_withheld_unshown_and_nonlive_reservations_excluded`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`
@@ -2572,8 +2569,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_span_view_text_anchor_mode_without_geometry`
 - [tests/test_spend_controls.py](../../../../../../tests/test_spend_controls.py) — direct import
   - `test_declared_caps_persist_on_real_receipt_for_success_and_failure`
-- [tests/test_split_diagnosis_capture.py](../../../../../../tests/test_split_diagnosis_capture.py) — direct import
-  - `test_nested_producer_race_is_frozen_or_explicitly_incomplete`
 - [tests/test_sqlite_wal_lifecycle.py](../../../../../../tests/test_sqlite_wal_lifecycle.py) — direct import
   - `test_finished_ingest_batch_truncates_the_wal`
   - `test_ingest_batch_checkpoints_once_when_it_becomes_terminal`

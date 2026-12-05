@@ -263,6 +263,10 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop_sidecar/polled_jobs|learnloop_sidecar.polled_jobs]] — imports `active_request_gate`, `annotate_calls`, `gate_model_requests`, `observe_model_output`, `record_model_calls`; statically calls `active_request_gate`, `annotate_calls`, `gate_model_requests`, `observe_model_output`, `record_model_calls`
 - [[Reference/Modules/learnloop_sidecar/server|learnloop_sidecar.server]] — imports `record_model_calls`; statically calls `record_model_calls`
 
+### Repository tooling consumers
+
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `observe_model_calls`
+
 ## Dependencies
 
 ### LearnLoop dependencies

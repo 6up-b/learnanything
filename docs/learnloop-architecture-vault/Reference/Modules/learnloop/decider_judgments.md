@@ -133,6 +133,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/source_retrieval/compare_scope|learnloop.source_retrieval.compare_scope]] — imports `ask_decider`; statically calls `ask_decider`
 - [[Reference/Modules/learnloop_sidecar/handlers/first_run|learnloop_sidecar.handlers.first_run]] — imports `connection_note`; statically calls `connection_note`
 
+### Repository tooling consumers
+
+- [scripts/reveal_adjudication_stored.py](../../../../../scripts/reveal_adjudication_stored.py); calls `argmax`, `client_for`
+
 ## Dependencies
 
 ### LearnLoop dependencies
@@ -191,6 +195,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_method_explicit_landing.py](../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_the_statement_judgment_is_a_tier1_content_task_with_its_own_switch`
 - [tests/test_refusal_records.py](../../../../../tests/test_refusal_records.py) — direct import
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+  - `test_cli_live_requires_explicit_flag`
+  - `test_live_uses_product_decider_factory_without_environment_files`
 - [tests/test_tier1_decider.py](../../../../../tests/test_tier1_decider.py) — direct import
   - `test_a_cancellation_is_never_a_fallback`
   - `test_a_decider_cancellation_in_misconception_matching_never_reaches_the_llm`

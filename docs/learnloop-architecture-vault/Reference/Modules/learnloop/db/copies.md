@@ -107,9 +107,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `copy_tree_with_databases`
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `copy_tree_with_databases`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `copy_tree_with_databases`, `is_companion_file_name`, `is_database_file_name`
 - [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `is_companion_file_name`, `is_database_file_name`
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `copy_tree_with_databases`
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `copy_tree_with_databases`
 - [scripts/s0_landing.py](../../../../../../scripts/s0_landing.py); calls `copy_tree_with_databases`
 - [scripts/sanitize_migration_head_fixture.py](../../../../../../scripts/sanitize_migration_head_fixture.py); calls `copy_tree_with_databases`
 
@@ -149,6 +152,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad23_fix_r5.py](../../../../../../tests/test_ad23_fix_r5.py) — direct import
   - `test_with_the_kill_switch_off_today_projects_the_predecessors_blocks`
 - [tests/test_ad23_successor.py](../../../../../../tests/test_ad23_successor.py) — direct import
+- [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
+  - `test_newer_nonempty_diagnosis_does_not_leave_an_old_negative_label`
+  - `test_task_timing_cannot_be_bypassed_through_a_completed_episode`
 - [tests/test_approach_map_replay.py](../../../../../../tests/test_approach_map_replay.py) — direct import
   - `test_rebuild_and_replay_call_no_model_and_never_read_approach_maps`
 - [tests/test_approach_maps_schema.py](../../../../../../tests/test_approach_maps_schema.py) — direct import
@@ -210,6 +216,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_owner_copies_off_is_the_predecessor_and_on_reports_the_mastery_deltas`
 - [tests/test_mobile_jobs_migration.py](../../../../../../tests/test_mobile_jobs_migration.py) — direct import
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
+- [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
+  - `test_duplicate_backup_and_overlapping_history_refused`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
   - `test_joint_fixture_replays_through_the_unchanged_path`
 - [tests/test_placement_fixture_copies.py](../../../../../../tests/test_placement_fixture_copies.py) — direct import

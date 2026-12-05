@@ -148,6 +148,10 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/router/requests|learnloop.router.requests]] — imports `ChoiceAnswer`, `ChoiceQuestion`, `DecisionResult`, `NoulAnswer`, `NoulQuestion`, `Question`; statically calls `ChoiceQuestion`, `NoulQuestion`
 - [[Reference/Modules/learnloop/source_retrieval/compare_scope|learnloop.source_retrieval.compare_scope]] — imports `ChoiceQuestion`, `MAX_CHOICE_OPTIONS`, `MAX_QUESTIONS`, `NoulQuestion`, `choice_probabilities`; statically calls `ChoiceQuestion`, `NoulQuestion`, `choice_probabilities`
 
+### Repository tooling consumers
+
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `ChoiceQuestion`, `choice_probabilities`, `validate_questions`
+
 ## Dependencies
 
 ### LearnLoop dependencies
@@ -201,6 +205,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_decider_landing.py](../../../../../../tests/test_decider_landing.py) — direct import
 - [tests/test_one_ai_ok.py](../../../../../../tests/test_one_ai_ok.py) — direct import
 - [tests/test_refusal_records.py](../../../../../../tests/test_refusal_records.py) — direct import
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
 - [tests/test_router_g7_fallback.py](../../../../../../tests/test_router_g7_fallback.py) — direct import
   - `test_an_error_or_an_invalid_answer_falls_back`
 - [tests/test_router_r2b_requests.py](../../../../../../tests/test_router_r2b_requests.py) — direct import

@@ -24,6 +24,7 @@ source_paths:
   - "src/learnloop/attempts/grade_resolution.py"
   - "src/learnloop/attempts/grader_calibration.py"
   - "src/learnloop/diagnosis/probe_robust.py"
+  - "src/learnloop/ops/calibration.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -99,6 +100,7 @@ Indexes and uniqueness:
 - `src/learnloop/attempts/grade_resolution.py`
 - `src/learnloop/attempts/grader_calibration.py`
 - `src/learnloop/diagnosis/probe_robust.py`
+- `src/learnloop/ops/calibration.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.
@@ -106,6 +108,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/test_ad_guard_reachable_reads.py`
+- `tests/test_calibration_import_rebuild.py`
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_outcome_schema_ids.py`
 - `tests/teacher_te2_review_fixes_helpers.py`

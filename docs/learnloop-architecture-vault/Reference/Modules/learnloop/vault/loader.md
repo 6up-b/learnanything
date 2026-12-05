@@ -208,11 +208,14 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `load_vault`
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `load_vault`
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py); calls `load_vault`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `load_vault`
 - [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `load_vault`
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py); calls `load_vault`
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `load_vault`
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `load_vault`
 - [scripts/voi_cap_report.py](../../../../../../scripts/voi_cap_report.py); calls `load_vault`
 
 ## Dependencies
@@ -587,6 +590,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_probe_candidates_are_taken_in_reading_order_not_span_id_order`
   - `test_probe_markdown_level_two_fallback`
   - `test_probe_raw_section_membership_in_the_dose_arm`
+- [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
+  - `test_kl_matches_production_observation_trace_and_prefix_forecasts`
+  - `test_observation_kl_is_zero_for_repeats_and_positive_for_updates`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_a_failed_decider_hands_every_dimension_to_the_llm`
   - `test_ad1_switches_restore_predecessor`
@@ -739,6 +745,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_section_being_written_names_its_topic_and_this_librarys_time_per_topic`
   - `test_the_topic_keeps_its_place_only_while_one_job_writes`
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — direct import
+- [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
+  - `test_import_leaves_history_equal_to_a_second_rebuild_and_reports_stored_rows`
+  - `test_import_with_a_lesson_on_record_moves_mastery_and_reports_the_fit_unmoved`
 - [tests/test_calibration_sessions.py](../../../../../../tests/test_calibration_sessions.py) — direct import
 - [tests/test_canonical_projection_fold_skip.py](../../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
   - `test_a_noop_refresh_skips_the_fold_and_commits_nothing`
@@ -3032,6 +3041,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_vault_that_still_sets_a_retired_figure_switch_loads_and_the_switch_reads_nothing`
 - [tests/test_retired_config_keys_load.py](../../../../../../tests/test_retired_config_keys_load.py) — direct import
   - `test_an_old_config_setting_every_removed_key_loads_as_if_it_did_not`
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+  - `test_hint_uses_matching_snapshot_hash_not_full_serialization_hash`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`

@@ -163,6 +163,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/handlers/hints|learnloop_sidecar.handlers.hints]] — imports `HintRequestError`, `HintRequestV1`, `adaptive_enabled`, `module`; statically calls `HintRequestV1`, `HintResultV1`, `adaptive_enabled`, `deliver_hint`, `record_discriminate_answer`, `request_hint`, `reveal_amount`, `reveal_basis`, `reveal_exempt`, `shown_text`, `undelivered_result`
 - [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]] — imports `HintRequestError`, `HintRequestV1`, `adaptive_enabled`, `module`; statically calls `HintRequestV1`, `HintResultV1`, `adaptive_enabled`, `default_chooser_client`, `hints_envelope`, `record_discriminate_answer`, `request_hint`, `reveal_amount`, `reveal_exempt`, `shown_text`, `undelivered_result`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `reveal_amount`
+
 ## Dependencies
 
 ### LearnLoop dependencies

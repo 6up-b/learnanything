@@ -172,6 +172,7 @@ Database triggers:
 - `tests/test_lesson_weight_facts.py`
 - `tests/test_lesson_weight_facts_integration.py`
 - `tests/test_mvp017_route_check_replay.py`
+- `tests/test_offline_policy_readiness_script.py`
 - `tests/test_rebuild_equivalence_review.py`
 - `tests/test_rebuild_orchestrator.py`
 - `tests/test_ro1_interval_factor.py`
@@ -181,7 +182,6 @@ Database triggers:
 - `tests/test_signal_quantiles.py`
 - `tests/test_teacher_te5_grade_curves.py`
 - `tests/test_voi_forecasts.py`
-- `tests/test_voi_merge_composition.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -213,6 +213,28 @@ _PROJECTION_SPECS: tuple[_ProjectionSpec, ...] = (
 )
 
 
+_CALIBRATION_SPECS = (
+    _ProjectionSpec("lesson_weight", "lesson_weight_state", ("family",),
+                    ("state_json", "updates", "through_at", "priors_version")),
+    _ProjectionSpec("lesson_trace", "lesson_weight_trace", ("seq",),
+                    ("kind", "lesson_check_id", "resolving_attempt_id", "learning_object_id", "at", "detail_json")),
+    _ProjectionSpec("confidence_calibration", "confidence_calibration_state", ("family",),
+                    ("state_json", "updates", "through_at", "priors_version")),
+    # A capped estimate can stay put while its applied noise changes; dropping
+    # that rebuild would leave the fit's application facts and answer details stale.
+    _ProjectionSpec("answer_details", "attempt_debug_payloads", ("attempt_id",), ("payload_json",)),
+    _ProjectionSpec("surprise", "attempt_surprise", ("attempt_id",),
+                    ("predicted_score_dist_json", "predicted_error_type_dist_json", "observed_joint_bucket_json",
+                     "predictive_surprise", "bayesian_surprise", "surprise_direction", "fsrs_interval_factor",
+                     "posterior_delta_json", "algorithm_version")),
+    _ProjectionSpec("adaptive_difficulty", "ad_state", ("view", "part"),
+                    ("payload_json", "state_hash", "as_of", "versions_json")),
+    _ProjectionSpec("adaptive_difficulty_trace", "ad_attempt_trace", ("attempt_id", "view"),
+                    ("input_status", "category", "prior_mean", "prior_var", "post_mean", "post_var",
+                     "p_categories_json", "information", "points_json", "detail_json")),
+)
+
+
 def build_candidate_config(
     config: LearnLoopConfig,
     assignments: Sequence[str] = (),
@@ -321,7 +343,7 @@ def shadow_rebuild(
     after_hash = before_hash
     try:
         live_repository = Repository.attach(live_path, read_only=True)
-        baseline_snapshot = _learner_state_snapshot(live_repository)
+        baseline_snapshot = learner_state_snapshot(live_repository)
         forecasts_before = _forecast_digests(live_repository)
         gate_before = _gate_records(live_repository)
         ledgers_before = _ledger_counts(live_repository)
@@ -338,7 +360,7 @@ def shadow_rebuild(
                     candidate_vault,
                     scratch_repository,
                 )
-                candidate_snapshot = _learner_state_snapshot(scratch_repository)
+                candidate_snapshot = learner_state_snapshot(scratch_repository)
                 forecasts_after = _forecast_digests(scratch_repository)
                 gate_after = _gate_records(scratch_repository)
                 ledgers_after = _ledger_counts(scratch_repository)
@@ -363,7 +385,7 @@ def shadow_rebuild(
         baseline_algorithm_version=vault.config.algorithms.algorithm_version,
         candidate_algorithm_version=candidate_config.algorithms.algorithm_version,
         applied_overrides=applied,
-        learner_state_diff=_semantic_diff(baseline_snapshot, candidate_snapshot),
+        learner_state_diff=semantic_diff(baseline_snapshot, candidate_snapshot),
         rebuild=rebuild_result,
         live_database_sha256_before=before_hash,
         live_database_sha256_after=after_hash,
@@ -426,16 +448,19 @@ def _backup_database(source: Repository, destination: Repository) -> None:
         destination_connection.commit()
 
 
-def _learner_state_snapshot(
-    repository: Repository,
+def learner_state_snapshot(
+    repository: Repository, *, include_calibration_effects: bool = False,
 ) -> dict[str, dict[tuple[Any, ...], dict[str, Any]]]:
+    """Read semantic rows for a shadow report or an atomic import's before/after report."""
     snapshot: dict[str, dict[tuple[Any, ...], dict[str, Any]]] = {
         "mastery": {},
         "facet": {},
         "schedule": {},
     }
     with closing(repository.connection()) as connection:
-        for spec in _PROJECTION_SPECS:
+        specs = _PROJECTION_SPECS + (_CALIBRATION_SPECS if include_calibration_effects else ())
+        for spec in specs:
+            snapshot.setdefault(spec.family, {})
             columns = spec.key_columns + spec.value_columns
             rows = connection.execute(
                 f'SELECT {", ".join(columns)} FROM "{spec.table}"'
@@ -450,6 +475,10 @@ def _learner_state_snapshot(
                     **{column: row[column] for column in spec.value_columns},
                 }
     return snapshot
+
+
+# Existing internal readers would otherwise lose their snapshot entry point.
+_learner_state_snapshot = learner_state_snapshot
 
 
 #: The follow-up gate's columns on ``attempt_surprise``: written live after the grade, carried by replay.
@@ -521,12 +550,13 @@ def _gate_records_diff(before: Mapping[str, tuple[Any, ...]], after: Mapping[str
     }
 
 
-def _semantic_diff(
+def semantic_diff(
     before: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]],
     after: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]],
 ) -> dict[str, Any]:
+    """Compare the families selected by the snapshot, excluding write stamps and surrogate ids."""
     report: dict[str, Any] = {}
-    for family in ("mastery", "facet", "schedule"):
+    for family in before:
         old = before[family]
         new = after[family]
         keys = sorted(
@@ -569,13 +599,13 @@ def _semantic_diff(
             int(report[family]["summary"][kind])
             for kind in ("added", "removed", "changed")
         )
-        for family in ("mastery", "facet", "schedule")
+        for family in before
     }
     return report
 
 
 def _key_fields_for_projection(projection: str) -> frozenset[str]:
-    for spec in _PROJECTION_SPECS:
+    for spec in _PROJECTION_SPECS + _CALIBRATION_SPECS:
         if spec.table == projection:
             return frozenset(spec.key_columns)
     return frozenset()  # pragma: no cover - snapshots only use declared specs
@@ -609,4 +639,6 @@ __all__ = [
     "ShadowRebuildResult",
     "build_candidate_config",
     "shadow_rebuild",
+    "learner_state_snapshot",
+    "semantic_diff",
 ]
