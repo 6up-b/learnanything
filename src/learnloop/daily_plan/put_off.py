@@ -21,10 +21,10 @@ def deferrals(env: Any) -> dict[str, str]:
     that is a cold check due now: that one is a measurement taken cold now, which the deferral would refuse, so the
     plan keeps it. A cold check due later exempts nothing: the question is displaced for its backoff, and the check is
     served when it falls due (the follow-up door never holds a cold check behind a deferral). The plan's session's
-    frozen draft is read as submit reads it (``reveal_ledger.session_frozen_self_grade``)."""
+    draft is read once, as submit reads it (``reveal_ledger.serving_draft``)."""
 
     from learnloop.algorithm_versions import not_right_now_on
-    from learnloop.attempts.reveal_ledger import session_frozen_self_grade
+    from learnloop.attempts.reveal_ledger import serving_draft
     from learnloop.scheduling.serving_exclusions import learner_deferrals
     from learnloop.serve_eligibility import cold_check_due_now
 
@@ -33,15 +33,10 @@ def deferrals(env: Any) -> dict[str, str]:
     now = env.now_iso()
     with env.repository.connection() as connection:
         deferred = learner_deferrals(connection, now_iso=now)
-
-    def taken_cold(item_id: str) -> bool:
-        submission_id, learner_answer_md = session_frozen_self_grade(env.repository, env.session_id, item_id)
-        return cold_check_due_now(
-            env.repository, practice_item_id=item_id, at=now,
-            learning_object_id=getattr(env.vault.practice_items.get(item_id), "learning_object_id", None),
-            submission_id=submission_id, learner_answer_md=learner_answer_md)
-
-    return {item_id: at for item_id, at in deferred.items() if not taken_cold(item_id)}
+    draft = serving_draft(env.repository, env.session_id) if deferred else None
+    return {item_id: at for item_id, at in deferred.items() if not cold_check_due_now(
+        env.repository, practice_item_id=item_id, at=now, draft=draft,
+        learning_object_id=getattr(env.vault.practice_items.get(item_id), "learning_object_id", None))}
 
 
 def reason(item: Any, deferred: Mapping[str, str]) -> str | None:

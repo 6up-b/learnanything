@@ -23,6 +23,7 @@ from learnloop.attempts.attempts import (
     complete_empty_stuck_attempt,
 )
 from learnloop.attempts.hint_fold import ServerHintFold, read_fold
+from learnloop.attempts.reveal_ledger import serving_draft
 from learnloop.attempts.stuck import stuck_attempt_type
 from learnloop.attempts.post_attempt import (
     CompletionRouteUnknown,
@@ -364,6 +365,8 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
     refuse_generated_probe_door(ctx.request_origin, repository, item, serve=params.session_id is not None,
                                 phone_probes=phone_probes,
                                 owned=phone_claim_owner(ctx, repository, params.session_id, phone_probes=True))
+    # The draft this session's serve would submit, read once for the serve's three readings of it.
+    draft = serving_draft(repository, params.session_id)
     if params.session_id is not None:
         item = _require_active_item(vault, params.practice_item_id)
         # A session serve of a dormant/resolved LO's item, or of one made from
@@ -377,7 +380,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         # would prime it (rounds 5 and 6; the eligibility stage).
         from learnloop_sidecar.handlers.queue import revalidate_cold_check
 
-        eligibility = revalidate_cold_check(vault, repository, item.id, session_id=params.session_id)
+        eligibility = revalidate_cold_check(vault, repository, item.id, draft=draft)
     else:
         eligibility = None
     pick = None
@@ -414,8 +417,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         # it does at this vault's tag.
         from learnloop_sidecar.deferral_view import deferral_view
 
-        disclosure = draft_self_grade_disclosure(repository.fetch_session_checkpoint(params.session_id))
-        detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id, disclosure=disclosure))
+        detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id, draft=draft))
     if params.session_id is not None:
         # Daily-loop DL2: a due "Check once" is served cold (Reader §9.3 item
         # 10): the banner, help never blocked with its consequence stated, and

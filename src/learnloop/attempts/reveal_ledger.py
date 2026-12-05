@@ -183,35 +183,37 @@ def draft_self_grade_disclosure(checkpoint: Mapping[str, Any] | None) -> dict[st
     }
 
 
-def frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str,
-                      submission_id: str | None = None) -> tuple[str | None, str | None]:
-    """The retry key and trace a plain self-grade frozen for this item would submit: the identity its own disclosure
-    rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``). ``disclosure`` is the
-    session checkpoint's frozen self-grade (:func:`draft_self_grade_disclosure`). ``(None, None)`` without one, for
-    another item, or when ``submission_id`` names another draft."""
+def serving_draft(repository: Repository, session_id: str | None) -> serve_eligibility.ServingDraft | None:
+    """The draft a serve in ``session_id`` would submit, when a plain self-grade froze it: read once per serving batch
+    (a queue build, a plan's holds, the held-back list), each item matched against it locally
+    (``serve_eligibility.draft_on``).
+
+    Only while the session's CURRENT draft is exactly what the self-grade froze: the same item and retry key
+    (:func:`draft_self_grade_disclosure`), and the current answer, composed with the frozen volunteered line as
+    submit composes a trace, hashing to the frozen trace's hash (``trace_hash``, the comparison submit's exemption
+    makes). A restoring surface that let the frozen answer be edited and saved leaves the key's display on the
+    ledger: that draft is no longer the one the display came after, so submit would count the display and the serve
+    must too. None without a session, without a frozen self-grade, for an edited draft, or for a checkpoint that
+    cannot be read (malformed: no exemption, and the ledger is read as for any other draft)."""
 
     from learnloop.attempts.trace_evidence import compose_learner_trace
 
-    if disclosure is None or disclosure["practice_item_id"] != practice_item_id or (
-            submission_id is not None and disclosure["submission_id"] != submission_id):
-        return None, None
-    return disclosure["submission_id"], compose_learner_trace(disclosure["answer_md"], disclosure["explanation_md"])
-
-
-def session_frozen_self_grade(repository: Repository, session_id: str | None,
-                              practice_item_id: str) -> tuple[str | None, str | None]:
-    """The draft a serve of ``practice_item_id`` in ``session_id`` would submit, when a plain self-grade froze it:
-    its retry key and trace (:func:`frozen_self_grade` over the session's checkpoint), else ``(None, None)`` (no
-    session, no frozen draft, or one on another item).
-
-    Every serve-time judgment of the item's cold check names this draft, so its own key display is exempt there as at
-    submit: the display came after the trace was frozen, and the screen submits that trace. Read without it, a serve
-    after the display would hold or re-time a check that submit takes cold."""
-
     if not session_id:
-        return None, None
-    return frozen_self_grade(draft_self_grade_disclosure(repository.fetch_session_checkpoint(session_id)),
-                             practice_item_id)
+        return None
+    try:
+        checkpoint = repository.fetch_session_checkpoint(session_id)
+        disclosure = draft_self_grade_disclosure(checkpoint)
+        current = checkpoint.get("current_answer") if disclosure is not None else None
+    except Exception:  # noqa: BLE001 - an unreadable checkpoint exempts nothing
+        logger.warning("session %s: checkpoint unreadable, no draft exemption", session_id, exc_info=True)
+        return None
+    if disclosure is None or not isinstance(current, str):
+        return None
+    frozen = compose_learner_trace(disclosure["answer_md"], disclosure["explanation_md"])
+    trace = compose_learner_trace(current, disclosure["explanation_md"])
+    if trace_hash(trace) != trace_hash(frozen):
+        return None
+    return serve_eligibility.ServingDraft(disclosure["practice_item_id"], disclosure["submission_id"], trace)
 
 
 def _lapsed_routine_display(row: Mapping[str, Any], cutoff: str | None) -> bool:

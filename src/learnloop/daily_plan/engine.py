@@ -112,6 +112,7 @@ from learnloop.daily_plan import objective_job, plan_records, put_off
 from learnloop.daily_plan.boundary_records import FAILURE_NOTE, wall_now
 from learnloop.data_capture import prefilter
 from learnloop.router_objective import ask_availability, decision_state
+from learnloop.attempts import reveal_ledger
 from learnloop.scheduling.fsrs import retrievability
 from learnloop.router_objective import sessions as session_receipts
 from learnloop.plan_refs import is_offer_subtype
@@ -2280,16 +2281,10 @@ def _routine_holds(env: PlanEnv, item_ids: Sequence[str]) -> dict[str, str]:
     cold = _open_cold_check_items(env)
     if not cold:
         return {}
-    from learnloop.scheduling.scheduler import cold_check_hold_until
+    from learnloop.scheduling.scheduler import cold_check_holds_until
 
-    holds: dict[str, str] = {}
-    for item_id in item_ids:
-        if item_id not in cold:
-            continue
-        until = cold_check_hold_until(env.vault, env.repository, item_id, clock=env.clock, persist=False, session_id=env.session_id)
-        if until is not None:
-            holds[item_id] = until
-    return holds
+    return cold_check_holds_until(env.vault, env.repository, [item_id for item_id in item_ids if item_id in cold],
+                                  clock=env.clock, persist=False, session_id=env.session_id)
 
 
 def _waiting_step(
@@ -3991,6 +3986,8 @@ def _reconcile_changes(
     # is served; one a routine display covers is displaced (its task deferred
     # until that coverage ends, when the queue serves it again).
     cold_items = _open_cold_check_items(env)
+    # Read once for the plan's items: the draft its serves would submit (``reveal_ledger.serving_draft``).
+    draft = reveal_ledger.serving_draft(env.repository, env.session_id) if cold_items else None
     # DL2 (Codex review F1): a choice made after the plan was built (Pause,
     # Reference, Let go, a "Check once" that now holds an item, an answered
     # check) applies to the plan's unserved items too; with intent changing
@@ -4079,7 +4076,7 @@ def _reconcile_changes(
             if item.served_at is None and item.practice_item_id in cold_items:
                 from learnloop.scheduling.scheduler import cold_check_serve_hold
 
-                hold = cold_check_serve_hold(vault, env.repository, item.practice_item_id, clock=env.clock, session_id=env.session_id)
+                hold = cold_check_serve_hold(vault, env.repository, item.practice_item_id, clock=env.clock, draft=draft)
                 if hold is not None:
                     writes.append(
                         (item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": hold})
@@ -5848,7 +5845,8 @@ def _held_cold_check(env: PlanEnv, block: PlannedBlock, item: PlannedItem) -> tu
     from learnloop import serve_eligibility
     from learnloop.scheduling.scheduler import cold_check_serve_decision
 
-    decision = cold_check_serve_decision(env.vault, env.repository, item.practice_item_id, clock=env.clock, session_id=env.session_id)
+    decision = cold_check_serve_decision(env.vault, env.repository, item.practice_item_id, clock=env.clock,
+                                         draft=reveal_ledger.serving_draft(env.repository, env.session_id))
     if decision.verdict == serve_eligibility.SERVE:
         return False, None
     if decision.verdict == serve_eligibility.SERVE_AS_ORDINARY:

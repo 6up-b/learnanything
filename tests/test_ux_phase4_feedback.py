@@ -2275,7 +2275,7 @@ def _boundary_reads(ctx, moment) -> dict[str, bool]:
     from learnloop.diagnosis.remediation import COLD_RETRIEVAL_DELAY
     from learnloop.instructional.exposure import independent_check_eligibility
     from learnloop.practice_index.retrieval import PracticeConstraints, filter_context
-    from learnloop.scheduling.scheduler import _cold_task_reveals
+    from learnloop.serve_eligibility import read_answer_shown, reveals_holding
     from learnloop.scheduling.serving_exclusions import out_of_timing_serving_exclusions
 
     vault, repository = ctx.require_vault()
@@ -2292,8 +2292,9 @@ def _boundary_reads(ctx, moment) -> dict[str, bool]:
         "admissibility": not production_admissibility(
             repository, practice_item_id=ITEM, learning_object_id=lo, produced_at=at, clock=clock,
         ).admissible,
-        "cold_deferral": bool(_cold_task_reveals(
-            repository, item_id=ITEM, learning_object_id=lo, since="", now_iso=at,
+        "cold_deferral": bool(reveals_holding(
+            read_answer_shown(repository, practice_item_id=ITEM, learning_object_id=lo).rows,
+            practice_item_id=ITEM, since="", now=at,
         )),
         "serving_exclusions": ITEM in out_of_timing_serving_exclusions(
             vault, repository, cold_followup_kinds=(), reveal_window=COLD_RETRIEVAL_DELAY, clock=clock,

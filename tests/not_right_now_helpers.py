@@ -72,3 +72,29 @@ def queue_ids(ctx: SidecarContext, session_id: str) -> list[str]:
 
 def later(moment: datetime, **delta: float) -> datetime:
     return moment + timedelta(**delta)
+
+
+def freeze_and_display(ctx: SidecarContext, session_id: str, *, item_id: str = "pi_extra_1", answer: str = "my answer",
+                       key: str = "sub_1") -> None:
+    """A plain self-grade freezes the draft's trace, then shows its key (the display's reveal row is written)."""
+
+    call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": item_id, "answerMd": answer,
+                                      "submissionId": key})
+    disclosure = {"sessionId": session_id, "practiceItemId": item_id, "submissionId": key, "answerMd": answer}
+    call(ctx, "record_self_grade_disclosure", disclosure)
+    call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
+
+
+def submitted(repository: Repository, item_id: str, at: datetime, *, key: str, trace: str,
+              learning_object_id: str = "lo_extra"):
+    """Submit's eligibility decision for this answer (read only: nothing is submitted)."""
+
+    from learnloop.attempts.attempts import submit_eligibility_inputs
+    from learnloop.serve_eligibility import SUBMIT, decide
+
+    return decide(submit_eligibility_inputs(repository, item_id, at=iso(at), learning_object_id=learning_object_id,
+                                            submission_id=key, learner_answer_md=trace), SUBMIT)
+
+
+def not_before(root: Path, task_id: str) -> str:
+    return str(Repository(root / "state.sqlite").followup_task(task_id)["not_before"])

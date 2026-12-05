@@ -273,10 +273,41 @@ def attributable_disclosure_ids(
     return frozenset(
         str(row.get("id") or "")
         for row in rows
-        if str(row.get("practice_item_id") or "") == practice_item_id
+        if is_attributable(row, practice_item_id=practice_item_id, submission_id=submission_id,
+                           learner_answer_md=learner_answer_md)
+    )
+
+
+def is_attributable(row: Mapping[str, Any], *, practice_item_id: str, submission_id: str | None,
+                    learner_answer_md: str | None) -> bool:
+    """One row of :func:`attributable_disclosure_ids`: a plain self-grade disclosure (``answer_display``) on the item
+    itself, carrying exactly this submission's retry key and trace."""
+
+    return (
+        bool(submission_id)
+        and str(row.get("practice_item_id") or "") == practice_item_id
         and row.get("source_kind") == "answer_display"
         and is_own_disclosure(row, submission_id, learner_answer_md)
     )
+
+
+@dataclass(frozen=True)
+class ServingDraft:
+    """The draft a serve in one session would submit, when a plain self-grade froze it and the session's current
+    draft is still exactly that (``reveal_ledger.serving_draft`` reads it, once per batch): its item, retry key and
+    whole trace. A serve names it so that its own disclosure is judged as submit judges it."""
+
+    practice_item_id: str
+    submission_id: str
+    learner_answer_md: str
+
+
+def draft_on(draft: ServingDraft | None, practice_item_id: str) -> tuple[str | None, str | None]:
+    """``(retry key, trace)`` of ``draft`` when it is on ``practice_item_id``, else ``(None, None)`` (no exemption)."""
+
+    if draft is None or draft.practice_item_id != practice_item_id:
+        return None, None
+    return draft.submission_id, draft.learner_answer_md
 
 
 def attempt_submission(repository: Any, attempt_id: str | None, practice_item_id: str | None) -> tuple[str | None, str | None]:
@@ -841,6 +872,34 @@ def cold_task_holds(inputs: EligibilityInputs, task: FollowupTask) -> list[tuple
     return sorted(holds, key=lambda hold: (hold[0].created_at, hold[0].id))
 
 
+def reveals_holding(rows: Iterable[Mapping[str, Any]], *, practice_item_id: str, since: str, now: str,
+                    draft: ServingDraft | None = None) -> list[tuple[Mapping[str, Any], str]]:
+    """The ledger rows (the item's and its learning object's, as read) that hold a cold task created at ``since``
+    back now, each with the first moment it no longer holds it, oldest first: the queue's held-back list.
+
+    A routine display counts by its coverage, whenever stamped (also after ``now``: the clock went back); any other
+    row counts when stamped in ``(since, now]``, for one cold delay. ``draft``'s own disclosure holds nothing
+    (:func:`draft_on`). Unlike :func:`cold_task_holds`, a non-routine row is listed even once its delay has passed:
+    the list explains a ``not_before`` already pushed."""
+
+    def release(row: Mapping[str, Any]) -> str | None:
+        created_at = str(row.get("created_at") or "")
+        if is_routine_display(row.get("source_kind"), row.get("basis")):
+            released = routine_released_at(created_at)
+            return released if released is not None and routine_row_covers(created_at, now) else None
+        if (since and created_at <= since) or created_at > now:
+            return None
+        # ``datetime.fromisoformat`` as the scheduler parsed it: an unreadable stamp raises, as it always did.
+        stamped = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+        stamped = stamped if stamped.tzinfo is not None else stamped.replace(tzinfo=UTC)
+        return (stamped.astimezone(UTC) + COLD_RETRIEVAL_DELAY).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+    key, trace = draft_on(draft, practice_item_id)
+    held = [(row, str(release(row))) for row in rows if release(row) is not None and not is_attributable(
+        row, practice_item_id=practice_item_id, submission_id=key, learner_answer_md=trace)]
+    return sorted(held, key=lambda pair: (str(pair[0].get("created_at") or ""), str(pair[0].get("id") or "")))
+
+
 def _ids(rows: Iterable[RevealRow]) -> tuple[str, ...]:
     seen: dict[str, None] = {}
     for row in rows:
@@ -1064,13 +1123,18 @@ def gather(
     attempt_type: str | None = None,
     reveal_rows: Sequence[Mapping[str, Any]] | None = None,
     check_created_at: str | None = None,
+    draft: ServingDraft | None = None,
 ) -> EligibilityInputs:
     """Read the decision's inputs for one item from ``repository``.
 
     ``submission_id`` and ``learner_answer_md`` name the submitting draft:
     its own disclosure rows are exempt (:func:`attributable_disclosure_ids`);
+    a serve names its session's ``draft`` instead (:func:`draft_on`).
     ``reveal_rows`` lets a batch caller pass rows it already read (the quick
     check reads the ledger once)."""
+
+    if submission_id is None:
+        submission_id, learner_answer_md = draft_on(draft, practice_item_id)
 
     rows = (
         reveal_rows
@@ -1111,17 +1175,19 @@ def cold_check_due_now(
     at: str,
     submission_id: str | None = None,
     learner_answer_md: str | None = None,
+    draft: ServingDraft | None = None,
 ) -> bool:
     """Is the item a cold follow-up check taken now: a cold task selecting it is due at ``at`` (``not_before``
     passed, window open) and :func:`decide` administers it cold (an item whose answer was shown or that was practised
     since is practice). A task due later is not: until then the item is ordinary practice. ``submission_id`` and
-    ``learner_answer_md`` name a draft whose own disclosure is exempt, as at submit. A read."""
+    ``learner_answer_md`` name a draft whose own disclosure is exempt, as at submit, or ``draft`` a serve's. A read."""
 
     tasks = [FollowupTask.from_row(row) for row in repository.open_followup_tasks_for_item(practice_item_id)]
     if not any(task.cold and task.due(at) for task in tasks):
         return False
     decision = decide(gather(repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id, at=at,
-                             submission_id=submission_id, learner_answer_md=learner_answer_md), COLD_CHECK)
+                             submission_id=submission_id, learner_answer_md=learner_answer_md, draft=draft),
+                      COLD_CHECK)
     return decision.verdict == SERVE and bool(decision.task_ids)
 
 
@@ -1255,11 +1321,15 @@ __all__ = [
     "answer_shown",
     "answer_shown_where",
     "attempt_submission",
+    "ServingDraft",
     "attributable_disclosure_ids",
     "check_once_at_attempt",
     "cold_check_due_now",
     "cold_task_holds",
     "decide",
+    "draft_on",
+    "is_attributable",
+    "reveals_holding",
     "disclosure_identity",
     "gather",
     "is_own_disclosure",

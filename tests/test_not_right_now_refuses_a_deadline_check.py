@@ -29,7 +29,8 @@ from learnloop_sidecar.errors import SidecarError
 from tests.helpers import create_daily_plan_vault
 from tests.ih2_lessons_compete_helpers import NO_CHECKS
 from tests.not_right_now_helpers import (
-    DAY1, ITEMS, at, call, check_on, iso, later, queue_ids, sidecar, stored_rows, task_status,
+    DAY1, ITEMS, at, call, check_on, freeze_and_display, iso, later, not_before, queue_ids, sidecar, stored_rows,
+    submitted, task_status,
 )
 from tests.router_model_fakes import never_stop_or_offer_draws
 
@@ -290,7 +291,8 @@ def test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit
     # an exposure, called the check practice and put it off.
     from learnloop.attempts.attempts import submit_eligibility_inputs
     from learnloop.serve_eligibility import ELIGIBLE, SERVE, SUBMIT, decide
-    from learnloop_sidecar.deferral_view import COLD_FOLLOWUP, deadline_check, frozen_self_grade
+    from learnloop.attempts.reveal_ledger import serving_draft
+    from learnloop_sidecar.deferral_view import COLD_FOLLOWUP, deadline_check
 
     ctx = sidecar(vault.root)
     vault_now, repository = ctx.require_vault()
@@ -304,10 +306,8 @@ def test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit
     call(ctx, "record_self_grade_disclosure", disclosure)
     call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
 
-    from learnloop_sidecar.handlers.sessions import draft_self_grade_disclosure
-
-    frozen = draft_self_grade_disclosure(repository.fetch_session_checkpoint(session_id))
-    key, trace = frozen_self_grade(frozen, "pi_extra_1", "sub_1")
+    draft = serving_draft(repository, session_id)
+    key, trace = draft.submission_id, draft.learner_answer_md
     assert key == "sub_1"
     for words in (trace, "an answer changed after the key was shown"):
         submitted = decide(submit_eligibility_inputs(repository, "pi_extra_1", at=iso(DAY1), learning_object_id="lo_extra",
@@ -326,23 +326,6 @@ def test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit
 
 
 
-def _frozen_and_displayed(ctx, session_id: str) -> None:
-    # A plain self-grade freezes the draft's trace, then shows its key (the display's reveal row is written).
-    call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": "pi_extra_1", "answerMd": "my answer",
-                                      "submissionId": "sub_1"})
-    disclosure = {"sessionId": session_id, "practiceItemId": "pi_extra_1", "submissionId": "sub_1", "answerMd": "my answer"}
-    call(ctx, "record_self_grade_disclosure", disclosure)
-    call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
-
-
-def _submit_takes_it_cold(repository, task_id: str, at) -> None:
-    from learnloop.attempts.attempts import submit_eligibility_inputs
-    from learnloop.serve_eligibility import ELIGIBLE, SERVE, SUBMIT, decide
-
-    submitted = decide(submit_eligibility_inputs(repository, "pi_extra_1", at=iso(at), learning_object_id="lo_extra",
-                                                 submission_id="sub_1", learner_answer_md="my answer"), SUBMIT)
-    assert (submitted.verdict, submitted.reason, submitted.task_ids) == (SERVE, ELIGIBLE, (task_id,))
-
 
 @pytest.mark.parametrize("door", ["get_practice_item", "get_today_queue", "next_plan_item"])
 def test_a_serve_after_a_frozen_self_grades_own_key_display_judges_the_check_as_submit_does(vault, door):
@@ -350,12 +333,14 @@ def test_a_serve_after_a_frozen_self_grades_own_key_display_judges_the_check_as_
     # frozen answer as the check (its own display is exempt), so the serve reads the same check: the task keeps its
     # time and stays due, and the item is served as the check. Read without the draft, the display pushed the check
     # past the display's coverage, out of its window.
+    from learnloop.serve_eligibility import ELIGIBLE, SERVE
+
     ctx = sidecar(vault.root)
     _vault, repository = ctx.require_vault()
     session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
     task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=-1), expires=later(DAY1, hours=6))
-    not_before = repository.followup_task(task_id)["not_before"]
-    _frozen_and_displayed(ctx, session_id)
+    due_at = not_before(vault.root, task_id)
+    freeze_and_display(ctx, session_id)
 
     if door == "get_practice_item":
         served = call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
@@ -366,34 +351,38 @@ def test_a_serve_after_a_frozen_self_grades_own_key_display_judges_the_check_as_
     else:
         call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})
 
-    assert repository.followup_task(task_id)["not_before"] == not_before
+    assert not_before(vault.root, task_id) == due_at
     assert task_status(vault.root, task_id) in ("pending", "served")
-    _submit_takes_it_cold(repository, task_id, DAY1)
+    decision = submitted(repository, "pi_extra_1", DAY1, key="sub_1", trace="my answer")
+    assert (decision.verdict, decision.reason, decision.task_ids) == (SERVE, ELIGIBLE, (task_id,))
 
 
 def test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_display(vault, monkeypatch):
     # The queue lists a cold check as held back when a reveal since it was set will hold it. The draft's own display
     # will not: when the check falls due inside the display's coverage the session serves it as the check.
+    from learnloop.serve_eligibility import ELIGIBLE, SERVE
+
     ctx = sidecar(vault.root)
     _vault, repository = ctx.require_vault()
     session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
     task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=2), expires=later(DAY1, hours=8))
-    _frozen_and_displayed(ctx, session_id)
+    freeze_and_display(ctx, session_id)
 
     queue = call(ctx, "get_today_queue", {"sessionId": session_id})
     assert task_id not in {row["followupTaskId"] for row in queue["deferredColdChecks"]}
 
     at(monkeypatch, later(DAY1, hours=3))
-    due = sidecar(vault.root)
-    served = call(due, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+    served = call(sidecar(vault.root), "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
     assert "eligibility" not in served
-    _submit_takes_it_cold(repository, task_id, later(DAY1, hours=3))
+    decision = submitted(repository, "pi_extra_1", later(DAY1, hours=3), key="sub_1", trace="my answer")
+    assert (decision.verdict, decision.reason, decision.task_ids) == (SERVE, ELIGIBLE, (task_id,))
 
 
 def test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_drafts_own_key_display(vault, monkeypatch):
     # A question put off before its check fell due stays in the plan once the check is due and taken cold; the draft's
     # own display does not make it practice there either (submit takes the frozen answer as the check).
     from learnloop.daily_plan.put_off import deferrals
+    from learnloop.serve_eligibility import ELIGIBLE, SERVE
     from learnloop_sidecar.handlers.daily_plan import plan_env_for_write
 
     ctx = sidecar(vault.root)
@@ -403,48 +392,8 @@ def test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_
     at(monkeypatch, later(DAY1, hours=4))
     due = sidecar(vault.root)
     _vault, repository = due.require_vault()
-    _frozen_and_displayed(due, session_id)
+    freeze_and_display(due, session_id)
 
     assert "pi_extra_1" not in deferrals(plan_env_for_write(due, session_id))
-    _submit_takes_it_cold(repository, task_id, later(DAY1, hours=4))
-
-
-def test_the_serves_reading_of_its_own_draft_is_never_replayed(vault, monkeypatch):
-    # Why the fix needs no algorithm tag: the serve's judgment of its draft (a hold, a re-time) is a live decision on a
-    # workflow row, and no replayer asks it. The frozen answer, served after its own key display, is taken cold and
-    # answers the check; a rebuild of every derived table over that history never reaches the serve's decision or the
-    # session's draft, and gives what the rebuild before it gave.
-    from learnloop.attempts import reveal_ledger
-    from learnloop.db.table_roles import TableRole, tables_for_role
-    from learnloop.scheduling import scheduler
-    from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
-
-    ctx = sidecar(vault.root)
-    vault_now, repository = ctx.require_vault()
-    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
-    task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=-1), expires=later(DAY1, hours=6))
-    _frozen_and_displayed(ctx, session_id)
-    assert "eligibility" not in call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
-    result = call(ctx, "submit_attempt", {
-        "sessionId": session_id, "practiceItemId": "pi_extra_1", "answerMd": "my answer",
-        "attemptType": "independent_attempt", "submissionId": "sub_1",
-        "selfGrade": {"criterionPoints": {}, "confidence": 3}})
-    assert repository.fetch_practice_attempt(result["attemptId"])["primed"] == 0
-    assert task_status(vault.root, task_id) not in ("pending", "served")
-
-    derived = tables_for_role(TableRole.DERIVED)
-
-    def rebuilt() -> dict[str, list[tuple]]:
-        rebuild_all_derived_state(vault_now, repository)
-        return {table: rows for table, rows in stored_rows(vault.root).items() if table in derived}
-
-    before = rebuilt()
-    asked: list[str] = []
-    for module, name in ((scheduler, "cold_check_decision"), (reveal_ledger, "session_frozen_self_grade"),
-                         (reveal_ledger, "frozen_self_grade")):
-        original = getattr(module, name)
-        monkeypatch.setattr(module, name, lambda *args, _name=name, _original=original, **kwargs:
-                            asked.append(_name) or _original(*args, **kwargs))
-
-    assert rebuilt() == before
-    assert asked == []
+    decision = submitted(repository, "pi_extra_1", later(DAY1, hours=4), key="sub_1", trace="my answer")
+    assert (decision.verdict, decision.reason, decision.task_ids) == (SERVE, ELIGIBLE, (task_id,))

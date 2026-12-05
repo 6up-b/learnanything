@@ -4,17 +4,16 @@ a module none of their handlers owns."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import closing
 from datetime import datetime
 from typing import Any
 
 from learnloop.algorithm_versions import not_right_now_on
-from learnloop.attempts.reveal_ledger import frozen_self_grade
 from learnloop.clock import SystemClock
 from learnloop.content.sources.exam_material import HELD_CHECK, held_item
 from learnloop.daily_plan.adherence.deferrals import deferral_refusal
 from learnloop.db.connection import connect
+from learnloop.serve_eligibility import ServingDraft, draft_on
 
 #: The measurements with a deadline :func:`deadline_check` names.
 COLD_FOLLOWUP = "cold_followup"
@@ -38,7 +37,7 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
 
     A check that falls due later is none of these: the deferral holds the ordinary question, and the follow-up door
     never holds a cold check (``serving_exclusions.hold_deferred_followups``), so it is served when it falls due.
-    ``submission_id`` and ``learner_answer_md``: the draft's frozen self-grade (:func:`frozen_self_grade`), whose own
+    ``submission_id`` and ``learner_answer_md``: the serving draft's (``reveal_ledger.serving_draft``), whose own
     disclosure is exempt here as at submit; without them a display of the key would make the check practice here
     while the answer, submitted, is taken cold. Reads only: the deferral asks it before preparing anything, and again
     inside its transaction."""
@@ -76,21 +75,23 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
 
 
 def deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None = None,
-                         disclosure: Mapping[str, Any] | None = None, submission_id: str | None = None) -> str | None:
+                         draft: ServingDraft | None = None, submission_id: str | None = None) -> str | None:
     """Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate
     over the vault's state. Inside the deferral's transaction it reads that transaction's state.
 
     None below ``NOT_RIGHT_NOW_ALGORITHM_VERSION``: there every deferral is accepted and recorded, as by the
     predecessor (its row drives the backoff and the third deferral's triage, so refusing one would change what an
-    older vault's records mean). ``disclosure`` (the session checkpoint's frozen self-grade) and ``submission_id`` name
-    the draft being put off, so its own disclosure is judged as submit judges it (:func:`frozen_self_grade`)."""
+    older vault's records mean). ``draft`` (the session's serving draft, ``reveal_ledger.serving_draft``) and
+    ``submission_id`` name the draft being put off, so its own disclosure is judged as submit judges it."""
 
     from learnloop.followup_serve.identity import is_generated_probe
 
     item = vault.practice_items.get(practice_item_id)
     if item is None or not not_right_now_on(vault.config):
         return None
-    key, trace = frozen_self_grade(disclosure, practice_item_id, submission_id)
+    key, trace = draft_on(draft, practice_item_id)
+    if submission_id is not None and key != submission_id:
+        key, trace = None, None
     deadline = deadline_check(vault, repository, practice_item_id, now=now or SystemClock().now(),
                               submission_id=key, learner_answer_md=trace)
     # A lesson's delayed check is stored as a generated probe, but it is a check, not part of a diagnosis: refused
@@ -103,7 +104,7 @@ def deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, 
 
 
 def deferral_view(vault: Any, repository: Any, practice_item_id: str, *,
-                  disclosure: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                  draft: ServingDraft | None = None) -> dict[str, Any]:
     """What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own
     refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``),
     ``lets_go`` (the deferral passes the question: the plan skips it and serving holds it, from the tag; below it the
@@ -112,6 +113,6 @@ def deferral_view(vault: Any, repository: Any, practice_item_id: str, *,
     from learnloop.daily_plan.adherence.deferrals import NOT_DEFERRABLE
 
     item = vault.practice_items.get(practice_item_id)
-    refusal = None if item is None else deferral_refusal_now(vault, repository, practice_item_id, disclosure=disclosure)
+    refusal = None if item is None else deferral_refusal_now(vault, repository, practice_item_id, draft=draft)
     return {"offered": item is not None and refusal is None, "refusal": refusal,
             "reason": NOT_DEFERRABLE.get(refusal) if refusal else None, "lets_go": not_right_now_on(vault.config)}

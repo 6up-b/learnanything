@@ -33,7 +33,7 @@ test_files_named_for_a_stage = 184
 # (intent.inline_checks._Sections) to give it a fixed book; it sat under the golden on its own branch.
 private_patch_sites = 467
 source_text_assertions = 23
-"src/learnloop/daily_plan/engine.py" = 6777
+"src/learnloop/daily_plan/engine.py" = 6775
 # 5833: from mvp-0.66 a grade application reads its required facets through the lifecycle-inputs seam, records a live
 # one with its attempt and replays the recorded one (two fields, the seam call, the replay's read; the logic itself
 # lives in attempts/lifecycle_inputs.py).
@@ -74,7 +74,7 @@ source_text_assertions = 23
 # why-comment before the build's reads; the serve step itself lives in scheduling.lesson_delayed_serve).
 # 4472: merged with "Not right now"'s follow-up hold (one line); the intent gate's follow-up filter written in two.
 # 4468: the cold deferrals' two ledger reads are one read of "was this answer shown" (serve_eligibility.answer_shown).
-"src/learnloop/scheduling/scheduler.py" = 4481
+"src/learnloop/scheduling/scheduler.py" = 4444
 "src/learnloop_sidecar/handlers/reader.py" = 3026
 # 269250 + I2b's two intent goldens: the diagnosis journey and grade-application goldens record every persisted row, and from mvp-0.65 each
 # applied attempt also writes its row in attempt_application_order (115 lines; no existing value moved).

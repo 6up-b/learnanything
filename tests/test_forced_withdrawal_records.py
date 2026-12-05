@@ -335,7 +335,7 @@ def test_a_cold_check_served_as_practice_or_displaced_leaves_a_record(tmp_path, 
                                       message="A plain sentence for the learner.")
     monkeypatch.setattr(E, "_open_cold_check_items", lambda env_: {target})
     monkeypatch.setattr(scheduler, "cold_check_serve_decision",
-                        lambda vault, repository, item_id, clock=None, session_id=None:
+                        lambda vault, repository, item_id, clock=None, draft=None:
                         decision if item_id == target else None)
     monkeypatch.setattr(scheduler, "cold_check_hold_until", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(scheduler, "cold_check_serve_hold", lambda *_args, **_kwargs: None)
