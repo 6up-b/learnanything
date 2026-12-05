@@ -1620,3 +1620,18 @@ Found by the adversarial review of the fix round (2026-12-03), fixed in its revi
 | Id | Found in | Problem | Evidence | Decision | Status |
 | --- | --- | --- | --- | --- | --- |
 | TE6-R9-1 | Removal review: sealed delayed checks | A sealed, not yet published delayed check is not a vault item. A general author cannot see its question in the do-not-duplicate context and could write a similar question. | The authoring builder iterates vault practice items; sealed checks have no item until publication. | Accepted under the owner's proportionate-protection rule, like the paraphrase case R5; no general duplicate screen. Follow-up admission still screens sealed digests. | open |
+
+## Offline AD surprise measurement
+
+| Id | Found in | Bug | Fail-first test | Fix | Status |
+|---|---|---|---|---|---|
+| ADKL-1 | Copy refusal reused by the offline experiment | `difficulty_four_way._refuse_live_vault` anchors forbidden directories to `Path.home()`, so the documented empty-HOME wrapper no longer identifies the owner's live directory. | `tests/test_ad_surprise_kl_script.py::test_live_vault_is_refused_even_when_wrapper_replaces_home` | The new experiment retains the shared refusal and additionally rejects `learnloop-vaults` / `learnloop-retired` directory components, regardless of HOME. No changes to the existing script or product. | fixed for the new experiment; existing callers unchanged |
+| ADKL-2 | New experiment's label reader during implementation | Reading an episode's cold-attempt link independently of its linked task could admit a retry before `not_before`, bypassing task consumption/timing checks. | `tests/test_ad_surprise_kl_script.py::test_task_timing_cannot_be_bypassed_through_a_completed_episode` (regression guard added with fix) | Use an episode-only chain only when no cold task names the episode. | fixed in the new script |
+
+## Offline policy readiness audit
+
+| Id | Found in | Bug | Regression | Fix | Status |
+|---|---|---|---|---|---|
+| OPR-1 | New report implementation | Reversing `weight.unique_assessments`' `(assessment, decision)` tuple counts decisions when multiple windows share one answer. | `tests/test_offline_policy_readiness_script.py::test_mixture_ess_and_shared_outcomes` requires one assessment for four windows. | Pass the assessment first; keep window and independent-answer counts separate. | fixed in the new script |
+| OPR-2 | Existing gate-history investigation | Completed diagnoses can survive after older rebuilds erased the attempt's follow-up gate record; inferring gate firing from diagnosis execution would fabricate missing history. This is the already-fixed producer/rebuild bug H-1, not a second reader defect. | `tests/test_offline_policy_readiness_script.py::test_gate_execution_survives_without_gate_record` | Retain the correct `ad_surprise_kl.gate_fired` reader; document missing historical records and the distinct workflow-decision tables in `experiment-offline-policy-readiness.md`. | historical loss remains; reader verified |
+| OPR-3 | New probability adapter against the production plan logger | The plan logger deliberately omits redundant `mixture.pi`; the probe arm still changes the served distribution. Requiring that field, or looking only there for the probe support, misclassifies valid receipts. | `tests/test_offline_policy_readiness_script.py::test_plan_logger_shape_without_redundant_pi` | Reconstruct the base distribution from frozen parts, use candidate support for the added probe arm, and compare recorded candidate probabilities when available. | fixed in the new script |
