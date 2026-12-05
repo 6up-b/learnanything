@@ -1,9 +1,10 @@
 """Every reader of "was this answer shown" answers as it did before the one read (reveal adjudication stage 0).
 
-The values in ``tests/reveal_read_identity_pins.json`` were captured from the readers' public entry points at the
-commit before the read was moved into ``serve_eligibility`` (``python tests/test_reveal_read_identity.py --capture``
-on that commit, which changed no source). Each case calls the same entry point now; any value that moves (a total
-in its last bit, a row id's order, a verdict) fails. Two vaults: the migration head fixture (its ledger is empty) and
+The values in ``tests/reveal_read_identity_pins.json`` were captured from the readers' public entry points on the
+base commit's source, before the read was moved into ``serve_eligibility``: ``python tests/test_reveal_read_identity.py
+--capture --base-export DIR``, where DIR is a ``git archive`` export of that commit's ``src``, ``tests`` and
+``migrations`` (the capture refuses to run on any other source). Each case calls the same entry point now; any value
+that moves (a total in its last bit, a row id's order, a verdict) fails. Two vaults: the migration head fixture (its ledger is empty) and
 a synthetic vault with one row per reveal kind (a routine display, a self-grade disclosure, a lesson display, an
 attempt-linked display, a zero amount, rows just under and just at the auto-prime cutoff, rows on both sides of the
 routine coverage and the cold delay). No model call.
@@ -24,8 +25,16 @@ from typing import Any
 
 import pytest
 
-if __name__ == "__main__":  # the capture mode runs this file directly
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+#: The capture mode runs only against an export of the base commit's source (``git archive`` of its ``src``,
+#: ``tests`` and ``migrations``), never a checkout: a behaviour change could otherwise be pinned as the before.
+BASE_EXPORT_FLAG = "--base-export"
+if __name__ == "__main__":
+    if len(sys.argv) != 4 or sys.argv[1:3] != ["--capture", BASE_EXPORT_FLAG]:
+        raise SystemExit(f"usage: python tests/test_reveal_read_identity.py --capture {BASE_EXPORT_FLAG} DIR")
+    _EXPORT = Path(sys.argv[3]).resolve()
+    if (_EXPORT / ".git").exists() or not (_EXPORT / "src" / "learnloop").is_dir():
+        raise SystemExit(f"{_EXPORT} is not a source export (a checkout has .git; an export has src/learnloop)")
+    sys.path[:0] = [str(_EXPORT / "src"), str(_EXPORT)]
 
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
 from learnloop.clock import FrozenClock
@@ -183,6 +192,7 @@ def _synthetic(root: Path) -> SimpleNamespace:
         SelfGradeInput(criterion_points={"correctness": 4}, confidence=3), clock=FrozenClock(S - timedelta(hours=1)),
     )
     aliases = {attempt.attempt_id: "<attempt on A>", later.attempt_id: "<attempt on B>"}
+    task_ids: list[str] = []
     for kind, item, created in (("cold_retry", A, S - timedelta(days=2, hours=12)),
                                 ("certification_cold_probe", B, S - timedelta(hours=21))):
         task_id = repository.create_followup_task(
@@ -190,10 +200,11 @@ def _synthetic(root: Path) -> SimpleNamespace:
             selected_item_id=item, expires_at=iso(S + timedelta(days=10)), learning_object_id=LO,
             clock=FrozenClock(created),
         )
-        aliases[str(task_id["id"] if isinstance(task_id, dict) else task_id)] = f"<{kind} task>"
+        task_ids.append(str(task_id["id"] if isinstance(task_id, dict) else task_id))
+        aliases[task_ids[-1]] = f"<{kind} task>"
     return SimpleNamespace(vault=load_vault(paths.root), repository=repository, attempt_id=attempt.attempt_id,
                            attempt_at=attempt_at, items=(A, B, FRESH, FRESH_REVEALED, GHOST, UNDER, AT_CUT, PAIR, ZERO, "pi_none"),
-                           aliases=aliases)
+                           aliases=aliases, task_ids=tuple(task_ids))
 
 
 def _head(root: Path) -> SimpleNamespace:
@@ -210,7 +221,7 @@ def _head(root: Path) -> SimpleNamespace:
     first = rows[0] if rows else None
     items = tuple(dict.fromkeys([*sorted(vault.practice_items), *(str(r[1]) for r in rows)]))
     return SimpleNamespace(vault=vault, repository=repository, attempt_id=str(first[0]) if first else None,
-                           attempt_at=str(first[2]) if first else None, items=items[:4], aliases={})
+                           attempt_at=str(first[2]) if first else None, items=items[:4], aliases={}, task_ids=())
 
 
 # -- the readers -----------------------------------------------------------------------------------
@@ -433,7 +444,99 @@ def tutor_context(env: SimpleNamespace) -> Any:
     return out
 
 
+def coldness_receipts(env: SimpleNamespace) -> Any:
+    """The coldness receipt's final dimensions for each open cold task, with and without the cold attempt."""
+
+    from learnloop.attempts.coldness_receipt import evaluate_final_coldness
+
+    out = {}
+    for task_id in env.task_ids:
+        task = env.repository.followup_task(task_id)
+        item = str(task.get("selected_item_id") or "")
+        attempts = env.repository.list_recent_attempts_by_practice_item(item, limit=1)
+        for attempt in (None, str(attempts[0]["id"]) if attempts else None):
+            for name, moment in PROBES.items():
+                evaluation = evaluate_final_coldness(env.vault, env.repository, task=task, cold_attempt_id=attempt,
+                                                     clock=FrozenClock(moment))
+                out[f"{task_id}|{attempt or 'none'}|{name}"] = evaluation
+    return out
+
+
+def intervention_outcomes(env: SimpleNamespace) -> Any:
+    """An intervention on each item, two days before an unaided attempt at each probe: whether the reveal ledger
+    leaves that attempt its cold outcome (a reveal on the item or its LO in the day before the answer masks it)."""
+
+    from learnloop.substrate.intervention_outcomes import exposure_evidence, outcome_for
+
+    with closing(_connection_raw(env)) as connection:
+        evidence = exposure_evidence(connection)
+    out = {}
+    for item in env.items:
+        for name, moment in PROBES.items():
+            created = moment - timedelta(days=2)
+            intervention = {"id": f"iv_{item}", "created_at": iso(created), "assets": {"practice_item_ids": [item]},
+                            "targets": {"facets": ["recall"]}, "valuation": {}, "session_id": None}
+            attempt = {"id": f"at_{item}_{name}", "practice_item_id": item, "learning_object_id": _lo(env, item),
+                       "created_at": iso(moment), "session_id": None, "correctness": 0.9, "rubric_score": None,
+                       "attempt_type": "independent_attempt", "hints_used": 0, "primed": 0, "latency_seconds": 30.0,
+                       "declared_dont_know": 0, "facets": {"recall"}}
+            row = outcome_for(intervention, [attempt], env.vault, as_of=moment + timedelta(days=1), signals=[],
+                              evidence=evidence)
+            out[f"{item}|{name}"] = {key: row.get(key) for key in ("cold_attempt_id", "cold_outcome_state")}
+    return out
+
+
+def sql_total(env: SimpleNamespace) -> Any:
+    """The SQL twin's sum (``total_shown``) for submit's window and for the linked window bounded by ``until``. On
+    the base the twin did not exist: its value there is the one the removed ``Repository.total_reveal_amount``
+    returned for the same window (its ``until`` bounded every row, routine or not: the twin's ``bound``)."""
+
+    from learnloop import serve_eligibility as se
+    from learnloop.reveal_coverage import ROUTINE_DISPLAY_BASES, routine_covered_from
+
+    twin = getattr(se, "total_shown", None)
+    attempt_at = S - timedelta(days=3)
+    sinces = {"none": None, "attempt": iso(attempt_at), "attempt_minus_1h": iso(attempt_at - timedelta(hours=1)),
+              "s_minus_1d": iso(S - timedelta(days=1))}
+    untils = {"none": None, "attempt_minus_30m": iso(attempt_at - timedelta(minutes=30)),
+              "s_minus_2h": iso(S - timedelta(hours=2)), "s": iso(S)}
+    out = {}
+    for item in env.items:
+        for since_name, since in sinces.items():
+            for until_name, until in untils.items():
+                for linked in (False, True):
+                    for routine in (False, True):
+                        link = {"linked_attempt_id": env.attempt_id if linked else None,
+                                "linked_kinds": ("answer_display",) if linked else ()}
+                        covered = routine_covered_from(S) if routine else None
+                        if twin is None:
+                            value = env.repository.total_reveal_amount(
+                                item, since=since, until=until, routine_basis_prefixes=ROUTINE_DISPLAY_BASES if routine
+                                else (), routine_covered_from=covered, **link)
+                            values = {"bound": value} if routine else {"until": value, "bound": value}
+                        else:
+                            with closing(_connection_raw(env)) as connection:
+                                common = {"items": [item], "since": since, **link}
+                                if routine:
+                                    values = {"bound": twin(connection, **common, bound=until, routine_from=covered,
+                                                            routine_by_coverage_only=True)}
+                                else:
+                                    values = {"until": twin(connection, **common, until=until),
+                                              "bound": twin(connection, **common, bound=until)}
+                        out[f"{item}|{since_name}|{until_name}|{linked}|{routine}"] = values
+    return out
+
+
+def _connection_raw(env: SimpleNamespace) -> sqlite3.Connection:
+    from learnloop.db.connection import connect
+
+    return connect(env.repository.sqlite_path, read_only=True)
+
+
 READERS: dict[str, Callable[[SimpleNamespace], Any]] = {
+    "attempts.coldness_receipt.evaluate_final_coldness": coldness_receipts,
+    "substrate.intervention_outcomes.outcome_for": intervention_outcomes,
+    "serve_eligibility.total_shown (base: Repository.total_reveal_amount)": sql_total,
     "learner_context.learning_context.revealed_before": tutor_context,
     "serve_eligibility.submit_exposure+decide+cold_task_holds": submit_and_serve,
     "serve_eligibility.check_once_at_attempt": check_once,
@@ -490,14 +593,20 @@ def test_the_synthetic_ledger_holds_one_row_per_kind_and_both_sides_of_the_cutof
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["--capture"]:
-        raise SystemExit("usage: python tests/test_reveal_read_identity.py --capture  (only on the commit before a move)")
     import tempfile
+
+    import learnloop
+    import tests.helpers
+
+    for module in (learnloop, tests.helpers):
+        if not Path(module.__file__).resolve().is_relative_to(_EXPORT):
+            raise SystemExit(f"refusing to capture: {module.__name__} comes from {module.__file__}, not {_EXPORT}")
 
     captured: dict[str, dict[str, Any]] = {}
     with tempfile.TemporaryDirectory() as scratch:
         for vault_name, build in VAULTS.items():
             env = build(Path(scratch) / vault_name)
             captured[vault_name] = {reader: _normal(call(env), env.aliases) for reader, call in READERS.items()}
-    PINS.write_text(json.dumps(captured, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"wrote {PINS}")
+    out = _EXPORT / "reveal_read_identity_pins.json"
+    out.write_text(json.dumps(captured, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {out} (copy it over tests/{PINS.name} only after checking every earlier pin is unchanged)")

@@ -464,9 +464,12 @@ def answer_shown_where(
         time_parameters.append(until)
     window = " AND ".join(time)
     if since is not None and linked_attempt_id is not None and linked_kinds:
-        window = (f"({window} OR (attempt_id = ? AND source_kind IN ({', '.join('?' for _ in linked_kinds)}) "
-                  "AND created_at >= ?))")
-        time_parameters.extend([linked_attempt_id, *linked_kinds, since])
+        # ``until`` bounds the linked rows too: a display linked to the attempt but stamped after the window
+        # is outside it, as every other row is.
+        linked = (f"attempt_id = ? AND source_kind IN ({', '.join('?' for _ in linked_kinds)}) AND created_at >= ?"
+                  + (" AND created_at <= ?" if until is not None else ""))
+        window = f"(({window}) OR ({linked}))" if until is not None else f"({window} OR ({linked}))"
+        time_parameters.extend([linked_attempt_id, *linked_kinds, since, *([until] if until is not None else [])])
     elif len(time) > 1:
         window = f"({window})"
     if routine_from is not None:

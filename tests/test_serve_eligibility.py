@@ -417,7 +417,8 @@ def test_submit_exposure_is_the_sql_total_row_for_row(tmp_path, seed):
             )
         exposure = se.submit_exposure(se.gather(repository, practice_item_id=item, learning_object_id="lo_svd_definition",
                                                 at=at, window_until=until))
-        assert exposure.total == pytest.approx(max(sql, 0.0), abs=1e-12)
+        # Exact: math.fsum is correctly rounded, and SQLite's compensated SUM is too on these sums.
+        assert exposure.total == max(sql, 0.0)
         assert (exposure.total >= se.AUTO_PRIME_REVEAL_THRESHOLD) == (sql >= se.AUTO_PRIME_REVEAL_THRESHOLD)
 
 
