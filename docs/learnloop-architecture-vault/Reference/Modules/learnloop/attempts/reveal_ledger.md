@@ -107,7 +107,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `production_admissibility`; statically calls `production_admissibility`
 - [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `reveal_episode_id`; statically calls `reveal_episode_id`
 - [[Reference/Modules/learnloop/placement/state|learnloop.placement.state]] — imports `production_admissibility`; statically calls `production_admissibility`
-- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `session_frozen_self_grade`; statically calls `session_frozen_self_grade`
+- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `module`; statically calls `session_frozen_self_grade`
 - [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] — imports `record_reveal`, `record_reveal_strict`; statically calls `record_reveal_strict`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `production_admissibility`, `record_reveal_strict`; statically calls `production_admissibility`, `record_reveal_strict`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `record_answer_display_reveal`; statically calls `record_answer_display_reveal`
