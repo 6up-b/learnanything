@@ -17,6 +17,8 @@ from typing import Any
 
 import hashlib
 
+from learnloop.serve_eligibility import items_shown, rows_shown
+
 
 def table_exists(connection: sqlite3.Connection, name: str) -> bool:
     return connection.execute(
@@ -217,11 +219,8 @@ def shown_items(connection: sqlite3.Connection, items: Iterable[Any]) -> dict[st
         chunk = ids[start:start + 500]
         marks = ",".join("?" for _ in chunk)
         if table_exists(connection, "reveal_events"):
-            kinds = ",".join("?" for _ in _OWN_ATTEMPT_REVEALS)
-            for (item_id,) in connection.execute(
-                    f"SELECT DISTINCT practice_item_id FROM reveal_events WHERE practice_item_id IN ({marks}) "
-                    f"AND (source_kind NOT IN ({kinds}) OR attempt_id IS NULL)", (*chunk, *_OWN_ATTEMPT_REVEALS)):
-                found.setdefault(str(item_id), set()).add("revealed")
+            for item_id in sorted(items_shown(connection, items=chunk, unlinked_kinds=_OWN_ATTEMPT_REVEALS)):
+                found.setdefault(item_id, set()).add("revealed")
         if table_exists(connection, "instructional_impressions"):
             for (item_id,) in connection.execute(
                     f"SELECT DISTINCT practice_item_id FROM instructional_impressions "
@@ -769,16 +768,12 @@ def serve_time_exposure(connection: sqlite3.Connection, *, practice_item_id: str
                           (practice_item_id,)).fetchone() is not None:
         reasons.append("attempted")
     if table_exists(connection, "reveal_events"):
-        marks = ",".join("?" for _ in family)
         # A routine full-answer display counts by its coverage
         # (``learnloop.reveal_coverage``, UX Phase 4 round 4).
-        from learnloop.reveal_coverage import routine_coverage_sql, routine_window_start
+        from learnloop.reveal_coverage import routine_window_start
 
-        routine, routine_parameters = routine_coverage_sql(routine_window_start(since))
-        reveals = connection.execute(
-            f"SELECT id, practice_item_id FROM reveal_events WHERE practice_item_id IN ({marks}) "
-            f"AND (created_at >= ? OR {routine})",
-            (*family, since, *routine_parameters)).fetchall()
+        reveals = rows_shown(connection, ("id", "practice_item_id"), items=family, since=since, since_inclusive=True,
+                             routine_from=routine_window_start(since))
         if reveals:
             reasons.append("revealed" if any(row[1] == practice_item_id for row in reveals) else "family_revealed")
             inputs["reveal_ids"] = [str(row[0]) for row in reveals]

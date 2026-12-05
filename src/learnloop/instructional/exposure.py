@@ -39,7 +39,8 @@ from learnloop.db.stores.source_service import impressions_of_item, impressions_
 from learnloop.diagnosis.remediation import COLD_RETRIEVAL_DELAY
 from learnloop.practice_index.listwise import ListwiseTask, judge_listwise, listwise_caps
 from learnloop.practice_index.paid import plan_route
-from learnloop.reveal_coverage import routine_coverage_sql, routine_window_start
+from learnloop.reveal_coverage import routine_window_start
+from learnloop.serve_eligibility import rows_shown
 from learnloop.source_retrieval.corpus import role_keys
 from learnloop.source_retrieval.service_spend import service_spend
 from learnloop.vault.models import LoadedVault
@@ -164,16 +165,12 @@ def independent_check_eligibility(
             if attempted is not None:
                 result["reasons"].append("attempted")
             family = sorted(_family_items(vault, item.id))
-            marks = ",".join("?" for _ in family)
             # A routine full-answer display counts by its coverage, the one
             # definition every reader uses (``learnloop.reveal_coverage``):
             # from the renewal grace before this window, and never invisible
             # when stamped after now (UX Phase 4 round 4).
-            routine, routine_parameters = routine_coverage_sql(routine_window_start(since))
-            reveals = connection.execute(
-                f"SELECT id, practice_item_id FROM reveal_events WHERE practice_item_id IN ({marks}) "
-                f"AND (created_at >= ? OR {routine})",
-                (*family, since, *routine_parameters)).fetchall()
+            reveals = rows_shown(connection, ("id", "practice_item_id"), items=family, since=since,
+                                 since_inclusive=True, routine_from=routine_window_start(since))
             if reveals:
                 result["reasons"].append("revealed" if any(row[1] == item.id for row in reveals) else "family_revealed")
                 result["inputs"]["reveal_ids"] = [str(row[0]) for row in reveals]

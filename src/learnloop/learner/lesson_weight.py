@@ -1180,6 +1180,7 @@ def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], aft
     outcome either: mastery learned nothing from it."""
 
     from learnloop.causal_activity_policy import LESSON_PROBE_EXPOSED_SOURCE
+    from learnloop.serve_eligibility import shown_before_sql
 
     ids = sorted(set(learning_object_ids))
     if not ids or after is None:
@@ -1204,8 +1205,7 @@ def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], aft
         f"AND a.primed = 0 AND a.hints_used = 0 AND a.correctness IS NOT NULL{bound} "
         f"AND NOT EXISTS (SELECT 1 FROM practice_attempts b WHERE b.practice_item_id = a.practice_item_id "
         f"  AND {earlier}) "
-        "AND NOT EXISTS (SELECT 1 FROM reveal_events r WHERE r.practice_item_id = a.practice_item_id "
-        "  AND r.created_at < a.created_at) "
+        f"AND NOT {shown_before_sql(alias='r', item='a.practice_item_id', before='a.created_at')} "
         "AND NOT EXISTS (SELECT 1 FROM causal_activity_classification_events c WHERE c.attempt_id = a.id "
         "  AND c.source = ?) "
         f"ORDER BY {order.order_sql(created_at='a.created_at', attempt_id='a.id')}", params).fetchall()

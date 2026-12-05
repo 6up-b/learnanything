@@ -348,16 +348,11 @@ def items_revealed_between(connection: sqlite3.Connection, *, since: str,
     reveals); None or empty reads every row exactly as before."""
     if not table_exists(connection, "reveal_events"):
         return set()
-    from learnloop.reveal_coverage import routine_coverage_sql, routine_window_start
+    from learnloop.reveal_coverage import routine_window_start
+    from learnloop.serve_eligibility import items_shown
 
-    routine, routine_parameters = routine_coverage_sql(routine_window_start(since))
-    skip = sorted({str(value) for value in (exclude_ids or ())})
-    sql = ("SELECT DISTINCT practice_item_id FROM reveal_events "
-           f"WHERE (created_at > ? AND created_at <= ?) OR {routine}")
-    if skip:
-        sql = (f"SELECT DISTINCT practice_item_id FROM reveal_events WHERE ((created_at > ? AND created_at <= ?) "
-               f"OR {routine}) AND id NOT IN ({', '.join('?' for _ in skip)})")
-    return {str(row[0]) for row in connection.execute(sql, (since, until, *routine_parameters, *skip))}
+    return items_shown(connection, since=since, until=until, routine_from=routine_window_start(since),
+                       exclude_ids=sorted({str(value) for value in (exclude_ids or ())}))
 
 
 def stored_vector_hashes(connection: sqlite3.Connection, *, record_kind: str, field: str,
