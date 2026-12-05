@@ -505,3 +505,35 @@ census, architecture, layout, defaults, CLI and retired-config tests: 1,540 file
 (desktop 470/470); desktop `npm run typecheck` clean, vitest `--maxWorkers=4` **453 files, 4,709 tests passed**. Vault references regenerated after
 the last source commit, a second run changing nothing. Not run: the full suite, the durability lane, the arc-close
 gate, the phone app's checks (no phone file changed in the merge's resolution), the desk harness.
+
+## 14. The table cell editor: its own receipt, and words that outlive the window (2026-12-04)
+
+The third scoped verification found two ways typed words were lost in the comparison table's `› you` cell editor,
+and two unpinned guarantees. Frontend only (`da18e749bc`); ledger WB3U-1 to WB3U-3, fixed.
+
+- **N2, a refused save reported saved.** `PadStackWindow.writeCell` decided "saved" from the outbox draining plus
+  the client's copy matching the words. A write the server refused leaves the outbox too, and when the read after
+  the refusal failed (a sidecar restart) the copy still held the refused words: the editor dropped its draft, and
+  the next good read showed only the other window's words. Now the outbox hands each reply to the store
+  (`DeskOutbox.onReply`), the store keeps each cell write's own result by its version id, and `writeCell` returns
+  that: saved only on its `ok`, a conflict with the words the refusal carries (`bodyMd`, camel-cased by the
+  sidecar), never a re-read. With no answer (offline, rejected) it stays unsaved and the draft stays.
+- **N1, refused words lost on unmount.** The unresolved edit (the learner's words, the base it names, the other
+  window's words) lived only in `CompareTableBlock`'s state. The desk store now holds a table's unresolved cell edits
+  by pad, block and cell for the session; the editor reads them as it mounts and writes them as they change. An edit
+  that is stored, or reverted to its base (the server's words after a refusal), leaves. Nothing is sent or written
+  for them, and the conflicting cell is never overwritten.
+- **N3, tests.** Focus, then a read, then the first keystroke: the write names the focused words and is refused.
+  A held-back reply with refocus, typing and blur: one cell write committed, no conflict shown, the later words kept
+  for the next save. N1: closed and brought back, the words and the notice are there; after a save lands, neither.
+  N2: refused, the read-back fails, the words and notice stay, the other window's words come from the refusal, and
+  a later good read does not replace them.
+
+**Fail-first.** Each new test fails with its fix removed and only it: the old inference fails the N2 test, no held
+drafts fails the N1 test, no base capture on focus fails the focus test, no in-flight guard fails the one-write
+test (5 of 6 table-cell tests pass in each case).
+
+**Checks.** Desktop `npm run typecheck` clean; vitest `--maxWorkers=4` **453 files, 4,713 tests passed**; `npm run
+frontend:build` clean. Vault references regenerated (the desktop notes read these modules), the four validators
+pass. No Python changed. Not run: the desk harness (it drives a browser), the phone app (untouched), a live
+two-window run.
