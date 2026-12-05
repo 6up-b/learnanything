@@ -79,6 +79,9 @@ mcp = [
 notebook = [
     "marimo==0.25.2",
     "wigglystuff==0.6.0",
+    # The layout check's browser (`learnloop notebook check --scope layout`). Its Chromium is a separate download
+    # (`playwright install chromium`); docs/reviews/notebook-h6.md says how a run finds it.
+    "playwright==1.65.2",
 ]
 
 [project.scripts]
@@ -1655,6 +1658,17 @@ forbidden_modules = ["learnloop.notebook_runtime"]
 allow_indirect_imports = false
 
 [[tool.importlinter.contracts]]
+id = "notebook-browser-driver-stays-outside-production"
+name = "Only the notebook check's CLI starts the layout check's browser"
+type = "forbidden"
+# The browser driver runs model-written page code in a headless Chromium; only `learnloop notebook check --scope
+# layout` (the owner-side path) may start it, never the app, the sidecar, the phone or the MCP adapter.
+source_modules = ["learnloop", "learnloop_sidecar", "learnloop_mobile", "learnloop_mcp"]
+forbidden_modules = ["learnloop.cli.notebook_browser"]
+ignore_imports = ["learnloop.cli.notebook -> learnloop.cli.notebook_browser"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 id = "notebook-authoring-stays-outside-production"
 name = "Notebook authoring stays outside production"
 type = "forbidden"
@@ -1706,6 +1720,7 @@ source_modules = [
     "learnloop.cli.inbox",
     "learnloop.cli.ingest_batches",
     "learnloop.cli.mcp",
+    "learnloop.cli.notebook_browser",
     "learnloop.cli.notebook_headless",
     "learnloop.cli.pf",
     "learnloop.cli.placement",

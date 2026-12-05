@@ -69,6 +69,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]] — imports `OutputPathError`, `check_structure`; statically calls `check_structure`
 - [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]] — imports `write_reports`; statically calls `write_reports`
+- [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]] — imports `_output_directory`, `write_reports`; statically calls `_output_directory`, `write_reports`
 - [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `_output_directory`, `write_reports`; statically calls `_output_directory`, `write_reports`
 
 ## Dependencies
@@ -90,7 +91,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]], [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]], [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]], [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

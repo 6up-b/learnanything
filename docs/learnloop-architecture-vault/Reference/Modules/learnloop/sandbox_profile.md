@@ -120,7 +120,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_structured_transport_parity.py](../../../../../tests/test_structured_transport_parity.py) — imports consumer [[Reference/Modules/learnloop/content/authoring/concept_animation|learnloop.content.authoring.concept_animation]]
 - [tests/notebook_runtime_helpers.py](../../../../../tests/notebook_runtime_helpers.py) — imports consumer [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]]
 - [tests/test_notebook_host_boundary.py](../../../../../tests/test_notebook_host_boundary.py) — imports consumer [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]]
-- [tests/test_notebook_rpcs.py](../../../../../tests/test_notebook_rpcs.py) — imports consumer [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]]
+- [tests/test_notebook_layout_sandbox.py](../../../../../tests/test_notebook_layout_sandbox.py) — imports consumer [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]]
 
 ## Modification guidance
 
