@@ -149,6 +149,25 @@ def reject(repository: Any, paid: Paid | None, *, reason: str) -> None:
         _move(repository, paid, REJECTED, reason=reason)
 
 
+class AlreadyPublished(Exception):
+    """The selected paid result was published (or superseded) since it was restored: another retry got there
+    first. Raised inside the publication's transaction, so nothing of this publication is kept."""
+
+
+def claim(connection: Any, paid: Paid | None) -> None:
+    """Move exactly this paid result from validated to published, on the publication's connection inside its
+    transaction, or raise :class:`AlreadyPublished`: two retries that restored one result publish it once."""
+
+    if paid is None:
+        return
+    row = connection.execute("SELECT result_json FROM model_work_checkpoints WHERE cache_key = ?",
+                             (paid.key,)).fetchone()
+    stored = json.loads(row[0]) if row is not None else None
+    if stored is None or stored.get("state") != VALIDATED or not update_checkpoint(
+            connection, paid.key, expected=stored, result={**stored, "state": PUBLISHED}):
+        raise AlreadyPublished(paid.key)
+
+
 def published(connection: Any, operation: Operation | None) -> None:
     """Mark the operation's validated results published, on the publication's own connection inside its
     transaction: the mark commits with the rows it published or not at all, so a committed result is never
@@ -179,6 +198,6 @@ def _move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid:
 
 
 __all__ = [
-    "Operation", "PUBLISHED", "awaiting", "PURPOSE", "Paid", "REJECTED", "RETAINED", "SUPERSEDED", "VALIDATED", "keep_validated",
+    "AlreadyPublished", "Operation", "PUBLISHED", "awaiting", "claim", "PURPOSE", "Paid", "REJECTED", "RETAINED", "SUPERSEDED", "VALIDATED", "keep_validated",
     "published", "reject", "request_hash", "restorable", "retain", "validated",
 ]

@@ -3665,7 +3665,9 @@ def attempt(
             # repairs inside it are admitted by the collector as they start.
             return spend.request("grading", purpose, input_tokens=estimated_prompt_tokens(prompt))
 
-        with spend.collector.observing() if admitted else nullcontext(), grading_admission(admit if admitted else None):
+        allowance = spend.generation_allowance("grading") if admitted else None
+        with spend.collector.observing() if admitted else nullcontext(), \
+                grading_admission(admit if admitted else None, allowance=allowance):
             if provider_name not in CODEX_PROVIDER_NAMES:
                 result = complete_attempt_with_ai_fallback(
                     loaded,

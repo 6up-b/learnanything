@@ -507,6 +507,20 @@ def declared_budgets(budgets: dict[str, Any]):
         _budgets.reset(token)
 
 
+def limits_under(output_tokens: int | None, *, ceiling: int | None = None) -> tuple[int | None, int | None]:
+    """The output limit and ceiling :func:`generation_limit` (``output_tokens``, ``ceiling``) would hold calls in
+    this context to, without entering it: an inner context never loosens an outer one."""
+
+    existing = _output_limit.get()
+    limit = min(existing, output_tokens) if existing is not None and output_tokens is not None else (existing if output_tokens is None else output_tokens)
+    own = ceiling if ceiling is not None and (output_tokens is None or ceiling > output_tokens) else output_tokens
+    bounds = [bound for bound in (_output_ceiling.get(), own) if bound is not None]
+    held = min(bounds) if bounds else None
+    if held is not None and limit is not None:
+        held = max(held, limit)
+    return limit, held
+
+
 @contextmanager
 def generation_limit(output_tokens: int | None, *, ceiling: int | None = None):
     """Hold the calls in this context to ``output_tokens``, the size an answer
@@ -521,13 +535,7 @@ def generation_limit(output_tokens: int | None, *, ceiling: int | None = None):
 
     if output_tokens is not None and output_tokens <= 0:
         raise ValueError("No output token budget remains")
-    existing = _output_limit.get()
-    limit = min(existing, output_tokens) if existing is not None and output_tokens is not None else (existing if output_tokens is None else output_tokens)
-    own = ceiling if ceiling is not None and (output_tokens is None or ceiling > output_tokens) else output_tokens
-    bounds = [bound for bound in (_output_ceiling.get(), own) if bound is not None]
-    held = min(bounds) if bounds else None
-    if held is not None and limit is not None:
-        held = max(held, limit)
+    limit, held = limits_under(output_tokens, ceiling=ceiling)
     token = _output_limit.set(limit)
     ceiling_token = _output_ceiling.set(held)
     try:

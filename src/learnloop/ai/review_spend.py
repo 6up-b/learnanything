@@ -275,6 +275,13 @@ class ReviewSpend:
         self.routes[route] = info
         return info
 
+    def generation_allowance(self, route: str, *, output_tokens: int | None = None) -> int | None:
+        """The output limit :meth:`request` holds a call on ``route`` to (metered routes only), or None."""
+
+        info = self.routes[route]
+        output = info.output_limit if output_tokens is None else output_tokens
+        return output if info.billing == "metered" and output > 0 else None
+
     def output_limit(self, route: str) -> int:
         info = self.routes.get(route)
         return info.output_limit if info is not None else admitted_output_limit(route, None, self.config)
@@ -360,7 +367,8 @@ class ReviewSpend:
                         raise SpendCancelled("Paid work cancelled")
 
             unit = stack.enter_context(self.collector.unit(admit=admit))
-            limit = generation_limit(output) if info.billing == "metered" and output > 0 else nullcontext()
+            held = self.generation_allowance(route, output_tokens=output)
+            limit = generation_limit(held) if held is not None else nullcontext()
             usage = unit.usage
             call = AdmittedCall(route=route, purpose=purpose, estimate=estimate, usage=usage, started=time.monotonic())
             # Each further physical request is admitted as it starts, so the

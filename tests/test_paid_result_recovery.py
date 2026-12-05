@@ -20,7 +20,8 @@ from learnloop.clock import FrozenClock, utc_now_iso
 from learnloop.vault.loader import load_vault
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake
 from tests.paid_result_helpers import (
-    RejectedThenValid, attempt_row, count, edit_criterion, fails_once, paid_rows, published_request,
+    MeteredFake, RejectedThenValid, attempt_row, count, edit_criterion, fails_once, paid_rows, published_request,
+    run_tokens,
 )
 from tests.split_live_helpers import ReadyRuntime, at, split_vault
 
@@ -223,3 +224,92 @@ def test_an_offline_review_grade_whose_row_was_not_written_is_restored_not_paid_
     record = run.blind_grade(**args)
     assert record and client.calls == paid
     assert [stored["state"] for stored in paid_rows(run.scratch_path, "offline_review")] == ["published"]
+
+
+def test_restoring_a_paid_grade_keeps_the_tokens_its_run_recorded(tmp_path, monkeypatch):
+    """The run recorded its tokens when its call was paid for (the failed publication finished it); the retry that
+    restores the grade finishes the same run and reports nothing, never zeros, at both doors."""
+
+    from learnloop.attempts.regrade import regrade_attempt
+
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
+    client = MeteredFake()
+    # A failure the door closes its run on (it records the run's tokens, then re-raises).
+    fails_once(monkeypatch, input_capture, "publish", error=ValueError)
+    with pytest.raises(ValueError, match="publication interrupted"):
+        _submit(vault, repository, client, at(1))
+    (kept,) = paid_rows(paths.sqlite_path, "practice_submit")
+    recorded = run_tokens(paths.sqlite_path, kept["binding"]["request_id"])
+    assert recorded[0] > 0
+    result = _submit(vault, repository, client, at(2))
+    assert run_tokens(paths.sqlite_path, kept["binding"]["request_id"]) == recorded
+
+    fails_once(monkeypatch, input_capture, "publish")
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        regrade_attempt(vault, repository, repository.fetch_practice_attempt(result.attempt_id),
+                        runtime=ReadyRuntime(), client=client, grading_source="ai", clock=FrozenClock(at(3)))
+    (regraded,) = paid_rows(paths.sqlite_path, "regrade_blind")
+    recorded = run_tokens(paths.sqlite_path, regraded["binding"]["request_id"])
+    assert recorded[0] > 0
+    regrade_attempt(vault, repository, repository.fetch_practice_attempt(result.attempt_id), runtime=ReadyRuntime(),
+                    client=client, grading_source="ai", clock=FrozenClock(at(4)))
+    assert run_tokens(paths.sqlite_path, regraded["binding"]["request_id"]) == recorded
+
+
+def test_a_retry_after_the_provider_s_output_cap_changed_pays_once_more_and_supersedes(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
+    client = MeteredFake()
+    fails_once(monkeypatch, input_capture, "publish")
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        _submit(vault, repository, client, at(1))
+    one_call = len(client.calls)
+    client.profile = SimpleNamespace(max_tokens=1024)
+    result = _submit(vault, repository, client, at(2))
+    assert len(client.calls) == 2 * one_call
+    old, new = paid_rows(paths.sqlite_path, "practice_submit")
+    assert (old["state"], new["state"]) == ("superseded", "published")
+    assert published_request(paths.sqlite_path, result.attempt_id) == new["binding"]["request_id"]
+
+
+def test_two_retries_that_restored_one_regrade_publish_it_once(tmp_path, monkeypatch):
+    """Both retries restored the same kept regrade before either published; they publish in turn. The second finds
+    the row published (and the epoch moved) and publishes nothing: one new grading revision, one blind record, one
+    queued diagnosis."""
+
+    from learnloop.attempts import grading_support
+    from learnloop.attempts.regrade import regrade_attempt
+
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
+    client = ProvenanceFake()
+    graded = _submit(vault, repository, client, at(1))
+
+    def regrade(when):
+        return regrade_attempt(vault, repository, repository.fetch_practice_attempt(graded.attempt_id),
+                               runtime=ReadyRuntime(), client=client, grading_source="ai", clock=FrozenClock(when))
+
+    def counts():
+        with repository.connection() as connection:
+            return tuple(connection.execute(sql, (graded.attempt_id,)).fetchone()[0] for sql in (
+                "SELECT count(DISTINCT grading_revision) FROM grading_evidence WHERE attempt_id = ?",
+                "SELECT count(*) FROM blind_grade_records WHERE attempt_id = ?",
+                "SELECT count(*) FROM post_attempt_jobs WHERE attempt_id = ? AND kind = 'diagnose'"))
+
+    fails_once(monkeypatch, input_capture, "publish")
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        regrade(at(2))
+    before = counts()
+    restored = []
+    original = grading_support.find_paid
+
+    def both_restore_the_same_row(*args, **kwargs):
+        if not restored:
+            restored.append(original(*args, **kwargs))
+        return restored[0]
+
+    monkeypatch.setattr(grading_support, "find_paid", both_restore_the_same_row)
+    first, second = regrade(at(3)), regrade(at(4))
+    assert restored[0] is not None and first.rubric_score == second.rubric_score
+    assert counts() == (before[0] + 1, before[1] + 1, before[2] + 1)
+    assert [stored["state"] for stored in paid_rows(paths.sqlite_path, "regrade_blind")] == ["published"]

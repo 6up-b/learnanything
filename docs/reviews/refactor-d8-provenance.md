@@ -1495,3 +1495,32 @@ collected, landing 36,504 + arc close 66. `ruff check` clean; `lint-imports --no
 numbers at or under the goldens: largest component 86, modules in a cycle 221, root modules 37, private patch sites
 467, `attempts.py` 5,961 lines, golden JSON lines 322,396. Vault references regenerated after the last source
 commit; a second run changed nothing; the four validators pass. Not run: owner-lane copies.
+
+## Fourth review fix round (2026-12-04, Opus)
+
+The third scoped review of `7be0c4a681` (land after fixes, no blocker) found four defects, fixed with the least
+machinery (ledger D8-45 to D8-48):
+
+- **N1, usage of a restored run.** The practice door and the regrade finish a restored grade's run with no client
+  (`meter`), on success and failure, as the teach-back finish already did, so the tokens recorded when the call was
+  paid for stand. Fail-first: with the client passed, the retry wrote (0, 0) over (100, 10).
+- **N2, the output cap in the request identity.** `ai.transport.generation_settings` now carries the provider
+  profile's `max_tokens` and, given a configured allowance, the output limit and ceiling `generation_limit` would
+  apply (the arithmetic is one function, `execution.limits_under`, which `generation_limit` itself uses). The CLI
+  states its metered grading allowance with its admission (`grading_admission(..., allowance=...)`, from
+  `ReviewSpend.generation_allowance`, which `request` uses for its own limit); remaining-spend counters stay outside
+  and nothing is admitted for the lookup. Fail-first: with the cap left out, a changed cap restored the old grade
+  (one paid call). The `D8-paid-result` pin moved (`--write`); no other pin moved.
+- **N3, one restored regrade published once.** Inside the regrade's publication transaction, before anything is
+  written: the attempt must still be at the grading epoch its operation names (`paid_grades.require_epoch`) and its
+  exact paid row must move from validated to published (`paid_results.claim`, a compare-and-swap); either failing
+  raises `AlreadyPublished`, the transaction rolls back, and the call answers with the grade already published.
+  Fail-first: without the claim, two retries that restored one row gave three grading revisions, three blind
+  records and two queued diagnoses where one regrade gives two, two and one. The practice, teach-back and lesson
+  doors keep their own uniqueness (a submission's or an attempt's id) and their operation-wide mark.
+- **N4, lesson timing.** `tests/test_lesson_paid_grade_recovery.py` drives a lesson check and a lesson probe through
+  the lesson doors: the recording fails after the paid grade was kept, the retry 30 minutes later records it with
+  no second paid call, and the attempt and its evidence carry the retry's instant. Both fail at `f51dfe34ad` (the
+  evidence was dated at the first try).
+
+The grade-application golden moved by its writer (the regrade's paid-result key carries the request hash).

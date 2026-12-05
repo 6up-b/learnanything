@@ -110,7 +110,7 @@ from learnloop.attempts.blind_grading import (
     validate_blind_grading_proposal,
 )
 from learnloop.attempts import paid_grades, paid_results
-from learnloop.attempts.grading_admission import admit_grading_call
+from learnloop.attempts.grading_admission import admit_grading_call, grading_allowance
 from learnloop.attempts.stuck import StuckReading
 from learnloop.attempts.answer_check import final_answer_check
 from learnloop.outcome_contract import GRADE_HELD_FOR_REVIEW
@@ -1288,7 +1288,7 @@ def grading_request(context: Any, *, sample_count: int, client: Any, revisions: 
     model = blind_result_model(context) if isinstance(context, BlindGradingContext) else GradingProposal
     return paid_results.request_hash(
         prompt=rendered if prompt is None else prompt, schema=model.model_json_schema(), sample_count=sample_count,
-        route=paid_grades.route(client), revisions={"prompt_version": version, **revisions})
+        route=paid_grades.route(client, allowance=grading_allowance()), revisions={"prompt_version": version, **revisions})
 
 
 def find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *,

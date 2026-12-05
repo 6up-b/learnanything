@@ -250,6 +250,8 @@ def regrade_attempt(
     request = {"client": client, "sample_count": 1,
                "revisions": paid_grades.revisions(vault, graded_contract.version_id if reads_contract else None)}
     paid = grading_support.find_paid(repository, recovery, lambda _binding: capture_context, **request)
+    # A restored answer's run recorded its tokens when it was paid for: finishing it reports none, never zeros.
+    meter = None if paid is not None else client
     restored = None
     if paid is not None:
         restored = (grading_support.restored_run(paid) if blind_plan is not None else paid_grades.restored_proposal(paid),
@@ -376,7 +378,7 @@ def regrade_attempt(
                 )
         # After the request scope closed: the capture kept is the one the request was dispatched under.
         if captured is not None and (fresh_run is not None or fresh_proposal is not None):
-            grading_support.keep_paid(
+            paid = grading_support.keep_paid(
                 repository, recovery, context=capture_context, prompt=captured.request,
                 binding={"attempt_id": attempt["id"], "request_id": agent_run_id},
                 result={"captured": asdict(captured), **({"run": paid_grades.serialized_run(fresh_run)}
@@ -387,7 +389,7 @@ def regrade_attempt(
             # A restored answer this regrade's validation refuses is never restored again.
             paid_results.reject(repository, paid, reason=str(exc))
         finish_agent_run(
-            repository, agent_run_id, client,
+            repository, agent_run_id, meter,
             status="failed", error_message=str(exc), clock=clock,
         )
         raise
@@ -476,6 +478,10 @@ def regrade_attempt(
         from learnloop.db.stores.write_provenance import grading_in_progress
 
         with repository.atomic(), grading_in_progress(attempt["id"]):
+            # The kept result is this publication's, once: a retry that restored it after another published it
+            # (or after the epoch moved) publishes nothing and answers with the grade already published.
+            paid_grades.require_epoch(vault, repository, attempt["id"], purpose, recovery, blind=blind_plan is not None)
+            paid_results.claim(repository.connection(), paid)
             _publish_regrade(
                 vault,
                 repository,
@@ -511,7 +517,6 @@ def regrade_attempt(
                 clock=clock,
                 grading_source=grading_source,
                 captured=captured,
-                recovery=recovery,
             )
             from learnloop.attempts.grading_support import record_route_rule_judgment
 
@@ -541,13 +546,16 @@ def regrade_attempt(
                     created_at=now,
                     **stuck_judgment,
                 )
+    except paid_results.AlreadyPublished:
+        finish_agent_run(repository, agent_run_id, None, clock=clock)
+        return validated
     except Exception as exc:
         finish_agent_run(
-            repository, agent_run_id, client,
+            repository, agent_run_id, meter,
             status="failed", error_message=str(exc), clock=clock,
         )
         raise
-    finish_agent_run(repository, agent_run_id, client, clock=clock)
+    finish_agent_run(repository, agent_run_id, meter, clock=clock)
     return validated
 
 
@@ -574,7 +582,6 @@ def _publish_regrade(
     clock: Clock | None,
     grading_source: str = "ai",
     captured: Any = None,
-    recovery: Any = None,
 ) -> None:
     """Every write of one regrade, in order, inside the caller's transaction."""
 
@@ -753,7 +760,6 @@ def _publish_regrade(
 
     capture_id = publish(repository, captured, attempt_id=attempt["id"], request_id=agent_run_id, clock=clock)
     record_grading(connection, attempt_id=attempt["id"], writer="regrade", clock=clock, capture_id=capture_id)
-    paid_results.published(connection, recovery)
     # mvp-0.79: a probe answer's episode reads the new grade at the answer's place, so its stored misconception
     # marginals are persisted again here, in the regrade's transaction, after the replay re-minted the error events
     # the new reading classifies with.

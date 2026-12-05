@@ -20,17 +20,27 @@ from typing import Any
 Guard = Callable[[str, str], AbstractContextManager[Any]]
 
 _GUARD: ContextVar[Guard | None] = ContextVar("learnloop_grading_admission", default=None)
+_ALLOWANCE: ContextVar[int | None] = ContextVar("learnloop_grading_allowance", default=None)
 
 
 @contextmanager
-def grading_admission(guard: Guard | None) -> Iterator[None]:
-    """Admit every practice grading call made inside this block through ``guard``."""
+def grading_admission(guard: Guard | None, *, allowance: int | None = None) -> Iterator[None]:
+    """Admit every practice grading call made inside this block through ``guard``. ``allowance``: the configured
+    output limit the guard's admission holds each call to (``ReviewSpend.generation_allowance``), so a paid grade's
+    request identity reads it before anything is admitted."""
 
-    token = _GUARD.set(guard)
+    token, allowance_token = _GUARD.set(guard), _ALLOWANCE.set(allowance)
     try:
         yield
     finally:
+        _ALLOWANCE.reset(allowance_token)
         _GUARD.reset(token)
+
+
+def grading_allowance() -> int | None:
+    """The output limit the installed guard holds each grading call to, or None."""
+
+    return _ALLOWANCE.get()
 
 
 @contextmanager
@@ -51,4 +61,4 @@ def estimated_prompt_tokens(prompt: str) -> int:
     return (len(prompt.encode("utf-8")) + 3) // 4
 
 
-__all__ = ["Guard", "admit_grading_call", "estimated_prompt_tokens", "grading_admission"]
+__all__ = ["Guard", "admit_grading_call", "estimated_prompt_tokens", "grading_admission", "grading_allowance"]

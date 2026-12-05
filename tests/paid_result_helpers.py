@@ -9,8 +9,8 @@ from pathlib import Path
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake
 
 
-def fails_once(monkeypatch, module, name: str, message: str = "publication interrupted") -> dict:
-    """``module.name`` raises once (inside the door's publication), then behaves as it did."""
+def fails_once(monkeypatch, module, name: str, message: str = "publication interrupted", error=RuntimeError) -> dict:
+    """``module.name`` raises ``error`` once (inside the door's publication), then behaves as it did."""
 
     original = getattr(module, name)
     state = {"left": 1}
@@ -18,7 +18,7 @@ def fails_once(monkeypatch, module, name: str, message: str = "publication inter
     def failing(*args, **kwargs):
         if state["left"]:
             state["left"] -= 1
-            raise RuntimeError(message)
+            raise error(message)
         return original(*args, **kwargs)
 
     monkeypatch.setattr(module, name, failing)
@@ -81,3 +81,27 @@ class RejectedThenValid(ProvenanceFake):
             return proposal
         twice = [*proposal.criterion_evidence, proposal.criterion_evidence[0]]
         return proposal.model_copy(update={"criterion_evidence": twice})
+
+
+class MeteredFake(ProvenanceFake):
+    """The ordinary fake, reporting 100 input and 10 output tokens per model call it made, and with a provider
+    profile whose output cap a test may change (``profile.max_tokens``)."""
+
+    def __init__(self, **kwargs) -> None:
+        from types import SimpleNamespace
+
+        super().__init__(**kwargs)
+        self.profile = SimpleNamespace(max_tokens=8192)
+        self._reported = 0
+
+    def consume_usage(self):
+        from learnloop.ai.usage import TokenUsage
+
+        made, self._reported = len(self.calls) - self._reported, len(self.calls)
+        return TokenUsage(input_tokens=100 * made, output_tokens=10 * made, calls=made)
+
+
+def run_tokens(sqlite_path, run_id: str) -> tuple:
+    with sqlite3.connect(sqlite_path) as connection:
+        return connection.execute("SELECT actual_input_tokens, actual_output_tokens FROM agent_runs WHERE id = ?",
+                                  (run_id,)).fetchone()

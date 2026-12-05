@@ -13,7 +13,8 @@ from learnloop.ai.errors import AIProviderUnavailable
 from learnloop.ai.schemas import WireModel
 from learnloop.ai.usage import TokenUsage
 from learnloop.ai.execution import (
-    background_model_work_active, generation_ceiling, model_call, model_settings, output_limit, reasoning_effort_request,
+    background_model_work_active, generation_ceiling, limits_under, model_call, model_settings, output_limit,
+    reasoning_effort_request,
 )
 from learnloop.ai.structured_contracts import correction_in_flight
 
@@ -165,14 +166,19 @@ def interrupt_callback(transport: object) -> Callable[[], Any] | None:
     return cast(InterruptibleTransport, transport).interrupt
 
 
-def generation_settings(transport: Any) -> dict[str, Any]:
+def generation_settings(transport: Any, *, allowance: int | None = None) -> dict[str, Any]:
     """The generation settings a structured request in this context is sent under: the transport's own profile
-    (endpoint, reasoning effort, thinking, response format) and the request's (output budget and ceiling, the
-    requested reasoning effort). :func:`execute_structured_operation` sends exactly these; a paid answer's reuse
-    key reads them here so another setting is another request."""
+    (endpoint, reasoning effort, thinking, response format, its output cap ``max_tokens``) and the request's (output
+    budget and ceiling, the requested reasoning effort). :func:`execute_structured_operation` sends exactly these; a
+    paid answer's reuse key reads them here so another setting is another request. ``allowance``: a configured output
+    allowance an admission will hold the call to (``execution.generation_limit``), read as that limit would apply it,
+    without admitting anything."""
 
+    profile = getattr(transport, "profile", None) or getattr(transport, "config", None)
+    budget, ceiling = limits_under(allowance) if allowance is not None else (output_limit(), generation_ceiling())
     return {**model_settings(transport), "provider_type": getattr(transport, "provider_type", None),
-            "output_budget_tokens": output_limit(), "output_ceiling_tokens": generation_ceiling(),
+            "max_tokens": getattr(profile, "max_tokens", None),
+            "output_budget_tokens": budget, "output_ceiling_tokens": ceiling,
             "requested_reasoning_effort": reasoning_effort_request()}
 
 

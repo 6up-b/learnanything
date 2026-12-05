@@ -24,11 +24,11 @@ from learnloop.grading_epochs import current_epoch
 PRACTICE = "practice_submit"
 
 
-def route(client: Any) -> dict[str, Any]:
+def route(client: Any, *, allowance: int | None = None) -> dict[str, Any]:
     """The route and generation settings a request is sent under (``ai.transport.generation_settings``, what the
     transport sends): another provider, model, effort, output limit or response format answers another request."""
 
-    return generation_settings(client)
+    return generation_settings(client, allowance=allowance)
 
 
 def revisions(vault: Any, contract_version_id: str | None) -> dict[str, Any]:
@@ -93,7 +93,16 @@ def regrade_operation(vault: Any, repository: Any, attempt_id: str, purpose: str
     return operation(vault, "regrade_blind" if blind else "regrade_vault", name)
 
 
+def require_epoch(vault: Any, repository: Any, attempt_id: str, purpose: str, expected: Operation | None, *,
+                  blind: bool) -> None:
+    """Inside a regrade's publication: the attempt is still at the grading epoch its kept result was paid for,
+    else another regrade published since and this one publishes nothing (``paid_results.AlreadyPublished``)."""
+
+    if expected is not None and regrade_operation(vault, repository, attempt_id, purpose, blind=blind) != expected:
+        raise paid_results.AlreadyPublished(expected.operation)
+
+
 __all__ = [
     "PRACTICE", "captured_request", "operation", "practice_operation", "regrade_operation",
-    "restored_proposal", "revisions", "route", "serialized_run",
+    "require_epoch", "restored_proposal", "revisions", "route", "serialized_run",
 ]
