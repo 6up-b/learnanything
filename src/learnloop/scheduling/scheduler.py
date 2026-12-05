@@ -2071,34 +2071,30 @@ def _cold_task_reveals(
     must be unassisted and unprimed").
     """
 
+    from learnloop import serve_eligibility
     from learnloop.diagnosis.remediation import COLD_RETRIEVAL_DELAY
     from learnloop.reveal_coverage import is_routine_display, routine_released_at, routine_row_covers
 
-    held: dict[str, tuple[dict[str, Any], str]] = {}
-    for row in repository.reveal_events_for_target(
-        practice_item_id=item_id or None,
-        learning_object_id=learning_object_id,
-        since=since or None,
-        until=now_iso,
-    ):
-        if is_routine_display(row.get("source_kind"), row.get("basis")):
-            continue
-        stamped = parse_utc(str(row.get("created_at") or ""))
-        if stamped is None:
-            continue
-        until = (stamped.astimezone(UTC) + COLD_RETRIEVAL_DELAY).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-        held[str(row.get("id"))] = (row, until)
-    for row in repository.reveal_events_for_target(
-        practice_item_id=item_id or None,
-        learning_object_id=learning_object_id,
-    ):
-        if not is_routine_display(row.get("source_kind"), row.get("basis")):
-            continue
+    def release(row: Mapping[str, Any]) -> str | None:
+        """When ``row`` stops holding the task, or None when it never held it now."""
+
         created_at = str(row.get("created_at") or "")
-        released = routine_released_at(created_at)
-        if released is not None and routine_row_covers(created_at, now_iso):
-            held[str(row.get("id"))] = (row, released)
-    return sorted(held.values(), key=lambda pair: (str(pair[0].get("created_at") or ""), str(pair[0].get("id") or "")))
+        if is_routine_display(row.get("source_kind"), row.get("basis")):
+            released = routine_released_at(created_at)
+            return released if released is not None and routine_row_covers(created_at, now_iso) else None
+        if (since and created_at <= since) or created_at > now_iso:
+            return None
+        stamped = parse_utc(created_at)
+        if stamped is None:
+            return None
+        return (stamped.astimezone(UTC) + COLD_RETRIEVAL_DELAY).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+    shown = serve_eligibility.read_answer_shown(
+        repository, practice_item_id=item_id or None, learning_object_id=learning_object_id,
+        rule=lambda row: release(row) is not None,
+    )
+    held = [(row, str(release(row))) for row in shown.rows]
+    return sorted(held, key=lambda pair: (str(pair[0].get("created_at") or ""), str(pair[0].get("id") or "")))
 
 
 def cold_check_decision(

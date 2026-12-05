@@ -47,40 +47,40 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py) |
-| Source lines | 2144 |
+| Source lines | 2146 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ColdnessEvaluation` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1503) — One computed set of dimensions, ready to store or to gate on.
-- `repair_surface_hard_contamination(vault: LoadedVault, repository: Repository, *, source_attempt: Mapping[str, Any] | None, cold_item_id: str, case_ref: str | None, until: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1588) — The hard contamination a repair cold retry on ``cold_item_id`` would already carry if it were scheduled now: the final receipt's own scan (:func:`_scan_exposures`, repair lane) from the primed ``source_attempt`` to ``until``, read through :func:`_hard_contamination` (the item's…
-- `evaluate_final_coldness(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], cold_attempt_id: str | None, clock: Clock | None=None) -> ColdnessEvaluation` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1800) — Compute the final-stage dimensions.
-- `record_administration_snapshot(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1897) — Stage 1: the serving-time snapshot, idempotent per follow-up task.
-- `record_certification_administration_snapshot(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1975) — Named certification-lane adapter for callers that require lane clarity.
-- `record_final_receipt(repository: Repository, *, task: Mapping[str, Any], evaluation: ColdnessEvaluation, outcome: str, cold_attempt_id: str | None=None, cold_verification_id: str | None=None, lane: str=LANE_REPAIR_COLD_RETRY, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1991) — Stage 2: the terminal receipt — measured verifications AND refusals.
-- `record_schedule_refusal_receipt(repository: Repository, *, opportunity: Mapping[str, Any], decision: str, reason: str, candidate_summary: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 2052) — Record a terminal receipt when no task could be scheduled.
+- `class ColdnessEvaluation` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1505) — One computed set of dimensions, ready to store or to gate on.
+- `repair_surface_hard_contamination(vault: LoadedVault, repository: Repository, *, source_attempt: Mapping[str, Any] | None, cold_item_id: str, case_ref: str | None, until: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1590) — The hard contamination a repair cold retry on ``cold_item_id`` would already carry if it were scheduled now: the final receipt's own scan (:func:`_scan_exposures`, repair lane) from the primed ``source_attempt`` to ``until``, read through :func:`_hard_contamination` (the item's…
+- `evaluate_final_coldness(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], cold_attempt_id: str | None, clock: Clock | None=None) -> ColdnessEvaluation` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1802) — Compute the final-stage dimensions.
+- `record_administration_snapshot(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1899) — Stage 1: the serving-time snapshot, idempotent per follow-up task.
+- `record_certification_administration_snapshot(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1977) — Named certification-lane adapter for callers that require lane clarity.
+- `record_final_receipt(repository: Repository, *, task: Mapping[str, Any], evaluation: ColdnessEvaluation, outcome: str, cold_attempt_id: str | None=None, cold_verification_id: str | None=None, lane: str=LANE_REPAIR_COLD_RETRY, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1993) — Stage 2: the terminal receipt — measured verifications AND refusals.
+- `record_schedule_refusal_receipt(repository: Repository, *, opportunity: Mapping[str, Any], decision: str, reason: str, candidate_summary: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 2054) — Record a terminal receipt when no task could be scheduled.
 
 ### Module constants
 
-- `COLDNESS_RECEIPT_VERSION` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 133)
-- `TELEMETRY_COVERAGE_VERSION` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 134)
-- `LANE_REPAIR_COLD_RETRY` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 138)
-- `LANE_CERTIFICATION_COLD_PROBE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 139)
-- `MIN_COLD_DELAY` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 147)
-- `WINDOW_SUBMIT_GRACE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 151)
-- `WINDOW_RULE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 152)
-- `DIMENSION_NAMES` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 154)
-- `SCANNED_LEDGERS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 167)
-- `KNOWN_UNOBSERVED_CHANNELS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 234)
-- `ABSENCE_CLEAR` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 263)
-- `ABSENCE_CONTAMINATED` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 264)
-- `ABSENCE_INDETERMINATE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 265)
-- `SELECTION_POLICY` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 267)
-- `SELECTION_POLICY_NOTE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 268)
-- `COLD_ITEM_REVEAL_REASONS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1049)
-- `SAME_SURFACE_REASONS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1066)
+- `COLDNESS_RECEIPT_VERSION` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 134)
+- `TELEMETRY_COVERAGE_VERSION` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 135)
+- `LANE_REPAIR_COLD_RETRY` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 139)
+- `LANE_CERTIFICATION_COLD_PROBE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 140)
+- `MIN_COLD_DELAY` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 148)
+- `WINDOW_SUBMIT_GRACE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 152)
+- `WINDOW_RULE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 153)
+- `DIMENSION_NAMES` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 155)
+- `SCANNED_LEDGERS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 168)
+- `KNOWN_UNOBSERVED_CHANNELS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 235)
+- `ABSENCE_CLEAR` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 264)
+- `ABSENCE_CONTAMINATED` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 265)
+- `ABSENCE_INDETERMINATE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 266)
+- `SELECTION_POLICY` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 268)
+- `SELECTION_POLICY_NOTE` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 269)
+- `COLD_ITEM_REVEAL_REASONS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1051)
+- `SAME_SURFACE_REASONS` ([src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1068)
 
 ### Explicit exports
 
@@ -104,34 +104,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_content_id(prefix: str, value: Any) -> str` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 277)
-- `_iso(value: datetime) -> str` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 284)
-- `_dimension(status: str, evidence: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 288)
-- `_canonical_facets(vault: LoadedVault, facets: Any) -> set[str]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 292)
-- `_telemetry_coverage(interval: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 296)
-- `_indeterminate_dimensions(reason: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 305)
-- `_case_scope(vault: LoadedVault, repository: Repository, *, case_kind: str | None, case_ref: str | None) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 315) — Resolve a case to the LO/facets whose study can refresh this target.
-- `_episode_is_relevant(vault: LoadedVault, repository: Repository, episode: Mapping[str, Any] | None, *, relevant_los: set[str], relevant_facets: set[str], relevant_case_refs: set[str]) -> bool` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 375)
-- `_scan_exposures(vault: LoadedVault, repository: Repository, *, interval_start: str, interval_end: str, source_attempt: Mapping[str, Any] | None, cold_item_id: str | None, cold_attempt_id: str | None=None, case_ref: str | None, exclude_attempt_ids: set[str], additional_relevant_los: set[str] | None=None, additional_relevant_facets: set[str] | None=None, additional_relevant_case_refs: set[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 400) — Typed intervening-exposure scan over the enumerated ledgers.
-- `_item_source_spans(item: Any) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 803) — The (extraction, span) pairs an item was authored from, if any.
-- `_retrieval_delay(*, source_at: str | None, measured_to: str | None, scan: Mapping[str, Any], minimum_delay: timedelta=MIN_COLD_DELAY, anchor_kind: str='primed_attempt') -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 828)
-- `_exposure_isolation(scan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 883)
-- `_surface_novelty(vault: LoadedVault, repository: Repository, *, cold_item_id: str | None, source_attempt: Mapping[str, Any] | None, interval_end: str, exclude_attempt_ids: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 903) — Positive administered-exclusion evidence, time-bounded.
-- `_selection_basis(task: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 985)
-- `_cold_item_reveal_rows(scan: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1073) — Ledger rows (migration 154) that exposed the COLD item's own answer.
-- `_answer_leakage(scan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1084)
-- `_window_integrity(*, task: Mapping[str, Any], open_at: str | None, submit_at: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1115)
-- `_grading_identity(repository: Repository, attempt_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1155) — Who graded one attempt: channel, tiers, and the agent run behind it.
-- `_run_separation(source: Mapping[str, Any] | None, cold: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1211) — Half one: did a DIFFERENT run grade the cold attempt?
-- `_diagnosis_run_ids(repository: Repository, attempt_id: str | None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1244)
-- `_diagnoser_saw_source(repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None) -> bool | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1259) — Informational (§10): did the cold attempt's diagnosis context include the repair chain's source attempt?
-- `_context_blinding(repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1286) — Half two: was the cold grading call given repair/diagnosis context?
-- `_verification_blinding(repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None, cold_attempt: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1367) — Two independent halves, recorded separately and reported separately.
-- `_unassisted(cold_attempt: Mapping[str, Any] | None, scan: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1457) — Was the cold attempt taken without assistance — flags AND ledger.
-- `_derive(dimensions: Mapping[str, Any], scan: Mapping[str, Any] | None, *, stage: str, lane: str=LANE_REPAIR_COLD_RETRY) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1516)
-- `_hard_contamination(scan: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1572)
-- `_evaluate(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], stage: str, cold_attempt_id: str | None, open_at: str | None, now_iso: str) -> ColdnessEvaluation` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1626)
-- `_apply_episode_reveal_budget(derived: dict[str, Any], task: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1850) — Downgrade the repair-effect CLAIM when the episode overspent its reveals.
+- `_content_id(prefix: str, value: Any) -> str` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 278)
+- `_iso(value: datetime) -> str` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 285)
+- `_dimension(status: str, evidence: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 289)
+- `_canonical_facets(vault: LoadedVault, facets: Any) -> set[str]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 293)
+- `_telemetry_coverage(interval: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 297)
+- `_indeterminate_dimensions(reason: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 306)
+- `_case_scope(vault: LoadedVault, repository: Repository, *, case_kind: str | None, case_ref: str | None) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 316) — Resolve a case to the LO/facets whose study can refresh this target.
+- `_episode_is_relevant(vault: LoadedVault, repository: Repository, episode: Mapping[str, Any] | None, *, relevant_los: set[str], relevant_facets: set[str], relevant_case_refs: set[str]) -> bool` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 376)
+- `_scan_exposures(vault: LoadedVault, repository: Repository, *, interval_start: str, interval_end: str, source_attempt: Mapping[str, Any] | None, cold_item_id: str | None, cold_attempt_id: str | None=None, case_ref: str | None, exclude_attempt_ids: set[str], additional_relevant_los: set[str] | None=None, additional_relevant_facets: set[str] | None=None, additional_relevant_case_refs: set[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 401) — Typed intervening-exposure scan over the enumerated ledgers.
+- `_item_source_spans(item: Any) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 805) — The (extraction, span) pairs an item was authored from, if any.
+- `_retrieval_delay(*, source_at: str | None, measured_to: str | None, scan: Mapping[str, Any], minimum_delay: timedelta=MIN_COLD_DELAY, anchor_kind: str='primed_attempt') -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 830)
+- `_exposure_isolation(scan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 885)
+- `_surface_novelty(vault: LoadedVault, repository: Repository, *, cold_item_id: str | None, source_attempt: Mapping[str, Any] | None, interval_end: str, exclude_attempt_ids: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 905) — Positive administered-exclusion evidence, time-bounded.
+- `_selection_basis(task: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 987)
+- `_cold_item_reveal_rows(scan: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1075) — Ledger rows (migration 154) that exposed the COLD item's own answer.
+- `_answer_leakage(scan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1086)
+- `_window_integrity(*, task: Mapping[str, Any], open_at: str | None, submit_at: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1117)
+- `_grading_identity(repository: Repository, attempt_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1157) — Who graded one attempt: channel, tiers, and the agent run behind it.
+- `_run_separation(source: Mapping[str, Any] | None, cold: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1213) — Half one: did a DIFFERENT run grade the cold attempt?
+- `_diagnosis_run_ids(repository: Repository, attempt_id: str | None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1246)
+- `_diagnoser_saw_source(repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None) -> bool | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1261) — Informational (§10): did the cold attempt's diagnosis context include the repair chain's source attempt?
+- `_context_blinding(repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1288) — Half two: was the cold grading call given repair/diagnosis context?
+- `_verification_blinding(repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None, cold_attempt: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1369) — Two independent halves, recorded separately and reported separately.
+- `_unassisted(cold_attempt: Mapping[str, Any] | None, scan: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1459) — Was the cold attempt taken without assistance — flags AND ledger.
+- `_derive(dimensions: Mapping[str, Any], scan: Mapping[str, Any] | None, *, stage: str, lane: str=LANE_REPAIR_COLD_RETRY) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1518)
+- `_hard_contamination(scan: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1574)
+- `_evaluate(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], stage: str, cold_attempt_id: str | None, open_at: str | None, now_iso: str) -> ColdnessEvaluation` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1628)
+- `_apply_episode_reveal_budget(derived: dict[str, Any], task: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1852) — Downgrade the repair-effect CLAIM when the episode overspent its reveals.
 
 ## Who imports or calls it
 
@@ -151,6 +151,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `parse_utc`; calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `REMEDIATION_DELIVERY_CONTEXT`, `REMEDIATION_DELIVERY_ENTITY_TYPE`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `read_answer_shown`; calls `read_answer_shown`
 - [[Reference/Modules/learnloop/substrate/canonical_projection|learnloop.substrate.canonical_projection]] — imports `surface_group_id`; calls `surface_group_id`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 
@@ -198,6 +199,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains`
 - [tests/test_reader_ca5a_find_section.py](../../../../../../tests/test_reader_ca5a_find_section.py) — direct import
   - `test_f2_a_peeked_paragraph_that_is_a_cold_items_source_makes_the_receipt_see_it`
+- [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_sidecar_remediation_surfaces.py](../../../../../../tests/test_sidecar_remediation_surfaces.py) — direct import
   - `test_cold_check_feedback_requires_cold_retrieval_and_intact_window`
 

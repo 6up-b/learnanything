@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py) |
-| Source lines | 1738 |
+| Source lines | 1736 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -68,29 +68,29 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `_base_matches(self, vault: LoadedVault, item: Any) -> bool` (line 267; internal)
 - `class FilterContext` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 288) — What the exact filters read besides the item: attempts, reveals, minutes.
 - `filter_context(vault: LoadedVault, repository: Repository, constraints: 'PracticeConstraints', *, estimator: Any | None=None, clock: Clock | None=None) -> FilterContext` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 297) — Read the sets the exact filters need, once.
-- `class IndexSnapshot` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 328) — One consistent read of the index: texts, manifests and completeness.
-  - `dossier_available(self) -> bool` (line 350; public)
-  - `uses_vectors(self) -> bool` (line 354; public)
-  - `manifest(self) -> dict[str, Any]` (line 357; public) — What a retrieval evaluation's verdict depends on.
-  - `manifest_hash(self) -> str` (line 379; public)
-- `dossier_documents(dossiers: Mapping[str, DossierRow], facets: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 404) — Keyword text of each dossier: the facet's label and every field.
-- `load_snapshot(vault: LoadedVault, repository: Repository, *, embedder: Any | None=None) -> IndexSnapshot` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 412) — Read the index; never calls a model.
-- `class Ranking` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 478)
-- `rank_direct(snapshot: IndexSnapshot, repository: Repository, query_text: str, query: np.ndarray | None, corpus: Sequence[str]) -> Ranking` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 513)
-- `rank_dossier(snapshot: IndexSnapshot, repository: Repository, query_text: str, query: np.ndarray | None, corpus: Sequence[str]) -> Ranking` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 540)
-- `facet_shortlist(vault: LoadedVault, repository: Repository, query: str, *, limit: int=10) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 572) — Facets for a phrase: BM25 over labels and dossiers, plus stored dossier vectors when the query's vector is already cached (canonical sources S4, the router's ``facet_lookup``).
-- `choose_path(vault: LoadedVault, repository: Repository, snapshot: IndexSnapshot) -> tuple[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 612) — ``(path, reason)`` under ``practice_index.retrieval_path``.
-- `class RerankOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 637)
-- `rerank_caps(vault: LoadedVault, pool_size: int) -> SpendCaps` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 707) — One rerank request and at most one retry, under the configured dollar cap.
-- `rerank_pool(vault: LoadedVault, repository: Repository, *, query_text: str, pool: Sequence[str], pick_at_most: int, owner_id: str, client: Any | None=None) -> RerankOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 718) — The live LLM rerank: judge the pool, pick the best few, ledger every verdict.
-- `admissible_corpus(vault: LoadedVault, repository: Repository, constraints: PracticeConstraints, *, clock: Clock | None=None, estimator: Any | None=None) -> tuple[list[str], dict[str, int]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 752) — Item ids that pass admission and the constraints, plus exclusion counts.
-- `plan_find_practice(vault: LoadedVault, repository: Repository, query: str, constraints: PracticeConstraints | Mapping[str, Any] | None=None, *, embedder: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 877) — Dry run of ``find_practice``: what it would embed and rerank, at what cost.
-- `practice_modes(vault: LoadedVault) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1022) — The closed practice-mode vocabulary: modes in use plus default rubrics'.
-- `provisional_metadata(entry: Any, exercise: Mapping[str, Any], vocabulary: Sequence[Mapping[str, str]], modes: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1046) — The model's provisional facets and mode, checked in code (§8.1).
-- `class MixedOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1070)
-- `rerank_mixed_pool(vault: LoadedVault, repository: Repository, *, query_text: str, items: Sequence[str], exercises: Sequence[Mapping[str, Any]], pick_at_most: int, owner_id: str, constraints: PracticeConstraints, client: Any | None=None) -> MixedOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1079) — One listwise call over items and textbook exercises (canonical sources S1).
-- `find_practice(vault: LoadedVault, repository: Repository, query: str, constraints: PracticeConstraints | Mapping[str, Any] | None=None, *, origin: str='api', embedder: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None, caller: Mapping[str, Any] | None=None, exercise_arm: Any | None=None, valuer: Any | None=None, estimator: Any | None=None, cursor: Mapping[str, Any] | None=None, system_initiated: bool=False, pending_decision: Mapping[str, Any] | None=None, deadline: float | None=None, already_chosen: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1152) — Propose practice items for a natural-language request.
-- `exercise_filter(constraints: PracticeConstraints, metadata: Mapping[str, Any] | None, estimator: Any | None) -> str | None` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1498) — A raw exercise's exact-filter verdict from its provisional metadata (§8.1).
+- `class IndexSnapshot` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 326) — One consistent read of the index: texts, manifests and completeness.
+  - `dossier_available(self) -> bool` (line 348; public)
+  - `uses_vectors(self) -> bool` (line 352; public)
+  - `manifest(self) -> dict[str, Any]` (line 355; public) — What a retrieval evaluation's verdict depends on.
+  - `manifest_hash(self) -> str` (line 377; public)
+- `dossier_documents(dossiers: Mapping[str, DossierRow], facets: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 402) — Keyword text of each dossier: the facet's label and every field.
+- `load_snapshot(vault: LoadedVault, repository: Repository, *, embedder: Any | None=None) -> IndexSnapshot` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 410) — Read the index; never calls a model.
+- `class Ranking` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 476)
+- `rank_direct(snapshot: IndexSnapshot, repository: Repository, query_text: str, query: np.ndarray | None, corpus: Sequence[str]) -> Ranking` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 511)
+- `rank_dossier(snapshot: IndexSnapshot, repository: Repository, query_text: str, query: np.ndarray | None, corpus: Sequence[str]) -> Ranking` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 538)
+- `facet_shortlist(vault: LoadedVault, repository: Repository, query: str, *, limit: int=10) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 570) — Facets for a phrase: BM25 over labels and dossiers, plus stored dossier vectors when the query's vector is already cached (canonical sources S4, the router's ``facet_lookup``).
+- `choose_path(vault: LoadedVault, repository: Repository, snapshot: IndexSnapshot) -> tuple[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 610) — ``(path, reason)`` under ``practice_index.retrieval_path``.
+- `class RerankOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 635)
+- `rerank_caps(vault: LoadedVault, pool_size: int) -> SpendCaps` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 705) — One rerank request and at most one retry, under the configured dollar cap.
+- `rerank_pool(vault: LoadedVault, repository: Repository, *, query_text: str, pool: Sequence[str], pick_at_most: int, owner_id: str, client: Any | None=None) -> RerankOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 716) — The live LLM rerank: judge the pool, pick the best few, ledger every verdict.
+- `admissible_corpus(vault: LoadedVault, repository: Repository, constraints: PracticeConstraints, *, clock: Clock | None=None, estimator: Any | None=None) -> tuple[list[str], dict[str, int]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 750) — Item ids that pass admission and the constraints, plus exclusion counts.
+- `plan_find_practice(vault: LoadedVault, repository: Repository, query: str, constraints: PracticeConstraints | Mapping[str, Any] | None=None, *, embedder: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 875) — Dry run of ``find_practice``: what it would embed and rerank, at what cost.
+- `practice_modes(vault: LoadedVault) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1020) — The closed practice-mode vocabulary: modes in use plus default rubrics'.
+- `provisional_metadata(entry: Any, exercise: Mapping[str, Any], vocabulary: Sequence[Mapping[str, str]], modes: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1044) — The model's provisional facets and mode, checked in code (§8.1).
+- `class MixedOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1068)
+- `rerank_mixed_pool(vault: LoadedVault, repository: Repository, *, query_text: str, items: Sequence[str], exercises: Sequence[Mapping[str, Any]], pick_at_most: int, owner_id: str, constraints: PracticeConstraints, client: Any | None=None) -> MixedOutcome` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1077) — One listwise call over items and textbook exercises (canonical sources S1).
+- `find_practice(vault: LoadedVault, repository: Repository, query: str, constraints: PracticeConstraints | Mapping[str, Any] | None=None, *, origin: str='api', embedder: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None, caller: Mapping[str, Any] | None=None, exercise_arm: Any | None=None, valuer: Any | None=None, estimator: Any | None=None, cursor: Mapping[str, Any] | None=None, system_initiated: bool=False, pending_decision: Mapping[str, Any] | None=None, deadline: float | None=None, already_chosen: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1150) — Propose practice items for a natural-language request.
+- `exercise_filter(constraints: PracticeConstraints, metadata: Mapping[str, Any] | None, estimator: Any | None) -> str | None` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1496) — A raw exercise's exact-filter verdict from its provisional metadata (§8.1).
 
 ### Module constants
 
@@ -107,12 +107,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `INTENT_ALIASES` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 118)
 - `KINDS` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 119)
 - `_LATER_FIELD_DEFAULTS` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 131)
-- `FACET_SHORTLIST_LABEL` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 569)
-- `RERANK_TASK` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 685)
-- `MIXED_RERANK_PROMPT_VERSION` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 958)
-- `EXERCISE_STATEMENT_PROMPT_CHARS` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 959)
-- `_MIXED_INSTRUCTIONS` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 960)
-- `MIXED_RERANK_TASK` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 971)
+- `FACET_SHORTLIST_LABEL` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 567)
+- `RERANK_TASK` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 683)
+- `MIXED_RERANK_PROMPT_VERSION` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 956)
+- `EXERCISE_STATEMENT_PROMPT_CHARS` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 957)
+- `_MIXED_INSTRUCTIONS` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 958)
+- `MIXED_RERANK_TASK` ([src/learnloop/practice_index/retrieval.py](../../../../../../src/learnloop/practice_index/retrieval.py), line 969)
 
 ### Explicit exports
 
@@ -151,35 +151,35 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_complete(connection, recipe_name: str, manifest: Mapping[str, str], model_id: str) -> bool` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 383)
-- `_manifest(vault: LoadedVault, recipe_name: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 391)
-- `_dossier_manifest(dossiers: Mapping[str, DossierRow], recipe_name: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 396) — The SELECTED revision's content hash per facet (the recipe offers every revision).
-- `_vector_ranking(connection, snapshot: IndexSnapshot, recipe_name: str, manifest: Mapping[str, str], query: np.ndarray, candidates: Sequence[str] | None) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 487)
-- `_item_lists(connection, snapshot: IndexSnapshot, query_text: str, query: np.ndarray | None, candidates: Sequence[str]) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 500)
-- `_top_facets(snapshot: IndexSnapshot, facet_order: Sequence[str], corpus: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 521) — At least ``facet_top_k`` facets, then more in rank order until their admissible items fill the candidate pool.
-- `_candidate_clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 645)
-- `_candidate_context(vault: LoadedVault, pool: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 650)
-- `_validate_rerank(result: PracticeRerank, refs: Mapping[str, str]) -> PracticeRerank` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 667)
-- `_rerank_prompt(query_text: str, pick_at_most: int, context: list[dict[str, Any]]) -> str` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 676)
-- `_rerank_request(vault: LoadedVault, route, query_text: str, pool: Sequence[str], pick_at_most: int) -> tuple[str, dict[str, str], str, dict[str, str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 696) — The rerank prompt, its candidate refs, input hash and per-item ledger ids.
-- `_rerank_skip(route, price: float | None, *, injected: bool) -> str | None` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 713)
-- `_plan_query_embedding(vault: LoadedVault, repository: Repository, text: str, needed: bool, reason: str | None) -> tuple[dict[str, Any], Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 776) — The live query embedding's plan, and its cached vector if there is one.
-- `_largest_rerank_prompt(vault: LoadedVault, text: str, corpus: Sequence[str], size: int, pick_at_most: int) -> str` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 805) — The longest rerank prompt any pool of at most ``size`` corpus items renders.
-- `_plan_rerank(vault: LoadedVault, repository: Repository, text: str, pool: Sequence[str], pick_at_most: int, *, enabled: bool, pool_exact: bool, corpus: Sequence[str], client: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 821) — The live rerank's plan: cache hit, recoverable answer, or one capped call.
-- `_proposed_entry(entry: Mapping[str, Any], *, with_rationale: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 944) — One proposed candidate as the receipt keeps it.
-- `_mixed_context(vault: LoadedVault, items: Sequence[str], exercises: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 981) — Prompt context for one judged pool; refs map to item ids or exercise keys.
-- `_facet_vocabulary(vault: LoadedVault, constraints: PracticeConstraints) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1003) — The registry ids a raw exercise's provisional facets may be chosen from: the constraint facets and the constraint LOs' facet union (canonical ids), including the facets the LOs' own practice items declare.
-- `_validate_mixed(result: MixedPracticeRerank, refs: Mapping[str, str], exercise_refs: set[str]) -> MixedPracticeRerank` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1029)
-- `_quote_in(quote: str, text: str) -> bool` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1038)
-- `_exercise_entry(exercise: Mapping[str, Any], judgment: Mapping[str, Any], metadata: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1136)
-- `_valued_order(valuation: Mapping[str, Any], relevant: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1523) — Checks that clear the stop first (in check order, per problem), then the valuer's presentation order, then the rest of the relevant candidates in relevance order: learner-initiated results list every group; nothing falls back to an entropy order.
-- `_remediation_corpus(vault: LoadedVault, repository: Repository, constraints: PracticeConstraints, corpus: list[str]) -> tuple[list[str], dict[str, Any] | None]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1546) — Remediate: practice keyed to the named misconception (a fatal error or a profile naming it, or its target facet); relevance ranks, no EVSI.
-- `class _Carried` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1570) — A continuation's earlier relevant candidates (F5): order, judgments, provisional metadata and the exercise records the valuer needs.
-- `_carried_relevance(cursor: Mapping[str, Any] | None, *, admissible: set[str]) -> _Carried` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1580)
-- `_readmit_carried(carried: _Carried, *, vault: LoadedVault, repository: Repository, text: str, constraints: PracticeConstraints, estimator: Any | None, exercise_arm: Any | None, owner_id: str) -> Counter[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1601) — Drop the carried exercises the arm or the exact filters would not admit now; keep the rest as the arm records them now (Codex third pass F12).
-- `_carry_relevance(order: Sequence[str], judgments: Mapping[str, Any], metadata: Mapping[str, Any], by_key: Mapping[str, Mapping[str, Any]], vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1637) — The cursor's record of the relevant candidates judged so far (F5).
-- `_paging(constraints: PracticeConstraints, *, ranked: Sequence[str], judged_items: set[str], judged_exercises: set[str], pending_exercises: set[str], exercise_pool: Any, valuation: Mapping[str, Any] | None, outcome: RerankOutcome, estimator: Any | None, vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1650) — Why paging stopped, and the cursor that resumes it (§8.3.4).
-- `_below_perfect_information(valuation: Mapping[str, Any], unjudged: Sequence[str], vault: LoadedVault, estimator: Any | None) -> bool` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1689) — No unjudged candidate can be worth more than perfect information (§6.2 C).
+- `_complete(connection, recipe_name: str, manifest: Mapping[str, str], model_id: str) -> bool` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 381)
+- `_manifest(vault: LoadedVault, recipe_name: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 389)
+- `_dossier_manifest(dossiers: Mapping[str, DossierRow], recipe_name: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 394) — The SELECTED revision's content hash per facet (the recipe offers every revision).
+- `_vector_ranking(connection, snapshot: IndexSnapshot, recipe_name: str, manifest: Mapping[str, str], query: np.ndarray, candidates: Sequence[str] | None) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 485)
+- `_item_lists(connection, snapshot: IndexSnapshot, query_text: str, query: np.ndarray | None, candidates: Sequence[str]) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 498)
+- `_top_facets(snapshot: IndexSnapshot, facet_order: Sequence[str], corpus: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 519) — At least ``facet_top_k`` facets, then more in rank order until their admissible items fill the candidate pool.
+- `_candidate_clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 643)
+- `_candidate_context(vault: LoadedVault, pool: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 648)
+- `_validate_rerank(result: PracticeRerank, refs: Mapping[str, str]) -> PracticeRerank` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 665)
+- `_rerank_prompt(query_text: str, pick_at_most: int, context: list[dict[str, Any]]) -> str` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 674)
+- `_rerank_request(vault: LoadedVault, route, query_text: str, pool: Sequence[str], pick_at_most: int) -> tuple[str, dict[str, str], str, dict[str, str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 694) — The rerank prompt, its candidate refs, input hash and per-item ledger ids.
+- `_rerank_skip(route, price: float | None, *, injected: bool) -> str | None` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 711)
+- `_plan_query_embedding(vault: LoadedVault, repository: Repository, text: str, needed: bool, reason: str | None) -> tuple[dict[str, Any], Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 774) — The live query embedding's plan, and its cached vector if there is one.
+- `_largest_rerank_prompt(vault: LoadedVault, text: str, corpus: Sequence[str], size: int, pick_at_most: int) -> str` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 803) — The longest rerank prompt any pool of at most ``size`` corpus items renders.
+- `_plan_rerank(vault: LoadedVault, repository: Repository, text: str, pool: Sequence[str], pick_at_most: int, *, enabled: bool, pool_exact: bool, corpus: Sequence[str], client: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 819) — The live rerank's plan: cache hit, recoverable answer, or one capped call.
+- `_proposed_entry(entry: Mapping[str, Any], *, with_rationale: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 942) — One proposed candidate as the receipt keeps it.
+- `_mixed_context(vault: LoadedVault, items: Sequence[str], exercises: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 979) — Prompt context for one judged pool; refs map to item ids or exercise keys.
+- `_facet_vocabulary(vault: LoadedVault, constraints: PracticeConstraints) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1001) — The registry ids a raw exercise's provisional facets may be chosen from: the constraint facets and the constraint LOs' facet union (canonical ids), including the facets the LOs' own practice items declare.
+- `_validate_mixed(result: MixedPracticeRerank, refs: Mapping[str, str], exercise_refs: set[str]) -> MixedPracticeRerank` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1027)
+- `_quote_in(quote: str, text: str) -> bool` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1036)
+- `_exercise_entry(exercise: Mapping[str, Any], judgment: Mapping[str, Any], metadata: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1134)
+- `_valued_order(valuation: Mapping[str, Any], relevant: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1521) — Checks that clear the stop first (in check order, per problem), then the valuer's presentation order, then the rest of the relevant candidates in relevance order: learner-initiated results list every group; nothing falls back to an entropy order.
+- `_remediation_corpus(vault: LoadedVault, repository: Repository, constraints: PracticeConstraints, corpus: list[str]) -> tuple[list[str], dict[str, Any] | None]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1544) — Remediate: practice keyed to the named misconception (a fatal error or a profile naming it, or its target facet); relevance ranks, no EVSI.
+- `class _Carried` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1568) — A continuation's earlier relevant candidates (F5): order, judgments, provisional metadata and the exercise records the valuer needs.
+- `_carried_relevance(cursor: Mapping[str, Any] | None, *, admissible: set[str]) -> _Carried` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1578)
+- `_readmit_carried(carried: _Carried, *, vault: LoadedVault, repository: Repository, text: str, constraints: PracticeConstraints, estimator: Any | None, exercise_arm: Any | None, owner_id: str) -> Counter[str]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1599) — Drop the carried exercises the arm or the exact filters would not admit now; keep the rest as the arm records them now (Codex third pass F12).
+- `_carry_relevance(order: Sequence[str], judgments: Mapping[str, Any], metadata: Mapping[str, Any], by_key: Mapping[str, Mapping[str, Any]], vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1635) — The cursor's record of the relevant candidates judged so far (F5).
+- `_paging(constraints: PracticeConstraints, *, ranked: Sequence[str], judged_items: set[str], judged_exercises: set[str], pending_exercises: set[str], exercise_pool: Any, valuation: Mapping[str, Any] | None, outcome: RerankOutcome, estimator: Any | None, vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1648) — Why paging stopped, and the cursor that resumes it (§8.3.4).
+- `_below_perfect_information(valuation: Mapping[str, Any], unjudged: Sequence[str], vault: LoadedVault, estimator: Any | None) -> bool` ([source](../../../../../../src/learnloop/practice_index/retrieval.py), line 1687) — No unjudged candidate can be worth more than perfect information (§6.2 C).
 
 ## Who imports or calls it
 
@@ -224,7 +224,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]] — imports `PaidCalls`, `checkpoint_key`, `estimated_call_tokens`, `plan_route`, `receipt_answer`; calls `PaidCalls`, `checkpoint_key`, `estimated_call_tokens`, `plan_route`, `receipt_answer`
 - [[Reference/Modules/learnloop/practice_index/query_vectors|learnloop.practice_index.query_vectors]] — imports `cached_query_vectors`, `embed_queries`, `embedding_ready`, `normalize_query`, `query_embedding_price`, `query_id`; calls `cached_query_vectors`, `embed_queries`, `embedding_ready`, `normalize_query`, `query_embedding_price`, `query_id`
 - [[Reference/Modules/learnloop/practice_index/text|learnloop.practice_index.text]] — imports `BM25`, `reciprocal_rank_fusion`; calls `BM25`, `reciprocal_rank_fusion`
-- [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `routine_coverage_sql`, `routine_window_start`; calls `routine_coverage_sql`, `routine_window_start`
+- [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `routine_window_start`; calls `routine_window_start`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `items_shown`; calls `items_shown`
 - [[Reference/Modules/learnloop/vault/embedding_recipes|learnloop.vault.embedding_recipes]] — imports `DOSSIER_FIELDS`, `EMBEDDING_RECIPES`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`, `learning_object_facet_union`; calls `learning_object_facet_union`
 - [[Reference/Modules/learnloop/vault/required_method|learnloop.vault.required_method]] — imports `fit_presented_prompt`, `presented_prompt`; calls `fit_presented_prompt`, `presented_prompt`
@@ -310,6 +311,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f9_a_formative_only_retention_question_reaches_a_valuation_problem`
 - [tests/test_required_method_round3_review.py](../../../../../../tests/test_required_method_round3_review.py) — direct import
   - `test_f4_the_practice_index_result_presents_the_question`
+- [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_source_exercise_rpcs.py](../../../../../../tests/test_source_exercise_rpcs.py) — direct import
 - [tests/test_source_retrieval_guards.py](../../../../../../tests/test_source_retrieval_guards.py) — direct import
   - `test_tutor_verification_and_the_practice_rerank_share_one_listwise_judge`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py) |
-| Source lines | 167 |
+| Source lines | 163 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,11 +55,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str, submission: tuple[str | None, str | None] | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 26) — Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
-- `answer_exposure(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 89) — An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not such a check, or cold).
-- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 123) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
-- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 137) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
-- `primed_if_exposed(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 149) — The attempt to apply (recorded ``primed`` when its check was exposed since its commitment) and the exposure found (:func:`for_live_answer`), for :func:`record` once the attempt is written.
-- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 160)
+- `answer_exposure(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 85) — An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not such a check, or cold).
+- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 119) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
+- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 133) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
+- `primed_if_exposed(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 145) — The attempt to apply (recorded ``primed`` when its check was exposed since its commitment) and the exposure found (:func:`for_live_answer`), for :func:`record` once the attempt is written.
+- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 156)
 
 ### Module constants
 
@@ -99,11 +99,11 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `production_admissibility`; calls `production_admissibility`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `delayed_events`, `insert_delayed_event`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `disclosure_identity`, `is_own_disclosure`; calls `disclosure_identity`, `is_own_disclosure`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `disclosure_identity`, `is_own_disclosure`, `read_answer_shown`; calls `disclosure_identity`, `is_own_disclosure`, `read_answer_shown`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `dataclasses`, `math`, `typing`
+- Standard library: `__future__`, `dataclasses`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -119,20 +119,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/ad23_fakes.py](../../../../../../tests/ad23_fakes.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/assessment_hold_helpers.py](../../../../../../tests/assessment_hold_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/assumed_known_helpers.py](../../../../../../tests/assumed_known_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/causal_cold_outcomes_helpers.py](../../../../../../tests/causal_cold_outcomes_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/causal_factor_deferral_helpers.py](../../../../../../tests/causal_factor_deferral_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/causal_p2_acceptance_helpers.py](../../../../../../tests/causal_p2_acceptance_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/certification_cold_probe_helpers.py](../../../../../../tests/certification_cold_probe_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/cold_retry_reschedule_helpers.py](../../../../../../tests/cold_retry_reschedule_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnosis_journey_helpers.py](../../../../../../tests/diagnosis_journey_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnosis_split_helpers.py](../../../../../../tests/diagnosis_split_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnostic_augmentation_helpers.py](../../../../../../tests/diagnostic_augmentation_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
+- [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 
 ## Modification guidance
 

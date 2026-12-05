@@ -1002,6 +1002,7 @@ def check_item(vault: Any, repository: Repository, learning_object_id: str) -> s
     names the LO and DL2's serving picks after its own routine exclusions."""
 
     from learnloop.learner_protection import withheld_items
+    from learnloop.serve_eligibility import items_shown
 
     withheld = withheld_items(vault, repository)
     if not withheld.available:
@@ -1016,8 +1017,7 @@ def check_item(vault: Any, repository: Repository, learning_object_id: str) -> s
         attempted = {str(row[0]) for row in connection.execute(
             f"SELECT DISTINCT practice_item_id FROM practice_attempts WHERE practice_item_id IN ({marks})",
             candidates)}
-        revealed = {str(row[0]) for row in connection.execute(
-            f"SELECT DISTINCT practice_item_id FROM reveal_events WHERE practice_item_id IN ({marks})", candidates)}
+        revealed = items_shown(connection, items=candidates)
     for item_id in candidates:
         if item_id in attempted or item_id in revealed or withheld.reason(item_id) is not None:
             continue

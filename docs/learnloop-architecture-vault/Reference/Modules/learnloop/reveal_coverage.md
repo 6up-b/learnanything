@@ -80,12 +80,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `ROUTINE_DISPLAY_BASES`, `ROUTINE_DISPLAY_COVERAGE`, `ROUTINE_DISPLAY_HORIZON`, `ROUTINE_DISPLAY_RENEWAL_GRACE`, `is_routine_display`, `routine_covered_from`; statically calls `is_routine_display`, `routine_covered_from`
-- [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `routine_coverage_sql`, `routine_window_start`; statically calls `routine_coverage_sql`, `routine_window_start`
-- [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `routine_coverage_sql`, `routine_window_start`; statically calls `routine_coverage_sql`, `routine_window_start`
-- [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]] — imports `routine_coverage_sql`, `routine_window_start`; statically calls `routine_coverage_sql`, `routine_window_start`
-- [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] — imports `routine_coverage_sql`, `routine_window_start`; statically calls `routine_coverage_sql`, `routine_window_start`
+- [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `routine_window_start`; statically calls `routine_window_start`
+- [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `routine_window_start`; statically calls `routine_window_start`
+- [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]] — imports `routine_window_start`; statically calls `routine_window_start`
+- [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] — imports `routine_window_start`; statically calls `routine_window_start`
 - [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `is_routine_display`, `routine_released_at`, `routine_row_covers`; statically calls `is_routine_display`, `routine_released_at`, `routine_row_covers`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `ROUTINE_DISPLAY_COVERAGE`, `is_routine_display`, `routine_covered_from`, `routine_released_at`, `routine_row_covers`; statically calls `is_routine_display`, `routine_covered_from`, `routine_released_at`, `routine_row_covers`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `ROUTINE_DISPLAY_COVERAGE`, `is_routine_display`, `routine_coverage_sql`, `routine_covered_from`, `routine_display_sql`, `routine_released_at`, `routine_row_covers`; statically calls `is_routine_display`, `routine_coverage_sql`, `routine_covered_from`, `routine_display_sql`, `routine_released_at`, `routine_row_covers`
 
 ## Dependencies
 
@@ -111,6 +111,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_reveal_read_identity.py](../../../../../tests/test_reveal_read_identity.py) — direct import
+  - `test_the_synthetic_ledger_holds_one_row_per_kind_and_both_sides_of_the_cutoff`
 - [tests/test_serve_eligibility.py](../../../../../tests/test_serve_eligibility.py) — direct import
   - `test_submit_exposure_is_the_sql_total_row_for_row`
 - [tests/test_ux_phase4_feedback.py](../../../../../tests/test_ux_phase4_feedback.py) — direct import
