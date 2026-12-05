@@ -336,6 +336,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_learner_pick_proposal.py](../../../../../../../tests/test_learner_pick_proposal.py) — direct import
 - [tests/test_method_explicit_landing.py](../../../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_a_check_recorded_on_main_still_verifies_and_the_fresh_check_label_needs_a_change`
+- [tests/test_own_disclosure_tag.py](../../../../../../../tests/test_own_disclosure_tag.py) — direct import
 - [tests/test_pf_generation.py](../../../../../../../tests/test_pf_generation.py) — direct import
   - `test_a_published_variant_of_a_textbook_exercise_keeps_its_own_verification`
 - [tests/test_plan_first_transport_grant_scope.py](../../../../../../../tests/test_plan_first_transport_grant_scope.py) — direct import

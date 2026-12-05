@@ -317,8 +317,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`
   - `test_the_bounded_replay_corrects_the_copy_in_one_rebuild_and_then_changes_nothing`
-- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
-  - `test_the_serves_reading_of_its_own_draft_is_never_replayed`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
   - `test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_it`
   - `test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_applied`
@@ -461,6 +459,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_selection_view_and_missing_selection_live_and_rebuilt`
   - `test_surprise_uses_the_probability_from_the_actual_plan_draw`
   - `test_upgrade_rejects_a_historical_serve_at_a_different_revision`
+- [tests/test_serving_draft_exemption.py](../../../../../../tests/test_serving_draft_exemption.py) — direct import
+  - `test_the_serves_reading_of_its_own_draft_is_never_replayed`
 - [tests/test_source_block_fts.py](../../../../../../tests/test_source_block_fts.py) — direct import
   - `test_the_index_is_derived_with_one_owner_and_its_shadow_tables_are_not_tables`
   - `test_the_umbrella_rebuild_restores_the_index_without_any_model_or_embedding_call`

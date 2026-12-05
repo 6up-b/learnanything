@@ -110,6 +110,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 No test imports this module directly. These tests exercise a direct production consumer:
 
 - [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
+- [tests/own_disclosure_helpers.py](../../../../../../tests/own_disclosure_helpers.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
 - [tests/test_coldness_receipt.py](../../../../../../tests/test_coldness_receipt.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
 - [tests/test_intervention_outcomes_replayer.py](../../../../../../tests/test_intervention_outcomes_replayer.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — imports consumer [[Reference/Modules/learnloop/instructional/interventions|learnloop.instructional.interventions]]
@@ -120,7 +121,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/protection_remaining_helpers.py](../../../../../../tests/protection_remaining_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/reader_ca3_codex_review_helpers.py](../../../../../../tests/reader_ca3_codex_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 - [tests/source_service_fakes.py](../../../../../../tests/source_service_fakes.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
-- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — imports consumer [[Reference/Modules/learnloop/source_retrieval/compare|learnloop.source_retrieval.compare]]
 
 ## Modification guidance
 

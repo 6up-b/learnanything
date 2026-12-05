@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_ledger.py](../../../../../../src/learnloop/attempts/reveal_ledger.py) |
-| Source lines | 733 |
+| Source lines | 735 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,21 +59,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `frozen_trace_hash(answer_md: str, explanation_md: str | None) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 119) — The identity of the trace a plain self-grade froze before it showed the key.
 - `disclosure_basis(submission_id: str, frozen_hash: str, display_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 127) — The basis of a plain self-grade's disclosure row: a versioned, canonical JSON identity (its retry key, the hash of the trace it froze and, for a display row, the display id).
 - `draft_self_grade_disclosure(checkpoint: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 148) — The trace a plain self-grade froze for the checkpoint's draft, or None.
-- `frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str, submission_id: str | None=None) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 186) — The retry key and trace a plain self-grade frozen for this item would submit: the identity its own disclosure rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``).
-- `session_frozen_self_grade(repository: Repository, session_id: str | None, practice_item_id: str) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 201) — The draft a serve of ``practice_item_id`` in ``session_id`` would submit, when a plain self-grade froze it: its retry key and trace (:func:`frozen_self_grade` over the session's checkpoint), else ``(None, None)`` (no session, no frozen draft, or one on another item).
-- `reveal_episode_id(repository: Repository, practice_item_id: str | None, *, strict: bool=False) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 227) — The live repair episode an exposure on this item belongs to, if any.
-- `record_reveal(repository: Repository, *, practice_item_id: str, source_kind: str, amount: float, learning_object_id: str | None=None, remediation_episode_id: str | None=None, basis: str | None=None, question_event_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 247) — Append one reveal.
-- `record_reveal_strict(repository: Repository, *, practice_item_id: str, source_kind: str, amount: float, learning_object_id: str | None=None, remediation_episode_id: str | None=None, basis: str | None=None, question_event_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 281) — :func:`record_reveal` for a caller whose action must not stand without its reveal: a failed write raises (inside the caller's transaction, so the action rolls back with it).
-- `class ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 317) — Whether a learner production counts as INDEPENDENT evidence.
-- `production_admissibility(repository: Repository, *, practice_item_id: str | None, learning_object_id: str | None=None, produced_at: str | None, since: str | None=None, strict: bool=False, production_id: str | None=None, clock: Clock | None=None, read_at: str | None=None, excluding_attempt_id: str | None=None, exempt: Callable[[Mapping[str, Any]], bool] | None=None) -> ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 333) — Admit a learner production unless a reveal preceded it in its window.
-- `repair_display_amounts(repair_suggestions: Sequence[Mapping[str, Any]] | None) -> list[tuple[str, float]]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 438) — (repair id, declared reveal budget) for suggestions that reveal anything.
-- `record_repair_display_reveals(repository: Repository, *, attempt_id: str, practice_item_id: str | None, learning_object_id: str | None=None, repair_suggestions: Sequence[Mapping[str, Any]] | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 462) — Debit the ledger for repair suggestions shown on a feedback screen.
-- `record_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, learning_object_id: str | None=None, basis: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 502) — Debit the ledger for the full expected answer shown after an attempt.
-- `class DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 547) — A routine display row the ledger holds: its id, its stamp (ledger format), and whether it was already there (a retry of the same display).
-- `class DisplayNotRecorded(Exception)` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 556) — The display row could not be written: the screen must not show the answer on its strength, and retries under the same display id.
-- `record_feedback_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, display_id: str, learning_object_id: str | None=None, surface: str='desktop', clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 607) — Record one display of the full answer on a feedback screen.
-- `record_self_grade_disclosure_display(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, display_id: str, learning_object_id: str | None=None, clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 641) — Record one display of the key on a pending plain self-grade (round 3 F1).
-- `record_self_grade_disclosure_reveal(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, learning_object_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 672) — Debit the ledger for the full answer a plain self-grade showed.
+- `serving_draft(repository: Repository, session_id: str | None) -> serve_eligibility.ServingDraft | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 186) — The draft a serve in ``session_id`` would submit, when a plain self-grade froze it: read once per serving batch (a queue build, a plan's holds, the held-back list), each item matched against it locally (``serve_eligibility.draft_on``).
+- `reveal_episode_id(repository: Repository, practice_item_id: str | None, *, strict: bool=False) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 229) — The live repair episode an exposure on this item belongs to, if any.
+- `record_reveal(repository: Repository, *, practice_item_id: str, source_kind: str, amount: float, learning_object_id: str | None=None, remediation_episode_id: str | None=None, basis: str | None=None, question_event_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 249) — Append one reveal.
+- `record_reveal_strict(repository: Repository, *, practice_item_id: str, source_kind: str, amount: float, learning_object_id: str | None=None, remediation_episode_id: str | None=None, basis: str | None=None, question_event_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 283) — :func:`record_reveal` for a caller whose action must not stand without its reveal: a failed write raises (inside the caller's transaction, so the action rolls back with it).
+- `class ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 319) — Whether a learner production counts as INDEPENDENT evidence.
+- `production_admissibility(repository: Repository, *, practice_item_id: str | None, learning_object_id: str | None=None, produced_at: str | None, since: str | None=None, strict: bool=False, production_id: str | None=None, clock: Clock | None=None, read_at: str | None=None, excluding_attempt_id: str | None=None, exempt: Callable[[Mapping[str, Any]], bool] | None=None) -> ProductionAdmissibility` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 335) — Admit a learner production unless a reveal preceded it in its window.
+- `repair_display_amounts(repair_suggestions: Sequence[Mapping[str, Any]] | None) -> list[tuple[str, float]]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 440) — (repair id, declared reveal budget) for suggestions that reveal anything.
+- `record_repair_display_reveals(repository: Repository, *, attempt_id: str, practice_item_id: str | None, learning_object_id: str | None=None, repair_suggestions: Sequence[Mapping[str, Any]] | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 464) — Debit the ledger for repair suggestions shown on a feedback screen.
+- `record_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, learning_object_id: str | None=None, basis: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 504) — Debit the ledger for the full expected answer shown after an attempt.
+- `class DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 549) — A routine display row the ledger holds: its id, its stamp (ledger format), and whether it was already there (a retry of the same display).
+- `class DisplayNotRecorded(Exception)` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 558) — The display row could not be written: the screen must not show the answer on its strength, and retries under the same display id.
+- `record_feedback_answer_display_reveal(repository: Repository, *, attempt_id: str, practice_item_id: str, display_id: str, learning_object_id: str | None=None, surface: str='desktop', clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 609) — Record one display of the full answer on a feedback screen.
+- `record_self_grade_disclosure_display(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, display_id: str, learning_object_id: str | None=None, clock: Clock | None=None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 643) — Record one display of the key on a pending plain self-grade (round 3 F1).
+- `record_self_grade_disclosure_reveal(repository: Repository, *, practice_item_id: str, submission_id: str, frozen_hash: str, learning_object_id: str | None=None, attempt_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 674) — Debit the ledger for the full answer a plain self-grade showed.
 
 ### Module constants
 
@@ -90,9 +89,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_lapsed_routine_display(row: Mapping[str, Any], cutoff: str | None) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 217) — A routine row whose coverage no longer reaches the read (the one convention, ``reveal_coverage``: covered when stamped at or after ``cutoff``, inclusive).
-- `_production_trace(repository: Repository, production_id: str | None, practice_item_id: str | None) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 428) — (retry key, trace) of the attempt ``production_id`` names on this item, the identity its own disclosure rows must match exactly; (None, None) without an id: no exemption (``serve_eligibility.attempt_submission``).
-- `_record_routine_display(repository: Repository, *, basis: str, practice_item_id: str, learning_object_id: str | None, attempt_id: str | None, clock: Clock | None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 561) — Write one routine display row, or find it already written; raise :class:`DisplayNotRecorded` on any failure (round 3 F1).
+- `_lapsed_routine_display(row: Mapping[str, Any], cutoff: str | None) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 219) — A routine row whose coverage no longer reaches the read (the one convention, ``reveal_coverage``: covered when stamped at or after ``cutoff``, inclusive).
+- `_production_trace(repository: Repository, production_id: str | None, practice_item_id: str | None) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 430) — (retry key, trace) of the attempt ``production_id`` names on this item, the identity its own disclosure rows must match exactly; (None, None) without an id: no exemption (``serve_eligibility.attempt_submission``).
+- `_record_routine_display(repository: Repository, *, basis: str, practice_item_id: str, learning_object_id: str | None, attempt_id: str | None, clock: Clock | None) -> DisplayReceipt` ([source](../../../../../../src/learnloop/attempts/reveal_ledger.py), line 563) — Write one routine display row, or find it already written; raise :class:`DisplayNotRecorded` on any failure (round 3 F1).
 
 ## Who imports or calls it
 
@@ -100,24 +99,26 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `production_admissibility`; statically calls `production_admissibility`
-- [[Reference/Modules/learnloop/daily_plan/put_off|learnloop.daily_plan.put_off]] — imports `session_frozen_self_grade`; statically calls `session_frozen_self_grade`
+- [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `module`; statically calls `serving_draft`
+- [[Reference/Modules/learnloop/daily_plan/put_off|learnloop.daily_plan.put_off]] — imports `serving_draft`; statically calls `serving_draft`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `production_admissibility`; statically calls `production_admissibility`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `ProductionAdmissibility`, `production_admissibility`; statically calls `ProductionAdmissibility`, `production_admissibility`
 - [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] — imports `record_repair_display_reveals`; statically calls `record_repair_display_reveals`
 - [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `production_admissibility`; statically calls `production_admissibility`
 - [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `reveal_episode_id`; statically calls `reveal_episode_id`
 - [[Reference/Modules/learnloop/placement/state|learnloop.placement.state]] — imports `production_admissibility`; statically calls `production_admissibility`
-- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `module`; statically calls `session_frozen_self_grade`
+- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `module`; statically calls `serving_draft`
 - [[Reference/Modules/learnloop/source_retrieval/display_accounting|learnloop.source_retrieval.display_accounting]] — imports `record_reveal`, `record_reveal_strict`; statically calls `record_reveal_strict`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `production_admissibility`, `record_reveal_strict`; statically calls `production_admissibility`, `record_reveal_strict`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `record_answer_display_reveal`; statically calls `record_answer_display_reveal`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `reveal_episode_id`; statically calls `reveal_episode_id`
 - [[Reference/Modules/learnloop/workbench/compare_methods|learnloop.workbench.compare_methods]] — imports `reveal_episode_id`; statically calls `reveal_episode_id`
-- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `frozen_self_grade`; statically calls `frozen_self_grade`
+- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `serving_draft`; statically calls `serving_draft`
+- [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `serving_draft`; statically calls `serving_draft`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `DisplayNotRecorded`, `record_feedback_answer_display_reveal`, `record_repair_display_reveals`; statically calls `record_feedback_answer_display_reveal`, `record_repair_display_reveals`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `record_reveal_strict`, `reveal_episode_id`; statically calls `record_reveal_strict`, `reveal_episode_id`
 - [[Reference/Modules/learnloop_sidecar/handlers/hints|learnloop_sidecar.handlers.hints]] — imports `record_reveal_strict`, `reveal_episode_id`; statically calls `record_reveal_strict`, `reveal_episode_id`
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `DisplayNotRecorded`, `frozen_trace_hash`, `record_self_grade_disclosure_display`; statically calls `frozen_trace_hash`, `record_self_grade_disclosure_display`
+- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `DisplayNotRecorded`, `frozen_trace_hash`, `record_self_grade_disclosure_display`, `serving_draft`; statically calls `frozen_trace_hash`, `record_self_grade_disclosure_display`, `serving_draft`
 - [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `SELF_GRADE_DISCLOSURE_CHECKPOINT_KEY`, `draft_self_grade_disclosure`, `frozen_trace_hash`, `record_self_grade_disclosure_reveal`; statically calls `draft_self_grade_disclosure`, `frozen_trace_hash`, `record_self_grade_disclosure_reveal`
 - [[Reference/Modules/learnloop_sidecar/handlers/workbench_help|learnloop_sidecar.handlers.workbench_help]] — imports `record_reveal_strict`, `reveal_episode_id`; statically calls `record_reveal_strict`, `reveal_episode_id`
 
@@ -130,7 +131,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `open_episode_for_practice_item`; calls `open_episode_for_practice_item`
 - [[Reference/Modules/learnloop/reveal_coverage|learnloop.reveal_coverage]] — imports `ROUTINE_DISPLAY_BASES`, `ROUTINE_DISPLAY_COVERAGE`, `ROUTINE_DISPLAY_HORIZON`, `ROUTINE_DISPLAY_RENEWAL_GRACE`, `is_routine_display`, `routine_covered_from`; calls `is_routine_display`, `routine_covered_from`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `attempt_submission`, `read_answer_shown`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `ServingDraft`, `attempt_submission`, `read_answer_shown`
 
 ### Platform and third-party dependencies
 
@@ -144,7 +145,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/put_off|learnloop.daily_plan.put_off]], [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] and 16 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/put_off|learnloop.daily_plan.put_off]], [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] and 18 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -175,7 +176,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_r3_verify_f11_admission_reads_the_bound_items_own_exposure_and_says_practice_only`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`
-  - `test_the_serves_reading_of_its_own_draft_is_never_replayed`
+  - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`
+- [tests/test_own_disclosure_tag.py](../../../../../../tests/test_own_disclosure_tag.py) — direct import
+  - `test_another_reveal_in_the_window_is_still_a_leak_at_the_tag`
 - [tests/test_paid_result_recovery.py](../../../../../../tests/test_paid_result_recovery.py) — direct import
   - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
 - [tests/test_probe_router_decision_integrity.py](../../../../../../tests/test_probe_router_decision_integrity.py) — direct import
@@ -188,6 +191,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_cold_delay_is_the_remediation_delay_and_the_constants_are_one`
 - [tests/test_serve_eligibility_review.py](../../../../../../tests/test_serve_eligibility_review.py) — direct import
   - `test_a_cold_check_on_a_direct_open_is_withdrawn_when_its_item_can_no_longer_take_it_cold`
+- [tests/test_serving_draft_exemption.py](../../../../../../tests/test_serving_draft_exemption.py) — direct import
+  - `test_a_serving_batch_reads_the_sessions_draft_once_however_many_items`
+  - `test_another_reveal_in_the_window_still_holds_the_check`
+  - `test_the_serves_reading_of_its_own_draft_is_never_replayed`
 - [tests/test_stuck_prompt.py](../../../../../../tests/test_stuck_prompt.py) — direct import
   - `test_a_worked_answer_shown_in_the_attempts_own_second_still_primes_the_retry`
   - `test_migration_179_widens_the_reveal_kinds_and_keeps_the_ledger`

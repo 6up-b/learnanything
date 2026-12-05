@@ -128,6 +128,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/test_motivation_anchor_waits_for_a_recorded_answer.py`
+- `tests/test_serving_draft_exemption.py`
 - `tests/test_agent_runs.py`
 - `tests/test_attempt_ai_flow.py`
 - `tests/test_codex_attempt_flow.py`
@@ -137,7 +138,6 @@ Indexes and uniqueness:
 - `tests/test_item_authoring.py`
 - `tests/test_mobile_handoff.py`
 - `tests/test_mobile_jobs.py`
-- `tests/test_not_right_now_refuses_a_deadline_check.py`
 - `tests/test_not_right_now_settles_its_question.py`
 - `tests/test_owner_capture_1025.py`
 - `tests/test_placement_sidecar.py`

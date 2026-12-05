@@ -84,7 +84,6 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `routine_window_start`; statically calls `routine_window_start`
 - [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]] — imports `routine_window_start`; statically calls `routine_window_start`
 - [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] — imports `routine_window_start`; statically calls `routine_window_start`
-- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `is_routine_display`, `routine_released_at`, `routine_row_covers`; statically calls `is_routine_display`, `routine_released_at`, `routine_row_covers`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `ROUTINE_DISPLAY_COVERAGE`, `is_routine_display`, `routine_coverage_sql`, `routine_covered_from`, `routine_display_sql`, `routine_released_at`, `routine_row_covers`; statically calls `is_routine_display`, `routine_coverage_sql`, `routine_covered_from`, `routine_display_sql`, `routine_released_at`, `routine_row_covers`
 
 ## Dependencies
@@ -105,7 +104,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]], [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]], [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]], [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]], [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]], [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]], [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]], [[Reference/Modules/learnloop/instructional/exposure|learnloop.instructional.exposure]], [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

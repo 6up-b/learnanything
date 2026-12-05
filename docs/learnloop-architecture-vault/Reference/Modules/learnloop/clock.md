@@ -565,6 +565,7 @@ No private top-level function or class definition is declared in this file.
 - [scripts/ad_surprise_kl.py](../../../../../scripts/ad_surprise_kl.py); calls `parse_utc`
 - [scripts/check_credit_report.py](../../../../../scripts/check_credit_report.py); calls `parse_utc`
 - [scripts/difficulty_four_way.py](../../../../../scripts/difficulty_four_way.py); calls `FrozenClock`, `parse_utc`
+- [scripts/rebuild_against_base.py](../../../../../scripts/rebuild_against_base.py); calls `FrozenClock`
 - [scripts/voi_cap_report.py](../../../../../scripts/voi_cap_report.py); calls `SystemClock`
 
 ## Dependencies
@@ -653,6 +654,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/next_practice_helpers.py](../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_as_learner_text_helpers.py](../../../../../tests/notes_as_learner_text_helpers.py) — direct import
+- [tests/own_disclosure_helpers.py](../../../../../tests/own_disclosure_helpers.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../tests/passage_cue_fakes.py) — direct import
 - [tests/pf_generation_helpers.py](../../../../../tests/pf_generation_helpers.py) — direct import
@@ -1684,6 +1686,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_applied`
 - [tests/test_open_world_gate.py](../../../../../tests/test_open_world_gate.py) — direct import
 - [tests/test_originals_store.py](../../../../../tests/test_originals_store.py) — direct import
+- [tests/test_own_disclosure_tag.py](../../../../../tests/test_own_disclosure_tag.py) — direct import
+  - `test_another_reveal_in_the_window_is_still_a_leak_at_the_tag`
 - [tests/test_owner_capture_1025.py](../../../../../tests/test_owner_capture_1025.py) — direct import
 - [tests/test_p0_projection_cutover.py](../../../../../tests/test_p0_projection_cutover.py) — direct import
 - [tests/test_p2_leakage_suite.py](../../../../../tests/test_p2_leakage_suite.py) — direct import

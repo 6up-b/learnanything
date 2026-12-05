@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/put_off.py](../../../../../../src/learnloop/daily_plan/put_off.py) |
-| Source lines | 57 |
+| Source lines | 52 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `deferrals(env: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 19) — The items put off with "Not right now" and still in their backoff, with when (none below the tag), less any that is a cold check due now: that one is a measurement taken cold now, which the deferral would refuse, so the plan keeps it.
-- `reason(item: Any, deferred: Mapping[str, str]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 47) — :data:`PUT_OFF` for a planned item the learner put off, else None.
+- `reason(item: Any, deferred: Mapping[str, str]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 42) — :data:`PUT_OFF` for a planned item the learner put off, else None.
 
 ### Module constants
 
@@ -85,7 +85,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
-- [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `session_frozen_self_grade`; calls `session_frozen_self_grade`
+- [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `serving_draft`; calls `serving_draft`
 - [[Reference/Modules/learnloop/daily_plan/records|learnloop.daily_plan.records]] — imports `ORIGIN_LEARNER_PICK`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `learner_deferrals`; calls `learner_deferrals`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `cold_check_due_now`; calls `cold_check_due_now`
@@ -110,6 +110,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_drafts_own_key_display`
+- [tests/test_serving_draft_exemption.py](../../../../../../tests/test_serving_draft_exemption.py) — direct import
+  - `test_a_serving_batch_reads_the_sessions_draft_once_however_many_items`
+  - `test_an_unreadable_checkpoint_exempts_nothing_and_the_ledger_is_read_as_usual`
 
 ## Modification guidance
 

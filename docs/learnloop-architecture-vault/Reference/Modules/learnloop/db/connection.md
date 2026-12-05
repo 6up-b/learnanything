@@ -965,6 +965,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_222_on_the_durability_lane`
 - [tests/test_selected_forecast.py](../../../../../../tests/test_selected_forecast.py) — direct import
   - `test_a_grade_saves_no_item_revision_and_an_answer_on_its_contract_is_still_forecast`
+- [tests/test_serving_draft_exemption.py](../../../../../../tests/test_serving_draft_exemption.py) — direct import
 - [tests/test_shadow_rebuild.py](../../../../../../tests/test_shadow_rebuild.py) — direct import
 - [tests/test_sidecar_close_cancels_jobs.py](../../../../../../tests/test_sidecar_close_cancels_jobs.py) — direct import
   - `test_shutting_down_the_gaps_slot_inside_a_request_sends_no_further_request`

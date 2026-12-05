@@ -112,6 +112,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/handlers/source_service|learnloop_sidecar.handlers.source_service]] — imports `offer_shown`; statically calls `offer_shown`
 - [[Reference/Modules/learnloop_sidecar/handlers/tutor_qa|learnloop_sidecar.handlers.tutor_qa]] — imports `record_tutor_citations`; statically calls `record_tutor_citations`
 
+### Repository tooling consumers
+
+- [scripts/rebuild_against_base.py](../../../../../../scripts/rebuild_against_base.py); calls `record_need_served`
+
 ## Dependencies
 
 ### LearnLoop dependencies
@@ -148,6 +152,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — direct import
+- [tests/own_disclosure_helpers.py](../../../../../../tests/own_disclosure_helpers.py) — direct import
 - [tests/test_coldness_receipt.py](../../../../../../tests/test_coldness_receipt.py) — direct import
   - `test_recent_retrieval_resets_the_cold_delay_anchor`
 - [tests/test_intervention_outcomes_replayer.py](../../../../../../tests/test_intervention_outcomes_replayer.py) — direct import

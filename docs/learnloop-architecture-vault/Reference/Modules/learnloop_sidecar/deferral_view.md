@@ -50,24 +50,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py) |
-| Source lines | 117 |
+| Source lines | 118 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime, submission_id: str | None=None, learner_answer_md: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 27) — The measurement with a deadline ``practice_item_id`` is at ``now``, read from the vault's state, or None.
-- `deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None=None, disclosure: Mapping[str, Any] | None=None, submission_id: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 78) — Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate over the vault's state.
-- `deferral_view(vault: Any, repository: Any, practice_item_id: str, *, disclosure: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 105) — What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``), ``lets_go`` (the deferral passes the question: the plan skips…
+- `deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime, submission_id: str | None=None, learner_answer_md: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 26) — The measurement with a deadline ``practice_item_id`` is at ``now``, read from the vault's state, or None.
+- `deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None=None, draft: ServingDraft | None=None, submission_id: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 77) — Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate over the vault's state.
+- `deferral_view(vault: Any, repository: Any, practice_item_id: str, *, draft: ServingDraft | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 106) — What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``), ``lets_go`` (the deferral passes the question: the plan skips…
 
 ### Module constants
 
-- `COLD_FOLLOWUP` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 20)
-- `CHECK_ONCE` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 21)
-- `RANDOMIZED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 22)
-- `EXAM_ITEM` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 23)
-- `DELAYED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 24)
+- `COLD_FOLLOWUP` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 19)
+- `CHECK_ONCE` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 20)
+- `RANDOMIZED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 21)
+- `EXAM_ITEM` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 22)
+- `DELAYED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 23)
 
 ## Internal implementation anchors
 
@@ -86,7 +86,6 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
-- [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `frozen_self_grade`; calls `frozen_self_grade`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `FrozenClock`, `SystemClock`; calls `FrozenClock`, `SystemClock`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `HELD_CHECK`, `held_item`, `held_out_items`, `held_out_selection_active`; calls `held_item`, `held_out_items`, `held_out_selection_active`
 - [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `NOT_DEFERRABLE`, `deferral_refusal`; calls `deferral_refusal`
@@ -94,11 +93,11 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `is_generated_probe`; calls `is_generated_probe`
 - [[Reference/Modules/learnloop/intent/checks|learnloop.intent.checks]] — imports `served_check`; calls `served_check`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `cold_check_due_now`; calls `cold_check_due_now`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `ServingDraft`, `cold_check_due_now`, `draft_on`; calls `cold_check_due_now`, `draft_on`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `datetime`, `typing`
+- Standard library: `__future__`, `contextlib`, `datetime`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

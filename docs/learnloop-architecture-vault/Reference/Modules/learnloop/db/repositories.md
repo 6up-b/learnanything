@@ -704,6 +704,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_fixtures.py](../../../../../../tests/notes_fixtures.py) — direct import
+- [tests/own_disclosure_helpers.py](../../../../../../tests/own_disclosure_helpers.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/part_read_helpers.py](../../../../../../tests/part_read_helpers.py) — direct import
@@ -2447,6 +2448,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_tui_open_serves_a_cold_check_submit_would_prime_as_practice`
 - [tests/test_serve_tie_breaks.py](../../../../../../tests/test_serve_tie_breaks.py) — direct import
   - `test_a_delayed_picks_tie_is_one_answer_in_any_candidate_order_and_replays_from_its_receipt`
+- [tests/test_serving_draft_exemption.py](../../../../../../tests/test_serving_draft_exemption.py) — direct import
+  - `test_a_serving_batch_reads_the_sessions_draft_once_however_many_items`
 - [tests/test_session_attempt_attribution.py](../../../../../../tests/test_session_attempt_attribution.py) — direct import
   - `test_overlapping_sessions_attribute_attempts_by_session_id`
   - `test_time_window_fallback_applies_only_to_legacy_null_session_rows`

@@ -387,6 +387,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/km3_projections_helpers.py](../../../../../../tests/km3_projections_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
 - [tests/lesson_weight_fit_helpers.py](../../../../../../tests/lesson_weight_fit_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/pfc_unassessed_readers_helpers.py](../../../../../../tests/pfc_unassessed_readers_helpers.py) — direct import
 - [tests/probe_block_end_helpers.py](../../../../../../tests/probe_block_end_helpers.py) — direct import

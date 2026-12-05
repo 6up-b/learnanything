@@ -113,6 +113,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `is_companion_file_name`, `is_database_file_name`
 - [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `is_companion_file_name`, `is_database_file_name`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `copy_tree_with_databases`
+- [scripts/rebuild_against_base.py](../../../../../../scripts/rebuild_against_base.py); calls `copy_tree_with_databases`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `copy_tree_with_databases`
 - [scripts/s0_landing.py](../../../../../../scripts/s0_landing.py); calls `copy_tree_with_databases`
 - [scripts/sanitize_migration_head_fixture.py](../../../../../../scripts/sanitize_migration_head_fixture.py); calls `copy_tree_with_databases`

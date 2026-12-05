@@ -330,6 +330,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/normalize_helpers.py](../../../../../../tests/normalize_helpers.py) — direct import
 - [tests/notes_linked_helpers.py](../../../../../../tests/notes_linked_helpers.py) — direct import
+- [tests/own_disclosure_helpers.py](../../../../../../tests/own_disclosure_helpers.py) — direct import
 - [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../../tests/passage_cue_fakes.py) — direct import
 - [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — direct import

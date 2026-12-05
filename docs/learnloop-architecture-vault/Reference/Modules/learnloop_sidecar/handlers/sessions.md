@@ -128,7 +128,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `draft_earlier_opened`, `draft_first_hint_progress`, `draft_hint_seen`, `draft_page_seen`, `draft_self_grade_disclosure`; statically calls `draft_earlier_opened`, `draft_first_hint_progress`, `draft_hint_seen`, `draft_page_seen`, `draft_self_grade_disclosure`
 - [[Reference/Modules/learnloop_sidecar/handlers/__init__|learnloop_sidecar.handlers]] — imports `module`
-- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `clear_checkpoint`, `draft_self_grade_disclosure`, `require_owned_session`; statically calls `clear_checkpoint`, `draft_self_grade_disclosure`, `require_owned_session`
+- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `clear_checkpoint`, `require_owned_session`; statically calls `clear_checkpoint`, `require_owned_session`
 - [[Reference/Modules/learnloop_sidecar/handlers/daily_plan|learnloop_sidecar.handlers.daily_plan]] — imports `refuse_moved_session`; statically calls `refuse_moved_session`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `require_owned_session`; statically calls `require_owned_session`
 - [[Reference/Modules/learnloop_sidecar/handlers/hints|learnloop_sidecar.handlers.hints]] — imports `require_owned_session`; statically calls `require_owned_session`
@@ -180,8 +180,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_gate_records_survive_replay.py](../../../../../../tests/test_gate_records_survive_replay.py) — direct import
   - `test_what_history_shows_reads_the_same_after_a_rebuild`
-- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
-  - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`
 - [tests/test_session_ownership.py](../../../../../../tests/test_session_ownership.py) — direct import
   - `test_a_skip_never_clears_the_draft_of_a_device_that_adopted_while_the_queue_was_built`
   - `test_a_skip_refuses_a_session_that_moved_and_came_back_while_the_queue_was_built`
