@@ -34,7 +34,7 @@ PREDECESSOR = COLD_RETRY_RESCHEDULE_ALGORITHM_VERSION
 def test_mvp039_is_one_constant_after_mvp038_and_the_latest():
     # Curriculum C1's mvp-0.40 follows it as the latest (and keeps it).
     assert SUCCESSOR_CHAIN[-45:-43] == (PREDECESSOR, TAG) == ("mvp-0.38", "mvp-0.39")
-    assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.82"
+    assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.83"
 
 
 def test_planning_and_revaluation_run(tmp_path):

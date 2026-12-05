@@ -420,7 +420,7 @@ def test_todays_plan_is_byte_identical_with_a_suggestion_drawn(tmp_path, shown):
 
 def test_the_successor_is_the_latest_link_after_followups_nov2():
     assert SUCCESSOR_CHAIN[-42:-39] == (TEACHER_ALGORITHM_VERSION, PREDECESSOR_TAG, LESSON_SUGGESTIONS_ALGORITHM_VERSION) == ("mvp-0.41", "mvp-0.42", "mvp-0.43")
-    assert LATEST_ALGORITHM_VERSION == "mvp-0.82"
+    assert LATEST_ALGORITHM_VERSION == "mvp-0.83"
 
 
 def test_the_ceiling_binds_and_is_logged(tmp_path, shown):

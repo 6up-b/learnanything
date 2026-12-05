@@ -52622,7 +52622,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "hypotheses_json": [
 {
@@ -52809,7 +52809,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -52946,7 +52946,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -53014,7 +53014,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 2,
 "chosen_practice_item_id": "pi_svd_define_001",
 "chosen_ref": "pi_svd_define_001",
@@ -53040,7 +53040,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.006235196303868613
 },
 "current_action": "reveal_reconstruct_then_next_day_review",
@@ -53264,7 +53264,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -53341,7 +53341,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "att_held_probe",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -53372,7 +53372,7 @@
 "target_facets": [],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -53562,7 +53562,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "att_held_probe",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -53575,7 +53575,7 @@
 "target_facets": [],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -53758,7 +53758,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "att_held_probe",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -53785,7 +53785,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "att_held_probe",
 "bayesian_surprise": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -53965,7 +53965,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:49>",
 "versions_json": {
-"algorithm_version": "mvp-0.82"
+"algorithm_version": "mvp-0.83"
 }
 },
 {
@@ -53995,7 +53995,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:51>",
 "versions_json": {
-"algorithm_version": "mvp-0.82"
+"algorithm_version": "mvp-0.83"
 }
 }
 ]
@@ -54003,7 +54003,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -54036,11 +54036,11 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "0000000000ZEYJEPDEN04TEESR",
 "inputs_as_of": "2026-05-19T12:00:00Z",
-"inputs_hash": "655dcbc8429718e4468aa3228c78b6eb23f4502bc6ea7353c893459cf23a33da",
+"inputs_hash": "a6548ec2c001dd8b34947856a52866aa08eb3cbab1148e9c764635febb7e4d82",
 "inputs_json": {
 "events_fingerprint": "3418f9dd3d88c95ad4688f8b96049ec4b946130b21cbcc8d26f4815bfb1e5505",
 "features": {},
@@ -54050,7 +54050,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "warmth": 0.0
 },
 "item_content_hash": "45a66c0609ac37c22fd4a156dd53c5bc88967ae2dcd072944c29856e6846ae5c",
@@ -54062,7 +54062,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -54078,7 +54078,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -54139,7 +54139,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"ad_state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "attempt_id": "att_held_probe",
 "item_revision": "45a66c0609ac37c22fd4a156dd53c5bc88967ae2dcd072944c29856e6846ae5c",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -54151,10 +54151,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080"
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -54171,7 +54171,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-19T12:00:00Z",
@@ -54267,7 +54267,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 0,
 "last_evidence_at": null,
 "learning_object_id": "lo_svd_definition",
@@ -54502,7 +54502,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -54659,7 +54659,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 6358791685219428400,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -54904,7 +54904,7 @@
 {
 "after": {
 "active_state_segment_id": "<id:54>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": "2026-05-19T12:00:00Z",
@@ -54932,7 +54932,7 @@
 },
 "before": {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -54990,7 +54990,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -55282,7 +55282,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -55315,7 +55315,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -55660,7 +55660,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -55677,7 +55677,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -55718,7 +55718,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -55862,7 +55862,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -55877,7 +55877,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -56222,7 +56222,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -56239,7 +56239,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -56280,7 +56280,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -56413,7 +56413,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -56440,7 +56440,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "bayesian_surprise": 0.16786304071213087,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56628,7 +56628,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:22>",
 "versions_json": {
-"algorithm_version": "mvp-0.82"
+"algorithm_version": "mvp-0.83"
 }
 }
 ]
@@ -56636,7 +56636,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -56818,7 +56818,7 @@
 "facet_capability_evidence": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56840,7 +56840,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56858,7 +56858,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56880,7 +56880,7 @@
 "facet_uncertainty": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.6371968150212202,\"facet_solid:recall\":0.02296488363412909,\"misconception:conceptual_slip\":0.33983830134465076}",
@@ -56898,7 +56898,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -56931,11 +56931,11 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "<id:26>",
 "inputs_as_of": "2026-05-19T12:00:00Z",
-"inputs_hash": "655dcbc8429718e4468aa3228c78b6eb23f4502bc6ea7353c893459cf23a33da",
+"inputs_hash": "a6548ec2c001dd8b34947856a52866aa08eb3cbab1148e9c764635febb7e4d82",
 "inputs_json": {
 "events_fingerprint": "3418f9dd3d88c95ad4688f8b96049ec4b946130b21cbcc8d26f4815bfb1e5505",
 "features": {},
@@ -56945,7 +56945,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "warmth": 0.0
 },
 "item_content_hash": "45a66c0609ac37c22fd4a156dd53c5bc88967ae2dcd072944c29856e6846ae5c",
@@ -56957,7 +56957,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -56973,7 +56973,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -57034,7 +57034,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"ad_state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "attempt_id": "<id:1>",
 "item_revision": "45a66c0609ac37c22fd4a156dd53c5bc88967ae2dcd072944c29856e6846ae5c",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -57046,10 +57046,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080"
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -57066,7 +57066,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-19T12:00:00Z",
@@ -58295,7 +58295,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "hypotheses_json": [
 {
@@ -58347,7 +58347,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -58617,7 +58617,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -58646,7 +58646,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:72>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -58891,7 +58891,7 @@
 "decision_context_hash": "<id:75>",
 "ensemble_seed": 10291451180961944343,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.006235196303868613
 },
 "expected_seconds": 45.0,
@@ -59020,7 +59020,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 0,
 "chosen_practice_item_id": "pi_svd_define_001",
 "chosen_ref": "pi_svd_define_001",
@@ -59046,7 +59046,7 @@
 "decision_context_hash": "<id:75>",
 "ensemble_seed": 10291451180961944343,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.006235196303868613
 },
 "current_action": "reveal_reconstruct_then_next_day_review",
@@ -59270,7 +59270,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -59562,7 +59562,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:80>",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -59595,7 +59595,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -59940,7 +59940,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -59957,7 +59957,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -59998,7 +59998,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -60142,7 +60142,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:80>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -60157,7 +60157,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -60502,7 +60502,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -60519,7 +60519,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -60560,7 +60560,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -60693,7 +60693,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:80>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -60720,7 +60720,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:80>",
 "bayesian_surprise": 0.04402591081876828,
 "created_at": "2026-05-19T12:00:00Z",
@@ -60909,7 +60909,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:100>",
 "versions_json": {
-"algorithm_version": "mvp-0.82"
+"algorithm_version": "mvp-0.83"
 }
 }
 ]
@@ -60917,7 +60917,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -61100,7 +61100,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61119,7 +61119,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61142,7 +61142,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61163,7 +61163,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61181,7 +61181,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61205,7 +61205,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.6997877531653776,\"facet_solid:recall\":0.0016361388173947256,\"misconception:conceptual_slip\":0.2985761080172278}",
@@ -61219,7 +61219,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.6371968150212202,\"facet_solid:recall\":0.02296488363412909,\"misconception:conceptual_slip\":0.33983830134465076}",
@@ -61238,7 +61238,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -61271,7 +61271,7 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "<id:104>",
 "inputs_as_of": "2026-05-19T12:00:00Z",
@@ -61285,7 +61285,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "1c5b03f470af148c92ff0f2d50c5f4576cbeaefadd94916d860172bf3b0ec2ff",
+"state_hash": "e664a9f2e91c2eecaf4f5cf15eaab693cec1c328930998369f8caa75cad8b212",
 "warmth": 0.0
 },
 "item_content_hash": "235a97202a0d142836cab385c82b3e8c701c98abb0e59a2f575425c63f23d736",
@@ -61297,7 +61297,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -61313,7 +61313,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -61374,7 +61374,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "1c5b03f470af148c92ff0f2d50c5f4576cbeaefadd94916d860172bf3b0ec2ff",
+"ad_state_hash": "e664a9f2e91c2eecaf4f5cf15eaab693cec1c328930998369f8caa75cad8b212",
 "attempt_id": "<id:80>",
 "item_revision": "235a97202a0d142836cab385c82b3e8c701c98abb0e59a2f575425c63f23d736",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -61386,10 +61386,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "1c5b03f470af148c92ff0f2d50c5f4576cbeaefadd94916d860172bf3b0ec2ff"
+"state_hash": "e664a9f2e91c2eecaf4f5cf15eaab693cec1c328930998369f8caa75cad8b212"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -61406,7 +61406,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-19T12:00:00Z",
@@ -61536,7 +61536,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 2,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -61545,7 +61545,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -61559,7 +61559,7 @@
 "learning_outcome_labels": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "elapsed_seconds": 0,
 "id": "lol_<id:109>",
@@ -61732,7 +61732,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -62000,7 +62000,7 @@
 "decision_context_hash": "<id:116>",
 "ensemble_seed": 13015070154694844922,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.005368485993926981
 },
 "expected_seconds": 45.0,
@@ -62116,7 +62116,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 0,
 "chosen_practice_item_id": "pi_svd_define_002",
 "chosen_ref": "pi_svd_define_002",
@@ -62142,7 +62142,7 @@
 "decision_context_hash": "<id:116>",
 "ensemble_seed": 13015070154694844922,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.005368485993926981
 },
 "current_action": "source_grounded_explanation_or_example_study",
@@ -62367,7 +62367,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:80>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -62382,7 +62382,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -62856,7 +62856,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -62873,7 +62873,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -62914,7 +62914,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -63025,7 +63025,7 @@
 }
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:80>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -63040,7 +63040,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -63385,7 +63385,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -63402,7 +63402,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -63443,7 +63443,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -63720,7 +63720,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -64074,7 +64074,7 @@
 {
 "after": {
 "active_state_segment_id": "<id:129>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": "2026-05-19T12:00:00Z",
@@ -64123,7 +64123,7 @@
 },
 "before": {
 "active_state_segment_id": "<id:72>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -64267,7 +64267,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -64610,7 +64610,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "basis": "applied",
 "recorded_at": "2026-05-01T19:00:00Z",
@@ -64644,7 +64644,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -64740,7 +64740,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -64757,7 +64757,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -64774,7 +64774,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -64791,7 +64791,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -64847,7 +64847,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -64864,7 +64864,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -65008,7 +65008,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "created_at": "2026-05-01T19:00:00Z",
 "payload_json": {
@@ -65024,7 +65024,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -65568,7 +65568,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -65585,7 +65585,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -65602,7 +65602,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -65619,7 +65619,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -65675,7 +65675,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -65692,7 +65692,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -66041,7 +66041,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -66069,7 +66069,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:1>",
 "bayesian_surprise": 0.24385147324572043,
 "created_at": "2026-05-01T19:00:00Z",
@@ -66843,7 +66843,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:25>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "grading_prompt_version": "grading_prompt_v2_1_blind_reference_policy+own-route-v2",
 "output_schema_version": "blind_grading_proposal_v1"
 }
@@ -66889,7 +66889,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:28>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "forecast_version": "voi_stop_forecast_v1"
 }
 },
@@ -67094,7 +67094,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -67288,7 +67288,7 @@
 "semantic_hash": "<id:47>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -67403,7 +67403,7 @@
 "semantic_hash": "<id:50>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_epoch_binding_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -67571,7 +67571,7 @@
 "semantic_hash": "<id:57>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "diagnosis_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -68319,7 +68319,7 @@
 "semantic_hash": "<id:69>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -68780,7 +68780,7 @@
 "semantic_hash": "<id:72>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -69315,7 +69315,7 @@
 "semantic_hash": "<id:74>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -70008,7 +70008,7 @@
 "facet_capability_evidence": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70026,7 +70026,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70048,7 +70048,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70066,7 +70066,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70084,7 +70084,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70102,7 +70102,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70124,7 +70124,7 @@
 "facet_uncertainty": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9662474787535855,\"facet_solid:compute\":0.03375252124641456}",
@@ -70138,7 +70138,7 @@
 "updated_at": "2026-05-01T19:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9265358337817956,\"facet_solid:recall\":0.03339280282645655,\"misconception:conceptual_schema_error\":0.04007136339174785}",
@@ -70156,7 +70156,7 @@
 "followup_value_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "created_at": "2026-05-01T19:00:00Z",
 "decision_json": {
@@ -70408,7 +70408,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-01T19:00:00Z",
@@ -70441,11 +70441,11 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "<id:83>",
 "inputs_as_of": "2026-05-01T19:00:00Z",
-"inputs_hash": "152595bd1549b82873ec0e5bf3f80121a1dc06780f76a3c928f5159aec9374f4",
+"inputs_hash": "3b3f76878d480b3a488b5365720da407f6af85a2f2b520fe2808642240cdcb40",
 "inputs_json": {
 "events_fingerprint": "8644e0d66695ff604fa54bfe933c02144958fefa6e56d1de32bb5ec734124c7e",
 "features": {},
@@ -70455,7 +70455,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "warmth": 0.0
 },
 "item_content_hash": "e342b7a4b92871663435171259a0785539383775c59ecdf7ac83d23205d9be3d",
@@ -70467,7 +70467,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -70483,7 +70483,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -70544,7 +70544,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"ad_state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "attempt_id": "<id:1>",
 "item_revision": "e342b7a4b92871663435171259a0785539383775c59ecdf7ac83d23205d9be3d",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -70556,10 +70556,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080"
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -70576,7 +70576,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-01T19:00:00Z",
@@ -70645,7 +70645,7 @@
 }
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "presented_attempt_on_facet",
 "censor_reason": null,
 "created_at": "2026-05-01T20:00:00Z",
@@ -72034,7 +72034,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-01T19:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -73322,7 +73322,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -73468,7 +73468,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_compute_002",
@@ -73952,7 +73952,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -74295,7 +74295,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:138>",
 "basis": "applied",
 "recorded_at": "2026-05-01T21:00:00Z",
@@ -74329,7 +74329,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -74428,7 +74428,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -74445,7 +74445,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "recall",
@@ -74462,7 +74462,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -74479,7 +74479,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "compute",
@@ -74535,7 +74535,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -74552,7 +74552,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -74696,7 +74696,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:138>",
 "created_at": "2026-05-01T21:00:00Z",
 "payload_json": {
@@ -74712,7 +74712,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -75259,7 +75259,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -75276,7 +75276,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "recall",
@@ -75293,7 +75293,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -75310,7 +75310,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "facet_id": "compute",
@@ -75366,7 +75366,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -75383,7 +75383,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -75734,7 +75734,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:138>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -75762,7 +75762,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:138>",
 "bayesian_surprise": 0.06292610386049846,
 "created_at": "2026-05-01T21:00:00Z",
@@ -76661,7 +76661,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:165>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "grading_prompt_version": "grading_prompt_v2_1_blind_reference_policy+own-route-v2",
 "output_schema_version": "blind_grading_proposal_v1"
 }
@@ -76707,7 +76707,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:168>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "forecast_version": "voi_stop_forecast_v1"
 }
 },
@@ -76951,7 +76951,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -77145,7 +77145,7 @@
 "semantic_hash": "<id:191>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -77260,7 +77260,7 @@
 "semantic_hash": "<id:194>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_epoch_binding_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -77428,7 +77428,7 @@
 "semantic_hash": "<id:201>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "diagnosis_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -78617,7 +78617,7 @@
 "semantic_hash": "<id:219>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -79404,7 +79404,7 @@
 "semantic_hash": "<id:222>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -80281,7 +80281,7 @@
 "semantic_hash": "<id:224>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -81158,7 +81158,7 @@
 "semantic_hash": "<id:226>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -81880,7 +81880,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81899,7 +81899,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81919,7 +81919,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81938,7 +81938,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -81961,7 +81961,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
@@ -81979,7 +81979,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T21:00:00Z",
@@ -82000,7 +82000,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -82018,7 +82018,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -82038,7 +82038,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -82056,7 +82056,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -82080,7 +82080,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9977390135595394,\"facet_solid:compute\":0.0022609864404605938}",
@@ -82094,7 +82094,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9662474787535855,\"facet_solid:compute\":0.03375252124641456}",
@@ -82110,7 +82110,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9948826121678422,\"facet_solid:recall\":0.002326085378253521,\"misconception:conceptual_schema_error\":0.0027913024539042244}",
@@ -82124,7 +82124,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9265358337817956,\"facet_solid:recall\":0.03339280282645655,\"misconception:conceptual_schema_error\":0.04007136339174785}",
@@ -82164,7 +82164,7 @@
 "followup_value_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "created_at": "2026-05-01T21:00:00Z",
 "decision_json": {
@@ -82416,7 +82416,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-01T21:00:00Z",
@@ -82449,7 +82449,7 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "<id:236>",
 "inputs_as_of": "2026-05-01T21:00:00Z",
@@ -82463,7 +82463,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "2fb29b108ba322028873424ddb8f49493bf94d36ea9d22741ccebedf95b1911d",
+"state_hash": "c0437cc5efdb6b6d8a8ea35134eeda4c7497fc8c898b10be26c515d374366953",
 "warmth": 0.71653131
 },
 "item_content_hash": "2ae346d21b093df22804544b93ff82fcfd2ec0a42f89c9918fe37b89208070dc",
@@ -82475,7 +82475,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -82491,7 +82491,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -82552,7 +82552,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "2fb29b108ba322028873424ddb8f49493bf94d36ea9d22741ccebedf95b1911d",
+"ad_state_hash": "c0437cc5efdb6b6d8a8ea35134eeda4c7497fc8c898b10be26c515d374366953",
 "attempt_id": "<id:138>",
 "item_revision": "2ae346d21b093df22804544b93ff82fcfd2ec0a42f89c9918fe37b89208070dc",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -82564,10 +82564,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "2fb29b108ba322028873424ddb8f49493bf94d36ea9d22741ccebedf95b1911d"
+"state_hash": "c0437cc5efdb6b6d8a8ea35134eeda4c7497fc8c898b10be26c515d374366953"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -82584,7 +82584,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-01T21:00:00Z",
@@ -82653,7 +82653,7 @@
 }
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "presented_attempt_on_facet",
 "censor_reason": null,
 "created_at": "2026-05-01T22:00:00Z",
@@ -83145,7 +83145,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T22:00:00Z",
 "hypotheses_json": [
 {
@@ -83291,7 +83291,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 2,
 "last_evidence_at": "2026-05-01T21:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -83300,7 +83300,7 @@
 "updated_at": "2026-05-01T21:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-01T19:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -83314,7 +83314,7 @@
 "learning_outcome_labels": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T21:00:00Z",
 "elapsed_seconds": 7200,
 "id": "lol_<id:252>",
@@ -84696,7 +84696,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -84725,7 +84725,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:266>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -85453,7 +85453,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_compute_001",
@@ -85937,7 +85937,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -86022,7 +86022,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:276>",
 "basis": "applied",
 "recorded_at": "2026-05-01T23:00:00Z",
@@ -86056,7 +86056,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.06,
 "causal_attribution": {
@@ -86155,7 +86155,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -86172,7 +86172,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -86189,7 +86189,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -86206,7 +86206,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -86262,7 +86262,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -86279,7 +86279,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -86427,7 +86427,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:276>",
 "created_at": "2026-05-01T23:00:00Z",
 "payload_json": {
@@ -86443,7 +86443,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.06,
 "causal_attribution": {
@@ -86990,7 +86990,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -87007,7 +87007,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
@@ -87024,7 +87024,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -87041,7 +87041,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
@@ -87097,7 +87097,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": {
@@ -87114,7 +87114,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -87466,7 +87466,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:276>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -87494,7 +87494,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:276>",
 "bayesian_surprise": 0.02315086510241615,
 "created_at": "2026-05-01T23:00:00Z",
@@ -88313,7 +88313,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:291>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "grading_prompt_version": "grading_prompt_v2_1_blind_reference_policy+own-route-v2",
 "output_schema_version": "blind_grading_proposal_v1"
 }
@@ -88359,7 +88359,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:294>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "forecast_version": "voi_stop_forecast_v1"
 }
 },
@@ -88600,7 +88600,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -88794,7 +88794,7 @@
 "semantic_hash": "<id:312>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -88909,7 +88909,7 @@
 "semantic_hash": "<id:315>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_epoch_binding_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -89077,7 +89077,7 @@
 "semantic_hash": "<id:322>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "diagnosis_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -90704,7 +90704,7 @@
 "semantic_hash": "<id:343>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -91772,7 +91772,7 @@
 "semantic_hash": "<id:346>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -92954,7 +92954,7 @@
 "semantic_hash": "<id:348>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "text_copy_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -94364,7 +94364,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94383,7 +94383,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "procedure_execution",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94404,7 +94404,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94423,7 +94423,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "retrieval",
 "certification_credit": 0.0,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94448,7 +94448,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94466,7 +94466,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94486,7 +94486,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94504,7 +94504,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "procedure_execution",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94524,7 +94524,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 3,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94542,7 +94542,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94562,7 +94562,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 2,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94580,7 +94580,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "retrieval",
 "consecutive_failures": 1,
 "created_at": "2026-05-01T19:00:00Z",
@@ -94604,7 +94604,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9998530125279327,\"facet_solid:compute\":0.00014698747206740433}",
@@ -94618,7 +94618,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "compute",
 "hypothesis_marginal": "{\"facet_absent:compute\":0.9977390135595394,\"facet_solid:compute\":0.0022609864404605938}",
@@ -94634,7 +94634,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9996664240319592,\"facet_solid:recall\":0.00015162544001858617,\"misconception:conceptual_schema_error\":0.00018195052802230332}",
@@ -94648,7 +94648,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T19:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9948826121678422,\"facet_solid:recall\":0.002326085378253521,\"misconception:conceptual_schema_error\":0.0027913024539042244}",
@@ -94667,7 +94667,7 @@
 "followup_value_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "created_at": "2026-05-01T23:00:00Z",
 "decision_json": {
@@ -94956,7 +94956,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-01T23:00:00Z",
@@ -94989,7 +94989,7 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "<id:357>",
 "inputs_as_of": "2026-05-01T23:00:00Z",
@@ -95003,7 +95003,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "685549c62376c434c0377878655718dfcb2460829747bdba3cadc325af2a46be",
+"state_hash": "f9cb0fb8bfb4c1839b3f52911059c6d20aff4a27011f4684c40dd593c4b81e1d",
 "warmth": 0.71653131
 },
 "item_content_hash": "e342b7a4b92871663435171259a0785539383775c59ecdf7ac83d23205d9be3d",
@@ -95015,7 +95015,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -95031,7 +95031,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -95092,7 +95092,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "685549c62376c434c0377878655718dfcb2460829747bdba3cadc325af2a46be",
+"ad_state_hash": "f9cb0fb8bfb4c1839b3f52911059c6d20aff4a27011f4684c40dd593c4b81e1d",
 "attempt_id": "<id:276>",
 "item_revision": "e342b7a4b92871663435171259a0785539383775c59ecdf7ac83d23205d9be3d",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -95104,10 +95104,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "685549c62376c434c0377878655718dfcb2460829747bdba3cadc325af2a46be"
+"state_hash": "f9cb0fb8bfb4c1839b3f52911059c6d20aff4a27011f4684c40dd593c4b81e1d"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -95124,7 +95124,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-01T23:00:00Z",
@@ -95193,7 +95193,7 @@
 }
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "presented_attempt_on_facet",
 "censor_reason": null,
 "created_at": "2026-05-02T00:00:00Z",
@@ -95704,7 +95704,7 @@
 "learner_state_beliefs": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "belief_key": "lo_svd_compute",
 "evidence_count": 0,
 "id": "<id:372>",
@@ -95743,7 +95743,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 3,
 "last_evidence_at": "2026-05-01T23:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -95752,7 +95752,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 2,
 "last_evidence_at": "2026-05-01T21:00:00Z",
 "learning_object_id": "lo_svd_compute",
@@ -95766,7 +95766,7 @@
 "learning_outcome_labels": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T23:00:00Z",
 "elapsed_seconds": 7200,
 "id": "lol_<id:373>",
@@ -95825,7 +95825,7 @@
 "source_attempt_id": "<id:138>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-01T23:00:00Z",
 "elapsed_seconds": 14400,
 "id": "lol_<id:374>",
@@ -97259,7 +97259,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.06,
 "evidence_count": 2,
 "last_flagged_at": null,
@@ -97270,7 +97270,7 @@
 "updated_at": "2026-05-01T23:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -97458,7 +97458,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_compute_002",
@@ -99127,7 +99127,7 @@
 "hypothesis_sets": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "hypotheses_json": [
 {
@@ -99314,7 +99314,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -99451,7 +99451,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "expected_seconds": 45.0,
@@ -99519,7 +99519,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 2,
 "chosen_practice_item_id": "pi_svd_define_001",
 "chosen_ref": "pi_svd_define_001",
@@ -99545,7 +99545,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "current_action": "reveal_reconstruct_then_next_day_review",
@@ -99769,7 +99769,7 @@
 "ability_transition_events": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -100061,7 +100061,7 @@
 "attempt_application_order": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "basis": "applied",
 "recorded_at": "2026-05-19T12:00:00Z",
@@ -100094,7 +100094,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -100179,7 +100179,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -100196,7 +100196,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -100235,7 +100235,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -100435,7 +100435,7 @@
 "attempt_debug_payloads": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -100450,7 +100450,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -100703,7 +100703,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -100720,7 +100720,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -100759,7 +100759,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -100874,7 +100874,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "epoch_key": "revision:0",
 "grading_revision": 0,
@@ -100901,7 +100901,7 @@
 "attempt_surprise": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "bayesian_surprise": 0.08675369684587997,
 "created_at": "2026-05-19T12:00:00Z",
@@ -101030,7 +101030,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:62>",
 "versions_json": {
-"algorithm_version": "mvp-0.82"
+"algorithm_version": "mvp-0.83"
 }
 }
 ]
@@ -101038,7 +101038,7 @@
 "facet_capability_evidence": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -101060,7 +101060,7 @@
 "facet_recall_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -101078,7 +101078,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -101100,7 +101100,7 @@
 "facet_uncertainty": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9662474787535855,\"facet_solid:recall\":0.03375252124641456}",
@@ -101118,7 +101118,7 @@
 "forecast_receipts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "binding_kind": "graded_attempt",
 "censor_reason": null,
 "created_at": "2026-05-19T12:00:00Z",
@@ -101151,11 +101151,11 @@
 }
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "hypothesis_ref": null,
 "id": "<id:63>",
 "inputs_as_of": "2026-05-19T12:00:00Z",
-"inputs_hash": "655dcbc8429718e4468aa3228c78b6eb23f4502bc6ea7353c893459cf23a33da",
+"inputs_hash": "a6548ec2c001dd8b34947856a52866aa08eb3cbab1148e9c764635febb7e4d82",
 "inputs_json": {
 "events_fingerprint": "3418f9dd3d88c95ad4688f8b96049ec4b946130b21cbcc8d26f4815bfb1e5505",
 "features": {},
@@ -101165,7 +101165,7 @@
 "signals": {
 "z_origin": 1.0
 },
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "warmth": 0.0
 },
 "item_content_hash": "45a66c0609ac37c22fd4a156dd53c5bc88967ae2dcd072944c29856e6846ae5c",
@@ -101177,7 +101177,7 @@
 "name": "priors",
 "provenance": "structural",
 "source": "code",
-"value": "ad_priors_v1"
+"value": "ad_priors_v2"
 }
 ],
 "plan_presentation_id": null,
@@ -101193,7 +101193,7 @@
 "feature_schema": "p1_launch@1",
 "forecaster": "ad-threshold-grade-v1",
 "hyper": "ad_hyper_v1",
-"priors": "ad_priors_v1",
+"priors": "ad_priors_v2",
 "receipt_shape_version": "forecast_receipt_v1",
 "snapshot": {
 "binding": {
@@ -101254,7 +101254,7 @@
 "status": "exact"
 },
 "source": {
-"ad_state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080",
+"ad_state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221",
 "attempt_id": "<id:45>",
 "item_revision": "45a66c0609ac37c22fd4a156dd53c5bc88967ae2dcd072944c29856e6846ae5c",
 "protection_epoch": "8bc3a9ecfe5b0b45c6b12e36336eb35e4e9b9e4d343a585b969aa388fb874d56",
@@ -101266,10 +101266,10 @@
 "fitted_artifact": {
 "kind": "ad_state",
 "replay_version": "ad_replay_v1",
-"state_hash": "4c60e4e155f9f0f0ea08c1d2d59c0bfd82c7bfde040b97c94ab2b79954186080"
+"state_hash": "ae9552b2077421d7158449175d2a4b7a6697ba02a69cc9a621553f097a36f221"
 },
 "forecaster": "ad_threshold@grade",
-"forecaster_version": "ad-threshold-grade-v1:ad_priors_v1:ad_hyper_v1",
+"forecaster_version": "ad-threshold-grade-v1:ad_priors_v2:ad_hyper_v1",
 "likelihood": {
 "constants": {
 "A": 1.0,
@@ -101286,7 +101286,7 @@
 "prior": {
 "hyper": "ad_hyper_v1",
 "source": "code",
-"version": "ad_priors_v1"
+"version": "ad_priors_v2"
 },
 "training_cutoff": {
 "as_of": "2026-05-19T12:00:00Z",
@@ -101428,7 +101428,7 @@
 "learning_object_mastery": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -101564,7 +101564,7 @@
 "practice_item_quality_state": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -101594,7 +101594,7 @@
 {
 "after": {
 "active_state_segment_id": "<id:71>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": "2026-05-19T12:00:00Z",
@@ -101963,7 +101963,7 @@
 },
 "before": {
 "active_state_segment_id": "<id:40>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -102210,7 +102210,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "expected_seconds": 45.0,
@@ -102367,7 +102367,7 @@
 "decision_context_hash": "<id:42>",
 "ensemble_seed": 956345665159614487,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 0.0056163228773497475
 },
 "expected_seconds": 45.0,
@@ -102490,7 +102490,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 1,
 "chosen_practice_item_id": null,
 "chosen_ref": "pi_svd_define_002",
@@ -103138,7 +103138,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -103155,7 +103155,7 @@
 "transition_type": "expected_skill_gain"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "applied_to_belief_counts": 0,
 "applied_to_facet_recall": 0,
 "applied_to_mastery": 0,
@@ -103219,7 +103219,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -103234,7 +103234,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -103487,7 +103487,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -103504,7 +103504,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -103602,7 +103602,7 @@
 }
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "created_at": "2026-05-19T12:00:00Z",
 "payload_json": {
@@ -103617,7 +103617,7 @@
 ],
 "transition_type": "expected_skill_gain"
 },
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "auto_primed_reveal_total": null,
 "bad_item_suspicion": 0.0,
 "causal_attribution": {
@@ -103870,7 +103870,7 @@
 },
 "facet_recall_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -103887,7 +103887,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
@@ -103926,7 +103926,7 @@
 },
 "facet_uncertainty_updates": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": {
@@ -104024,7 +104024,7 @@
 "attempt_grade_curves": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "epoch_key": "revision:1",
 "grading_revision": 1,
@@ -104038,7 +104038,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "bayesian_surprise": 0.13450034357564278,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104076,7 +104076,7 @@
 "triggered_actions_json": []
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "bayesian_surprise": 0.08675369684587997,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104291,7 +104291,7 @@
 "subject_kind": "attempt",
 "trace_id": "<id:88>",
 "versions_json": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "grading_prompt_version": "mvp-2.1-blind-reference-policy+own-route-v2",
 "output_schema_version": null
 }
@@ -104301,7 +104301,7 @@
 "diagnosis_input_captures": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -104495,7 +104495,7 @@
 "semantic_hash": "<id:94>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "transport_capture_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -104610,7 +104610,7 @@
 "semantic_hash": "<id:97>"
 },
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "basis": "captured_at_context_build",
 "builder_version": "grading_epoch_binding_v1",
 "capture_version": "diagnosis_input_capture_v1",
@@ -104782,7 +104782,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104800,7 +104800,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability": "schema_interpretation",
 "certification_credit": 0.0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104824,7 +104824,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104842,7 +104842,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104862,7 +104862,7 @@
 },
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 0,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104880,7 +104880,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "capability_key": "schema_interpretation",
 "consecutive_failures": 1,
 "created_at": "2026-05-19T12:00:00Z",
@@ -104903,7 +104903,7 @@
 "facet_uncertainty": {
 "removed": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "created_at": "2026-05-19T12:00:00Z",
 "facet_id": "recall",
 "hypothesis_marginal": "{\"facet_absent:recall\":0.9662474787535855,\"facet_solid:recall\":0.03375252124641456}",
@@ -105051,7 +105051,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -105060,7 +105060,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "evidence_count": 1,
 "last_evidence_at": "2026-05-19T12:00:00Z",
 "learning_object_id": "lo_svd_definition",
@@ -105139,7 +105139,7 @@
 "request_hash": "<id:109>",
 "result": {
 "captured": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "attempt_id": "<id:45>",
 "capture_id": "<id:95>",
 "request": "learnloop blind grading proposal\nprompt_version: mvp-2.1-blind-reference-policy+own-route-v2\n\nReturn only JSON that matches the provided output schema. Do not include Markdown fences or explanatory prose.\n\n{\"task\": \"Grade the learner answer against the prompt, expected answer, and rubric. Return a LearnLoop BlindGradingProposal as schema-valid JSON only. You are a LEARNER-BLIND grader: you see this item and this one answer, nothing about the learner's past work, and you measure only what this answer shows. Do not speculate about the learner's beliefs, history, or recurring patterns, and do not propose causes, misconceptions, or teaching plans; a separate diagnostician explains causes later, using your grade. Write `local_analysis_md` FIRST, before filling any structured field: what is right and what is wrong IN THIS ANSWER, located in the learner's own work. Next construct `repaired_traces`: the smallest edit of this answer that preserves the learner's valid prefix, each with a short id such as rt1. Only AFTER that checkable repair, fill the localization fields as descriptions of where the work diverges. Treat `verifier_observations` as typed instruments: verified/contradicted may localize a failure, while parse_failed/unsupported/assumption_missing confer NO support and must not attract the anchor merely because another part parsed. A first_divergence span quote must be copied VERBATIM from the learner answer — character-for-character, including whitespace and notation. Leave char_start/char_end null: offsets are recomputed server-side from the quote, so never count characters yourself. Locate the EARLIEST incorrect or unsupported claim, not merely the learner's later admission of uncertainty; do not preserve an earlier false count, equation, or premise in the repair prefix. Every named facet must also appear in local_analysis_md. A missing_required_step divergence must name a checkpoint_id from the item's trace contract. For each error_attribution's `error_type`, pick the id from `error_taxonomy.canonical_error_types` whose `use_when` fits the observed failure and whose `avoid_when` does not — use ONLY those ids for ordinary errors. Use existing rubric fatal error ids or vault-specific taxonomy ids only when they apply more precisely. Use the retrieval-failure taxonomy id only when the trace locally supports a failure to access previously learned, task-relevant knowledge; 'I don't know how' or an inability to continue does not by itself establish failed retrieval. For each failed rubric line or facet, add an error_attribution unless another attribution already covers the same failure, and set `repaired_trace_id` to the repaired trace that fixes it when there is one. Set the orthogonal axes independently. `resolution_status` says whether you LOCALIZED the failure: resolved (located on a target), unresolved (failure seen but not located), or abstained (give a concrete abstention_reason). `validity_scope` says whether this answer is a fair measurement: valid_measurement when it is; item_contract when the item, rubric or expected answer is defective; grader_interpretation when the grade turns on an interpretation you cannot settle from the item; interaction_context when the presentation or interaction rather than the learner's knowledge plausibly produced the failure; unknown otherwise. `target_ref` is the typed location. A facet may be named only when the failed step exercises that facet's claim; prefer a failed criterion, item step, answer span, or a reasoned abstention over the nearest listed facet. `target_evidence_families` may be empty. Passing evidence for a facet is evidence FOR it, never a repair target. Set facet_contrast only when the trace explicitly demonstrates a contract swap, with a trace-citing justification. `localization_confidence` is a model-reported proposal, not outcome confidence. Emit a repaired trace only when you can keep the learner's displayed work verbatim through a supported insertion point: copy `learner_work_prefix`, state one `minimal_edit`, regenerate only downstream work in the learner's notation, and enumerate changed latent claims and authored checkpoint ids. Do not fabricate trace structure when the item has no reliable decomposition. Request `symbolic_equality` verification only when the full repaired answer and authored expected answer are parseable mathematical expressions; request `exact_match` only when exact text equality is the authored contract. Never propose a verification verdict. Set `rubric_score` to the rounded sum of awarded criterion points after any fatal-error cap. The rubric criterion total is the maximum; never normalize or clamp the score to four. `feedback_md` is answer-local feedback only and never refers to anything outside this answer. `clarification_request`: leave it null unless you are genuinely unsure what the LEARNER did and one question would settle it - ambiguous notation, a skipped step that is either fluency or a gap, a correct answer possibly reached by invalid reasoning, or which of two methods they believed they were using. Ask at most one, only against a criterion you marked `learner_confidence='hedged'` or an attribution you marked `abstained`. NEVER ask about something you could settle yourself from the item, the expected answer, or the trace. If `context.clarification_exchange` is present, grade with the learner's answer in hand, do not ask again, and abstain rather than guess if it still does not settle the matter. `discrimination_profile_match`: when `context.discrimination_profiles` is non-empty, the item's author has written down what a holder of each candidate visibly produces. Set outcome='matched' with the profile_id and a quote from the learner's work ONLY when the work really shows that signature; otherwise set outcome='no_profile_applies', which is a full answer. Leave the field null when the item lists no profiles. `error_hunt_report`: when `context.error_hunt_solution` is present the learner was shown that worked solution and asked to find and REPAIR whatever is wrong with it. Report each error they claimed, with where they say it is, what they say is wrong, and the corrected work they produced - `repair_md` empty when they only pointed at it. Do not guess at `matches_planted_error_id` unless the item names the plant to you. LAST, fill `exercised_facets`: facets from `context.facet_registry` that the learner's written work actually EXERCISES, with a quote from the trace in `evidence`. This channel is positive only; leave it empty when the work shows nothing beyond the criteria you already graded. REFERENCE POLICY (`context.reference_policy`). `reference_status` says whether the expected answer is an authored reference (`authored`) or absent (`absent`). `final_answer_check` is a deterministic, server-side comparison of the learner's concluding line with the reference; never re-litigate it. SOLVE FIRST when `reference_status` is `absent`: before reading the learner's answer, write your own expected answer from the item in `solve_first_answer_md`, then grade the learner's CLAIMS against it, not their prose, fluency or length. Otherwise leave `solve_first_answer_md` null. VALID ALTERNATIVES: a correct derivation can differ from the reference. Set `route_check.divergent_route` when the learner's route differs from the reference's. When it does and `final_answer_check.status` is `matches_reference`, do NOT diff the trace against the reference: re-derive the learner's own route step by step in `route_check.rederivation_md`. Mark a criterion below full points only where that re-derivation locates a CONCRETE error, and cite it as an error_attribution whose first_divergence quote is copied verbatim from the learner's answer. A criterion you cannot verify either way goes in `unverified_criterion_ids` - it is recorded unverified, not failed. Grade in ONE careful pass. OWN ROUTE (`context.reference_policy.route_rules` is set). Grade EVERY criterion on the learner's OWN route, whatever `final_answer_check` says. A criterion phrased in terms of one method is met by ANY valid method that establishes the same fact; an unusual, terse or differently ordered route is not an error when each step is valid and its justification is standard. When the route differs from the reference's, set `route_check.divergent_route`, restate the learner's route step by step in `route_check.rederivation_md` and check each step on its own terms; never accept a step because its conclusion happens to be true. Mark a criterion below full points ONLY by quoting the step that fails it: an error_attribution naming that criterion whose first_divergence quote is copied VERBATIM from the learner's answer (for a missing step, the sentence whose conclusion relies on it). When you cannot verify a step of a different route, say so instead of marking the criterion down for it: explain why in its evidence and list it in `unverified_criterion_ids`. A mark-down on a divergent route that quotes nothing from the answer is recorded as not assessed. REQUIRED METHOD (`context.reference_policy.required_method`, when set): the item's own statement requires the learner to use the method `required_method.name`. Each criterion listed in `required_method.criterion_ids` is graded on USE of that method: an answer that reaches the result by another route FAILS that criterion even when every step of its own route is valid. Set `route_check.divergent_route`, name the method the learner used instead in that criterion's evidence, and mark it down without needing to quote a wrong step: the route itself is the evidence. Do not list such a criterion in `unverified_criterion_ids` merely because the route differs; list it only when you genuinely cannot tell whether the method was used. Grade every OTHER criterion by the OWN ROUTE rules above: by the fact it establishes, on the learner's own route, whatever method they used.\", \"context\": {\"attempt_id\": \"<id:45>\", \"clarification_exchange\": null, \"criterion_facet_weights\": {\"correctness\": {\"recall\": 1.0}}, \"discrimination_profiles\": [], \"error_hunt_solution\": null, \"error_taxonomy\": {\"canonical_error_types\": [{\"avoid_when\": \"A more specific observed breakdown explains the failure, such as misunderstanding; unsuitable selection or organization; incorrect execution or application; transfer, context, or representation difficulty; or a local omission or slip. Uncertainty or inability to continue alone is not evidence of failed retrieval.\", \"id\": \"retrieval_failure\", \"is_misconception\": false, \"severity_default\": 0.4, \"title\": \"Retrieval failure\", \"use_when\": \"The localized trace supports a failure to access previously learned, task-relevant knowledge for the affected facet, including after an appropriate cue or hint.\"}, {\"avoid_when\": \"The concept is right but execution or method choice is wrong; use procedure/selection/local_slip.\", \"id\": \"conceptual_schema_error\", \"is_misconception\": true, \"severity_default\": 0.7, \"title\": \"Conceptual schema error\", \"use_when\": \"The answer reveals a wrong definition, relationship, interpretation, or mental model of the idea.\"}, {\"avoid_when\": \"The wrong procedure/theorem was chosen in the first place; use selection_planning_error.\", \"id\": \"procedure_execution_error\", \"is_misconception\": true, \"severity_default\": 0.65, \"title\": \"Procedure execution error\", \"use_when\": \"The learner runs a procedure/algorithm but mis-executes a step, case split, or condition within it.\"}, {\"avoid_when\": \"The right method is chosen but a step is mis-run; use procedure_execution_error.\", \"id\": \"selection_planning_error\", \"is_misconception\": true, \"severity_default\": 0.65, \"title\": \"Selection or planning error\", \"use_when\": \"The learner selects the wrong rule/theorem/method or plans an approach that cannot reach the goal.\"}, {\"avoid_when\": \"The setup is right but the concept itself is wrong; use conceptual_schema_error.\", \"id\": \"condition_assumption_error\", \"is_misconception\": true, \"severity_default\": 0.6, \"title\": \"Condition or assumption error\", \"use_when\": \"The learner omits, adds, or violates a required precondition/assumption/domain restriction.\"}, {\"avoid_when\": \"The notation reflects a genuinely wrong model; use conceptual_schema_error.\", \"id\": \"representation_notation_error\", \"is_misconception\": true, \"severity_default\": 0.5, \"title\": \"Representation or notation error\", \"use_when\": \"The error is in notation, representation, units, or translating between forms, not the underlying idea.\"}, {\"avoid_when\": \"The learner never had the idea; use retrieval_failure or conceptual_schema_error.\", \"id\": \"transfer_context_error\", \"is_misconception\": true, \"severity_default\": 0.6, \"title\": \"Transfer or context error\", \"use_when\": \"The learner knows the idea in a familiar surface but fails to apply it in a shifted or novel context.\"}, {\"avoid_when\": \"The slip follows from choosing the wrong method; use selection_planning_error.\", \"id\": \"local_slip\", \"is_misconception\": false, \"severity_default\": 0.15, \"title\": \"Local slip\", \"use_when\": \"Setup and method are correct but a local arithmetic/algebra/sign/index/completeness step is wrong.\"}, {\"avoid_when\": \"The item is sound and the learner is genuinely wrong; use the fitting learner mechanism.\", \"id\": \"assessment_ambiguity\", \"is_misconception\": false, \"severity_default\": 0.2, \"title\": \"Assessment ambiguity\", \"use_when\": \"The item or rubric is ambiguous/defective, so the failure is an item/grader issue, not a learner error.\"}], \"selection_policy\": \"Pick the mechanism error_type id (§10.1 stable taxonomy) whose use_when fits and whose avoid_when does not. Use rubric fatal error ids when they exactly match the observed failure. Only propose a new error_type when the failure is a durable, specific misconception that none of the mechanism ids or rubric fatal ids cover.\", \"targeting_policy\": \"Name a facet only when the failed step exercises that facet's claim. Prefer a failed criterion, item step, answer span, unresolved attribution, or reasoned abstention over stretching to the nearest listed facet. Passing criteria are positive evidence and cannot be negative or repair targets.\", \"vault_error_types\": []}, \"evidence_facets\": [\"recall\"], \"evidence_weights\": {\"recall\": 1.0}, \"expected_answer\": \"A matrix factorization into U, Sigma, and V transpose.\", \"facet_registry\": [], \"learner_answer_md\": \"answer\", \"practice_item_id\": \"pi_svd_define_001\", \"prompt\": \"Define SVD.\", \"reference_policy\": {\"final_answer_check\": {\"method\": \"symbolic_equality\", \"status\": \"undecidable\"}, \"reference_status\": \"authored\", \"route_rules\": \"own-route-v2\", \"version\": \"pf-c-grading-support-v1\"}, \"rubric\": {\"criteria\": [{\"correlation_group\": null, \"depends_on\": [], \"description\": \"Correct definition.\", \"id\": \"correctness\", \"measurement_status\": null, \"points\": 4.0, \"recipe_ids\": [], \"targets\": [], \"tier\": \"core\"}], \"fatal_errors\": [{\"description\": \"Confuses SVD with a different decomposition.\", \"id\": \"conceptual_slip\", \"max_grade\": 1, \"misconception_id\": null}], \"max_points\": 4}, \"trace_contract\": null, \"verifier_observations\": [{\"assumptions\": [], \"confers_support\": false, \"detail\": \"Sympify of expression 'could not parse 'A matrix factorization into U, Sigma, and V transpose.'' failed, because of exception being raised:\\nSyntaxError: invalid syntax (<string>, line 1)\", \"discrimination_features\": {\"unparsed\": true}, \"instrument\": \"symbolic_equality\", \"parsed_form\": null, \"scope\": \"whole_answer\", \"status\": \"parse_failed\"}]}}",
@@ -105372,7 +105372,7 @@
 "changed": [
 {
 "after": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -105383,7 +105383,7 @@
 "updated_at": "2026-05-19T12:00:00Z"
 },
 "before": {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "bad_item_suspicion": 0.0,
 "evidence_count": 1,
 "last_flagged_at": null,
@@ -106751,7 +106751,7 @@
 "router_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 2,
 "candidates_json": [
 {
@@ -108831,7 +108831,7 @@
 "router_decisions": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 2,
 "candidates_json": [
 {
@@ -110884,7 +110884,7 @@
 "added": [
 {
 "active_state_segment_id": "<id:68>",
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "calibration_model_hash": "be48744f511b11d9b4a6377eec76b74f",
 "calibration_model_id": "01GCM0000098AA8E311D619BBB",
 "completed_at": null,
@@ -111035,7 +111035,7 @@
 "decision_context_hash": "<id:69>",
 "ensemble_seed": 17653855650511773764,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 3.450060481994977e-05
 },
 "expected_seconds": 45.0,
@@ -111089,7 +111089,7 @@
 "voi_forecasts": {
 "added": [
 {
-"algorithm_version": "mvp-0.82",
+"algorithm_version": "mvp-0.83",
 "candidate_count": 0,
 "chosen_practice_item_id": "pi_causal_probe_001",
 "chosen_ref": "pi_causal_probe_001",
@@ -111115,7 +111115,7 @@
 "decision_context_hash": "<id:69>",
 "ensemble_seed": 17653855650511773764,
 "mapping_version": "probe_coarse_v1",
-"projection_algorithm_version": "mvp-0.82",
+"projection_algorithm_version": "mvp-0.83",
 "robust_eig_per_second": 3.450060481994977e-05
 },
 "current_action": "clarification_or_admitted_diagnostic_card",
