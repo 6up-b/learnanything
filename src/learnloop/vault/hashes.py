@@ -34,6 +34,8 @@ def practice_item_hash(practice_item: PracticeItem) -> str:
         "evidence_weights": practice_item.evidence_weights,
         "prompt": practice_item.prompt,
         "expected_answer": practice_item.expected_answer,
+        # Frozen hash input: the retired difficulty label, hashed as stored (null on every item written since no
+        # writer sets it). Dropping the key would move every stored item's hash, labelled or not.
         "difficulty": practice_item.difficulty,
         "hints": practice_item.hints,
         "hint_policy": practice_item.hint_policy,

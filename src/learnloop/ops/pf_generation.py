@@ -36,10 +36,10 @@ Paths:
 
 Filters, cheapest first: authoring gates (the shared instrument chain),
 held-out leakage, exact-key duplicates, verification, solver-panel outliers,
-the structure check and the freshness judge. Difficulty is the solver panel's
-per-variant offset (``difficulty_source = "solver_panel"``) from the parent's
-panel rate, or, when no panel solve matched the parent's reference, from the
-mean rate of the verified siblings; LLM self-labels are never requested.
+the structure check and the freshness judge. The solver panel's rates on the
+variant and on the parent are recorded in the candidate's ``panel_json``
+(``variant_rate``, ``parent_rate``); adaptive difficulty reads them as its
+``z_panel`` measurement. No difficulty label is computed, requested or written.
 """
 from __future__ import annotations
 
@@ -136,7 +136,6 @@ PF_AGREEMENT_KEYS = ("agree", "total", "answer_kind", "usable", "sympy_checked",
 PLAN_ROLES = ("skeleton", "program", "single_shot", "source", "proposer", "panel", "equivalence",
               "span_support", "closed_book", "structure", "freshness", "selection")
 LEASE_SECONDS = 3600
-DIFFICULTY_BOUNDS = (0.02, 0.98)
 
 
 class PFRefused(ValueError):
@@ -171,7 +170,6 @@ class Candidate:
     final_relation: str | None = None
     rejection_filter: str | None = None
     filters: dict[str, Any] = field(default_factory=dict)
-    difficulty: float | None = None
     panel: dict[str, Any] = field(default_factory=dict)
     selection: dict[str, Any] = field(default_factory=dict)
     cost: dict[str, Any] = field(default_factory=dict)
@@ -201,7 +199,7 @@ def _candidate_from_row(row: dict[str, Any]) -> Candidate:
         declared_relation=row["declared_relation"], status=row["status"], verification=row["verification"],
         verification_check=row["verification_check"], final_relation=row["final_relation"],
         rejection_filter=row["rejection_filter"], filters=loads(row["filters_json"]),
-        difficulty=row["difficulty"], panel=loads(row["panel_json"]), selection=loads(row["selection_json"]),
+        panel=loads(row["panel_json"]), selection=loads(row["selection_json"]),
         cost=loads(row["cost_json"]),
     )
 
@@ -245,28 +243,6 @@ def selection_state(rows: list[Mapping[str, Any]]) -> dict[str, Any] | None:
 
 def _sha(payload: Any) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
-
-
-def _logit(probability: float) -> float:
-    return math.log(probability / (1.0 - probability))
-
-
-def panel_difficulty(parent_difficulty: float | None, parent_rate: tuple[int, int],
-                     variant_rate: tuple[int, int], scale: float) -> float:
-    """Per-variant offset from the parent on the 2PL difficulty scale.
-
-    With the panel's ability fixed, ``logit(s_parent) - logit(s_variant)`` is the
-    difference in IRT ``b``; ``b = scale * (2d - 1)`` maps it to item difficulty.
-    Solve rates are smoothed (k + 0.5) / (n + 1).
-    """
-    def smoothed(rate: tuple[int, int]) -> float:
-        agree, total = rate
-        return (agree + 0.5) / (total + 1.0)
-
-    base = 0.5 if parent_difficulty is None else parent_difficulty
-    offset = (_logit(smoothed(parent_rate)) - _logit(smoothed(variant_rate))) / (2.0 * scale)
-    low, high = DIFFICULTY_BOUNDS
-    return round(min(high, max(low, base + offset)), 4)
 
 
 def _item_context(item: PracticeItem, vault: LoadedVault | None = None) -> dict[str, Any]:
@@ -484,8 +460,6 @@ class _FamilyRun:
             rejection_filter=candidate.rejection_filter,
             filters_json=json.dumps(candidate.filters, sort_keys=True),
             payload_json=json.dumps(candidate.payload, sort_keys=True),
-            difficulty=candidate.difficulty,
-            difficulty_source="solver_panel" if candidate.difficulty is not None else None,
             panel_json=json.dumps(candidate.panel, sort_keys=True) if candidate.panel else None,
             selection_json=json.dumps(candidate.selection, sort_keys=True) if candidate.selection else None,
             cost_json=json.dumps(candidate.cost, sort_keys=True),
@@ -717,7 +691,7 @@ class _FamilyRun:
             self._verify_source_anchored()
         else:
             self._verify_ensemble()
-        self._finalize_difficulty()
+        self._record_parent_rate()
         self._structure()
         self._freshness()
         for candidate in self.candidates:
@@ -1237,39 +1211,19 @@ class _FamilyRun:
             self.report["parent_panel"] = {"agree": outcome["agree"], "total": outcome["total"]}
         return self.parent_rate
 
-    def _set_difficulty(self, candidate: Candidate, agree: int, total: int) -> None:
-        """Record the variant's panel rate; ``_finalize_difficulty`` sets the offset."""
+    def _set_variant_rate(self, candidate: Candidate, agree: int, total: int) -> None:
+        """Record the variant's panel rate; ``_record_parent_rate`` adds the parent's beside it."""
         candidate.panel["variant_rate"] = [agree, total]
         self._parent_rate()
 
-    def _finalize_difficulty(self) -> None:
-        """Per-variant offsets from the parent's panel rate, or from the batch.
-
-        When no panel solve matched the parent's reference (usually a prose
-        reference, not a hard parent), the parent rate is uninformative; the
-        reference is then the mean logit solve rate of the verified siblings.
-        """
+    def _record_parent_rate(self) -> None:
+        """The parent's panel rate beside every rated survivor's own: the two rates are AD's ``z_panel``
+        (``adaptive_difficulty.serve_inputs``), which is unavailable for a candidate without both."""
         rated = [c for c in self.candidates if c.alive and "variant_rate" in c.panel]
         if not rated:
             return
-        scale = self.ctx.vault.config.mastery.irt.difficulty_prior_scale
         parent_rate = self._parent_rate()
-
-        def logit(rate: list[int] | tuple[int, int]) -> float:
-            return _logit((rate[0] + 0.5) / (rate[1] + 1.0))
-
-        batch_reference = sum(logit(c.panel["variant_rate"]) for c in rated) / len(rated)
         for candidate in rated:
-            rate = tuple(candidate.panel["variant_rate"])
-            if parent_rate[0] > 0:
-                basis = "parent_panel"
-                candidate.difficulty = panel_difficulty(self.parent.difficulty, parent_rate, rate, scale)
-            else:
-                basis = "batch_mean"
-                base = 0.5 if self.parent.difficulty is None else self.parent.difficulty
-                low, high = DIFFICULTY_BOUNDS
-                candidate.difficulty = round(min(high, max(low, base + (batch_reference - logit(rate)) / (2.0 * scale))), 4)
-            candidate.panel["difficulty_basis"] = basis
             candidate.panel["parent_rate"] = list(parent_rate)
             self._persist(candidate)
 
@@ -1301,12 +1255,12 @@ class _FamilyRun:
             candidate.verification = "verified"
             candidate.verification_check = "panel_agreement" + ("+sympy" if outcome["sympy_checked"] else "")
             self._pass(candidate, "solve_first_agreement", {"agree": outcome["agree"], "total": outcome["total"]})
-            self._set_difficulty(candidate, outcome["agree"], outcome["total"])
+            self._set_variant_rate(candidate, outcome["agree"], outcome["total"])
             self._pass(candidate, "solver_panel_outlier")
             self._persist(candidate)
 
     def _panel_generator(self) -> None:
-        """Generator draws are CAS-verified; the panel sets difficulty and finds outliers."""
+        """Generator draws are CAS-verified; the panel measures each draw and finds outliers."""
         alive = [candidate for candidate in self.candidates if candidate.alive]
         if not alive or self.program is None:
             return
@@ -1344,7 +1298,7 @@ class _FamilyRun:
                 self._reject(candidate, "solver_panel_outlier", {"agree": 0, "total": len(solves)})
                 continue
             self._pass(candidate, "solver_panel_outlier", {"agree": agree, "total": len(solves)})
-            self._set_difficulty(candidate, agree, len(solves))
+            self._set_variant_rate(candidate, agree, len(solves))
             self._persist(candidate)
 
     # structure check
@@ -2196,6 +2150,6 @@ def pf_status(vault: LoadedVault, *, clock: Clock | None = None) -> dict[str, An
 __all__ = [
     "FILTER_ORDER", "GATE_POLICY_VERSION", "GENERATOR_VERSIONS", "GenerationOptions",
     "MMR_SELECTION_POLICY", "PATHS",
-    "PFRefused", "RequiredMethodJudgmentIncomplete", "family_targets", "generate_practice", "panel_difficulty",
+    "PFRefused", "RequiredMethodJudgmentIncomplete", "family_targets", "generate_practice",
     "pf_run_lock", "pf_status", "publish_backlog",
 ]

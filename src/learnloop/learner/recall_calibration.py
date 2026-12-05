@@ -259,7 +259,6 @@ def _fresh_calibration_vault(root: Path):
         "evidence_weights": {"recall": 1.0},
         "criterion_facet_weights": {"correctness": {"recall": 1.0}},
         "expected_answer": "calibration fact",
-        "difficulty": 0.55,
         "retrieval_demand": 1.0,
         "surface_family": "calibration-recall",
         "repair_targets": ["recall"],

@@ -12,7 +12,7 @@ from learnloop.content.authoring import pf_contracts as C
 from learnloop.content.authoring.pf_sandbox import sandbox_available
 from learnloop.db.stores import pf as store
 from learnloop.ops import pf_generation
-from learnloop.ops.pf_generation import panel_difficulty, publish_backlog
+from learnloop.ops.pf_generation import publish_backlog
 from learnloop.substrate.activities import resolve_legacy_item
 from learnloop.vault.hashes import practice_item_hash
 from learnloop.vault.loader import load_vault
@@ -101,7 +101,8 @@ def test_ensemble_publishes_verified_survivors_as_ordinary_family_items(pf):
     for item_id in published:
         item = vault.practice_items[item_id]
         assert item.family_id == "af_linear" and item.variant_relation == "isomorph"
-        assert item.difficulty_source == "solver_panel" and 0.02 <= item.difficulty <= 0.98
+        # No label is written; the panel's rates on the candidate are AD's measurement (z_panel).
+        assert item.difficulty is None and item.difficulty_source is None
         assert item.expected_answer.startswith("Final answer:")
         assert item.grading_rubric == parent.grading_rubric  # verbatim (structure check confirmed)
         assert item.evidence_fingerprint.source_family
@@ -234,7 +235,7 @@ def test_generator_path_writes_a_tested_program_and_publishes_cas_verified_draws
     assert len(report["published_item_ids"]) == 2
     for item_id in report["published_item_ids"]:
         item = vault.practice_items[item_id]
-        assert item.variant_relation == "isomorph" and item.difficulty_source == "solver_panel"
+        assert item.variant_relation == "isomorph" and item.difficulty_source is None
     assert ledger(repository, "generator_tests")[0]["verdict"] == "pass"
     # A rerun of a new round reuses the stored program: no new program call.
     program_fake = PFFake("fake-judge")
@@ -367,14 +368,7 @@ def test_owner_seed_item_creates_an_authored_family_first(tmp_path):
     assert {family["family_id"] for family in report["families"]} >= {seeded.family_id, "af_linear"}
 
 
-def test_panel_difficulty_is_a_logit_offset_from_the_parent():
-    assert panel_difficulty(0.4, (6, 6), (6, 6), 2.5) == 0.4
-    harder = panel_difficulty(0.4, (6, 6), (2, 6), 2.5)
-    easier = panel_difficulty(0.4, (3, 6), (6, 6), 2.5)
-    assert harder > 0.4 > easier
-    assert panel_difficulty(None, (0, 6), (6, 6), 2.5) >= 0.02
-    assert panel_difficulty(0.97, (6, 6), (0, 6), 2.5) == 0.98
-    # The proposer contract never carries a self-labelled difficulty.
+def test_the_proposer_contract_carries_no_self_labelled_difficulty():
     assert "difficulty" not in C.ProposedCandidate.model_fields
 
 
@@ -448,7 +442,7 @@ def test_seeding_writes_nothing_until_the_plan_is_admitted(tmp_path):
 
 
 @needs_bwrap
-def test_an_unparseable_parent_reference_gives_a_neutral_difficulty_basis(tmp_path):
+def test_an_unparseable_parent_reference_records_the_parents_zero_rate_and_no_label(tmp_path):
     from learnloop.vault.writer import upsert_practice_item
 
     _, repository, paths = seed_pf_vault(tmp_path / "vault")
@@ -460,9 +454,11 @@ def test_an_unparseable_parent_reference_gives_a_neutral_difficulty_basis(tmp_pa
     assert published
     for row in published:
         panel = json.loads(row["panel_json"])
-        assert panel["difficulty_basis"] == "batch_mean" and panel["parent_rate"][0] == 0
-        # Every sibling solved equally often: no offset from the parent's difficulty.
-        assert row["difficulty"] == 0.4
+        # No panel solve matched the parent's prose reference: its rate is recorded as measured, beside the
+        # variant's, and no label is derived from either.
+        assert panel["parent_rate"][0] == 0 and panel["variant_rate"][1] > 0
+        assert "difficulty_basis" not in panel
+        assert row["difficulty"] is None and row["difficulty_source"] is None
 
 
 # -- Codex review F1: every PF role is an isolated, tool-free turn -------------------------

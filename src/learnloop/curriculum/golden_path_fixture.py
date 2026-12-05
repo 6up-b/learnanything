@@ -192,7 +192,6 @@ def _practice_item(item_id: str, prompt: str, *, now_iso: str) -> dict[str, Any]
         "evidence_weights": {"method_selection": 1.0},
         "prompt": prompt,
         "expected_answer": "Choose the spectral decomposition, then compute directional variance.",
-        "difficulty": 0.6,
         "tags": [],
         "hints": ["Which decomposition suits a symmetric matrix?"],
         "hint_policy": {
@@ -293,7 +292,6 @@ def _seed_vault(root: Path, *, clock: Clock, now_iso: str) -> VaultPaths:
             "summary": "Select the right decomposition/approach before executing.",
             "prerequisites": [],
             "confusables": [],
-            "difficulty_prior": 0.6,
             "tags": [],
             "provenance": {"origin": "human", "source_refs": []},
             "created_at": now_iso,

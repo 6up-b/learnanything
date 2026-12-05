@@ -168,6 +168,10 @@ def create_measurement_correction(
 
     now = utc_now_iso(clock)
     payload = source.model_dump(mode="json", exclude_none=False)
+    # The corrected item is new: the source's model-estimated difficulty label is not copied onto it (no writer
+    # sets one); fields the owner's corrected YAML names are theirs.
+    payload["difficulty"] = None
+    payload["difficulty_source"] = None
     payload.update(dict(corrected_fields))
     payload.update(
         {

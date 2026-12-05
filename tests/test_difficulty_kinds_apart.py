@@ -223,6 +223,12 @@ AUDITED_READERS = {
             'grade_application: next_memory.difficulty': 1,
         },
     ),
+    'src/learnloop/attempts/measurement_corrections.py': (
+        'scalar: the corrected copy is written without the source item\'s label (key names, no reading)',
+        {
+            "create_measurement_correction: 'difficulty'": 1,
+        },
+    ),
     'src/learnloop/cli/success_head.py': (
         'metadata: difficulty-feature coverage flag, neither numerical difficulty',
         {
@@ -237,16 +243,12 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/content/proposals/patches.py': (
-        'FSRS: preserve memory state while deactivating a rejected item',
+        'separate: the label keys a stored proposal may carry are dropped on apply (key names, no reading); FSRS: '
+        'preserve memory state while deactivating a rejected item',
         {
+            "<module>: 'difficulty'": 1,
+            "<module>: 'difficulty_prior'": 1,
             '_apply_reject_side_effect: state.difficulty': 1,
-        },
-    ),
-    'src/learnloop/curriculum/golden_path_fixture.py': (
-        'scalar: synthetic authoring payloads, no numerical reading',
-        {
-            "_practice_item: 'difficulty'": 1,
-            "_seed_vault: 'difficulty_prior'": 1,
         },
     ),
     'src/learnloop/daily_plan/lesson_suggestion.py': (
@@ -346,29 +348,6 @@ AUDITED_READERS = {
             "item_irt_params: getattr(item, 'difficulty', None)": 1,
             "item_irt_params: getattr(learning_object, 'difficulty_prior', None)": 1,
             'resolve_item_irt_params: item_irt_params(item, learning_object, config, algorithm_version=algorithm_version)': 1,
-        },
-    ),
-    'src/learnloop/learner/recall_calibration.py': (
-        'scalar: synthetic calibration item payload',
-        {
-            "_fresh_calibration_vault: 'difficulty'": 1,
-        },
-    ),
-    'src/learnloop/ops/pf_generation.py': (
-        'scalar: the panel-to-label writer chain (offset from the parent label, row transport, the solver_panel '
-        'marker z_panel keys on), until H6 stops the writer',
-        {
-            "_candidate_from_row: 'difficulty'": 1,
-            "_candidate_from_row: row['difficulty']": 1,
-            '_finalize_difficulty: self.parent.difficulty': 3,
-            '_write: candidate.difficulty': 2,
-        },
-    ),
-    'src/learnloop/ops/pf_publish.py': (
-        'scalar: candidate-to-item payload',
-        {
-            "build_item_payload: 'difficulty'": 3,
-            "build_item_payload: row['difficulty']": 2,
         },
     ),
     'src/learnloop/placement/predictor.py': (

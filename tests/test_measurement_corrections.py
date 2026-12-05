@@ -67,6 +67,11 @@ def test_attempted_item_correction_is_append_only_and_projection_versioned(tmp_p
 
     assert source_path.read_bytes() == source_bytes
     assert result.source_contract_version_ids == [source_contract_id]
+    # The corrected item is a new item: the source's difficulty label is not copied onto it.
+    after = load_vault(paths.root)
+    assert after.practice_items["pi_svd_define_001"].difficulty is not None
+    corrected_item = after.practice_items[result.corrected_practice_item_id]
+    assert corrected_item.difficulty is None and corrected_item.difficulty_source is None
     corrections = repository.measurement_contract_corrections(
         correction_set_id=result.correction_set_id
     )
