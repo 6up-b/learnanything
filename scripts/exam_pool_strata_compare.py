@@ -98,7 +98,8 @@ def compare(vault_copy: Path) -> dict[str, Any]:
     _refuse_live_vault(vault_copy)
     before = _digests(vault_copy)
     vault = load_vault(vault_copy, load_environment=False)
-    repository = Repository(VaultPaths(vault.root, vault.config).sqlite_path)
+    # Attached read-only and unmigrated: a write anywhere in the comparison fails instead of touching the copy.
+    repository = Repository.attach(VaultPaths(vault.root, vault.config).sqlite_path, read_only=True)
     goals = [goal for goal in sorted(vault.goals, key=lambda goal: goal.id) if goal.status == "active"]
     per_goal = [goal_comparison(vault, repository, goal) for goal in goals]
     totals = {arm: Counter() for arm in ("with_strata", "without_strata")}

@@ -554,8 +554,6 @@ def _diagnostic_item_payload(client_item_id: str, proposed_entity_id: str) -> di
             "attempt_types_allowed": ["diagnostic_probe", "open_text", "dont_know"],
             "prompt": f"Diagnostic prompt for {proposed_entity_id}.",
             "expected_answer": "U, Sigma, V transpose.",
-            "difficulty": 0.5,
-            "difficulty_source": "llm_estimate",
             "retrieval_demand": 0.85,
             "transfer_distance": 0.15,
             "scaffold_level": 0.2,

@@ -148,7 +148,9 @@ def test_good_first_answer_keeps_existing_expected_rows(tmp_path, monkeypatch):
         complete_rows = {table: [dict(record) for record in connection.execute(f'SELECT * FROM "{table}" ORDER BY rowid')]
                          for table in ("followup_workflows", "followup_workflow_events", "followup_generation_jobs",
                                        "generated_probe_items", "causal_probe_candidates")}
-    assert hashlib.sha256(json.dumps(complete_rows, sort_keys=True).encode()).hexdigest() == "b947645765b753e735a59b8b21fd29cc57acfe5272fddae59c412280335db94e"
+    # Moved deliberately with the label's retirement: the candidate's manipulation_audit_id is the content id of an
+    # audit whose structural diff no longer has a difficulty-label axis (with that axis restored the old digest returns).
+    assert hashlib.sha256(json.dumps(complete_rows, sort_keys=True).encode()).hexdigest() == "e868e262d893b7c1140478d04d3154ac4466d7c356495c2634a48fcc933c0a4d"
     assert len(receipts) == 1
     assert fake.requests[0].prompt == followup_probe_prompt(fake.contexts[0])
 

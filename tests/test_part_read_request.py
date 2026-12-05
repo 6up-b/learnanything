@@ -20,10 +20,11 @@ from tests.section_question_parts_helpers import (
 PART_READ_LINE = "the part of a section the learner has read so far"
 FINISH_LINE = "material the learner just finished reading"
 
-#: The finish request's digest, computed on the code before part-read requests had a line of their own.
-FINISH_DIGEST = "7d64213113f46133ea1d7749ff9f1e35ad5ee4927e118831474d209b76cfbeb1"
-#: The part-read request's digest: its own line, and no note.
-PART_READ_DIGEST = "0df739ef507d2de295c1ebfd5bb0bf03c19dadba58766413a93321c3918756ed"
+#: The finish request's digest, computed on the code before part-read requests had a line of their own, moved
+#: deliberately with the label's retirement (the authoring prompt's version and text, no label asked for).
+FINISH_DIGEST = "22bf4bedda7e9f9b740f67580bbac93819cb64167275a495e8a68020b99550ff"
+#: The part-read request's digest: its own line, and no note (moved with the finish digest).
+PART_READ_DIGEST = "9d6233b967c6fa17d55a6559f91e349642ed343f7b4d035950aec78e2c091819"
 
 
 def _digest(request, root) -> str:
