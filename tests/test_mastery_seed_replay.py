@@ -103,8 +103,8 @@ def _rebuilds_to_live(paths, repository):
 
 
 def test_the_tag():
-    assert AT == "mvp-0.67" == SUCCESSOR_CHAIN[-17] and SUCCESSOR_CHAIN[-18] == BEFORE == "mvp-0.66"
-    assert MASTERY_SEED_VERSIONS == frozenset({AT, "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", "mvp-0.80", NOT_RIGHT_NOW_ALGORITHM_VERSION, "mvp-0.82", "mvp-0.83"})
+    assert AT == "mvp-0.67" == SUCCESSOR_CHAIN[-18] and SUCCESSOR_CHAIN[-19] == BEFORE == "mvp-0.66"
+    assert MASTERY_SEED_VERSIONS == frozenset({AT, "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", "mvp-0.80", NOT_RIGHT_NOW_ALGORITHM_VERSION, "mvp-0.82", "mvp-0.83", "mvp-0.84"})
     for version in (BEFORE, AT):
         config = type("C", (), {"algorithms": type("A", (), {"algorithm_version": version})()})()
         assert mastery_seed_on(config) is (version == AT)
