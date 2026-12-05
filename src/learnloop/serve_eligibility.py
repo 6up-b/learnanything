@@ -25,8 +25,8 @@ Now one pure function, :func:`decide`, answers for every path:
   ``scheduling.intent``; DL2 Codex review F3).
 
 Submit's rule is persisted meaning (it decides whether an attempt counts as
-cold), so it is kept exactly (:func:`submit_exposure` reproduces
-``Repository.total_reveal_amount`` row for row; any primed draft is refused a
+cold), so it is kept exactly (:func:`submit_exposure` and its SQL twin
+:func:`total_shown` agree row for row; any primed draft is refused a
 cold check, an auto-primed one included) and serving agrees with it: an item
 submit would prime is never served as a measurement. When the exposure lapses
 by time alone (only routine displays, ``reveal_coverage``) the cold check is
@@ -58,7 +58,7 @@ import hashlib
 import json
 import logging
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -66,7 +66,9 @@ from typing import Any
 from learnloop.reveal_coverage import (
     ROUTINE_DISPLAY_COVERAGE,
     is_routine_display,
+    routine_coverage_sql,
     routine_covered_from,
+    routine_display_sql,
     routine_released_at,
     routine_row_covers,
 )
@@ -321,6 +323,219 @@ class RevealRow:
         )
 
 
+# -- was this answer shown: the one read of the reveal ledger -------------------------------------
+
+
+def _column(row: Any, name: str) -> Any:
+    """A ledger row's column, from a :class:`RevealRow` or a row read as a mapping (readers keep the rows they read)."""
+
+    return row.get(name) if isinstance(row, Mapping) else getattr(row, name)
+
+
+@dataclass(frozen=True)
+class AnswerShown:
+    """What the reveal ledger says was shown of an answer, in one reader's scope and window.
+
+    Every reader asks one of two questions of it:
+
+    * :attr:`any_shown`, was any part of the answer shown: any row counts, whatever its amount (cold holds, a
+      delayed check's own item, a production's independence, the coldness receipt, the "never revealed" filters);
+    * :meth:`reaches`, was the answer given: the rows' summed amount at or above the reader's cutoff (priming at
+      submit, the delayed-check picker, a delayed check's topic).
+
+    ``rows`` are the rows that count, in the order they were read (every read here is oldest first); ``total`` is
+    their correctly rounded sum (``math.fsum``: the order rows are read in never moves a total across a cutoff, and
+    it equals SQLite's compensated ``SUM``)."""
+
+    rows: tuple[Any, ...] = ()
+    total: float = 0.0
+
+    @property
+    def any_shown(self) -> bool:
+        return bool(self.rows)
+
+    def reaches(self, cutoff: float) -> bool:
+        return self.total >= cutoff
+
+
+def answer_shown(
+    reveals: Iterable[Any],
+    *,
+    practice_item_id: str | None = None,
+    learning_object_id: str | None = None,
+    since: str | None = None,
+    until: str | None = None,
+    rule: Callable[[Any], bool] | None = None,
+) -> AnswerShown:
+    """THE read of "was this answer shown", from ledger rows (:class:`RevealRow` or mappings).
+
+    A row counts when it is in scope (on ``practice_item_id`` OR anywhere in ``learning_object_id``; with neither,
+    every row), stamped inside ``(since, until]`` (each bound optional, the ledger's window convention: ``since`` is
+    exclusive, ``until`` inclusive), and admitted by the reader's own ``rule`` (its exemptions, a routine display's
+    coverage, a display linked to an attempt), which a reader whose window is not a plain interval passes in place of
+    the bounds. The cutoff is the reader's, passed to :meth:`AnswerShown.reaches` from where it is defined."""
+
+    def in_scope(row: Any) -> bool:
+        # Compared as stored, as SQL's ``=`` compares: a row read without a learning object matches no target.
+        if practice_item_id is None and learning_object_id is None:
+            return True
+        return (practice_item_id is not None and _column(row, "practice_item_id") == practice_item_id) or (
+            learning_object_id is not None and _column(row, "learning_object_id") == learning_object_id
+        )
+
+    def in_window(row: Any) -> bool:
+        stamped = str(_column(row, "created_at") or "")
+        return (since is None or stamped > since) and (until is None or stamped <= until)
+
+    rows = tuple(row for row in reveals if in_scope(row) and in_window(row) and (rule is None or rule(row)))
+    return AnswerShown(rows=rows, total=max(math.fsum(float(_column(row, "amount") or 0.0) for row in rows), 0.0))
+
+
+def read_answer_shown(
+    repository: Any,
+    *,
+    practice_item_id: str | None,
+    learning_object_id: str | None = None,
+    since: str | None = None,
+    until: str | None = None,
+    rule: Callable[[Any], bool] | None = None,
+) -> AnswerShown:
+    """:func:`answer_shown` over the rows the ledger holds on the item or its learning object in ``(since, until]``
+    (``Repository.reveal_events_for_target``, oldest first; with neither target, nothing), for a reader that holds
+    a repository rather than rows."""
+
+    rows = repository.reveal_events_for_target(
+        practice_item_id=practice_item_id, learning_object_id=learning_object_id, since=since, until=until,
+    )
+    return answer_shown(rows, practice_item_id=practice_item_id, learning_object_id=learning_object_id, since=since,
+                        until=until, rule=rule)
+
+
+# The SQL twin: the same read for a reader that answers in SQL (a set of items, a sum per item, a correlated
+# subquery). Each knob is one reader's window rule as it stood when that reader queried the ledger itself.
+
+
+def answer_shown_where(
+    *,
+    items: Sequence[str] | None = None,
+    basis: str | None = None,
+    since: str | None = None,
+    since_inclusive: bool = False,
+    until: str | None = None,
+    linked_attempt_id: str | None = None,
+    linked_kinds: Sequence[str] = (),
+    routine_from: str | None = None,
+    routine_by_coverage_only: bool = False,
+    bound: str | None = None,
+    unlinked_kinds: Sequence[str] = (),
+    exclude_ids: Sequence[str] = (),
+) -> tuple[str, list[Any]]:
+    """The ``WHERE`` clause (empty: every row) and its parameters of one reader's window over ``reveal_events``:
+
+    * ``items``: rows on these items only; ``basis``: rows with exactly this basis;
+    * ``since`` (exclusive, or inclusive with ``since_inclusive``) and ``until`` (inclusive): the time window;
+      ``linked_attempt_id``/``linked_kinds``: rows of those kinds linked to that attempt count from ``since``
+      inclusive (written after it, in its own second at the ledger's precision);
+    * ``routine_from``: a routine full-answer display stamped at or after it counts whatever the time window
+      (``reveal_coverage``); with ``routine_by_coverage_only`` a routine display counts by that coverage alone, never
+      by the window (submit's rule);
+    * ``bound``: no row stamped after it counts, routine or not (a historical writer's instant, Q33);
+    * ``unlinked_kinds``: a row of those kinds linked to an attempt never counts (that attempt's own feedback);
+    * ``exclude_ids``: rows the reader may not see."""
+
+    clauses: list[str] = []
+    parameters: list[Any] = []
+    if items is not None:
+        clauses.append(f"practice_item_id IN ({','.join('?' for _ in items)})")
+        parameters.extend(items)
+    if basis is not None:
+        clauses.append("basis = ?")
+        parameters.append(basis)
+    if bound is not None:
+        clauses.append("created_at <= ?")
+        parameters.append(bound)
+    time: list[str] = []
+    time_parameters: list[Any] = []
+    if since is not None:
+        time.append("created_at >= ?" if since_inclusive else "created_at > ?")
+        time_parameters.append(since)
+    if until is not None:
+        time.append("created_at <= ?")
+        time_parameters.append(until)
+    window = " AND ".join(time)
+    if since is not None and linked_attempt_id is not None and linked_kinds:
+        window = (f"({window} OR (attempt_id = ? AND source_kind IN ({', '.join('?' for _ in linked_kinds)}) "
+                  "AND created_at >= ?))")
+        time_parameters.extend([linked_attempt_id, *linked_kinds, since])
+    elif len(time) > 1:
+        window = f"({window})"
+    if routine_from is not None:
+        covered, covered_parameters = routine_coverage_sql(routine_from)
+        if routine_by_coverage_only:
+            routine, routine_parameters = routine_display_sql()
+            clauses.append(f"({covered} OR (NOT {routine}" + (f" AND {window}" if window else "") + "))")
+            parameters.extend([*covered_parameters, *routine_parameters, *time_parameters])
+        else:
+            clauses.append(f"({window} OR {covered})" if window else covered)
+            parameters.extend([*time_parameters, *covered_parameters])
+    elif window:
+        clauses.append(window)
+        parameters.extend(time_parameters)
+    if unlinked_kinds:
+        clauses.append(f"(source_kind NOT IN ({','.join('?' for _ in unlinked_kinds)}) OR attempt_id IS NULL)")
+        parameters.extend(unlinked_kinds)
+    if exclude_ids:
+        clauses.append(f"id NOT IN ({', '.join('?' for _ in exclude_ids)})")
+        parameters.extend(exclude_ids)
+    return " AND ".join(clauses), parameters
+
+
+def _where(clause: str) -> str:
+    return f" WHERE {clause}" if clause else ""
+
+
+def items_shown(connection: Any, *, cutoff: float | None = None, **window: Any) -> set[str]:
+    """The items whose answer was shown in the window (:func:`answer_shown_where`): any row (``cutoff`` None), or
+    rows summing to ``cutoff`` or more (SQLite's compensated ``SUM``, as :class:`AnswerShown` sums)."""
+
+    clause, parameters = answer_shown_where(**window)
+    if cutoff is None:
+        sql = "SELECT DISTINCT practice_item_id FROM reveal_events" + _where(clause)
+    else:
+        sql = ("SELECT practice_item_id FROM reveal_events" + _where(clause)
+               + " GROUP BY practice_item_id HAVING SUM(amount) >= ?")
+        parameters = [*parameters, cutoff]
+    return {str(row[0]) for row in connection.execute(sql, parameters)}
+
+
+def rows_shown(connection: Any, columns: Sequence[str], *, distinct: bool = False, order: str | None = None,
+               **window: Any) -> list[Any]:
+    """The rows that count in the window (:func:`answer_shown_where`), as ``columns``: in ``order`` when it names
+    columns, else in the order SQLite reads them (a reader that records the row ids keeps the order it always had)."""
+
+    clause, parameters = answer_shown_where(**window)
+    sql = (f"SELECT {'DISTINCT ' if distinct else ''}{', '.join(columns)} FROM reveal_events" + _where(clause)
+           + (f" ORDER BY {order}" if order else ""))
+    return connection.execute(sql, parameters).fetchall()
+
+
+def total_shown(connection: Any, **window: Any) -> float:
+    """The rows' summed amount in the window (:func:`answer_shown_where`); 0.0 for none."""
+
+    clause, parameters = answer_shown_where(**window)
+    row = connection.execute(
+        "SELECT COALESCE(SUM(amount), 0.0) AS total FROM reveal_events" + _where(clause), parameters).fetchone()
+    return float(row[0]) if row is not None else 0.0
+
+
+def shown_before_sql(*, alias: str, item: str, before: str) -> str:
+    """``EXISTS`` a row on the outer query's item stamped strictly before its instant (``item`` and ``before`` are the
+    outer query's column expressions), for a reader that filters its own rows in SQL."""
+
+    return (f"EXISTS (SELECT 1 FROM reveal_events {alias} WHERE {alias}.practice_item_id = {item} "
+            f"AND {alias}.created_at < {before})")
+
+
 @dataclass(frozen=True)
 class FollowupTask:
     """One open (``pending`` or ``served``) follow-up task selecting the item."""
@@ -503,8 +718,8 @@ class SubmitExposure:
 
 
 def submit_exposure(inputs: EligibilityInputs) -> SubmitExposure:
-    """Submit's auto-prime total, exactly as ``Repository.total_reveal_amount``
-    computes it in SQL (and ``attempts.reveal_total_for_submission`` subtracts
+    """Submit's auto-prime total, exactly as its SQL twin :func:`total_shown`
+    computes it (and ``attempts.reveal_total_for_submission`` subtracts
     the draft's own disclosure), row for row:
 
     * the item's rows only;
@@ -533,23 +748,17 @@ def submit_exposure(inputs: EligibilityInputs) -> SubmitExposure:
             and row.created_at >= since
         )
 
-    counted: list[RevealRow] = []
-    for row in inputs.reveals:
-        if row.practice_item_id != inputs.practice_item_id:
-            continue
-        if until is not None and row.created_at > until:
-            continue
+    def counts(row: RevealRow) -> bool:
         if covered_from is not None and row.routine:
-            if row.created_at >= covered_from and row.id not in inputs.exempt_reveal_ids:
-                counted.append(row)
-        elif in_window(row):
-            counted.append(row)
-    # Correctly rounded, as SQLite's compensated SUM is: the order rows are
-    # read in never moves a total across the threshold.
-    total = max(math.fsum(row.amount for row in counted), 0.0)
+            return row.created_at >= covered_from and row.id not in inputs.exempt_reveal_ids
+        return in_window(row)
+
+    shown = answer_shown(inputs.reveals, practice_item_id=inputs.practice_item_id, until=until, rule=counts)
+    counted = list(shown.rows)
+    total = shown.total
     standing = [row for row in counted if not (covered_from is not None and row.routine)]
     standing_total = math.fsum(row.amount for row in standing)
-    primed = total >= AUTO_PRIME_REVEAL_THRESHOLD
+    primed = shown.reaches(AUTO_PRIME_REVEAL_THRESHOLD)
     lapses_at: str | None = None
     if primed and standing_total < AUTO_PRIME_REVEAL_THRESHOLD:
         # Only routine rows keep it primed; they lapse one by one at their
@@ -597,21 +806,14 @@ def cold_task_holds(inputs: EligibilityInputs, task: FollowupTask) -> list[tuple
     * a routine display covering now, whenever stamped, until its coverage ends.
     """
 
-    def in_scope(row: RevealRow) -> bool:
-        return row.practice_item_id == inputs.practice_item_id or (
-            inputs.learning_object_id is not None and row.learning_object_id == inputs.learning_object_id
-        )
-
+    # The submission's own self-grade disclosure (R2) is exempt: shown after its
+    # trace was frozen, so it holds nothing back from that trace.
+    shown = answer_shown(
+        inputs.reveals, practice_item_id=inputs.practice_item_id, learning_object_id=inputs.learning_object_id,
+        until=inputs.window_until, rule=lambda row: row.id not in inputs.exempt_reveal_ids,
+    )
     holds: list[tuple[RevealRow, str, str]] = []
-    for row in inputs.reveals:
-        if not in_scope(row):
-            continue
-        if row.id in inputs.exempt_reveal_ids:
-            # The submission's own self-grade disclosure (R2): shown after its
-            # trace was frozen, so it holds nothing back from that trace.
-            continue
-        if inputs.window_until is not None and row.created_at > inputs.window_until:
-            continue
+    for row in shown.rows:
         if row.routine:
             if routine_row_covers(row.created_at, inputs.at):
                 holds.append((row, routine_released_at(row.created_at) or UNKNOWN_RELEASE, COLD_CHECK_ROUTINE_DISPLAY))
@@ -1010,6 +1212,7 @@ def log_decision(decision: EligibilityDecision, *, path: str) -> None:
 
 __all__ = [
     "AUTO_PRIME_REVEAL_THRESHOLD",
+    "AnswerShown",
     "CHECK_ONCE",
     "CHECK_ONCE_ANSWER_SHOWN",
     "COLD_CHECK",
@@ -1034,6 +1237,8 @@ __all__ = [
     "DISCLOSURE_IDENTITY_VERSION",
     "SELF_GRADE_DISCLOSURE_BASIS",
     "active_task",
+    "answer_shown",
+    "answer_shown_where",
     "attempt_submission",
     "attributable_disclosure_ids",
     "check_once_at_attempt",
@@ -1043,10 +1248,15 @@ __all__ = [
     "disclosure_identity",
     "gather",
     "is_own_disclosure",
+    "items_shown",
     "log_decision",
     "pending_writes",
+    "read_answer_shown",
     "retime",
+    "rows_shown",
+    "shown_before_sql",
     "submit_exposure",
+    "total_shown",
     "trace_hash",
     "with_pending_writes",
 ]

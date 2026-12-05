@@ -5,7 +5,7 @@ Owns question events and promotion requests, reveal events and learner claims.""
 from __future__ import annotations
 
 import sqlite3
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Iterable, Mapping
 
 from learnloop import hint_window
 from learnloop.clock import Clock, utc_now_iso
@@ -433,9 +433,9 @@ class QuestionStoreMixin:
         item is an answer leak, and a reveal elsewhere in the same learning
         object is material exposure the receipt has to see before it can claim
         isolation. Both arrive in one time-bounded, index-backed read so a
-        caller cannot accidentally scan only half of it. Window convention
-        matches ``total_reveal_amount``: ``since`` exclusive, ``until``
-        inclusive. Ordered oldest first."""
+        caller cannot accidentally scan only half of it. The ledger's window
+        convention (``serve_eligibility.answer_shown``): ``since`` exclusive,
+        ``until`` inclusive. Ordered oldest first."""
 
         clauses: list[str] = []
         parameters: list[Any] = []
@@ -463,75 +463,6 @@ class QuestionStoreMixin:
         with self.connection() as connection:
             rows = connection.execute(query, parameters).fetchall()
         return [dict(row) for row in rows]
-
-    def total_reveal_amount(
-        self,
-        practice_item_id: str,
-        *,
-        since: str | None = None,
-        until: str | None = None,
-        linked_attempt_id: str | None = None,
-        linked_kinds: Sequence[str] = (),
-        routine_basis_prefixes: Sequence[str] = (),
-        routine_covered_from: str | None = None,
-    ) -> float:
-        """Summed reveal amount for one item in a window.
-
-        Same window convention as
-        ``count_hint_equivalent_question_events``: ``since`` is exclusive (the
-        previous attempt's timestamp, whose evidence already absorbed anything
-        before it) and ``until`` is inclusive.
-
-        ``linked_attempt_id``/``linked_kinds``: rows of those kinds linked to
-        that attempt (the one at ``since``) were written after it by
-        construction, so they count even when stamped in its own second.
-
-        ``routine_basis_prefixes``/``routine_covered_from`` (UX Phase 4): an
-        ``answer_display`` row whose basis starts with one of the prefixes (the
-        plain surface's routine displays) counts by its coverage instead of the
-        window: when stamped at or after ``routine_covered_from``, whatever
-        attempts came between (a full answer still on screen after the last
-        attempt is an exposure for the next). Every other row keeps the window.
-        A submission's own disclosure is subtracted by the caller, which parses
-        each row's identity (``reveal_ledger.is_own_disclosure``)."""
-
-        def prefix_match(prefixes: Sequence[str]) -> tuple[str, list[Any]]:
-            # A prefix match without LIKE (its "_" is a wildcard).
-            clause = " OR ".join("substr(COALESCE(basis, ''), 1, ?) = ?" for _ in prefixes)
-            values: list[Any] = []
-            for prefix in prefixes:
-                values.extend([len(prefix), prefix])
-            return clause, values
-
-        window = ""
-        window_parameters: list[Any] = []
-        if since is not None and linked_attempt_id is not None and linked_kinds:
-            marks = ", ".join("?" for _ in linked_kinds)
-            window = "(created_at > ? OR (attempt_id = ? AND source_kind IN (" + marks + ") AND created_at >= ?))"
-            window_parameters = [since, linked_attempt_id, *linked_kinds, since]
-        elif since is not None:
-            window = "created_at > ?"
-            window_parameters = [since]
-
-        query = "SELECT COALESCE(SUM(amount), 0.0) AS total FROM reveal_events WHERE practice_item_id = ?"
-        parameters: list[Any] = [practice_item_id]
-        if until is not None:
-            query += " AND created_at <= ?"
-            parameters.append(until)
-        if routine_basis_prefixes and routine_covered_from is not None:
-            routine_clause, routine_values = prefix_match(routine_basis_prefixes)
-            routine = f"(source_kind = 'answer_display' AND ({routine_clause}))"
-            query += (
-                f" AND (({routine} AND created_at >= ?)"
-                f" OR (NOT {routine}" + (f" AND {window}" if window else "") + "))"
-            )
-            parameters.extend([*routine_values, routine_covered_from, *routine_values, *window_parameters])
-        elif window:
-            query += f" AND {window}"
-            parameters.extend(window_parameters)
-        with self.connection() as connection:
-            row = connection.execute(query, parameters).fetchone()
-        return float(row["total"]) if row is not None else 0.0
 
     def question_counts_by_facet(self) -> dict[str, int]:
         """Total question_events touching each classified facet."""

@@ -376,11 +376,11 @@ def test_every_serve_agrees_with_submit_at_the_same_instant(seed):
 
 @pytest.mark.parametrize("seed", range(8))
 def test_submit_exposure_is_the_sql_total_row_for_row(tmp_path, seed):
-    """Submit's rule is persisted meaning: the decision's total equals the
-    repository's SQL total (``total_reveal_amount`` with submit's arguments)
-    on random ledgers, live and bounded."""
+    """Submit's rule is persisted meaning: the decision's total equals its SQL
+    twin's (``total_shown`` with submit's window) on random ledgers, live and
+    bounded."""
 
-    from learnloop.attempts.reveal_ledger import POST_ATTEMPT_REVEAL_KINDS, ROUTINE_ANSWER_DISPLAY_BASES
+    from learnloop.attempts.reveal_ledger import POST_ATTEMPT_REVEAL_KINDS
     from learnloop.reveal_coverage import routine_covered_from
     from tests.remediation_cold_retry_helpers import _setup
 
@@ -409,11 +409,12 @@ def test_submit_exposure_is_the_sql_total_row_for_row(tmp_path, seed):
         bounded = rng.random() < 0.5
         until = at if bounded else None
         attempts = repository.list_recent_attempts_by_practice_item(item, limit=1, until=until)
-        sql = repository.total_reveal_amount(
-            item, since=attempts[0]["created_at"] if attempts else None, until=until,
-            linked_attempt_id=str(attempts[0]["id"]) if attempts else None, linked_kinds=POST_ATTEMPT_REVEAL_KINDS,
-            routine_basis_prefixes=ROUTINE_ANSWER_DISPLAY_BASES, routine_covered_from=routine_covered_from(at),
-        )
+        with repository.connection() as connection:
+            sql = se.total_shown(
+                connection, items=[item], since=attempts[0]["created_at"] if attempts else None, bound=until,
+                linked_attempt_id=str(attempts[0]["id"]) if attempts else None, linked_kinds=POST_ATTEMPT_REVEAL_KINDS,
+                routine_from=routine_covered_from(at), routine_by_coverage_only=True,
+            )
         exposure = se.submit_exposure(se.gather(repository, practice_item_id=item, learning_object_id="lo_svd_definition",
                                                 at=at, window_until=until))
         assert exposure.total == pytest.approx(max(sql, 0.0), abs=1e-12)
