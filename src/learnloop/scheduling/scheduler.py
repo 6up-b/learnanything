@@ -11,6 +11,7 @@ from math import exp, log
 from typing import Any, Mapping, Sequence
 
 from learnloop.algorithm_versions import probe_router_fixes_on
+from learnloop.attempts import reveal_ledger
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
 from learnloop.config import LearnLoopConfig
 from learnloop.db.repositories import MasteryState, PracticeItemState, Repository
@@ -2126,11 +2127,10 @@ def cold_check_decision(
     the serve opens a new draft, which submit would judge by that display."""
 
     from learnloop import serve_eligibility
-    from learnloop.attempts.reveal_ledger import session_frozen_self_grade
 
     item = vault.practice_items.get(practice_item_id)
     lo = (str(getattr(item, "learning_object_id", "") or "") or None) if item is not None else learning_object_id
-    submission_id, learner_answer_md = session_frozen_self_grade(repository, session_id, practice_item_id)
+    submission_id, learner_answer_md = reveal_ledger.session_frozen_self_grade(repository, session_id, practice_item_id)
     inputs = serve_eligibility.gather(
         repository, practice_item_id=practice_item_id, learning_object_id=lo, at=now_iso or utc_now_iso(clock),
         submission_id=submission_id, learner_answer_md=learner_answer_md,
@@ -2422,7 +2422,6 @@ def deferred_cold_followups(
     """
 
     from learnloop.attempts.attempts import COLD_FOLLOWUP_TASK_KINDS
-    from learnloop.attempts.reveal_ledger import session_frozen_self_grade
 
     now_iso = utc_now_iso(clock)
     deferred: list[dict[str, Any]] = []
@@ -2443,7 +2442,8 @@ def deferred_cold_followups(
                 else (str(task.get("learning_object_id") or "") or None)
             )
             try:
-                submission_id, learner_answer_md = session_frozen_self_grade(repository, session_id, item_id)
+                submission_id, learner_answer_md = reveal_ledger.session_frozen_self_grade(
+                    repository, session_id, item_id)
                 reveals = [
                     row
                     for row, _until in _cold_task_reveals(
