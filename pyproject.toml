@@ -79,6 +79,9 @@ mcp = [
 notebook = [
     "marimo==0.25.2",
     "wigglystuff==0.6.0",
+    # The layout check's browser (`learnloop notebook check --scope layout`). Its Chromium is a separate download
+    # (`playwright install chromium`); docs/reviews/notebook-h6.md says how a run finds it.
+    "playwright==1.65.2",
 ]
 
 [project.scripts]
