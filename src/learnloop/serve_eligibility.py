@@ -511,6 +511,15 @@ def items_shown(connection: Any, *, cutoff: float | None = None, **window: Any) 
     return {str(row[0]) for row in connection.execute(sql, parameters)}
 
 
+def shown_exists(connection: Any, **window: Any) -> bool:
+    """Whether any row counts in the window (:func:`answer_shown_where`): the first match answers, so the work does
+    not grow with an item's history."""
+
+    clause, parameters = answer_shown_where(**window)
+    return connection.execute(
+        "SELECT 1 FROM reveal_events" + _where(clause) + " LIMIT 1", parameters).fetchone() is not None
+
+
 def rows_shown(connection: Any, columns: Sequence[str], *, distinct: bool = False, order: str | None = None,
                **window: Any) -> list[Any]:
     """The rows that count in the window (:func:`answer_shown_where`), as ``columns``: in ``order`` when it names
@@ -1257,6 +1266,7 @@ __all__ = [
     "read_answer_shown",
     "retime",
     "rows_shown",
+    "shown_exists",
     "shown_before_sql",
     "submit_exposure",
     "total_shown",

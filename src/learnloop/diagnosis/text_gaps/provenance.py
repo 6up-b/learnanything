@@ -72,9 +72,9 @@ def _revealed_before(connection: Any, item_id: str, at: Any) -> bool:
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'reveal_events'").fetchone()
     if exists is None:
         return False
-    from learnloop.serve_eligibility import items_shown
+    from learnloop.serve_eligibility import shown_exists
 
-    return bool(items_shown(connection, items=[str(item_id)], until=str(at or "")))
+    return shown_exists(connection, items=[str(item_id)], until=str(at or ""))
 
 
 def _reader_sources(source_context: Mapping[str, Any]) -> list[dict[str, Any]]:
