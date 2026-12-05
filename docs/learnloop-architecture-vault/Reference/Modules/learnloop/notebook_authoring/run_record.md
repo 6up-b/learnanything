@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/notebook_authoring/run_record.py](../../../../../../src/learnloop/notebook_authoring/run_record.py) |
-| Source lines | 359 |
+| Source lines | 372 |
 | Owning package | [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,17 +55,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `reduce_state(messages: Iterable[tuple[float, str]], *, volatile: Sequence[re.Pattern[str]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 73) — One state's messages to per-cell observations keyed by marimo's cell id, with the cells marimo reported.
-- `build_record(states: Sequence[dict[str, Any]], *, artifact: bytes, structure: list[dict[str, Any]], pins: dict[str, str], limits: dict[str, Any], state_seconds: float, volatile: Sequence[re.Pattern[str]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 154) — The record of a run: ``states`` as the headless runner returns them (as mappings), joined with the artifact's parsed cells (H1's parser, in file order) so each receipt names its cell and says whether it was due to run in that state.
-- `check_outcomes(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 215) — Every recorded state finished: none timed out, crashed, failed to start or was refused.
-- `check_errors(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 222) — No cell's last run ended in an error (``mo.stop`` is not one), in any state: held cells included.
-- `check_due_cells_ran(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 231) — Every cell due in a state ran there (not held, not downstream of a held cell; in the released state, the released cells and their dependents).
-- `check_cells_finished(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 240) — Every cell that started a run finished it.
-- `check_coverage(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 248) — The record covers what the revision owes: ``LOCKED_PASSES`` locked states, a released state when any cell is held, and in each state a receipt for every cell marimo reported under the names the parser reads.
-- `check_reproducible(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 271) — Each cell's output is the same in every locked pass (marimo's own per-run identifiers, and any pattern a tool's entry declares ``volatile``, are taken out first).
-- `check_bound(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 288) — The record is of this artifact's bytes on the pins installed now; anything else is a stale run.
-- `run_findings(record: dict[str, Any], *, artifact: bytes, pins: dict[str, str]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 313)
-- `volatile_patterns(tool_notes: dict[str, dict[str, Any]]) -> list[re.Pattern[str]]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 321) — The ``volatile`` patterns tool entries declare: per-run identifiers a tool writes into its output.
-- `marimo_message_problems() -> list[str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 327) — Every marimo message fact above that the installed marimo no longer has; empty when all hold.
+- `build_record(states: Sequence[dict[str, Any]], *, artifact: bytes, structure: list[dict[str, Any]], pins: dict[str, str], limits: dict[str, Any], state_seconds: float, volatile: Sequence[re.Pattern[str]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 158) — The record of a run: ``states`` as the headless runner returns them (as mappings), joined with the artifact's parsed cells (H1's parser, in file order) so each receipt names its cell and says whether it was due to run in that state.
+- `check_outcomes(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 224) — Every recorded state finished: none timed out, crashed, failed to start or was refused.
+- `check_errors(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 231) — No cell's last run ended in an error (``mo.stop`` is not one), in any state: held cells included.
+- `check_due_cells_ran(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 240) — Every cell due in a state ran there (not held, not downstream of a held cell; in the released state, the released cells and their dependents), or, for a Markdown-only cell, was rendered by the kernel without a run.
+- `check_cells_finished(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 252) — Every cell that started a run finished it.
+- `check_coverage(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 260) — The record covers what the revision owes: ``LOCKED_PASSES`` locked states, a released state when any cell is held, and in each state a receipt for every cell marimo reported under the names the parser reads.
+- `check_reproducible(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 283) — Each cell's output is the same in every locked pass (marimo's own per-run identifiers, and any pattern a tool's entry declares ``volatile``, are taken out first).
+- `check_bound(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 301) — The record is of this artifact's bytes on the pins installed now; anything else is a stale run.
+- `run_findings(record: dict[str, Any], *, artifact: bytes, pins: dict[str, str]) -> list[Finding]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 326)
+- `volatile_patterns(tool_notes: dict[str, dict[str, Any]]) -> list[re.Pattern[str]]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 334) — The ``volatile`` patterns tool entries declare: per-run identifiers a tool writes into its output.
+- `marimo_message_problems() -> list[str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 340) — Every marimo message fact above that the installed marimo no longer has; empty when all hold.
 
 ### Module constants
 
@@ -81,22 +81,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `BUSY_STATUSES` ([src/learnloop/notebook_authoring/run_record.py](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 37)
 - `_RANDOM_ID` ([src/learnloop/notebook_authoring/run_record.py](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 39)
 - `ERROR_MESSAGE_CHARS` ([src/learnloop/notebook_authoring/run_record.py](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 41)
-- `RUN_CHECKS` ([src/learnloop/notebook_authoring/run_record.py](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 302)
+- `RUN_CHECKS` ([src/learnloop/notebook_authoring/run_record.py](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 315)
 
 ## Internal implementation anchors
 
 - `_load(message: str) -> tuple[str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 44)
 - `_normalized(data: Any, model_ids: dict[str, str], volatile: Sequence[re.Pattern[str]]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 55)
 - `_errors(output: dict[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 65)
-- `_descendants(structure: list[dict[str, Any]], roots: set[str]) -> set[str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 137) — Cell ids (the parser's) downstream of ``roots`` in marimo's dataflow graph, roots excluded.
-- `_finding(kind: str, message: str, *, cells: Sequence[str]=(), state: str | None=None, **extra: Any) -> Finding` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 206)
-- `_label(state: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 211)
+- `_descendants(structure: list[dict[str, Any]], roots: set[str]) -> set[str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 141) — Cell ids (the parser's) downstream of ``roots`` in marimo's dataflow graph, roots excluded.
+- `_finding(kind: str, message: str, *, cells: Sequence[str]=(), state: str | None=None, **extra: Any) -> Finding` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 215)
+- `_label(state: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_record.py), line 220)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/notebook_authoring/layout_record|learnloop.notebook_authoring.layout_record]] — imports `COMPLETED`, `Finding`, `_finding`; statically calls `_finding`
 - [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `LOCKED_PASSES`, `build_record`, `run_findings`, `volatile_patterns`; statically calls `build_record`, `run_findings`, `volatile_patterns`
 
 ## Dependencies
@@ -117,7 +118,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
+Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/layout_record|learnloop.notebook_authoring.layout_record]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/notebook_authoring/run_check.py](../../../../../../src/learnloop/notebook_authoring/run_check.py) |
-| Source lines | 95 |
+| Source lines | 102 |
 | Owning package | [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,10 +55,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `record_run(source: bytes, *, run: Runner, limits: dict[str, Any], state_seconds: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 28) — The record and findings of one revision: parsed with the pinned parser (never imported), run through ``run``, checked by every entry of ``RUN_CHECKS``.
-- `summarize(result: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 43)
-- `check_run(path: Path, out: Path, *, run: Runner, limits: dict[str, Any], state_seconds: float) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 56)
-- `example_source(row: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 75) — An example slice (H3's candidate: the focal cell and its ancestors) as a notebook of its own.
-- `execute_example(row: dict[str, Any], *, run: Runner, limits: dict[str, Any], state_seconds: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 82) — Run one example slice in the sandbox: its candidate row with ``execution`` set from the run (``passed`` only when the run has no finding) and the record's digest; ``render`` stays pending until a layout run.
+- `run_and_record(source: bytes, *, run: Runner, limits: dict[str, Any], state_seconds: float) -> tuple[dict[str, Any], Sequence[dict[str, Any]]]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 35) — :func:`record_run`'s result and the states ``run`` returned (a layout run reads their page measurements).
+- `summarize(result: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 50)
+- `check_run(path: Path, out: Path, *, run: Runner, limits: dict[str, Any], state_seconds: float) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 63)
+- `example_source(row: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 82) — An example slice (H3's candidate: the focal cell and its ancestors) as a notebook of its own.
+- `execute_example(row: dict[str, Any], *, run: Runner, limits: dict[str, Any], state_seconds: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 89) — Run one example slice in the sandbox: its candidate row with ``execution`` set from the run (``passed`` only when the run has no finding) and the record's digest; ``render`` stays pending until a layout run.
 
 ### Module constants
 
@@ -74,6 +75,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]] — imports `check_run`; statically calls `check_run`
+- [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]] — imports `Runner`, `run_and_record`; statically calls `run_and_record`
 
 ## Dependencies
 
@@ -99,7 +101,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]].
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]], [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

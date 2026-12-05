@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/notebook.py](../../../../../../src/learnloop/cli/notebook.py) |
-| Source lines | 65 |
+| Source lines | 104 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -57,11 +57,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class Scope(str, Enum)` ([source](../../../../../../src/learnloop/cli/notebook.py), line 11)
-- `check(path: Annotated[Path, typer.Argument(help='Marimo Python notebook to inspect.')], scope: Annotated[Scope, typer.Option('--scope', help='Checks to perform; structure does not imply acceptance.')], out: Annotated[Path, typer.Option('--out', help='Explicit report directory outside the checkout; no symlinks.')]) -> None` ([source](../../../../../../src/learnloop/cli/notebook.py), line 18) — Write static findings and a summary.
+- `check(path: Annotated[Path, typer.Argument(help='Marimo Python notebook to inspect.')], scope: Annotated[Scope, typer.Option('--scope', help='Checks to perform; structure does not imply acceptance.')], out: Annotated[Path, typer.Option('--out', help='Explicit report directory outside the checkout; no symlinks.')]) -> None` ([source](../../../../../../src/learnloop/cli/notebook.py), line 19) — Write static findings and a summary.
 
 ## Internal implementation anchors
 
-- `_check_run(path: Path, out: Path)` ([source](../../../../../../src/learnloop/cli/notebook.py), line 44) — The one place the harness meets the runtime: the run check gets the runtime's headless runner, with the session caps every notebook gets (the notebooks settings' defaults; no vault is read).
+- `_check_run(path: Path, out: Path)` ([source](../../../../../../src/learnloop/cli/notebook.py), line 47) — The one place the harness meets the runtime: the run check gets the runtime's headless runner, with the session caps every notebook gets (the notebooks settings' defaults; no vault is read).
+- `_check_layout(path: Path, out: Path)` ([source](../../../../../../src/learnloop/cli/notebook.py), line 71) — The run check with a browser page as each session's frame, measured by the harness's probe once each state settles.
 
 ## Who imports or calls it
 
@@ -74,16 +75,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/cli/notebook_browser|learnloop.cli.notebook_browser]] — imports `BrowserUnavailable`, `browser_frames`, `check_browser`; calls `browser_frames`, `check_browser`
 - [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] — imports `STATE_SECONDS`, `run_headless`; calls `run_headless`
 - [[Reference/Modules/learnloop/config/schema|learnloop.config.schema]] — imports `NotebooksConfig`; calls `NotebooksConfig`
 - [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]] — imports `OutputPathError`, `check_structure`; calls `check_structure`
 - [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]] — imports `check_contract`; calls `check_contract`
+- [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]] — imports `check_layout`; calls `check_layout`
+- [[Reference/Modules/learnloop/notebook_authoring/layout_probe|learnloop.notebook_authoring.layout_probe]] — imports `module`
+- [[Reference/Modules/learnloop/notebook_authoring/layout_record|learnloop.notebook_authoring.layout_record]] — imports `MEASURED_PASSES`, `probe_args`; calls `probe_args`
 - [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `check_run`; calls `check_run`
 - [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]] — imports `Limits`, `RuntimeUnavailable`
 
 ### Platform and third-party dependencies
 
-- Standard library: `dataclasses`, `enum`, `pathlib`, `typing`
+- Standard library: `dataclasses`, `enum`, `pathlib`, `tempfile`, `typing`
 - Third party: `typer`
 
 ## Larger workflow participation

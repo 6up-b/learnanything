@@ -132,6 +132,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_sandbox_has_no_writable_host_path`
   - `test_the_sandboxes_tmp_is_size_capped_like_its_scratch`
   - `test_the_secret_path_is_not_in_any_process_arguments`
+- [tests/test_notebook_layout_sandbox.py](../../../../../../tests/test_notebook_layout_sandbox.py) — direct import
 - [tests/test_notebook_rpcs.py](../../../../../../tests/test_notebook_rpcs.py) — direct import
   - `test_open_reads_the_notebook_snapshot_and_the_vaults_settings`
   - `test_runtime_refusals_are_stable_errors`

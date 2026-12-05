@@ -560,6 +560,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_notebook_contract.py](../../../../../../tests/test_notebook_contract.py) — direct import
   - `test_contract_cli_never_imports_key_or_client`
   - `test_contract_cli_writes_revision_bound_reports`
+- [tests/test_notebook_layout.py](../../../../../../tests/test_notebook_layout.py) — direct import
+  - `test_the_cli_refuses_a_layout_run_without_a_browser_and_says_how_to_install_it`
+- [tests/test_notebook_layout_sandbox.py](../../../../../../tests/test_notebook_layout_sandbox.py) — direct import
 - [tests/test_notebook_run_sandbox.py](../../../../../../tests/test_notebook_run_sandbox.py) — direct import
   - `test_the_tracked_sample_notebooks_run_clean_end_to_end_through_the_cli`
 - [tests/test_patch_applier.py](../../../../../../tests/test_patch_applier.py) — direct import

@@ -69,6 +69,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]] — imports `directory_fd`; statically calls `directory_fd`
 - [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]] — imports `directory_fd`; statically calls `directory_fd`
 - [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]] — imports `directory_fd`; statically calls `directory_fd`
+- [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]] — imports `directory_fd`; statically calls `directory_fd`
 - [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]] — imports `directory_fd`; statically calls `directory_fd`
 
 ## Dependencies
@@ -89,7 +90,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/catalog|learnloop.notebook_authoring.catalog]], [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]], [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]], [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]], [[Reference/Modules/learnloop/notebook_authoring/run_check|learnloop.notebook_authoring.run_check]].
+Static participation evidence comes from [[Reference/Modules/learnloop/notebook_authoring/catalog|learnloop.notebook_authoring.catalog]], [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]], [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]], [[Reference/Modules/learnloop/notebook_authoring/contract_check|learnloop.notebook_authoring.contract_check]], [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -102,6 +103,7 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_notebook_cell_writer.py](../../../../../../tests/test_notebook_cell_writer.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]]
 - [tests/test_notebook_contract.py](../../../../../../tests/test_notebook_contract.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/cell_writer|learnloop.notebook_authoring.cell_writer]]
 - [tests/test_notebook_run.py](../../../../../../tests/test_notebook_run.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/check|learnloop.notebook_authoring.check]]
+- [tests/test_notebook_layout.py](../../../../../../tests/test_notebook_layout.py) — imports consumer [[Reference/Modules/learnloop/notebook_authoring/layout_check|learnloop.notebook_authoring.layout_check]]
 
 ## Modification guidance
 

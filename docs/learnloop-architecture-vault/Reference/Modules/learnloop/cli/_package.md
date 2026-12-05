@@ -43,6 +43,7 @@ source_paths:
   - "src/learnloop/cli/ingest_batches.py"
   - "src/learnloop/cli/mcp.py"
   - "src/learnloop/cli/notebook.py"
+  - "src/learnloop/cli/notebook_browser.py"
   - "src/learnloop/cli/notebook_headless.py"
   - "src/learnloop/cli/pf.py"
   - "src/learnloop/cli/placement.py"
@@ -106,7 +107,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] | [[Reference/Modules/learnloop/cli/ad#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]] | [[Reference/Modules/learnloop/cli/ai#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] | [[Reference/Modules/learnloop/cli/ai_compare#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] | [[Reference/Modules/learnloop/cli/app#^module-purpose|purpose]] | `ACTIVE` | 3 | 168 |
+| [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] | [[Reference/Modules/learnloop/cli/app#^module-purpose|purpose]] | `ACTIVE` | 3 | 170 |
 | [[Reference/Modules/learnloop/cli/calibration|learnloop.cli.calibration]] | [[Reference/Modules/learnloop/cli/calibration#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/card|learnloop.cli.card]] | [[Reference/Modules/learnloop/cli/card#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/claims|learnloop.cli.claims]] | [[Reference/Modules/learnloop/cli/claims#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
@@ -140,7 +141,8 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/cli/ingest_batches|learnloop.cli.ingest_batches]] | [[Reference/Modules/learnloop/cli/ingest_batches#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/mcp|learnloop.cli.mcp]] | [[Reference/Modules/learnloop/cli/mcp#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/notebook|learnloop.cli.notebook]] | [[Reference/Modules/learnloop/cli/notebook#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
-| [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] | [[Reference/Modules/learnloop/cli/notebook_headless#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/cli/notebook_browser|learnloop.cli.notebook_browser]] | [[Reference/Modules/learnloop/cli/notebook_browser#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
+| [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] | [[Reference/Modules/learnloop/cli/notebook_headless#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/cli/pf|learnloop.cli.pf]] | [[Reference/Modules/learnloop/cli/pf#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/cli/placement|learnloop.cli.placement]] | [[Reference/Modules/learnloop/cli/placement#^module-purpose|purpose]] | `ACTIVE` | 2 | 0 |
 | [[Reference/Modules/learnloop/cli/plan|learnloop.cli.plan]] | [[Reference/Modules/learnloop/cli/plan#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
@@ -191,11 +193,12 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 7 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 7 static module edges
 - [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] — 7 static module edges
+- [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] — 7 static module edges
 - [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] — 7 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 6 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 6 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 6 static module edges
-- [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] — 6 static module edges
+- [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] — 6 static module edges
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 6 static module edges
 - [[Reference/Modules/learnloop/ai/chatgpt_plan/_package|learnloop.ai.chatgpt_plan]] — 5 static module edges
 - [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 5 static module edges
@@ -207,7 +210,6 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/params/_package|learnloop.params]] — 4 static module edges
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 4 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 3 static module edges
-- [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] — 3 static module edges
 - [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] — 3 static module edges
 - [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] — 3 static module edges
 - [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] — 3 static module edges
