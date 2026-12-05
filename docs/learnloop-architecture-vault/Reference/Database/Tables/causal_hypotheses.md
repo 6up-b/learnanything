@@ -183,6 +183,7 @@ Database triggers:
 
 - `tests/hint_fakes.py`
 - `tests/router_card_helpers.py`
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_attempt_completion.py`
 - `tests/test_blind_grading_contract.py`
 - `tests/test_causal_attribution_p1.py`
@@ -200,7 +201,6 @@ Database triggers:
 - `tests/test_hypothesis_marks_context.py`
 - `tests/test_mcp_c1a_landing.py`
 - `tests/test_mcp_c1a_review.py`
-- `tests/test_mcp_tools.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

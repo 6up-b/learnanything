@@ -128,6 +128,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_authored_hints_the_client_revealed_are_not_served_again`
 - [tests/test_hint_telemetry.py](../../../../../../tests/test_hint_telemetry.py) — direct import
   - `test_work_digest_keeps_only_a_hash_and_a_length`
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
 
 ## Modification guidance
 

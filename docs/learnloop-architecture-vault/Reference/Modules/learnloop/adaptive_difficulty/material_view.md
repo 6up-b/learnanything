@@ -233,6 +233,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/serving|learnloop.adaptive_difficulty.serving]] — imports `current_view`, `material_view`; statically calls `current_view`, `material_view`
 - [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]] — imports `detached_view`; statically calls `detached_view`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `material_view`
+
 ## Dependencies
 
 ### LearnLoop dependencies

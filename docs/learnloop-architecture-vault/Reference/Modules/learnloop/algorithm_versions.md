@@ -270,6 +270,7 @@ No private top-level function or class definition is declared in this file.
 ### Repository tooling consumers
 
 - [scripts/difficulty_four_way.py](../../../../../scripts/difficulty_four_way.py); calls `label_retired`
+- [scripts/offline_policy_readiness.py](../../../../../scripts/offline_policy_readiness.py)
 - [scripts/probe_router_copy_counts.py](../../../../../scripts/probe_router_copy_counts.py)
 - [scripts/refactor_measures.py](../../../../../scripts/refactor_measures.py)
 

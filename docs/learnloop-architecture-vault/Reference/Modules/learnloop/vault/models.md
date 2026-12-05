@@ -451,6 +451,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `ErrorType`, `LoadedVault`, `PracticeItem`, `Rubric`
 - [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `LoadedVault`, `PracticeItem`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `resolved_rubric`
+
 ## Dependencies
 
 ### LearnLoop dependencies

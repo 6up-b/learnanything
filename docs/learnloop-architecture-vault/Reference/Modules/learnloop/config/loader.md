@@ -163,6 +163,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_config_setting_the_retired_figure_switches_keeps_every_identity`
   - `test_a_config_setting_todays_removed_switches_keeps_every_identity`
   - `test_the_lesson_suggestions_section_still_refuses_an_unknown_key_but_loads_its_retired_ones`
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+  - `test_live_uses_product_decider_factory_without_environment_files`
 - [tests/test_success_head_cli.py](../../../../../../tests/test_success_head_cli.py) — direct import
 - [tests/test_voyage_fallback.py](../../../../../../tests/test_voyage_fallback.py) — direct import
   - `test_every_ai_task_refuses_the_fallback_profile`

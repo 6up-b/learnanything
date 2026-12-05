@@ -118,6 +118,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/cli/diagnosis|learnloop.cli.diagnosis]] — imports `forecast_calibration_report`; statically calls `forecast_calibration_report`
 - [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] — imports `resolved_receipts`; statically calls `resolved_receipts`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `resolved_receipts`
+
 ## Dependencies
 
 ### LearnLoop dependencies

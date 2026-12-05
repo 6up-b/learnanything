@@ -107,6 +107,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/daily_plan/objective_chooser|learnloop.daily_plan.objective_chooser]] — imports `module`; statically calls `applies`, `flip`, `pending_assignment`, `seed_for`, `served_distribution`, `share`
 - [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `module`; statically calls `applies`, `flip`, `pending_assignment`, `seed_for`, `served_distribution`, `share`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `flip`, `served_distribution`
+
 ## Dependencies
 
 ### LearnLoop dependencies

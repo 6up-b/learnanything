@@ -556,6 +556,7 @@ No private top-level function or class definition is declared in this file.
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../scripts/ad_surprise_kl.py); calls `parse_utc`
 - [scripts/check_credit_report.py](../../../../../scripts/check_credit_report.py); calls `parse_utc`
 - [scripts/difficulty_four_way.py](../../../../../scripts/difficulty_four_way.py); calls `FrozenClock`, `parse_utc`
 - [scripts/voi_cap_report.py](../../../../../scripts/voi_cap_report.py); calls `SystemClock`

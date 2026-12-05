@@ -563,9 +563,11 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ### Repository tooling consumers
 
+- [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py)
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py)
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py)
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py)
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py)
 
 ## Dependencies
 
@@ -927,6 +929,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_probe_marker_toc_page_range_units`
   - `test_probe_raw_section_membership_in_the_dose_arm`
   - `test_which_blocks_are_withheld_changes_nothing`
+- [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
+  - `test_kl_matches_production_observation_trace_and_prefix_forecasts`
+  - `test_observation_kl_is_zero_for_repeats_and_positive_for_updates`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_a_failed_decider_hands_every_dimension_to_the_llm`
   - `test_ad1_switches_restore_predecessor`
@@ -1840,6 +1845,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_emitting_template_creates_attempt_through_attempt_service`
   - `test_register_rejects_invalid_template`
   - `test_valid_template_registers_and_loads`
+- [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
+  - `test_probability_discrepancy_on_synthetic_vault`
 - [tests/test_one_ai_ok.py](../../../../../../tests/test_one_ai_ok.py) — direct import
   - `test_jobs_wait_for_the_ok_and_saying_it_resumes_each_once`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
@@ -2285,6 +2292,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_repaired_candidate_equal_to_a_rejected_proposal_is_refused`
 - [tests/test_residual_diagnostics.py](../../../../../../tests/test_residual_diagnostics.py) — direct import
   - `test_positive_residual_dependence_flags_missing_factor`
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+  - `test_shown_citation_excerpt_and_reader_bridge_reach_judge`
+  - `test_withheld_unshown_and_nonlive_reservations_excluded`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`

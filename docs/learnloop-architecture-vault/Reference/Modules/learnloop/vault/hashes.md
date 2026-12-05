@@ -95,6 +95,10 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `practice_item_hash`; statically calls `practice_item_hash`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `practice_item_hash`; statically calls `practice_item_hash`
 
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `practice_item_hash`
+
 ## Dependencies
 
 ### LearnLoop dependencies
@@ -153,6 +157,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_item_without_a_required_method_serializes_and_hashes_as_before`
 - [tests/test_required_method_rereview.py](../../../../../../tests/test_required_method_rereview.py) — direct import
 - [tests/test_required_method_round3.py](../../../../../../tests/test_required_method_round3.py) — direct import
+- [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+  - `test_hint_uses_matching_snapshot_hash_not_full_serialization_hash`
 - [tests/test_selected_forecast.py](../../../../../../tests/test_selected_forecast.py) — direct import
   - `test_a_grade_saves_no_item_revision_and_an_answer_on_its_contract_is_still_forecast`
   - `test_grade_uses_the_revision_frozen_on_open`

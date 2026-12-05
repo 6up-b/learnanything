@@ -210,6 +210,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop_sidecar/handlers/teach_back|learnloop_sidecar.handlers.teach_back]] — imports `CodexUnavailable`
 - [[Reference/Modules/learnloop_sidecar/handlers/tutor_qa|learnloop_sidecar.handlers.tutor_qa]] — imports `CodexUnavailable`
 
+### Repository tooling consumers
+
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py)
+
 ## Dependencies
 
 ### LearnLoop dependencies

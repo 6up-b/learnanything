@@ -114,6 +114,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/hypothesis_marks_migration_helpers.py`
+- `tests/test_ad_surprise_kl_script.py`
 - `tests/test_architecture.py`
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_followup_fg1c_r1_exposure_independence.py`

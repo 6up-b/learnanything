@@ -140,6 +140,7 @@ No private top-level function or class definition is declared in this file.
 
 ### Repository tooling consumers
 
+- [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `load_config`
 - [scripts/ux_walk/route_check.py](../../../../../../scripts/ux_walk/route_check.py); calls `load_config`
 
 ## Dependencies

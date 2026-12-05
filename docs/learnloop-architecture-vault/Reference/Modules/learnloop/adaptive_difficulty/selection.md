@@ -149,6 +149,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/daily_plan/ad_slot|learnloop.daily_plan.ad_slot]] — imports `within_envelope`; statically calls `within_envelope`
 - [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]] — imports `module`; statically calls `Scored`, `SelectionConstants`, `commission_candidates`, `draw`, `ladder`, `point_key`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `uniform`
+
 ## Dependencies
 
 ### LearnLoop dependencies

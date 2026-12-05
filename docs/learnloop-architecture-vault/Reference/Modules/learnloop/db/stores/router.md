@@ -102,6 +102,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/router_objective/preferences|learnloop.router_objective.preferences]] — imports `module`; statically calls `learner_preference_rows`, `preferences_present`
 - [[Reference/Modules/learnloop/teacher/diagnosed_sources|learnloop.teacher.diagnosed_sources]] — imports `module`; statically calls `learner_preference`, `preferences_present`
 
+### Repository tooling consumers
+
+- [scripts/offline_policy_readiness.py](../../../../../../../scripts/offline_policy_readiness.py)
+
 ## Dependencies
 
 ### LearnLoop dependencies
