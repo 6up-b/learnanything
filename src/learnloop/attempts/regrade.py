@@ -254,8 +254,6 @@ def regrade_attempt(
     if paid is not None:
         restored = (grading_support.restored_run(paid) if blind_plan is not None else paid_grades.restored_proposal(paid),
                     paid_grades.captured_request(repository, paid, capture_context))
-        # Published as the uninterrupted regrade would have published it, at its first validation.
-        clock, _first = paid_results.publication_clock(repository, paid, clock)
     now = utc_now_iso(clock)
     agent_run_id = paid.binding["request_id"] if paid is not None else repository.insert_agent_run(
         {
@@ -379,7 +377,7 @@ def regrade_attempt(
         # After the request scope closed: the capture kept is the one the request was dispatched under.
         if captured is not None and (fresh_run is not None or fresh_proposal is not None):
             grading_support.keep_paid(
-                repository, recovery, context=capture_context, prompt=captured.request, clock=clock,
+                repository, recovery, context=capture_context, prompt=captured.request,
                 binding={"attempt_id": attempt["id"], "request_id": agent_run_id},
                 result={"captured": asdict(captured), **({"run": paid_grades.run_values(fresh_run)}
                         if fresh_run is not None else {"proposal": fresh_proposal.model_dump(mode="json")})},

@@ -59,18 +59,16 @@ def test_a_phone_retry_after_a_failed_publication_recovers_the_paid_grade(tmp_pa
     paid = list(_grading_calls(world.client))
     assert paid and _attempts(world.paths.sqlite_path) == before
     (kept,) = paid_rows(world.paths.sqlite_path, "practice_submit")
-    admitted = kept["admission"]["submitted_at"]
-    assert admitted is not None  # the sidecar stamped this submission's admission (telemetry is on by default)
-    # The phone's retry: the same submission, sent a little later (its latency and active time moved on).
+    # The phone's retry: the same submission, sent later (its latency and active time moved on).
     result = _call_as(world.ctx, "submit_attempt", {**params, "latencySeconds": 75, "activeSeconds": 50}, PHONE)
     assert result["attemptId"]
     assert _grading_calls(world.client) == paid
     assert _attempts(world.paths.sqlite_path) == before + 1
-    # The published attempt carries the first admission's timing, not the retry's.
+    # The published attempt carries the retry's own timing, as a first try at that moment would.
     row = attempt_row(world.paths.sqlite_path, result["attemptId"])
-    assert (row["latency_seconds"], row["active_seconds"]) == (60, 45)
+    assert (row["latency_seconds"], row["active_seconds"]) == (75, 50)
     assert published_request(world.paths.sqlite_path, result["attemptId"]) == kept["binding"]["request_id"]
-    assert _only_published(world.paths.sqlite_path)["admission"]["submitted_at"] == admitted
+    assert _only_published(world.paths.sqlite_path)["binding"] == kept["binding"]
 
 
 def test_a_workbench_retry_after_a_failed_publication_recovers_the_paid_grade(tmp_path, grader,

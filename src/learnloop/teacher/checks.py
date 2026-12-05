@@ -289,7 +289,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             raise
         finish_agent_run(repository, run_id, client, clock=clock)
         if recovery is not None:
-            grading_support.keep_paid(repository, recovery, context=grading_support.vault_request_context(context), clock=clock,
+            grading_support.keep_paid(repository, recovery, context=grading_support.vault_request_context(context),
                              binding={"run_id": run_id}, result={"proposal": proposal.model_dump(mode="json")},
                              **request)
         else:
@@ -303,9 +303,6 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             # A restored grade this validation refuses is never restored again.
             paid_results.reject(repository, paid, reason=str(exc))
             raise
-    if paid is not None:
-        # Its evidence is dated when the uninterrupted check would have dated it.
-        clock, _first = paid_results.publication_clock(repository, paid, clock)
     now = utc_now_iso(clock)
     criterion_points = {evidence.criterion_id: evidence.points_awarded for evidence in validated.criterion_evidence}
     grade = ResolvedGrade(

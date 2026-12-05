@@ -12,7 +12,9 @@ from pydantic import BaseModel
 from learnloop.ai.errors import AIProviderUnavailable
 from learnloop.ai.schemas import WireModel
 from learnloop.ai.usage import TokenUsage
-from learnloop.ai.execution import background_model_work_active, generation_ceiling, model_call, output_limit, reasoning_effort_request
+from learnloop.ai.execution import (
+    background_model_work_active, generation_ceiling, model_call, model_settings, output_limit, reasoning_effort_request,
+)
 from learnloop.ai.structured_contracts import correction_in_flight
 
 WireResult = TypeVar("WireResult", bound=WireModel)
@@ -163,6 +165,17 @@ def interrupt_callback(transport: object) -> Callable[[], Any] | None:
     return cast(InterruptibleTransport, transport).interrupt
 
 
+def generation_settings(transport: Any) -> dict[str, Any]:
+    """The generation settings a structured request in this context is sent under: the transport's own profile
+    (endpoint, reasoning effort, thinking, response format) and the request's (output budget and ceiling, the
+    requested reasoning effort). :func:`execute_structured_operation` sends exactly these; a paid answer's reuse
+    key reads them here so another setting is another request."""
+
+    return {**model_settings(transport), "provider_type": getattr(transport, "provider_type", None),
+            "output_budget_tokens": output_limit(), "output_ceiling_tokens": generation_ceiling(),
+            "requested_reasoning_effort": reasoning_effort_request()}
+
+
 def execute_structured_operation(
     transport: OperationClient,
     *,
@@ -225,16 +238,17 @@ def execute_structured_operation(
             f"AI provider {provider!r} cannot isolate structured operation {purpose!r} "
             "from files, tools and the vault"
         )
+    settings = generation_settings(transport)
     request = StructuredRequest(
         purpose=purpose,
         prompt=prompt,
         result_model=result_model,
         timeout_seconds=timeout_seconds,
-        output_budget_tokens=output_limit(),
-        output_ceiling_tokens=generation_ceiling(),
+        output_budget_tokens=settings["output_budget_tokens"],
+        output_ceiling_tokens=settings["output_ceiling_tokens"],
         workspace=Path(workspace) if workspace is not None else None,
         isolated=isolated,
-        reasoning_effort=reasoning_effort_request(),
+        reasoning_effort=settings["requested_reasoning_effort"],
         images=tuple(images),
         background=background_model_work_active(),
     )
@@ -326,6 +340,7 @@ def render_structured_prompt(
     )
 
 __all__ = [
+    "generation_settings",
     "EMBEDDING",
     "INTERRUPT",
     "ISOLATED_TURN",

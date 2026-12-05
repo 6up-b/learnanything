@@ -1,11 +1,12 @@
 """A paid grade outlives a failed publication through one mechanism, at every grading door (capture tag).
 
 Each door keeps its paid result under its operation (what a retry names) and the hash of the complete request it
-paid for. These tests drive the real doors and read what they PUBLISHED: an unchanged retry publishes the first
-admission's grade, timing and instant without paying again; a request that changed (a rubric criterion's text edited
-under the same ids) never restores the old result, pays once for the new request and keeps that result, so a second
-interruption recovers the new one without a third payment; a response the door's validation refuses is never
-restored, and the retry asks again.
+paid for. These tests drive the real doors and read what they PUBLISHED. A restored grade supplies only the model's
+output: an unchanged retry pays nothing again, and everything about the submission itself (its timing, instant,
+priming) is the retry's, exactly as a first try at that moment would record it. A request that changed (a rubric
+criterion's text edited under the same ids, another reasoning effort) never restores the old result, pays once for
+the new request and keeps that result, so a second interruption recovers the new one without a third payment; a
+response the door's validation refuses is never restored, and the retry asks again.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ def _submit(vault, repository, client, when, *, latency=60, active=30, submissio
                                                        ai_client=client, clock=FrozenClock(when))
 
 
-def test_an_unchanged_retry_publishes_the_first_admission_s_grade_timing_and_instant(tmp_path, monkeypatch):
+def test_an_unchanged_retry_pays_once_and_publishes_the_retry_s_own_timing_and_instant(tmp_path, monkeypatch):
     paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     fails_once(monkeypatch, input_capture, "publish")
@@ -44,33 +45,54 @@ def test_an_unchanged_retry_publishes_the_first_admission_s_grade_timing_and_ins
     assert paid and count(paths.sqlite_path, "practice_attempts") == 0
     (first,) = paid_rows(paths.sqlite_path, "practice_submit")
     assert first["state"] == "validated"
-    # The retry sends a later latency and active time, a minute later.
+    # The retry, a day later, sends its own latency and active time.
     result = _submit(vault, repository, client, at(2), latency=75, active=40)
     assert client.calls == paid
     row = attempt_row(paths.sqlite_path, result.attempt_id)
-    assert (row["latency_seconds"], row["active_seconds"]) == (60, 30)
-    # Observed when the uninterrupted submit would have observed it; known when it was published.
-    assert row["created_at"] == utc_now_iso(FrozenClock(at(1)))
-    assert row["received_at"] == utc_now_iso(FrozenClock(at(2)))
+    assert (row["latency_seconds"], row["active_seconds"]) == (75, 40)
+    assert row["created_at"] == utc_now_iso(FrozenClock(at(2))) and row["received_at"] is None
+    with repository.connection() as connection:
+        dated = {value for (value,) in connection.execute(
+            "SELECT created_at FROM grading_evidence WHERE attempt_id = ?", (result.attempt_id,))}
+    assert dated == {utc_now_iso(FrozenClock(at(2)))}
     assert published_request(paths.sqlite_path, result.attempt_id) == first["binding"]["request_id"]
     assert [stored["state"] for stored in paid_rows(paths.sqlite_path, "practice_submit")] == ["published"]
 
 
-def test_a_recovered_grade_is_dated_at_its_retry_when_a_later_attempt_was_already_observed(tmp_path, monkeypatch):
-    """Backdating it behind an attempt already applied would replay it before that attempt."""
+def test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry(tmp_path, monkeypatch):
+    """The retry is admitted as any submit at its moment: the answer was in view by then, so it is primed."""
+
+    from learnloop.attempts.reveal_ledger import record_reveal_strict
 
     paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
     client = ProvenanceFake()
     fails_once(monkeypatch, input_capture, "publish")
     with pytest.raises(RuntimeError, match="publication interrupted"):
         _submit(vault, repository, client, at(1))
-    between = _submit(vault, repository, client, at(2), submission="another-submission")
-    result = _submit(vault, repository, client, at(3), latency=75)
-    row = attempt_row(paths.sqlite_path, result.attempt_id)
-    assert row["latency_seconds"] == 60
-    assert row["created_at"] == utc_now_iso(FrozenClock(at(3))) > attempt_row(
-        paths.sqlite_path, between.attempt_id)["created_at"]
-    assert row["received_at"] is None
+    paid = list(client.calls)
+    item = vault.practice_items[ITEM]
+    record_reveal_strict(repository, practice_item_id=ITEM, source_kind="tutor_answer", amount=1.0,
+                         learning_object_id=item.learning_object_id, basis="test:reveal", clock=FrozenClock(at(2)))
+    result = _submit(vault, repository, client, at(3))
+    assert client.calls == paid
+    assert attempt_row(paths.sqlite_path, result.attempt_id)["primed"]
+
+
+def test_a_retry_under_another_reasoning_effort_pays_once_more_and_supersedes_the_kept_grade(tmp_path, monkeypatch):
+    from learnloop.ai.execution import requested_reasoning_effort
+
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
+    client = ProvenanceFake()
+    fails_once(monkeypatch, input_capture, "publish")
+    with pytest.raises(RuntimeError, match="publication interrupted"):
+        _submit(vault, repository, client, at(1))
+    one_call = len(client.calls)
+    with requested_reasoning_effort("high"):
+        result = _submit(vault, repository, client, at(2))
+    assert len(client.calls) == 2 * one_call
+    old, new = paid_rows(paths.sqlite_path, "practice_submit")
+    assert (old["state"], new["state"]) == ("superseded", "published")
+    assert published_request(paths.sqlite_path, result.attempt_id) == new["binding"]["request_id"]
 
 
 def test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request(tmp_path, monkeypatch):
@@ -139,12 +161,12 @@ def test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade
     regrade(vault, at(4))
     assert len(client.calls) - before == 2 * one_call
     assert published_request(paths.sqlite_path, graded.attempt_id) == new["binding"]["request_id"]
-    # Its evidence is dated at the new grade's first validation, as the uninterrupted regrade would have dated it.
+    # Its evidence is dated by the regrade that published it.
     with repository.connection() as connection:
         dated = {row[0] for row in connection.execute(
             "SELECT created_at FROM grading_evidence WHERE attempt_id = ? AND agent_run_id = ?",
             (graded.attempt_id, new["binding"]["request_id"]))}
-    assert dated == {utc_now_iso(FrozenClock(at(3)))}
+    assert dated == {utc_now_iso(FrozenClock(at(4)))}
     assert [stored["state"] for stored in paid_rows(paths.sqlite_path, "regrade_blind")] == ["superseded",
                                                                                              "published"]
 

@@ -600,18 +600,11 @@ def finish_teach_back(
             "status": "running",
         }
     )
-    admission = {"latency_seconds": latency_seconds, "active_seconds": active_seconds}
-    received_at = publish_clock = None
-    if paid is not None:
-        # The first finish's timing, observed when the uninterrupted finish would have recorded it.
-        admission = paid.admission
-        publish_clock, first = paid_results.publication_clock(repository, paid, clock)
-        received_at = utc_now_iso(clock) if first else None
 
     def keep(proposal: GradingProposal) -> None:
-        grading_support.keep_paid(repository, recovery, context=vault_request(context), clock=clock,
-                         binding={"attempt_id": attempt_id, "grading_run_id": grading_run_id},
-                         result={"proposal": proposal.model_dump(mode="json")}, admission=admission, **request)
+        grading_support.keep_paid(repository, recovery, context=vault_request(context),
+                                  binding={"attempt_id": attempt_id, "grading_run_id": grading_run_id},
+                                  result={"proposal": proposal.model_dump(mode="json")}, **request)
 
     try:
         result, graded_criterion_ids = _grade_and_apply_transcript(
@@ -629,19 +622,18 @@ def finish_teach_back(
                 learner_answer_md=transcript_md,
                 attempt_type=TEACH_BACK_ATTEMPT_TYPE,
                 hints_used=0,
-                latency_seconds=admission.get("latency_seconds"),
-                active_seconds=admission.get("active_seconds"),
+                latency_seconds=latency_seconds,
+                active_seconds=active_seconds,
                 session_id=session_id,
                 scheduler_candidate_id=state.scheduler_candidate_id,
                 entry_surface=entry_surface,
                 evidence_origin=evidence_origin,
                 awaits_completion=awaits_completion,
-                received_at=received_at,
             ),
             conversation_id=conversation_id,
             grading_source=grading_source,
             grading_run_id=grading_run_id,
-            clock=publish_clock if paid is not None else clock,
+            clock=clock,
             paid=paid,
             keep=keep,
             recovery=recovery,
@@ -765,8 +757,6 @@ def _grade_and_apply_transcript(
                 # raw grade and calibration lookups take the blind identity
                 # (replay reads it back from the raw grade; no blind record).
                 grader_identity=vault_grading_calibration_identity(),
-                # A recovered grade dated at its first finish counts only the reveals stamped by then.
-                reveal_window_bounded=draft.received_at is not None,
             ),
             clock=clock,
         )

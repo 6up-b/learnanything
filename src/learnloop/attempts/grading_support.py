@@ -85,7 +85,7 @@ import hashlib
 import json
 import re
 from collections import Counter
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 from pydantic import Field
@@ -110,7 +110,6 @@ from learnloop.attempts.blind_grading import (
     validate_blind_grading_proposal,
 )
 from learnloop.attempts import paid_grades, paid_results
-from learnloop.clock import Clock, utc_now_iso
 from learnloop.attempts.grading_admission import admit_grading_call
 from learnloop.attempts.stuck import StuckReading
 from learnloop.attempts.answer_check import final_answer_check
@@ -1276,10 +1275,11 @@ def capture_prompt(context):
 # practice door's, a regrade's and the vault door's use of the one mechanism. They live here, beside the renderers,
 # so the door-level module (``paid_grades``) imports nothing that imports the attempt step.
 
+
 def grading_request(context: Any, *, sample_count: int, client: Any, revisions: Mapping[str, Any],
                     prompt: str | None = None) -> str:
     """The hash of the complete request a grading context sends (``prompt``: the rendered request when it is in
-    hand, else rendered here exactly as the capture renders it)."""
+    hand, else rendered here exactly as the capture renders it), with the generation settings it is sent under."""
 
     from learnloop.attempts.ai_contracts import GradingProposal
     from learnloop.attempts.blind_grading import BlindGradingContext
@@ -1291,7 +1291,6 @@ def grading_request(context: Any, *, sample_count: int, client: Any, revisions: 
         route=paid_grades.route(client), revisions={"prompt_version": version, **revisions})
 
 
-
 def vault_request_context(context: Any) -> Any:
     """The context the vault door (``grading.request_vault_grading_proposal``) renders its request from."""
 
@@ -1300,9 +1299,8 @@ def vault_request_context(context: Any) -> Any:
     return blind_context_from_grading_context(context)
 
 
-
 def find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *,
-         sample_count: int, client: Any, revisions: Mapping[str, Any]) -> paid_results.Paid | None:
+              sample_count: int, client: Any, revisions: Mapping[str, Any]) -> paid_results.Paid | None:
     """The operation's restorable result for the request the door would send now (``context_for`` renders the
     door's context for a row's binding)."""
 
@@ -1310,7 +1308,6 @@ def find_paid(repository: Any, op: paid_results.Operation | None, context_for: C
         return None
     return paid_results.restorable(repository, op, lambda binding: grading_request(
         context_for(binding), sample_count=sample_count, client=client, revisions=revisions))
-
 
 
 def restored_run(paid: paid_results.Paid) -> Any:
@@ -1326,36 +1323,26 @@ def restored_run(paid: paid_results.Paid) -> Any:
     return BlindGradingRun(**values)
 
 
-
 def practice_start(vault: Any, repository: Any, draft: Any, client: Any, *, plan: Callable[[str], Any],
                    new_id: Callable[[], str], sample_count: int) -> tuple[paid_results.Paid | None, str, Any]:
     """The submission's restorable grade, the attempt id it publishes under, and the blind plan for that id."""
 
     op = paid_grades.operation(vault, paid_grades.PRACTICE, draft.submission_id)
     paid = find_paid(repository, op, lambda binding: plan(binding["attempt_id"]).context, sample_count=sample_count,
-                client=client, revisions=paid_grades.revisions(vault, draft.assessment_contract_version_id))
+                     client=client, revisions=paid_grades.revisions(vault, draft.assessment_contract_version_id))
     attempt_id = paid.binding["attempt_id"] if paid is not None else new_id()
     return paid, attempt_id, plan(attempt_id)
 
 
-
 def practice_run(vault: Any, repository: Any, draft: Any, context: Any, client: Any, *, paid, request_id: str,
-                 rubric: Any, sample_count: int, request_run: Callable[..., Any], clock: Clock | None = None):
-    """``(run, captured, kept, draft, clock)``: a restored grade with the first admission's draft and the clock it
-    publishes under (:func:`paid_results.publication_clock`), or a newly paid one, retained before validation."""
+                 rubric: Any, sample_count: int, request_run: Callable[..., Any], clock: Any = None):
+    """``(run, captured, kept)``: the restored grade's run, or a newly paid one retained before validation. A
+    restored run is only the model's output: the attempt is admitted, timed and dated by this try, as any submit."""
 
     from learnloop.attempts.input_capture import grade_request
 
     if paid is not None:
-        captured = paid_grades.captured_request(repository, paid, context)
-        publish_clock, first = paid_results.publication_clock(repository, paid, clock)
-        first_draft = replace(draft, latency_seconds=paid.admission.get("latency_seconds"),
-                              active_seconds=paid.admission.get("active_seconds"),
-                              received_at=utc_now_iso(clock) if first else draft.received_at)
-        fold = getattr(draft, "server_hint_fold", None)
-        if fold is not None and paid.admission.get("submitted_at") is not None:
-            first_draft = replace(first_draft, server_hint_fold=replace(fold, submitted_at=paid.admission["submitted_at"]))
-        return restored_run(paid), captured, paid, first_draft, publish_clock
+        return restored_run(paid), paid_grades.captured_request(repository, paid, context), paid
     with grade_request(vault, repository, context, request_id=request_id, clock=clock, render=capture_prompt,
                        rubric=rubric, assessment_contract_version_id=draft.assessment_contract_version_id) as captured:
         run = request_run(client, context, rubric=rubric, sample_count=sample_count,
@@ -1367,18 +1354,17 @@ def practice_run(vault: Any, repository: Any, draft: Any, context: Any, client: 
             repository, op, binding={"attempt_id": context.attempt_id, "request_id": request_id},
             request=grading_request(context, sample_count=sample_count, client=client, prompt=captured.request,
                                     revisions=paid_grades.revisions(vault, draft.assessment_contract_version_id)),
-            result={"captured": asdict(captured), "run": paid_grades.run_values(run)}, admission=paid_grades.admission(draft))
-    return run, captured, kept, draft, clock
+            result={"captured": asdict(captured), "run": paid_grades.run_values(run)})
+    return run, captured, kept
 
 
-
-def keep_paid(repository: Any, op: paid_results.Operation | None, *, context: Any, client: Any, revisions: Mapping[str, Any],
-         binding: Mapping[str, Any], result: Mapping[str, Any], sample_count: int = 1, prompt: str | None = None,
-         clock: Clock | None = None, admission: Mapping[str, Any] | None = None) -> paid_results.Paid | None:
+def keep_paid(repository: Any, op: paid_results.Operation | None, *, context: Any, client: Any,
+              revisions: Mapping[str, Any], binding: Mapping[str, Any], result: Mapping[str, Any],
+              sample_count: int = 1, prompt: str | None = None) -> paid_results.Paid | None:
     """Keep a result the door validated as it returned, awaiting publication."""
 
     if op is None:
         return None
     return paid_results.keep_validated(
-        repository, op, binding=binding, result=result, admission=admission, observed_at=utc_now_iso(clock),
+        repository, op, binding=binding, result=result,
         request=grading_request(context, sample_count=sample_count, client=client, revisions=revisions, prompt=prompt))

@@ -105129,13 +105129,11 @@
 "created_at": "<wall>",
 "purpose": "paid_grading_result",
 "result_json": {
-"admission": {},
 "binding": {
 "attempt_id": "<id:45>",
 "request_id": "<id:79>"
 },
 "door": "regrade_blind",
-"observed_at": "2026-05-19T13:00:00Z",
 "operation": "<id:45>:grading_regrade:revision:0",
 "paid_id": "<id:110>",
 "request_hash": "<id:109>",

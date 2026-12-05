@@ -2,10 +2,10 @@
 
 The finish of one conversation is one operation (its conversation id, stable across finishes); what is graded (the
 transcript, the asked criteria's texts and points, the rubric) is in the request's hash. Its validated grade is kept
-before the attempt is recorded, so the conversation's retried finish with an unchanged request records that grade,
-and the first finish's timing, under the same attempt and run instead of paying again. A regrade of the teach-back
-attempt goes through the vault door (no blind record, never diagnosed) and is kept the same way under the attempt's
-grading epoch. Below the tag nothing is kept, as before.
+before the attempt is recorded, so the conversation's retried finish with an unchanged request records that grade
+under the same attempt and run instead of paying again (timed and dated by the retry, as any finish). A regrade of
+the teach-back attempt goes through the vault door (no blind record, never diagnosed) and is kept the same way under
+the attempt's grading epoch. Below the tag nothing is kept, as before.
 """
 
 from __future__ import annotations
@@ -78,8 +78,12 @@ def _attempts(repository) -> int:
         return connection.execute("SELECT count(*) FROM practice_attempts").fetchone()[0]
 
 
-def test_a_retried_teach_back_finish_records_the_grade_and_timing_its_first_finish_paid_for(tmp_path, monkeypatch):
+def test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for_at_its_own_moment(
+        tmp_path, monkeypatch):
+    from datetime import timedelta
+
     from learnloop.ai.input_capture import enabled
+    from learnloop.clock import utc_now_iso
     from learnloop.tutor import teach_back
 
     vault, repository, client, state = _conversation(tmp_path)
@@ -89,11 +93,14 @@ def test_a_retried_teach_back_finish_records_the_grade_and_timing_its_first_fini
         finish_teach_back(vault, repository, state, client, conversation_id="conv-1", latency_seconds=30,
                           clock=FrozenClock(NOW))
     assert client.grades == 1 and _attempts(repository) == 0
+    later = FrozenClock(NOW + timedelta(minutes=5))
     result = finish_teach_back(vault, repository, state, client, conversation_id="conv-1", latency_seconds=45,
-                               clock=FrozenClock(NOW))
+                               clock=later)
     assert client.grades == 1 and _attempts(repository) == 1
     row = repository.fetch_practice_attempt(result.attempt.attempt_id)
-    assert row["attempt_type"] == "teach_back" and row["latency_seconds"] == 30
+    # The retry's own timing and instant, as a first finish at that moment would record them.
+    assert row["attempt_type"] == "teach_back" and row["latency_seconds"] == 45
+    assert row["created_at"] == utc_now_iso(later)
     assert [stored["state"] for stored in paid_rows(repository.sqlite_path, "teach_back_finish")] == ["published"]
 
 

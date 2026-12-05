@@ -1,5 +1,5 @@
 """The grading doors' side of the paid results (:mod:`learnloop.attempts.paid_results`): each door's operation,
-the route and revisions a request carries, the first admission a practice grade keeps, and a restored result's
+the route and revisions a request carries, and a restored result's
 request capture. The request itself is rendered beside the renderers (``grading_support.grading_request``), so this
 module imports nothing that imports the attempt step.
 
@@ -13,6 +13,7 @@ from dataclasses import fields
 from typing import Any
 
 from learnloop.ai import input_capture as policy
+from learnloop.ai.transport import generation_settings
 from learnloop.attempts import paid_results
 from learnloop.attempts.input_capture import GradeRequest
 from learnloop.attempts.paid_results import Operation
@@ -24,10 +25,10 @@ PRACTICE = "practice_submit"
 
 
 def route(client: Any) -> dict[str, Any]:
-    """The model route a request is sent on: another provider or model answers another request."""
+    """The route and generation settings a request is sent under (``ai.transport.generation_settings``, what the
+    transport sends): another provider, model, effort, output limit or response format answers another request."""
 
-    return {"provider": getattr(client, "provider_name", None), "provider_type": getattr(client, "provider_type", None),
-            "model": getattr(client, "model", None) or getattr(client, "model_id", None)}
+    return generation_settings(client)
 
 
 def revisions(vault: Any, contract_version_id: str | None) -> dict[str, Any]:
@@ -75,14 +76,6 @@ def restored_proposal(paid: paid_results.Paid) -> Any:
 # -- the practice door ------------------------------------------------------------------------------------------
 
 
-def admission(draft: Any) -> dict[str, Any]:
-    """What the submission's first admission sent and was stamped with: the attempt publishes these."""
-
-    fold = getattr(draft, "server_hint_fold", None)
-    return {"latency_seconds": draft.latency_seconds, "active_seconds": draft.active_seconds,
-            "submitted_at": getattr(fold, "submitted_at", None) if fold is not None else None}
-
-
 def practice_operation(vault: Any, draft: Any) -> Operation | None:
     return operation(vault, PRACTICE, draft.submission_id)
 
@@ -101,6 +94,6 @@ def regrade_operation(vault: Any, repository: Any, attempt_id: str, purpose: str
 
 
 __all__ = [
-    "PRACTICE", "admission", "captured_request", "operation", "practice_operation", "regrade_operation",
+    "PRACTICE", "captured_request", "operation", "practice_operation", "regrade_operation",
     "restored_proposal", "revisions", "route", "run_values",
 ]

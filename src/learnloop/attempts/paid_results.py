@@ -20,9 +20,9 @@ key also names the paid call, so no two calls ever share one. A row is in one st
 * ``published``: set in the publication's own transaction, so a committed result is never published twice;
 * ``superseded``: a retry found that this operation's request changed since; kept as evidence, never restored.
 
-A row also carries what the publication needs from the first admission (``admission``, the door's own fields, and
-``observed_at``, the instant the result was validated): a restored result is published as the uninterrupted
-publication would have published it (:func:`publication_clock`).
+A restored result supplies only the model's output and which paid call produced it. Everything the publication
+records about the submission itself (its timing, its admission, its coldness, its instant) is computed by the try
+that publishes it, exactly as for a first try: the mechanism changes nothing but whether the retry pays again.
 """
 
 from __future__ import annotations
@@ -32,7 +32,6 @@ import json
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
-from learnloop.clock import Clock, FrozenClock, parse_utc
 from learnloop.db.stores.model_calls import checkpoints_under, update_checkpoint
 from learnloop.ids import new_ulid
 
@@ -72,10 +71,6 @@ class Paid:
     def binding(self) -> dict[str, Any]:
         """The ids the door minted for the paid request (the attempt, the run): a restore publishes under them."""
         return self.stored["binding"]
-
-    @property
-    def admission(self) -> dict[str, Any]:
-        return self.stored.get("admission") or {}
 
     @property
     def state(self) -> str:
@@ -125,27 +120,25 @@ def awaiting(repository: Any, operation: Operation) -> bool:
 
 
 def retain(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any],
-           result: Mapping[str, Any], admission: Mapping[str, Any] | None = None) -> Paid:
+           result: Mapping[str, Any]) -> Paid:
     """Keep a response the door has not validated yet."""
 
-    return _insert(repository, operation, RETAINED, request=request, binding=binding, result=result,
-                   admission=admission)
+    return _insert(repository, operation, RETAINED, request=request, binding=binding, result=result)
 
 
 def keep_validated(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any],
-                   result: Mapping[str, Any], observed_at: str, admission: Mapping[str, Any] | None = None) -> Paid:
+                   result: Mapping[str, Any]) -> Paid:
     """Keep a response the door validated as it returned, awaiting publication."""
 
-    return _insert(repository, operation, VALIDATED, request=request, binding=binding, result=result,
-                   admission=admission, observed_at=observed_at)
+    return _insert(repository, operation, VALIDATED, request=request, binding=binding, result=result)
 
 
-def validated(repository: Any, paid: Paid | None, *, observed_at: str) -> Paid | None:
+def validated(repository: Any, paid: Paid | None) -> Paid | None:
     """The retained response passed the door's validation: restorable until it is published."""
 
     if paid is None or paid.state == VALIDATED:
         return paid
-    return _move(repository, paid, VALIDATED, observed_at=observed_at)
+    return _move(repository, paid, VALIDATED)
 
 
 def reject(repository: Any, paid: Paid | None, *, reason: str) -> None:
@@ -168,32 +161,12 @@ def published(connection: Any, operation: Operation | None) -> None:
             update_checkpoint(connection, paid.key, expected=paid.stored, result={**paid.stored, "state": PUBLISHED})
 
 
-def publication_clock(repository: Any, paid: Paid | None, clock: Clock | None) -> tuple[Clock | None, bool]:
-    """The clock a restored result publishes under, and whether it is the first admission's.
-
-    The uninterrupted publication would have observed the grade at ``observed_at`` (an attempt's ``created_at``,
-    which the cold window, the reveal window and the timing readers read). That instant is kept when nothing was
-    observed after it: the ledger is ordered by occurrence time, so a grade dated before an attempt already applied
-    would replay before it while live applied it after. Then the retry's own instant is the honest one."""
-
-    observed = paid.stored.get("observed_at") if paid is not None else None
-    if observed is None:
-        return clock, False
-    with repository.connection() as connection:
-        later = connection.execute("SELECT 1 FROM practice_attempts WHERE created_at > ? LIMIT 1",
-                                   (observed,)).fetchone()
-    if later is not None:
-        return clock, False
-    return FrozenClock(parse_utc(observed)), True
-
-
 def _insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any],
-            result: Mapping[str, Any], admission: Mapping[str, Any] | None, observed_at: str | None = None) -> Paid:
+            result: Mapping[str, Any]) -> Paid:
     paid_id = new_ulid()
     key = f"{operation.prefix}{request}:{paid_id}"
     stored = {"state": state, "door": operation.door, "operation": operation.operation, "request_hash": request,
-              "paid_id": paid_id, "binding": dict(binding), "result": dict(result), "admission": dict(admission or {}),
-              "observed_at": observed_at}
+              "paid_id": paid_id, "binding": dict(binding), "result": dict(result)}
     repository.save_model_checkpoint(key, purpose=PURPOSE, result=stored)
     return Paid(key, stored)
 
@@ -207,5 +180,5 @@ def _move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid:
 
 __all__ = [
     "Operation", "PUBLISHED", "awaiting", "PURPOSE", "Paid", "REJECTED", "RETAINED", "SUPERSEDED", "VALIDATED", "keep_validated",
-    "publication_clock", "published", "reject", "request_hash", "restorable", "retain", "validated",
+    "published", "reject", "request_hash", "restorable", "retain", "validated",
 ]

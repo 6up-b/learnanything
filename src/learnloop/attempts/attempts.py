@@ -1207,14 +1207,12 @@ def complete_codex_graded_attempt(
     manual_review_override: str | None = None,
     unverified_criterion_ids: Iterable[str] = (),
     grade_held_for_review: bool = False,
-    reveal_window_bounded: bool = False,
     clock: Clock | None = None,
 ) -> AttemptResult:
     # `draft` is rebound: the resolver may have forced `primed` from the reveal
     # ledger, and everything downstream (grading context, the recorded row,
     # the IRT easiness shift) must use that draft, not the client's.
-    item, _learning_object, rubric, draft = _resolve_attempt_target(
-        vault, repository, draft, clock=clock, window_bounded=reveal_window_bounded)
+    item, _learning_object, rubric, draft = _resolve_attempt_target(vault, repository, draft, clock=clock)
     expected_attempt_id = attempt_id or proposal.attempt_id
     try:
         validated = validate_codex_grading_proposal(
@@ -1277,7 +1275,6 @@ def complete_codex_graded_attempt(
             grader_identity=grader_identity,
             unverified_criterion_ids=unverified,
             grade_held_for_review=grade_held_for_review,
-            reveal_window_bounded=reveal_window_bounded,
         ),
         clock=clock,
     )
@@ -2212,7 +2209,7 @@ def _complete_blind_graded_attempt(
 
     item = vault.practice_items[draft.practice_item_id]
     sample_count = _blind_sample_count(vault)
-    run, captured, kept, draft, clock = grading_support.practice_run(
+    run, captured, kept = grading_support.practice_run(
         vault, repository, draft, blind.context, ai_client, paid=paid, request_id=agent_run_id, rubric=rubric,
         sample_count=sample_count, request_run=request_blind_grading_run, clock=clock)
     try:
@@ -2237,7 +2234,7 @@ def _complete_blind_graded_attempt(
     except GradingValidationError as exc:
         paid_results.reject(repository, kept, reason=str(exc))
         raise AttemptValidationError(str(exc)) from exc
-    kept = paid_results.validated(repository, kept, observed_at=utc_now_iso(clock))
+    kept = paid_results.validated(repository, kept)
     record = validated.as_record()
     # held-grade-evidence F1: the shortfall over the grade validation kept.
     support = revalidated_support(run.grading_support, record, rubric)
@@ -2290,8 +2287,6 @@ def _complete_blind_graded_attempt(
             # mvp-0.20: the own-route rule held it (the record half of THE
             # held predicate; the attempt step evaluates the rest in flight).
             grade_held_for_review=grade_held_for_review(support),
-            # A recovered grade dated at its first admission counts only the reveals stamped by then.
-            reveal_window_bounded=draft.received_at is not None,
             clock=clock,
         )
         repository.insert_blind_grade_record(
