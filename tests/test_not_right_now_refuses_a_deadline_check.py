@@ -323,3 +323,90 @@ def test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit
                                              "submissionId": "sub_1"})
     assert refused.value.code == "not_deferrable"
     assert stored_rows(vault.root) == before
+
+
+
+def _frozen_and_displayed(ctx, session_id: str) -> None:
+    # A plain self-grade freezes the draft's trace, then shows its key (the display's reveal row is written).
+    call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": "pi_extra_1", "answerMd": "my answer",
+                                      "submissionId": "sub_1"})
+    disclosure = {"sessionId": session_id, "practiceItemId": "pi_extra_1", "submissionId": "sub_1", "answerMd": "my answer"}
+    call(ctx, "record_self_grade_disclosure", disclosure)
+    call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
+
+
+def _submit_takes_it_cold(repository, task_id: str, at) -> None:
+    from learnloop.attempts.attempts import submit_eligibility_inputs
+    from learnloop.serve_eligibility import ELIGIBLE, SERVE, SUBMIT, decide
+
+    submitted = decide(submit_eligibility_inputs(repository, "pi_extra_1", at=iso(at), learning_object_id="lo_extra",
+                                                 submission_id="sub_1", learner_answer_md="my answer"), SUBMIT)
+    assert (submitted.verdict, submitted.reason, submitted.task_ids) == (SERVE, ELIGIBLE, (task_id,))
+
+
+@pytest.mark.xfail(strict=True, reason="WB3T-X1: the serve's hold reads the draft's own key display as an exposure")
+@pytest.mark.parametrize("door", ["get_practice_item", "get_today_queue", "next_plan_item"])
+def test_a_serve_after_a_frozen_self_grades_own_key_display_judges_the_check_as_submit_does(vault, door):
+    # The other order of the test above: the key is shown first, then the session serves the item. Submit takes the
+    # frozen answer as the check (its own display is exempt), so the serve reads the same check: the task keeps its
+    # time and stays due, and the item is served as the check. Read without the draft, the display pushed the check
+    # past the display's coverage, out of its window.
+    ctx = sidecar(vault.root)
+    _vault, repository = ctx.require_vault()
+    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=-1), expires=later(DAY1, hours=6))
+    not_before = repository.followup_task(task_id)["not_before"]
+    _frozen_and_displayed(ctx, session_id)
+
+    if door == "get_practice_item":
+        served = call(ctx, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+        assert "eligibility" not in served
+        assert served["notRightNow"]["refusal"] == "check"
+    elif door == "get_today_queue":
+        assert "pi_extra_1" in queue_ids(ctx, session_id)
+    else:
+        call(ctx, "next_plan_item", {"sessionId": session_id, "serve": True})
+
+    assert repository.followup_task(task_id)["not_before"] == not_before
+    assert task_status(vault.root, task_id) in ("pending", "served")
+    _submit_takes_it_cold(repository, task_id, DAY1)
+
+
+@pytest.mark.xfail(strict=True, reason="WB3T-X1: the queue's held-back list reads the draft's own key display")
+def test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_display(vault, monkeypatch):
+    # The queue lists a cold check as held back when a reveal since it was set will hold it. The draft's own display
+    # will not: when the check falls due inside the display's coverage the session serves it as the check.
+    ctx = sidecar(vault.root)
+    _vault, repository = ctx.require_vault()
+    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=2), expires=later(DAY1, hours=8))
+    _frozen_and_displayed(ctx, session_id)
+
+    queue = call(ctx, "get_today_queue", {"sessionId": session_id})
+    assert task_id not in {row["followupTaskId"] for row in queue["deferredColdChecks"]}
+
+    at(monkeypatch, later(DAY1, hours=3))
+    due = sidecar(vault.root)
+    served = call(due, "get_practice_item", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+    assert "eligibility" not in served
+    _submit_takes_it_cold(repository, task_id, later(DAY1, hours=3))
+
+
+@pytest.mark.xfail(strict=True, reason="WB3T-X1: the plan's put-off reconciliation reads the draft's own key display")
+def test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_drafts_own_key_display(vault, monkeypatch):
+    # A question put off before its check fell due stays in the plan once the check is due and taken cold; the draft's
+    # own display does not make it practice there either (submit takes the frozen answer as the check).
+    from learnloop.daily_plan.put_off import deferrals
+    from learnloop_sidecar.handlers.daily_plan import plan_env_for_write
+
+    ctx = sidecar(vault.root)
+    session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
+    call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_1", "sessionId": session_id})
+    task_id = check_on(vault.root, "pi_extra_1", kind="cold_retry", due=later(DAY1, hours=3), expires=later(DAY1, hours=8))
+    at(monkeypatch, later(DAY1, hours=4))
+    due = sidecar(vault.root)
+    _vault, repository = due.require_vault()
+    _frozen_and_displayed(due, session_id)
+
+    assert "pi_extra_1" not in deferrals(plan_env_for_write(due, session_id))
+    _submit_takes_it_cold(repository, task_id, later(DAY1, hours=4))
