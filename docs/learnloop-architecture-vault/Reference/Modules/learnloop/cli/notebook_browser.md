@@ -49,35 +49,41 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py) |
-| Source lines | 284 |
+| Source lines | 392 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class BrowserUnavailable(RuntimeError)` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 39) — No browser the layout check may run; the message says how to get one.
-- `browsers_path() -> Path` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 43)
-- `install_hint(path: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 50)
-- `async browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 107) — An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``), closed on exit.
-- `check_browser(workdir: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 119) — Start and stop the browser once, before any sandbox starts; its version, or ``BrowserUnavailable``.
-- `async settle(page: Any, budget_seconds: float) -> bool` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 129) — Wait until the page's fonts are loaded, its finite animations have finished and two frames have been drawn; False when the budget ran out first.
-- `async measure_page(page: Any, probe: str, probe_args: Mapping[str, Any], quiet: Callable[[], Awaitable[bool]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 136) — The page's own facts and each cell's measurement, each cell scrolled into view and ``quiet`` awaited before it is measured (marimo renders a cell only once it is near the screen).
-- `browser_frames(*, workdir: Path, viewport: Mapping[str, int], probe: str, probe_args: Mapping[str, Any], passes: Collection[int]) -> FrameOpener` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 231) — An opener for :func:`learnloop.cli.notebook_headless.run_headless`: each session gets a fresh browser on one profile under ``workdir`` (so the second session's page loads marimo's assets from the cache), its states measured with ``probe`` (called with ``probe_args`` and an ``op`…
+- `class BrowserUnavailable(RuntimeError)` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 42) — No browser the layout check may run; the message says how to get one.
+- `browsers_path() -> Path` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 46)
+- `install_hint(path: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 53)
+- `headless_shell(path: Path) -> Path` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 119) — The headless Chromium build this Playwright pins, under ``path`` (Playwright's own layout on Linux x86-64, the platform the notebook sandbox runs on).
+- `kill_browser_processes(path: Path) -> list[int]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 156) — SIGKILL every process this process started (at any depth) whose program is under ``path`` (the browsers) or Playwright's driver: the fallback when a wedged browser does not close.
+- `async browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 192) — An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``, no WebRTC, nothing off loopback), closed on exit within the runtime's stop timeout, killed if it will not close.
+- `check_browser(workdir: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 208) — Start and stop the browser once, before any sandbox starts; its version, or ``BrowserUnavailable``.
+- `async settle(page: Any, budget_seconds: float) -> bool` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 218) — Wait until the page's fonts are loaded, its finite animations have finished and two frames have been drawn; False when the budget ran out first, enforced here as well as in the page (a font that never loads, or a renderer that never draws, would otherwise hold the wait forever).
+- `async measure_page(page: Any, probe: str, probe_args: Mapping[str, Any], quiet: Callable[[], Awaitable[bool]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 230) — The page's own facts and each cell's measurement, each cell scrolled into view and ``quiet`` awaited before it is measured (marimo renders a cell only once it is near the screen).
+- `async measure_within(page: Any, probe: str, probe_args: Mapping[str, Any], quiet: Callable[[], Awaitable[bool]], seconds: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 250) — :func:`measure_page`, bounded by ``seconds`` on this side: a page that has not been measured by then is a measurement error (the record's ``layout_incomplete``), whatever the page is doing.
+- `browser_frames(*, workdir: Path, viewport: Mapping[str, int], probe: str, probe_args: Mapping[str, Any], passes: Collection[int]) -> FrameOpener` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 339) — An opener for :func:`learnloop.cli.notebook_headless.run_headless`: each session gets a fresh browser on one profile under ``workdir`` (so the second session's page loads marimo's assets from the cache), its states measured with ``probe`` (called with ``probe_args`` and an ``op`…
 
 ### Module constants
 
-- `BROWSERS_ENV` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 34)
-- `_CLOSED` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 35)
-- `_ORIGIN` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 36)
-- `_SETTLE_JS` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 218)
+- `BROWSERS_ENV` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 37)
+- `_CLOSED` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 38)
+- `_ORIGIN` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 39)
+- `_DEAD_PROXY` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 99)
+- `_LAUNCH_ARGS` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 100)
+- `NO_WEBRTC_JS` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 106)
+- `_SETTLE_JS` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 326)
 
 ## Internal implementation anchors
 
-- `async _playwright(path: Path, workdir: Path) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 56)
-- `_browser_env(workdir: Path) -> dict[str, str]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 80)
-- `async _launch(playwright: Any, path: Path, workdir: Path, viewport: Mapping[str, int]) -> Any` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 90)
-- `class _PageFrame` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 153)
+- `async _playwright(path: Path, workdir: Path) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 59)
+- `_browser_env(workdir: Path) -> dict[str, str]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 86)
+- `async _launch(playwright: Any, path: Path, workdir: Path, viewport: Mapping[str, int]) -> Any` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 135)
+- `class _PageFrame` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 263)
 
 ## Who imports or calls it
 
@@ -92,10 +98,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/cli/notebook_headless|learnloop.cli.notebook_headless]] — imports `FrameClosed`, `FrameOpener`, `SETTLE_SECONDS`, `STATE_SECONDS`; calls `FrameClosed`
 - [[Reference/Modules/learnloop/notebook_runtime/adapter|learnloop.notebook_runtime.adapter]] — imports `module`
+- [[Reference/Modules/learnloop/notebook_runtime/settings|learnloop.notebook_runtime.settings]] — imports `module`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `asyncio`, `collections`, `contextlib`, `os`, `pathlib`, `pwd`, `re`, `time`, `typing`, `urllib`
+- Standard library: `__future__`, `asyncio`, `collections`, `contextlib`, `json`, `os`, `pathlib`, `platform`, `pwd`, `re`, `signal`, `time`, `typing`, `urllib`
 - Third party: `playwright`
 
 ## Larger workflow participation
@@ -116,7 +123,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_notebook_layout.py](../../../../../../tests/test_notebook_layout.py) — direct import
   - `test_the_cli_refuses_a_layout_run_without_a_browser_and_says_how_to_install_it`
 - [tests/test_notebook_layout_browser.py](../../../../../../tests/test_notebook_layout_browser.py) — direct import
+  - `test_a_measurement_that_never_returns_is_an_error_within_the_hosts_deadline`
   - `test_a_missing_browser_says_how_to_install_it`
+  - `test_a_page_that_never_settles_is_measured_as_unsettled_within_its_budget`
+  - `test_no_frame_of_the_page_can_start_webrtc_and_nothing_reaches_a_loopback_listener`
   - `test_the_driver_leaves_nothing_in_the_callers_temporary_directory`
 - [tests/test_notebook_layout_sandbox.py](../../../../../../tests/test_notebook_layout_sandbox.py) — direct import
 

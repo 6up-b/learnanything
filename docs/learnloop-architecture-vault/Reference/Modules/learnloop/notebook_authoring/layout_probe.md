@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/notebook_authoring/layout_probe.py](../../../../../../src/learnloop/notebook_authoring/layout_probe.py) |
-| Source lines | 464 |
+| Source lines | 488 |
 | Owning package | [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -104,6 +104,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_notebook_layout.py](../../../../../../tests/test_notebook_layout.py) — direct import
   - `test_the_probe_keys_on_what_the_pinned_marimos_page_has`
 - [tests/test_notebook_layout_browser.py](../../../../../../tests/test_notebook_layout_browser.py) — direct import
+  - `test_a_measurement_that_never_returns_is_an_error_within_the_hosts_deadline`
+  - `test_a_page_that_never_settles_is_measured_as_unsettled_within_its_budget`
+  - `test_a_real_finding_behind_more_covered_candidates_than_the_cap_is_still_found`
+  - `test_no_frame_of_the_page_can_start_webrtc_and_nothing_reaches_a_loopback_listener`
 
 ## Modification guidance
 

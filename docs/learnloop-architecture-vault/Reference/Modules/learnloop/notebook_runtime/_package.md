@@ -58,7 +58,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/notebook_runtime/proxy|learnloop.notebook_runtime.proxy]] | [[Reference/Modules/learnloop/notebook_runtime/proxy#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/notebook_runtime/runtime|learnloop.notebook_runtime.runtime]] | [[Reference/Modules/learnloop/notebook_runtime/runtime#^module-purpose|purpose]] | `ACTIVE` | 2 | 7 |
 | [[Reference/Modules/learnloop/notebook_runtime/sandbox|learnloop.notebook_runtime.sandbox]] | [[Reference/Modules/learnloop/notebook_runtime/sandbox#^module-purpose|purpose]] | `ACTIVE` | 5 | 7 |
-| [[Reference/Modules/learnloop/notebook_runtime/settings|learnloop.notebook_runtime.settings]] | [[Reference/Modules/learnloop/notebook_runtime/settings#^module-purpose|purpose]] | `ACTIVE` | 6 | 2 |
+| [[Reference/Modules/learnloop/notebook_runtime/settings|learnloop.notebook_runtime.settings]] | [[Reference/Modules/learnloop/notebook_runtime/settings#^module-purpose|purpose]] | `ACTIVE` | 7 | 2 |
 | [[Reference/Modules/learnloop/notebook_runtime/supervisor|learnloop.notebook_runtime.supervisor]] | [[Reference/Modules/learnloop/notebook_runtime/supervisor#^module-purpose|purpose]] | `ACTIVE` | 2 | 5 |
 | [[Reference/Modules/learnloop/notebook_runtime/theme|learnloop.notebook_runtime.theme]] | [[Reference/Modules/learnloop/notebook_runtime/theme#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 
@@ -70,7 +70,7 @@ For system intent, use [[Architecture Overview]].
 
 ### Packages that import this package
 
-- [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 7 static module edges
+- [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 8 static module edges
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 7 static module edges
 
 ### Dependency neighborhood
@@ -83,7 +83,7 @@ flowchart LR
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop["learnloop"]
-    n_learnloop_cli -->|7| center
+    n_learnloop_cli -->|8| center
     n_learnloop_sidecar_handlers -->|7| center
     center -->|1| n_learnloop
 ```
