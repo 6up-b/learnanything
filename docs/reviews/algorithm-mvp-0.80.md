@@ -39,17 +39,18 @@ below the tag are held when their history cannot be proven (Q1).
   where a kept receipt holds the captured bytes, else `missing`; snapshot export entries are always `missing`.
 - **Paid grades** (`attempts/paid_results.py`, one mechanism for every grading door): a door that names its
   operation keeps each paid result under that operation and the hash of the complete request it paid for (prompt
-  bytes, output schema, sample count, model route, revision identities), with the first admission's timing. Only a
-  validated result awaiting publication is restored, and only by a retry whose request hashes the same: it publishes
-  the first admission's latency, active time and admission stamp, observed at its first validation (unless an
-  attempt was already observed after that instant, when it is observed at the retry, as before). A changed request
+  bytes, output schema, sample count, model route and generation settings, revision identities). Only a validated
+  result awaiting publication is restored, and only by a retry whose request hashes the same. A restored result
+  supplies only the model's output: everything the attempt records about the submission (latency, active time,
+  admission stamp, instant, priming, coldness, exposure, scheduling) is computed by the retry exactly as for a fresh
+  submit; a retry after the answer was shown is primed, and a phone retry records its own latency. A changed request
   never restores the old result (marked superseded) and pays once for its own, kept under its own key. A response
   the door's validation refuses is kept as evidence and never restored; the call fails as before the tag, and how
   often a client retries is the client's. The doors: the practice, phone, workbench, TUI and inline-check submits
   (the submission), `learnloop attempt` (a `cli:` submission, resumed with `--submission-id`), both regrade doors
   (the attempt's grading epoch), the teach-back finish (its conversation), the teacher's lesson checks and probes
-  (the answer's attempt) and the offline review (its run's answer). The exam-answer doors keep nothing yet (ledger
-  D8-38).
+  (the answer's attempt) and the offline review (its run's answer). The exam-answer doors, `learnloop
+  probe-regrade` and per-sample retention under configured sampling keep nothing yet (ledger D8-38, D8-43, D8-44).
 
 ## The activation
 

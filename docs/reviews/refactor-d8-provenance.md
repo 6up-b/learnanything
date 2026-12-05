@@ -1250,6 +1250,7 @@ what publication needs. Now every grading door keeps its paid result through one
   send now for that row's binding; a validated row whose hash matches is restored, a row whose request changed is
   marked superseded and the retry pays once for the new request, kept under its own key. A second interruption then
   restores the new result.
+- (Withdrawn by the third fix round below: a restored result now supplies only the model's output.)
 - **Publication of a restored result** publishes the first admission's evidence: the attempt's latency, active
   seconds and admission stamp are the first try's; it is observed at `observed_at` (`paid_results.publication_clock`),
   the instant an uninterrupted publication would have observed it, with `received_at` set to the retry's instant and
@@ -1368,3 +1369,50 @@ wrapper (empty HOME, CODEX_HOME and config dir), with explicit file lists; no mo
 - A recovered grade dated at its first validation is placed in the ledger by its occurrence time, as exam seeding's
   are; when an attempt was already observed after that instant it is dated at the retry instead (tested), so no
   replay reorders it.
+
+## Third review fix round (2026-12-04, Opus)
+
+The third review (do not land) found the second round's backdating incomplete: a practice retry read later reveals
+before restoring its clock, and lesson checks and probes backdated their evidence but not their attempt. The
+orchestrator ruled to simplify instead: the mechanism exists so that an ordinary retry does not pay twice, and it
+changes nothing else a retry stores compared with origin/main.
+
+**Ruling applied.** A restored grade supplies only the model's validated output and its provenance (the paid call,
+its request capture). Every clock and admission fact of the published attempt (submitted-at, latency, active
+seconds, `received_at`, the observation instant, the reveal window, auto-priming, coldness, exposure, scheduling)
+is computed at the retry exactly as origin/main computes it for a fresh submission. Accepted consequences: a retry
+after the learner opened the answer is primed (conservative, as origin/main); the phone's 60 s then 75 s retry
+publishes 75. The previous review's "recovered attempt stores retry timing" finding is withdrawn as a requirement,
+and this review's first two blockers are gone by construction (practice, lesson check and probe follow one rule).
+A restore still requires the identical rendered request, answer text included, so the grade belongs to the words
+published.
+
+**Deleted** (source +63 −116 lines across 8 files): `paid_results.publication_clock`, `Paid.admission`, the
+`admission` and `observed_at` fields of the row (and their parameters on `retain`, `keep_validated`, `validated`,
+`keep_paid`), `paid_grades.admission`, the first-admission draft rebuild in `grading_support.practice_run` (which
+now returns `(run, captured, kept)`), the `reveal_window_bounded` parameter added to `complete_codex_graded_attempt`
+(origin/main's signature again) and its two callers' arguments, the teach-back finish's admission and publication
+clock, and the regrade's and lesson check's clock replacement. `attempts.py` is 5,953 lines.
+
+**Request hash.** It now carries the generation settings the transport sends: `ai.transport.generation_settings`
+(the profile's endpoint, reasoning effort, thinking and response format through `execution.model_settings`, and the
+request's output budget, ceiling and requested effort), which `execute_structured_operation` builds its
+`StructuredRequest` from, so the hash and the dispatch read one preparation. Nothing volatile enters. The
+`D8-paid-result` pin moved with it (`--write`); no other pin moved. Judgment call: a per-call admission guard's own
+output allowance (the CLI's metered route limit, set inside each sample's admission) is applied below the door, where
+the hash is not rendered, so it is not in the hash; it comes from route configuration, not from the request.
+
+**Ledger** (open, due with D8-38; origin/main pays again on both, and neither is an ordinary learner path): D8-43,
+`learnloop probe-regrade` keeps no paid result; D8-44, with configured `sample_count` above 1 the run is retained
+only after every sample, so a partial failure repays the earlier samples. D8-41's fix text now names this round.
+
+**Tests.** The timing tests advance the clock at the retry and assert the published attempt and evidence carry the
+retry's values with exactly one paid call (`test_paid_result_recovery.py`, the phone test, the teach-back finish
+test, the regrade test); a reveal between the failure and the retry yields a primed attempt; a retry under another
+reasoning effort pays once more and supersedes the kept grade. With `paid_results.restorable` made to restore
+nothing, 14 of the 16 recovery tests fail (the two that pass are the refused-grade tests, which never restore); with
+the generation settings left out of the hash, the effort test fails. The backdating test was deleted.
+
+**Goldens.** The grade-application and diagnosis-journey goldens moved by their writers only: the paid-result row
+lost `admission` and `observed_at`, and the regrade key's request hash moved with the settings.
+
