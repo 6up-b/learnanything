@@ -170,10 +170,6 @@ SORT file.name ASC
 .venv/bin/python docs/learnloop-architecture-vault/_scripts/module_validate.py
 ```
 
-<<<<<<< HEAD
-The current generation discovered 2227 Python test files. Each module note lists direct importing tests or, when absent, one-hop consumer tests.
-=======
-The current generation discovered 2226 Python test files. Each module note lists direct importing tests or, when absent, one-hop consumer tests.
->>>>>>> origin/main
+The current generation discovered 2230 Python test files. Each module note lists direct importing tests or, when absent, one-hop consumer tests.
 
 Notes carry no commit of their own: the commit they were generated from is `module_generate.py`'s row in [[Reference/_generated|Generated Reference Provenance]], so a regeneration rewrites only the notes whose facts changed.
