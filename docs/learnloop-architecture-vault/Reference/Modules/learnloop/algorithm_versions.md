@@ -728,6 +728,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_two_retries_that_restored_one_regrade_publish_it_once`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
   - `test_joint_grades_replay_untouched_beside_blind_unverified_ones`
+- [tests/test_phone_continues_no_frozen_self_grade.py](../../../../../tests/test_phone_continues_no_frozen_self_grade.py) — direct import
+  - `test_the_desktop_keeps_the_frozen_self_grade_and_its_exemption`
+  - `test_the_phone_resumes_a_frozen_self_grade_as_a_fresh_draft`
 - [tests/test_placement_diagnosis_decides.py](../../../../../tests/test_placement_diagnosis_decides.py) — direct import
 - [tests/test_placement_fixture_copies.py](../../../../../tests/test_placement_fixture_copies.py) — direct import
   - `test_no_lo_answered_without_a_due_time_leaves_the_queue_at_the_latest_tag`

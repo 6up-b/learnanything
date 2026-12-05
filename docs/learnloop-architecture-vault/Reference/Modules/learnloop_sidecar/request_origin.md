@@ -147,6 +147,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f10_a_page_is_phone_eligible_exactly_when_the_page_endpoint_serves_it`
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import
   - `test_the_readers_ask_waits_for_the_ok_and_sends_nothing`
+- [tests/test_phone_continues_no_frozen_self_grade.py](../../../../../tests/test_phone_continues_no_frozen_self_grade.py) — direct import
 - [tests/test_protection_surface_matrix.py](../../../../../tests/test_protection_surface_matrix.py) — direct import
 - [tests/test_request_origin.py](../../../../../tests/test_request_origin.py) — direct import
   - `test_an_origin_names_a_device_and_a_known_surface`

@@ -86,6 +86,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop_sidecar/handlers/measurement|learnloop_sidecar.handlers.measurement]] — imports `trace_evidence_report`; statically calls `trace_evidence_report`
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `compose_learner_trace`, `decide_elicitation`, `elicited_explanations_in`; statically calls `compose_learner_trace`, `decide_elicitation`, `elicited_explanations_in`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `learner_answer_part`, `volunteered_explanation`; statically calls `learner_answer_part`, `volunteered_explanation`
+- [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `compose_learner_trace`; statically calls `compose_learner_trace`
 
 ## Dependencies
 
@@ -105,7 +106,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]], [[Reference/Modules/learnloop/why/reader|learnloop.why.reader]], [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]], [[Reference/Modules/learnloop_sidecar/handlers/measurement|learnloop_sidecar.handlers.measurement]], [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]], [[Reference/Modules/learnloop/why/reader|learnloop.why.reader]], [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]], [[Reference/Modules/learnloop_sidecar/handlers/measurement|learnloop_sidecar.handlers.measurement]], [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -124,6 +125,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_trace_evidence_report_surfaces_unexercised_cells_and_abstains_on_concentration`
 - [tests/test_intent_orchestrator_rulings.py](../../../../../../tests/test_intent_orchestrator_rulings.py) — direct import
   - `test_r2_one_attributable_disclosure_function`
+- [tests/test_phone_continues_no_frozen_self_grade.py](../../../../../../tests/test_phone_continues_no_frozen_self_grade.py) — direct import
+  - `test_the_phone_resumes_a_frozen_self_grade_as_a_fresh_draft`
 - [tests/test_sidecar_trace_and_clarification.py](../../../../../../tests/test_sidecar_trace_and_clarification.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_f1j_a_key_that_ends_in_a_trace_hash_never_exempts_another_draft`

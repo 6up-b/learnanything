@@ -136,6 +136,7 @@ None found by exact static reference scan.
 - `tests/test_certification_cold_probe.py`
 - `tests/test_collection_dataset.py`
 - `tests/test_own_disclosure_tag.py`
+- `tests/test_phone_continues_no_frozen_self_grade.py`
 - `tests/test_serve_eligibility.py`
 - `tests/test_sidecar_remediation_surfaces.py`
 

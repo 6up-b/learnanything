@@ -230,12 +230,12 @@ For system intent, use [[Architecture Overview]].
 ### This package imports
 
 - [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 420 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 62 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 63 static module edges
 - [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] — 60 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 57 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 48 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 39 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 35 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 36 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 34 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 33 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 32 static module edges
@@ -310,12 +310,12 @@ flowchart LR
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_sidecar -->|5| center
     center -->|420| n_learnloop_sidecar
-    center -->|62| n_learnloop
+    center -->|63| n_learnloop
     center -->|60| n_learnloop_reader
     center -->|57| n_learnloop_source_retrieval
     center -->|48| n_learnloop_ai
     center -->|39| n_learnloop_instructional
-    center -->|35| n_learnloop_attempts
+    center -->|36| n_learnloop_attempts
     center -->|34| n_learnloop_content_sources
     center -->|33| n_learnloop_diagnosis
     center -->|32| n_learnloop_db_stores
