@@ -320,7 +320,7 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/followup_run/admission.py': (
-        'scalar: system-owned instrument axis list, no numerical reading',
+        'scalar: system-owned instrument axis name, no numerical reading; frozen (stored on the item, hashed into the audit id)',
         {
             "<module>: 'difficulty'": 1,
         },

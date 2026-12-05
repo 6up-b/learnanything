@@ -372,7 +372,7 @@ def _current_grade_unassessed(evidence: Sequence[Mapping[str, Any]], wholly_unas
 
 @entry(read_only=True)
 def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | None = None,
-                settings: ReplaySettings = ReplaySettings(), view: Any = None) -> Events:
+                settings: ReplaySettings | None = None, view: Any = None) -> Events:
     """Read every replay input (no model call; current content only for ``reconstructed_current``).
 
     Everything is read through the operation's material view (``view``; one is computed when the
@@ -380,11 +380,17 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
     they train nothing, close no reading window, take no first surface and warm nothing; the
     facet maps name no facet only withheld items name; recorded reading receipts are
     revalidated against the current predicate (A8; Codex verify F19, F20). With the predicate
-    unavailable the view is empty and the replay reads no item, attempt or receipt."""
+    unavailable the view is empty and the replay reads no item, attempt or receipt.
+
+    ``settings`` omitted: the default settings with the vault's own label flag (``label_signal`` from its tag), so a
+    reader of the events alone (the scoring pass, the history resolver, the report's dry run) neither rebuilds the
+    label signal nor reads a frozen ``z_llm`` from the label retirement's tag on."""
 
     from learnloop.field.outcomes import wholly_unassessed
     from learnloop.adaptive_difficulty.material_view import material_view
 
+    if settings is None:
+        settings = ReplaySettings(label_signal=ReplaySettings.from_config(getattr(vault, "config", None)).label_signal)
     view = material_view(vault, repository, view)
     structure = R.load_structure(connection, vault, view=view, coupled=settings.coupling)
     live = R.live_judgments(connection, view=view) if view.available else set()

@@ -92,7 +92,9 @@ from learnloop.learner.identifiability import (
 from learnloop.diagnosis.scoreboard import Metric
 from learnloop.vault.models import LoadedVault, PracticeItem
 
-CONTRAST_PAIR_VERSION = "contrast_pair_v1"
+#: The version of this module's request queue, verdict and order reports. v2: a commissioned request asks for two
+#: members close to each other in difficulty, not for a target difficulty band no generation target carries.
+CONTRAST_PAIR_VERSION = "contrast_pair_v2"
 
 
 def pair_key(item_id: str, counterpart_id: str) -> str:
@@ -252,8 +254,8 @@ class ContrastPairRequest:
                 f"{self.finding.facet_ids[1]} succeeds on one and fails the other. "
                 "The manipulation must change the STRUCTURE of the correct answer "
                 "(does a precondition hold, is the theorem applicable), never only "
-                "its values. Both members must sit in the same target difficulty "
-                "band. Set contrast_of and differing_component on BOTH members, and give at "
+                "its values. Both members must be close to each other in difficulty. "
+                "Set contrast_of and differing_component on BOTH members, and give at "
                 "least one member a discrimination_profiles entry for the learner the pair is "
                 "meant to catch — §3.0's gate has to plant that learner to check the pair "
                 "separates, and a pair it cannot plant does not ship."
