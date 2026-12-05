@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `revisions(vault: Any, contract_version_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 34)
 - `operation(vault: Any, door: str, name: str | None) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 38) — The door's operation at the capture tag; None below it, or when the door names no operation (a submit whose client sent no submission id: nothing a retry could name).
 - `captured_request(repository: Any, paid: paid_results.Paid, context: Any) -> GradeRequest | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 45) — The request capture a restored result was paid under: it must belong to the same attempt and request under this tag (the request text itself is in the key's hash).
-- `run_values(run: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 62)
+- `serialized_run(run: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 62)
 - `restored_proposal(paid: paid_results.Paid) -> Any` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 70)
 - `practice_operation(vault: Any, draft: Any) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 79)
 - `regrade_operation(vault: Any, repository: Any, attempt_id: str, purpose: str, *, blind: bool) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 86) — A regrade's operation: the attempt, the purpose and the grading epoch it regrades, through the practice door's blind run or the vault door's proposal (a teach-back).
@@ -79,7 +79,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `restored_proposal`
 - `revisions`
 - `route`
-- `run_values`
+- `serialized_run`
 
 ## Internal implementation anchors
 
@@ -91,8 +91,8 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `practice_operation`
-- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `captured_request`, `operation`, `revisions`, `route`, `run_values`
-- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `captured_request`, `regrade_operation`, `restored_proposal`, `revisions`, `run_values`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `captured_request`, `operation`, `revisions`, `route`, `serialized_run`
+- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `captured_request`, `regrade_operation`, `restored_proposal`, `revisions`, `serialized_run`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `PRACTICE`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `captured_request`, `operation`, `revisions`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `operation`, `restored_proposal`, `revisions`
@@ -132,6 +132,7 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 - [tests/ad23_fakes.py](../../../../../../tests/ad23_fakes.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
+- [tests/assessment_hold_helpers.py](../../../../../../tests/assessment_hold_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 - [tests/assumed_known_helpers.py](../../../../../../tests/assumed_known_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 - [tests/causal_cold_outcomes_helpers.py](../../../../../../tests/causal_cold_outcomes_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 - [tests/causal_factor_deferral_helpers.py](../../../../../../tests/causal_factor_deferral_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
@@ -141,7 +142,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/diagnosis_journey_helpers.py](../../../../../../tests/diagnosis_journey_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 - [tests/diagnosis_split_helpers.py](../../../../../../tests/diagnosis_split_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 - [tests/diagnostic_augmentation_helpers.py](../../../../../../tests/diagnostic_augmentation_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
-- [tests/diagnostic_probe_single_use_helpers.py](../../../../../../tests/diagnostic_probe_single_use_helpers.py) — imports consumer [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]]
 
 ## Modification guidance
 

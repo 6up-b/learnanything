@@ -47,62 +47,62 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py) |
-| Source lines | 1134 |
+| Source lines | 1142 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `normalize_semantic_key(value: Any) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 148)
-- `model_family(provider: str | None, model: str | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 152) — Conservative B3 family identity.
-- `class PlantedDiagnosticCase` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 185)
-  - `__post_init__(self) -> None` (line 200; internal)
-- `class DiagnosisSample` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 216)
-- `class DiagnosisConsensus` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 226) — One live diagnosis, plus whatever agreement (if any) was measured.
-  - `disagreed(self) -> bool` (line 245; public)
-  - `receipt_agreement_support(self) -> float` (line 249; public) — The receipt column's non-null float (migration 144 is NOT NULL).
-  - `as_dict(self) -> dict[str, Any]` (line 259; public)
-- `class DiagnosticEvalReport` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 282)
-  - `as_dict(self) -> dict[str, Any]` (line 293; public)
-- `diagnostic_verifier_observations(learner_answer_md: str, expected_answer: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 308) — C2 verifier instrument over the submitted answer.
-- `run_diagnosis_samples(client: Any, context: GradingContext, *, sample_count: int=DEFAULT_DIAGNOSIS_SAMPLES) -> DiagnosisConsensus` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 432) — C3 k independent calls, modal answer, and a disagreement cause set.
-- `cases_from_discrimination_profiles(vault: LoadedVault) -> list[PlantedDiagnosticCase]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 539) — Turn A5 profiles into authored ground truth, without a model labeler.
-- `planted_cases_from_manifest(payload: Any) -> list[PlantedDiagnosticCase]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 581) — Parse the explicit JSON boundary used by the commissioning CLI.
-- `run_planted_diagnostic_evaluation(vault: LoadedVault, repository: Repository, *, generator_client: Any, diagnostician_client: Any, cases: Sequence[PlantedDiagnosticCase] | None=None, sample_count: int=EVAL_DIAGNOSIS_SAMPLES, personas_pre_generated: bool=False, clock: Clock | None=None) -> DiagnosticEvalReport` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 825) — B1/B3 live-path evaluation, blind to the planted cause.
-- `commission_planted_diagnostic_evaluation(vault: LoadedVault, repository: Repository, *, generator_client: Any, diagnostician_client: Any, cases: Sequence[PlantedDiagnosticCase] | None=None, real_traces: Sequence[str] | None=None, sample_count: int=EVAL_DIAGNOSIS_SAMPLES, separation_threshold: float=0.7, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 1006) — Generate once, run B2 on those exact traces, then score them in B1.
-- `diagnostic_augmentation_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 1097) — Read-only Stage-7 report, grouped by the version pins persisted at source.
+- `normalize_semantic_key(value: Any) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 150)
+- `model_family(provider: str | None, model: str | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 154) — Conservative B3 family identity.
+- `class PlantedDiagnosticCase` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 187)
+  - `__post_init__(self) -> None` (line 202; internal)
+- `class DiagnosisSample` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 218)
+- `class DiagnosisConsensus` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 228) — One live diagnosis, plus whatever agreement (if any) was measured.
+  - `disagreed(self) -> bool` (line 247; public)
+  - `receipt_agreement_support(self) -> float` (line 251; public) — The receipt column's non-null float (migration 144 is NOT NULL).
+  - `as_dict(self) -> dict[str, Any]` (line 261; public)
+- `class DiagnosticEvalReport` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 284)
+  - `as_dict(self) -> dict[str, Any]` (line 295; public)
+- `diagnostic_verifier_observations(learner_answer_md: str, expected_answer: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 310) — C2 verifier instrument over the submitted answer.
+- `run_diagnosis_samples(client: Any, context: GradingContext, *, sample_count: int=DEFAULT_DIAGNOSIS_SAMPLES, captured_prompt: str | None=None) -> DiagnosisConsensus` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 434) — C3 k independent calls, modal answer, and a disagreement cause set.
+- `cases_from_discrimination_profiles(vault: LoadedVault) -> list[PlantedDiagnosticCase]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 544) — Turn A5 profiles into authored ground truth, without a model labeler.
+- `planted_cases_from_manifest(payload: Any) -> list[PlantedDiagnosticCase]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 586) — Parse the explicit JSON boundary used by the commissioning CLI.
+- `run_planted_diagnostic_evaluation(vault: LoadedVault, repository: Repository, *, generator_client: Any, diagnostician_client: Any, cases: Sequence[PlantedDiagnosticCase] | None=None, sample_count: int=EVAL_DIAGNOSIS_SAMPLES, personas_pre_generated: bool=False, clock: Clock | None=None) -> DiagnosticEvalReport` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 830) — B1/B3 live-path evaluation, blind to the planted cause.
+- `commission_planted_diagnostic_evaluation(vault: LoadedVault, repository: Repository, *, generator_client: Any, diagnostician_client: Any, cases: Sequence[PlantedDiagnosticCase] | None=None, real_traces: Sequence[str] | None=None, sample_count: int=EVAL_DIAGNOSIS_SAMPLES, separation_threshold: float=0.7, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 1014) — Generate once, run B2 on those exact traces, then score them in B1.
+- `diagnostic_augmentation_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 1105) — Read-only Stage-7 report, grouped by the version pins persisted at source.
 
 ### Module constants
 
-- `DIAGNOSTIC_EVAL_HARNESS_VERSION` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 52)
-- `PHASE_C_VERSION` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 53)
-- `DEFAULT_DIAGNOSIS_SAMPLES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 57)
-- `EVAL_DIAGNOSIS_SAMPLES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 61)
-- `SINGLE_SAMPLE_BASIS` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 67)
-- `SAMPLE_AGREEMENT_BASIS` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 68)
-- `CAUSE_SCOPES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 73)
-- `LEARNER_DERIVED_CAUSE_SCOPE` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 102)
-- `UNATTRIBUTED_CAUSE_SCOPE` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 109)
-- `REGRESSION_SHAPES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 111)
-- `PLANTED_CASE_SOURCES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 127)
-- `PHASE_C_HYPOTHESES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 131)
-- `PHASE_C_REVERT_CRITERIA` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 138)
-- `_NORMALIZE_RE` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 145)
+- `DIAGNOSTIC_EVAL_HARNESS_VERSION` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 54)
+- `PHASE_C_VERSION` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 55)
+- `DEFAULT_DIAGNOSIS_SAMPLES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 59)
+- `EVAL_DIAGNOSIS_SAMPLES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 63)
+- `SINGLE_SAMPLE_BASIS` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 69)
+- `SAMPLE_AGREEMENT_BASIS` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 70)
+- `CAUSE_SCOPES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 75)
+- `LEARNER_DERIVED_CAUSE_SCOPE` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 104)
+- `UNATTRIBUTED_CAUSE_SCOPE` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 111)
+- `REGRESSION_SHAPES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 113)
+- `PLANTED_CASE_SOURCES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 129)
+- `PHASE_C_HYPOTHESES` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 133)
+- `PHASE_C_REVERT_CRITERIA` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 140)
+- `_NORMALIZE_RE` ([src/learnloop/diagnosis/diagnostic_augmentation.py](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 147)
 
 ## Internal implementation anchors
 
-- `_primary_attribution(proposal: GradingProposal) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 332)
-- `_disagreement_cause_scope(attribution: Any | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 344) — Scope for one disagreement arm (see ``LEARNER_DERIVED_CAUSE_SCOPE``).
-- `_repair_equivalence(proposal: GradingProposal) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 361)
-- `_proposal_keys(proposal: GradingProposal) -> tuple[str, str | None, str | None]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 371)
-- `_sample(proposal: GradingProposal, index: int) -> DiagnosisSample` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 390)
-- `_disagreement_cause(sample: DiagnosisSample, votes: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 410) — One C3 disagreement arm, carrying its own scope and target.
-- `_system_abstained(proposal: GradingProposal) -> bool` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 530)
-- `_generated_trace(generator_client: Any, case: PlantedDiagnosticCase, item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 673) — Use the generator model when available; never ask it to label the cause.
-- `_case_result(case: PlantedDiagnosticCase, proposal: GradingProposal, consensus: DiagnosisConsensus) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 706)
-- `_rate(rows: Sequence[Mapping[str, Any]], key: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 769)
-- `_eval_metrics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 779)
+- `_primary_attribution(proposal: GradingProposal) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 334)
+- `_disagreement_cause_scope(attribution: Any | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 346) — Scope for one disagreement arm (see ``LEARNER_DERIVED_CAUSE_SCOPE``).
+- `_repair_equivalence(proposal: GradingProposal) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 363)
+- `_proposal_keys(proposal: GradingProposal) -> tuple[str, str | None, str | None]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 373)
+- `_sample(proposal: GradingProposal, index: int) -> DiagnosisSample` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 392)
+- `_disagreement_cause(sample: DiagnosisSample, votes: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 412) — One C3 disagreement arm, carrying its own scope and target.
+- `_system_abstained(proposal: GradingProposal) -> bool` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 535)
+- `_generated_trace(generator_client: Any, case: PlantedDiagnosticCase, item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 678) — Use the generator model when available; never ask it to label the cause.
+- `_case_result(case: PlantedDiagnosticCase, proposal: GradingProposal, consensus: DiagnosisConsensus) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 711)
+- `_rate(rows: Sequence[Mapping[str, Any]], key: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 774)
+- `_eval_metrics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_augmentation.py), line 784)
 
 ## Who imports or calls it
 
@@ -124,6 +124,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `STRUCTURED_COMPLETION`
 - [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]] — imports `GRADING_PROMPT_VERSION`, `GradingContext`, `GradingProposal`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `build_grading_context`, `request_grading_proposal`, `resolved_rubric`; calls `build_grading_context`, `request_grading_proposal`, `resolved_rubric`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `capture_prompt`
+- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `grade_request`; calls `grade_request`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`
 - [[Reference/Modules/learnloop/content/authoring/persona_realism|learnloop.content.authoring.persona_realism]] — imports `latest_realism_license`, `match_persona_realism`, `trace_corpus_hash`; calls `latest_realism_license`, `match_persona_realism`, `trace_corpus_hash`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
@@ -166,6 +168,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_model_family_cannot_be_hidden_behind_a_provider_alias`
   - `test_planted_case_manifest_is_strict_and_carries_history`
   - `test_same_model_family_invalidates_b1_without_running_diagnostician`
+- [tests/test_offline_grading_capture.py](../../../../../../tests/test_offline_grading_capture.py) — direct import
+  - `test_planted_joint_evaluation_retains_actual_request_capture`
 - [tests/test_persona_gate.py](../../../../../../tests/test_persona_gate.py) — direct import
   - `test_b2_license_from_another_generator_family_stays_advisory`
   - `test_b2_license_promotes_plain_practice_advisory_failure_to_hard`

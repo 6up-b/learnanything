@@ -45,7 +45,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/205_write_provenance.sql`.
-- **Schema touched by:** `205_write_provenance.sql`, `206_forecast_receipts.sql`, `279_diagnosis_input_captures.sql`.
+- **Schema touched by:** `205_write_provenance.sql`, `206_forecast_receipts.sql`, `280_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle

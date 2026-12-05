@@ -24,7 +24,6 @@ source_paths:
   - "src/learnloop/content/pipeline/wait_detail.py"
   - "src/learnloop/db/stores/ingest_queue.py"
   - "src/learnloop/db/stores/input_captures.py"
-  - "src/learnloop/db/stores/learner_gaps.py"
   - "src/learnloop/adaptive_difficulty/claims.py"
   - "src/learnloop/cli/probability_arms.py"
   - "src/learnloop/content/authoring/source_exercise_import.py"

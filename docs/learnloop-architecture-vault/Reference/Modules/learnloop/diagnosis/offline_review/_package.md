@@ -60,7 +60,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/diagnosis/offline_review/planted|learnloop.diagnosis.offline_review.planted]] | [[Reference/Modules/learnloop/diagnosis/offline_review/planted#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/probes|learnloop.diagnosis.offline_review.probes]] | [[Reference/Modules/learnloop/diagnosis/offline_review/probes#^module-purpose|purpose]] | `ACTIVE` | 2 | 5 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/report|learnloop.diagnosis.offline_review.report]] | [[Reference/Modules/learnloop/diagnosis/offline_review/report#^module-purpose|purpose]] | `ACTIVE` | 5 | 1 |
-| [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] | [[Reference/Modules/learnloop/diagnosis/offline_review/runner#^module-purpose|purpose]] | `ACTIVE` | 6 | 9 |
+| [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] | [[Reference/Modules/learnloop/diagnosis/offline_review/runner#^module-purpose|purpose]] | `ACTIVE` | 6 | 11 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/spend|learnloop.diagnosis.offline_review.spend]] | [[Reference/Modules/learnloop/diagnosis/offline_review/spend#^module-purpose|purpose]] | `ACTIVE` | 14 | 6 |
 | [[Reference/Modules/learnloop/diagnosis/offline_review/spot_check|learnloop.diagnosis.offline_review.spot_check]] | [[Reference/Modules/learnloop/diagnosis/offline_review/spot_check#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 
@@ -68,13 +68,13 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 17 static module edges
-- [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] — 12 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 18 static module edges
+- [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] — 13 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 11 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 10 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 10 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 7 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 6 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 5 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 7 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 6 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 3 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 2 static module edges
 - [[Reference/Modules/learnloop/ai/providers/_package|learnloop.ai.providers]] — 1 static module edge
@@ -98,24 +98,24 @@ flowchart LR
     center["learnloop.diagnosis.offline_review"]
     n_learnloop_diagnosis_split["learnloop.diagnosis.split"]
     n_learnloop_ai["learnloop.ai"]
+    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_vault["learnloop.vault"]
-    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_cli["learnloop.cli"]
-    n_learnloop_diagnosis_recurrence["learnloop.diagnosis.recurrence"]
     n_learnloop_db_stores["learnloop.db.stores"]
+    n_learnloop_diagnosis_recurrence["learnloop.diagnosis.recurrence"]
     n_learnloop["learnloop"]
     n_learnloop_content_sources["learnloop.content.sources"]
     n_learnloop_diagnosis_split -->|6| center
-    center -->|12| n_learnloop_diagnosis_split
-    center -->|17| n_learnloop_ai
+    center -->|13| n_learnloop_diagnosis_split
+    center -->|18| n_learnloop_ai
+    center -->|11| n_learnloop_attempts
     center -->|10| n_learnloop_db
     center -->|10| n_learnloop_vault
-    center -->|7| n_learnloop_attempts
     n_learnloop_cli -->|7| center
+    center -->|7| n_learnloop_db_stores
     n_learnloop_diagnosis_recurrence -->|7| center
-    center -->|6| n_learnloop_db_stores
-    center -->|5| n_learnloop
+    center -->|6| n_learnloop
     center -->|3| n_learnloop_content_sources
 ```
 

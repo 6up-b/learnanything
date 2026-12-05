@@ -47,37 +47,37 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py) |
-| Source lines | 1522 |
+| Source lines | 1528 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `successors_from(version: str) -> frozenset[str]` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1196) — ``version`` and every later tag in :data:`SUCCESSOR_CHAIN`.
-- `evidence_reading_fixes_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1249) — The evidence reading fixes (mvp-0.61), gated by the vault's tag alone (no kill switch): below it every one of their readings is mvp-0.60's exactly.
-- `committed_check_delivery_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1263) — The committed-check credit (mvp-0.62), gated by the vault's tag alone (no kill switch): below it a lesson offer's record, its numeric action and every rollout are mvp-0.61's exactly.
-- `section_end_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1276) — A section's end finishes it (mvp-0.63), gated by the vault's tag alone (no kill switch): below it a section is finished exactly as at mvp-0.62 (any completion the Reader sends, its check's close included; an end finishes nothing).
-- `untaken_episode_end_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1290) — An untaken repair episode ends (mvp-0.64), gated by the vault's tag alone (no kill switch): below it such an episode stays open and the routine queue withholds its cold item only while a cold retry is open, exactly as at mvp-0.63.
-- `application_order_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1304) — Same-second grades fold in the order they were applied (mvp-0.65), gated by the vault's tag alone (no kill switch): below it no sequence is reserved and every reader orders the ledger by ``(created_at, id)``, exactly as at mvp-0.64.
-- `lifecycle_inputs_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1318) — A grade application's required facet set is the one captured with its attempt (mvp-0.66), gated by the vault's tag alone (no kill switch): below it nothing is captured and every application reads today's item lifecycle, exactly as at mvp-0.65.
-- `mastery_seed_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1332) — The mastery seed a learning object started from is recorded and replayed (mvp-0.67), gated by the vault's tag alone (no kill switch): below it nothing is recorded and replay seeds a practised learning object from the claims made before its first attempt and an attempt-free one f…
-- `inline_checks_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1351) — Inline checks (mvp-0.69), gated by the vault's tag alone (no kill switch): below it every ``check.*`` RPC refuses and Today ignores the lock, exactly as at mvp-0.68.
-- `pad_text_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1359) — A scratchpad's committed words are learner text (mvp-0.68), gated by the vault's tag alone (no kill switch): below it a pad emits nothing, exactly as at mvp-0.67.
-- `label_retired(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1377) — Mastery's IRT seam reads no difficulty label and surprise reads adaptive difficulty's forecast (the retirement's tag); below it, the predecessor's seam exactly.
-- `forecast_scoring_fixed(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1391) — The label retirement's corrections (their tag): below it mvp-0.72's surprise scoring and delayed-check seeds exactly.
-- `probe_router_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1398) — The router decides the automatic lane's probe and an unwritten probe is asked only by the probe coin (the probe router's tag), gated by the vault's tag alone (no kill switch): below it the predecessor's follow-up decision exactly.
-- `unapplied_answers_resolve_nothing(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1415) — An answer whose recorded mastery application says it was not applied is no lesson outcome (mvp-0.76); below it every outcome reader is mvp-0.75's.
-- `forecast_clipped_after_shift(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1422) — Without mastery's IRT link, the forecast surprise is scored against is clipped by the configured clip once, after a primed answer's shift, as the IRT link already does (mvp-0.76, FR3-16); below it mvp-0.73's unclipped centre exactly.
-- `inline_guard_reads_first_grade(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1430) — An inline answer's forecast eligibility reads the contract its original grade cites, never a regrade epoch's (mvp-0.76, FR3-11); below it the current epoch's contract, mvp-0.74's exactly.
-- `retention_forecast_shares_allocation(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1437) — A landed node's retention forecast names the item the commitment's allocation gives it after the nodes landed before it, with that pick's propensity (mvp-0.76, FR3-15); below it each node's pick alone, mvp-0.73's exactly.
-- `cutoff_reads_the_view(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1445) — The grade-time forecast's later-evidence guard reads, in the forecast's own read and through AD's view, only the visible answers the forecast read, by the time their grade became known (mvp-0.76, FR3-5); below it every raw grade's recorded time on a separate read, mvp-0.71's exa…
-- `delayed_generated_on(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1457) — Teacher TE6 (mvp-0.80): a landed node's retention check is drawn between a vault item and a generated question (generated when no vault item exists), the generated one reserved for its check until served or expired, and the lesson-weight fit reads a generated check's outcome wit…
-- `probe_router_fixes_on(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1466) — The probe router's re-review fixes (mvp-0.77): a head a standing router pin forces is promoted inside the one composition live service and every probability calculation share, and a head mismatch refuses the offer; a draw logs 1 only when no other option has mass; probe instrume…
-- `revised_probe_readings_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1479) — Released holds and regrades feed the probe episode's belief (K9.17): a presented answer whose grade a later grading revision released or replaced is read as the observation that revision would have made, at its own place in the episode.
-- `mastery_facts_recorded(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1489) — Mastery records each application's facts, observed at whole seconds, and the lesson-weight fit and every reader of a lesson outcome read them in one order (the facts' tag); below it mvp-0.73's exactly.
-- `wb3_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1500) — WB3 workbench emissions, adherence Ignition/Pause/deferrals, RE3 setup-only, and attempt_reactions (mvp-0.78).
-- `not_right_now_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1510) — "Not right now" lets go of the question: serving holds the item for its backoff, the open plan skips it, and a deferral past an open check's window ends that check.
+- `successors_from(version: str) -> frozenset[str]` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1202) — ``version`` and every later tag in :data:`SUCCESSOR_CHAIN`.
+- `evidence_reading_fixes_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1255) — The evidence reading fixes (mvp-0.61), gated by the vault's tag alone (no kill switch): below it every one of their readings is mvp-0.60's exactly.
+- `committed_check_delivery_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1269) — The committed-check credit (mvp-0.62), gated by the vault's tag alone (no kill switch): below it a lesson offer's record, its numeric action and every rollout are mvp-0.61's exactly.
+- `section_end_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1282) — A section's end finishes it (mvp-0.63), gated by the vault's tag alone (no kill switch): below it a section is finished exactly as at mvp-0.62 (any completion the Reader sends, its check's close included; an end finishes nothing).
+- `untaken_episode_end_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1296) — An untaken repair episode ends (mvp-0.64), gated by the vault's tag alone (no kill switch): below it such an episode stays open and the routine queue withholds its cold item only while a cold retry is open, exactly as at mvp-0.63.
+- `application_order_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1310) — Same-second grades fold in the order they were applied (mvp-0.65), gated by the vault's tag alone (no kill switch): below it no sequence is reserved and every reader orders the ledger by ``(created_at, id)``, exactly as at mvp-0.64.
+- `lifecycle_inputs_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1324) — A grade application's required facet set is the one captured with its attempt (mvp-0.66), gated by the vault's tag alone (no kill switch): below it nothing is captured and every application reads today's item lifecycle, exactly as at mvp-0.65.
+- `mastery_seed_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1338) — The mastery seed a learning object started from is recorded and replayed (mvp-0.67), gated by the vault's tag alone (no kill switch): below it nothing is recorded and replay seeds a practised learning object from the claims made before its first attempt and an attempt-free one f…
+- `inline_checks_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1357) — Inline checks (mvp-0.69), gated by the vault's tag alone (no kill switch): below it every ``check.*`` RPC refuses and Today ignores the lock, exactly as at mvp-0.68.
+- `pad_text_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1365) — A scratchpad's committed words are learner text (mvp-0.68), gated by the vault's tag alone (no kill switch): below it a pad emits nothing, exactly as at mvp-0.67.
+- `label_retired(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1383) — Mastery's IRT seam reads no difficulty label and surprise reads adaptive difficulty's forecast (the retirement's tag); below it, the predecessor's seam exactly.
+- `forecast_scoring_fixed(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1397) — The label retirement's corrections (their tag): below it mvp-0.72's surprise scoring and delayed-check seeds exactly.
+- `probe_router_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1404) — The router decides the automatic lane's probe and an unwritten probe is asked only by the probe coin (the probe router's tag), gated by the vault's tag alone (no kill switch): below it the predecessor's follow-up decision exactly.
+- `unapplied_answers_resolve_nothing(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1421) — An answer whose recorded mastery application says it was not applied is no lesson outcome (mvp-0.76); below it every outcome reader is mvp-0.75's.
+- `forecast_clipped_after_shift(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1428) — Without mastery's IRT link, the forecast surprise is scored against is clipped by the configured clip once, after a primed answer's shift, as the IRT link already does (mvp-0.76, FR3-16); below it mvp-0.73's unclipped centre exactly.
+- `inline_guard_reads_first_grade(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1436) — An inline answer's forecast eligibility reads the contract its original grade cites, never a regrade epoch's (mvp-0.76, FR3-11); below it the current epoch's contract, mvp-0.74's exactly.
+- `retention_forecast_shares_allocation(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1443) — A landed node's retention forecast names the item the commitment's allocation gives it after the nodes landed before it, with that pick's propensity (mvp-0.76, FR3-15); below it each node's pick alone, mvp-0.73's exactly.
+- `cutoff_reads_the_view(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1451) — The grade-time forecast's later-evidence guard reads, in the forecast's own read and through AD's view, only the visible answers the forecast read, by the time their grade became known (mvp-0.76, FR3-5); below it every raw grade's recorded time on a separate read, mvp-0.71's exa…
+- `delayed_generated_on(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1463) — Teacher TE6 (mvp-0.80): a landed node's retention check is drawn between a vault item and a generated question (generated when no vault item exists), the generated one reserved for its check until served or expired, and the lesson-weight fit reads a generated check's outcome wit…
+- `probe_router_fixes_on(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1472) — The probe router's re-review fixes (mvp-0.77): a head a standing router pin forces is promoted inside the one composition live service and every probability calculation share, and a head mismatch refuses the offer; a draw logs 1 only when no other option has mass; probe instrume…
+- `revised_probe_readings_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1485) — Released holds and regrades feed the probe episode's belief (K9.17): a presented answer whose grade a later grading revision released or replaced is read as the observation that revision would have made, at its own place in the episode.
+- `mastery_facts_recorded(algorithm_version: str | None) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1495) — Mastery records each application's facts, observed at whole seconds, and the lesson-weight fit and every reader of a lesson outcome read them in one order (the facts' tag); below it mvp-0.73's exactly.
+- `wb3_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1506) — WB3 workbench emissions, adherence Ignition/Pause/deferrals, RE3 setup-only, and attempt_reactions (mvp-0.78).
+- `not_right_now_on(config: object) -> bool` ([source](../../../../../src/learnloop/algorithm_versions.py), line 1516) — "Not right now" lets go of the question: serving holds the item for its backoff, the open plan skips it, and a deferral past an open check's window ends that check.
 
 ### Module constants
 
@@ -156,37 +156,38 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `REVISED_PROBE_READING_ALGORITHM_VERSION` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1100)
 - `DELAYED_GENERATED_ALGORITHM_VERSION` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1105)
 - `NOT_RIGHT_NOW_ALGORITHM_VERSION` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1112)
-- `SUCCESSOR_CHAIN` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1120)
-- `OLDEST_SUPPORTED` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1204)
-- `PLACEMENT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1210)
-- `DECIDER_TIER1_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1214)
-- `FAILURE_SHARE_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1220)
-- `FIGURE_WAIT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1225)
-- `FACET_BELIEF_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1230)
-- `ROBUST_GATE_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1237)
-- `GRADE_CHANNEL_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1242)
-- `EVIDENCE_READING_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1246)
-- `COMMITTED_CHECK_DELIVERY_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1260)
-- `SECTION_END_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1273)
-- `UNTAKEN_EPISODE_END_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1287)
-- `APPLICATION_ORDER_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1301)
-- `LIFECYCLE_INPUTS_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1315)
-- `MASTERY_SEED_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1329)
-- `PAD_TEXT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1343)
-- `INLINE_CHECK_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1348)
-- `PROBE_ROUTER_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1369)
-- `LABEL_RETIRED_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1374)
-- `FORECAST_SCORING_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1387)
-- `SELECTED_FORECAST_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1388)
-- `LESSON_WEIGHT_CURVE_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1406)
-- `LESSON_WEIGHT_FACT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1409)
-- `OUTCOME_FIXES_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1412)
-- `PROBE_ROUTER_FIXES_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1453)
-- `DELAYED_GENERATED_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1454)
-- `REVISED_PROBE_READING_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1476)
-- `WB3_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1497)
-- `NOT_RIGHT_NOW_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1507)
-- `LATEST_ALGORITHM_VERSION` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1522)
+- `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1117)
+- `SUCCESSOR_CHAIN` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1125)
+- `OLDEST_SUPPORTED` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1210)
+- `PLACEMENT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1216)
+- `DECIDER_TIER1_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1220)
+- `FAILURE_SHARE_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1226)
+- `FIGURE_WAIT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1231)
+- `FACET_BELIEF_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1236)
+- `ROBUST_GATE_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1243)
+- `GRADE_CHANNEL_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1248)
+- `EVIDENCE_READING_FIX_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1252)
+- `COMMITTED_CHECK_DELIVERY_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1266)
+- `SECTION_END_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1279)
+- `UNTAKEN_EPISODE_END_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1293)
+- `APPLICATION_ORDER_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1307)
+- `LIFECYCLE_INPUTS_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1321)
+- `MASTERY_SEED_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1335)
+- `PAD_TEXT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1349)
+- `INLINE_CHECK_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1354)
+- `PROBE_ROUTER_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1375)
+- `LABEL_RETIRED_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1380)
+- `FORECAST_SCORING_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1393)
+- `SELECTED_FORECAST_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1394)
+- `LESSON_WEIGHT_CURVE_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1412)
+- `LESSON_WEIGHT_FACT_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1415)
+- `OUTCOME_FIXES_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1418)
+- `PROBE_ROUTER_FIXES_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1459)
+- `DELAYED_GENERATED_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1460)
+- `REVISED_PROBE_READING_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1482)
+- `WB3_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1503)
+- `NOT_RIGHT_NOW_VERSIONS` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1513)
+- `LATEST_ALGORITHM_VERSION` ([src/learnloop/algorithm_versions.py](../../../../../src/learnloop/algorithm_versions.py), line 1528)
 
 ## Internal implementation anchors
 
@@ -201,6 +202,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `label_retired`; statically calls `label_retired`
 - [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]] — imports `ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION`
 - [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]] — imports `SELECTED_FORECAST_VERSIONS`, `inline_guard_reads_first_grade`, `label_retired`; statically calls `inline_guard_reads_first_grade`, `label_retired`
+- [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, `successors_from`; statically calls `successors_from`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `LESSON_WEIGHT_CURVE_VERSIONS`, `forecast_scoring_fixed`, `label_retired`, `mastery_facts_recorded`; statically calls `forecast_scoring_fixed`, `label_retired`, `mastery_facts_recorded`
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `delayed_generated_on`; statically calls `delayed_generated_on`
 - [[Reference/Modules/learnloop/attempts/grade_resolution|learnloop.attempts.grade_resolution]] — imports `GRADE_CHANNEL_FIX_VERSIONS`
@@ -242,7 +244,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `label_retired`, `mastery_seed_on`; statically calls `label_retired`, `mastery_seed_on`
 - [[Reference/Modules/learnloop/learner/mastery_seed|learnloop.learner.mastery_seed]] — imports `mastery_seed_on`; statically calls `mastery_seed_on`
 - [[Reference/Modules/learnloop/learner/recall_calibration|learnloop.learner.recall_calibration]] — imports `LEGACY_ALGORITHM_VERSION`
-- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `APPLICATION_ORDER_ALGORITHM_VERSION`, `COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION`, `DELAYED_GENERATED_ALGORITHM_VERSION`, `EVIDENCE_READING_FIX_ALGORITHM_VERSION`, `FACET_BELIEF_FIX_ALGORITHM_VERSION`, `FORECAST_SCORING_ALGORITHM_VERSION`, `GRADE_CHANNEL_FIX_ALGORITHM_VERSION`, `INLINE_CHECK_ALGORITHM_VERSION`, `LABEL_RETIRED_ALGORITHM_VERSION`, `LATEST_ALGORITHM_VERSION`, `LESSON_WEIGHT_CURVES_ALGORITHM_VERSION`, `LESSON_WEIGHT_FACTS_ALGORITHM_VERSION`, `LIFECYCLE_INPUTS_ALGORITHM_VERSION`, `MASTERY_SEED_ALGORITHM_VERSION`, `NOT_RIGHT_NOW_ALGORITHM_VERSION`, `OUTCOME_FIXES_ALGORITHM_VERSION`, `PAD_TEXT_ALGORITHM_VERSION`, `PROBE_ROUTER_ALGORITHM_VERSION`, `PROBE_ROUTER_FIXES_ALGORITHM_VERSION`, `REVISED_PROBE_READING_ALGORITHM_VERSION`, `SECTION_END_ALGORITHM_VERSION`, `SELECTED_FORECAST_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`, `UNTAKEN_EPISODE_END_ALGORITHM_VERSION`, `WB3_ALGORITHM_VERSION`
+- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `APPLICATION_ORDER_ALGORITHM_VERSION`, `COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION`, `DELAYED_GENERATED_ALGORITHM_VERSION`, `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, `EVIDENCE_READING_FIX_ALGORITHM_VERSION`, `FACET_BELIEF_FIX_ALGORITHM_VERSION`, `FORECAST_SCORING_ALGORITHM_VERSION`, `GRADE_CHANNEL_FIX_ALGORITHM_VERSION`, `INLINE_CHECK_ALGORITHM_VERSION`, `LABEL_RETIRED_ALGORITHM_VERSION`, `LATEST_ALGORITHM_VERSION`, `LESSON_WEIGHT_CURVES_ALGORITHM_VERSION`, `LESSON_WEIGHT_FACTS_ALGORITHM_VERSION`, `LIFECYCLE_INPUTS_ALGORITHM_VERSION`, `MASTERY_SEED_ALGORITHM_VERSION`, `NOT_RIGHT_NOW_ALGORITHM_VERSION`, `OUTCOME_FIXES_ALGORITHM_VERSION`, `PAD_TEXT_ALGORITHM_VERSION`, `PROBE_ROUTER_ALGORITHM_VERSION`, `PROBE_ROUTER_FIXES_ALGORITHM_VERSION`, `REVISED_PROBE_READING_ALGORITHM_VERSION`, `SECTION_END_ALGORITHM_VERSION`, `SELECTED_FORECAST_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`, `UNTAKEN_EPISODE_END_ALGORITHM_VERSION`, `WB3_ALGORITHM_VERSION`
 - [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] — imports `pad_text_on`, `wb3_on`; statically calls `pad_text_on`, `wb3_on`
 - [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] — imports `label_retired`; statically calls `label_retired`
 - [[Reference/Modules/learnloop/placement/report|learnloop.placement.report]] — imports `PLACEMENT_VERSIONS`
@@ -253,7 +255,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `not_right_now_on`, `untaken_episode_end_on`; statically calls `not_right_now_on`, `untaken_episode_end_on`
 - [[Reference/Modules/learnloop/substrate/compat/activity_backfill|learnloop.substrate.compat.activity_backfill]] — imports `evidence_reading_fixes_on`; statically calls `evidence_reading_fixes_on`
 - [[Reference/Modules/learnloop/substrate/projection_switches|learnloop.substrate.projection_switches]] — imports `FACET_BELIEF_FIX_VERSIONS`
-- [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `mastery_seed_on`; statically calls `mastery_seed_on`
+- [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, `mastery_seed_on`, `successors_from`; statically calls `mastery_seed_on`, `successors_from`
 - [[Reference/Modules/learnloop/substrate/recurrence_groups|learnloop.substrate.recurrence_groups]] — imports `DECIDER_TIER1_VERSIONS`
 - [[Reference/Modules/learnloop/substrate/shadow_rebuild|learnloop.substrate.shadow_rebuild]] — imports `OLDEST_SUPPORTED`
 - [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]] — imports `mastery_seed_on`; statically calls `mastery_seed_on`
@@ -291,7 +293,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]], [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 64 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]], [[Reference/Modules/learnloop/adaptive_difficulty/surprise_forecast|learnloop.adaptive_difficulty.surprise_forecast]], [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] and 65 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -306,6 +308,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/cold_retry_reschedule_helpers.py](../../../../../tests/cold_retry_reschedule_helpers.py) — direct import
 - [tests/curriculum_c1_plan_follows_path_helpers.py](../../../../../tests/curriculum_c1_plan_follows_path_helpers.py) — direct import
 - [tests/data_capture_a2_measurement_helpers.py](../../../../../tests/data_capture_a2_measurement_helpers.py) — direct import
+- [tests/diagnosis_input_provenance_helpers.py](../../../../../tests/diagnosis_input_provenance_helpers.py) — direct import
 - [tests/diagnosis_journey_helpers.py](../../../../../tests/diagnosis_journey_helpers.py) — direct import
 - [tests/difficulty_replay_helpers.py](../../../../../tests/difficulty_replay_helpers.py) — direct import
 - [tests/followup_fg1d_probe_shadow_helpers.py](../../../../../tests/followup_fg1d_probe_shadow_helpers.py) — direct import
@@ -360,7 +363,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te1b_suggestions_helpers.py](../../../../../tests/teacher_te1b_suggestions_helpers.py) — direct import
 - [tests/teacher_te2_probes_helpers.py](../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/test_ad23_successor.py](../../../../../tests/test_ad23_successor.py) — direct import
-  - `test_new_vaults_start_at_the_successor_with_every_switch_on`
   - `test_the_successor_is_the_next_link`
 - [tests/test_ad2_serving.py](../../../../../tests/test_ad2_serving.py) — direct import
   - `test_selection_switch_off_restores_lane_order`
@@ -395,12 +397,34 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_calibration.py](../../../../../tests/test_calibration.py) — direct import
   - `test_from_the_label_retirement_the_flag_names_how_the_item_plays_against_its_lo_and_no_label`
 - [tests/test_canonical_projection_fold_skip.py](../../../../../tests/test_canonical_projection_fold_skip.py) — direct import
+- [tests/test_capture_backed_release.py](../../../../../tests/test_capture_backed_release.py) — direct import
+  - `test_a_captured_diagnosis_is_released_at_the_tag_without_the_switch`
+  - `test_f2_a_belief_from_a_renamed_generated_topic_is_withheld_at_the_tag`
+  - `test_f3_a_summary_over_a_regraded_c4_child_is_withheld_at_the_tag`
+  - `test_the_old_switch_releases_an_inline_record_only_below_the_tag`
+- [tests/test_capture_copies.py](../../../../../tests/test_capture_copies.py) — direct import
+  - `test_authored_correction_keeps_frozen_facet_inputs`
+  - `test_hypothesis_materialization_keeps_original_captures`
+  - `test_replay_refuses_previously_unseen_hypothesis_before_raw_writes`
+  - `test_same_text_version_carries_frozen_reference_without_new_capture`
+- [tests/test_capture_payload_states.py](../../../../../tests/test_capture_payload_states.py) — direct import
+  - `test_a_live_diagnosis_s_packets_are_exact_exactly_where_a_receipt_kept_the_bytes`
+  - `test_a_snapshot_export_reports_every_entry_missing`
+- [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
+  - `test_a_missing_mandatory_capture_is_reported_and_never_reconstructed`
+  - `test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing`
+  - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
+  - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
+  - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
+  - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
 - [tests/test_carried_valuation_lifecycle.py](../../../../../tests/test_carried_valuation_lifecycle.py) — direct import
   - `test_a_new_plan_stops_and_joins_the_carries_its_predecessors_left`
   - `test_the_production_valuation_ends_once_told_to_stop`
 - [tests/test_causal_trace_consistency_p2.py](../../../../../tests/test_causal_trace_consistency_p2.py) — direct import
   - `test_a_criterion_left_unassessed_neither_holds_nor_fails_a_claim`
   - `test_an_assessed_zero_reads_the_same_at_both_tags`
+- [tests/test_chatgpt_plan_landing.py](../../../../../tests/test_chatgpt_plan_landing.py) — direct import
+  - `test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts`
 - [tests/test_check_credit_activation.py](../../../../../tests/test_check_credit_activation.py) — direct import
   - `test_the_tag`
 - [tests/test_check_credit_characterization.py](../../../../../tests/test_check_credit_characterization.py) — direct import
@@ -445,7 +469,24 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_diagnosis_async_router.py](../../../../../tests/test_diagnosis_async_router.py) — direct import
   - `test_the_open_factor_takes_the_diagnosis_causes_when_it_lands`
 - [tests/test_diagnosis_input_provenance.py](../../../../../tests/test_diagnosis_input_provenance.py) — direct import
+  - `test_a_recorded_diagnosis_is_released_once_its_question_cannot_be_answered_cold`
+  - `test_a_regrade_keeps_the_ids_a_belief_lists_resolvable`
+  - `test_f2_a_diagnosis_folds_a_generated_topic_only_under_the_name_it_was_shown`
+  - `test_f3_a_grading_replaced_after_the_history_was_read_is_unaccountable`
+  - `test_f3_a_regrade_while_the_diagnoser_runs_never_certifies_what_it_was_shown`
+  - `test_f4_a_regrade_to_no_errors_keeps_the_retired_events_answer`
   - `test_f5_every_tag_defaults_the_switch_off`
+  - `test_f5_replay_never_reads_the_switch_or_the_records`
+  - `test_old_rows_stay_held_back_and_a_re_diagnosis_writes_recorded_ones`
+  - `test_rereview_f2_a_name_is_checked_although_a_text_read_already_folded_its_topic`
+  - `test_rereview_f3_a_grading_s_identity_covers_its_payload_contract_and_provenance`
+  - `test_rereview_f3_a_payload_its_caller_supplied_is_never_certified`
+  - `test_rereview_f3_a_regrade_after_the_job_captured_its_gradings_is_unaccountable`
+  - `test_rereview_f3_the_overlay_s_payload_is_validated_by_the_identity_captured_with_it`
+  - `test_the_records_are_append_only_and_classified`
+- [tests/test_diagnosis_input_provenance_landing.py](../../../../../tests/test_diagnosis_input_provenance_landing.py) — direct import
+  - `test_off_the_live_pipeline_records_and_chat_withholds_until_the_switch_is_on`
+  - `test_rule_4_and_identity_bound_marks_reach_rule_c_through_learner_protection`
 - [tests/test_difficulty_kinds_apart.py](../../../../../tests/test_difficulty_kinds_apart.py) — direct import
   - `test_from_the_label_retirement_every_caller_reads_no_label`
 - [tests/test_due_queue_golden.py](../../../../../tests/test_due_queue_golden.py) — direct import
@@ -458,8 +499,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_probe_the_eig_chose_records_no_draw`
   - `test_an_explored_probes_forecast_says_the_scheduler_drew_it`
 - [tests/test_evsi_staged_binding.py](../../../../../tests/test_evsi_staged_binding.py) — direct import
-- [tests/test_exam_protection_review.py](../../../../../tests/test_exam_protection_review.py) — direct import
-  - `test_replay_never_reads_the_switch`
 - [tests/test_exam_session.py](../../../../../tests/test_exam_session.py) — direct import
   - `test_an_exam_answer_is_stamped_with_its_graders_calibration_identity`
   - `test_exam_answers_certify_facet_evidence_on_canonical_vault`
@@ -492,7 +531,24 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_reservation_the_app_set_aside_is_not_a_learner_answer`
   - `test_not_now_on_a_pending_card_is_its_own_line_after_the_start`
 - [tests/test_forecast_receipts_landing.py](../../../../../tests/test_forecast_receipts_landing.py) — direct import
+  - `test_the_provenance_record_the_diagnosis_and_its_forecasts_commit_as_one_transaction`
   - `test_the_resolver_reads_the_regraded_events_the_lineage_names_never_a_retired_one`
+- [tests/test_gap_capture_publication.py](../../../../../tests/test_gap_capture_publication.py) — direct import
+  - `test_gap_call_straddling_upgrade_cannot_publish`
+- [tests/test_gap_drafter_capture.py](../../../../../tests/test_gap_drafter_capture.py) — direct import
+  - `test_draft_capture_precedes_dispatch_and_is_reused_for_publication`
+  - `test_draft_publication_takes_vault_lock_before_database_lock`
+  - `test_lease_lost_during_draft_publishes_no_content_files`
+  - `test_predecessor_draft_keeps_checkpoint_shape_without_capture`
+  - `test_stale_partial_draft_is_repaired_without_orphaning_files`
+  - `test_unbound_draft_checkpoint_is_reread_before_any_file_publication`
+- [tests/test_gap_reader_capture.py](../../../../../tests/test_gap_reader_capture.py) — direct import
+  - `test_candidate_and_gap_roll_back_together_but_keep_the_paid_reading_capture`
+  - `test_capture_checkpoint_cannot_be_transplanted_to_another_job`
+  - `test_capture_failure_prevents_reader_dispatch`
+  - `test_checkpointed_reading_reuses_capture_after_title_changes`
+  - `test_predecessor_worker_does_not_capture_or_change_checkpoint_shape`
+  - `test_stale_checkpoint_is_reread_as_a_recorded_live_repair`
 - [tests/test_generated_item_gate.py](../../../../../tests/test_generated_item_gate.py) — direct import
   - `test_registered_facet_accepted`
   - `test_unregistered_facet_rejected`
@@ -500,6 +556,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_grade_curves_capture_integrity.py](../../../../../tests/test_grade_curves_capture_integrity.py) — direct import
   - `test_a_grade_committed_after_another_process_upgraded_keeps_its_curve`
   - `test_no_replacing_insert_can_remove_a_capture`
+- [tests/test_grading_capture.py](../../../../../tests/test_grading_capture.py) — direct import
+  - `test_blind_grade_capture_precedes_send_and_binds_epoch`
+  - `test_grading_request_retains_authoritative_contract_payload`
+  - `test_paid_grade_survives_interrupted_publication`
+  - `test_predecessor_grade_has_no_captures`
+  - `test_regrade_binds_new_request_to_new_epoch`
 - [tests/test_grading_cli.py](../../../../../tests/test_grading_cli.py) — direct import
   - `test_a_confirmation_of_an_adjudicated_grade_stays_the_head`
   - `test_below_the_grade_channel_fixes_adjudicate_does_not_replay`
@@ -522,12 +584,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih6_workbench_open_item.py](../../../../../tests/test_ih6_workbench_open_item.py) — direct import
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
 - [tests/test_ih_lesson_candidate_after_cold_miss.py](../../../../../tests/test_ih_lesson_candidate_after_cold_miss.py) — direct import
+- [tests/test_input_capture_successor.py](../../../../../tests/test_input_capture_successor.py) — direct import
+  - `test_capture_gate_uses_the_real_successor`
+  - `test_capture_tag_is_the_immediate_successor_and_has_an_activation`
 - [tests/test_instruct_handoff_ih1.py](../../../../../tests/test_instruct_handoff_ih1.py) — direct import
   - `test_no_new_draw_joins_an_open_item`
 - [tests/test_instrument_servability_journeys.py](../../../../../tests/test_instrument_servability_journeys.py) — direct import
   - `test_the_certification_cold_probe_selects_an_instrument_as_its_held_out_item`
 - [tests/test_intent_codex_rereview.py](../../../../../tests/test_intent_codex_rereview.py) — direct import
-  - `test_f2_new_vaults_start_at_the_successor_with_intent_live`
   - `test_f2_the_chain_ends_at_the_intent_successor`
 - [tests/test_intent_codex_review.py](../../../../../tests/test_intent_codex_review.py) — direct import
 - [tests/test_intent_fix_round4.py](../../../../../tests/test_intent_fix_round4.py) — direct import
@@ -541,6 +605,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_item_parameters.py](../../../../../tests/test_item_parameters.py) — direct import
   - `test_from_the_label_retirement_no_reader_fetches_the_empirical_difficulty_rows`
   - `test_from_the_label_retirement_the_flag_persists_nothing`
+- [tests/test_joint_grading_builder.py](../../../../../tests/test_joint_grading_builder.py) — direct import
 - [tests/test_k1_remediation_cold_reservation.py](../../../../../tests/test_k1_remediation_cold_reservation.py) — direct import
   - `test_below_mvp_0_64_the_routine_due_queue_withholds_a_cold_item_only_while_its_check_is_pending`
 - [tests/test_kill_switches.py](../../../../../tests/test_kill_switches.py) — direct import
@@ -549,6 +614,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_promotion_on_independent_surface`
 - [tests/test_label_retirement_counts.py](../../../../../tests/test_label_retirement_counts.py) — direct import
   - `test_the_counts_before_and_after_the_upgrade_and_their_comparison`
+- [tests/test_learner_blindness_relax_codex_review.py](../../../../../tests/test_learner_blindness_relax_codex_review.py) — direct import
+  - `test_an_earlier_workbench_trace_counts_its_item_and_leaves_the_record_incomplete`
 - [tests/test_learner_protection_predicates.py](../../../../../tests/test_learner_protection_predicates.py) — direct import
 - [tests/test_learner_report_superseded.py](../../../../../tests/test_learner_report_superseded.py) — direct import
   - `test_a_global_claim_made_after_materialization_rebuilds_to_live`
@@ -606,7 +673,27 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_objective_refinement.py](../../../../../tests/test_objective_refinement.py) — direct import
 - [tests/test_observation_ledger_bulk.py](../../../../../tests/test_observation_ledger_bulk.py) — direct import
   - `test_p0_replays_bulk_load_calibration_references_once`
+- [tests/test_offline_grading_capture.py](../../../../../tests/test_offline_grading_capture.py) — direct import
+  - `test_completed_offline_diagnosis_is_validated_and_repair_is_durable`
+  - `test_offline_diagnosis_receipts_retain_captures`
+  - `test_offline_grade_checkpoint_carries_capture_without_changing_predecessor`
+  - `test_offline_repair_audit_survives_failed_reread`
+  - `test_planted_joint_evaluation_retains_actual_request_capture`
+  - `test_unbound_offline_checkpoint_is_reread_and_repair_recorded`
+- [tests/test_paid_grade_door_retries.py](../../../../../tests/test_paid_grade_door_retries.py) — direct import
+  - `test_a_failed_cli_attempt_names_its_submission_and_resuming_it_records_the_paid_grade`
+  - `test_a_phone_retry_after_a_failed_publication_recovers_the_paid_grade`
+- [tests/test_paid_result_recovery.py](../../../../../tests/test_paid_result_recovery.py) — direct import
+  - `test_a_lesson_check_grade_is_kept_per_request_and_a_rubric_edit_is_a_new_request`
+  - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
+  - `test_a_response_validation_refuses_is_kept_as_evidence_and_the_retry_asks_again`
+  - `test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request`
+  - `test_a_retry_under_another_reasoning_effort_pays_once_more_and_supersedes_the_kept_grade`
+  - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
+  - `test_an_offline_review_grade_whose_row_was_not_written_is_restored_not_paid_again`
+  - `test_an_unchanged_retry_pays_once_and_publishes_the_retry_s_own_timing_and_instant`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
+  - `test_joint_grades_replay_untouched_beside_blind_unverified_ones`
 - [tests/test_placement_diagnosis_decides.py](../../../../../tests/test_placement_diagnosis_decides.py) — direct import
 - [tests/test_placement_fixture_copies.py](../../../../../tests/test_placement_fixture_copies.py) — direct import
   - `test_no_lo_answered_without_a_due_time_leaves_the_queue_at_the_latest_tag`
@@ -617,7 +704,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_successor_is_one_constant_after_its_predecessor_and_the_latest`
 - [tests/test_plan_determinism.py](../../../../../tests/test_plan_determinism.py) — direct import
   - `test_every_tag_defaults_the_switch_on`
-  - `test_replay_never_reads_the_switch`
   - `test_the_switch_acts_only_where_the_router_composes_today`
 - [tests/test_plan_determinism_landing.py](../../../../../tests/test_plan_determinism_landing.py) — direct import
 - [tests/test_plan_follows_path.py](../../../../../tests/test_plan_follows_path.py) — direct import
@@ -697,7 +783,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reading_step_switch.py](../../../../../tests/test_reading_step_switch.py) — direct import
   - `test_every_tag_defaults_the_switch_on`
   - `test_new_vaults_read_on_from_the_furthest_section`
-  - `test_replay_never_reads_the_switch`
   - `test_the_reading_step_acts_wherever_the_plan_acts_behind_its_switch`
   - `test_the_reading_step_is_not_a_successor_tag`
 - [tests/test_rebuild_closed_row_answer.py](../../../../../tests/test_rebuild_closed_row_answer.py) — direct import
@@ -729,6 +814,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_regrade_contract_replay.py](../../../../../tests/test_regrade_contract_replay.py) — direct import
 - [tests/test_regrade_contract_successor.py](../../../../../tests/test_regrade_contract_successor.py) — direct import
   - `test_the_successor_is_the_latest_and_keeps_every_predecessor`
+- [tests/test_regrade_paid_recovery.py](../../../../../tests/test_regrade_paid_recovery.py) — direct import
+  - `test_a_retried_regrade_reuses_its_paid_run_and_request_capture`
+- [tests/test_rejected_grade_retry.py](../../../../../tests/test_rejected_grade_retry.py) — direct import
+  - `test_a_tui_retry_after_a_rejected_grade_asks_again_under_its_own_capture_and_publishes`
 - [tests/test_required_method_authority.py](../../../../../tests/test_required_method_authority.py) — direct import
   - `test_a_live_answer_its_regrade_and_replay_are_graded_under_the_frozen_field`
 - [tests/test_required_method_grading.py](../../../../../tests/test_required_method_grading.py) — direct import
@@ -880,7 +969,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_section_end.py](../../../../../tests/test_section_end.py) — direct import
   - `test_the_tag`
 - [tests/test_serve_eligibility_review.py](../../../../../tests/test_serve_eligibility_review.py) — direct import
-  - `test_f4_new_vaults_start_at_the_successor`
   - `test_f4_the_successor_follows_regrade_contracts_and_keeps_every_predecessor`
 - [tests/test_serve_tie_breaks.py](../../../../../tests/test_serve_tie_breaks.py) — direct import
   - `test_a_delayed_picks_tie_is_one_answer_in_any_candidate_order_and_replays_from_its_receipt`
@@ -894,6 +982,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_reload_refused_below_the_floor_stops_serving_until_a_load_succeeds`
 - [tests/test_source_first_needs.py](../../../../../tests/test_source_first_needs.py) — direct import
   - `test_with_the_switch_off_nothing_runs`
+- [tests/test_split_diagnosis_capture.py](../../../../../tests/test_split_diagnosis_capture.py) — direct import
+  - `test_diagnosis_checkpoint_reuses_paid_result_after_publication_failure`
+  - `test_diagnosis_freezes_before_dispatch_and_publishes_reference`
+  - `test_diagnosis_lease_lost_in_model_publishes_no_diagnosis`
+  - `test_nested_producer_race_is_frozen_or_explicitly_incomplete`
+  - `test_predecessor_diagnosis_never_enters_capture_boundary`
+  - `test_snapshot_entry_retains_its_shown_names`
+  - `test_snapshot_selection_references_only_frozen_entries`
+  - `test_unbound_diagnosis_checkpoint_gets_recorded_live_reread`
 - [tests/test_stuck_prompt_composition.py](../../../../../tests/test_stuck_prompt_composition.py) — direct import
   - `test_a_stuck_answers_pfc_unverified_criteria_are_unassessed`
 - [tests/test_stuck_prompt_replay.py](../../../../../tests/test_stuck_prompt_replay.py) — direct import

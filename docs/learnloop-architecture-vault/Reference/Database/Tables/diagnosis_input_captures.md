@@ -11,11 +11,11 @@ table_name: "diagnosis_input_captures"
 table_role: "raw_ledger"
 functionality_status: "active"
 domain_family: "operations"
-introduced_in: "279_diagnosis_input_captures.sql"
+introduced_in: "280_diagnosis_input_captures.sql"
 generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
-  - "migrations/279_diagnosis_input_captures.sql"
+  - "migrations/280_diagnosis_input_captures.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/input_captures.py"
@@ -48,8 +48,8 @@ It belongs to the **operations** navigation family. The family context lives in 
 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
-- **Introduced by:** `migrations/279_diagnosis_input_captures.sql`.
-- **Schema touched by:** `279_diagnosis_input_captures.sql`.
+- **Introduced by:** `migrations/280_diagnosis_input_captures.sql`.
+- **Schema touched by:** `280_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle

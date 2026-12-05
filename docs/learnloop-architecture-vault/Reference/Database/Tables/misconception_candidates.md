@@ -51,7 +51,7 @@ It belongs to the **diagnosis** navigation family. The family context lives in [
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/047_compositional_misconceptions.sql`.
-- **Schema touched by:** `047_compositional_misconceptions.sql`, `115_causal_attribution_p0.sql`, `143_instrument_classes.sql`, `279_diagnosis_input_captures.sql`.
+- **Schema touched by:** `047_compositional_misconceptions.sql`, `115_causal_attribution_p0.sql`, `143_instrument_classes.sql`, `280_diagnosis_input_captures.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle

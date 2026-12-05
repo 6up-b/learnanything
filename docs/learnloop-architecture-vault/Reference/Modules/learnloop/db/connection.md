@@ -485,6 +485,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assumed_known.py](../../../../../../tests/test_assumed_known.py) — direct import
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
   - `test_an_attempt_on_an_item_with_no_row_inserts_the_whole_row`
+- [tests/test_capture_payload_states.py](../../../../../../tests/test_capture_payload_states.py) — direct import
+  - `test_the_request_is_exact_only_where_a_receipt_kept_its_bytes`
 - [tests/test_chatgpt_plan_landing.py](../../../../../../tests/test_chatgpt_plan_landing.py) — direct import
   - `test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts`
 - [tests/test_chatgpt_plan_runaway.py](../../../../../../tests/test_chatgpt_plan_runaway.py) — direct import
@@ -635,6 +637,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_hypothesis_marks_context.py](../../../../../../tests/test_hypothesis_marks_context.py) — direct import
   - `test_the_whole_report_carries_the_section_in_json_and_in_words`
 - [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+- [tests/test_input_capture_migration.py](../../../../../../tests/test_input_capture_migration.py) — direct import
+  - `test_migration_preserves_raw_evidence_without_backfill`
+- [tests/test_input_capture_store.py](../../../../../../tests/test_input_capture_store.py) — direct import
 - [tests/test_intent_plan.py](../../../../../../tests/test_intent_plan.py) — direct import
   - `test_plan_report_counts_the_recall_target_fallbacks`
 - [tests/test_judge_routes.py](../../../../../../tests/test_judge_routes.py) — direct import
@@ -677,6 +682,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f6_a_question_retargeted_by_a_later_reading_is_observed_at_the_reading`
   - `test_f8_the_adapter_reads_the_marker_before_scanning`
 - [tests/test_learner_text_source_widening.py](../../../../../../tests/test_learner_text_source_widening.py) — direct import
+- [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`
