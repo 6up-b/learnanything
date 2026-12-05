@@ -35,7 +35,7 @@ No nested ownership area.
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
 | [[Reference/Desktop/TypeScript/screens/desks/pads/ClipAccumulatorRail|ClipAccumulatorRail.tsx]] | `ACTIVE` | Implements the `ClipAccumulatorRail` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
-| [[Reference/Desktop/TypeScript/screens/desks/pads/CompareTableBlock|CompareTableBlock.tsx]] | `ACTIVE` | Implements the `CompareTableBlock` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/pads/CompareTableBlock|CompareTableBlock.tsx]] | `ACTIVE` | Implements the `CompareTableBlock` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/DrainPanel|DrainPanel.tsx]] | `ACTIVE` | Implements the `DrainPanel` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/EphemeralSandboxPopover|EphemeralSandboxPopover.tsx]] | `ACTIVE` | Implements the `EphemeralSandboxPopover` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
 | [[Reference/Desktop/TypeScript/screens/desks/pads/LensPalette|LensPalette.tsx]] | `ACTIVE` | Implements the `LensPalette` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 0 |

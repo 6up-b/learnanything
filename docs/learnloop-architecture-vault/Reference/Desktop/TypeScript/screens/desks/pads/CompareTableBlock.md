@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pads/CompareTableBlock.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pads/CompareTableBlock.tsx) |
-| Source lines | 303 |
+| Source lines | 318 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pads/_area|TypeScript/screens/desks/pads]] |
 | Refactor status | `ACTIVE` |
@@ -54,40 +54,42 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface CompareTableColumn` — interface, line 5
-- `export interface CompareTableSourceCell` — interface, line 13
-- `export interface CompareTableLearnerCell` — interface, line 23
-- `export interface CompareTableRow` — interface, line 27
-- `export interface CompareTablePayload` — interface, line 35
-- `export type CellSaveOutcome =` — type, line 43
-- `export interface CompareTableBlockProps` — interface, line 54
-- `export function CompareTableBlock(` — function, line 68
+- `export interface CompareTableColumn` — interface, line 6
+- `export interface CompareTableSourceCell` — interface, line 14
+- `export interface CompareTableLearnerCell` — interface, line 24
+- `export interface CompareTableRow` — interface, line 28
+- `export interface CompareTablePayload` — interface, line 36
+- `export type CellSaveOutcome =` — type, line 44
+- `export interface CompareTableBlockProps` — interface, line 55
+- `export function CompareTableBlock(` — function, line 72
 
 ## Internal implementation anchors
 
-- `interface CellEdit` — interface, line 47
-- `const columns = Array.isArray(payload?.columns) ? payload.columns : []` — const, line 79
-- `const rows = Array.isArray(payload?.rows) ? payload.rows : []` — const, line 80
-- `const editsRef = useRef(edits)` — const, line 82
-- `const cellKey = (rowId: string, colId: string)` — const, line 89
-- `const settle = (key: string, saved: string, outcome: CellSaveOutcome)` — const, line 91
-- `const edit = prev[key]` — const, line 93
-- `const save = (rowId: string, colId: string)` — const, line 106
-- `const key = cellKey(rowId, colId)` — const, line 107
-- `const edit = editsRef.current[key]` — const, line 108
-- `const outcome = onEditYouCell?.(rowId, colId, edit.draft, edit.base)` — const, line 115
-- `const submitPoint = ()` — const, line 124
-- `const trimmed = pointDraft.trim()` — const, line 125
-- `const submitBook = ()` — const, line 132
-- `const trimmed = bookDraft.trim()` — const, line 133
-- `const cell = row.cells?.[col.col_id] ??` — const, line 166
-- `const key = cellKey(row.row_id, col.col_id)` — const, line 168
-- `const shown = cell.body_md ?? ""` — const, line 169
-- `const edit = edits[key]` — const, line 170
-- `const next = event.target.value` — const, line 186
-- `const isVeiled = Boolean(veiled || row.veiled || cell.veiled)` — const, line 200
-- `const extId = cell.extraction_id ?? col.extraction_id ?? null` — const, line 208
-- `const spanId = cell.span_id ?? null` — const, line 209
+- `interface CellEdit` — interface, line 48
+- `const columns = Array.isArray(payload?.columns) ? payload.columns : []` — const, line 84
+- `const rows = Array.isArray(payload?.rows) ? payload.rows : []` — const, line 85
+- `const editsRef = useRef(edits)` — const, line 87
+- `const heldRef = useRef(held)` — const, line 89
+- `const unresolved: Record<string, CellDraft> =` — const, line 93
+- `const cellKey = (rowId: string, colId: string)` — const, line 104
+- `const settle = (key: string, saved: string, outcome: CellSaveOutcome)` — const, line 106
+- `const edit = prev[key]` — const, line 108
+- `const save = (rowId: string, colId: string)` — const, line 121
+- `const key = cellKey(rowId, colId)` — const, line 122
+- `const edit = editsRef.current[key]` — const, line 123
+- `const outcome = onEditYouCell?.(rowId, colId, edit.draft, edit.base)` — const, line 130
+- `const submitPoint = ()` — const, line 139
+- `const trimmed = pointDraft.trim()` — const, line 140
+- `const submitBook = ()` — const, line 147
+- `const trimmed = bookDraft.trim()` — const, line 148
+- `const cell = row.cells?.[col.col_id] ??` — const, line 181
+- `const key = cellKey(row.row_id, col.col_id)` — const, line 183
+- `const shown = cell.body_md ?? ""` — const, line 184
+- `const edit = edits[key]` — const, line 185
+- `const next = event.target.value` — const, line 201
+- `const isVeiled = Boolean(veiled || row.veiled || cell.veiled)` — const, line 215
+- `const extId = cell.extraction_id ?? col.extraction_id ?? null` — const, line 223
+- `const spanId = cell.span_id ?? null` — const, line 224
 
 ## Who imports or calls it
 
@@ -100,7 +102,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ### Desktop source modules
 
-No local TypeScript/TSX or Rust module dependency was detected.
+- [[Reference/Desktop/TypeScript/screens/desks/store|src/screens/desks/store.ts]] — import-or-re-export; imports `CellDraft`
 
 ### Assets, platform, and third-party dependencies
 
