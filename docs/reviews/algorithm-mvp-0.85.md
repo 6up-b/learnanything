@@ -13,7 +13,9 @@ one tag. No migration, no config key, no kill switch, no constant chosen.
 | `45f965651b` | The tag: the coldness receipt and the intervention outcomes; chain-tail pins, identity pins and goldens |
 | `0f81a2a554` | `scripts/rebuild_against_base.py`: the base-versus-head rebuild comparison |
 | `04c4546239` | What the affected set found: the grade-application golden, by its writer |
-| this commit | This record, the ledger, the status row |
+| `6e799eee8f` | This record, the ledger, the status row |
+| `8c488ecd74` | Round 3 (the second review's blocker): the phone never continues a frozen self-grade; a missing trace is no disclosure's |
+| this round's records | This record's round-3 sections, the ledger (WB3X1-R7, R8; WB3T-X4 fixed) |
 | next | The vault's generated references |
 
 ## The rule, stated once, and every reader that uses it
@@ -41,8 +43,33 @@ checkpoint's current answer, composed with the frozen volunteered line as submit
 saved after the display, as the phone allows on a restored draft; another key; another item; no frozen self-grade),
 no session, or a checkpoint that cannot be read (malformed JSON) gives none: no exemption, and the ledger is read as
 for any other draft. The checkpoint keeps the draft's answer but not its volunteered line, so the current trace is
-the current answer composed with the frozen line: an edit of the line alone is not seen (no client edits it after
-the freeze; noted, not a ledger row).
+the current answer composed with the frozen line. That is sound only on a surface that submits the frozen trace
+exactly, which the rule below makes the only surface that holds one.
+
+**A surface that cannot submit a frozen trace exactly never continues a frozen self-grade** (round 3, the second
+review's blocker). The desktop restores a frozen draft locked: both fields disabled, and it submits the frozen
+answer and line as frozen (`PracticeScreen.tsx`: `disclosed` sets `answerMd` and `explanationMd`; both textareas
+`disabled` while `disclosed`), so its trace is the frozen one. The phone has no volunteered-line field and restores
+an editable answer under the checkpoint's key (`QuestionScreen.tsx`); resumed unchanged it would submit the answer
+without the line, another trace than the frozen one, while the serve exempted the display (the check served cold,
+a clean administration receipt) and submit refused it as primed, leaving the task due for the next serve to repeat.
+So the phone never holds a frozen draft: when a phone adopts a session (`adopt_session`, the one door through which
+the phone takes a session it can then answer in), a draft carrying a frozen self-grade becomes a fresh draft, in
+the adopt's transaction (`sessions.continue_without_frozen_self_grade`): the learner's whole frozen trace kept as the
+answer text (the answer and its volunteered line, as submit composes them: no words lost), a new retry key, and the
+frozen self-grade settled as an abandoned draft's (`patch_checkpoint` settles it, as for any draft that changes key).
+Then nothing exempts the display: the phone's serve holds the check until the display's coverage ends (deferred and
+persisted, within its window), the answer it submits is practice recorded primed, and the next serve after that
+answer withdraws the check as practised since it was set, with its typed disposition. Serve and submit agree at
+every step; the task is never served cold and refused. The desktop's path is unchanged. A phone serve of an item in
+a session it does not own (before adopting) still reads the desktop's draft; the phone cannot answer there until it
+adopts (submit requires the owner), and the next serve after the adopt reads the fresh draft.
+
+**A missing trace** (the review's note): `is_own_disclosure` grants nothing to a submission with no trace (`None`),
+where it used to hash it as the empty trace. Submit and the serve always pass a trace; the one value that could move is a
+"Check once" read at an attempt whose `learner_answer_md` is NULL (the column allows it) while its own retry key
+carries a disclosure of the empty trace; the submit door stores the composed trace (a string, so an empty answer is
+`""`, still matched), so no ordinary path writes that pair. The reveal-read pins did not move.
 
 Sessionless serves name no draft: `open_queue_item` (a deep link or inspector jump: it opens a fresh draft, which
 submit would judge by every display), the TUI (a new retry key per screen), the CLI (serve and submit at once), the
@@ -162,8 +189,9 @@ and `schedule` 0; integrity and foreign-key violations; the original's `sha256su
 ## Not verified
 
 - The owner-copy procedure above was not run here (the orchestrator runs it).
-- The desktop and phone frontends were not run: the phone's edit of a frozen draft is reproduced at the RPC seam
-  (adopt, save), not in the app. The phone still lets a frozen draft be edited (ledger WB3T-X4, open).
+- The desktop and phone frontends were not run: the phone's hand-off is exercised through the sidecar handlers the
+  phone host calls (adopt, get_session, get_practice_item, submit_attempt with the phone's origin), not in the app;
+  the desktop's lock was verified by reading `PracticeScreen.tsx`.
 - The base comparison covers two synthetic histories, not a real vault.
 
 ## The targeted gate
@@ -172,6 +200,10 @@ and `schedule` 0; integrity and foreign-key violations; the original's `sha256su
   `test_test_layout.py`: 1,573), sixteen chunks of 100 at `-n 4` behind the suite lock, arc-close tests included:
   33,432 passed, 1 failed, 117 skipped, 7 xfailed. The one (the grade-application golden) moved by its writer in
   `04c4546239`; that file and its core then: 19 passed.
+- Round 3 (`8c488ecd74`), scoped: every touched test file, the phone and mobile test files, the files that adopt a
+  session or record a self-grade disclosure, the not-right-now and coldness-receipt files, identity pins, structure
+  ratchets, architecture, test layout, upgrades, the protection surface matrix and the reveal-read pins (62 files):
+  3,187 passed, 4 skipped. `ruff`, `lint-imports` (56 kept) and the gate partition clean.
 - In it: identity pins, retired-config identities, architecture, test layout, effective defaults, CLI surface,
   structure ratchets, the protection surface matrix, `test_upgrades.py`, the shadow-rebuild tests, the reveal-read
   identity pins, the phone and mobile deferral tests. `ruff`, `lint-imports` (56 kept), the gate partition, the four
