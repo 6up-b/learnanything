@@ -307,40 +307,24 @@ def production_admissibility(
     cutoff = routine_display_lapsed_before(produced_at)
     now_iso = read_at if read_at is not None else utc_now_iso(clock)
     try:
-        reveals = repository.reveal_events_for_target(
-            practice_item_id=practice_item_id,
-            learning_object_id=learning_object_id,
-            since=since,
-            until=produced_at,
-        )
-        seen = {str(row.get("id")) for row in reveals}
-        # Routine displays by their coverage: before ``since`` (round 3), and
-        # stamped after this reader's clock (round 4: the clock went back).
-        extra = [
-            row
-            for row in repository.reveal_events_for_target(
-                practice_item_id=practice_item_id,
-                learning_object_id=learning_object_id,
-            )
-            if is_routine_answer_display(row)
-            and str(row.get("id")) not in seen
-            and (
-                str(row.get("created_at") or "") <= produced_at
-                or str(row.get("created_at") or "") > max(produced_at, now_iso)
-            )
-        ]
-        reveals = sorted(
-            [*reveals, *extra],
-            key=lambda row: (str(row.get("created_at") or ""), str(row.get("id") or "")),
-        )
         own_key, own_trace = _production_trace(repository, production_id, practice_item_id)
-        reveals = [
-            row
-            for row in reveals
-            if not _lapsed_routine_display(row, cutoff) and not is_own_disclosure(row, own_key, own_trace)
-            and not (excluding_attempt_id and str(row.get("attempt_id") or "") == excluding_attempt_id)
-            and not (exempt is not None and exempt(row))
-        ]
+
+        def counts(row: Mapping[str, Any]) -> bool:
+            created_at = str(row.get("created_at") or "")
+            # Routine displays by their coverage: also before ``since`` (round 3),
+            # and stamped after this reader's clock (round 4: the clock went back).
+            seen = (created_at <= produced_at and (since is None or created_at > since)) or (
+                is_routine_answer_display(row) and (created_at <= produced_at or created_at > max(produced_at, now_iso))
+            )
+            return (
+                seen and not _lapsed_routine_display(row, cutoff) and not is_own_disclosure(row, own_key, own_trace)
+                and not (excluding_attempt_id and str(row.get("attempt_id") or "") == excluding_attempt_id)
+                and not (exempt is not None and exempt(row))
+            )
+
+        reveals = list(serve_eligibility.read_answer_shown(
+            repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id, rule=counts,
+        ).rows)
     except Exception:  # pragma: no cover - defensive
         if strict:
             raise
@@ -355,6 +339,8 @@ def production_admissibility(
     # Oldest first; the FIRST reveal is the one that broke independence, and
     # naming it makes the finding auditable back to a row instead of a window.
     first = reveals[0]
+    # Summed in row order as it always was, not the read's correctly rounded
+    # total: the two can differ in the last bit of the amount reported.
     total = sum(float(row.get("amount") or 0.0) for row in reveals)
     return ProductionAdmissibility(
         admissible=False,

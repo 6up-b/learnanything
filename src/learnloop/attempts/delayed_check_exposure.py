@@ -41,9 +41,12 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
     display's coverage ends after about a day, which suits a sibling's key seen on the LO, but this question's own
     key stays seen, and an edited answer sent two days after it was shown is not cold."""
 
-    import math
-
-    from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD, disclosure_identity, is_own_disclosure
+    from learnloop.serve_eligibility import (
+        AUTO_PRIME_REVEAL_THRESHOLD,
+        disclosure_identity,
+        is_own_disclosure,
+        read_answer_shown,
+    )
 
     def own(row: Any) -> bool:
         if str(row.get("practice_item_id") or "") != str(item_id):
@@ -54,23 +57,16 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
 
     with repository.connection() as connection:
         row = connection.execute("SELECT closed_at FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
-        closed = str(row[0]) if row and row[0] else None
-        lesson_end = min(closed, now) if closed else now
-        cursor = connection.execute(
-            "SELECT id, practice_item_id, learning_object_id, source_kind, basis, amount, created_at FROM reveal_events "
-            "WHERE (practice_item_id = ? OR learning_object_id = ?) AND created_at > ? AND created_at <= ? "
-            "AND COALESCE(basis, '') != ?",
-            (item_id, learning_object_id, since, lesson_end, f"lesson:{lesson_id}"))
-        names = [column[0] for column in cursor.description]
-        during = [dict(zip(names, values, strict=True)) for values in cursor.fetchall()]
-        cursor = connection.execute(
-            "SELECT id, practice_item_id, source_kind, basis, amount, created_at FROM reveal_events "
-            "WHERE practice_item_id = ? AND created_at > ? AND created_at <= ?", (item_id, since, now))
-        names = [column[0] for column in cursor.description]
-        on_item = [dict(zip(names, values, strict=True)) for values in cursor.fetchall()]
-    if any(not own(row) for row in on_item):
+    closed = str(row[0]) if row and row[0] else None
+    lesson_end = min(closed, now) if closed else now
+    if read_answer_shown(repository, practice_item_id=item_id, since=since, until=now,
+                         rule=lambda row: not own(row)).any_shown:
         return ANSWER_SHOWN_SINCE
-    if math.fsum(float(row["amount"] or 0.0) for row in during if not own(row)) >= AUTO_PRIME_REVEAL_THRESHOLD:
+    lesson_basis = f"lesson:{lesson_id}"
+    during = read_answer_shown(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
+                               since=since, until=lesson_end,
+                               rule=lambda row: (row.get("basis") or "") != lesson_basis and not own(row))
+    if during.reaches(AUTO_PRIME_REVEAL_THRESHOLD):
         return ANSWER_SHOWN_SINCE
     if closed is not None and closed < now:
         verdict = production_admissibility(repository, practice_item_id=item_id,

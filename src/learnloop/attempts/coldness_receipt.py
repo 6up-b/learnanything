@@ -126,6 +126,7 @@ from typing import Any, Mapping
 
 from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.db.repositories import Repository
+from learnloop.serve_eligibility import read_answer_shown
 from learnloop.vault.models import LoadedVault
 
 logger = logging.getLogger(__name__)
@@ -699,12 +700,13 @@ def _scan_exposures(
         else None
     )
     if cold_item_id or cold_learning_object_id:
-        for reveal in repository.reveal_events_for_target(
+        for reveal in read_answer_shown(
+            repository,
             practice_item_id=cold_item_id,
             learning_object_id=cold_learning_object_id,
             since=interval_start,
             until=interval_end,
-        ):
+        ).rows:
             reveal_item_id = str(reveal.get("practice_item_id") or "")
             reveal_item = vault.practice_items.get(reveal_item_id)
             reveal_group = (

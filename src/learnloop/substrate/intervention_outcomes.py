@@ -44,6 +44,7 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores.source_service import interventions, replace_outcomes
 from learnloop.held_grades import held_for_review_attempts
 from learnloop.outcome_contract import GRADE_HELD_FOR_REVIEW, HELD_ROW_KEY
+from learnloop.serve_eligibility import answer_shown
 from learnloop.vault.models import LoadedVault
 
 #: v4 (the merge onto main): a held grade is no outcome (held-grade-evidence).
@@ -168,9 +169,8 @@ def _passes_intervention_coldness_checks(
 
     item_id = str(attempt.get("practice_item_id") or "")
     lo_id = attempt.get("learning_object_id")
-    revealed = any(inside(row["created_at"]) and (row["practice_item_id"] == item_id
-                                                 or (lo_id and row.get("learning_object_id") == lo_id))
-                   for row in evidence.get("reveals") or ())
+    revealed = answer_shown(evidence.get("reveals") or (), practice_item_id=item_id, learning_object_id=lo_id or None,
+                            rule=lambda row: inside(row["created_at"])).any_shown
     spans = {str(key) for key in (intervention.get("assets") or {}).get("span_keys") or ()}
     item = vault.practice_items.get(item_id)
     canonical = getattr(item, "canonical_exercise", None) if item is not None else None
