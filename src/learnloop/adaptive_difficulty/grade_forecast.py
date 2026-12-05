@@ -122,7 +122,8 @@ def grade_receipt(vault: Any, repository: Any, *, practice_item_id: str, attempt
         revision, name=GRADE_FORECASTER, mixture="bank", state_hash=snapshot.state_hash(),
         categories_of=lambda: PR.category_mixture(state, spec, warmth=warmth),
         presentation_kind=GRADED_ATTEMPT, presentation_id=attempt_id, served_at=at, epoch=view.epoch,
-        threshold_version=GRADE_FORECAST_VERSION, replay_version=RP.REPLAY_VERSION)
+        threshold_version=GRADE_FORECAST_VERSION, replay_version=RP.REPLAY_VERSION,
+        priors_version=snapshot.settings.priors_version)
     if parts is not None:
         from learnloop.db.evidence_cutoff import Cutoff
 
@@ -137,7 +138,7 @@ def grade_receipt(vault: Any, repository: Any, *, practice_item_id: str, attempt
 
     return ForecastReceipt(
         receipt_key=receipt_key(attempt_id), kind=ITEM_UNASSISTED_SUCCESS_AT_GRADE, forecaster=GRADE_FORECASTER,
-        forecaster_version=f"{GRADE_FORECAST_VERSION}:{P.PRIORS_VERSION}:{P.HYPER_VERSION}",
+        forecaster_version=f"{GRADE_FORECAST_VERSION}:{snapshot.settings.priors_version}:{P.HYPER_VERSION}",
         scope="attempt", decision_kind="grade", binding_kind=GRADED_ATTEMPT, event=EVENT,
         forecast={"p": round(prediction.p_bar, 8), "event": EVENT, "p_categories": categories,
                   "p_band": round(prediction.p_band, 8)},
@@ -148,8 +149,8 @@ def grade_receipt(vault: Any, repository: Any, *, practice_item_id: str, attempt
                 "events_fingerprint": RP.events_fingerprint(snapshot.events),
                 "features": dict(spec.features or {}), "signals": dict(spec.signals),
                 "loadings": dict(spec.loadings)},
-        parameters=[parameter("priors", P.PRIORS_VERSION, "structural", source="code")],
-        versions={"forecaster": GRADE_FORECAST_VERSION, **P.versions()},
+        parameters=[parameter("priors", snapshot.settings.priors_version, "structural", source="code")],
+        versions={"forecaster": GRADE_FORECAST_VERSION, **snapshot.settings.versions()},
         inputs_as_of=at, p=prediction.p_bar,
         # The answered revision as a column, whatever the snapshot enrichment: surprise reads it live and on replay.
         columns={"decision_ref": attempt_id, "source_attempt_id": attempt_id, "practice_item_id": str(item.id),

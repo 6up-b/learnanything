@@ -169,7 +169,7 @@ def _spec(vault: Any, connection: Any, snapshot: RP.Snapshot, item: Any, now: st
 
 
 def _versions(vault: Any, snapshot: RP.Snapshot, view_name: str) -> dict[str, Any]:
-    return {**P.versions(), "select": S.SELECT_VERSION, "replay": RP.REPLAY_VERSION, "view": view_name,
+    return {**snapshot.settings.versions(), "select": S.SELECT_VERSION, "replay": RP.REPLAY_VERSION, "view": view_name,
             "coupling": dict(snapshot.events.structure.versions),
             "algorithm_version": vault.config.algorithms.algorithm_version}
 
@@ -410,6 +410,7 @@ def threshold_receipts(vault: Any, repository: Any, connection: Any, item: Any, 
     warmth = _warmth(connection, view, str(item.learning_object_id), served_at)
     constants = S.constants_from_config(vault.config)
     served = served_item(vault, item)
+    priors = snapshot.settings.priors_version
     out = []
     for name, state, weights, mixture in (
         ("ad_threshold@subject", snapshot.subject, None, "bank"),
@@ -425,10 +426,11 @@ def threshold_receipts(vault: Any, repository: Any, connection: Any, item: Any, 
             categories_of=lambda state=state, item_spec=item_spec, weights=weights: PR.category_mixture(
                 state, item_spec, warmth=warmth, weights=weights),
             presentation_kind=presentation_kind, presentation_id=presentation_id, served_at=served_at,
-            epoch=view.epoch, threshold_version=THRESHOLD_VERSION, replay_version=RP.REPLAY_VERSION)
+            epoch=view.epoch, threshold_version=THRESHOLD_VERSION, replay_version=RP.REPLAY_VERSION,
+            priors_version=priors)
         out.append(ForecastReceipt(
             receipt_key=receipt_key(presentation_kind, presentation_id, name), kind=ITEM_UNASSISTED_SUCCESS,
-            forecaster=name, forecaster_version=f"{THRESHOLD_VERSION}:{P.PRIORS_VERSION}:{P.HYPER_VERSION}",
+            forecaster=name, forecaster_version=f"{THRESHOLD_VERSION}:{priors}:{P.HYPER_VERSION}",
             scope="presentation", decision_kind="serve", binding_kind=presentation_kind, event=EVENT,
             forecast={"p": round(prediction.p_bar, 8), "event": EVENT, "p_categories": categories,
                       "p_band": round(prediction.p_band, 8)},
@@ -436,8 +438,8 @@ def threshold_receipts(vault: Any, repository: Any, connection: Any, item: Any, 
                     "state_hash": snapshot.state_hash(), "warmth": round(warmth, 8),
                     "features": dict(spec.features or {}), "signals": dict(spec.signals),
                     "loadings": dict(spec.loadings) if state.subject_view else {}},
-            parameters=[parameter("priors", P.PRIORS_VERSION, "structural", source="code")],
-            versions={"forecaster": THRESHOLD_VERSION, **P.versions()},
+            parameters=[parameter("priors", priors, "structural", source="code")],
+            versions={"forecaster": THRESHOLD_VERSION, **snapshot.settings.versions()},
             inputs_as_of=served_at, p=prediction.p_bar,
             columns={"decision_ref": presentation_id, "practice_item_id": str(item.id),
                      "learning_object_id": item.learning_object_id, f"{presentation_kind}_id": presentation_id},

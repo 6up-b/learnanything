@@ -116,6 +116,9 @@ class ReplaySettings:
     #: From the label's retirement: each trained answer's trace row records the KL of the subject view's
     #: posterior from before the answer (:func:`observation_kl`), a measure only. Off, the trace is as before.
     kl_measure: bool = False
+    #: Below the AD label retirement's tag the difficulty label is the signal ``z_llm`` with its weight in the priors;
+    #: from it no item carries the signal and the banks hold no weight for it (``ad_priors_v2``).
+    label_signal: bool = True
 
     def key(self) -> str:
         return json.dumps({"coupling": self.coupling, "reading": self.reading, "verdicts": self.verdicts,
@@ -123,24 +126,34 @@ class ReplaySettings:
                            "rating": self.rating, "timing": self.timing, "outside": self.outside,
                            "updates": self.updates, "prior_means": [list(p) for p in self.prior_means],
                            **({"lessons": True} if self.lessons else {}),
-                           **({"kl_measure": True} if self.kl_measure else {})},
+                           **({"kl_measure": True} if self.kl_measure else {}),
+                           **({"label_signal": False} if not self.label_signal else {})},
                           sort_keys=True)
+
+    @property
+    def priors_version(self) -> str:
+        return P.priors_version(label_signal=self.label_signal)
+
+    def versions(self) -> dict[str, str]:
+        return P.versions(label_signal=self.label_signal)
 
     @classmethod
     def from_config(cls, config: Any) -> "ReplaySettings":
+        from learnloop.algorithm_versions import ad_label_signal_retired, label_retired
+
+        algorithms = getattr(config, "algorithms", None)
+        tag = getattr(algorithms, "algorithm_version", None)
+        label_signal = not ad_label_signal_retired(tag)
         section = getattr(config, "adaptive_difficulty", None)
         if section is None:
-            return cls()
+            return cls(label_signal=label_signal)
         from learnloop.adaptive_difficulty.successor import lesson_opportunities_on
 
         coupling = bool(getattr(section, "learned_coupling", True))
         reading = bool(getattr(section, "reading_opportunities", True))
         verdicts = reading and bool(getattr(section, "reading_self_check", True))
-        from learnloop.algorithm_versions import label_retired
-
-        algorithms = getattr(config, "algorithms", None)
         return cls(coupling=coupling, reading=reading, verdicts=verdicts, lessons=lesson_opportunities_on(config),
-                   kl_measure=label_retired(getattr(algorithms, "algorithm_version", None)))
+                   kl_measure=label_retired(tag), label_signal=label_signal)
 
 
 # -- events -------------------------------------------------------------------------------
@@ -258,17 +271,22 @@ def _facet_weights(vault: Any, item: Any) -> dict[str, float]:
     return weights
 
 
-def _historical_signals(item: Any) -> dict[str, float]:
+def _historical_signals(item: Any, *, label_signal: bool) -> dict[str, float]:
     signals: dict[str, float] = {}
-    if getattr(item, "difficulty_source", None) == "llm_estimate" and getattr(item, "difficulty", None) is not None:
-        signals["z_llm"] = 2.5 * (2.0 * float(item.difficulty) - 1.0)
+    if (label_signal and getattr(item, "difficulty_source", None) == "llm_estimate"
+            and getattr(item, "difficulty", None) is not None):
+        signals[P.LABEL_SIGNAL] = 2.5 * (2.0 * float(item.difficulty) - 1.0)
     signals["z_origin"] = 0.0 if getattr(item, "canonical_exercise", None) is not None else 1.0
     return signals
 
 
-def _frozen_signals(row: Mapping[str, Any]) -> dict[str, float]:
+def _frozen_signals(row: Mapping[str, Any], *, label_signal: bool) -> dict[str, float]:
+    # A row frozen before the retirement holds the label's signal as served; the row stays as written, and from the
+    # retirement its z_llm is skipped like an unavailable one.
     signals: dict[str, float] = {}
     for name, entry in (receipt_store._loads(row.get("signals_json"), {}) or {}).items():  # noqa: F402  a local loop variable; this function never calls the imported entry()
+        if not label_signal and str(name) == P.LABEL_SIGNAL:
+            continue
         if isinstance(entry, Mapping) and entry.get("available") and entry.get("value") is not None:
             signals[str(name)] = float(entry["value"])
     return signals
@@ -533,7 +551,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
         if item is not None and weights:
             if frozen is not None:
                 features = receipt_store._loads(frozen.get("resolved_features_json"), None)
-                signals = _frozen_signals(frozen)
+                signals = _frozen_signals(frozen, label_signal=settings.label_signal)
                 frozen_loadings = receipt_store._loads(frozen.get("loadings_json"), None)
                 # Frozen inputs are read only at the epoch they were frozen under (round 2), so their
                 # loadings stand as frozen; they name only judgments of runs in force (E2).
@@ -544,7 +562,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
                     loadings = {}
             else:
                 features = _audited(connection, item, content_hash, str(attempt["created_at"]))
-                signals = _historical_signals(item)
+                signals = _historical_signals(item, label_signal=settings.label_signal)
                 loadings = structure.loadings(content_hash, -math.inf)
             if not settings.outside:
                 signals.pop("z_v1", None)
@@ -657,15 +675,19 @@ def _override(bank: M.Bank, settings: ReplaySettings) -> M.Bank:
 def _new_subject_view(settings: ReplaySettings, structure: M.Structure) -> View:
     bank = M.Bank(_grid(settings), structure=structure if settings.coupling else M.Structure(),
                   reading=True, verdict=True, rating=settings.rating, timing=settings.timing,
-                  outside=settings.outside)
+                  outside=settings.outside, label_signal=settings.label_signal)
     return View(_override(bank, settings), subject_view=True, reading=settings.reading, verdicts=settings.verdicts,
-                signals=P.BASE_SIGNALS + (("z_v1",) if settings.outside else ()), lessons=settings.lessons)
+                signals=_signals(settings), lessons=settings.lessons)
 
 
 def _new_lo_view(settings: ReplaySettings) -> View:
-    bank = M.Bank((P.LO_VIEW_POINT,), rating=settings.rating, timing=settings.timing, outside=settings.outside)
-    return View(_override(bank, settings), subject_view=False,
-                signals=P.BASE_SIGNALS + (("z_v1",) if settings.outside else ()))
+    bank = M.Bank((P.LO_VIEW_POINT,), rating=settings.rating, timing=settings.timing, outside=settings.outside,
+                  label_signal=settings.label_signal)
+    return View(_override(bank, settings), subject_view=False, signals=_signals(settings))
+
+
+def _signals(settings: ReplaySettings) -> tuple[str, ...]:
+    return P.base_signals(label_signal=settings.label_signal) + (("z_v1",) if settings.outside else ())
 
 
 def _apply_claim(view: View, claim: ClaimEvent, events: Events, *, observed_subjects: set[str],
@@ -1009,7 +1031,7 @@ def _summary_payload(view: View, *, uniform_mask: np.ndarray | None = None) -> d
 
 
 def state_rows(snap: Snapshot, *, as_of: str | None) -> list[dict[str, Any]]:
-    versions = {**P.versions(), "replay": REPLAY_VERSION, "coupling": dict(snap.events.structure.versions),
+    versions = {**snap.settings.versions(), "replay": REPLAY_VERSION, "coupling": dict(snap.events.structure.versions),
                 **({"lesson_priors": P.LESSON_PRIORS_VERSION} if snap.settings.lessons else {})}
     mask = np.array([p.uniform for p in snap.subject.bank.points])
     rows = [{"view": VIEW_SUBJECT, "part": "summary", "payload": _summary_payload(snap.subject, uniform_mask=mask),

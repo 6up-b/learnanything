@@ -22,6 +22,9 @@ from dataclasses import dataclass
 from typing import Any
 
 PRIORS_VERSION = "ad_priors_v1"
+#: ``ad_priors_v1`` without ``alpha:z_llm``: from the AD label retirement's tag the difficulty label is no signal, so
+#: its weight is no coordinate (every other prior is v1's, unchanged).
+LABEL_FREE_PRIORS_VERSION = "ad_priors_v2"
 HYPER_VERSION = "ad_hyper_v1"
 HYPER_FINE_VERSION = "ad_hyper_fine_v1"
 FEATURE_SCHEMA = "p1_launch@1"
@@ -138,6 +141,27 @@ ALPHA_PRIORS: tuple[tuple[str, float, float], ...] = (
 )
 ALPHA_V1_PRIOR = ("alpha:z_v1", 0.2, 0.04)
 BASE_SIGNALS = ("z_llm", "z_panel", "z_origin")
+#: The difficulty label as a signal (``2.5 (2d - 1)`` of an LLM-estimated label), read below the AD label
+#: retirement's tag only.
+LABEL_SIGNAL = "z_llm"
+
+
+def alpha_priors(*, label_signal: bool) -> tuple[tuple[str, float, float], ...]:
+    """The signal weights' priors: v1's, less the label's weight once the label is no signal."""
+
+    if label_signal:
+        return ALPHA_PRIORS
+    return tuple(prior for prior in ALPHA_PRIORS if prior[0] != f"alpha:{LABEL_SIGNAL}")
+
+
+def base_signals(*, label_signal: bool) -> tuple[str, ...]:
+    """The signals a view reads (``z_v1`` joins only in the outside arm)."""
+
+    return BASE_SIGNALS if label_signal else tuple(name for name in BASE_SIGNALS if name != LABEL_SIGNAL)
+
+
+def priors_version(*, label_signal: bool) -> str:
+    return PRIORS_VERSION if label_signal else LABEL_FREE_PRIORS_VERSION
 
 GAMMA_PRIOR = ("gamma", 0.2, 0.01)
 ZETA_PRIOR = ("zeta", 1.0, 0.25)
@@ -303,8 +327,9 @@ def prior_demand(features: Mapping[str, Any] | None) -> float:
     return float(sum(means[name] * value for name, value in feature_coding(features).items()))
 
 
-def versions() -> dict[str, str]:
-    return {"priors": PRIORS_VERSION, "hyper": HYPER_VERSION, "feature_schema": FEATURE_SCHEMA}
+def versions(*, label_signal: bool) -> dict[str, str]:
+    return {"priors": priors_version(label_signal=label_signal), "hyper": HYPER_VERSION,
+            "feature_schema": FEATURE_SCHEMA}
 
 
 __all__ = [
@@ -324,6 +349,8 @@ __all__ = [
     "HYPER_VERSION",
     "HyperPoint",
     "KAPPA",
+    "LABEL_FREE_PRIORS_VERSION",
+    "LABEL_SIGNAL",
     "LAPSE",
     "LESSON_CHECK_MASS_PRIOR",
     "LESSON_KIND",
@@ -352,12 +379,15 @@ __all__ = [
     "VERDICT_PRIORS",
     "WARMTH_HOURS",
     "ZETA_PRIOR",
+    "alpha_priors",
+    "base_signals",
     "feature_coding",
     "features_complete",
     "hyper_grid",
     "lesson_coordinate",
     "offset_variance",
     "prior_demand",
+    "priors_version",
     "uniform_points",
     "versions",
 ]

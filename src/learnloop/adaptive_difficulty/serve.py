@@ -50,6 +50,7 @@ from learnloop.adaptive_difficulty.repeat_receipts import new_receipt_id, repeat
 from learnloop.adaptive_difficulty.generation import record_landed_commissions
 from learnloop.adaptive_difficulty.serve_inputs import build_row, never_attempted
 from learnloop.adaptive_difficulty.serving import frozen_loadings, served_item, threshold_receipts
+from learnloop.adaptive_difficulty.successor import label_signal_read
 from learnloop.adaptive_difficulty.switches import receipts_enabled
 
 LOG = logging.getLogger(__name__)
@@ -115,7 +116,7 @@ def record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, prac
             if fresh_item:
                 row = build_row(repository, connection, item, presentation_kind=PLAN_PRESENTATION,
                                 presentation_id=presentation_id, served_at=served_at, created_at=served_at,
-                                view=view)
+                                view=view, label_signal=label_signal_read(vault.config))
                 # AD2+AD3 (§7.5, §5.10): the revision's loadings in force and the
                 # coupling version, from the successor's tag on.
                 loadings, coupling_version = frozen_loadings(vault, repository, connection, row["content_hash"],

@@ -175,13 +175,17 @@ def test_residual_seam_default_is_bit_identical():
 
 def test_no_configuration_or_global_prior_mutation():
     config = MasteryConfig().model_dump()
-    priors = (P.versions(), P.hyper_grid(), P.GAMMA_PRIOR, P.ZETA_PRIOR, P.TAU0)
+    def globals_now():
+        return (P.versions(label_signal=True), P.versions(label_signal=False), P.ALPHA_PRIORS, P.hyper_grid(),
+                P.GAMMA_PRIOR, P.ZETA_PRIOR, P.TAU0)
+
+    priors = globals_now()
     data = S.generate("balanced", "contract-no-mutation", n=2)
     first = S.replay(data, S.MemoryArm(2, subject=False, candidate=S.Candidate()))
     second = S.replay(data, S.MemoryArm(2, subject=False, candidate=S.Candidate()))
     np.testing.assert_array_equal(first.probabilities, second.probabilities)
     assert config == MasteryConfig().model_dump()
-    assert priors == (P.versions(), P.hyper_grid(), P.GAMMA_PRIOR, P.ZETA_PRIOR, P.TAU0)
+    assert priors == globals_now()
 
 
 def test_full_subject_grid_matches_duplicate_collapsed_grid():

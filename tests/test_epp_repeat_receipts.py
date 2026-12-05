@@ -183,7 +183,9 @@ def test_the_inputs_state_signals_with_availability_and_the_memory_context(tmp_p
     assert signals["z_panel"]["why"] == "not_solver_panel"
     assert signals["z_v1"]["available"] and signals["z_v1"]["read_by_prediction"] is False
     assert signals["z_v1"]["not_read_because"] == "outside_arm_only"
-    assert signals["z_llm"]["read_by_prediction"] and set(inputs["signals_read"]) == {"z_llm", "z_origin"}
+    # From the AD label retirement the label is no signal: the receipt still names it, unavailable and why.
+    assert signals["z_llm"]["why"] == "retired" and signals["z_llm"]["read_by_prediction"] is False
+    assert signals["z_origin"]["read_by_prediction"] and set(inputs["signals_read"]) == {"z_origin"}
     memory = inputs["memory"]
     assert memory["item"]["attempts"] == 1
     assert memory["item"]["last"]["attempt_id"] == run["earlier_attempt"]

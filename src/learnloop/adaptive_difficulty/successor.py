@@ -92,6 +92,15 @@ def dose_offers_on(config: Any) -> bool:
     return ad_enabled(config) and bool(getattr(_section(config), DOSE_SWITCH, False))
 
 
+def label_signal_read(config: Any) -> bool:
+    """AD reads the difficulty label as the signal ``z_llm``: below the AD label retirement's tag only (no switch)."""
+
+    from learnloop.algorithm_versions import ad_label_signal_retired
+
+    algorithms = getattr(config, "algorithms", None)
+    return not ad_label_signal_retired(getattr(algorithms, "algorithm_version", None))
+
+
 HISTORY_FALLBACKS = ("exclude", "current_content")
 
 

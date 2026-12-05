@@ -32,6 +32,7 @@ from pathlib import Path
 
 from learnloop import activation_journal
 from learnloop.algorithm_versions import (
+    AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
@@ -385,6 +386,10 @@ UPGRADES: tuple[Link, ...] = (
     # Model-written text is released only by the capture of what its writer was shown: history is frozen once,
     # certified where its retained prompt proves it and labelled incomplete elsewhere; nothing derived moves.
     Link(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, legacy_diagnosis_inputs_then_projection),
+    # Adaptive difficulty reads no difficulty label: its state over every past answer moves (no z_llm signal, its
+    # weight out of the priors), so AD's derived tables are re-derived by the rebuild. Serve-input rows and the
+    # forecasts recorded from them stay as written; surprise keeps reading those recorded forecasts.
+    Link(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION, whole_vault_rebuild),
 )
 
 

@@ -35,7 +35,12 @@ from learnloop.adaptive_difficulty import replay as RP
 from learnloop.adaptive_difficulty.readiness import decision_state_fields, lesson_curve_moments
 from learnloop.adaptive_difficulty.reading import sweep
 from learnloop.adaptive_difficulty.state import ItemSpec, View
-from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION, TEACHER_PROBES_ALGORITHM_VERSION
+from learnloop.algorithm_versions import (
+    AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
+    LATEST_ALGORITHM_VERSION,
+    SUCCESSOR_CHAIN,
+    TEACHER_PROBES_ALGORITHM_VERSION,
+)
 from learnloop.attempts import salience_firewall as SF
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
@@ -52,6 +57,7 @@ from tests.daily_plan_fakes import MovableClock
 
 TAG = LATEST_ALGORITHM_VERSION
 OLD = TEACHER_PROBES_ALGORITHM_VERSION
+BEFORE_AD_LABEL_RETIRED = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION) - 1]
 ITEMS = ("pi_l1", "pi_l2", "pi_l3")
 #: The lesson closes the day before the answers (the fakes' clock starts 2026-10-12 09:00).
 CLOSED = "2026-10-11T10:00:00.000000Z"
@@ -584,7 +590,8 @@ def test_switch_off_is_the_predecessor_exactly(tmp_path):
     with_lessons = _snapshot(on)
     assert with_lessons.state_hash() != without.state_hash()
     # A vault that never had a lesson, at the tag and switch on, is exactly the predecessor's (the lazy coordinates).
-    never = _with_answers(tmp_path / "never", lesson=False)
+    # Built at the last tag whose banks still hold the label's weight, so the comparison sees only the lessons.
+    never = _with_answers(tmp_path / "never", lesson=False, version=BEFORE_AD_LABEL_RETIRED)
     old = _with_answers(tmp_path / "old", version=OLD, lesson=False)
     assert _snapshot(never).subject.bank.state_hash() == _snapshot(never, lessons=False).subject.bank.state_hash()
     assert _snapshot(never).subject.bank.names == _snapshot(old).subject.bank.names

@@ -180,8 +180,9 @@ def _identifiability(snapshot: RP.Snapshot, records: Sequence[A.Record]) -> dict
     top = int(np.argmax(weights))
     events = [e for e in snapshot.events.attempts if e.eligible and e.spec is not None]
     correlations = feature_time_correlation([event.spec.features for event in events])
-    names = list(P.BETA_NAMES) + [name for name, _m, _v in P.ALPHA_PRIORS]
-    prior_var = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(P.ALPHA_PRIORS)}
+    alphas = P.alpha_priors(label_signal=snapshot.settings.label_signal)
+    names = list(P.BETA_NAMES) + [name for name, _m, _v in alphas]
+    prior_var = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(alphas)}
     idx = [bank.index[name] for name in names]
     posterior = bank.S[top][np.ix_(idx, idx)]
     contraction = {name: float(1.0 - posterior[i, i] / prior_var[name]) for i, name in enumerate(names)}
@@ -659,7 +660,7 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
         "version": REPORT_VERSION,
         "generated_at": now,
         "algorithm_version": vault.config.algorithms.algorithm_version,
-        "versions": {**P.versions(), "replay": RP.REPLAY_VERSION, "select": S.SELECT_VERSION,
+        "versions": {**snapshot.settings.versions(), "replay": RP.REPLAY_VERSION, "select": S.SELECT_VERSION,
                      "dose": DR.DOSE_REPORT_VERSION, **({"lesson_priors": P.LESSON_PRIORS_VERSION} if lessons else {})},
         "inputs": dict(log["events"].summary),
         # The material view the whole report read (A8): with the held-out predicate unavailable it

@@ -335,7 +335,7 @@ def test_commission_result_appended_never_mutates_selection(tmp_path):
     point = {**rung_features(commission["chosen_point"]), "tools": ["closed_book"]}
     landed_at = (datetime.fromisoformat(commission["created_at"].replace("Z", "+00:00")) + timedelta(hours=1))
     at = landed_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-    # The generator's own estimate says very hard (z_llm = 2.5): the re-forecast reads it.
+    # The generator's own estimate says very hard; from the AD label retirement the re-forecast does not read it.
     _land(paths, "pi_land", point, at, capability=commission["cell_capability"], difficulty=1.0)
     vault = load_vault(paths.root)
     repository = Repository(paths.sqlite_path)

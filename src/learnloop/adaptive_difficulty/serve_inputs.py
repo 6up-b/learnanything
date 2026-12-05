@@ -113,7 +113,10 @@ def pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connec
 # -- signals --------------------------------------------------------------------------------
 
 
-def _z_llm(item: Any) -> dict[str, Any]:
+def _z_llm(item: Any, *, label_signal: bool) -> dict[str, Any]:
+    if not label_signal:
+        # The row still names the signal, so a reader of the frozen inputs sees why it has no value.
+        return {"value": None, "available": False, "why": "retired"}
     if getattr(item, "difficulty_source", None) == LLM_ESTIMATE and getattr(item, "difficulty", None) is not None:
         # The existing map (learner.mastery.item_irt_params): b = 2.5 (2d - 1).
         return {"value": round(2.5 * (2.0 * float(item.difficulty) - 1.0), 8), "available": True,
@@ -243,10 +246,12 @@ def _z_origin(item: Any) -> dict[str, Any]:
 
 
 def signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *,
-                  view: Any) -> tuple[dict[str, Any], str]:
+                  view: Any, label_signal: bool) -> tuple[dict[str, Any], str]:
+    """``label_signal``: the vault reads the label as ``z_llm`` (``successor.label_signal_read``)."""
+
     recalibration = z_v1_recalibration(connection, served_at, view=view, exclude_hash=content_hash)
     signals = {
-        "z_llm": _z_llm(item),
+        "z_llm": _z_llm(item, label_signal=label_signal),
         "z_panel": _z_panel(connection, item, served_at),
         "z_v1": {**_z_v1(connection, content_hash, served_at, recalibration, view=view),
                  "recalibration": recalibration},
@@ -280,11 +285,12 @@ def feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str
 
 
 def build_row(repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str,
-              served_at: str, created_at: str, view: Any) -> dict[str, Any]:
+              served_at: str, created_at: str, view: Any, label_signal: bool) -> dict[str, Any]:
     content_hash, item_json = item_revision(item)
     store.insert_item_snapshot(connection, content_hash_value=content_hash, practice_item_id=str(item.id),
                                item_json=item_json, created_at=created_at)
-    signals, recalibration = signal_vector(connection, item, content_hash, served_at, view=view)
+    signals, recalibration = signal_vector(connection, item, content_hash, served_at, view=view,
+                                           label_signal=label_signal)
     row: dict[str, Any] = {
         "receipt_key": f"{presentation_kind}:{presentation_id}",
         "presentation_kind": presentation_kind,

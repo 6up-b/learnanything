@@ -81,6 +81,7 @@ def item_target(served: ServedItem, *, unit: str, presentation_kind: str, presen
     return PredictionTarget(
         kind="item_unassisted_success", members=tuple(members), unit=unit,
         # The category definition (§5.3's thresholds) lives in the priors module and moves with its version.
+        # ``ad_priors_v2`` dropped only the label's weight and kept the thresholds, so the event keeps v1's name.
         event_version=f"ad_category:{P.PRIORS_VERSION}", resolver_version=RESOLVER_VERSION,
         action_kind="serve", action_id=served.item_id, horizon_kind="presentation",
         anchor_kind=presentation_kind, anchor_id=presentation_id)
@@ -88,9 +89,11 @@ def item_target(served: ServedItem, *, unit: str, presentation_kind: str, presen
 
 def threshold_parts(served: ServedItem, *, name: str, categories: tuple[float, float, float],
                     state_hash: str, mixture: str, presentation_kind: str, presentation_id: str,
-                    served_at: str, epoch: Any, threshold_version: str, replay_version: str) -> SnapshotParts:
+                    served_at: str, epoch: Any, threshold_version: str, replay_version: str,
+                    priors_version: str) -> SnapshotParts:
     """An ``ad_threshold@*`` receipt's snapshot: the replayed state it read (every readable event at the
-    serve, through the serve's material view), the three category probabilities, and its artifacts."""
+    serve, through the serve's material view), the three category probabilities, and its artifacts.
+    ``priors_version``: the priors the replayed state's banks were built from (``ReplaySettings``)."""
 
     return SnapshotParts(
         cutoff=Cutoff.ad_replay(None),
@@ -104,7 +107,7 @@ def threshold_parts(served: ServedItem, *, name: str, categories: tuple[float, f
                                               unit=UNIT_CATEGORIES, event="unassisted_success",
                                               event_outcomes=EVENT_CATEGORIES),
         provenance={
-            "prior": {"version": P.PRIORS_VERSION, "hyper": P.HYPER_VERSION, "source": "code"},
+            "prior": {"version": priors_version, "hyper": P.HYPER_VERSION, "source": "code"},
             "likelihood": {"name": "graded_response", "version": threshold_version,
                            "source": "adaptive_difficulty.model.category_probabilities",
                            "constants": {"A": P.A, "LAPSE": P.LAPSE, "KAPPA": P.KAPPA, "TAU0": P.TAU0}},
@@ -117,8 +120,8 @@ def threshold_parts(served: ServedItem, *, name: str, categories: tuple[float, f
 
 def threshold_snapshot(served: ServedItem | None, *, name: str, categories_of: Callable[[], tuple[float, float, float]],
                        mixture: str, state_hash: str, presentation_kind: str, presentation_id: str,
-                       served_at: str, epoch: Any, threshold_version: str, replay_version: str
-                       ) -> tuple[dict[str, float] | None, SnapshotParts | None]:
+                       served_at: str, epoch: Any, threshold_version: str, replay_version: str,
+                       priors_version: str) -> tuple[dict[str, float] | None, SnapshotParts | None]:
     """A threshold forecast's ``p_categories`` (by category, ``categories_of()``: the caller's
     :func:`~learnloop.adaptive_difficulty.predict.category_mixture` at the view, spec, warmth and weights its
     ``p̄`` was computed with) and its snapshot parts. Never raises: metadata that cannot be computed is left out
@@ -136,7 +139,8 @@ def threshold_snapshot(served: ServedItem | None, *, name: str, categories_of: C
         parts = threshold_parts(served, name=name, categories=categories, state_hash=state_hash,
                                 mixture=mixture, presentation_kind=presentation_kind,
                                 presentation_id=presentation_id, served_at=served_at, epoch=epoch,
-                                threshold_version=threshold_version, replay_version=replay_version)
+                                threshold_version=threshold_version, replay_version=replay_version,
+                                priors_version=priors_version)
     except Exception:  # noqa: BLE001 - a snapshot must never cost the serve its receipts
         warn_failure(LOG, "prediction snapshot of %s for %s not built", name, presentation_id)
         parts = None

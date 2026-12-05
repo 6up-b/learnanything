@@ -1115,6 +1115,12 @@ NOT_RIGHT_NOW_ALGORITHM_VERSION = "mvp-0.81"
 # One constant: renumbering the tag is this line. Built as mvp-0.80 while TE6 and "not right now" landed first; the
 # successor of mvp-0.81.
 DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION = "mvp-0.82"
+# Adaptive difficulty reads no difficulty label (docs/reviews/algorithm-mvp-0.83.md): the label's signal ``z_llm`` is
+# not computed at serve (a new serve-input row records it unavailable, "retired"), not reconstructed for a historical
+# item, and skipped where a recorded serve-input row holds it; its weight leaves AD's priors (``ad_priors_v2``). The
+# rows recorded before stay as written, and so do the forecasts recorded from them. AD's state is re-derived by a
+# whole-vault rebuild. One constant: renumbering the tag is this line. The successor of mvp-0.82.
+AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION = "mvp-0.83"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1196,6 +1202,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     DELAYED_GENERATED_ALGORITHM_VERSION,
     NOT_RIGHT_NOW_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
+    AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
 )
 
 
@@ -1386,6 +1393,16 @@ def label_retired(algorithm_version: str | None) -> bool:
     section of the config)."""
 
     return algorithm_version in LABEL_RETIRED_VERSIONS
+
+
+AD_LABEL_SIGNAL_RETIRED_VERSIONS: frozenset[str] = successors_from(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION)
+
+
+def ad_label_signal_retired(algorithm_version: str | None) -> bool:
+    """Adaptive difficulty reads no difficulty label: no ``z_llm`` at serve, in replay or in its priors (the AD
+    retirement's tag); below it the predecessor's signal exactly. Takes the vault's tag."""
+
+    return algorithm_version in AD_LABEL_SIGNAL_RETIRED_VERSIONS
 
 
 # Versions where surprise is scored from AD's forecast probability directly and a delayed check's tie draw is seeded
