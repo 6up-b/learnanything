@@ -280,10 +280,9 @@ def test_with_the_predicate_unavailable_ad_does_nothing_and_the_incumbent_serves
     assert seen["relatedness"] == "unavailable" and seen["dose"][0]["reason"] == "protection_unavailable"
     assert seen["sweep"]["written"] == 0
     assert seen["uptake"] == [None, None, None], "a late uptake callback writes nothing (F36)"
-    # Generation takes the predecessor's target: no AD contract text, no commission.
-    from learnloop.adaptive_difficulty.generation import CONTRACT_TEXT
-
-    assert all(CONTRACT_TEXT not in prompt for prompt in seen["generation"])
+    # Generation takes the predecessor's target: no commission. (Every generation prompt states AD's contract text
+    # since the label's retirement, so the text no longer tells the two apart.)
+    assert seen["generation"] and all("ad_commission_id" not in prompt for prompt in seen["generation"])
     assert _sentinel_hits([seen["outside"], seen["relatedness_inputs"]]) == []
     assert seen["report"]["selection"] == {"suppressed": "held_out_predicate_unavailable"}
     assert seen["report"]["records"] == 0
@@ -624,8 +623,7 @@ def test_the_commissioned_generation_path_reads_no_incumbent_diagnosis_or_probe_
 
     target = PracticeExpansionTarget(
         learning_object_id=lo, title="t", subjects=["s"], concept="c", existing_practice_items=0,
-        requested_new_items=1, probe_attempts_completed=3, probe_attempts_target=4, mastery_mean=0.2,
-        recommended_difficulty_band=(0.0, 1.0))
+        requested_new_items=1, probe_attempts_completed=3, probe_attempts_target=4, mastery_mean=0.2)
     assert target.as_dict()["probe_attempts_completed"] == 3, "the predecessor's request keeps its counts"
     from dataclasses import replace
 

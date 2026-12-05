@@ -1532,7 +1532,7 @@ class _FamilyRun:
             refs = {f"c{index}": candidate.id for index, candidate in enumerate(offered)}
             survivors_context = [{
                 "ref": ref, "stem": by_id[cid].payload["stem"],
-                "relation": by_id[cid].final_relation, "difficulty": by_id[cid].difficulty,
+                "relation": by_id[cid].final_relation,
                 "verification": by_id[cid].verification_check,
                 "mmr_score": by_id[cid].selection["mmr_score"],
                 "vendi_contribution": by_id[cid].selection["vendi_contribution"],
@@ -1736,7 +1736,7 @@ def _resumable_job(vault: LoadedVault, repository: Repository, family: ActivityF
                 if row["status"] not in ("survivor", "selected", "not_selected"):
                     continue
                 stem = str(json.loads(row["payload_json"]).get("stem") or "")
-                survivors.append({"stem": stem, "relation": row["final_relation"], "difficulty": row["difficulty"],
+                survivors.append({"stem": stem, "relation": row["final_relation"],
                                   "verification": row["verification_check"], "unjudged": unjudged(row, stem)})
             return {**state, "mint_request_id": request_id, "survivors": len(survivors),
                     "survivor_inputs": survivors, "missing_judgments": len(missing_stems),
@@ -1784,7 +1784,7 @@ def _plan_resume(vault: LoadedVault, family: ActivityFamily, parent: PracticeIte
             entries = roles["selection"]
             context = [{
                 "ref": f"c{index}", "stem": entry["stem"], "relation": entry.get("relation"),
-                "difficulty": entry.get("difficulty"), "verification": entry.get("verification"),
+                "verification": entry.get("verification"),
                 # The selection's own scores, as wide as the run writes them.
                 "mmr_score": 0.123456, "vendi_contribution": 0.123456,
             } for index, entry in enumerate(survivors)] or [{"ref": "c0", "stem": parent.prompt}]

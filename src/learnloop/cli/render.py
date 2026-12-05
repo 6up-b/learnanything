@@ -140,10 +140,7 @@ def _echo_diagnostic_generation_plan(plan: DiagnosticPracticePlan) -> None:
         return
     typer.echo(f"Targets: {len(plan.targets)} intervention need(s), {plan.requested_new_items} requested diagnostic item(s).")
     for target in plan.targets:
-        typer.echo(
-            f"- {target.need_id}: {target.learning_object_id} facets={','.join(target.target_facets)} "
-            f"band={target.recommended_difficulty_band[0]:.2f}-{target.recommended_difficulty_band[1]:.2f}"
-        )
+        typer.echo(f"- {target.need_id}: {target.learning_object_id} facets={','.join(target.target_facets)}")
 
 def _echo_ingest_summary(result) -> None:
     reused = "Reused" if result.reused_existing else "Persisted"

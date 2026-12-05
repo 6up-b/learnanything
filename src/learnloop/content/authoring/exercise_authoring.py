@@ -855,7 +855,6 @@ def author_exercises(
                     features = candidate
 
         hints = [hint.strip() for hint in entry.hints if hint.strip()][:MAX_HINTS]
-        difficulty = _clamp01(entry.difficulty)
         item_id = f"pi_exercise_{new_ulid().lower()}"
         payload: dict[str, Any] = {
             "id": item_id,
@@ -882,9 +881,6 @@ def author_exercises(
             "created_at": now,
             "updated_at": now,
         }
-        if difficulty is not None:
-            payload["difficulty"] = difficulty
-            payload["difficulty_source"] = "llm_estimate"
         for field_name in ("retrieval_demand", "transfer_distance", "scaffold_level"):
             value = _clamp01(getattr(entry, field_name))
             if value is not None:
@@ -930,7 +926,8 @@ def author_exercises(
                 "capability": capability or "",
                 "task_features": features or {},
                 "evidence_facets": facets,
-                "difficulty": difficulty,
+                # The desktop's import summary still names the field until its DTO goes; no label is written.
+                "difficulty": None,
                 "hint_count": len(hints),
                 "classification_reason": entry.classification_reason.strip(),
             },

@@ -205,8 +205,6 @@ class LearningObjectPatchPayload(WireModel):
     summary: str | None = None
     prerequisites: list[str] | None = None
     confusables: list[str] | None = None
-    difficulty_prior: float | None = None
-    difficulty_source: Literal["author", "llm_estimate", "empirical", "calibrated"] | None = None
     tags: list[str] | None = None
 
 
@@ -546,8 +544,6 @@ class PracticeItemPatchPayload(WireModel):
     )
     trace_contract: TraceContractPayload | None = None
     variant_contract: VariantAuthoringContractPayload | None = None
-    difficulty: float | None = None
-    difficulty_source: Literal["author", "llm_estimate", "empirical", "calibrated"] | None = None
     expected_minutes: Annotated[float | None, BeforeValidator(_lenient_expected_minutes)] = Field(
         default=None,
         description=(
@@ -807,10 +803,11 @@ class AuthoringProposal(WireModel):
 #: imports) phrases criteria by fact and writes a required method only on a
 #: method target (``learnloop.vault.required_method``). The ``-v2`` versions
 #: (review F14 reopened): LearnLoop appends the instruction sentence; the
-#: model no longer writes it.
-AUTHORING_PROMPT_VERSION = "mvp-0.10-criteria-by-fact-v2"
-DIAGNOSTIC_AUTHORING_PROMPT_VERSION = "mvp-0.6-diagnostic-authoring-criteria-by-fact-v2"
-PRACTICE_GENERATION_PROMPT_VERSION = "mvp-1.4-criteria-by-fact-v2"
+#: model no longer writes it. The ``-no-label`` suffix: no prompt asks
+#: for a difficulty label, and the proposal schemas carry none.
+AUTHORING_PROMPT_VERSION = "mvp-0.11-criteria-by-fact-v2-no-label"
+DIAGNOSTIC_AUTHORING_PROMPT_VERSION = "mvp-0.7-diagnostic-authoring-criteria-by-fact-v2-no-label"
+PRACTICE_GENERATION_PROMPT_VERSION = "mvp-1.5-criteria-by-fact-v2-no-label"
 
 DIAGNOSTIC_AUTHORING_PROMPT = """\
 Author ONE diagnostic Practice Item that discriminates the target misconception \
@@ -832,14 +829,6 @@ surface_family.
 5. Minimal footprint: `evidence_facets` must be a subset of the implicated \
 facets; do NOT re-test criteria the learner already demonstrated.
 """
-
-_DIFFICULTY_GUIDANCE = (
-    "Estimate `difficulty` for every Practice Item and `difficulty_prior` for every "
-    "Learning Object on this [0,1] anchor scale: 0.0-0.2 trivial/recognition, "
-    "0.2-0.4 easy recall, 0.4-0.5 basic application, 0.5 normal target-level, "
-    "0.6-0.8 transfer/multi-step, 0.8-1.0 difficult synthesis/adversarial. "
-    "Set `difficulty_source = \"llm_estimate\"` on every item you estimate."
-)
 
 _PRACTICE_METADATA_GUIDANCE = (
     "For every generated Practice Item, include reward-facing metadata: "
@@ -894,8 +883,6 @@ def authoring_prompt(context: AuthoringContext) -> str:
                 "that teach or assess them. When context.focus_facets is non-empty, "
                 "target those evidence facets in generated Practice Items "
                 "(evidence_facets/evidence_weights). "
-                + _DIFFICULTY_GUIDANCE
-                + " "
                 + _PRACTICE_METADATA_GUIDANCE
                 + " "
                 + _FACET_VOCABULARY_GUIDANCE

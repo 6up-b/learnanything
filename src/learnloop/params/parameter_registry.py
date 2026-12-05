@@ -1065,13 +1065,6 @@ _reg_const("discrimination_profiles:MIN_MATCHES_FOR_SATURATION", "threshold",
            rationale="§3.A5: matched failures below which no saturation claim is made. Separate "
            "from MIN_JUDGED_FOR_VERDICT because the concentration statistic has its own, smaller "
            "denominator.")
-_reg_const("contrast_pairs:PAIR_BAND_TOLERANCE", "constraint", owner="contrast_pairs",
-           rationale="§3.A4 gate 1: how far outside the target difficulty band a pair member may "
-           "sit. Deliberately tighter than the rung gate's 0.10 -- that one tolerates a "
-           "deliberately-harder transfer item, and §3.A4 says 'not one hard, one easy'.")
-_reg_const("contrast_pairs:MAX_WITHIN_PAIR_DIFFICULTY_GAP", "constraint", owner="contrast_pairs",
-           rationale="§3.A4 gate 1, within-pair form: the band check alone admits a pair sitting "
-           "at opposite edges of a wide band, which is the same failure at a smaller scale.")
 _reg_const("contrast_pairs:MIN_COMPLETED_PAIRS", "threshold", owner="contrast_pairs",
            rationale="§3.A4 revert criterion: completed pairs below which an order effect cannot "
            "be distinguished from noise.")

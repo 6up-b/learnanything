@@ -536,7 +536,9 @@ def test_with_the_predicate_unavailable_generation_takes_the_predecessors_target
     _predicate_raises(monkeypatch)
     target, text = _target(paths)
     assert target.ad_commission_id is None and selections(paths) == []
-    assert "recommended_difficulty_band" in json.dumps(target.as_dict())
+    # The incumbent's target: it carries the incumbent's mastery (a commissioned one drops it). Neither carries a
+    # label band since the label's retirement.
+    assert "mastery_mean" in target.as_dict() and "recommended_difficulty_band" not in json.dumps(target.as_dict())
 
 
 def test_with_the_predicate_unavailable_the_report_discloses_zero_observations(tmp_path, monkeypatch):

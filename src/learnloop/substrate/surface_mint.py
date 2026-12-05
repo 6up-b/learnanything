@@ -18,7 +18,8 @@ Non-negotiables enforced here:
   * **Attempt submission is usable when mint workers are down** (§9.7): a pending mint
     request never blocks a response; the current admitted surface stays servable while
     its lifecycle permits (§7.5).
-  * **The nine §5.2 gates** run on every generated candidate; results are append-only
+  * **The §5.2 gates** (nine in the spec; its difficulty-bounds gate, which read a
+    difficulty label, is gone) run on every generated candidate; results are append-only
     with inputs/versions/reviewer/failure reasons. A failed candidate is retained for
     audit but is never servable.
   * **Rotation is warmth/cadence-triggered** (§5.3): keep the admitted surface until
@@ -38,7 +39,9 @@ from learnloop.learner import familiarity as F
 from learnloop.substrate.activities import canonical_json
 
 # Structural version pins (enums, not decision knobs -- registered structural).
-MINT_GATE_POLICY_VERSION = "mint_gate_v1"
+# v2: the declared-difficulty bounds gate is gone: it compared a candidate's difficulty label, which no
+# generator is asked for, so it passed everything.
+MINT_GATE_POLICY_VERSION = "mint_gate_v2"
 MINT_GENERATOR_VERSION = "surface_generator_v1"
 
 # §5.3 rotation cadence (~2-3 administrations) -- a registered heuristic, not an
@@ -48,8 +51,8 @@ ROTATION_CADENCE_ADMINISTRATIONS = 2  # decision parameter
 # §5.3 spare policy: retain one admitted next surface + at most one spare by default.
 SPARE_SURFACE_COUNT = 1  # decision parameter
 
-# The nine §5.2 gates, in order. Every generated surface -- regardless of purpose --
-# must pass all applicable gates; gate 9 (comparative-vs-anchor) applies only when
+# The §5.2 gates, in order. Every generated surface -- regardless of purpose --
+# must pass all applicable gates; the last (comparative-vs-anchor) applies only when
 # rotating against an anchor.
 GATE_NAMES: tuple[str, ...] = (
     "card_contract_equivalence",
@@ -58,7 +61,6 @@ GATE_NAMES: tuple[str, ...] = (
     "purpose_leakage",
     "novelty_audit",
     "task_feature_conformance",
-    "difficulty_bounds",
     "safety_provenance",
     "comparative_vs_anchor",
 )
@@ -165,7 +167,7 @@ def claim_next_mint_job(
 
 
 # ---------------------------------------------------------------------------
-# The nine §5.2 gates.
+# The §5.2 gates.
 # ---------------------------------------------------------------------------
 
 def _card_bounds(repository: Repository, card_version_id: str) -> dict[str, Any]:
@@ -198,18 +200,6 @@ def _within_task_feature_bounds(
         elif isinstance(allowed, (list, tuple, set)):
             if value not in allowed:
                 return False
-    return True
-
-
-def _within_difficulty_bounds(difficulty: Any, bounds: Mapping[str, Any]) -> bool:
-    diff_bounds = bounds.get("difficulty") or {}
-    lo, hi = diff_bounds.get("min"), diff_bounds.get("max")
-    if difficulty is None:
-        return True
-    if lo is not None and difficulty < lo:
-        return False
-    if hi is not None and difficulty > hi:
-        return False
     return True
 
 
@@ -289,17 +279,12 @@ def run_all_gates(
     outcomes.append(GateOutcome("task_feature_conformance", ok,
                                 None if ok else "task_features_out_of_bounds"))
 
-    # 7. declared difficulty / complexity bounds.
-    ok = _within_difficulty_bounds(candidate.get("difficulty"), bounds)
-    outcomes.append(GateOutcome("difficulty_bounds", ok,
-                                None if ok else "difficulty_out_of_bounds"))
-
-    # 8. content safety and source/provenance validity.
+    # 7. content safety and source/provenance validity.
     ok = bool(candidate.get("safety_ok", True)) and bool(candidate.get("provenance_valid", True))
     outcomes.append(GateOutcome("safety_provenance", ok,
                                 None if ok else "safety_or_provenance_invalid"))
 
-    # 9. comparative check against the anchor when rotating (§5.2 gate 9).
+    # 8. comparative check against the anchor when rotating (§5.2 gate 9).
     if rotating:
         anchor = repository.fetch_surface(anchor_surface_id)
         comp_ok = True

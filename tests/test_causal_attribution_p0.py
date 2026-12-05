@@ -460,10 +460,11 @@ def test_variant_direction_audit_is_symmetric(tmp_path):
 
     harder_violations = audit_variant_direction(source, harder, "harder")
     easier_violations = audit_variant_direction(source, easier, "easier")
-    assert any("difficulty" in value for value in harder_violations)
+    # The relation is audited on its demand axes, which move against the direction both ways; the difficulty
+    # labels (which also move against it) are not read.
     assert any("span" in value for value in harder_violations)
-    assert any("difficulty" in value for value in easier_violations)
     assert any("span" in value for value in easier_violations)
+    assert not any("difficulty" in value for value in harder_violations + easier_violations)
 
 
 def test_learner_confirmation_resolves_factor_to_provisional_belief(tmp_path):

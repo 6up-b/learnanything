@@ -7,9 +7,9 @@ vocab capability plus one point TaskFeature vector against the ``p1_launch``
 schema — sourced from a commitment's next milestone ``task_contract_json`` when
 one exists, else from the built-in :data:`DEFAULT_TRAJECTORY`.
 
-Numeric difficulty stays orthogonal: the success-band inversion in
-``practice_generation`` calibrates ``difficulty`` WITHIN whichever rung this
-module selects. Never encode a rung as a difficulty value.
+Difficulty stays orthogonal: it varies WITHIN whichever rung this module
+selects and is measured from the learner's answers (adaptive difficulty), never
+authored as a number. Never encode a rung as a difficulty value.
 
 Everything here is deterministic and fail-closed: a malformed milestone
 contract, unknown capability, or schema-invalid vector never guesses — it falls

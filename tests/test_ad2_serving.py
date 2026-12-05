@@ -129,14 +129,15 @@ def test_generation_prompt_has_no_band_language_under_successor(tmp_path):
     assert all(bound["max"] == target.rung.task_features[dim] for dim, bound in target.rung.task_feature_bounds.items())
     (commission,) = selections(paths, kind="commission")
     assert commission["id"] == target.ad_commission_id and commission["chosen_point"]
-    # Below the tag (AD off), today's prompt exactly.
+    # Below the tag (AD off): no commission and no AD read, and the prompt is the same contract with no band (the
+    # band prompts moved to the contract when the difficulty label was retired).
     for name, version, ad in (("below", "mvp-0.29", ""),):
         other = ad23_vault(tmp_path / name, items=("pi_g1",), version=version, ad=ad)
         plan_b, text_b = _generation_prompt(other)
         assert plan_b.targets[0].ad_commission_id is None
-        assert "recommended_difficulty_band" in json.dumps(plan_b.targets[0].as_dict())
-        assert "Calibrate each item's difficulty to its target's recommended_difficulty_band" in text_b
-        assert CONTRACT_TEXT not in text_b
+        assert "recommended_difficulty_band" not in json.dumps(plan_b.targets[0].as_dict())
+        assert "recommended_difficulty_band" not in text_b and "Calibrate" not in text_b
+        assert CONTRACT_TEXT in text_b and "ad_commission_id" not in text_b
         assert not selections(other)
 
 

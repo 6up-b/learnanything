@@ -231,30 +231,16 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/content/authoring/exercise_authoring.py': (
-        'scalar: copy the authored contract value to item payload',
+        'metadata: the import summary names the field (always None) until its DTO goes (H6)',
         {
-            "author_exercises: 'difficulty'": 2,
-            'author_exercises: entry.difficulty': 1,
-        },
-    ),
-    'src/learnloop/content/authoring/practice_generation.py': (
-        'scalar: check an authored label against its requested band',
-        {
-            "_check_difficulty_band: 'difficulty'": 1,
-            "_check_difficulty_band: payload.get('difficulty')": 1,
+            "author_exercises: 'difficulty'": 1,
         },
     ),
     'src/learnloop/content/authoring/rung_variants.py': (
-        'scalar: variant direction audit and generation instructions',
+        'scalar: copy the source label into the direction probe payload, which nothing reads',
         {
-            "_variant_instructions: 'difficulty'": 1,
-            '_variant_instructions: source_item.difficulty': 1,
             "_variant_kind: 'difficulty'": 1,
             '_variant_kind: source_item.difficulty': 1,
-            "audit_variant_direction: 'difficulty'": 6,
-            "audit_variant_direction: declarations.get('difficulty')": 1,
-            "audit_variant_direction: payload.get('difficulty')": 1,
-            'audit_variant_direction: source_item.difficulty': 1,
         },
     ),
     'src/learnloop/content/proposals/patches.py': (
@@ -312,14 +298,10 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/diagnosis/contrast_pairs.py': (
-        'scalar: band audit, judge receipt and item payload',
+        'scalar: copy the label into the payload shape the pair gates read, which no gate reads',
         {
             "_payload_of: 'difficulty'": 1,
             '_payload_of: item.difficulty': 1,
-            "judge_pair: 'difficulty'": 3,
-            "judge_pair: first.get('difficulty')": 1,
-            "judge_pair: payload.get('difficulty')": 1,
-            "judge_pair: second.get('difficulty')": 1,
         },
     ),
     'src/learnloop/diagnosis/probe_remint.py': (
@@ -409,17 +391,12 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/ops/pf_generation.py': (
-        'scalar: candidate row decoding, panel offsets, publication, selection and resume',
+        'scalar: the panel-to-label writer chain (offset from the parent label, row transport, the solver_panel '
+        'marker z_panel keys on), until H6 stops the writer',
         {
             "_candidate_from_row: 'difficulty'": 1,
             "_candidate_from_row: row['difficulty']": 1,
             '_finalize_difficulty: self.parent.difficulty': 3,
-            "_plan_resume: 'difficulty'": 2,
-            "_plan_resume: entry.get('difficulty')": 1,
-            "_resumable_job: 'difficulty'": 2,
-            "_resumable_job: row['difficulty']": 1,
-            "_select: 'difficulty'": 1,
-            '_select: by_id[cid].difficulty': 1,
             '_write: candidate.difficulty': 2,
         },
     ),
@@ -492,15 +469,6 @@ AUDITED_READERS = {
         'FSRS: named projection fields compared by the generic shadow reader',
         {
             "<module>: 'difficulty'": 2,
-        },
-    ),
-    'src/learnloop/substrate/surface_mint.py': (
-        'scalar: authored candidate and declared bounds gate',
-        {
-            "_within_difficulty_bounds: 'difficulty'": 1,
-            "_within_difficulty_bounds: bounds.get('difficulty')": 1,
-            "run_all_gates: 'difficulty'": 1,
-            "run_all_gates: candidate.get('difficulty')": 1,
         },
     ),
     'src/learnloop/teacher/actions.py': (

@@ -62,7 +62,6 @@ class ExerciseAuthoredItem(WireModel):
     )
     capability: str = ""
     task_features: TaskFeaturesPayload | None = None
-    difficulty: float | None = Field(default=None, ge=0.0, le=1.0)
     retrieval_demand: float | None = Field(default=None, ge=0.0, le=1.0)
     transfer_distance: float | None = Field(default=None, ge=0.0, le=1.0)
     scaffold_level: float | None = Field(default=None, ge=0.0, le=1.0)
@@ -181,8 +180,9 @@ class VideoStoryboard(WireModel):
 #: mvp-0.3 (owner rule 2026-10-13): criteria by fact; a required method only
 #: when the book's own statement requires it on a method target. ``-v2``
 #: (review F14 reopened): the shared guidance leaves the sentence to LearnLoop.
-#: ``mvp-0.4``: figure roles (Reader CA1, the Astra redesign).
-EXERCISE_AUTHORING_PROMPT_VERSION = "mvp-0.4-figure-roles-criteria-by-fact-v2"
+#: ``mvp-0.4``: figure roles (Reader CA1, the Astra redesign). ``mvp-0.5``: no
+#: difficulty label is asked for, and the result carries none.
+EXERCISE_AUTHORING_PROMPT_VERSION = "mvp-0.5-figure-roles-criteria-by-fact-v2-no-label"
 CONCEPT_ANIMATION_PROMPT_VERSION = "mvp-0.2-structured-explainer"
 VIDEO_STORYBOARD_PROMPT_VERSION = "mvp-0.1-video-storyboard"
 
@@ -225,8 +225,7 @@ must DO); `task_features` sets every dimension of `task_feature_schema`;
 coordination REQUIRES span=whole_task. This is descriptive annotation of the
 source exercise, not a choice of the learner's next practice level.
 6. `hints` are 2-4 progressive nudges (orient -> narrow -> near-give-away),
-none of which states the answer. `difficulty` in [0,1] is relative to a
-learner who just finished the surrounding section.
+none of which states the answer.
 7. Learner-facing prose only in statement/answer/hints: no ids, no
 meta-language about spans or this task.
 8. CRITERIA BY FACT: __CRITERIA_BY_FACT__ The statement here is the book's

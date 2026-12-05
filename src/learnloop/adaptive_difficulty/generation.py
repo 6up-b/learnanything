@@ -6,10 +6,9 @@ feature point (§6.1) at the waypoint's capability, for the LO's
 highest-weight facet. The commissioned ``RungTarget`` carries the capability,
 the point as its task features, and bounds with ``max`` equal to the point on
 every dimension, so the existing deterministic gate rejects overshoot. The
-prompt drops every difficulty-band instruction and the target payload drops
-``recommended_difficulty_band``; the band check is not run. In their place,
-:data:`CONTRACT_TEXT`. ``difficulty_source = "llm_estimate"`` stays on the item
-for the incumbent; under AD it is only the signal ``z_llm``.
+prompt states :data:`CONTRACT_TEXT`. Every other generation prompt states it too:
+no target carries a difficulty band and no prompt asks for a difficulty label,
+commissioned or not.
 
 **The re-forecast** (§7.4): when a commissioned item lands (an active item of
 the commission's LO at its capability, with the cell's facet and the
@@ -39,12 +38,11 @@ from learnloop.adaptive_difficulty.successor import successor_active
 
 LOG = logging.getLogger(__name__)
 
-CONTRACT_VERSION = "ad_generation_contract_v1"
+#: v2: no estimate of the item's difficulty is asked for; AD reads no label since mvp-0.83.
+CONTRACT_VERSION = "ad_generation_contract_v2"
 CONTRACT_TEXT = (
     "Write the item so that it has exactly these features. Do not make it easier or harder than these features "
-    "imply; difficulty is measured from the learner's answers. Separately, give your estimate `difficulty` in [0,1] "
-    "of how hard this item is for a typical learner studying this topic. It is recorded as one weighted signal whose "
-    "weight is learned from this learner's answers; it is not the item's difficulty."
+    "imply; difficulty is measured from the learner's answers."
 )
 WAYPOINT_CLAUSE = ("NEVER change the waypoint (capability, response form, transfer, span, scaffolding) to change "
                    "difficulty.")

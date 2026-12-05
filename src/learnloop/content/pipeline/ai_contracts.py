@@ -8,7 +8,6 @@ from typing import Literal
 from learnloop.ai.transport import render_structured_prompt
 from learnloop.content.proposals.ai_contracts import (
     _AUDIT_GUIDANCE,
-    _DIFFICULTY_GUIDANCE,
     _PRACTICE_METADATA_GUIDANCE,
 )
 
@@ -54,7 +53,8 @@ class CanonicalIngestContext:
 #: mvp-0.7: its practice metadata guidance phrases criteria by fact and writes
 #: a required method only on a method target (owner rule 2026-10-13).
 #: ``-v2`` (review F14 reopened): LearnLoop appends the instruction sentence.
-CANONICAL_INGEST_PROMPT_VERSION = "mvp-0.7-criteria-by-fact-v2"
+#: mvp-0.8: no difficulty label is asked for.
+CANONICAL_INGEST_PROMPT_VERSION = "mvp-0.8-criteria-by-fact-v2-no-label"
 
 
 def canonical_ingest_prompt(context: CanonicalIngestContext) -> str:
@@ -66,8 +66,6 @@ def canonical_ingest_prompt(context: CanonicalIngestContext) -> str:
                 "Extract source-grounded LearnLoop authoring proposal items from the "
                 "provided canonical-source chunks. Use the supplied source locators "
                 "for source refs. Return only schema-valid JSON. "
-                + _DIFFICULTY_GUIDANCE
-                + " "
                 + _PRACTICE_METADATA_GUIDANCE
                 + " "
                 + _AUDIT_GUIDANCE

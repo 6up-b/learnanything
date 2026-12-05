@@ -382,7 +382,6 @@ def build_instrument_gates(
     *,
     grading_client: Any = None,
     rung_gate: Any | None = None,
-    difficulty_band_by_lo: dict[str, tuple[float, float]] | None = None,
     leading: Sequence[RowGate] = (),
 ) -> InstrumentGateChain:
     """The standard composition: leading → surface → rung → persona → pair.
@@ -402,11 +401,7 @@ def build_instrument_gates(
 
     surface_gate = SelectedResponseGate()
     persona_gate = PersonaGate(vault, repository, grading_client=grading_client)
-    pair_gate = (
-        ContrastPairGate(vault, difficulty_band_by_lo=difficulty_band_by_lo)
-        if difficulty_band_by_lo is not None
-        else ContrastPairGate(vault)
-    )
+    pair_gate = ContrastPairGate(vault)
     gates: list[RowGate] = [*leading, surface_gate]
     if rung_gate is not None:
         gates.append(rung_gate)

@@ -48,22 +48,24 @@ Not every finding is a contrast pair, and saying so is most of the value:
   the repairs are identical. Commissioning a pair there would manufacture a
   distinction D1 has already judged not worth having.
 
-FOUR GATES, NOT FOUR SUGGESTIONS
---------------------------------
+THREE GATES, NOT THREE SUGGESTIONS
+----------------------------------
 §3.A4 lists its non-triviality constraints as "all gates rather than guidance",
 and :class:`ContrastPairGate` implements them at the ``row_transform`` seam every
 other authoring gate rides:
 
-1. **both members independently in the target difficulty band** — via the
-   existing ``practice_generation.success_band_difficulty`` inversion, so the
-   band means one thing in this vault;
-2. **the manipulation changes the STRUCTURE of the correct answer**, never merely
+1. **the manipulation changes the STRUCTURE of the correct answer**, never merely
    its values — checked by masking numerals out of both expected answers and
    requiring what remains to still differ;
-3. **exactly one differing component**, declared, and symmetric across members;
-4. the §3.0 persona clause (the belief-holder must fail exactly one member) which
+2. **exactly one differing component**, declared, and symmetric across members;
+3. the §3.0 persona clause (the belief-holder must fail exactly one member) which
    ``learnloop.content.authoring.persona_gate`` already owns and this module
    does not duplicate.
+
+§3.A4's band gate (both members independently in the target difficulty band)
+compared the members' declared difficulty labels with a band in label units. No
+authoring prompt asks for a label any more, so it would check nothing and is
+gone; the prompt still asks for two members close to each other in difficulty.
 
 The non-adjacency rule is a *serving* constraint, not an authoring one, so it
 lives in :func:`plan_contrast_pair_serving` with the randomization.
@@ -360,27 +362,13 @@ def commission_contrast_pairs(
 # The authoring gates
 # ---------------------------------------------------------------------------
 
-#: How far outside its band a pair member's difficulty may sit. Deliberately
-#: TIGHTER than `_RungGate._DIFFICULTY_BAND_TOLERANCE` (0.10, which tolerates one
-#: intentionally-harder transfer item per batch): §3.A4 says "not 'one hard, one
-#: easy'", and a pair whose members straddle the band measures nothing on the
-#: easy one and wastes the contrast.
-PAIR_BAND_TOLERANCE = 0.05  # decision parameter
-
-#: Maximum difficulty gap BETWEEN the two members. The band check alone does not
-#: catch a pair at opposite edges of a wide band, which is the same failure at a
-#: smaller scale.
-MAX_WITHIN_PAIR_DIFFICULTY_GAP = 0.15  # decision parameter
-
-
 class PairGateReason(StrEnum):
-    """Why a pair was refused. One arm per distinct authoring remedy."""
+    """Why a pair was refused. One arm per distinct authoring remedy. (The band
+    gate's two reasons, ``member_outside_difficulty_band`` and
+    ``members_differ_in_difficulty``, may still stand in verdicts recorded before
+    the gate went; nothing reads a recorded reason back into this enum.)"""
 
     PAIR_SEPARATES = "pair_separates"
-    #: §3.A4 gate 1. One or both members sit outside the target band.
-    MEMBER_OUTSIDE_DIFFICULTY_BAND = "member_outside_difficulty_band"
-    #: §3.A4 gate 1, the within-pair form: both in band, but far apart in it.
-    MEMBERS_DIFFER_IN_DIFFICULTY = "members_differ_in_difficulty"
     #: §3.A4 gate 2. The expected answers differ only in their numbers, so the
     #: manipulation changed values rather than the structure of the answer.
     MANIPULATION_CHANGES_ONLY_VALUES = "manipulation_changes_only_values"
@@ -449,22 +437,12 @@ class PairVerdict:
 def judge_pair(
     first: Mapping[str, Any],
     second: Mapping[str, Any],
-    *,
-    difficulty_band: tuple[float, float] | None,
 ) -> PairVerdict:
-    """§3.A4's three authoring gates over one pair's payloads.
+    """§3.A4's structural authoring gates over one pair's payloads: one declared,
+    symmetric differing component, and expected answers that differ in structure,
+    not only in their numbers."""
 
-    ``difficulty_band`` is the target's ``recommended_difficulty_band``, produced
-    by ``practice_generation.success_band_difficulty`` — the existing inversion
-    of the mastery channel's 2PL link, which is what §3.A4 says to enforce with.
-    ``None`` (a route with no band, e.g. a hand-authored pair) skips gate 1 and
-    says so in the detail rather than inventing a band to check against.
-    """
-
-    detail: dict[str, Any] = {
-        "difficulty_band": list(difficulty_band) if difficulty_band else None,
-        "difficulties": [first.get("difficulty"), second.get("difficulty")],
-    }
+    detail: dict[str, Any] = {}
     components = [first.get("differing_component"), second.get("differing_component")]
     if not all(isinstance(component, Mapping) for component in components):
         return PairVerdict(
@@ -479,32 +457,6 @@ def judge_pair(
         return PairVerdict(
             False, PairGateReason.DIFFERING_COMPONENT_MISSING_OR_ASYMMETRIC, detail
         )
-    if difficulty_band is not None:
-        low, high = min(difficulty_band), max(difficulty_band)
-        values: list[float] = []
-        for payload in (first, second):
-            declared = payload.get("difficulty")
-            if declared is None:
-                # A member with no declared difficulty cannot be shown to sit in
-                # the band, and §3.A4 requires BOTH to sit in it independently.
-                return PairVerdict(
-                    False, PairGateReason.MEMBER_OUTSIDE_DIFFICULTY_BAND, detail
-                )
-            try:
-                values.append(float(declared))
-            except (TypeError, ValueError):
-                return PairVerdict(
-                    False, PairGateReason.MEMBER_OUTSIDE_DIFFICULTY_BAND, detail
-                )
-        for value in values:
-            if not (low - PAIR_BAND_TOLERANCE <= value <= high + PAIR_BAND_TOLERANCE):
-                return PairVerdict(
-                    False, PairGateReason.MEMBER_OUTSIDE_DIFFICULTY_BAND, detail
-                )
-        gap = abs(values[0] - values[1])
-        detail["difficulty_gap"] = round(gap, 6)
-        if gap > MAX_WITHIN_PAIR_DIFFICULTY_GAP:
-            return PairVerdict(False, PairGateReason.MEMBERS_DIFFER_IN_DIFFICULTY, detail)
     skeletons = [answer_skeleton(_expected_text(first)), answer_skeleton(_expected_text(second))]
     detail["answer_skeletons_differ"] = skeletons[0] != skeletons[1]
     if skeletons[0] == skeletons[1]:
@@ -517,9 +469,8 @@ class ContrastPairGate:
 
     Chained after ``PersonaGate`` in every generation route, and deliberately
     separate from it: the persona gate answers "does the belief-holder fail
-    exactly one member", which is a question about beliefs; these three answer
-    "is this a pair at all", which is a question about the two payloads. Merging
-    them would put a difficulty-band check inside a module about personas.
+    exactly one member", which is a question about beliefs; these answer "is this
+    a pair at all", which is a question about the two payloads.
 
     A refused pair is marked ``invalid`` on BOTH members, because a contrast pair
     with one member is not an instrument — it is one item with a dangling
@@ -527,14 +478,8 @@ class ContrastPairGate:
     pair into an ordinary item nobody asked for.
     """
 
-    def __init__(
-        self,
-        vault: LoadedVault,
-        *,
-        difficulty_band_by_lo: Mapping[str, tuple[float, float]] | None = None,
-    ) -> None:
+    def __init__(self, vault: LoadedVault) -> None:
         self._vault = vault
-        self._bands = dict(difficulty_band_by_lo or {})
         self.verdicts: dict[str, PairVerdict] = {}
         self.violations: list[str] = []
 
@@ -579,17 +524,10 @@ class ContrastPairGate:
                 for row in additions:
                     self._record(row, key, verdict)
                 continue
-            verdict = judge_pair(
-                members[0]["payload"],
-                members[1]["payload"],
-                difficulty_band=self._band_for(members[0]["payload"]),
-            )
+            verdict = judge_pair(members[0]["payload"], members[1]["payload"])
             self.verdicts[key] = verdict
             for row in additions:
                 self._record(row, key, verdict)
-
-    def _band_for(self, payload: Mapping[str, Any]) -> tuple[float, float] | None:
-        return self._bands.get(str(payload.get("learning_object_id") or ""))
 
     def _resolve_single(self, key: str, row: dict[str, Any]) -> None:
         """A member whose counterpart is not in this batch.
@@ -609,11 +547,7 @@ class ContrastPairGate:
                 {"contrast_of": counterpart or None},
             )
         else:
-            verdict = judge_pair(
-                payload,
-                _payload_of(existing),
-                difficulty_band=self._band_for(payload),
-            )
+            verdict = judge_pair(payload, _payload_of(existing))
         self.verdicts[key] = verdict
         self._record(row, key, verdict)
 

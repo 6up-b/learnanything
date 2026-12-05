@@ -1,10 +1,10 @@
 """Meas §3.A4 contrast pairs (implementation plan item 6.4).
 
-The §10 line these tests exist for:
+The §10 line "a contrast pair whose members fall in different difficulty bands is
+rejected" was a gate on the members' declared difficulty labels; no prompt asks
+for a label since its retirement, so that gate is gone with its tests.
 
-    A contrast pair whose members fall in different difficulty bands is rejected.
-
-Around it sit the other three things §3.A4 asks for as *gates rather than
+What remains are the things §3.A4 asks for as *gates rather than
 guidance* — the manipulation must change the structure of the correct answer, the
 differing component must be declared and symmetric, and the two must not be
 served adjacent unless their surfaces differ — plus the revert criterion, which
@@ -19,7 +19,6 @@ import pytest
 from learnloop.clock import FrozenClock
 from learnloop.db.repositories import Repository
 from learnloop.diagnosis.contrast_pairs import (
-    MAX_WITHIN_PAIR_DIFFICULTY_GAP,
     MIN_COMPLETED_PAIRS,
     ORDER_DOMINANCE_CEILING,
     ORDER_EFFECT_METRIC,
@@ -57,8 +56,6 @@ FACETS = [
         "claim": "The spectral theorem applies only to symmetric matrices.",
     }
 ]
-
-BAND = (0.45, 0.60)
 
 
 def _member(
@@ -150,56 +147,35 @@ def test_carrying_the_pair_fields_is_what_makes_it_a_contrast_pair():
 
 
 # ---------------------------------------------------------------------------
-# §10: both members must sit in the target band
+# The gates read no difficulty label
 # ---------------------------------------------------------------------------
 
 
-def test_a_pair_whose_members_fall_in_different_bands_is_rejected(tmp_path):
-    """§10's line, through the live `row_transform` seam.
-
-    §3.A4: "Both members must independently sit in the target difficulty band.
-    Not 'one hard, one easy'." A trivial member measures nothing on that member
-    and wastes the contrast.
-    """
+def test_the_pair_gates_read_no_difficulty_label(tmp_path):
+    """The band gate checked the members' declared labels against a band in label
+    units; with no label asked for it would check nothing, so it is gone. Labels
+    far apart, or absent, decide nothing; the verdict records none."""
 
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
-    gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": BAND})
-    rows = _pair_rows(first={"difficulty": 0.5}, second={"difficulty": 0.05})
-
-    gate(rows)
-
-    verdict = rows[0]["audit"]["contrast_pair_gate"]
-    assert verdict["separates"] is False
-    assert verdict["reason"] == str(PairGateReason.MEMBER_OUTSIDE_DIFFICULTY_BAND)
-    # BOTH members are refused: a pair with one member is not an instrument, it
-    # is one item with a dangling reference.
-    assert rows[0]["validation_status"] == "invalid"
-    assert rows[1]["validation_status"] == "invalid"
-    assert len(gate.violations) == 2
+    for labels in ((0.05, 0.95), None):
+        rows = _pair_rows(first={"difficulty": labels[0]}, second={"difficulty": labels[1]}) if labels else _pair_rows()
+        if labels is None:
+            for row in rows:
+                del row["payload"]["difficulty"]
+        gate = ContrastPairGate(vault)
+        gate(rows)
+        verdict = rows[0]["audit"]["contrast_pair_gate"]
+        assert verdict["separates"] is True and gate.violations == []
+        assert not [key for key in verdict["detail"] if "difficult" in key]
 
 
-def test_members_far_apart_inside_one_wide_band_are_also_rejected(tmp_path):
-    """The band check alone does not catch opposite edges of a wide band."""
-
-    paths = create_basic_vault(tmp_path / "vault")
-    vault = load_vault(paths.root)
-    gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": (0.2, 0.8)})
-    rows = _pair_rows(first={"difficulty": 0.22}, second={"difficulty": 0.78})
-
-    gate(rows)
-
-    verdict = rows[0]["audit"]["contrast_pair_gate"]
-    assert verdict["reason"] == str(PairGateReason.MEMBERS_DIFFER_IN_DIFFICULTY)
-    assert verdict["detail"]["difficulty_gap"] > MAX_WITHIN_PAIR_DIFFICULTY_GAP
-
-
-def test_a_pair_in_band_with_a_structural_manipulation_passes(tmp_path):
+def test_a_pair_with_a_structural_manipulation_passes(tmp_path):
     """The positive control."""
 
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
-    gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": BAND})
+    gate = ContrastPairGate(vault)
     rows = _pair_rows(first={"difficulty": 0.5}, second={"difficulty": 0.55})
 
     gate(rows)
@@ -225,7 +201,7 @@ def test_a_pair_differing_only_in_its_numbers_is_rejected(tmp_path):
 
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
-    gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": BAND})
+    gate = ContrastPairGate(vault)
     rows = [
         _row(_member(FIRST, SECOND, expected="Q Lambda Q^T with Lambda = diag(2, 5)"), "c_a"),
         _row(_member(SECOND, FIRST, expected="Q Lambda Q^T with Lambda = diag(7, 9)"), "c_b"),
@@ -247,7 +223,6 @@ def test_a_pair_must_declare_one_symmetric_differing_component(tmp_path):
     missing = judge_pair(
         _member(FIRST, SECOND, expected="a", differing=None),
         _member(SECOND, FIRST, expected="b"),
-        difficulty_band=None,
     )
     assert missing.reason is PairGateReason.DIFFERING_COMPONENT_MISSING_OR_ASYMMETRIC
 
@@ -259,7 +234,6 @@ def test_a_pair_must_declare_one_symmetric_differing_component(tmp_path):
             expected="b",
             differing={"facet": "f_other", "capability": "retrieval"},
         ),
-        difficulty_band=None,
     )
     assert asymmetric.reason is PairGateReason.DIFFERING_COMPONENT_MISSING_OR_ASYMMETRIC
 
@@ -283,7 +257,7 @@ def test_a_member_can_pair_with_an_item_already_in_the_vault(tmp_path):
     """A commissioned pair may complete across two authoring batches."""
 
     paths, vault, _repo = _pair_vault(tmp_path)
-    gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": BAND})
+    gate = ContrastPairGate(vault)
     rows = [
         _row(
             _member(
@@ -737,7 +711,7 @@ def test_a_pair_must_satisfy_both_the_persona_gate_and_the_pair_gate(tmp_path):
     ]
 
     persona_gate = PersonaGate(vault, repository)
-    pair_gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": BAND})
+    pair_gate = ContrastPairGate(vault)
     persona_gate(rows)
     pair_gate(rows)
 
@@ -792,7 +766,7 @@ def test_three_rows_claiming_one_pair_key_are_refused_together(tmp_path):
 
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
-    gate = ContrastPairGate(vault, difficulty_band_by_lo={"lo_svd_definition": BAND})
+    gate = ContrastPairGate(vault)
     rows = _pair_rows()
     # The realistic shape: one batch emits the same member twice (same id, same
     # counterpart), so all three rows derive the same pair key.
@@ -834,9 +808,7 @@ def test_a_later_topic_can_revoke_an_earlier_parts_pair_gate_verdict(tmp_path):
     combined = [*rows, later]
 
     def gates():
-        return build_instrument_gates(
-            vault, difficulty_band_by_lo={"lo_svd_definition": BAND, "lo_later_topic": BAND}
-        )
+        return build_instrument_gates(vault)
 
     gates()(earlier)
     gates()(combined)
@@ -868,8 +840,7 @@ def test_incremental_pair_judgment_keeps_applied_members_and_refuses_the_later_r
     later = deepcopy(applied[1])
     later["client_item_id"] = "later"
     before = deepcopy(applied)
-    chain = build_instrument_gates(vault, grading_client=StructuredClientFake(),
-                                   difficulty_band_by_lo={"lo_svd_definition": BAND})
+    chain = build_instrument_gates(vault, grading_client=StructuredClientFake())
     # Both originals pass their joint tests. A third claiming the same pair
     # adds a second firing persona trial as well as oversubscribing membership.
     gate = getattr(chain, gate_name)
@@ -913,7 +884,6 @@ def test_refusing_a_member_rechecks_personas_on_the_actual_apply_subset(tmp_path
         row["payload"]["prompt"] += " Different context."
     rows += second
     for row in rows:
-        row["payload"]["difficulty"] = 0.25
         row["payload"]["tags"] = ["contrast_pair:shared_persona_group"]
         row["payload"]["discrimination_profiles"] = [{
             "id": "dp_ignores_symmetry", "hypothesis": "ignores symmetry",

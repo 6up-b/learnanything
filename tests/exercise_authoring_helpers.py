@@ -63,7 +63,6 @@ def _item(**overrides) -> ExerciseAuthoredItem:
             scaffolding="none",
             span="multi_step",
         ),
-        difficulty=0.6,
         retrieval_demand=0.7,
         transfer_distance=0.2,
         scaffold_level=0.0,

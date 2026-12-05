@@ -33,8 +33,6 @@ from learnloop.learner.facet_state_reader import stored_facet_uncertainty_for_lo
 from learnloop.learner.mastery import claim_fixes_live, display_mastery, reanchor_mastery_from_claim
 from learnloop.content.authoring.practice_generation import (
     PracticeExpansionError,
-    ability_logit,
-    success_band_difficulty,
     generate_diagnostic_practice_proposal,
 )
 from learnloop.content.authoring.authoring_gates import build_instrument_gates
@@ -930,7 +928,6 @@ def _record_promotion_decision_features(
     NEVER written back (spec §2 v3)."""
 
     mastery_mean, mastery_variance = _origin_mastery(repository, origin_lo)
-    band = _recommended_difficulty_band(vault, mastery_mean)
     uncertainty_snapshot: dict[str, float] = {}
     if origin_lo is not None:
         for state in stored_facet_uncertainty_for_lo(
@@ -951,7 +948,6 @@ def _record_promotion_decision_features(
             "attributed_facets": attributed,
             "question_nature": analysis.question_nature,
             "covered_by_practice_item_id": analysis.covered_by_practice_item_id,
-            "recommended_difficulty_band": list(band) if band is not None else None,
         },
         context={
             "question_type": event.get("question_type"),
@@ -982,29 +978,6 @@ def _origin_mastery(
     return display.mastery_mean, display.mastery_variance
 
 
-def _recommended_difficulty_band(
-    vault: LoadedVault, mastery_mean: float | None
-) -> tuple[float, float]:
-    """Mode-ladder difficulty band (§3 Step 2.6) — reuses the expansion planner math.
-
-    This is a *practice* band, so it carries the same floor/min-width the
-    expansion planner passes: without them a pessimistic mastery estimate
-    collapses the band to ``[0.0, 0.0]`` and the authoring model dutifully pins
-    the promoted item to difficulty 0.0 (the pre-101474c defect).
-    """
-
-    irt = vault.config.mastery.irt
-    generation = vault.config.practice_generation
-    return success_band_difficulty(
-        ability_logit(mastery_mean),
-        generation.practice_success_band,
-        discrimination=irt.discrimination_default,
-        difficulty_scale=irt.difficulty_prior_scale,
-        difficulty_floor=generation.difficulty_floor,
-        min_band_width=generation.min_band_width,
-    )
-
-
 def _promotion_instructions(
     vault: LoadedVault,
     repository: Repository,
@@ -1013,10 +986,9 @@ def _promotion_instructions(
     attributed: list[str],
     event: dict[str, Any],
 ) -> str:
-    """TUTOR_PROMOTION_PROMPT + the PROMOTION_CONTEXT payload (thread, origin, band)."""
+    """TUTOR_PROMOTION_PROMPT + the PROMOTION_CONTEXT payload (thread, origin, mastery)."""
 
     mastery_mean, _ = _origin_mastery(repository, origin_lo)
-    band = _recommended_difficulty_band(vault, mastery_mean)
     payload = {
         "thread": _thread_from_event(event),
         "origin_practice_item_id": event.get("practice_item_id"),
@@ -1029,7 +1001,6 @@ def _promotion_instructions(
         "question_nature": analysis.question_nature,
         "attempted_in_thread": analysis.attempted_in_thread,
         "mastery_mean": mastery_mean,
-        "recommended_difficulty_band": list(band),
         # Prompt rule 8's referent: the closed set of canonical beliefs a
         # diagnostic item may key. Empty means "leave
         # misconception_consistent_answer null" — the model must never invent

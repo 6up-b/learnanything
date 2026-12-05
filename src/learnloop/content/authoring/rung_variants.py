@@ -100,24 +100,15 @@ def audit_variant_direction(
     payload: dict[str, Any],
     direction: str,
 ) -> list[str]:
-    """Direction-symmetric structural audit for sibling variants."""
+    """Direction-symmetric structural audit for sibling variants.
+
+    "Easier" and "harder" are a relation between the two items, audited on the
+    demand axes the variant contract declares, holds or trades; never on a
+    difficulty label, which no prompt asks for."""
 
     if direction not in DIRECTIONS:
         return []
     violations: list[str] = []
-    source_difficulty = source_item.difficulty
-    target_difficulty = payload.get("difficulty")
-    if source_difficulty is not None and target_difficulty is not None:
-        target_value = float(target_difficulty)
-        if direction == "harder" and target_value <= float(source_difficulty):
-            violations.append(
-                f"variant_direction:difficulty:{target_value:g} must exceed {float(source_difficulty):g}"
-            )
-        if direction == "easier" and target_value >= float(source_difficulty):
-            violations.append(
-                f"variant_direction:difficulty:{target_value:g} must be below {float(source_difficulty):g}"
-            )
-
     source_features = source_item.task_features or {}
     target_features = payload.get("task_features") or {}
     contract = payload.get("variant_contract")
@@ -131,26 +122,6 @@ def audit_variant_direction(
     declared_axes = set(declarations)
     held_constant = set(str(value) for value in contract.get("held_constant") or [])
     changed_axes: set[str] = set()
-    if (
-        source_difficulty is not None
-        and target_difficulty is not None
-        and float(source_difficulty) != float(target_difficulty)
-    ):
-        changed_axes.add("difficulty")
-        actual = (
-            "increase"
-            if float(target_difficulty) > float(source_difficulty)
-            else "decrease"
-        )
-        declared = declarations.get("difficulty")
-        if declared and declared != actual:
-            violations.append(
-                f"variant_contract:false_direction:difficulty:{declared}!={actual}"
-            )
-        if "difficulty" in held_constant:
-            violations.append("variant_contract:held_constant_changed:difficulty")
-        if "difficulty" not in declared_axes and "difficulty" not in incidental:
-            violations.append("variant_contract:undeclared_axis_change:difficulty")
     for axis in ("complexity", *_ORDERED_TASK_AXES):
         before = source_features.get(axis)
         after = target_features.get(axis)
@@ -809,6 +780,10 @@ def _variant_instructions(
     request: dict[str, Any],
     extra: str | None,
 ) -> str:
+    # The generation contract (adaptive difficulty §7.1): written at the waypoint's features, the difficulty
+    # measured from the answers; no label is asked for.
+    from learnloop.adaptive_difficulty.generation import CONTRACT_TEXT, WAYPOINT_CLAUSE
+
     variant_kind = str(request.get("variant_kind") or request["direction"])
     lines = [
         f"Author exactly ONE new LearnLoop Practice Item: a {variant_kind} variant "
@@ -825,7 +800,6 @@ def _variant_instructions(
                 "expected_answer": source_item.expected_answer,
                 "surface_family": source_item.surface_family,
                 "evidence_facets": list(source_item.evidence_facets),
-                "difficulty": source_item.difficulty,
                 "capability": source_item.capability,
                 "task_features": source_item.task_features,
                 "grading_rubric": (
@@ -861,8 +835,7 @@ def _variant_instructions(
         + ". Keep retrieval_demand/transfer_distance/scaffold_level inside these bands: "
         + json.dumps({k: list(v) for k, v in rung_float_proxies(rung).items()}, sort_keys=True)
         + ".",
-        "Calibrate difficulty to the target's recommended_difficulty_band; difficulty varies WITHIN "
-        "the waypoint — never change the waypoint to change difficulty. Set difficulty_source='llm_estimate'.",
+        f"{CONTRACT_TEXT} {WAYPOINT_CLAUSE}",
         f"Targets: {[target.as_dict() for target in plan.targets]}",
     ]
     if extra:

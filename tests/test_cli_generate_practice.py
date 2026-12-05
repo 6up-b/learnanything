@@ -100,8 +100,8 @@ def test_generate_diagnostics_dry_run_targets_pending_intervention_need(tmp_path
     assert target["source_practice_item_id"] == "pi_svd_define_001"
     assert target["source_prompt"] == "Define SVD."
     assert target["candidate_requirements"] == {"avoid_practice_item_ids": ["pi_svd_define_001"]}
-    # No facet/mastery evidence -> ability 0.5 -> probe sits on the boundary (~50% success).
-    assert target["recommended_difficulty_band"] == [0.46, 0.54]
+    # No label band: the probe is aimed at the learner's boundary from the mastery and facet state it carries.
+    assert "recommended_difficulty_band" not in target
 
 
 def test_generate_diagnostics_reports_no_pending_needs(tmp_path):
@@ -461,8 +461,6 @@ def _diagnostic_proposal_payload() -> dict:
                     "attempt_types_allowed": ["diagnostic_probe", "open_text", "dont_know"],
                     "prompt": "What are the three factors in the SVD of a matrix?",
                     "expected_answer": "U, Sigma, and V transpose.",
-                    "difficulty": 0.5,
-                    "difficulty_source": "llm_estimate",
                     "retrieval_demand": 0.85,
                     "transfer_distance": 0.15,
                     "scaffold_level": 0.2,

@@ -362,7 +362,8 @@ READER_GOAL_SUFFIX = "+goal-in-view-v1"
 TEACH_BACK_PROMPT_VERSION = "mvp-0.4-teach-back"
 TEACH_BACK_AUTHORING_PROMPT_VERSION = "mvp-0.2-source-item-quest-transfer-criteria-by-fact"
 PROMOTION_ANALYSIS_PROMPT_VERSION = "mvp-0.1-promotion-analysis"
-TUTOR_PROMOTION_PROMPT_VERSION = "mvp-0.2-constructed-response-and-keyed-misconceptions"
+#: mvp-0.3: no difficulty label or label band; the mode ladder still reads the origin's mastery.
+TUTOR_PROMOTION_PROMPT_VERSION = "mvp-0.3-constructed-response-and-keyed-misconceptions-no-label"
 
 PROMOTION_ANALYSIS_PROMPT = """\
 You are analysing ONE tutor Q&A thread the learner has chosen to promote. The \
@@ -414,11 +415,11 @@ nearest existing concept and say so in the rationale.
 never stated the answer (guardrail), so this is new content and the main quality \
 risk. Do not restate the socratic question as its own answer.
 5. Full generated-item metadata contract applies (rubric, evidence_facets / \
-weights, criterion_facet_weights, difficulty, surface_family, retrieval_demand, \
+weights, criterion_facet_weights, surface_family, retrieval_demand, \
 transfer_distance, scaffold_level, repair_targets, audit). If you choose a \
 `practice_mode` that has no default rubric, ship an explicit `grading_rubric`.
 6. Practice mode scales to learner skill. The context carries the origin LO's \
-`mastery_mean` and `recommended_difficulty_band`. Pick the mode from this ladder \
+`mastery_mean`. Pick the mode from this ladder \
 keyed to the mastery band: LOW mastery -> cued constructed-response modes \
 (__LOW_MASTERY_MODES__) — provide support through `hints` and `scaffold_level`, \
 NEVER through answer options; MID mastery -> recall/application \
@@ -427,8 +428,7 @@ NEVER through answer options; MID mastery -> recall/application \
 surfaces are BANNED and deterministically rejected: never use \
 __BANNED_MODES__, never present lettered answer options (A. / B) / …) or \
 true-false choices, and `task_features.response` must agree with the chosen \
-mode (never `recognize`). \
-Calibrate `difficulty` into the recommended_difficulty_band. For a NEW LO (no \
+mode (never `recognize`). For a NEW LO (no \
 mastery yet) default to the MID band — the probe will place it.
 7. Tag every created item with `tutor_promoted` (add it to the payload `tags`).
 8. Leave `misconception_consistent_answer` null for ordinary practice. Populate \

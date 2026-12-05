@@ -253,7 +253,7 @@ class SeenWriter:
             data = _generated_practice_proposal_payload({
                 "learning_object_id": topic, "prompt": f"Explain {topic}.", "surface_family": topic,
                 "repair_targets": [facet], "evidence_facets": [facet], "evidence_weights": {facet: 1.0},
-                "criterion_facet_weights": {"correctness": {facet: 1.0}}, "difficulty": 0.25,
+                "criterion_facet_weights": {"correctness": {facet: 1.0}},
             })
             row = data["items"][0]
             row.update(client_item_id=topic, proposed_entity_id=f"pi_{topic}",

@@ -136,7 +136,9 @@ def test_one_topic_request_bytes_and_checkpoint_reuse(tmp_path):
     writer = Writer()
     jobs = jobs_for(paths, repo, writer)
     enqueue(jobs, 1)
-    assert request_digest(writer.requests[0]) == "3ee763d8f71b89d1638787d9d5fa1328cfcd14aff21ba29f8b20c752fed72897"
+    # Moved deliberately with the label's retirement: the authoring prompt asks for no difficulty label (its version and text) and
+    # the schema carries none.
+    assert request_digest(writer.requests[0]) == "8ca8ce5ba166cd3d505ed3200c7ac0b7d9628a28766851755a6834f79cdb16a6"
     enqueue(jobs, 1)
     assert len(writer.requests) == 1
 

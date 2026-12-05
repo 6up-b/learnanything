@@ -66,7 +66,6 @@ def answer(topics, *, duplicate=False, invalid=False, per_topic=1, held=(), repe
                 "evidence_facets": [facet],
                 "evidence_weights": {facet: 1.0},
                 "criterion_facet_weights": {"correctness": {facet: 1.0}},
-                "difficulty": 0.25,
             })
             row = data["items"][0]
             row.update(client_item_id=name, proposed_entity_id=f"pi_{name}", source_ref_ids=["note_section"])

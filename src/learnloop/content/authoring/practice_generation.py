@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
-from math import log
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -53,12 +52,11 @@ class PracticeExpansionTarget:
     probe_attempts_completed: int
     probe_attempts_target: int
     mastery_mean: float | None
-    recommended_difficulty_band: tuple[float, float]
     existing_evidence_facets: list[str] = field(default_factory=list)
     # Depth-rung target (``learnloop.curriculum.depth_rungs``): the waypoint in
     # capability ×
-    # task-feature space new items must be authored AT. Difficulty (above) is
-    # calibrated WITHIN this rung, never by changing the rung.
+    # task-feature space new items must be authored AT. Difficulty varies WITHIN
+    # this rung, never by changing the rung.
     rung: RungTarget | None = None
     # The LO's assessment blueprint, decomposed into the distinct components an
     # item can probe (facet × capability × role). Without this the authoring
@@ -91,7 +89,7 @@ class PracticeExpansionTarget:
     contrast_pair_requests: list[dict[str, Any]] = field(default_factory=list)
     # Adaptive difficulty AD2+AD3 (spec §7.1, the generation contract): the
     # commission draw that named this target's feature point. Set, the payload
-    # carries no difficulty band: difficulty is measured from the answers.
+    # carries none of the incumbent's state.
     ad_commission_id: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -105,18 +103,15 @@ class PracticeExpansionTarget:
             "probe_attempts_completed": self.probe_attempts_completed,
             "probe_attempts_target": self.probe_attempts_target,
             "mastery_mean": self.mastery_mean,
-            "recommended_difficulty_band": list(self.recommended_difficulty_band),
             "existing_evidence_facets": self.existing_evidence_facets,
             "blueprint_components": self.blueprint_components,
             "existing_surface_families": self.existing_surface_families,
         }
         if self.ad_commission_id is not None:
             # Under the generation contract the difficulty is AD's commissioned point (§7.1): the
-            # band and the incumbent's ability estimate it inverts are not given to the writer. The
-            # estimate is also the incumbent's live state, which counts answers AD withholds, so
-            # leaving it out keeps the commissioned request what it would be without them (A8,
-            # fix round 9's contract).
-            payload.pop("recommended_difficulty_band")
+            # incumbent's ability estimate is not given to the writer. It is the incumbent's live
+            # state, which counts answers AD withholds, so leaving it out keeps the commissioned
+            # request what it would be without them (A8, fix round 9's contract).
             payload.pop("mastery_mean")
             # The probe counts are the incumbent's evidence too (fix round 10).
             payload.pop("probe_attempts_completed")
@@ -220,7 +215,6 @@ class DiagnosticPracticeTarget:
     mastery_mean: float | None
     facet_recall_mean_by_facet: dict[str, float]
     facet_recall_variance_by_facet: dict[str, float]
-    recommended_difficulty_band: tuple[float, float]
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -241,7 +235,6 @@ class DiagnosticPracticeTarget:
             "mastery_mean": self.mastery_mean,
             "facet_recall_mean_by_facet": self.facet_recall_mean_by_facet,
             "facet_recall_variance_by_facet": self.facet_recall_variance_by_facet,
-            "recommended_difficulty_band": list(self.recommended_difficulty_band),
         }
 
 
@@ -352,7 +345,6 @@ def build_practice_expansion_plan(
     # `analyze_identifiability` the doctor runs -- a request here and a finding
     # there can never disagree about what is non-identifiable.
     pair_requests_by_facet = _contrast_pair_requests_by_facet(vault, repository)
-    irt = vault.config.mastery.irt
     mode_mix_items = sum(mode_mix.values()) if mode_mix else None
     targets: list[PracticeExpansionTarget] = []
     for learning_object in sorted(vault.learning_objects.values(), key=lambda lo: lo.id):
@@ -411,9 +403,9 @@ def build_practice_expansion_plan(
         else:
             mastery = repository.mastery_state(learning_object.id)
             mastery_mean = display_mastery(mastery).mastery_mean if mastery is not None else None
-            # With no mastery state at all, the learner claim (if any) sets both the
-            # rung entry point and the ability the difficulty band inverts around. A
-            # claim-seeded mastery state already carries the claim in mastery_mean.
+            # With no mastery state at all, the learner claim (if any) sets the rung
+            # entry point. A claim-seeded mastery state already carries the claim in
+            # mastery_mean.
             claimed_level: float | None = None
             if mastery is None:
                 claim = covering_learner_claim(vault, repository, learning_object.id)
@@ -441,11 +433,10 @@ def build_practice_expansion_plan(
             )
         # Adaptive difficulty AD2+AD3 (spec §6.1, §7.1; the generation contract,
         # under AD's master switch): AD's commission draw names the feature point at
-        # the waypoint's capability; the target carries no difficulty band.
+        # the waypoint's capability.
         rung, target_commission_id = _ad_commissioned_rung(
             vault, repository, learning_object.id, rung, commission_id=ad_commission_id, view=ad_view
         )
-        ability = mastery_mean if mastery_mean is not None else claimed_level
         targets.append(
             PracticeExpansionTarget(
                 learning_object_id=learning_object.id,
@@ -457,14 +448,6 @@ def build_practice_expansion_plan(
                 probe_attempts_completed=(probe_state.probe_attempts_completed if probe_state else 0),
                 probe_attempts_target=(probe_state.probe_attempts_target if probe_state else 0),
                 mastery_mean=mastery_mean,
-                recommended_difficulty_band=success_band_difficulty(
-                    ability_logit(ability),
-                    vault.config.practice_generation.practice_success_band,
-                    discrimination=irt.discrimination_default,
-                    difficulty_scale=irt.difficulty_prior_scale,
-                    difficulty_floor=vault.config.practice_generation.difficulty_floor,
-                    min_band_width=vault.config.practice_generation.min_band_width,
-                ),
                 existing_evidence_facets=facet_unions.get(learning_object.id, []),
                 rung=rung,
                 blueprint_components=_blueprint_components(learning_object),
@@ -590,8 +573,7 @@ def build_diagnostic_practice_plan(
 ) -> DiagnosticPracticePlan:
     if max_needs <= 0:
         raise PracticeExpansionError("max_needs must be positive")
-    irt = vault.config.mastery.irt
-    now = (clock or SystemClock()).now().astimezone(UTC)
+    now =(clock or SystemClock()).now().astimezone(UTC)
     targets: list[DiagnosticPracticeTarget] = []
     for need in repository.pending_intervention_needs(learning_object_id):
         if _stale_repeat_failure_need(vault, repository, need) or _stale_tutor_gap_need(
@@ -645,23 +627,6 @@ def build_diagnostic_practice_plan(
                 mastery_mean=mastery_mean,
                 facet_recall_mean_by_facet=facet_means,
                 facet_recall_variance_by_facet=facet_variances,
-                # No floor here: the probe band is deliberately narrow and
-                # centred on the learner's boundary, where outcome variance
-                # (and so diagnostic information) is already maximal. Raising it
-                # would blunt the very thing a probe is for. The one guarded
-                # case is a band that clamped to zero width — the degenerate
-                # [0.0, 0.0] collapse that pinned authored difficulty to 0.0
-                # pre-101474c — which _guard_degenerate_band widens away from
-                # the clamp edge without re-centring.
-                recommended_difficulty_band=_guard_degenerate_band(
-                    success_band_difficulty(
-                        ability_logit(_ability_estimate(facet_means, mastery_mean)),
-                        vault.config.practice_generation.probe_success_band,
-                        discrimination=irt.discrimination_default,
-                        difficulty_scale=irt.difficulty_prior_scale,
-                    ),
-                    min_band_width=vault.config.practice_generation.min_band_width,
-                ),
             )
         )
         if len(targets) >= max_needs:
@@ -979,18 +944,12 @@ def generate_post_probe_practice_proposal(
     # Meas §3.0, advisory tier for plain practice (plan §7.3): chained onto the
     # plain-practice route too, so that a row which is *structurally* a diagnostic
     # instrument is hard-gated even when produced here. The tier is never a
-    # property of the route. Meas §3.A4: the pair gate holds both members to the
-    # SAME target band the rung gate already uses (`success_band_difficulty`'s
-    # inversion), so "the target difficulty band" means one thing in this vault.
+    # property of the route.
     gates = build_instrument_gates(
         _ad_gate_vault(plan, vault),
         repository,
         grading_client=codex_client,
         rung_gate=rung_gate,
-        difficulty_band_by_lo={
-            target.learning_object_id: target.recommended_difficulty_band
-            for target in plan.targets
-        },
     )
     surface_gate = gates.surface_gate
     persona_gate = gates.persona_gate
@@ -1194,17 +1153,13 @@ def generate_goal_practice_proposal(
         f"{goal_preamble} {extra_instructions}" if extra_instructions else goal_preamble
     )
     rung_gate = _RungGate(repository, plan)
-    # Meas §3.0 (see `generate_post_probe_practice_proposal` for the tier note);
-    # Meas §3.A4 band note ditto. One shared composition: `authoring_gates`.
+    # Meas §3.0 (see `generate_post_probe_practice_proposal` for the tier note).
+    # One shared composition: `authoring_gates`.
     gates = build_instrument_gates(
         _ad_gate_vault(plan, vault),
         repository,
         grading_client=codex_client,
         rung_gate=rung_gate,
-        difficulty_band_by_lo={
-            target.learning_object_id: target.recommended_difficulty_band
-            for target in plan.targets
-        },
     )
     surface_gate = gates.surface_gate
     persona_gate = gates.persona_gate
@@ -1300,18 +1255,7 @@ def _blueprint_shaping(vault: LoadedVault, learning_object) -> list[dict[str, An
     return families
 
 
-def _cross_source_difficulty_lines(plan: Any) -> tuple[str, ...]:
-    contract, _banded = _contract(plan)
-    if not contract:
-        return (
-            "Calibrate difficulty to each target's recommended_difficulty_band (~70-85% expected success). "
-            "For each target, create exactly requested_new_items Practice Items.",
-            "Depth waypoint: each target names a depth waypoint (waypoint_slug, capability, target_task_features). "
-            "Author every item AT that waypoint: set `capability` to the target capability exactly and every "
-            "task_features dimension to the target value (a deterministic gate rejects overshoot). Keep "
-            "retrieval_demand/transfer_distance/scaffold_level inside float_proxy_bands. Difficulty varies WITHIN "
-            "the waypoint - never change the waypoint to change difficulty.",
-        )
+def _cross_source_difficulty_lines() -> tuple[str, ...]:
     return (
         _ad_contract_lines()[0] + " For each target, create exactly requested_new_items Practice Items.",
         "Depth waypoint: each target names a depth waypoint (waypoint_slug, capability, target_task_features). "
@@ -1345,7 +1289,7 @@ def _cross_source_instructions(
         "surface. An item that echoes held-out material is blocked and cannot be applied.",
         "Reuse existing facet ids from each target's existing_evidence_facets; mint a new facet id only "
         "when no existing facet covers the item.",
-        *_cross_source_difficulty_lines(plan),
+        *_cross_source_difficulty_lines(),
         _CONSTRUCTED_RESPONSE_RULE,
         _BLUEPRINT_SPREAD_RULE,
         _CONJUNCTIVE_ITEM_RULE,
@@ -1469,7 +1413,7 @@ def generate_cross_source_practice_proposal(
             )
 
     rung_gate = _RungGate(repository, plan)
-    # Meas §3.0 / §3.A4 notes as on the other routes; the cross-source route
+    # Meas §3.0 note as on the other routes; the cross-source route
     # additionally runs its leakage gate FIRST, as a `leading` hook on the one
     # shared composition.
     gates = build_instrument_gates(
@@ -1477,10 +1421,6 @@ def generate_cross_source_practice_proposal(
         repository,
         grading_client=codex_client,
         rung_gate=rung_gate,
-        difficulty_band_by_lo={
-            target.learning_object_id: target.recommended_difficulty_band
-            for target in plan.targets
-        },
         leading=(_leakage_gate,),
     )
     patch_id = generate_authoring_proposal(
@@ -1661,12 +1601,6 @@ class _RungGate:
             for target in plan.targets
             if target.contract_capabilities
         }
-        self._band_by_lo: dict[str, tuple[float, float]] = {
-            target.learning_object_id: target.recommended_difficulty_band
-            for target in plan.targets
-            # Adaptive difficulty §7.1: no band check under the generation contract.
-            if target.ad_commission_id is None
-        }
         self.violations: list[str] = []
         self.warnings: list[str] = []
 
@@ -1679,7 +1613,6 @@ class _RungGate:
                 continue
             learning_object_id = str(payload.get("learning_object_id") or "")
             ref = str(row.get("client_item_id") or payload.get("id") or "item")
-            self._check_difficulty_band(row, payload, learning_object_id, ref)
             rung, diagnostics = self._resolve_rung(payload, learning_object_id, ref)
             if rung is not None:
                 diagnostics = diagnostics + validate_item_against_rung(
@@ -1775,49 +1708,6 @@ class _RungGate:
                 )
             return None, diagnostics
         return rung, []
-
-    #: How far outside its band an item's difficulty may sit before the batch is
-    #: held for review. One deliberately-harder transfer item per target is
-    #: allowed by the instructions, so this only catches systematic drift.
-    _DIFFICULTY_BAND_TOLERANCE = 0.10
-
-    def _check_difficulty_band(
-        self,
-        row: dict[str, Any],
-        payload: dict[str, Any],
-        learning_object_id: str,
-        ref: str,
-    ) -> None:
-        """Flag items authored well outside their recommended difficulty band.
-
-        Nothing used to check this, and the model reliably pinned every item to
-        ``difficulty: 0.0`` against bands like (0.15, 0.33). A floored difficulty
-        is not cosmetic: it sets the IRT ``b`` the mastery EKF predicts against,
-        so success is expected in advance and the observation carries almost no
-        information — and it collapses the exam pool's difficulty stratification,
-        which files every item in the same stratum.
-        """
-
-        band = self._band_by_lo.get(learning_object_id)
-        declared = payload.get("difficulty")
-        if band is None or declared is None:
-            return
-        try:
-            value = float(declared)
-        except (TypeError, ValueError):
-            return
-        low, high = min(band), max(band)
-        if low - self._DIFFICULTY_BAND_TOLERANCE <= value <= high + self._DIFFICULTY_BAND_TOLERANCE:
-            return
-        message = (
-            f"difficulty {value:g} is outside the recommended band "
-            f"[{low:g}, {high:g}] (tolerance {self._DIFFICULTY_BAND_TOLERANCE:g})"
-        )
-        self.warnings.append(f"{ref}: {message}")
-        row["_auto_apply"] = False
-        errors = list(row.get("validation_errors") or [])
-        errors.append(f"difficulty_band: {message}")
-        row["validation_errors"] = errors
 
 
 def _mode_mix_compliance(
@@ -2117,8 +2007,7 @@ _CONTRAST_PAIR_RULE = (
     "The manipulation must change the STRUCTURE of the correct answer - whether a "
     "precondition holds, whether a theorem applies, what shape the answer takes - never "
     "only its numbers. Different numbers is a clone and is rejected. "
-    "Both members must sit INDEPENDENTLY in the target's recommended_difficulty_band, "
-    "and close to each other within it. Not 'one hard, one easy': a trivial member "
+    "Both members must be close to each other in difficulty. Not 'one hard, one easy': a trivial member "
     "measures nothing and wastes the contrast. "
     "Give the two members DIFFERENT surface_family values where you honestly can, so the "
     "manipulation is not salient when they are served near each other. "
@@ -2191,18 +2080,15 @@ def _ladder_capabilities(target: "PracticeExpansionTarget") -> int:
     return len(capabilities)
 
 
-_BAND_LINES = (
-    "Calibrate each item's difficulty to its target's recommended_difficulty_band (~70-85% expected success - effortful but usually successful, the desirable-difficulty band), and set difficulty and difficulty_source='llm_estimate' accordingly. At most one item per target may be a harder transfer item above the band, and only when corrective feedback makes the challenge productive.",
-    "Estimate each item's expected_minutes: the minutes a learner at the target band needs to read the prompt and write the answer, not counting reading feedback (about 1 for a one-line recall, 3 for a short explanation or calculation, 8 or more for a multi-step derivation). It only sizes the daily plan; it is never evidence.",
-)
-_BAND_WAYPOINT_LINE = "Difficulty varies WITHIN the waypoint - use surface, content, and specificity to hit the difficulty band. NEVER change the waypoint (capability, response form, transfer, span, scaffolding) to change difficulty."
-
-
 def _ad_contract_lines() -> tuple[str, ...]:
+    """Adaptive difficulty's generation contract (§7.1) for every target, commissioned or not: an item is
+    written at its waypoint's features and its difficulty is measured from the answers. No target carries a
+    band and no item is asked for a difficulty label."""
+
     from learnloop.adaptive_difficulty.generation import CONTRACT_TEXT
 
     return (
-        CONTRACT_TEXT + " Set difficulty_source='llm_estimate'.",
+        CONTRACT_TEXT,
         "Estimate each item's expected_minutes: the minutes a learner studying this topic needs to read the prompt and write the answer, not counting reading feedback (about 1 for a one-line recall, 3 for a short explanation or calculation, 8 or more for a multi-step derivation). It only sizes the daily plan; it is never evidence.",
     )
 
@@ -2211,33 +2097,6 @@ def _ad_waypoint_line() -> str:
     from learnloop.adaptive_difficulty.generation import WAYPOINT_CLAUSE
 
     return WAYPOINT_CLAUSE
-
-
-def _contract(plan: Any) -> tuple[bool, bool]:
-    """Adaptive difficulty §7.1: ``(some target is written to the contract, some carries a band)``.
-    With the contract off no target is commissioned, and the prompt is today's exactly."""
-
-    targets = list(getattr(plan, "targets", ()) or ())
-    commissioned = [getattr(target, "ad_commission_id", None) is not None for target in targets]
-    return any(commissioned), (not targets) or not all(commissioned)
-
-
-def _difficulty_lines(plan: Any) -> tuple[str, ...]:
-    contract, banded = _contract(plan)
-    if not contract:
-        return _BAND_LINES
-    lines = _ad_contract_lines()
-    if banded:
-        lines = (lines[0], "For a target that carries a recommended_difficulty_band instead: " + _BAND_LINES[0],
-                 lines[1])
-    return lines
-
-
-def _waypoint_line(plan: Any) -> str:
-    contract, banded = _contract(plan)
-    if not contract:
-        return _BAND_WAYPOINT_LINE
-    return _ad_waypoint_line()
 
 
 def _practice_expansion_instructions(
@@ -2255,9 +2114,9 @@ def _practice_expansion_instructions(
         "Set review_route='auto_apply' on an item when every one of its source_ref_ids is a note or canonical_source reference supplied in context.source_refs and its audit is passed (or not_applicable_with_trace with a trace); use review_route='review_required' only for an item you could not fully check against the passages it cites, or that relies on something outside them, and say in its rationale what is unchecked.",
         "Avoid duplicating existing prompts in context; vary prompt surface and expected answer shape.",
         "Facet vocabulary: each target lists existing_evidence_facets, the facet ids already established for that Learning Object. When an item probes knowledge one of those facets names, reuse that exact facet id in evidence_facets/evidence_weights/criterion_facet_weights. Mint a new facet id only when the item probes knowledge no existing facet covers; never restate an existing facet under a new name.",
-        *_difficulty_lines(plan),
+        *_ad_contract_lines(),
         "Depth waypoint: each target names a depth waypoint (waypoint_slug, capability, target_task_features). Author every item AT that waypoint: set the item's `capability` to the target capability exactly, and set every dimension in `task_features` to the target's value (a deterministic gate rejects items that overshoot the waypoint). Keep retrieval_demand/transfer_distance/scaffold_level inside the target's float_proxy_bands.",
-        _waypoint_line(plan),
+        _ad_waypoint_line(),
         _CONSTRUCTED_RESPONSE_RULE,
         _BLUEPRINT_SPREAD_RULE,
         _CONJUNCTIVE_ITEM_RULE,
@@ -2319,10 +2178,10 @@ def _diagnostic_practice_instructions(
         "Each target's diagnostic_focus is the frozen reason those target_facets were selected; use its primary_target_facet and repair_rationales to frame the probe. Treat rationale text as intent/framing only - the target_facets remain authoritative and evidence_facets must still equal target_facets.",
         "When diagnostic_focus.tutor_question_context is present, those are the learner's own questions asked while working - direct evidence of what they were confused about. Aim the probe at the mechanism/equation/interpretation the questions expose rather than merely re-asking the missed rubric criterion, while still keeping evidence_facets equal to target_facets.",
         "When diagnostic_focus.target_facet_marginals is present, it is the belief state per target facet (facet_solid vs facet_absent vs misconception:*). Design the probe so a learner holding each hypothesis would produce visibly different answers - the item should discriminate between those hypotheses, not just detect generic failure.",
-        "Set difficulty within the recommended_difficulty_band: it lies on the learner's boundary (~50% expected success) so the probe is maximally diagnostic. Do not soften the probe toward an easy item, even on recall_failure - a boundary item that the learner can only sometimes answer is what discriminates the target facets.",
+        "Aim the probe at the learner's boundary (~50% expected success) so it is maximally diagnostic. Do not soften the probe toward an easy item, even on recall_failure - a boundary item that the learner can only sometimes answer is what discriminates the target facets.",
         "Use evidence_facets exactly equal to target_facets, evidence_weights normalized across target_facets, and repair_targets equal to target_facets.",
         "The grading_rubric must include at least one criterion per target facet and criterion_facet_weights must carry one entry per criterion naming its facet.",
-        "Set retrieval_demand high (0.75-0.95), transfer_distance low-to-moderate (0.05-0.35), scaffold_level no higher than 0.35, and difficulty_source='llm_estimate'.",
+        "Set retrieval_demand high (0.75-0.95), transfer_distance low-to-moderate (0.05-0.35), and scaffold_level no higher than 0.35.",
         "Use only the supplied context.source_refs for source refs. Each item.source_ref_ids should include its target need_id and, when relevant, the target learning_object_id or source_practice_item_id. Do not invent source refs.",
         "Use review_route='review_required'; generated diagnostic probes must be reviewed before writing vault content.",
         f"Targets: {[target.as_dict() for target in plan.targets]}",
@@ -2444,101 +2303,3 @@ def _diagnostic_source_refs(plan: DiagnosticPracticePlan) -> list[dict[str, str]
         add("existing_entity", target.learning_object_id)
         add("existing_entity", target.source_practice_item_id)
     return refs
-
-
-def _ability_estimate(facet_means: dict[str, float], mastery_mean: float | None) -> float:
-    """Best available ability estimate (probability scale) for difficulty targeting.
-
-    Prefers the mean of the target facets' recall means — the latent the probe is
-    about — and falls back to scalar LO mastery, then to an uninformative 0.5.
-    """
-
-    values = list(facet_means.values())
-    if values:
-        return sum(values) / len(values)
-    return mastery_mean if mastery_mean is not None else 0.5
-
-
-def ability_logit(ability: float | None) -> float:
-    return _logit(ability if ability is not None else 0.5)
-
-
-def _logit(probability: float) -> float:
-    p = min(max(probability, 1e-6), 1.0 - 1e-6)
-    return log(p / (1.0 - p))
-
-
-def _difficulty_for_success(
-    ability_logit: float,
-    target_success: float,
-    *,
-    discrimination: float,
-    difficulty_scale: float,
-) -> float:
-    """Authored difficulty in [0,1] whose IRT ``b`` yields ``target_success`` at ``ability_logit``.
-
-    Inverts the mastery channel's 2PL link (``learnloop.learner.mastery``):
-    ``p = sigmoid(a·(theta − b))`` with ``b = scale·(2·difficulty − 1)``, so a
-    higher target success maps to an easier (lower-difficulty) item.
-    """
-
-    b = ability_logit - _logit(target_success) / max(discrimination, 1e-6)
-    difficulty = b / (2.0 * difficulty_scale) + 0.5
-    return round(min(max(difficulty, 0.0), 1.0), 2)
-
-
-def success_band_difficulty(
-    ability_logit: float,
-    success_band: tuple[float, float],
-    *,
-    discrimination: float,
-    difficulty_scale: float,
-    difficulty_floor: float = 0.0,
-    min_band_width: float = 0.0,
-) -> tuple[float, float]:
-    """``(easier, harder)`` authored-difficulty band spanning a target success interval.
-
-    The *higher* success bound yields the *lower* (easier) difficulty edge, so the
-    band is returned low-to-high in difficulty.
-
-    ``difficulty_floor`` / ``min_band_width`` keep the band from collapsing onto
-    0.0 at a low ability estimate. Without them the band degenerates to
-    ``[0.0, 0.0]`` — "author the easiest item expressible" — whose outcome the
-    model already predicts, so it yields no information and cannot correct the
-    pessimistic estimate that produced it.
-    """
-
-    success_low, success_high = min(success_band), max(success_band)
-    low = _difficulty_for_success(
-        ability_logit, success_high, discrimination=discrimination, difficulty_scale=difficulty_scale
-    )
-    high = _difficulty_for_success(
-        ability_logit, success_low, discrimination=discrimination, difficulty_scale=difficulty_scale
-    )
-    low = max(low, difficulty_floor)
-    high = max(high, low + min_band_width)
-    return (round(min(low, 1.0), 2), round(min(high, 1.0), 2))
-
-
-def _guard_degenerate_band(
-    band: tuple[float, float], *, min_band_width: float
-) -> tuple[float, float]:
-    """Restore width to a band that clamped to ``[x, x]``; never re-centre it.
-
-    The probe band deliberately carries no ``difficulty_floor`` — it sits on the
-    learner's boundary, where outcome variance (and so diagnostic information)
-    is already maximal, and raising it would blunt the probe. The one shape
-    that must not survive is zero width at a clamp edge: ``[0.0, 0.0]`` under a
-    pessimistic ability estimate (or ``[1.0, 1.0]`` under an optimistic one)
-    names an item whose outcome the model already predicts, so it yields no
-    information and can never correct the estimate that produced it. Width is
-    restored away from the clamp edge only; the boundary-centred edge stays
-    where the estimate put it.
-    """
-
-    low, high = band
-    if high - low > 1e-9 or min_band_width <= 0.0:
-        return band
-    if high + min_band_width <= 1.0:
-        return (low, round(high + min_band_width, 2))
-    return (round(max(0.0, low - min_band_width), 2), high)

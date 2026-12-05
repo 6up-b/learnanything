@@ -74,7 +74,9 @@ def test_import_writes_verbatim_anchored_item_with_full_contract(tmp_path):
     }
     assert item.grading_rubric is not None and len(item.grading_rubric.criteria) == 2
     assert item.hints == ["Think factorization.", "Three factors."]
-    assert item.difficulty == 0.6 and item.difficulty_source == "llm_estimate"
+    # No difficulty label is asked for or written; the summary still names the field, empty.
+    assert item.difficulty is None and item.difficulty_source is None
+    assert summary["difficulty"] is None
     assert item.provenance.origin == "canonical_extract"
     locators = [ref.locator for ref in item.provenance.source_refs]
     assert locators == ["span:ext1/s1", "span:ext1/s2"]
@@ -325,3 +327,16 @@ def test_unresolvable_selection_raises(tmp_path):
             raw_selection={"nodes": [{"spanId": "s1", "quote": "text that is not in the block"}]},
         )
     assert client.calls == []
+
+
+def test_the_authored_contract_carries_no_difficulty_label():
+    """The model is not asked for a label, and one it sends anyway is refused by name."""
+
+    from pydantic import ValidationError
+
+    from learnloop.content.authoring.ai_contracts import EXERCISE_AUTHORING_PROMPT, ExerciseAuthoredItem
+
+    assert "difficulty" not in ExerciseAuthoredItem.model_json_schema()["properties"]
+    assert "`difficulty`" not in EXERCISE_AUTHORING_PROMPT
+    with pytest.raises(ValidationError, match="difficulty"):
+        _item(difficulty=0.6)
