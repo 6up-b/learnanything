@@ -22,6 +22,7 @@ source_paths:
   - "src/learnloop/attempts/grade_resolution.py"
   - "src/learnloop/attempts/grader_calibration.py"
   - "src/learnloop/attempts/outcome_schemas.py"
+  - "src/learnloop/ops/calibration.py"
   - "src/learnloop/substrate/canonical_projection.py"
 tags:
   - "learnloop/database/table"
@@ -100,6 +101,7 @@ Indexes and uniqueness:
 - `src/learnloop/attempts/grade_resolution.py`
 - `src/learnloop/attempts/grader_calibration.py`
 - `src/learnloop/attempts/outcome_schemas.py`
+- `src/learnloop/ops/calibration.py`
 - `src/learnloop/substrate/canonical_projection.py`
 
 > [!note] Static-reference boundary
@@ -107,6 +109,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/test_calibration_import_rebuild.py`
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_replay_writes_no_ledger.py`
 - `tests/teacher_te2_review_fixes_helpers.py`

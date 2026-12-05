@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/calibration.py](../../../../../../src/learnloop/cli/calibration.py) |
-| Source lines | 70 |
+| Source lines | 69 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `calibration_import_bundle(bundle_path: Annotated[Path, typer.Argument(help='Path to a calibration bundle YAML/JSON file.')], vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None, json_output: Annotated[bool, typer.Option('--json', help='Emit stable JSON.')]=False) -> None` ([source](../../../../../../src/learnloop/cli/calibration.py), line 10) — Import shipped grader-calibration priors so this vault does not relearn a known grader from scratch.
-- `calibration_bootstrap_sample(frame_id: Annotated[str | None, typer.Option('--frame-id', help='Reuse an existing sampling-frame id.')]=None, json_output: Annotated[bool, typer.Option('--json', help='Emit the JSON frame manifest.')]=False, vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None) -> None` ([source](../../../../../../src/learnloop/cli/calibration.py), line 39) — Draw a stratified retrospective calibration sample over attempt history (§4.7).
+- `calibration_bootstrap_sample(frame_id: Annotated[str | None, typer.Option('--frame-id', help='Reuse an existing sampling-frame id.')]=None, json_output: Annotated[bool, typer.Option('--json', help='Emit the JSON frame manifest.')]=False, vault: Annotated[Path | None, typer.Option('--vault', help='Vault root.')]=None) -> None` ([source](../../../../../../src/learnloop/cli/calibration.py), line 38) — Draw a stratified retrospective calibration sample over attempt history (§4.7).
 
 ## Internal implementation anchors
 
@@ -75,8 +75,8 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]] — imports `build_bootstrap_frame`; calls `build_bootstrap_frame`
-- [[Reference/Modules/learnloop/attempts/grader_calibration|learnloop.attempts.grader_calibration]] — imports `import_calibration_bundle`; calls `import_calibration_bundle`
 - [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]] — imports `module`
+- [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]] — imports `import_calibration_bundle`; calls `import_calibration_bundle`
 - [[Reference/Modules/learnloop/vault/yaml_io|learnloop.vault.yaml_io]] — imports `read_yaml`; calls `read_yaml`
 
 ### Platform and third-party dependencies
