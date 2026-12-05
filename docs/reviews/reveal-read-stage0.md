@@ -166,5 +166,11 @@ or its LO (a stamp is written by `utc_now_iso`, so none is unreadable).
 
 ## Gate
 
-See the report of this step (test counts there). Identity pins, structure ratchets, the protection surface matrix
-and the goldens did not move.
+See the report of this step (test counts there). Identity pins, the protection surface matrix and the goldens did
+not move; the structure ratchet's `scheduler.py` line count went down (4472 to 4468) and was lowered by hand.
+
+One test entry changed: `tests/test_ro1_availability_reads.py` listed `lesson_weight.qualifying_outcomes` on
+`OCCURRENCE_TIME_READS` only because its SQL text held `r.created_at < a.created_at`, the bound on the reveal
+subquery (a reveal row's stamp against the attempt's, not a cutoff on attempts). That subquery now comes from
+`shown_before_sql`, so the scan no longer finds a cutoff there and the test's own stale-entry check failed; the
+entry is removed. The scan still flags any cutoff on `practice_attempts` the function adds later.

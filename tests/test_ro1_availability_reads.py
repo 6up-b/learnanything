@@ -251,8 +251,6 @@ OCCURRENCE_TIME_READS: dict[tuple[str, str], str] = {
     ("learnloop/hints/report.py", "_other_assistance"): "report: the hints report",
     ("learnloop/learner/lesson_weight.py", "recorded_trajectory"):
         "outcome: the lesson check's recorded mastery updates, in the order they were applied",
-    ("learnloop/learner/lesson_weight.py", "qualifying_outcomes"):
-        "outcome: the cold attempts that resolve a lesson check",
     ("learnloop/placement/decisions.py", "bind_quick_check_answers"):
         "write path: binds a placement quick check's answers inside its own session window",
     ("learnloop/placement/state.py", "evaluate_independence"):
