@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py) |
-| Source lines | 281 |
+| Source lines | 284 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -59,25 +59,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class BrowserUnavailable(RuntimeError)` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 39) — No browser the layout check may run; the message says how to get one.
 - `browsers_path() -> Path` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 43)
 - `install_hint(path: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 50)
-- `async browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 104) — An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``), closed on exit.
-- `check_browser(workdir: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 116) — Start and stop the browser once, before any sandbox starts; its version, or ``BrowserUnavailable``.
-- `async settle(page: Any, budget_seconds: float) -> bool` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 126) — Wait until the page's fonts are loaded, its finite animations have finished and two frames have been drawn; False when the budget ran out first.
-- `async measure_page(page: Any, probe: str, probe_args: Mapping[str, Any], quiet: Callable[[], Awaitable[bool]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 133) — The page's own facts and each cell's measurement, each cell scrolled into view and ``quiet`` awaited before it is measured (marimo renders a cell only once it is near the screen).
-- `browser_frames(*, workdir: Path, viewport: Mapping[str, int], probe: str, probe_args: Mapping[str, Any], passes: Collection[int]) -> FrameOpener` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 228) — An opener for :func:`learnloop.cli.notebook_headless.run_headless`: each session gets a fresh browser on one profile under ``workdir`` (so the second session's page loads marimo's assets from the cache), its states measured with ``probe`` (called with ``probe_args`` and an ``op`…
+- `async browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 107) — An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``), closed on exit.
+- `check_browser(workdir: Path) -> str` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 119) — Start and stop the browser once, before any sandbox starts; its version, or ``BrowserUnavailable``.
+- `async settle(page: Any, budget_seconds: float) -> bool` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 129) — Wait until the page's fonts are loaded, its finite animations have finished and two frames have been drawn; False when the budget ran out first.
+- `async measure_page(page: Any, probe: str, probe_args: Mapping[str, Any], quiet: Callable[[], Awaitable[bool]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 136) — The page's own facts and each cell's measurement, each cell scrolled into view and ``quiet`` awaited before it is measured (marimo renders a cell only once it is near the screen).
+- `browser_frames(*, workdir: Path, viewport: Mapping[str, int], probe: str, probe_args: Mapping[str, Any], passes: Collection[int]) -> FrameOpener` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 231) — An opener for :func:`learnloop.cli.notebook_headless.run_headless`: each session gets a fresh browser on one profile under ``workdir`` (so the second session's page loads marimo's assets from the cache), its states measured with ``probe`` (called with ``probe_args`` and an ``op`…
 
 ### Module constants
 
 - `BROWSERS_ENV` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 34)
 - `_CLOSED` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 35)
 - `_ORIGIN` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 36)
-- `_SETTLE_JS` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 215)
+- `_SETTLE_JS` ([src/learnloop/cli/notebook_browser.py](../../../../../../src/learnloop/cli/notebook_browser.py), line 218)
 
 ## Internal implementation anchors
 
-- `async _playwright(path: Path) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 56)
-- `_browser_env(workdir: Path) -> dict[str, str]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 77)
-- `async _launch(playwright: Any, path: Path, workdir: Path, viewport: Mapping[str, int]) -> Any` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 87)
-- `class _PageFrame` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 150)
+- `async _playwright(path: Path, workdir: Path) -> AsyncIterator[Any]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 56)
+- `_browser_env(workdir: Path) -> dict[str, str]` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 80)
+- `async _launch(playwright: Any, path: Path, workdir: Path, viewport: Mapping[str, int]) -> Any` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 90)
+- `class _PageFrame` ([source](../../../../../../src/learnloop/cli/notebook_browser.py), line 153)
 
 ## Who imports or calls it
 
@@ -117,6 +117,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_cli_refuses_a_layout_run_without_a_browser_and_says_how_to_install_it`
 - [tests/test_notebook_layout_browser.py](../../../../../../tests/test_notebook_layout_browser.py) — direct import
   - `test_a_missing_browser_says_how_to_install_it`
+  - `test_the_driver_leaves_nothing_in_the_callers_temporary_directory`
 - [tests/test_notebook_layout_sandbox.py](../../../../../../tests/test_notebook_layout_sandbox.py) — direct import
 
 ## Modification guidance
