@@ -60,6 +60,21 @@ def test_the_browser_runs_isolated_under_its_own_directory(browser_workdir):
     assert (browser_workdir / 'home' / 'tmp').is_dir() and (browser_workdir / 'profile').is_dir()
 
 
+
+def test_the_driver_leaves_nothing_in_the_callers_temporary_directory(tmp_path):
+    import tempfile
+    from pathlib import Path
+
+    from learnloop.cli.notebook_browser import check_browser
+
+    def leftovers():
+        return set(Path(tempfile.gettempdir()).glob('playwright-artifacts-*'))
+
+    before = leftovers()
+    check_browser(tmp_path / 'work')
+    assert leftovers() == before
+
+
 def test_a_missing_browser_says_how_to_install_it(tmp_path, monkeypatch):
     from learnloop.cli.notebook_browser import BROWSERS_ENV, BrowserUnavailable, check_browser
 

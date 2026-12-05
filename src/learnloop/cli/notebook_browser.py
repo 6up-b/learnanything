@@ -53,21 +53,24 @@ def install_hint(path: Path) -> str:
 
 
 @asynccontextmanager
-async def _playwright(path: Path) -> AsyncIterator[Any]:
+async def _playwright(path: Path, workdir: Path) -> AsyncIterator[Any]:
     try:
         from playwright.async_api import async_playwright
     except ImportError as exc:
         raise BrowserUnavailable("The layout check needs the notebook extra: uv sync --extra notebook.") from exc
-    # Playwright's driver reads where its browsers are from its environment when it starts, and only then.
-    previous = os.environ.get(BROWSERS_ENV)
-    os.environ[BROWSERS_ENV] = str(path)
+    # Playwright's driver reads where its browsers are, and where its own temporary files go (it leaves an
+    # artifacts directory behind there), from its environment when it starts, and only then.
+    driver_env = {BROWSERS_ENV: str(path), "TMPDIR": str(_browser_env(workdir)["TMPDIR"])}
+    previous = {name: os.environ.get(name) for name in driver_env}
+    os.environ.update(driver_env)
     try:
         playwright = await async_playwright().start()
     finally:
-        if previous is None:
-            os.environ.pop(BROWSERS_ENV, None)
-        else:
-            os.environ[BROWSERS_ENV] = previous
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
     try:
         yield playwright
     finally:
@@ -105,7 +108,7 @@ async def browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIt
     """An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``), closed on exit."""
 
     path = browsers_path()
-    async with _playwright(path) as playwright:
+    async with _playwright(path, workdir) as playwright:
         context = await _launch(playwright, path, workdir, viewport)
         try:
             yield context
