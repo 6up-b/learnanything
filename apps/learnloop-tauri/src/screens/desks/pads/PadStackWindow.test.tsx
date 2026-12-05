@@ -8,7 +8,7 @@ import { FixtureDeskServer } from "../../../fixtures/desks/workspace";
 import { isTypingTarget, type Timers } from "../keys/router";
 import { DIRECT_HUB, WindowScope, type WindowState } from "../lifecycle";
 import { Poller } from "../../../api/poller";
-import { DeskStore } from "../store";
+import { DeskStore, type DeskStoreTransport } from "../store";
 import { objectAt } from "../menu/model";
 import { PadsHostContext, PendingFigures, type PadsApi, type PadsHost, type PadStackHandle } from "./host";
 import { PadStackWindow } from "./PadStackWindow";
@@ -81,7 +81,9 @@ const toastsOf = (host: PadsHost) => TOASTS.get(host) ?? [];
 /** The mounted stack's handle (the desks reach a stack through it). */
 let stackHandleOf: () => PadStackHandle | null = () => null;
 
-function mount(options: { state?: WindowState; server?: FixtureDeskServer; padIds?: string[]; practiceSessionId?: string | null; view?: Record<string, unknown> } = {}) {
+function mount(options: { state?: WindowState; server?: FixtureDeskServer; padIds?: string[]; practiceSessionId?: string | null; view?: Record<string, unknown>;
+  /** Stand-ins for the transport's calls (a reply held back, a read that fails). */
+  transport?: Partial<DeskStoreTransport> } = {}) {
   const server = options.server ?? new FixtureDeskServer();
   const timers = new ManualTimers();
   const store = new DeskStore("me", {
@@ -89,6 +91,7 @@ function mount(options: { state?: WindowState; server?: FixtureDeskServer; padId
     apply: async (input) => server.apply(input),
     applyPad: async (input) => server.applyPad(input),
     padGet: async ({ padId }) => server.padGet(padId),
+    ...options.transport,
   }, timers);
   const api = fakeApi();
   const views: Array<Record<string, unknown>> = [];
@@ -138,7 +141,7 @@ function mount(options: { state?: WindowState; server?: FixtureDeskServer; padId
       </PadsHostContext.Provider>
     </WindowScope>
   );
-  const view = render(ui(options.state ?? "active"));
+  let view = render(ui(options.state ?? "active"));
   const flush = async () => {
     for (let i = 0; i < 4; i += 1) {
       timers.fire();
@@ -148,7 +151,12 @@ function mount(options: { state?: WindowState; server?: FixtureDeskServer; padId
     }
   };
   TOASTS.set(host, toasts);
-  return { server, store, api, host, views, toasts, view, flush, rerender: (state: WindowState) => view.rerender(ui(state)) };
+  // The window closed and brought back (Undo Close), or the desks left and shown again: the same store, a new editor.
+  const reopen = () => {
+    view.unmount();
+    view = render(ui("active"));
+  };
+  return { server, store, api, host, views, toasts, view, flush, reopen, rerender: (state: WindowState) => view.rerender(ui(state)) };
 }
 
 const sentOps = (server: FixtureDeskServer): PadOpDto[] => server.padBatches.flatMap((batch) => batch.ops as PadOpDto[]);
@@ -816,5 +824,147 @@ describe("one table cell written in two windows", () => {
     expect(mine(server).map((op) => (op as { expectedBodyMd?: string }).expectedBodyMd)).toEqual(["seen", "A's words"]);
     await waitFor(() => expect(screen.queryByText(SENTENCE)).toBeNull());
     expect(youBox.value).toBe("B's words, and A's point");
+  });
+
+  const youBoxNow = () => screen.findByLabelText("Your synthesis for Factorization") as Promise<HTMLTextAreaElement>;
+  const theirsShown = () => screen.getByLabelText("The other window's words").textContent;
+
+  it("the edit's base is the cell as it was focused, even when a read lands before the first keystroke", async () => {
+    const server = new FixtureDeskServer();
+    seed(server, "seen");
+    const { flush, store } = mount({ server, padIds: ["fx_pad_running"] });
+    await flush();
+    const youBox = await youBoxNow();
+
+    fireEvent.focus(youBox);
+    otherWindowWrites(server, "A's words", "seen");
+    await act(async () => {
+      await store.refreshPad("fx_pad_running");
+    });
+    fireEvent.change(youBox, { target: { value: "B's words" } });
+    fireEvent.blur(youBox);
+    await flush();
+
+    // The write names "seen" (what B looked at), so A's words are refused over, not overwritten.
+    await waitFor(() => expect(screen.getByText(SENTENCE)).toBeTruthy());
+    expect(storedCell(server)).toBe("A's words");
+    expect(youBox.value).toBe("B's words");
+  });
+
+  it("one save at a time: refocusing, typing and leaving while a save is unanswered commits nothing more", async () => {
+    const server = new FixtureDeskServer();
+    seed(server, "seen");
+    let release: () => void = () => undefined;
+    let sent = 0;
+    const { flush, store } = mount({ server, padIds: ["fx_pad_running"], transport: {
+      applyPad: async (input) => {
+        if (input.ops.some((op) => op.op === "set_table_cell")) {
+          sent += 1;
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+        }
+        return server.applyPad(input);
+      },
+    } });
+    await flush();
+    const commits = vi.spyOn(store, "commitPad");
+    const cellWrites = () => commits.mock.calls.filter(([, ops]) => ops.some((op) => op.op === "set_table_cell"));
+    const youBox = await youBoxNow();
+
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "first" } });
+    fireEvent.blur(youBox);
+    await waitFor(() => expect(sent).toBe(1));
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "second" } });
+    fireEvent.blur(youBox);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(cellWrites()).toHaveLength(1);
+    expect(sent).toBe(1);
+    expect(screen.queryByText(SENTENCE)).toBeNull();
+    await act(async () => {
+      release();
+    });
+    await flush();
+    await waitFor(() => expect(storedCell(server)).toBe("first"));
+    expect(mine(server)).toHaveLength(1);
+    expect(cellWrites()).toHaveLength(1);
+    // The words typed while it was out are a new edit on top of what was stored, kept for the next save.
+    expect(youBox.value).toBe("second");
+    expect(screen.queryByText(SENTENCE)).toBeNull();
+  });
+
+  it("refused words outlive the window: closed and brought back, the words and the notice are there until a save lands", async () => {
+    const server = new FixtureDeskServer();
+    seed(server, "seen");
+    const { flush, reopen } = mount({ server, padIds: ["fx_pad_running"] });
+    await flush();
+    const youBox = await youBoxNow();
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "B's words" } });
+    otherWindowWrites(server, "A's words", "seen");
+    fireEvent.blur(youBox);
+    await flush();
+    await waitFor(() => expect(screen.getByText(SENTENCE)).toBeTruthy());
+
+    reopen();
+    await flush();
+    const reopened = await youBoxNow();
+    expect(reopened.value).toBe("B's words");
+    expect(screen.getByText(SENTENCE)).toBeTruthy();
+    expect(theirsShown()).toBe("A's words");
+    expect(storedCell(server)).toBe("A's words");
+
+    fireEvent.focus(reopened);
+    fireEvent.change(reopened, { target: { value: "B's words, and A's point" } });
+    fireEvent.blur(reopened);
+    await flush();
+    await waitFor(() => expect(storedCell(server)).toBe("B's words, and A's point"));
+    await waitFor(() => expect(screen.queryByText(SENTENCE)).toBeNull());
+
+    // Stored: nothing is held any more, and the window shows the cell as stored.
+    reopen();
+    await flush();
+    expect((await youBoxNow()).value).toBe("B's words, and A's point");
+    expect(screen.queryByText(SENTENCE)).toBeNull();
+  });
+
+  it("a refused save whose read-back fails stays refused: the words are kept, never reported saved, and a later read does not replace them", async () => {
+    const server = new FixtureDeskServer();
+    seed(server, "seen");
+    let reads = true;
+    const { flush, store } = mount({ server, padIds: ["fx_pad_running"], transport: {
+      state: async () => {
+        if (!reads) throw new Error("the sidecar is restarting");
+        return server.state();
+      },
+    } });
+    await flush();
+    const youBox = await youBoxNow();
+    fireEvent.focus(youBox);
+    fireEvent.change(youBox, { target: { value: "B's words" } });
+    // This client's copy still says "seen", so the write is sent, and the server refuses it.
+    otherWindowWrites(server, "A's words", "seen");
+    reads = false;
+    fireEvent.blur(youBox);
+    await flush();
+
+    await waitFor(() => expect(screen.getByText(SENTENCE)).toBeTruthy());
+    expect(mine(server)).toHaveLength(1);
+    expect(storedCell(server)).toBe("A's words");
+    expect(youBox.value).toBe("B's words");
+    // The other window's words come from the refusal itself: no read succeeded.
+    expect(theirsShown()).toBe("A's words");
+
+    reads = true;
+    await act(async () => {
+      await store.refreshPad("fx_pad_running");
+    });
+    expect(youBox.value).toBe("B's words");
+    expect(screen.getByText(SENTENCE)).toBeTruthy();
   });
 });

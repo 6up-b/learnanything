@@ -1,6 +1,7 @@
 // Living compare_table pad block (WB3 WC1, spec §4.1): gutter `⇄`, source columns with verbatim `§` quote,
 // 1-line summary, per-cell `↻` refresh, cold-check veil, editable `› you` synthesis column, and `+ book` / `+ point`.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CellDraft } from "../store";
 
 export interface CompareTableColumn {
   col_id: string;
@@ -59,6 +60,9 @@ export interface CompareTableBlockProps {
   /** `expectedBodyMd`: the cell's words when the edit began (another window may have written it since). The learner's
    *  words stay in the editor until the outcome says they were stored. */
   onEditYouCell?: (rowId: string, colId: string, bodyMd: string, expectedBodyMd: string) => Promise<CellSaveOutcome> | void;
+  /** Where unresolved cell edits outlive this editor (the desk store): read once as it mounts, written as they change.
+   *  Closing the window or leaving the desks unmounts the editor, and the words exist nowhere else. */
+  held?: { drafts: Record<string, CellDraft>; hold: (drafts: Record<string, CellDraft>) => void };
   onAddSource?: (title: string) => void;
   onAddRow?: (prompt: string) => void;
   onRefreshCell?: (rowId: string, colId: string) => void;
@@ -71,6 +75,7 @@ export function CompareTableBlock({
   editable = true,
   veiled = false,
   onEditYouCell,
+  held,
   onAddSource,
   onAddRow,
   onRefreshCell,
@@ -78,9 +83,19 @@ export function CompareTableBlock({
 }: CompareTableBlockProps) {
   const columns = Array.isArray(payload?.columns) ? payload.columns : [];
   const rows = Array.isArray(payload?.rows) ? payload.rows : [];
-  const [edits, setEdits] = useState<Record<string, CellEdit>>({});
+  const [edits, setEdits] = useState<Record<string, CellEdit>>(() => ({ ...(held?.drafts ?? {}) }));
   const editsRef = useRef(edits);
   editsRef.current = edits;
+  const heldRef = useRef(held);
+  heldRef.current = held;
+  useEffect(() => {
+    // Only words not stored: an edit merely focused (its draft its base) is nothing to keep.
+    const unresolved: Record<string, CellDraft> = {};
+    for (const [key, { draft, base, theirs }] of Object.entries(edits)) {
+      if (draft !== base || theirs !== undefined) unresolved[key] = theirs === undefined ? { draft, base } : { draft, base, theirs };
+    }
+    heldRef.current?.hold(unresolved);
+  }, [edits]);
   const [addingPoint, setAddingPoint] = useState(false);
   const [pointDraft, setPointDraft] = useState("");
   const [addingBook, setAddingBook] = useState(false);

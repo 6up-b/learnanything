@@ -407,7 +407,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   /** One `› you` cell of a comparison table, alone: this copy of the table may be a check's veiled view, and sending
    *  it whole would store the veil over the book's quotes. `expectedBodyMd` is the cell as the edit began: another
    *  window's words written since are never overwritten (the server refuses the write and stores nothing), and the
-   *  outcome hands the editor those words, read from the pad as the store holds it once the server has answered. */
+   *  outcome is this write's own answer: a refusal hands the editor the words it carries (refused here before sending,
+   *  the client's copy holds them). "saved" only on that answer: the outbox draining, or the copy matching, says
+   *  nothing about this write (a refused one leaves the outbox too, and a failed read after it leaves its words). */
   const writeCell = useCallback(async (padId: string, blockId: string, rowId: string, colId: string, bodyMd: string,
     expectedBodyMd: string): Promise<CellSaveOutcome> => {
     const stored = (): string => {
@@ -416,15 +418,19 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       return String(rows.find((row) => row.row_id === rowId)?.cells?.[colId]?.body_md ?? "");
     };
     if (pausedRef.current) return { status: "unsaved" };
-    const refused = store.commitPad(padId, [{ op: "set_table_cell", blockId, rowId, colId, bodyMd, expectedBodyMd, versionId: host.mintId("ver") }]);
+    const versionId = host.mintId("ver");
+    const refused = store.commitPad(padId, [{ op: "set_table_cell", blockId, rowId, colId, bodyMd, expectedBodyMd, versionId }]);
     if (refused?.code === "conflict") return { status: "conflict", current: stored() };
     if (refused) {
       host.toast(`couldn't change the pad · ${refused.message}`);
       return { status: "unsaved" };
     }
-    if ((await store.settled()) === "unsaved") return { status: "unsaved" };
-    const now = stored();
-    return now === bodyMd ? { status: "saved" } : { status: "conflict", current: now };
+    await store.settled();
+    const receipt = store.takeCellReceipt(versionId);
+    if (receipt?.status === "ok") return { status: "saved" };
+    // The sidecar's reply is camel-cased (`bodyMd`); the desks' fixture server answers as the pad model raises it.
+    if (receipt?.status === "conflict") return { status: "conflict", current: String(receipt.current.bodyMd ?? receipt.current.body_md ?? "") };
+    return { status: "unsaved" };
   }, [host, store]);
 
   const insertAfter = useCallback((padId: string, after: string | null, block: { kind: PadBlockDto["kind"]; provenance: PadBlockDto["provenance"]; bodyMd?: string; payload?: Record<string, unknown> }, edit = false): string | null => {
@@ -848,6 +854,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             payload={ctPayload}
             editable={!paused}
             onEditYouCell={(rowId, colId, bodyMd, expectedBodyMd) => writeCell(padId, block.blockId, rowId, colId, bodyMd, expectedBodyMd)}
+            held={{ drafts: store.heldCellDrafts(padId, block.blockId), hold: (drafts) => store.holdCellDrafts(padId, block.blockId, drafts) }}
             onOpenPassage={(extId, spanId, srcId) => host.openPassage(extId, spanId, undefined, srcId ?? null)}
           />
         );
