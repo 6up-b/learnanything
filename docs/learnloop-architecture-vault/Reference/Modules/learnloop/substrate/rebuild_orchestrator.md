@@ -317,6 +317,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`
   - `test_the_bounded_replay_corrects_the_copy_in_one_rebuild_and_then_changes_nothing`
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_the_serves_reading_of_its_own_draft_is_never_replayed`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
   - `test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_it`
   - `test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_applied`

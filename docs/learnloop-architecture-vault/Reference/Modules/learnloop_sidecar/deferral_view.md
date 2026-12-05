@@ -50,25 +50,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py) |
-| Source lines | 132 |
+| Source lines | 117 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `frozen_self_grade(disclosure: Mapping[str, Any] | None, practice_item_id: str, submission_id: str | None=None) -> tuple[str | None, str | None]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 26) — The retry key and trace a plain self-grade frozen for this item would submit: the identity its own disclosure rows carry, which submit exempts (``serve_eligibility.attributable_disclosure_ids``).
-- `deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime, submission_id: str | None=None, learner_answer_md: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 42) — The measurement with a deadline ``practice_item_id`` is at ``now``, read from the vault's state, or None.
-- `deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None=None, disclosure: Mapping[str, Any] | None=None, submission_id: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 93) — Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate over the vault's state.
-- `deferral_view(vault: Any, repository: Any, practice_item_id: str, *, disclosure: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 120) — What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``), ``lets_go`` (the deferral passes the question: the plan skips…
+- `deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime, submission_id: str | None=None, learner_answer_md: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 27) — The measurement with a deadline ``practice_item_id`` is at ``now``, read from the vault's state, or None.
+- `deferral_refusal_now(vault: Any, repository: Any, practice_item_id: str, *, now: datetime | None=None, disclosure: Mapping[str, Any] | None=None, submission_id: str | None=None) -> str | None` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 78) — Why the item cannot be put off now (a key of ``deferrals.NOT_DEFERRABLE``), or None: the server's one predicate over the vault's state.
+- `deferral_view(vault: Any, repository: Any, practice_item_id: str, *, disclosure: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/deferral_view.py), line 105) — What "Not right now" does for this item now, for a surface to offer it by: ``offered`` (the server's own refusal predicate), ``refusal`` (its key; ``deferrals.NOT_DEFERRABLE`` holds its sentence, shown as ``reason``), ``lets_go`` (the deferral passes the question: the plan skips…
 
 ### Module constants
 
-- `COLD_FOLLOWUP` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 19)
-- `CHECK_ONCE` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 20)
-- `RANDOMIZED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 21)
-- `EXAM_ITEM` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 22)
-- `DELAYED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 23)
+- `COLD_FOLLOWUP` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 20)
+- `CHECK_ONCE` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 21)
+- `RANDOMIZED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 22)
+- `EXAM_ITEM` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 23)
+- `DELAYED_CHECK` ([src/learnloop_sidecar/deferral_view.py](../../../../../src/learnloop_sidecar/deferral_view.py), line 24)
 
 ## Internal implementation anchors
 
@@ -87,7 +86,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
-- [[Reference/Modules/learnloop/attempts/trace_evidence|learnloop.attempts.trace_evidence]] — imports `compose_learner_trace`; calls `compose_learner_trace`
+- [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `frozen_self_grade`; calls `frozen_self_grade`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `FrozenClock`, `SystemClock`; calls `FrozenClock`, `SystemClock`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `HELD_CHECK`, `held_item`, `held_out_items`, `held_out_selection_active`; calls `held_item`, `held_out_items`, `held_out_selection_active`
 - [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `NOT_DEFERRABLE`, `deferral_refusal`; calls `deferral_refusal`

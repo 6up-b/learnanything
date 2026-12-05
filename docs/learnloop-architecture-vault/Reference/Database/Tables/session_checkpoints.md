@@ -20,10 +20,10 @@ source_paths:
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/practice_state.py"
   - "src/learnloop/intent/inline_administration.py"
+  - "src/learnloop/attempts/reveal_ledger.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/content/authoring/item_authoring.py"
   - "src/learnloop/daily_plan/reentry.py"
-  - "src/learnloop/db/stores/session_ownership.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -101,6 +101,7 @@ Indexes and uniqueness:
 
 ### Upstream callers of the repository access surface
 
+- `src/learnloop/attempts/reveal_ledger.py`
 - `src/learnloop/cli/app.py`
 - `src/learnloop/content/authoring/item_authoring.py`
 - `src/learnloop/daily_plan/reentry.py`
@@ -120,7 +121,6 @@ Indexes and uniqueness:
 - `src/learnloop_sidecar/handlers/teach_back.py`
 - `src/learnloop_sidecar/handlers/tutor_qa.py`
 - `src/learnloop_sidecar/handlers/workbench.py`
-- `src/learnloop_sidecar/phone_reader.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/put_off.py](../../../../../../src/learnloop/daily_plan/put_off.py) |
-| Source lines | 49 |
+| Source lines | 57 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `deferrals(env: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 19) — The items put off with "Not right now" and still in their backoff, with when (none below the tag), less any that is a cold check due now: that one is a measurement taken cold now, which the deferral would refuse, so the plan keeps it.
-- `reason(item: Any, deferred: Mapping[str, str]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 39) — :data:`PUT_OFF` for a planned item the learner put off, else None.
+- `reason(item: Any, deferred: Mapping[str, str]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/put_off.py), line 47) — :data:`PUT_OFF` for a planned item the learner put off, else None.
 
 ### Module constants
 
@@ -85,6 +85,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `not_right_now_on`; calls `not_right_now_on`
+- [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `session_frozen_self_grade`; calls `session_frozen_self_grade`
 - [[Reference/Modules/learnloop/daily_plan/records|learnloop.daily_plan.records]] — imports `ORIGIN_LEARNER_PICK`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `learner_deferrals`; calls `learner_deferrals`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `cold_check_due_now`; calls `cold_check_due_now`
@@ -107,20 +108,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/ad1_codex_rereview_fixes_helpers.py](../../../../../../tests/ad1_codex_rereview_fixes_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/ad3_subject_view_helpers.py](../../../../../../tests/ad3_subject_view_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/ad_guard_helpers.py](../../../../../../tests/ad_guard_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/curriculum_c1_fix_round2_helpers.py](../../../../../../tests/curriculum_c1_fix_round2_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/curriculum_c1_fix_round3_helpers.py](../../../../../../tests/curriculum_c1_fix_round3_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/curriculum_c1_plan_follows_path_helpers.py](../../../../../../tests/curriculum_c1_plan_follows_path_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/daily_plan_build_helpers.py](../../../../../../tests/daily_plan_build_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/daily_plan_fakes.py](../../../../../../tests/daily_plan_fakes.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/data_capture_a2_measurement_helpers.py](../../../../../../tests/data_capture_a2_measurement_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/epp_repeat_helpers.py](../../../../../../tests/epp_repeat_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
-- [tests/epp_snapshot_helpers.py](../../../../../../tests/epp_snapshot_helpers.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]]
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_put_off_question_whose_check_falls_due_is_kept_by_the_plan_after_its_drafts_own_key_display`
 
 ## Modification guidance
 
