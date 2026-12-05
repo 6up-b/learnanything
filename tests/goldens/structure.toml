@@ -24,8 +24,8 @@ first_level_packages = 52
 # runtime shares it without importing figure or authoring code (standard library only).
 first_level_root_modules = 37
 first_level_root_modules_not_upgrade = 37
-functions_over_200_lines = 70
-comment_lines_naming_a_stage_artifact = 2351
+functions_over_200_lines = 69
+comment_lines_naming_a_stage_artifact = 2350
 test_files_named_for_a_stage = 184
 # 466: the handwriting reader's tests patch the GLM-OCR client's private opener and probe cache
 # (ingest.extractors.glm_ocr._open, _PROBES) so no test reaches a network or a local OCR server.
