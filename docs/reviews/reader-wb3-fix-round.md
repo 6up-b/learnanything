@@ -464,3 +464,44 @@ conflicts in `algorithm_versions.py`, `ops/upgrades.py`, `serving_exclusions.py`
 several tests, and needs this branch's tag renumbered (the constant, its record's name, the nine pins, the goldens
 and the chain-position pins), a step of its own. The harness ran with the real
 `HOME` (Playwright's browsers live there); it reads no LearnLoop config.
+
+## 13. Merge with origin/main and the tag renumbered (2026-12-04)
+
+origin/main (`0470fe6aa7`) merged in (`1c320a3015`). TE6 (delayed checks held as exam items) keeps mvp-0.80 and
+migration 279 untouched in meaning; "Not right now" becomes its successor, **mvp-0.81** (no migration).
+
+**Conflicts and their resolution.** `algorithm_versions.py`: both constants, TE6's first in the chain, this
+branch's at mvp-0.81. `ops/upgrades.py`: both rows, each `idempotent_projection` (a vault at mvp-0.80 upgrades to
+mvp-0.81 with no rebuild). `serving_exclusions.py`: both fields (`learner_deferred_item_ids`,
+`lesson_delayed_due_ids`) and both readers kept; the routine gate takes TE6's `own_check` signature with the
+deferral gate after the generated-probe gates. `docs/reviews/algorithm-mvp-0.80.md`: main's kept as is; this
+branch's record is now `algorithm-mvp-0.81.md`. The ledger: this branch's WB3 rows and main's TE6 sections both kept.
+Tests: the chain-position pins took this branch's symbolic latest, `tests/test_upgrades.py` both rows. Generated
+vault notes took main's and were regenerated.
+
+**The renumbering** (`c3455bbe45`). The chain-position pins of 35 test files moved one place further (a scripted
+exact-pattern change over negative indices, slices and literal chain tails; one tuple by hand). The below-the-tag
+deferral cases also run at mvp-0.80, and the upgrade-with-a-stored-deferral case starts there. Identity pins: the
+same nine as at the tag's introduction move, only by the default tag a new vault carries (with the latest tag's
+string set back to mvp-0.80 all 370 hold); regenerated with `--write`. The effective defaults, the stored-misses
+golden, the diagnosis journey golden and the CLI surface's `upgrade --to` default show the new tag (the CLI
+snapshot's one line by hand: `--write` also added main's compatible `notebook check --scope run`, left out).
+
+**The held class** (`121af5fa77`, ledger WB3M-1). TE6 made a published, unanswered delayed check a held item
+(`exam_material.held_items`). At the tag the deferral already refused it, but as a generated probe, with the
+diagnosis probe's sentence, and `deadline_check` asked the exam pool's reservations rather than the class.
+`deadline_check` now asks the held class first (an exam reservation or a held delayed check), then held-out
+material; a held delayed check is refused as a check, with the check's sentence. Fail-first: the new test failed
+with refusal `probe` for a published and an opened check. Both censuses (assessment hold, evidence cutoff) pass with
+no new rows: `deferral_view` reads no key, rubric or prompt and cuts no evidence by time.
+
+**Structure.** The merge summed main's TE6 serve (+6) and the follow-up hold (+1) in `scheduling/scheduler.py`,
+one over its ratchet; the intent gate's follow-up filter is now two lines (`53e9202eb0`), the golden down to 4472.
+
+**Checks.** `scripts/affected_tests.py --base origin/main` (1,538 files) with the upgrade, identity, structure,
+census, architecture, layout, defaults, CLI and retired-config tests: 1,540 files in 16 chunks of 100 at `-n 4 -m
+"not arc_close"` behind the suite lock, **32,807 passed, 112 skipped, 7 xfailed, 0 failed**. `ruff check` clean;
+`lint-imports --no-cache` 55 kept; `check_gate_partition.py` 36,340 = 36,274 + 66; the four vault validators pass
+(desktop 470/470); desktop `npm run typecheck` clean, vitest `--maxWorkers=4` **453 files, 4,709 tests passed**. Vault references regenerated after
+the last source commit, a second run changing nothing. Not run: the full suite, the durability lane, the arc-close
+gate, the phone app's checks (no phone file changed in the merge's resolution), the desk harness.
