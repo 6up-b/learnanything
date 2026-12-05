@@ -540,7 +540,7 @@ purpose = "assisted"
 predicate = "hinted_or_primed"
 owner = "adaptive_difficulty.data_check"
 status = "not_adapted"
-evidence = "a report's share of first, hinted or primed attempts"
+evidence = "a report's shares of hinted and of primed attempts"
 why = "the evidence guard"
 
 [[reader]]

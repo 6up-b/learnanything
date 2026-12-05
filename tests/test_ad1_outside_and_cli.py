@@ -127,7 +127,8 @@ def test_ad_data_check_is_read_only_and_reports_the_tables(tmp_path):
     report = json.loads(result.output)
     vault = load_vault(paths.root)
     assert report["items"] == len(vault.practice_items)
-    assert report["difficulty_source"]["llm_estimate"] == 3
+    # The report reads no difficulty label: neither its census nor its correlation with first attempts.
+    assert not {"difficulty_source", "first_attempt_vs_label"} & set(report)
     assert report["items_with_task_features"] == 3
     assert {"latency", "answer_confidence", "hints", "primed", "difficulty_rating"} <= set(report["coverage"])
     assert report["ad1_receipts"]["item_serve_inputs"] == 1
