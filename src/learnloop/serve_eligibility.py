@@ -234,9 +234,10 @@ def is_own_disclosure(row: Mapping[str, Any], submission_id: str | None, learner
     AND the hash of exactly this trace, each compared for equality (round 5,
     F1-2)? The key alone never exempts (a changed trace under the same key was
     written with the key in view), nor does the trace alone (the same words in
-    another draft came after it); a legacy row never does."""
+    another draft came after it); a legacy row never does, nor a submission
+    with no trace at all (not even the empty one's hash matches it)."""
 
-    if not submission_id:
+    if not submission_id or learner_answer_md is None:
         return False
     identity = disclosure_identity(row)
     return (

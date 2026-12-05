@@ -134,14 +134,42 @@ def adopt_session(ctx: SidecarContext, params: AdoptSessionInput) -> dict[str, A
         item = vault.practice_items.get(practice_item_id)
         return item is not None and origin_ineligibility(origin, vault, item) is not None
 
-    with owned_session_errors():
-        adopted = repository.adopt_session(
-            params.session_id,
-            ctx.origin_device_id,
-            params.expected_generation,
-            current_item_ineligible=current_item_ineligible,
-        )
+    with repository.atomic():
+        with owned_session_errors():
+            adopted = repository.adopt_session(
+                params.session_id,
+                ctx.origin_device_id,
+                params.expected_generation,
+                current_item_ineligible=current_item_ineligible,
+            )
+        if origin is not None:
+            continue_without_frozen_self_grade(repository, params.session_id, device_id=ctx.origin_device_id)
     return versioned(adopted)
+
+
+def continue_without_frozen_self_grade(repository, session_id: str, *, device_id: str | None) -> None:
+    """A surface that cannot submit a frozen trace exactly never continues a frozen self-grade: the phone (no
+    volunteered-line field, no locked answer) would submit another trace than the one its key's display came after,
+    while a serve exempted that display. Its draft becomes a fresh one: the learner's whole frozen trace kept as the
+    answer text, a new retry key, and the frozen self-grade settled as an abandoned draft's (``patch_checkpoint``).
+    Then nothing exempts the display, and the serve and the submit both judge the draft by it. Inside the adopt's
+    transaction; a draft without a frozen self-grade is left as it is."""
+
+    disclosure = draft_self_grade_disclosure(repository.fetch_session_checkpoint(session_id))
+    if disclosure is None:
+        return
+    from learnloop.attempts.trace_evidence import compose_learner_trace
+    from learnloop.ids import new_ulid
+
+    patch_checkpoint(
+        repository,
+        SessionCheckpointInput(
+            session_id=session_id,
+            current_answer=compose_learner_trace(disclosure["answer_md"], disclosure["explanation_md"]),
+            submission_id=new_ulid(),
+        ),
+        device_id=device_id,
+    )
 
 
 @method("get_start_summary", EmptyParams)

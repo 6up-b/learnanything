@@ -75,12 +75,14 @@ def later(moment: datetime, **delta: float) -> datetime:
 
 
 def freeze_and_display(ctx: SidecarContext, session_id: str, *, item_id: str = "pi_extra_1", answer: str = "my answer",
-                       key: str = "sub_1") -> None:
-    """A plain self-grade freezes the draft's trace, then shows its key (the display's reveal row is written)."""
+                       key: str = "sub_1", explanation: str | None = None) -> None:
+    """A plain self-grade freezes the draft's trace (with its volunteered line, if any), then shows its key (the
+    display's reveal row is written)."""
 
     call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": item_id, "answerMd": answer,
                                       "submissionId": key})
-    disclosure = {"sessionId": session_id, "practiceItemId": item_id, "submissionId": key, "answerMd": answer}
+    disclosure = {"sessionId": session_id, "practiceItemId": item_id, "submissionId": key, "answerMd": answer,
+                  **({"explanationMd": explanation} if explanation is not None else {})}
     call(ctx, "record_self_grade_disclosure", disclosure)
     call(ctx, "record_self_grade_disclosure", {**disclosure, "displayId": "display_1"})
 
