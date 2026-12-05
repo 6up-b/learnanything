@@ -63,7 +63,7 @@ comparable changed numbers has `largest_movement: null`.
 The existing shadow snapshot/diff machinery is exposed for reuse. Its default
 mastery/facet/schedule report keeps its existing shape; the import opts into the
 lesson weight, lesson trace and confidence calibration families, plus answer
-details, surprise and adaptive difficulty state/traces. Keeping answer details
+details, surprise and adaptive difficulty state/traces (families `adaptive_difficulty` and `adaptive_difficulty_trace`). Keeping answer details
 in the comparison prevents a capped mastery estimate from hiding a changed
 applied-noise record. Semantic comparison excludes the specs' write timestamps
 and surrogate identifiers. The default `_learner_state_snapshot` name remains

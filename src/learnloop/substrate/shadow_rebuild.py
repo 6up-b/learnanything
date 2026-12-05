@@ -227,9 +227,9 @@ _CALIBRATION_SPECS = (
                     ("predicted_score_dist_json", "predicted_error_type_dist_json", "observed_joint_bucket_json",
                      "predictive_surprise", "bayesian_surprise", "surprise_direction", "fsrs_interval_factor",
                      "posterior_delta_json", "algorithm_version")),
-    _ProjectionSpec("difficulty", "ad_state", ("view", "part"),
+    _ProjectionSpec("adaptive_difficulty", "ad_state", ("view", "part"),
                     ("payload_json", "state_hash", "as_of", "versions_json")),
-    _ProjectionSpec("difficulty_trace", "ad_attempt_trace", ("attempt_id", "view"),
+    _ProjectionSpec("adaptive_difficulty_trace", "ad_attempt_trace", ("attempt_id", "view"),
                     ("input_status", "category", "prior_mean", "prior_var", "post_mean", "post_var",
                      "p_categories_json", "information", "points_json", "detail_json")),
 )
