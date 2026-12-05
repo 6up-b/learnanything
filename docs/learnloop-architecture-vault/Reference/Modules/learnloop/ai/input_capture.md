@@ -134,7 +134,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_input_capture_successor.py](../../../../../../tests/test_input_capture_successor.py) — direct import
   - `test_capture_gate_uses_the_real_successor`
 - [tests/test_teach_back_paid_grade_recovery.py](../../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
-  - `test_a_retried_teach_back_finish_records_the_grade_and_timing_its_first_finish_paid_for`
+  - `test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for_at_its_own_moment`
 
 ## Modification guidance
 

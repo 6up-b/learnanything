@@ -163,6 +163,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_v4_record_reveal_keeps_swallowing_for_its_existing_callers`
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_r3_verify_f11_admission_reads_the_bound_items_own_exposure_and_says_practice_only`
+- [tests/test_paid_result_recovery.py](../../../../../../tests/test_paid_result_recovery.py) — direct import
+  - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
 - [tests/test_probe_router_decision_integrity.py](../../../../../../tests/test_probe_router_decision_integrity.py) — direct import
   - `test_r14_a_reveal_on_the_learning_object_prices_the_probe_exposed`
 - [tests/test_probe_router_episode_owner.py](../../../../../../tests/test_probe_router_episode_owner.py) — direct import

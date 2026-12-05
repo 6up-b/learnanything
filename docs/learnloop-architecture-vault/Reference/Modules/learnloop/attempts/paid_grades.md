@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.paid_grades` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The grading doors' side of the paid results (:mod:`learnloop.attempts.paid_results`): each door's operation, the route and revisions a request carries, the first admission a practice grade keeps, and a restored result's request capture.
+`learnloop.attempts.paid_grades` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The grading doors' side of the paid results (:mod:`learnloop.attempts.paid_results`): each door's operation, the route and revisions a request carries, and a restored result's request capture.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,33 +47,31 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/paid_grades.py](../../../../../../src/learnloop/attempts/paid_grades.py) |
-| Source lines | 106 |
+| Source lines | 99 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `route(client: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 26) — The model route a request is sent on: another provider or model answers another request.
-- `revisions(vault: Any, contract_version_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 33)
-- `operation(vault: Any, door: str, name: str | None) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 37) — The door's operation at the capture tag; None below it, or when the door names no operation (a submit whose client sent no submission id: nothing a retry could name).
-- `captured_request(repository: Any, paid: paid_results.Paid, context: Any) -> GradeRequest | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 44) — The request capture a restored result was paid under: it must belong to the same attempt and request under this tag (the request text itself is in the key's hash).
-- `run_values(run: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 61)
-- `restored_proposal(paid: paid_results.Paid) -> Any` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 69)
-- `admission(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 78) — What the submission's first admission sent and was stamped with: the attempt publishes these.
-- `practice_operation(vault: Any, draft: Any) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 86)
-- `regrade_operation(vault: Any, repository: Any, attempt_id: str, purpose: str, *, blind: bool) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 93) — A regrade's operation: the attempt, the purpose and the grading epoch it regrades, through the practice door's blind run or the vault door's proposal (a teach-back).
+- `route(client: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 27) — The route and generation settings a request is sent under (``ai.transport.generation_settings``, what the transport sends): another provider, model, effort, output limit or response format answers another request.
+- `revisions(vault: Any, contract_version_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 34)
+- `operation(vault: Any, door: str, name: str | None) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 38) — The door's operation at the capture tag; None below it, or when the door names no operation (a submit whose client sent no submission id: nothing a retry could name).
+- `captured_request(repository: Any, paid: paid_results.Paid, context: Any) -> GradeRequest | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 45) — The request capture a restored result was paid under: it must belong to the same attempt and request under this tag (the request text itself is in the key's hash).
+- `run_values(run: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 62)
+- `restored_proposal(paid: paid_results.Paid) -> Any` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 70)
+- `practice_operation(vault: Any, draft: Any) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 79)
+- `regrade_operation(vault: Any, repository: Any, attempt_id: str, purpose: str, *, blind: bool) -> Operation | None` ([source](../../../../../../src/learnloop/attempts/paid_grades.py), line 86) — A regrade's operation: the attempt, the purpose and the grading epoch it regrades, through the practice door's blind run or the vault door's proposal (a teach-back).
 
 ### Module constants
 
-- `PRACTICE` ([src/learnloop/attempts/paid_grades.py](../../../../../../src/learnloop/attempts/paid_grades.py), line 23)
+- `PRACTICE` ([src/learnloop/attempts/paid_grades.py](../../../../../../src/learnloop/attempts/paid_grades.py), line 24)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `PRACTICE`
-- `admission`
 - `captured_request`
 - `operation`
 - `practice_operation`
@@ -93,7 +91,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `practice_operation`
-- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `admission`, `captured_request`, `operation`, `revisions`, `route`, `run_values`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `captured_request`, `operation`, `revisions`, `route`, `run_values`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `captured_request`, `regrade_operation`, `restored_proposal`, `revisions`, `run_values`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `PRACTICE`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `captured_request`, `operation`, `revisions`
@@ -105,6 +103,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]] — imports `module`; calls `enabled`
+- [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `generation_settings`; calls `generation_settings`
 - [[Reference/Modules/learnloop/attempts/ai_contracts|learnloop.attempts.ai_contracts]] — imports `GradingProposal`
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `GradeRequest`; calls `GradeRequest`
 - [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `Operation`, `module`; calls `Operation`

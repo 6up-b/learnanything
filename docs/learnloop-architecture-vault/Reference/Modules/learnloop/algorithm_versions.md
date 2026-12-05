@@ -666,12 +666,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_phone_retry_after_a_failed_publication_recovers_the_paid_grade`
 - [tests/test_paid_result_recovery.py](../../../../../tests/test_paid_result_recovery.py) — direct import
   - `test_a_lesson_check_grade_is_kept_per_request_and_a_rubric_edit_is_a_new_request`
-  - `test_a_recovered_grade_is_dated_at_its_retry_when_a_later_attempt_was_already_observed`
   - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
   - `test_a_response_validation_refuses_is_kept_as_evidence_and_the_retry_asks_again`
   - `test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request`
+  - `test_a_retry_under_another_reasoning_effort_pays_once_more_and_supersedes_the_kept_grade`
+  - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
   - `test_an_offline_review_grade_whose_row_was_not_written_is_restored_not_paid_again`
-  - `test_an_unchanged_retry_publishes_the_first_admission_s_grade_timing_and_instant`
+  - `test_an_unchanged_retry_pays_once_and_publishes_the_retry_s_own_timing_and_instant`
 - [tests/test_pfc_unverified_unassessed.py](../../../../../tests/test_pfc_unverified_unassessed.py) — direct import
   - `test_joint_grades_replay_untouched_beside_blind_unverified_ones`
 - [tests/test_placement_diagnosis_decides.py](../../../../../tests/test_placement_diagnosis_decides.py) — direct import

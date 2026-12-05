@@ -109,10 +109,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_paid_grade_survives_interrupted_publication`
 - [tests/test_paid_grade_door_retries.py](../../../../../../tests/test_paid_grade_door_retries.py) — direct import
 - [tests/test_paid_result_recovery.py](../../../../../../tests/test_paid_result_recovery.py) — direct import
-  - `test_a_recovered_grade_is_dated_at_its_retry_when_a_later_attempt_was_already_observed`
   - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
   - `test_a_retry_after_the_rubric_changed_under_the_same_ids_pays_once_for_the_new_request`
-  - `test_an_unchanged_retry_publishes_the_first_admission_s_grade_timing_and_instant`
+  - `test_a_retry_under_another_reasoning_effort_pays_once_more_and_supersedes_the_kept_grade`
+  - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
+  - `test_an_unchanged_retry_pays_once_and_publishes_the_retry_s_own_timing_and_instant`
 - [tests/test_teach_back_paid_grade_recovery.py](../../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
   - `test_a_retried_teach_back_regrade_publishes_the_proposal_it_paid_for`
 

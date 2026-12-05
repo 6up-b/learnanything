@@ -116,7 +116,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/attempts/reactions|learnloop.attempts.reactions]] | [[Reference/Modules/learnloop/attempts/reactions#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] | [[Reference/Modules/learnloop/attempts/regrade#^module-purpose|purpose]] | `ACTIVE` | 3 | 33 |
 | [[Reference/Modules/learnloop/attempts/replay_reading|learnloop.attempts.replay_reading]] | [[Reference/Modules/learnloop/attempts/replay_reading#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] | [[Reference/Modules/learnloop/attempts/reveal_ledger#^module-purpose|purpose]] | `ACTIVE` | 17 | 20 |
+| [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] | [[Reference/Modules/learnloop/attempts/reveal_ledger#^module-purpose|purpose]] | `ACTIVE` | 17 | 21 |
 | [[Reference/Modules/learnloop/attempts/salience_firewall|learnloop.attempts.salience_firewall]] | [[Reference/Modules/learnloop/attempts/salience_firewall#^module-purpose|purpose]] | `ACTIVE` | 17 | 28 |
 | [[Reference/Modules/learnloop/attempts/stuck|learnloop.attempts.stuck]] | [[Reference/Modules/learnloop/attempts/stuck#^module-purpose|purpose]] | `ACTIVE` | 15 | 8 |
 | [[Reference/Modules/learnloop/attempts/surprise|learnloop.attempts.surprise]] | [[Reference/Modules/learnloop/attempts/surprise#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
@@ -126,10 +126,10 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 56 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 54 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 23 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 22 static module edges
-- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 19 static module edges
+- [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 20 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 19 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 18 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 16 static module edges
@@ -194,21 +194,21 @@ flowchart LR
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_learner["learnloop.learner"]
-    n_learnloop_cli["learnloop.cli"]
     n_learnloop_ai["learnloop.ai"]
+    n_learnloop_cli["learnloop.cli"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_substrate["learnloop.substrate"]
     n_learnloop_vault["learnloop.vault"]
     n_learnloop -->|2| center
-    center -->|56| n_learnloop
+    center -->|54| n_learnloop
     n_learnloop_diagnosis -->|26| center
     center -->|22| n_learnloop_diagnosis
     n_learnloop_sidecar_handlers -->|33| center
     center -->|23| n_learnloop_db
     n_learnloop_learner -->|5| center
     center -->|16| n_learnloop_learner
+    center -->|20| n_learnloop_ai
     n_learnloop_cli -->|20| center
-    center -->|19| n_learnloop_ai
     center -->|19| n_learnloop_db_stores
     n_learnloop_substrate -->|5| center
     center -->|14| n_learnloop_substrate

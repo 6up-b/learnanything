@@ -48,51 +48,53 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py) |
-| Source lines | 347 |
+| Source lines | 362 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class StructuredRequest(Generic[WireResult])` ([source](../../../../../../src/learnloop/ai/transport.py), line 53) — One validated completion request independent of provider mechanics.
-  - `model_type(self) -> type[WireResult]` (line 88; public) — Compatibility spelling for callers that describe a Pydantic type.
-  - `wire_model(self) -> type[WireResult]` (line 94; public) — Make the request's wire contract explicit at call sites.
-- `class OperationClient(Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 101) — Common identity/capability surface for structured or legacy operations.
-  - `supports(self, capability: str) -> bool` (line 108; public) — Declare optional transport capabilities without method probing.
-- `class StructuredTransport(OperationClient, Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 115) — The complete provider protocol for shared structured operations.
-  - `complete(self, request: StructuredRequest[WireResult]) -> WireResult` (line 118; public) — Return a response validated as ``request.result_model``.
-- `class LegacyOperationTransport(OperationClient, Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 124) — Endpoint adapter that executes only explicitly supported operations.
-  - `complete_legacy(self, request: StructuredRequest[WireResult], *, context: object) -> WireResult` (line 127; public) — Execute a feature-owned request over a legacy named endpoint.
-  - `consume_usage(self) -> TokenUsage` (line 137; public) — Read and reset accumulated provider-reported usage.
-- `class InterruptibleTransport(Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 143) — Narrow typed view activated only after the capability check.
-  - `interrupt(self) -> Any` (line 146; public)
-- `class CapabilityTransport(Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 151) — The minimum runtime surface needed for optional capabilities.
-  - `supports(self, capability: str) -> bool` (line 154; public)
-- `interrupt_callback(transport: object) -> Callable[[], Any] | None` ([source](../../../../../../src/learnloop/ai/transport.py), line 158) — Return the typed interrupt hook when the transport declares support.
-- `execute_structured_operation(transport: OperationClient, *, purpose: str, prompt: str, result_model: type[WireResult], timeout_seconds: float | None=None, legacy_capability: str | None=None, legacy_context: object | None=None, workspace: Path | None=None, isolated: bool=False, images: tuple[tuple[str, bytes], ...]=(), check: Callable[[WireResult], WireResult] | None=None, receipt_checkpoint: tuple[str, int] | None=None) -> WireResult` ([source](../../../../../../src/learnloop/ai/transport.py), line 166) — Execute one feature-owned structured operation.
-- `prompt_safe(value: Any) -> Any` ([source](../../../../../../src/learnloop/ai/transport.py), line 286) — Convert an operation context value into bounded JSON prompt data.
-- `render_structured_prompt(title: str, prompt_version: str, payload: Mapping[str, Any], *, context_tail_fields: tuple[str, ...]=()) -> str` ([source](../../../../../../src/learnloop/ai/transport.py), line 302) — Render the byte-stable envelope shared by feature-owned operations.
+- `class StructuredRequest(Generic[WireResult])` ([source](../../../../../../src/learnloop/ai/transport.py), line 55) — One validated completion request independent of provider mechanics.
+  - `model_type(self) -> type[WireResult]` (line 90; public) — Compatibility spelling for callers that describe a Pydantic type.
+  - `wire_model(self) -> type[WireResult]` (line 96; public) — Make the request's wire contract explicit at call sites.
+- `class OperationClient(Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 103) — Common identity/capability surface for structured or legacy operations.
+  - `supports(self, capability: str) -> bool` (line 110; public) — Declare optional transport capabilities without method probing.
+- `class StructuredTransport(OperationClient, Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 117) — The complete provider protocol for shared structured operations.
+  - `complete(self, request: StructuredRequest[WireResult]) -> WireResult` (line 120; public) — Return a response validated as ``request.result_model``.
+- `class LegacyOperationTransport(OperationClient, Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 126) — Endpoint adapter that executes only explicitly supported operations.
+  - `complete_legacy(self, request: StructuredRequest[WireResult], *, context: object) -> WireResult` (line 129; public) — Execute a feature-owned request over a legacy named endpoint.
+  - `consume_usage(self) -> TokenUsage` (line 139; public) — Read and reset accumulated provider-reported usage.
+- `class InterruptibleTransport(Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 145) — Narrow typed view activated only after the capability check.
+  - `interrupt(self) -> Any` (line 148; public)
+- `class CapabilityTransport(Protocol)` ([source](../../../../../../src/learnloop/ai/transport.py), line 153) — The minimum runtime surface needed for optional capabilities.
+  - `supports(self, capability: str) -> bool` (line 156; public)
+- `interrupt_callback(transport: object) -> Callable[[], Any] | None` ([source](../../../../../../src/learnloop/ai/transport.py), line 160) — Return the typed interrupt hook when the transport declares support.
+- `generation_settings(transport: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ai/transport.py), line 168) — The generation settings a structured request in this context is sent under: the transport's own profile (endpoint, reasoning effort, thinking, response format) and the request's (output budget and ceiling, the requested reasoning effort).
+- `execute_structured_operation(transport: OperationClient, *, purpose: str, prompt: str, result_model: type[WireResult], timeout_seconds: float | None=None, legacy_capability: str | None=None, legacy_context: object | None=None, workspace: Path | None=None, isolated: bool=False, images: tuple[tuple[str, bytes], ...]=(), check: Callable[[WireResult], WireResult] | None=None, receipt_checkpoint: tuple[str, int] | None=None) -> WireResult` ([source](../../../../../../src/learnloop/ai/transport.py), line 179) — Execute one feature-owned structured operation.
+- `prompt_safe(value: Any) -> Any` ([source](../../../../../../src/learnloop/ai/transport.py), line 300) — Convert an operation context value into bounded JSON prompt data.
+- `render_structured_prompt(title: str, prompt_version: str, payload: Mapping[str, Any], *, context_tail_fields: tuple[str, ...]=()) -> str` ([source](../../../../../../src/learnloop/ai/transport.py), line 316) — Render the byte-stable envelope shared by feature-owned operations.
 
 ### Module constants
 
-- `STRUCTURED_COMPLETION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 20)
-- `BOUNDED_STRUCTURED_COMPLETION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 23)
-- `MEDIA_TRANSCRIPTION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 24)
-- `MEDIA_MARKDOWN` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 25)
-- `INTERRUPT` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 26)
-- `EMBEDDING` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 27)
-- `READ_ONLY_WORKSPACE` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 35)
-- `ISOLATED_TURN` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 40)
-- `VIDEO_GENERATION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 42)
-- `IMAGE_INPUT` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 46)
-- `IMAGE_MEDIA_TYPES` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 48)
-- `MAX_IMAGE_BYTES` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 49)
+- `STRUCTURED_COMPLETION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 22)
+- `BOUNDED_STRUCTURED_COMPLETION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 25)
+- `MEDIA_TRANSCRIPTION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 26)
+- `MEDIA_MARKDOWN` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 27)
+- `INTERRUPT` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 28)
+- `EMBEDDING` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 29)
+- `READ_ONLY_WORKSPACE` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 37)
+- `ISOLATED_TURN` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 42)
+- `VIDEO_GENERATION` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 44)
+- `IMAGE_INPUT` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 48)
+- `IMAGE_MEDIA_TYPES` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 50)
+- `MAX_IMAGE_BYTES` ([src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py), line 51)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `generation_settings`
 - `EMBEDDING`
 - `INTERRUPT`
 - `ISOLATED_TURN`
@@ -114,7 +116,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 
 ## Internal implementation anchors
 
-- `_execute_request(transport, request, legacy_context, legacy_capability)` ([source](../../../../../../src/learnloop/ai/transport.py), line 255)
+- `_execute_request(transport, request, legacy_context, legacy_capability)` ([source](../../../../../../src/learnloop/ai/transport.py), line 269)
 
 ## Who imports or calls it
 
@@ -135,6 +137,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] — imports `OperationClient`, `execute_structured_operation`, `render_structured_prompt`; statically calls `execute_structured_operation`, `render_structured_prompt`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `OperationClient`, `STRUCTURED_COMPLETION`, `execute_structured_operation`; statically calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `OperationClient`, `execute_structured_operation`; statically calls `execute_structured_operation`
+- [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `generation_settings`; statically calls `generation_settings`
 - [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]] — imports `execute_structured_operation`; statically calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/cli/field_classification|learnloop.cli.field_classification]] — imports `execute_structured_operation`, `render_structured_prompt`; statically calls `execute_structured_operation`, `render_structured_prompt`
 - [[Reference/Modules/learnloop/cli/probability_arms|learnloop.cli.probability_arms]] — imports `BOUNDED_STRUCTURED_COMPLETION`
@@ -247,7 +250,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIProviderUnavailable`; calls `AIProviderUnavailable`
-- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `background_model_work_active`, `generation_ceiling`, `model_call`, `output_limit`, `reasoning_effort_request`; calls `background_model_work_active`, `generation_ceiling`, `model_call`, `output_limit`, `reasoning_effort_request`
+- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `background_model_work_active`, `generation_ceiling`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; calls `background_model_work_active`, `generation_ceiling`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `correction_in_flight`; calls `correction_in_flight`
 - [[Reference/Modules/learnloop/ai/usage|learnloop.ai.usage]] — imports `TokenUsage`
@@ -264,7 +267,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]], [[Reference/Modules/learnloop/ai/client|learnloop.ai.client]] and 111 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]], [[Reference/Modules/learnloop/ai/client|learnloop.ai.client]] and 112 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

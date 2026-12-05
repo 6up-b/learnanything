@@ -47,34 +47,32 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/paid_results.py](../../../../../../src/learnloop/attempts/paid_results.py) |
-| Source lines | 211 |
+| Source lines | 184 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Operation` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 45) — What one retry of a door names.
-  - `prefix(self) -> str` (line 52; public)
-  - `owns(self, stored: Mapping[str, Any]) -> bool` (line 55; public)
-- `class Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 61) — One paid call's row: its key and what is stored under it.
-  - `result(self) -> dict[str, Any]` (line 68; public)
-  - `binding(self) -> dict[str, Any]` (line 72; public) — The ids the door minted for the paid request (the attempt, the run): a restore publishes under them.
-  - `admission(self) -> dict[str, Any]` (line 77; public)
-  - `state(self) -> str` (line 81; public)
-- `request_hash(*, prompt: str, schema: Any, sample_count: int, route: Mapping[str, Any], revisions: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 85) — The identity of one complete grading request.
-- `restorable(repository: Any, operation: Operation, request_now: Callable[[Mapping[str, Any]], str]) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 100) — The operation's validated result whose request is the one the door would send now, oldest first, if any.
-- `awaiting(repository: Any, operation: Operation) -> bool` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 120) — Whether the operation holds a validated result awaiting publication.
-- `retain(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any], admission: Mapping[str, Any] | None=None) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 127) — Keep a response the door has not validated yet.
-- `keep_validated(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any], observed_at: str, admission: Mapping[str, Any] | None=None) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 135) — Keep a response the door validated as it returned, awaiting publication.
-- `validated(repository: Any, paid: Paid | None, *, observed_at: str) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 143) — The retained response passed the door's validation: restorable until it is published.
-- `reject(repository: Any, paid: Paid | None, *, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 151) — The door's validation refused the response: kept as evidence, never restored.
-- `published(connection: Any, operation: Operation | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 159) — Mark the operation's validated results published, on the publication's own connection inside its transaction: the mark commits with the rows it published or not at all, so a committed result is never restored again.
-- `publication_clock(repository: Any, paid: Paid | None, clock: Clock | None) -> tuple[Clock | None, bool]` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 171) — The clock a restored result publishes under, and whether it is the first admission's.
+- `class Operation` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 44) — What one retry of a door names.
+  - `prefix(self) -> str` (line 51; public)
+  - `owns(self, stored: Mapping[str, Any]) -> bool` (line 54; public)
+- `class Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 60) — One paid call's row: its key and what is stored under it.
+  - `result(self) -> dict[str, Any]` (line 67; public)
+  - `binding(self) -> dict[str, Any]` (line 71; public) — The ids the door minted for the paid request (the attempt, the run): a restore publishes under them.
+  - `state(self) -> str` (line 76; public)
+- `request_hash(*, prompt: str, schema: Any, sample_count: int, route: Mapping[str, Any], revisions: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 80) — The identity of one complete grading request.
+- `restorable(repository: Any, operation: Operation, request_now: Callable[[Mapping[str, Any]], str]) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 95) — The operation's validated result whose request is the one the door would send now, oldest first, if any.
+- `awaiting(repository: Any, operation: Operation) -> bool` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 115) — Whether the operation holds a validated result awaiting publication.
+- `retain(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 122) — Keep a response the door has not validated yet.
+- `keep_validated(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 129) — Keep a response the door validated as it returned, awaiting publication.
+- `validated(repository: Any, paid: Paid | None) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 136) — The retained response passed the door's validation: restorable until it is published.
+- `reject(repository: Any, paid: Paid | None, *, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 144) — The door's validation refused the response: kept as evidence, never restored.
+- `published(connection: Any, operation: Operation | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 152) — Mark the operation's validated results published, on the publication's own connection inside its transaction: the mark commits with the rows it published or not at all, so a committed result is never restored again.
 
 ### Module constants
 
-- `PURPOSE` ([src/learnloop/attempts/paid_results.py](../../../../../../src/learnloop/attempts/paid_results.py), line 40)
+- `PURPOSE` ([src/learnloop/attempts/paid_results.py](../../../../../../src/learnloop/attempts/paid_results.py), line 39)
 
 ### Explicit exports
 
@@ -90,7 +88,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `SUPERSEDED`
 - `VALIDATED`
 - `keep_validated`
-- `publication_clock`
 - `published`
 - `reject`
 - `request_hash`
@@ -100,9 +97,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_rows(rows: list[dict[str, Any]], operation: Operation) -> list[Paid]` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 96)
-- `_insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any], admission: Mapping[str, Any] | None, observed_at: str | None=None) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 190)
-- `_move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 201)
+- `_rows(rows: list[dict[str, Any]], operation: Operation) -> list[Paid]` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 91)
+- `_insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 164)
+- `_move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 174)
 
 ## Who imports or calls it
 
@@ -110,20 +107,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `reject`, `validated`
-- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `keep_validated`, `publication_clock`, `request_hash`, `restorable`, `retain`
+- [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `module`; statically calls `keep_validated`, `request_hash`, `restorable`, `retain`
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `published`; statically calls `published`
 - [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `Operation`, `module`; statically calls `Operation`
-- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `publication_clock`, `published`, `reject`
+- [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `published`, `reject`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`; statically calls `Operation`, `awaiting`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `published`, `reject`
-- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `publication_clock`, `published`, `reject`
+- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `published`, `reject`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `published`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `FrozenClock`, `parse_utc`; calls `FrozenClock`, `parse_utc`
 - [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `checkpoints_under`, `update_checkpoint`; calls `checkpoints_under`, `update_checkpoint`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 
