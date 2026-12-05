@@ -681,6 +681,10 @@ def test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_d
     loaded = load_config(path, load_environment=False)
     assert "priors" not in type(loaded.adaptive_difficulty).model_fields
     assert "practice_generation" not in type(loaded).model_fields
+    # The ordinary dump (``learnloop config effective``) shows neither, not even as a raw extra table.
+    plain = loaded.model_dump(mode="json", exclude_none=True)
+    assert "practice_generation" not in plain and "priors" not in plain["adaptive_difficulty"]
+    assert loaded.model_extra is None or "practice_generation" not in loaded.model_extra
     dump = identity_dump(loaded)
     assert dump["adaptive_difficulty"]["priors"] == "ad_priors_v1"
     assert dump["practice_generation"] == {"practice_success_band": [0.6, 0.8], "probe_success_band": [0.45, 0.55],
