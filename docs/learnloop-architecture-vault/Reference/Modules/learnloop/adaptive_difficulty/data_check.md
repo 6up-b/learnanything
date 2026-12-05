@@ -47,29 +47,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/data_check.py](../../../../../../src/learnloop/adaptive_difficulty/data_check.py) |
-| Source lines | 197 |
+| Source lines | 130 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `spearman(xs: list[float], ys: list[float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 48) — Spearman's rho with an approximate 95% Fisher-z interval; n < 4 reports no interval.
-- `data_check(vault: Any, sqlite_path: Any, *, repository: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 73)
+- `data_check(vault: Any, sqlite_path: Any, *, repository: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 35)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `data_check`
-- `spearman`
 
 ## Internal implementation anchors
 
-- `_ranks(values: list[float]) -> list[float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 33)
-- `_has(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 69)
-- `_share(rows: list[dict[str, Any]], key: str) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 162)
-- `_exam_units(vault: Any, connection: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 168)
+- `_has(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 31)
+- `_share(rows: list[dict[str, Any]], key: str) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 95)
+- `_exam_units(vault: Any, connection: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/data_check.py), line 101)
 
 ## Who imports or calls it
 
@@ -89,7 +86,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `json`, `math`, `typing`
+- Standard library: `__future__`, `collections`, `contextlib`, `json`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

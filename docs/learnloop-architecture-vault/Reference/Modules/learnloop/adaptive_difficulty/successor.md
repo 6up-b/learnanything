@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/successor.py](../../../../../../src/learnloop/adaptive_difficulty/successor.py) |
-| Source lines | 138 |
+| Source lines | 147 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,8 +63,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `verdicts_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 74)
 - `lesson_opportunities_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 81) — Teacher TE3a (spec_teacher_v1 rev 5 §14.2): lesson opportunities are swept, applied by the subject view and read by the objective's lesson interface.
 - `dose_offers_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 89) — The Reader's dose arm (outside the successor; every version).
-- `history_fallback(config: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 98) — How AD reads a historical attempt whose exact item revision was not saved (``adaptive_difficulty.history_fallback``; owner decision 2026-10-19): ``"current_content"`` (the default) reads it against today's item text, ``"exclude"`` leaves it out.
-- `settings(config: Any) -> dict[str, bool]` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 111)
+- `label_signal_read(config: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 95) — AD reads the difficulty label as the signal ``z_llm``: below the AD label retirement's tag only (no switch).
+- `history_fallback(config: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 107) — How AD reads a historical attempt whose exact item revision was not saved (``adaptive_difficulty.history_fallback``; owner decision 2026-10-19): ``"current_content"`` (the default) reads it against today's item text, ``"exclude"`` leaves it out.
+- `settings(config: Any) -> dict[str, bool]` ([source](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 120)
 
 ### Module constants
 
@@ -72,7 +73,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SWITCHES` ([src/learnloop/adaptive_difficulty/successor.py](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 34)
 - `DOSE_SWITCH` ([src/learnloop/adaptive_difficulty/successor.py](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 35)
 - `LESSON_SWITCH` ([src/learnloop/adaptive_difficulty/successor.py](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 78)
-- `HISTORY_FALLBACKS` ([src/learnloop/adaptive_difficulty/successor.py](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 95)
+- `HISTORY_FALLBACKS` ([src/learnloop/adaptive_difficulty/successor.py](../../../../../../src/learnloop/adaptive_difficulty/successor.py), line 104)
 
 ### Explicit exports
 
@@ -110,13 +111,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]] — imports `successor_active`; statically calls `successor_active`
 - [[Reference/Modules/learnloop/adaptive_difficulty/history_card|learnloop.adaptive_difficulty.history_card]] — imports `lesson_opportunities_on`; statically calls `lesson_opportunities_on`
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `lesson_opportunities_on`; statically calls `lesson_opportunities_on`
+- [[Reference/Modules/learnloop/adaptive_difficulty/predict|learnloop.adaptive_difficulty.predict]] — imports `label_signal_read`; statically calls `label_signal_read`
 - [[Reference/Modules/learnloop/adaptive_difficulty/readiness|learnloop.adaptive_difficulty.readiness]] — imports `lesson_opportunities_on`, `subject_view_live`; statically calls `lesson_opportunities_on`, `subject_view_live`
 - [[Reference/Modules/learnloop/adaptive_difficulty/reading|learnloop.adaptive_difficulty.reading]] — imports `lesson_opportunities_on`; statically calls `lesson_opportunities_on`
 - [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] — imports `switch_on`; statically calls `switch_on`
 - [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]] — imports `coupling_on`; statically calls `coupling_on`
-- [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]] — imports `successor_active`; statically calls `successor_active`
+- [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]] — imports `label_signal_read`, `successor_active`; statically calls `label_signal_read`, `successor_active`
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `history_fallback`, `lesson_opportunities_on`, `successor_active`; statically calls `history_fallback`, `lesson_opportunities_on`, `successor_active`
 - [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]] — imports `successor_active`; statically calls `successor_active`
+- [[Reference/Modules/learnloop/adaptive_difficulty/serve|learnloop.adaptive_difficulty.serve]] — imports `label_signal_read`; statically calls `label_signal_read`
 - [[Reference/Modules/learnloop/adaptive_difficulty/serving|learnloop.adaptive_difficulty.serving]] — imports `coupling_on`, `selection_on`, `subject_view_live`, `successor_active`; statically calls `coupling_on`, `selection_on`, `subject_view_live`, `successor_active`
 - [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `selection_on`; statically calls `selection_on`
 - [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `subject_view_live`; statically calls `subject_view_live`
@@ -127,7 +130,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/switches|learnloop.adaptive_difficulty.switches]] — imports `ad_enabled`; calls `ad_enabled`
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION`, `ad_label_signal_retired`; calls `ad_label_signal_retired`
 
 ### Platform and third-party dependencies
 
@@ -141,7 +144,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/arms|learnloop.adaptive_difficulty.arms]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/history_card|learnloop.adaptive_difficulty.history_card]] and 12 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/arms|learnloop.adaptive_difficulty.arms]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/history_card|learnloop.adaptive_difficulty.history_card]] and 14 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

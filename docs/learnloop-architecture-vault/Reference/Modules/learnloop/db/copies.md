@@ -152,6 +152,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad23_fix_r5.py](../../../../../../tests/test_ad23_fix_r5.py) — direct import
   - `test_with_the_kill_switch_off_today_projects_the_predecessors_blocks`
 - [tests/test_ad23_successor.py](../../../../../../tests/test_ad23_successor.py) — direct import
+- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
+  - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
 - [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
   - `test_newer_nonempty_diagnosis_does_not_leave_an_old_negative_label`
   - `test_task_timing_cannot_be_bypassed_through_a_completed_episode`

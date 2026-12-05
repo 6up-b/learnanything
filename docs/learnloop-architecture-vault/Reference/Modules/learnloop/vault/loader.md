@@ -575,6 +575,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad_guard_reachable_reads.py](../../../../../../tests/test_ad_guard_reachable_reads.py) — direct import
   - `test_a_legacy_grade_interpretation_reads_its_pooled_alphas_with_zero_denials`
   - `test_every_serving_branch_runs_with_zero_denials_and_fields_labels`
+- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
 - [tests/test_ad_projection.py](../../../../../../tests/test_ad_projection.py) — direct import
   - `test_a_mixed_reading_gives_no_reading_signal_as_if_deleted`
   - `test_a_whole_extraction_held_out_reads_as_no_extraction`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/repeat_receipts.py](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py) |
-| Source lines | 403 |
+| Source lines | 408 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,8 +60,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `delay_context(connection: Any, view: Any, presentation_id: str, memory: Mapping[str, Any], served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 184) — Whether the repeat's delay was chosen by the plan's policy (natural) or by a randomized check, and what is known at the serve of the probability of its assignment.
 - `shared_inputs(item: Any, *, content_hash: str, state_hash: str, features: Mapping[str, Any], recalibration: str, warmth: float, exposure: Mapping[str, Any], pre_exposed: bool, memory: Mapping[str, Any], delay: Mapping[str, Any], coupling: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 226) — The part of a repeat receipt's ``inputs_json`` both views share, from values already read (no read, no write): the assembly is apart from every read so the shape is testable, and pinned, with plain values.
 - `view_inputs(shared: Mapping[str, Any], *, view: str, mixture: str, vector: Mapping[str, Any], spec: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 254) — One view's ``inputs_json``: the shared part, every signal with its availability and whether this view's prediction read it, the values it read, and the loadings it used (none in a learning-object view).
-- `build_receipt(name: str, *, item: Any, presentation_kind: str, presentation_id: str, served_at: str, forecast: Mapping[str, Any], inputs: Mapping[str, Any], p: float | None, status: str, parts: Any) -> ForecastReceipt` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 263) — One repeat receipt: kind ``item_unassisted_success``, bound to the presentation, keyed as AD's other serve-time receipts are (``forecasters.receipt_key``), so a second write of it is ignored.
-- `repeat_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any) -> tuple[list[ForecastReceipt], str | None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 362) — The two repeat receipts of one presentation, and why none when there are none.
+- `build_receipt(name: str, *, item: Any, presentation_kind: str, presentation_id: str, served_at: str, forecast: Mapping[str, Any], inputs: Mapping[str, Any], p: float | None, status: str, parts: Any, label_signal: bool) -> ForecastReceipt` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 263) — One repeat receipt: kind ``item_unassisted_success``, bound to the presentation, keyed as AD's other serve-time receipts are (``forecasters.receipt_key``), so a second write of it is ignored.
+- `repeat_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any) -> tuple[list[ForecastReceipt], str | None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 367) — The two repeat receipts of one presentation, and why none when there are none.
 
 ### Module constants
 
@@ -101,9 +101,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_hours(earlier: Any, served_at: str) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 91)
 - `_attempt_entry(row: Mapping[str, Any], served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 98)
 - `_signals(vector: Mapping[str, Any], read: Mapping[str, float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 214)
-- `_repeat_parts(parts: Any, *, inputs_ref: str, epoch: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 287)
-- `_computed(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any) -> list[ForecastReceipt]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 296)
-- `_failed(item: Any, error: BaseException, *, presentation_kind: str, presentation_id: str, served_at: str, epoch: Any) -> list[ForecastReceipt]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 343) — The two receipts as failed forecasts: issued at the serve, no ``p``, the error's type as the reason.
+- `_repeat_parts(parts: Any, *, inputs_ref: str, epoch: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 289)
+- `_computed(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any) -> list[ForecastReceipt]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 298)
+- `_failed(item: Any, error: BaseException, *, presentation_kind: str, presentation_id: str, served_at: str, epoch: Any, label_signal: bool) -> list[ForecastReceipt]` ([source](../../../../../../src/learnloop/adaptive_difficulty/repeat_receipts.py), line 347) — The two receipts as failed forecasts: issued at the serve, no ``p``, the error's type as the reason.
 
 ## Who imports or calls it
 
@@ -121,13 +121,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/logs|learnloop.adaptive_difficulty.logs]] — imports `warn_failure`; calls `warn_failure`
 - [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]] — imports `is_denial`; calls `is_denial`
 - [[Reference/Modules/learnloop/adaptive_difficulty/predict|learnloop.adaptive_difficulty.predict]] — imports `module`; calls `category_mixture`, `predict`
-- [[Reference/Modules/learnloop/adaptive_difficulty/priors|learnloop.adaptive_difficulty.priors]] — imports `module`; calls `versions`
+- [[Reference/Modules/learnloop/adaptive_difficulty/priors|learnloop.adaptive_difficulty.priors]] — imports `module`; calls `priors_version`, `versions`
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `module`; calls `days`, `lo_view_name`, `snapshot`, `surface_group`
 - [[Reference/Modules/learnloop/adaptive_difficulty/selection|learnloop.adaptive_difficulty.selection]] — imports `module`; calls `constants_from_config`
 - [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]] — imports `RESOLUTION_VERSION`, `feature_inputs`, `pre_exposed`, `signal_vector`; calls `feature_inputs`, `pre_exposed`, `signal_vector`
 - [[Reference/Modules/learnloop/adaptive_difficulty/serving|learnloop.adaptive_difficulty.serving]] — imports `THRESHOLD_VERSION`, `_no_loadings`, `_spec`, `_warmth`, `served_item`; calls `_no_loadings`, `_spec`, `_warmth`, `served_item`
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `threshold_snapshot`; calls `threshold_snapshot`
-- [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]] — imports `successor_active`; calls `successor_active`
+- [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]] — imports `label_signal_read`, `successor_active`; calls `label_signal_read`, `successor_active`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`; calls `parse_utc`
 - [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `UlidStream`; calls `UlidStream`

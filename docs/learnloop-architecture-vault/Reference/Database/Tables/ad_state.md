@@ -102,6 +102,7 @@ None found by exact static reference scan.
 - `tests/test_ad23_successor.py`
 - `tests/test_ad2_model.py`
 - `tests/test_ad_guard_offer_receipts.py`
+- `tests/test_ad_label_signal_retired.py`
 - `tests/test_architecture.py`
 - `tests/test_epp_prediction_snapshots.py`
 - `tests/test_epp_repeat_receipts.py`

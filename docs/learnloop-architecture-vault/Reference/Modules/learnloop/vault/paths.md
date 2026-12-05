@@ -262,6 +262,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_fakes.py](../../../../../../tests/teacher_fakes.py) — direct import
 - [tests/test_ad23_t1_routes.py](../../../../../../tests/test_ad23_t1_routes.py) — direct import
   - `test_inside_an_ad_operation_no_route_asks_and_no_grant_serves`
+- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
 - [tests/test_ai_compare.py](../../../../../../tests/test_ai_compare.py) — direct import
   - `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent`
   - `test_a_draft_the_tutor_would_reject_is_invalid`

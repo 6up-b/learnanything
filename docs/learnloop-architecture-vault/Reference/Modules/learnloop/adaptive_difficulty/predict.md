@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/predict.py](../../../../../../src/learnloop/adaptive_difficulty/predict.py) |
-| Source lines | 189 |
+| Source lines | 191 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `capability(item: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/predict.py), line 124)
 - `guess(vault: Any, item: Any) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/predict.py), line 137)
 - `current_spec(vault: Any, connection: Any, item: Any, *, at: str, view: Any, loadings: Mapping[str, float] | None=None, outside: bool=False) -> ItemSpec` ([source](../../../../../../src/learnloop/adaptive_difficulty/predict.py), line 146) — The item as a decision now reads it: the audit where answered, else the stamped features; the signals the serve-input receipt would freeze (their calibration history read through ``view``, the operation's material view); the loadings in force.
-- `point_spec(point: Mapping[str, Any], *, learning_object_id: str, subject: str, facet: str, capability_name: str) -> ItemSpec` ([source](../../../../../../src/learnloop/adaptive_difficulty/predict.py), line 168) — A not-yet-written feature point (``z = 0``, the cell's own facet only).
+- `point_spec(point: Mapping[str, Any], *, learning_object_id: str, subject: str, facet: str, capability_name: str) -> ItemSpec` ([source](../../../../../../src/learnloop/adaptive_difficulty/predict.py), line 170) — A not-yet-written feature point (``z = 0``, the cell's own facet only).
 
 ### Module constants
 
@@ -121,6 +121,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/adaptive_difficulty/selection|learnloop.adaptive_difficulty.selection]] — imports `Scored`, `SelectionConstants`, `point_key`; calls `Scored`, `SelectionConstants`, `point_key`
 - [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]] — imports `feature_inputs`, `signal_vector`; calls `feature_inputs`, `signal_vector`
 - [[Reference/Modules/learnloop/adaptive_difficulty/state|learnloop.adaptive_difficulty.state]] — imports `ItemSpec`, `View`, `normalized_weights`; calls `ItemSpec`, `normalized_weights`
+- [[Reference/Modules/learnloop/adaptive_difficulty/successor|learnloop.adaptive_difficulty.successor]] — imports `label_signal_read`; calls `label_signal_read`
 - [[Reference/Modules/learnloop/learner/blueprint_projection|learnloop.learner.blueprint_projection]] — imports `guess_floor_for_item`; calls `guess_floor_for_item`
 - [[Reference/Modules/learnloop/learner/capability_mapping|learnloop.learner.capability_mapping]] — imports `default_capability_for`; calls `default_capability_for`
 

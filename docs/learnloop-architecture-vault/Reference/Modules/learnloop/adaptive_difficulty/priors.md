@@ -47,78 +47,83 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py) |
-| Source lines | 363 |
+| Source lines | 393 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class HyperPoint` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 58)
-  - `uniform(self) -> bool` (line 64; public)
-  - `key(self) -> str` (line 67; public)
-  - `as_dict(self) -> dict[str, float]` (line 70; public)
-- `hyper_grid(version: str=HYPER_VERSION) -> tuple[HyperPoint, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 74) — The grid in its fixed order (split, then coupling, then implication).
-- `uniform_points(grid: Iterable[HyperPoint]) -> tuple[HyperPoint, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 87)
-- `offset_variance(split: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 94) — The facet and cell offsets' prior variance: the cold-start variance's remainder, halved.
-- `lesson_coordinate(subkind: str, m: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 207)
-- `feature_coding(features: Mapping[str, Any] | None) -> dict[str, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 255) — ``φ(x)``: the β coordinates with coefficient 1 for this tuple (relative to ``x_ref``).
-- `features_complete(features: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 293)
-- `prior_demand(features: Mapping[str, Any] | None) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 299) — ``β̄·φ(x)`` at the prior means (display and sims only; never certification, A11).
-- `versions() -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 306)
+- `class HyperPoint` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 61)
+  - `uniform(self) -> bool` (line 67; public)
+  - `key(self) -> str` (line 70; public)
+  - `as_dict(self) -> dict[str, float]` (line 73; public)
+- `hyper_grid(version: str=HYPER_VERSION) -> tuple[HyperPoint, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 77) — The grid in its fixed order (split, then coupling, then implication).
+- `uniform_points(grid: Iterable[HyperPoint]) -> tuple[HyperPoint, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 90)
+- `offset_variance(split: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 97) — The facet and cell offsets' prior variance: the cold-start variance's remainder, halved.
+- `alpha_priors(*, label_signal: bool) -> tuple[tuple[str, float, float], ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 149) — The signal weights' priors: v1's, less the label's weight once the label is no signal.
+- `base_signals(*, label_signal: bool) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 157) — The signals a view reads (``z_v1`` joins only in the outside arm).
+- `priors_version(*, label_signal: bool) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 163)
+- `lesson_coordinate(subkind: str, m: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 231)
+- `feature_coding(features: Mapping[str, Any] | None) -> dict[str, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 279) — ``φ(x)``: the β coordinates with coefficient 1 for this tuple (relative to ``x_ref``).
+- `features_complete(features: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 317)
+- `prior_demand(features: Mapping[str, Any] | None) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 323) — ``β̄·φ(x)`` at the prior means (display and sims only; never certification, A11).
+- `versions(*, label_signal: bool) -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 330)
 
 ### Module constants
 
 - `PRIORS_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 24)
-- `HYPER_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 25)
-- `HYPER_FINE_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 26)
-- `FEATURE_SCHEMA` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 27)
-- `CAPABILITIES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 29)
-- `A` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 33)
-- `LAPSE` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 34)
-- `KAPPA` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 35)
-- `TAU0` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 36)
-- `SIGMA_LATENCY` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 37)
-- `WARMTH_HOURS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 38)
-- `DRIFT_PER_DAY` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 39)
-- `MAX_LOADINGS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 40)
-- `MAX_COUPLED` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 41)
-- `DOSE_SCALES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 42)
-- `COLD_START_VARIANCE` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 43)
-- `LO_VIEW_SPLIT` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 44)
-- `SUCCESS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 47)
-- `PARTIAL` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 48)
-- `SPLITS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 52)
-- `COUPLINGS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 53)
-- `IMPLICATIONS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 54)
-- `LO_VIEW_POINT` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 91)
-- `PSI_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 102)
-- `BETA_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 111)
-- `BETA_NAMES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 131)
-- `ALPHA_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 134)
-- `ALPHA_V1_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 139)
-- `BASE_SIGNALS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 140)
-- `GAMMA_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 142)
-- `ZETA_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 143)
-- `READING_KINDS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 145)
-- `READING_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 147)
-- `VERDICT_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 152)
-- `VERDICT_CLASSES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 156)
-- `LESSON_PRIORS_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 166)
-- `LESSON_KIND` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 167)
-- `LESSON_SUBKINDS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 169)
-- `LESSON_CHECK_MASS_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 174)
-- `LESSON_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 203)
-- `LESSON_NAMES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 204)
-- `RATING_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 211)
-- `TIMING_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 216)
-- `RATINGS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 220)
-- `REFERENCE_TUPLE` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 224)
-- `TRANSFER_ORDER` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 232)
-- `SPAN_ORDER` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 233)
-- `SCAFFOLDING_VALUES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 234)
-- `RESPONSE_VALUES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 235)
-- `MODELLED_DIMENSIONS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 236)
+- `LABEL_FREE_PRIORS_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 27)
+- `HYPER_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 28)
+- `HYPER_FINE_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 29)
+- `FEATURE_SCHEMA` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 30)
+- `CAPABILITIES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 32)
+- `A` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 36)
+- `LAPSE` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 37)
+- `KAPPA` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 38)
+- `TAU0` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 39)
+- `SIGMA_LATENCY` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 40)
+- `WARMTH_HOURS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 41)
+- `DRIFT_PER_DAY` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 42)
+- `MAX_LOADINGS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 43)
+- `MAX_COUPLED` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 44)
+- `DOSE_SCALES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 45)
+- `COLD_START_VARIANCE` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 46)
+- `LO_VIEW_SPLIT` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 47)
+- `SUCCESS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 50)
+- `PARTIAL` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 51)
+- `SPLITS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 55)
+- `COUPLINGS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 56)
+- `IMPLICATIONS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 57)
+- `LO_VIEW_POINT` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 94)
+- `PSI_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 105)
+- `BETA_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 114)
+- `BETA_NAMES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 134)
+- `ALPHA_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 137)
+- `ALPHA_V1_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 142)
+- `BASE_SIGNALS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 143)
+- `LABEL_SIGNAL` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 146)
+- `GAMMA_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 166)
+- `ZETA_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 167)
+- `READING_KINDS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 169)
+- `READING_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 171)
+- `VERDICT_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 176)
+- `VERDICT_CLASSES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 180)
+- `LESSON_PRIORS_VERSION` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 190)
+- `LESSON_KIND` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 191)
+- `LESSON_SUBKINDS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 193)
+- `LESSON_CHECK_MASS_PRIOR` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 198)
+- `LESSON_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 227)
+- `LESSON_NAMES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 228)
+- `RATING_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 235)
+- `TIMING_PRIORS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 240)
+- `RATINGS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 244)
+- `REFERENCE_TUPLE` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 248)
+- `TRANSFER_ORDER` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 256)
+- `SPAN_ORDER` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 257)
+- `SCAFFOLDING_VALUES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 258)
+- `RESPONSE_VALUES` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 259)
+- `MODELLED_DIMENSIONS` ([src/learnloop/adaptive_difficulty/priors.py](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 260)
 
 ### Explicit exports
 
@@ -140,6 +145,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `HYPER_VERSION`
 - `HyperPoint`
 - `KAPPA`
+- `LABEL_FREE_PRIORS_VERSION`
+- `LABEL_SIGNAL`
 - `LAPSE`
 - `LESSON_CHECK_MASS_PRIOR`
 - `LESSON_KIND`
@@ -168,20 +175,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `VERDICT_PRIORS`
 - `WARMTH_HOURS`
 - `ZETA_PRIOR`
+- `alpha_priors`
+- `base_signals`
 - `feature_coding`
 - `features_complete`
 - `hyper_grid`
 - `lesson_coordinate`
 - `offset_variance`
 - `prior_demand`
+- `priors_version`
 - `uniform_points`
 - `versions`
 
 ## Internal implementation anchors
 
-- `_lesson_priors() -> tuple[tuple[str, float, float], ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 177) — ``ad_lesson_priors_v1``: each subkind's two coefficients, independent, with the same prior for both subkinds (the data separate them; no hand-set ratio).
-- `_complexity(value: Any) -> int | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 239)
-- `_tools(value: Any) -> set[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 247)
+- `_lesson_priors() -> tuple[tuple[str, float, float], ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 201) — ``ad_lesson_priors_v1``: each subkind's two coefficients, independent, with the same prior for both subkinds (the data separate them; no hand-set ratio).
+- `_complexity(value: Any) -> int | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 263)
+- `_tools(value: Any) -> set[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/priors.py), line 271)
 
 ## Who imports or calls it
 
@@ -190,18 +200,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/arms|learnloop.adaptive_difficulty.arms]] — imports `module`; statically calls `feature_coding`
 - [[Reference/Modules/learnloop/adaptive_difficulty/dose_report|learnloop.adaptive_difficulty.dose_report]] — imports `module`; statically calls `lesson_coordinate`
-- [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]] — imports `module`; statically calls `versions`
+- [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/lessons|learnloop.adaptive_difficulty.lessons]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `LESSON_KIND`
-- [[Reference/Modules/learnloop/adaptive_difficulty/model|learnloop.adaptive_difficulty.model]] — imports `module`
+- [[Reference/Modules/learnloop/adaptive_difficulty/model|learnloop.adaptive_difficulty.model]] — imports `module`; statically calls `alpha_priors`
 - [[Reference/Modules/learnloop/adaptive_difficulty/outcomes|learnloop.adaptive_difficulty.outcomes]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/predict|learnloop.adaptive_difficulty.predict]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/readiness|learnloop.adaptive_difficulty.readiness]] — imports `module`; statically calls `lesson_coordinate`
 - [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] — imports `module`
-- [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]] — imports `module`; statically calls `versions`
-- [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `module`; statically calls `hyper_grid`, `uniform_points`, `versions`
-- [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]] — imports `module`; statically calls `versions`
-- [[Reference/Modules/learnloop/adaptive_difficulty/serving|learnloop.adaptive_difficulty.serving]] — imports `module`; statically calls `versions`
+- [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]] — imports `module`; statically calls `priors_version`, `versions`
+- [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `module`; statically calls `base_signals`, `hyper_grid`, `priors_version`, `uniform_points`, `versions`
+- [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]] — imports `module`; statically calls `alpha_priors`
+- [[Reference/Modules/learnloop/adaptive_difficulty/serving|learnloop.adaptive_difficulty.serving]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/state|learnloop.adaptive_difficulty.state]] — imports `module`; statically calls `feature_coding`, `lesson_coordinate`
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `COLD_START_VARIANCE`, `DOSE_SCALES`, `GAMMA_PRIOR`, `READING_PRIORS`, `module`
@@ -256,6 +266,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_coupling_is_prediction_only`
   - `test_hyperparameters_learned_and_replayable`
   - `test_subject_view_mixture_keeps_propensities_exact`
+- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
+  - `test_a_serve_records_the_label_signal_below_the_tag_and_retired_at_it`
+  - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
 - [tests/test_ad_memory_simulation.py](../../../../../../tests/test_ad_memory_simulation.py) — direct import
   - `test_no_configuration_or_global_prior_mutation`
   - `test_residual_seam_default_is_bit_identical`

@@ -440,6 +440,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_view_labels_the_pick_as_field_does_outside_ad`
 - [tests/test_ad_guard_reachable_reads.py](../../../../../../tests/test_ad_guard_reachable_reads.py) — direct import
   - `test_every_serving_branch_runs_with_zero_denials_and_fields_labels`
+- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
+  - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
 - [tests/test_ad_projection.py](../../../../../../tests/test_ad_projection.py) — direct import
   - `test_every_protected_table_reads_as_in_the_absent_copy`
 - [tests/test_ad_protected_readings.py](../../../../../../tests/test_ad_protected_readings.py) — direct import

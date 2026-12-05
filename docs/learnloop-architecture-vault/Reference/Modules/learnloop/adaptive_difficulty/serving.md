@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/serving.py](../../../../../../src/learnloop/adaptive_difficulty/serving.py) |
-| Source lines | 489 |
+| Source lines | 491 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `why_for_presentation(connection: Any, presentation_id: str, *, view: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 347) — "Why this item" for a served plan item (§12): the one line of the draw that chose it, or None when no AD draw chose it (below the tag, ``selection`` off, a predecessor serve) or its item is withheld now (``view``, the material view).
 - `frozen_loadings(vault: Any, repository: Any, connection: Any, content_hash: str, served_at: str, *, view: Any) -> tuple[dict[str, Any] | None, str | None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 371) — The item revision's loadings in force at the serve and the coupling version (AD2/AD3).
 - `threshold_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any) -> list[Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 396) — The in-process ``ad_threshold@*`` forecasts of one presentation (AD2/AD3).
-- `served_item(vault: Any, item: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 449) — The served revision's identity for the prediction snapshots (``snapshot_parts.ServedItem``), or None when it cannot be read: metadata only, so the receipts are written without it.
+- `served_item(vault: Any, item: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 451) — The served revision's identity for the prediction snapshots (``snapshot_parts.ServedItem``), or None when it cannot be read: metadata only, so the receipts are written without it.
 
 ### Module constants
 
@@ -108,7 +108,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_spec(vault: Any, connection: Any, snapshot: RP.Snapshot, item: Any, now: str, view: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 163)
 - `_versions(vault: Any, snapshot: RP.Snapshot, view_name: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 171)
 - `_maybe_commission(vault: Any, repository: Any, snapshot: RP.Snapshot, view: Any, view_name: str, request: SlotRequest, constants: S.SelectionConstants, *, cell: str | None, capability_name: str | None, warmth: float, material: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 281) — §6.1: a commission draw when the cell pool has no item with ``P_band >= calibrate_below``.
-- `_no_loadings(spec: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 465)
+- `_no_loadings(spec: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serving.py), line 467)
 
 ## Who imports or calls it
 
@@ -133,7 +133,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `current_view`, `material_view`; calls `current_view`, `material_view`
 - [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]] — imports `GuardDenied`, `entry`, `is_denial`; calls `GuardDenied`, `entry`, `is_denial`
 - [[Reference/Modules/learnloop/adaptive_difficulty/predict|learnloop.adaptive_difficulty.predict]] — imports `module`; calls `capability`, `category_mixture`, `current_spec`, `facet_weights`, `mixture_weights`, `point_spec`, `predict`, `score`
-- [[Reference/Modules/learnloop/adaptive_difficulty/priors|learnloop.adaptive_difficulty.priors]] — imports `module`; calls `versions`
+- [[Reference/Modules/learnloop/adaptive_difficulty/priors|learnloop.adaptive_difficulty.priors]] — imports `module`
 - [[Reference/Modules/learnloop/adaptive_difficulty/reading|learnloop.adaptive_difficulty.reading]] — imports `sweep`; calls `sweep`
 - [[Reference/Modules/learnloop/adaptive_difficulty/relatedness|learnloop.adaptive_difficulty.relatedness]] — imports `module`; calls `live_judgments`
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `module`; calls `days`, `lo_view_name`, `snapshot`, `surface_group`
