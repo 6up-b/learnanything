@@ -121,6 +121,15 @@ def request_vault_grading_proposal(
     return to_grading_proposal(proposal, vault=vault).model_copy(update={"repair_suggestions": []})
 
 
+def vault_request_context(context: GradingContext) -> Any:
+    """The blind context :func:`request_vault_grading_proposal` renders its request from (a paid result's request
+    hash renders the same one)."""
+
+    from learnloop.attempts.blind_grading import blind_context_from_grading_context
+
+    return blind_context_from_grading_context(context)
+
+
 def vault_grading_run_identity(context: GradingContext) -> dict[str, str]:
     """The agent-run identity of :func:`request_vault_grading_proposal`'s call."""
 

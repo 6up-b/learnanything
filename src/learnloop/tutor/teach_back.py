@@ -79,6 +79,7 @@ from learnloop.attempts.grading import (
     validate_codex_grading_proposal,
     vault_grading_calibration_identity,
     vault_grading_run_identity,
+    vault_request_context,
 )
 from learnloop.learner.recall_coverage import criterion_facet_weights_for_item
 from learnloop.vault.models import LoadedVault, PracticeItem, Rubric, RubricCriterion
@@ -572,7 +573,7 @@ def finish_teach_back(
         raise TeachBackError(f"No gradable rubric criteria for {item.id}.")
 
     transcript_md = render_transcript_md(state, item)
-    vault_request = grading_support.vault_request_context
+    vault_request = vault_request_context
     # A finish is the conversation's operation (its id is stable across finishes; one without an id has nothing a
     # retry could name). Its validated grade is kept before the attempt is recorded, so a retried finish whose
     # request is unchanged records that grade; a changed transcript, criterion or rubric text is another request.

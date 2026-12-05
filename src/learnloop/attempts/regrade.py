@@ -379,7 +379,7 @@ def regrade_attempt(
             grading_support.keep_paid(
                 repository, recovery, context=capture_context, prompt=captured.request,
                 binding={"attempt_id": attempt["id"], "request_id": agent_run_id},
-                result={"captured": asdict(captured), **({"run": paid_grades.run_values(fresh_run)}
+                result={"captured": asdict(captured), **({"run": paid_grades.serialized_run(fresh_run)}
                         if fresh_run is not None else {"proposal": fresh_proposal.model_dump(mode="json")})},
                 **request)
     except Exception as exc:

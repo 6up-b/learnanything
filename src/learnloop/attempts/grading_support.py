@@ -1291,14 +1291,6 @@ def grading_request(context: Any, *, sample_count: int, client: Any, revisions: 
         route=paid_grades.route(client), revisions={"prompt_version": version, **revisions})
 
 
-def vault_request_context(context: Any) -> Any:
-    """The context the vault door (``grading.request_vault_grading_proposal``) renders its request from."""
-
-    from learnloop.attempts.blind_grading import blind_context_from_grading_context
-
-    return blind_context_from_grading_context(context)
-
-
 def find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *,
               sample_count: int, client: Any, revisions: Mapping[str, Any]) -> paid_results.Paid | None:
     """The operation's restorable result for the request the door would send now (``context_for`` renders the
@@ -1354,7 +1346,7 @@ def practice_run(vault: Any, repository: Any, draft: Any, context: Any, client: 
             repository, op, binding={"attempt_id": context.attempt_id, "request_id": request_id},
             request=grading_request(context, sample_count=sample_count, client=client, prompt=captured.request,
                                     revisions=paid_grades.revisions(vault, draft.assessment_contract_version_id)),
-            result={"captured": asdict(captured), "run": paid_grades.run_values(run)})
+            result={"captured": asdict(captured), "run": paid_grades.serialized_run(run)})
     return run, captured, kept
 
 

@@ -265,6 +265,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
         build_grading_context,
         request_vault_grading_proposal,
         vault_grading_run_identity,
+        vault_request_context,
     )
 
     from learnloop.attempts.ai_contracts import GradingProposal
@@ -280,7 +281,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     recovery = paid_grades.operation(vault, "lesson_check", attempt_id)
     request = {"client": client, "sample_count": 1, "revisions": paid_grades.revisions(vault, None)}
     graded = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=answer)
-    paid = grading_support.find_paid(repository, recovery, lambda _binding: grading_support.vault_request_context(graded),
+    paid = grading_support.find_paid(repository, recovery, lambda _binding: vault_request_context(graded),
                             **request)
     key = grade_checkpoint_key(attempt_id, item.id, answer)
     saved = None if paid is not None else repository.model_checkpoint(key)
@@ -309,7 +310,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             raise
         finish_agent_run(repository, run_id, client, clock=clock)
         if recovery is not None:
-            grading_support.keep_paid(repository, recovery, context=grading_support.vault_request_context(context),
+            grading_support.keep_paid(repository, recovery, context=vault_request_context(context),
                              binding={"run_id": run_id}, result={"proposal": proposal.model_dump(mode="json")},
                              **request)
         else:

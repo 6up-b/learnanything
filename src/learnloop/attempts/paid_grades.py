@@ -59,7 +59,7 @@ def captured_request(repository: Any, paid: paid_results.Paid, context: Any) -> 
     return captured
 
 
-def run_values(run: Any) -> dict[str, Any]:
+def serialized_run(run: Any) -> dict[str, Any]:
     values = {field.name: getattr(run, field.name) for field in fields(run)}
     for key in ("proposal", "ungated_proposal", "stuck_reading"):
         if values[key] is not None:
@@ -95,5 +95,5 @@ def regrade_operation(vault: Any, repository: Any, attempt_id: str, purpose: str
 
 __all__ = [
     "PRACTICE", "captured_request", "operation", "practice_operation", "regrade_operation",
-    "restored_proposal", "revisions", "route", "run_values",
+    "restored_proposal", "revisions", "route", "serialized_run",
 ]
