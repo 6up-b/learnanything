@@ -1658,6 +1658,17 @@ forbidden_modules = ["learnloop.notebook_runtime"]
 allow_indirect_imports = false
 
 [[tool.importlinter.contracts]]
+id = "notebook-browser-driver-stays-outside-production"
+name = "Only the notebook check's CLI starts the layout check's browser"
+type = "forbidden"
+# The browser driver runs model-written page code in a headless Chromium; only `learnloop notebook check --scope
+# layout` (the owner-side path) may start it, never the app, the sidecar, the phone or the MCP adapter.
+source_modules = ["learnloop", "learnloop_sidecar", "learnloop_mobile", "learnloop_mcp"]
+forbidden_modules = ["learnloop.cli.notebook_browser"]
+ignore_imports = ["learnloop.cli.notebook -> learnloop.cli.notebook_browser"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 id = "notebook-authoring-stays-outside-production"
 name = "Notebook authoring stays outside production"
 type = "forbidden"
