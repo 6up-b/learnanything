@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lessons you can find</title>
+<!--
+  Static mockup for docs/specs/spec_lessons_you_can_find_v1.md. Self-contained: no network, no fonts, no scripts.
+  Invented linear-algebra content; no learner data.
+
+  Tokens. Dark (the default) is the desktop's own :root in apps/learnloop-tauri/src/styles/app.css.
+  Light follows the system setting and uses the app's own light surfaces: the desk paper and its lesson window
+  (styles/desk.css --desk-paper/--desk-ink/--desk-rule/--desk-amber-ink/--desk-ll-ink, styles/lesson.css .desk-lesson),
+  and the phone's light theme (apps/learnloop-mobile/src/styles.css). Three light values have no source and are
+  marked "mockup only": the shell behind the window, the title bar and the green.
+  Fonts: the app ships JetBrains Mono and Literata; here they are named first and fall back to the system's.
+-->
+<style>
+:root {
+  color-scheme: dark;
+  --shell: #000;
+  --titlebar: #111;
+  --bg: #0e0e0e;
+  --elev: #181818;
+  --input: #080808;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --text: #d8d8e0;
+  --text-strong: #c6c6d0;
+  --dim: #9090a0;
+  --faint: #666778;
+  --amber: #e3a063;
+  --amber-link: #f0b878;
+  --wash-amber: #241d12;
+  --green: #7fd28f;
+  --red: #e07e7e;
+  --teacher: #dccdf2;      /* --purple-text */
+  --wash-teacher: #1a162a; /* --wash-purple */
+  --notice-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  /* the phone (apps/learnloop-mobile/src/styles.css, theme:dark) */
+  --p-bg: #14161a; --p-panel: #1c1f25; --p-border: #30343c; --p-text: #e8e6e1; --p-dim: #9a9ca3;
+  --p-accent: #e0a458; --p-on-accent: #1a1408;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --book: "Literata Variable", "Literata", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --shell: #e6e2da;        /* mockup only */
+    --titlebar: #efece5;     /* mockup only */
+    --bg: #f7f5f0;           /* --desk-paper */
+    --elev: #fdfdfc;
+    --input: #fdfdfc;
+    --border: #dcd7cc;       /* --desk-rule */
+    --border-strong: #c9c2b2;
+    --text: #1f1e1c;         /* --desk-ink */
+    --text-strong: #1f1e1c;
+    --dim: #55524c;
+    --faint: #8a857a;
+    --amber: #9a5a17;        /* --desk-amber-ink */
+    --amber-link: #9a5a17;
+    --wash-amber: #fff8ec;
+    --green: #2f6b43;        /* mockup only */
+    --red: #b3261e;          /* the phone's --bad */
+    --teacher: #5b4a9a;      /* --desk-ll-ink */
+    --wash-teacher: #efeaf9; /* --desk-ll-wash */
+    --notice-shadow: 0 6px 18px rgba(31, 29, 26, 0.16);
+    --p-bg: #f7f4ee; --p-panel: #fffdf8; --p-border: #d9d2c5; --p-text: #1f1d1a; --p-dim: #5f5a52;
+    --p-accent: #8a4f0f; --p-on-accent: #fffaf2;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--shell); color: var(--text); font: 13px/1.6 var(--mono); }
+.page { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+h1 { font: 600 20px/1.3 var(--mono); margin: 0 0 6px; color: var(--text); }
+.lede { color: var(--dim); max-width: 860px; margin: 0 0 26px; }
+.lede code { color: var(--text); }
+h2.group { font: 600 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 42px 0 12px; }
+.cap { display: flex; gap: 10px; align-items: baseline; margin: 22px 0 8px; }
+.cap b { color: var(--amber); font-weight: 600; }
+.cap span { color: var(--dim); }
+.note { color: var(--dim); font-size: 12px; margin: 8px 2px 0; max-width: 900px; }
+.note em { color: var(--text); font-style: normal; }
+
+/* -- the desktop window ----------------------------------------------------------------------- */
+.win { background: var(--bg); border: 1px solid var(--border-strong); overflow: hidden; }
+.titlebar { height: 30px; display: flex; align-items: center; padding: 0 12px; background: var(--titlebar); border-bottom: 1px solid var(--border); color: var(--faint); font-size: 11px; gap: 8px; }
+.titlebar .dots { margin-left: auto; letter-spacing: 6px; }
+.topnav { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); font-size: 13px; }
+.topnav .tab { padding: 9px 14px 7px; color: var(--dim); border-bottom: 2px solid transparent; white-space: nowrap; }
+.topnav .tab i { font-style: normal; color: var(--faint); font-size: 11px; margin-right: 6px; }
+.topnav .tab.on { background: var(--elev); border-bottom-color: var(--amber); color: var(--text); }
+.topnav .tab.on i { color: var(--amber); }
+.topnav .status { margin-left: auto; display: flex; gap: 14px; align-items: center; padding: 0 14px; color: var(--dim); font-size: 12px; }
+.topnav .add { border: 1px solid var(--amber); border-radius: 3px; color: var(--amber); padding: 2px 9px; font-size: 12px; }
+.body { padding: 20px 28px 26px; }
+.col { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+/* -- shared pieces (PlainParts.tsx, TodayPlace.tsx, app.css) ------------------------------------ */
+button { font: inherit; color: inherit; }
+.act { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 12px var(--mono); cursor: pointer; white-space: nowrap; }
+.act.primary { border-color: var(--amber); background: var(--wash-amber); color: var(--amber); font-weight: 600; }
+.act .key { font-size: 11px; opacity: .75; font-weight: 400; }
+.link { border: 0; background: transparent; padding: 0; color: var(--amber-link); font: 12px var(--mono); cursor: pointer; }
+.qlink { border: 0; background: transparent; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font: 12px var(--mono); cursor: pointer; }
+.dim { color: var(--dim); }
+.faint { color: var(--faint); }
+.small { font-size: 12px; }
+.row { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.chips { display: flex; gap: 6px; }
+.chip { border: 1px solid var(--border); padding: 1px 8px; font-size: 12px; color: var(--dim); }
+.chip.on { border-color: var(--amber); color: var(--amber); background: var(--wash-amber); }
+.box { border: 1px solid var(--border); padding: 10px 12px; background: var(--elev); }
+.wait { color: var(--dim); font-size: 12px; }
+.wait .mark { display: inline-block; color: var(--dim); }
+.wait .later { font-size: 11px; padding-left: 1.6em; }
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary .open { display: none; }
+details[open] > summary .open { display: inline; }
+details[open] > summary .shut { display: none; }
+.whybox { margin-top: 8px; padding: 8px 14px; border-left: 2px solid var(--border); color: var(--dim); font-size: 12px; }
+.textarea { border: 1px solid var(--border-strong); background: var(--input); color: var(--faint); padding: 8px 10px; min-height: 54px; font: 13px/1.5 var(--mono); }
+.textarea.filled { color: var(--text); }
+.notice { display: inline-flex; gap: 12px; align-items: baseline; padding: 7px 10px 7px 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--elev); color: var(--text); font-size: 12px; box-shadow: var(--notice-shadow); }
+.notice .x { color: var(--dim); }
+
+/* -- Today ----------------------------------------------------------------------------------- */
+.today-lessons { display: flex; flex-direction: column; gap: 4px; }
+.offer { padding: 10px 12px; border: 1px solid var(--border); background: var(--elev); }
+.offer .reason { color: var(--dim); margin-top: 4px; }
+.blocks { border: 1px solid var(--border); padding: 8px 14px; display: flex; flex-direction: column; gap: 4px; }
+.blocks .b { display: flex; gap: 10px; align-items: baseline; color: var(--dim); }
+.blocks .b.cur { color: var(--text); }
+.blocks .b .m { width: 12px; color: var(--amber); }
+.blocks .b .t { flex: 1; }
+.blocks .b .min { color: var(--faint); font-size: 12px; white-space: nowrap; }
+
+/* -- the lessons page ------------------------------------------------------------------------ */
+.ltitle { font-size: 15px; color: var(--text); }
+.lgroup { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 6px 0 -6px; }
+.lrows { border-top: 1px solid var(--border); }
+.lrow { display: grid; grid-template-columns: minmax(150px, 1.1fr) 2fr auto; gap: 14px; align-items: baseline; padding: 11px 4px; border-bottom: 1px solid var(--border); }
+.lrow .n { color: var(--text-strong); }
+.lrow .s { color: var(--dim); font-size: 12px; }
+.lrow.held .n { color: var(--faint); }
+
+/* -- feedback (FeedbackSurface.tsx) --------------------------------------------------------- */
+.verdict { font-size: 24px; font-weight: 600; color: var(--red); }
+.voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.voice { border: 1px solid var(--border); padding: 10px 14px; background: var(--elev); min-width: 0; }
+.voice .h { font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+.voice .h .mk { color: var(--amber); margin-right: 6px; }
+.crit { display: grid; gap: 4px; }
+.crit div { display: flex; gap: 10px; }
+.crit .ok { color: var(--green); width: 14px; text-align: center; }
+.crit .no { color: var(--red); width: 14px; text-align: center; }
+.panel { display: flex; flex-direction: column; gap: 8px; max-width: 600px; }
+.banner { margin-top: 2px; padding: 12px 14px; border-left: 3px solid var(--amber); background: var(--wash-amber); }
+.pill { font-size: 12px; color: var(--amber); border: 1px solid var(--amber); padding: 0 7px; margin-right: 6px; }
+
+/* -- the lesson screen, remade --------------------------------------------------------------- */
+.lbar { display: flex; align-items: baseline; gap: 12px; padding: 10px 22px; border-bottom: 1px solid var(--border); font-size: 13px; flex-wrap: wrap; }
+.lbar .t { color: var(--text); }
+.strip { padding: 6px 22px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--dim); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.strip .cur { color: var(--text); }
+.lgrid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; }
+.lmain { padding: 18px 32px 24px; min-width: 0; }
+.lmain .read { max-width: 760px; }
+.rail { border-left: 1px solid var(--border); padding: 18px 16px; font-size: 12px; }
+.rail ol { padding-left: 18px; margin: 8px 0 0; }
+.rail li { margin-bottom: 6px; }
+.rail li.v { color: var(--dim); }
+.rail li.c { color: var(--text); font-weight: 600; }
+.rail li.u { color: var(--faint); }
+.who { font-size: 12px; color: var(--teacher); margin: 0 0 4px; }
+.prose { font: 15px/1.68 var(--book); color: var(--text); margin: 0 0 14px; }
+.prose p { margin: 0 0 10px; }
+.m { font-family: var(--book); font-style: italic; white-space: nowrap; }
+.disp { font: italic 16px/1.4 var(--book); text-align: center; margin: 10px 0 12px; }
+.book { border: 1px solid var(--border); background: var(--elev); padding: 10px 14px; margin: 4px 0 16px; }
+.book .h { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+.book .h .mk { color: var(--amber); margin-right: 6px; }
+.book .q { font: 14px/1.6 var(--book); color: var(--text); }
+.fig { border: 1px dashed var(--border-strong); height: 150px; margin: 4px 0 16px; display: grid; place-items: center; color: var(--faint); font-size: 12px; }
+.fig svg { display: block; }
+.you { margin: 12px 0 14px 40px; border: 1px solid var(--border); padding: 8px 12px; background: var(--elev); font-size: 12px; }
+.you .h { color: var(--dim); margin-bottom: 2px; }
+.you .h .mk { color: var(--amber); margin-right: 6px; }
+.you .sent { color: var(--dim); font-size: 11px; margin-top: 2px; }
+.predict { margin: 10px 0 14px; padding: 8px 12px; border-left: 2px solid var(--amber); }
+.predict .h { color: var(--amber); font-size: 12px; }
+.check { margin: 10px 0 14px; border: 1px solid var(--border); padding: 10px 12px; }
+.check .h { color: var(--dim); font-size: 12px; }
+.check-row { width: 100%; text-align: left; border: 0; border-left: 2px solid var(--amber); border-bottom: 1px solid var(--border); background: var(--elev); padding: 10px 14px; color: var(--text-strong); font: 13px var(--mono); }
+.taps { display: flex; gap: 6px; align-items: center; }
+.tap { border: 1px solid var(--border-strong); padding: 0 9px; font-size: 12px; }
+.tap.on { border-color: var(--amber); color: var(--amber); background: var(--wash-amber); }
+.reply { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.close-card { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border); }
+.close-card ul { margin: 8px 0 0; padding-left: 18px; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.state { background: var(--bg); border: 1px solid var(--border-strong); }
+.state .sh { padding: 6px 12px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
+.state .sb { padding: 14px 16px; }
+
+/* -- the phone ------------------------------------------------------------------------------- */
+.phones { display: flex; gap: 22px; flex-wrap: wrap; }
+.phone { width: 340px; max-width: 100%; border: 1px solid var(--p-border); border-radius: 22px; background: var(--p-bg); color: var(--p-text); padding: 18px 16px 22px; font: 15px/1.5 -apple-system, system-ui, "Segoe UI", sans-serif; }
+.phone .ph { color: var(--p-dim); font-size: 13px; margin-bottom: 10px; }
+.phone .card { background: var(--p-panel); border: 1px solid var(--p-border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.phone .pbtn { display: inline-block; background: var(--p-accent); color: var(--p-on-accent); border-radius: 8px; padding: 8px 14px; font-weight: 600; }
+.phone .plink { color: var(--p-dim); text-decoration: underline; text-underline-offset: 3px; }
+.phone .pv { font-size: 22px; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .lgrid { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .lmain { padding: 16px; }
+  .body { padding: 16px; }
+  .lrow { grid-template-columns: 1fr; gap: 4px; }
+  .you { margin-left: 16px; }
+  .topnav .status { display: none; }
+}
+@media (min-width: 761px) { .strip .outline-link { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Lessons you can find</h1>
+<p class="lede">The screens and states named by <code>docs/specs/spec_lessons_you_can_find_v1.md</code>, in the desktop's own tokens and parts (the plain actions, the three voices, the waiting line, <em>details ▸</em>). Every word is a proposal for the owner. The desktop is dark today; the light rendering (follow your system setting) uses the desk paper and the phone's light theme. Static: nothing here runs.</p>
+
+<!-- ================================================================================================== -->
+<h2 class="group">1 · Finding a lesson</h2>
+
+<div class="cap"><b>1a</b><span>Today: the open lesson with where it is, the new link, and a lesson offer with its stored reason (§2.1)</span></div>
+<div class="win">
+  <div class="titlebar">LearnLoop · linear algebra<span class="dots">● ● ●</span></div>
+  <div class="topnav">
+    <div class="tab on"><i>1</i>Today</div><div class="tab"><i>2</i>Library</div><div class="tab"><i>3</i>Reader</div><div class="tab"><i>4</i>Progress</div>
+    <div class="status"><span class="add">+ Add</span><span>⌘K</span></div>
+  </div>
+  <div class="body"><div class="col">
+    <div class="row"><span class="dim spacer">Saturday, December 5</span>
+      <div class="chips"><span class="chip">10</span><span class="chip on">25</span><span class="chip">45</span></div></div>
+    <div class="today-lessons">
+      <div>Continue your lesson on Dot product <span class="dim">· step 2 of 3</span> <button class="link" type="button">Continue</button></div>
+      <div><button class="qlink" type="button">Your lessons ▸</button></div>
+    </div>
+    <div style="font-size:15px">A review and one new topic after the lesson offer, about 25 minutes. <button class="qlink" type="button" style="text-decoration:none">why? ▸</button></div>
+    <section class="offer" aria-label="A lesson you could take now">
+      <div>Learn <strong>Eigenvalues and eigenvectors</strong> now? <span class="dim">· about 15 min</span></div>
+      <div class="reason">On Dec 3, a check on it wasn't fully right.</div>
+      <details style="margin-top:4px">
+        <summary class="dim small">why? <span class="shut">▸</span><span class="open">▾</span></summary>
+        <div class="whybox">Suggested by LearnLoop's planner.</div>
+      </details>
+      <div class="row" style="margin-top:8px">
+        <button class="act primary" type="button">Start</button>
+        <button class="act" type="button">Or: Linear maps</button>
+        <button class="act" type="button">Not right now</button>
+      </div>
+    </section>
+    <div class="blocks">
+      <div class="b cur"><span class="m">▸</span><span class="t">A lesson you could take</span><span class="min">about 15 min</span></div>
+      <div class="b"><span class="m"></span><span class="t">Review: dot product, projections</span><span class="min">about 6 min</span></div>
+      <div class="b"><span class="m"></span><span class="t">New: change of basis</span><span class="min">about 4 min</span></div>
+    </div>
+    <div class="row"><span class="spacer"></span><button class="act primary" type="button">Begin <span class="key">↵</span></button></div>
+    <div><button class="qlink" type="button">Something else would help</button></div>
+  </div></div>
+</div>
+<p class="note">The block's line is the stored reason's own sentence (<em>cold_missed</em> with its date). On the full offer page the line stays IH1's: the planner model's note when its check passed (for example <em>“Two of the last three reviews stopped at the characteristic polynomial; a worked lesson first.”</em>), with the stored reason then under <em>why? ▸</em>. The other reasons read: <em>It's on your goal and you haven't started it yet.</em> · <em>Your last two checks on it didn't come out right.</em> · <em>Questions on it are likely to be hard right now.</em> The plan row's own size (F31) is outside this stage.</p>
+
+<div class="cap"><b>1b</b><span>Your lessons: open first, then finished; one action per row; a held row names nothing (§2.2)</span></div>
+<div class="win">
+  <div class="titlebar">LearnLoop · linear algebra<span class="dots">● ● ●</span></div>
+  <div class="topnav">
+    <div class="tab on"><i>1</i>Today</div><div class="tab"><i>2</i>Library</div><div class="tab"><i>3</i>Reader</div><div class="tab"><i>4</i>Progress</div>
+    <div class="status"><span class="add">+ Add</span><span>⌘K</span></div>
+  </div>
+  <div class="body"><div class="col">
+    <div class="row"><button class="link" type="button" style="font-size:13px">← Today</button><span class="spacer"></span></div>
+    <div class="ltitle">Your lessons</div>
+    <div class="lgroup">Open</div>
+    <div class="lrows">
+      <div class="lrow"><span class="n">Dot product</span><span class="s">step 2 of 3 · used yesterday · from a topic you picked</span><button class="act primary" type="button">Continue</button></div>
+      <div class="lrow"><span class="n">Eigenvalues and eigenvectors</span><span class="s">started today · not planned yet · from Today's suggestion</span><button class="act" type="button">Continue</button></div>
+    </div>
+    <div class="lgroup">Finished</div>
+    <div class="lrows">
+      <div class="lrow"><span class="n">Linear maps</span><span class="s">finished Dec 1 · A cold check comes in about 3 days. Answer it on your own.</span><button class="link" type="button">Look back ▸</button></div>
+      <div class="lrow"><span class="n">Change of basis</span><span class="s">stopped Nov 28 · You answered the cold check.</span><button class="link" type="button">Look back ▸</button></div>
+      <div class="lrow"><span class="n">Projections</span><span class="s">finished Nov 24 · No cold check this time: the question we wrote repeated what the lesson showed.</span><button class="link" type="button">Look back ▸</button></div>
+      <div class="lrow held"><span class="n">A lesson on a topic a check is waiting on</span><span class="s">shown after the check</span><span></span></div>
+    </div>
+    <div><button class="qlink" type="button">Learn something new ▸</button></div>
+  </div></div>
+</div>
+<div class="states" style="margin-top:12px">
+  <div class="state"><div class="sh">empty</div><div class="sb"><div class="ltitle" style="margin-bottom:8px">Your lessons</div><div class="dim">No lessons yet. Press “Teach me this” after a miss, or learn something new.</div><div style="margin-top:8px"><button class="qlink" type="button">Learn something new ▸</button></div></div></div>
+  <div class="state"><div class="sh">lessons switched off</div><div class="sb"><div class="ltitle" style="margin-bottom:8px">Your lessons</div><div class="dim" style="margin-bottom:8px">Lessons are switched off. You can still read or close a lesson.</div><div class="lrows"><div class="lrow"><span class="n">Dot product</span><span class="s">step 2 of 3 · used yesterday</span><button class="act" type="button">Open</button></div></div></div></div>
+</div>
+<p class="note"><em>Continue</em> resumes the lesson (and, if a reply still waits for the teacher, sends it on). <em>Look back ▸</em> replays a finished lesson: no model call, nothing new written. A finished row's second part is the close card's own sentence for its later check. Stopping is inside the lesson, not on the row.</p>
+
+<!-- ================================================================================================== -->
+<h2 class="group">2 · Being taught what you just missed</h2>
+
+<div class="cap"><b>2a</b><span>Feedback after a miss: “Teach me this ▸” beside the one step, never in place of it (§2.3)</span></div>
+<div class="win">
+  <div class="titlebar">LearnLoop · linear algebra<span class="dots">● ● ●</span></div>
+  <div class="topnav">
+    <div class="tab on"><i>1</i>Today</div><div class="tab"><i>2</i>Library</div><div class="tab"><i>3</i>Reader</div><div class="tab"><i>4</i>Progress</div>
+    <div class="status"><span class="add">+ Add</span><span>⌘K</span></div>
+  </div>
+  <div class="body"><div class="col">
+    <div class="row"><button class="link" type="button" style="font-size:13px">← Today's plan</button><span class="spacer"></span><span class="dim">Eigenvalues and eigenvectors</span></div>
+    <div class="row"><span class="verdict">Not yet</span><span class="spacer"></span><span class="dim small">◇ graded by AI · <button class="qlink" type="button">I think I was right ▸</button></span></div>
+    <div class="dim">Find the eigenvalues of <span class="m">A</span> = [[2, 1], [1, 2]].</div>
+    <div class="voices">
+      <div class="voice"><div class="h"><span class="mk">›</span>You wrote</div>det <span class="m">A</span> = 3, so <span class="m">λ</span> = 3.</div>
+      <div class="voice"><div class="h"><span class="mk">◇</span>A full answer</div>det(<span class="m">A − λI</span>) = (2 − <span class="m">λ</span>)² − 1 = 0, so <span class="m">λ</span> = 1 or <span class="m">λ</span> = 3.</div>
+    </div>
+    <div class="crit">
+      <div><span class="no">✗</span><span>Sets up det(A − λI) = 0</span></div>
+      <div><span class="no">✗</span><span>Finds both eigenvalues</span></div>
+    </div>
+    <div>The determinant of <span class="m">A</span> is the product of the eigenvalues, not an eigenvalue. <button class="qlink" type="button" style="text-decoration:none">why? ▸</button></div>
+    <div class="row" style="margin-top:4px">
+      <button class="act primary" type="button">Next <span class="key">↵</span></button>
+      <button class="act" type="button">Fix this mix-up · about 4 min</button>
+      <button class="qlink" type="button" style="color:var(--amber-link);text-decoration:none">Teach me this ▸</button>
+      <span class="dim small">next in today's plan: a review</span>
+      <span class="spacer"></span><button class="qlink" type="button">details ▸</button>
+    </div>
+    <div class="panel" style="margin-top:6px">
+      <div>What would help right now?</div>
+      <div class="row">
+        <button class="act" type="button">Another question</button>
+        <button class="act" type="button">Learn Eigenvalues and eigenvectors (about 15 min)</button>
+        <button class="act" type="button">Review something earlier</button>
+        <button class="act" type="button">Stop for today</button>
+      </div>
+      <div class="dim small">Learn Eigenvalues and eigenvectors · On Dec 3, a check on it wasn't fully right.</div>
+      <div class="dim small">Anything you'd like us to know? (optional)</div>
+      <div class="textarea" style="min-height:36px"></div>
+      <div class="dim" style="font-size:11px">This is only what you'd like to do next. It isn't counted as knowing something.</div>
+      <div><button class="qlink" type="button">Never mind</button></div>
+    </div>
+  </div></div>
+</div>
+<p class="note"><em>Teach me this ▸</em> opens a lesson on this question's topic as the learner's own request; the lesson's first turn reads this miss. On feedback, <em>Something else would help</em>'s lesson is this topic too, with its reason. Not shown on a right answer, an answer held for review, while a check is open, or where lessons can't open.</p>
+
+<div class="cap"><b>2b</b><span>“I'm stuck”: the learner's words first; the way to being taught is the feedback (§2.4)</span></div>
+<div class="win">
+  <div class="body"><div class="col">
+    <div class="row"><span class="dim">Eigenvalues and eigenvectors</span></div>
+    <div style="font:15px/1.6 var(--book)">Find the eigenvalues of <span class="m">B</span> = [[4, 1], [2, 3]].</div>
+    <div class="textarea filled">I don't see where λ comes into the matrix</div>
+    <div class="banner"><span class="pill">I'm stuck</span>Write what you can, or what's confusing you. <span class="dim">An empty answer is fine: Submit takes you to the feedback, where you can ask to be taught.</span></div>
+    <div class="row">
+      <button class="act primary" type="button">Submit <span class="key">^↵</span></button>
+      <button class="act" type="button">Ask</button>
+      <button class="act" type="button">Not right now (d)</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- ================================================================================================== -->
+<h2 class="group">3 · The lesson screen, remade</h2>
+
+<div class="cap"><b>3a</b><span>Teaching: the three voices, the outline as a position, one primary action (§2.5)</span></div>
+<div class="win">
+  <div class="titlebar">LearnLoop · linear algebra<span class="dots">● ● ●</span></div>
+  <div class="lbar">
+    <button class="link" type="button" style="font-size:13px">← Today</button>
+    <span class="t">Lesson · Dot product</span>
+    <span class="dim small">step 2 of 3</span>
+    <span class="spacer"></span>
+    <button class="qlink" type="button">Stop the lesson</button>
+  </div>
+  <div class="strip"><span class="dim">Step 2 of 3:</span><span class="cur">Projection onto a line</span><button class="qlink outline-link" type="button">outline ▸</button></div>
+  <div class="lgrid">
+    <div class="lmain"><div class="read">
+      <div class="who">◇ the teacher</div>
+      <div class="prose">
+        <p>You said you already know how to take a dot product component by component, so we'll start from what it <em>measures</em>.</p>
+        <p>Take <span class="m">a</span> = (3, 2) and <span class="m">b</span> = (1, 4). The part of <span class="m">b</span> that lies along <span class="m">a</span> is a multiple of <span class="m">a</span>, say <span class="m">t a</span>, chosen so that what is left over, <span class="m">b − t a</span>, is perpendicular to <span class="m">a</span>:</p>
+        <div class="disp">a · (b − t a) = 0 &nbsp;⟹&nbsp; t = (a · b) / (a · a) = 11 / 13</div>
+      </div>
+      <div class="book"><div class="h"><span class="mk">§</span>your book · Chapter 6, Orthogonality</div><div class="q">“The projection of b onto the line through a is the point p = x̂a closest to b; the error e = b − p is perpendicular to a.”</div></div>
+      <div class="fig" role="img" aria-label="A figure: a and b from the origin, the projection of b onto a, and the error dropping at a right angle">
+        <svg width="280" height="130" viewBox="0 0 280 130" aria-hidden="true">
+          <line x1="20" y1="115" x2="250" y2="38" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="20" y1="115" x2="95" y2="20" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="95" y1="20" x2="116" y2="83" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+          <circle cx="116" cy="83" r="3" fill="currentColor"/>
+          <text x="252" y="36" font-size="12" fill="currentColor" font-family="Georgia, serif" font-style="italic">a</text>
+          <text x="84" y="16" font-size="12" fill="currentColor" font-family="Georgia, serif" font-style="italic">b</text>
+          <text x="121" y="100" font-size="12" fill="currentColor" font-family="Georgia, serif" font-style="italic">p</text>
+        </svg>
+      </div>
+      <div class="you"><div class="h"><span class="mk">›</span>you wrote</div>So t only depends on the angle and the lengths? If b were twice as long, t doubles.</div>
+      <div class="who">◇ the teacher</div>
+      <div class="prose"><p>Yes: <span class="m">t</span> is linear in <span class="m">b</span>. Before we check that with numbers, a prediction.</p></div>
+      <div class="predict"><div class="h">Predict</div><div class="prose" style="margin:2px 0 8px">If <span class="m">b</span> is turned until it is perpendicular to <span class="m">a</span>, what happens to its projection?</div>
+        <div class="row"><div class="textarea filled" style="flex:1;min-height:32px">it shrinks to zero</div><button class="act primary" type="button">Say it</button></div></div>
+      <button class="check-row" type="button">▸ A check on this step · open it when you're ready</button>
+      <div class="reply">
+        <div class="textarea">Reply, or ask about this step…</div>
+        <div class="row"><button class="act" type="button">Send</button><span class="spacer"></span><button class="qlink" type="button">details ▸</button></div>
+      </div>
+    </div></div>
+    <aside class="rail">
+      <span class="faint" style="font-size:10px;letter-spacing:.14em">LESSON OUTLINE</span>
+      <ol>
+        <li class="v">What a dot product measures</li>
+        <li class="c">Projection onto a line</li>
+        <li class="u">When the projection is zero</li>
+      </ol>
+      <div class="faint" style="margin-top:10px">Where the lesson is, not what you've finished.</div>
+    </aside>
+  </div>
+</div>
+<p class="note">One primary at a time: <em>Say it</em> while a prediction is open, otherwise <em>Send</em> takes the primary look. <em>← Today</em> leaves the lesson open (the notice in 3j). The outline is a strip on narrow windows and a rail on wide ones. Inside the desks, the lesson window keeps its paper look; only the full screen changes.</p>
+
+<div class="cap"><b>3b–3j</b><span>Every other state of the lesson screen, shown in its lower part</span></div>
+<div class="states">
+
+  <div class="state"><div class="sh">3b · opening</div><div class="sb">
+    <div class="wait"><span class="mark" aria-hidden="true">◐</span> The teacher is planning your lesson… · <button class="qlink" type="button">Cancel</button></div>
+    <div class="wait later">This can take a minute or two.</div>
+    <div class="faint small" style="margin-top:10px">The outline appears after the teacher plans the lesson.</div>
+  </div></div>
+
+  <div class="state"><div class="sh">3c · waiting for the teacher, with Cancel</div><div class="sb">
+    <div class="you" style="margin-left:24px"><div class="h"><span class="mk">›</span>you wrote</div>Is the projection the closest point on the line?<div class="sent">sent</div></div>
+    <div class="wait"><span class="mark" aria-hidden="true">◐</span> The teacher is writing… · <button class="qlink" type="button">Cancel</button></div>
+    <div class="wait later">This can take a minute or two.</div>
+  </div></div>
+
+  <div class="state"><div class="sh">3d · after Cancel</div><div class="sb">
+    <div class="you" style="margin-left:24px"><div class="h"><span class="mk">›</span>you wrote</div>Is the projection the closest point on the line?</div>
+    <div role="status" class="dim">You stopped waiting. Your reply is kept; the teacher answers it when you continue.</div>
+    <div style="margin-top:10px"><button class="act primary" type="button">Continue</button></div>
+  </div></div>
+
+  <div class="state"><div class="sh">3e · a check, open</div><div class="sb">
+    <div class="check"><div class="h">Check</div><div class="prose" style="margin:4px 0 0">Project <span class="m">b</span> = (2, 1) onto <span class="m">a</span> = (1, 1).</div></div>
+    <div class="textarea filled">t = 3/2, so p = (3/2, 3/2)</div>
+    <div class="textarea" style="min-height:36px;margin-top:6px">Your thinking (optional): the teacher can use it; only your answer is graded.</div>
+    <div class="taps" style="margin-top:8px"><span class="faint small">How sure are you?</span><span class="tap">1</span><span class="tap">2</span><span class="tap">3</span><span class="tap on">4</span><span class="tap">5</span></div>
+    <div style="margin-top:10px"><button class="act primary" type="button">Submit answer</button></div>
+  </div></div>
+
+  <div class="state"><div class="sh">3f · checking the answer</div><div class="sb">
+    <div class="wait"><span class="mark" aria-hidden="true">◐</span> Checking your answer… · <button class="qlink" type="button">Cancel</button></div>
+    <div class="wait later">This can take a minute or two.</div>
+    <div class="faint small" style="margin-top:8px">Cancel here only if the answer is kept before it is graded (the spec's L4 checks this); otherwise this wait has none.</div>
+  </div></div>
+
+  <div class="state"><div class="sh">3g · a quick question, on your own</div><div class="sb">
+    <div class="check"><div class="h">A quick question</div><div class="prose" style="margin:4px 0 0">Is the projection of (0, 5) onto (1, 0) zero? Say why.</div></div>
+    <div class="dim small">On your own: no notes or help for this one.</div>
+    <div class="textarea" style="margin-top:6px">Your answer</div>
+    <div style="margin-top:10px"><button class="act primary" type="button">Submit answer</button></div>
+  </div></div>
+
+  <div class="state"><div class="sh">3h · the teacher unavailable</div><div class="sb">
+    <div role="status" class="dim">The ChatGPT plan is unavailable. Your lesson is saved. Select Try again to continue.</div>
+    <div style="margin-top:10px"><button class="act primary" type="button">Try again</button></div>
+  </div></div>
+
+  <div class="state"><div class="sh">3i · finished</div><div class="sb">
+    <div class="close-card">
+      <div style="font-weight:600">Lesson finished.</div>
+      <div class="prose" style="margin:6px 0 0;font-size:14px">You found the projection as the multiple of <span class="m">a</span> that leaves a perpendicular remainder, and saw it vanish when <span class="m">b</span> ⟂ <span class="m">a</span>.</div>
+      <ul class="small"><li>A cold check comes in about 3 days. Answer it on your own.</li></ul>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="act primary" type="button">Back to Today</button><span class="spacer"></span>
+      <details><summary class="qlink">details <span class="shut">▸</span><span class="open">▾</span></summary>
+        <div class="whybox" style="margin-top:6px">How this lesson was made<br>Teaching rules · version 1<br>AI service and model · ChatGPT plan<br>Learning estimates · 2</div>
+      </details></div>
+  </div></div>
+
+  <div class="state"><div class="sh">3j · leaving with ← Today</div><div class="sb">
+    <div class="today-lessons small"><div>Continue your lesson on Dot product <span class="dim">· step 2 of 3</span> <button class="link" type="button">Continue</button></div></div>
+    <div style="margin-top:28px;text-align:center"><span class="notice">Your lesson is kept. It's on Today when you want it. <span class="x">×</span></span></div>
+  </div></div>
+
+  <div class="state"><div class="sh">3k · learn something new (the typed start)</div><div class="sb">
+    <div style="font-weight:600;margin-bottom:6px">What do you want to learn?</div>
+    <div class="textarea filled">how do I diagonalize a matrix, and when can't I</div>
+    <div style="margin-top:8px"><button class="act" type="button">Find it in my books</button></div>
+    <div class="faint small" style="margin-top:10px">This lesson covers</div>
+    <div class="small">· Eigenvalues and eigenvectors<br>· Diagonalization</div>
+    <div class="small" style="margin-top:8px">Not in your books yet: “defective matrices”. Add it as a topic? <button class="qlink" type="button">Look in my library</button> · <button class="qlink" type="button">Create it</button> · <button class="qlink" type="button">No</button></div>
+    <div style="margin-top:10px"><button class="act primary" type="button">Start the lesson</button></div>
+  </div></div>
+
+</div>
+<p class="note">Cancel stops the wait at once. The learner's words were saved before the teacher was asked, so nothing is lost: <em>Continue</em> sends the same step again. A teacher's answer already being written finishes and is shown when they continue (the spec's question 2). Closing words for the other endings stay as today: <em>Lesson stopped.</em>, <em>This lesson reached its spending cap.</em>, <em>This lesson ended. Everything so far is saved; start a new lesson to continue.</em></p>
+
+<!-- ================================================================================================== -->
+<h2 class="group">4 · The phone</h2>
+<div class="cap"><b>4</b><span>No lessons on the phone until mobile V6: it says where they are (§2.6, the spec's question 5)</span></div>
+<div class="phones">
+  <div class="phone">
+    <div class="ph">Today</div>
+    <div class="card">Your lesson on <strong>Dot product</strong> is open · continue it on your desktop.</div>
+    <div class="card">Two reviews, about 10 minutes.<div style="margin-top:10px"><span class="pbtn">Begin</span></div></div>
+  </div>
+  <div class="phone">
+    <div class="ph">Eigenvalues and eigenvectors</div>
+    <div class="pv">Not yet</div>
+    <div style="margin:8px 0 12px">The determinant of A is the product of the eigenvalues, not an eigenvalue.</div>
+    <div><span class="pbtn">Next</span> &nbsp; <span class="plink">Teach me this</span></div>
+    <div class="card" style="margin-top:14px;color:var(--p-dim)">Eigenvalues and eigenvectors is a lesson, and lessons wait on the desktop. Your choice is saved.</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
