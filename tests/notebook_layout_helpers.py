@@ -29,6 +29,8 @@ HTML_CELLS: dict[str, str] = {
                               '<div class="formula-animation__slot" style="opacity: 1; position:absolute; top:6px; '
                               'left:10px">current step</div></div>',
     'clean_html': '<p>Two short lines of plain text,<br>set in the page\'s own colours.</p>',
+    # Wide content in a box of its own that scrolls: the presentation default, not an overflow.
+    'scrolling_code': '<pre style="overflow-x:auto;margin:0">' + 'a_long_identifier = 1; ' * 30 + '</pre>',
 }
 
 #: Each page-measured check -> the cell that breaks it. ``measured`` and ``bound`` are about the record, not a cell;
@@ -44,7 +46,8 @@ BREAKS: dict[str, list[str]] = {
     'placement': ['narrow_box'],
 }
 #: Cells that must pass every check (the narrow box is clean until placement has values).
-CLEAN = ['imports', 'prose', 'math_fits', 'centered', 'clean_html', 'offstage_step_excepted', 'narrow_box', 'reveal']
+CLEAN = ['imports', 'prose', 'math_fits', 'centered', 'clean_html', 'scrolling_code', 'offstage_step_excepted',
+         'narrow_box', 'reveal']
 #: Cells whose candidates a registered exception covers: cell -> (check, exception).
 EXCEPTED = {'offstage_step_excepted': ('overlap', 'FormulaAnimation-off-stage-steps')}
 

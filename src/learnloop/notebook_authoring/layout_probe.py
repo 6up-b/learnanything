@@ -394,7 +394,20 @@ PROBE = r"""
                        right: Math.max(extent.right, r.right), bottom: Math.max(extent.bottom, r.bottom)}
                     : {left: r.left, top: r.top, right: r.right, bottom: r.bottom};
   };
-  for (const u of units) grow(u.r);
+  // What of ``r`` the boxes between ``el`` and the output let through: wide content in a box of its own that scrolls
+  // or clips does not reach past the output, however wide the content.
+  const inside = (a) => { for (let e = a; e; e = up(e)) { if (e === output) return a !== output; } return false; };
+  const through = (r, el, own) => {
+    let v = {left: r.left, top: r.top, right: r.right, bottom: r.bottom};
+    for (const c of clippers(el, own)) {
+      if (!inside(c.el)) break;
+      const g = region(c.el);
+      if (c.x) v = {...v, left: Math.max(v.left, g.left), right: Math.min(v.right, g.right)};
+      if (c.y) v = {...v, top: Math.max(v.top, g.top), bottom: Math.min(v.bottom, g.bottom)};
+    }
+    return v;
+  };
+  for (const u of units) grow(through(u.r, u.el, true));
   const REPLACED = new Set(['img', 'svg', 'canvas', 'video', 'iframe', 'input', 'select', 'textarea', 'button',
                             'progress', 'meter', 'object', 'embed']);
   const colours = new Map();
@@ -410,7 +423,7 @@ PROBE = r"""
     if (!seen(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) continue;
-    grow(r);
+    grow(through(r, el, false));
     if (bg[3] === 255) {
       const key = bg.slice(0, 3).join(',');
       const entry = colours.get(key) || {colour: key, elements: 0, area: 0, first: describe(el, cell), excepted_by: exceptedBy(el)};
