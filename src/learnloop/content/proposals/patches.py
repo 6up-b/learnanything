@@ -955,10 +955,19 @@ def _compile_concept_edge(vault: LoadedVault, item: dict[str, Any], payload: dic
     )
 
 
-#: The model-estimated difficulty label's keys. A proposal stored before the authoring schemas lost them can still
-#: carry them, and applying it would write a label no writer sets any more; an existing entity keeps its own value
-#: as written (whole-entity dumps and the content hash read it).
+#: The model-estimated difficulty label's keys. A generated proposal stored before the authoring schemas lost them
+#: can still carry them, and applying it would write a label no writer sets any more; an existing entity keeps its
+#: own value as written (whole-entity dumps and the content hash read it).
 _LABEL_KEYS = frozenset({"difficulty", "difficulty_prior", "difficulty_source"})
+
+
+def _applied_fields(item: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    """The payload's fields an apply writes: a generated payload without the label's keys; the owner's
+    ``edited_payload`` exactly as given (a value or an explicit null the owner set is theirs, like a YAML edit)."""
+
+    if item.get("edited_payload") is not None:
+        return dict(payload)
+    return {key: value for key, value in payload.items() if key not in _LABEL_KEYS}
 
 
 def _compile_learning_object(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch:
@@ -967,7 +976,7 @@ def _compile_learning_object(vault: LoadedVault, item: dict[str, Any], payload: 
     if item["operation"] == "update" and existing is None:
         raise PatchApplicationError(f"Cannot update missing Learning Object {entity_id}")
     data = existing.model_dump(mode="json", exclude_none=False) if existing is not None else {}
-    data.update({key: value for key, value in payload.items() if key not in _LABEL_KEYS})
+    data.update(_applied_fields(item, payload))
     data["id"] = entity_id
     if "concept_id" in data:
         data["concept"] = data.pop("concept_id")
@@ -1036,8 +1045,8 @@ def _compile_practice_item(vault: LoadedVault, item: dict[str, Any], payload: di
     data = existing.model_dump(mode="json", exclude_none=False) if existing is not None else {}
     # The §8.2 staleness hash (``expected_target_hash``) is checked at accept
     # time and is no field of the item: never written into its YAML.
-    data.update({key: value for key, value in payload.items()
-                 if key not in authority.PROPOSAL_ONLY_KEYS and key not in _LABEL_KEYS})
+    data.update({key: value for key, value in _applied_fields(item, payload).items()
+                 if key not in authority.PROPOSAL_ONLY_KEYS})
     data["id"] = entity_id
     if existing is not None and rewrites_decided_statement(existing, data.get("prompt")):
         # Review F15: a required method decided on a source statement's
