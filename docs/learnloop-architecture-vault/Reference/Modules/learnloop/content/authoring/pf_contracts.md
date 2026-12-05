@@ -48,42 +48,42 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py) |
-| Source lines | 443 |
+| Source lines | 444 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SkeletonResult(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 53)
-- `class GeneratorProgramResult(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 60)
-- `class ProposedCandidate(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 66)
-- `class ProposalBatch(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 77)
-- `class PanelSolve(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 81)
-- `class EquivalenceResult(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 87)
-- `class StructureVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 93)
-- `class FreshnessComparison(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 100)
-- `class FreshnessVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 106)
-- `class SelectionVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 118)
-- `class PairwiseVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 124)
-- `class TraceVariant(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 131)
-- `class SourceAnchoredCandidate(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 137) — Answer first: the cited span, then the answer it supports, then the question.
-- `class SourceAnchoredBatch(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 150)
-- `class SpanSupportVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 154) — The reference verifier's check that a cited span supports the item's key.
-- `class ValidAlternativeTraces(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 168)
-- `skeleton_prompt(*, prompt: str, expected_answer: Any) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 179)
-- `generator_program_prompt(*, parent: Mapping[str, Any], family: Mapping[str, Any], skeleton: Mapping[str, Any], relation: str, previous_failure: str | None, attempt: int=0) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 222)
-- `proposer_prompt(*, parent: Mapping[str, Any], family: Mapping[str, Any], skeleton: Mapping[str, Any], relation: str, count: int, generation_seed: str, single_shot: bool=False) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 250)
-- `panel_solve_prompt(*, stem: str, solve_index: int) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 272)
-- `equivalence_prompt(*, stem: str, reference: str, answers: list[str]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 303)
-- `structure_prompt(*, parent: Mapping[str, Any], candidate: Mapping[str, Any], declared_relation: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 321)
-- `freshness_prompt(*, candidate: Mapping[str, Any], comparisons: list[Mapping[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 336)
-- `selection_prompt(*, family: Mapping[str, Any], survivors: list[Mapping[str, Any]], slots: int) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 348)
-- `pairwise_prompt(*, a: Mapping[str, Any], b: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 361)
-- `source_anchored_prompt(*, passages: list[Mapping[str, Any]], parent: Mapping[str, Any], family: Mapping[str, Any], count: int, generation_seed: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 372)
-- `span_support_prompt(*, question: str, cited_span: str, reference_answer: str, explanation: str, item_kind: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 390)
-- `closed_book_prompt(*, stem: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 408)
-- `valid_alternative_prompt(*, prompt: str, reference: str, count: int) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 418)
+- `class SkeletonResult(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 54)
+- `class GeneratorProgramResult(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 61)
+- `class ProposedCandidate(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 67)
+- `class ProposalBatch(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 78)
+- `class PanelSolve(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 82)
+- `class EquivalenceResult(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 88)
+- `class StructureVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 94)
+- `class FreshnessComparison(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 101)
+- `class FreshnessVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 107)
+- `class SelectionVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 119)
+- `class PairwiseVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 125)
+- `class TraceVariant(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 132)
+- `class SourceAnchoredCandidate(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 138) — Answer first: the cited span, then the answer it supports, then the question.
+- `class SourceAnchoredBatch(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 151)
+- `class SpanSupportVerdict(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 155) — The reference verifier's check that a cited span supports the item's key.
+- `class ValidAlternativeTraces(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 169)
+- `skeleton_prompt(*, prompt: str, expected_answer: Any) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 180)
+- `generator_program_prompt(*, parent: Mapping[str, Any], family: Mapping[str, Any], skeleton: Mapping[str, Any], relation: str, previous_failure: str | None, attempt: int=0) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 223)
+- `proposer_prompt(*, parent: Mapping[str, Any], family: Mapping[str, Any], skeleton: Mapping[str, Any], relation: str, count: int, generation_seed: str, single_shot: bool=False) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 251)
+- `panel_solve_prompt(*, stem: str, solve_index: int) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 273)
+- `equivalence_prompt(*, stem: str, reference: str, answers: list[str]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 304)
+- `structure_prompt(*, parent: Mapping[str, Any], candidate: Mapping[str, Any], declared_relation: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 322)
+- `freshness_prompt(*, candidate: Mapping[str, Any], comparisons: list[Mapping[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 337)
+- `selection_prompt(*, family: Mapping[str, Any], survivors: list[Mapping[str, Any]], slots: int) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 349)
+- `pairwise_prompt(*, a: Mapping[str, Any], b: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 362)
+- `source_anchored_prompt(*, passages: list[Mapping[str, Any]], parent: Mapping[str, Any], family: Mapping[str, Any], count: int, generation_seed: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 373)
+- `span_support_prompt(*, question: str, cited_span: str, reference_answer: str, explanation: str, item_kind: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 391)
+- `closed_book_prompt(*, stem: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 409)
+- `valid_alternative_prompt(*, prompt: str, reference: str, count: int) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 419)
 
 ### Module constants
 
@@ -95,18 +95,18 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `EQUIVALENCE_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 31)
 - `STRUCTURE_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 32)
 - `FRESHNESS_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 33)
-- `SELECTION_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 34)
-- `PAIRWISE_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 35)
-- `VALID_ALTERNATIVE_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 36)
-- `SOURCE_ANCHORED_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 37)
-- `CLOSED_BOOK_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 38)
-- `SPAN_SUPPORT_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 39)
-- `_SEED_INSTRUCTION` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 42)
-- `_DATA_NOT_INSTRUCTIONS` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 47)
-- `FRESHNESS_VERDICTS` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 113)
-- `FRESHNESS_DUPLICATE_VERDICTS` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 115)
-- `_PROGRAM_TEMPLATE` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 191)
-- `_EQUIVALENCE_TEMPLATE` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 283)
+- `SELECTION_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 35)
+- `PAIRWISE_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 36)
+- `VALID_ALTERNATIVE_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 37)
+- `SOURCE_ANCHORED_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 38)
+- `CLOSED_BOOK_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 39)
+- `SPAN_SUPPORT_PROMPT` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 40)
+- `_SEED_INSTRUCTION` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 43)
+- `_DATA_NOT_INSTRUCTIONS` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 48)
+- `FRESHNESS_VERDICTS` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 114)
+- `FRESHNESS_DUPLICATE_VERDICTS` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 116)
+- `_PROGRAM_TEMPLATE` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 192)
+- `_EQUIVALENCE_TEMPLATE` ([src/learnloop/content/authoring/pf_contracts.py](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 284)
 
 ### Explicit exports
 
@@ -160,7 +160,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Internal implementation anchors
 
-- `_prompt(title: str, version: str, instructions: str, context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 173)
+- `_prompt(title: str, version: str, instructions: str, context: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/pf_contracts.py), line 174)
 
 ## Who imports or calls it
 

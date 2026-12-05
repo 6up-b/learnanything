@@ -49,7 +49,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/render.py](../../../../../../src/learnloop/cli/render.py) |
-| Source lines | 180 |
+| Source lines | 177 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -73,11 +73,11 @@ No public top-level function or class definition is declared in this file.
 - `_plain(value: object) -> object` ([source](../../../../../../src/learnloop/cli/render.py), line 113)
 - `_echo_practice_generation_plan(plan) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 126)
 - `_echo_diagnostic_generation_plan(plan: DiagnosticPracticePlan) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 137)
-- `_echo_ingest_summary(result) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 148)
-- `_wrap_text(text: str, *, indent: str='  ') -> list[str]` ([source](../../../../../../src/learnloop/cli/render.py), line 156)
-- `_dim(text: object) -> str` ([source](../../../../../../src/learnloop/cli/render.py), line 166)
-- `_echo_section(title: str) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 169)
-- `_echo_kv(label: str, value: object) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 173)
+- `_echo_ingest_summary(result) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 145)
+- `_wrap_text(text: str, *, indent: str='  ') -> list[str]` ([source](../../../../../../src/learnloop/cli/render.py), line 153)
+- `_dim(text: object) -> str` ([source](../../../../../../src/learnloop/cli/render.py), line 163)
+- `_echo_section(title: str) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 166)
+- `_echo_kv(label: str, value: object) -> None` ([source](../../../../../../src/learnloop/cli/render.py), line 170)
 
 ## Who imports or calls it
 

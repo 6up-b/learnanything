@@ -48,16 +48,16 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/pipeline/ai_contracts.py](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py) |
-| Source lines | 88 |
+| Source lines | 86 |
 | Owning package | [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SourceChunk` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 20)
-- `class ExtractionPlan` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 30)
-- `class CanonicalIngestContext` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 41)
+- `class SourceChunk` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 19)
+- `class ExtractionPlan` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 29)
+- `class CanonicalIngestContext` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 40)
 - `canonical_ingest_prompt(context: CanonicalIngestContext) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/ai_contracts.py), line 60)
 
 ### Module constants
@@ -92,7 +92,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `render_structured_prompt`; calls `render_structured_prompt`
-- [[Reference/Modules/learnloop/content/proposals/ai_contracts|learnloop.content.proposals.ai_contracts]] — imports `_AUDIT_GUIDANCE`, `_DIFFICULTY_GUIDANCE`, `_PRACTICE_METADATA_GUIDANCE`
+- [[Reference/Modules/learnloop/content/proposals/ai_contracts|learnloop.content.proposals.ai_contracts]] — imports `_AUDIT_GUIDANCE`, `_PRACTICE_METADATA_GUIDANCE`
 
 ### Platform and third-party dependencies
 

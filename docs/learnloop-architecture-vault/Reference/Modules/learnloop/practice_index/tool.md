@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/tool.py](../../../../../../src/learnloop/practice_index/tool.py) |
-| Source lines | 55 |
+| Source lines | 53 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,11 +55,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class FindPracticeArguments(BaseModel)` ([source](../../../../../../src/learnloop/practice_index/tool.py), line 20)
-- `run_find_practice_tool(vault: LoadedVault, repository: Repository, arguments: Mapping[str, Any], **kwargs: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/tool.py), line 48)
+- `run_find_practice_tool(vault: LoadedVault, repository: Repository, arguments: Mapping[str, Any], **kwargs: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/tool.py), line 46)
 
 ### Module constants
 
-- `FIND_PRACTICE_TOOL` ([src/learnloop/practice_index/tool.py](../../../../../../src/learnloop/practice_index/tool.py), line 36)
+- `FIND_PRACTICE_TOOL` ([src/learnloop/practice_index/tool.py](../../../../../../src/learnloop/practice_index/tool.py), line 34)
 
 ### Explicit exports
 
@@ -106,6 +106,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_practice_index_adapters.py](../../../../../../tests/test_practice_index_adapters.py) — direct import
+  - `test_the_agent_tool_names_no_difficulty_label_filter`
 - [tests/test_practice_index_find.py](../../../../../../tests/test_practice_index_find.py) — direct import
   - `test_kill_switch_and_the_agent_tool`
 - [tests/test_practice_index_text.py](../../../../../../tests/test_practice_index_text.py) — direct import

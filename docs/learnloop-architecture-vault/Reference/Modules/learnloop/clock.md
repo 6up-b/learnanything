@@ -1166,6 +1166,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reservation_is_idempotent_per_goal`
   - `test_scheduler_skips_reserved_items`
   - `test_uncovered_facets_reported_when_no_item_tests_a_facet`
+- [tests/test_exam_pool_strata_retired.py](../../../../../tests/test_exam_pool_strata_retired.py) — direct import
+  - `test_a_reservation_recorded_before_the_upgrade_keeps_its_strata`
 - [tests/test_exam_protection.py](../../../../../tests/test_exam_protection.py) — direct import
   - `test_a_reader_check_over_held_out_material_is_refused_before_any_model_call`
   - `test_a_reader_import_of_held_out_material_is_refused_before_any_model_call`

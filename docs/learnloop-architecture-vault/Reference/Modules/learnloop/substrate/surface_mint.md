@@ -48,47 +48,46 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py) |
-| Source lines | 550 |
+| Source lines | 535 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MintWorkerError(RuntimeError)` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 71) — A mint worker failure.
-- `class GateOutcome` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 76)
-- `class GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 83)
-  - `admitted(self) -> bool` (line 89; public)
-  - `first_failure(self) -> str | None` (line 93; public)
-  - `as_dict(self) -> dict[str, Any]` (line 99; public)
-- `request_candidates(repository: Repository, *, card_version_id: str, anchor_surface_id: str | None=None, requested_angle: Mapping[str, Any] | None=None, generator_version: str=MINT_GENERATOR_VERSION, gate_policy_version: str=MINT_GATE_POLICY_VERSION, token_cost: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 115) — Enqueue a durable, idempotent pre-mint job (§5.6).
-- `claim_next_mint_job(repository: Repository, *, worker_id: str, lease_seconds: int=300, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 144) — Claim the next pending mint job under a lease (§5.6, 033 pattern).
-- `run_all_gates(repository: Repository, *, request: Mapping[str, Any], candidate: Mapping[str, Any]) -> GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 216) — Run the §5.2 gates on a generated candidate.
-- `process_mint_job(repository: Repository, *, request: Mapping[str, Any], candidate: Mapping[str, Any], reviewer: str='structural_gate', clock: Clock | None=None) -> GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 340) — Run the gates on a claimed job's candidate and transition the request: ``candidate_ready`` then ``admitted`` on pass, ``rejected`` on gate failure.
-- `admit_candidate(repository: Repository, *, request_id: str, candidate_surface_id: str | None, gate_result: GateResult | None=None, lease_epoch: int | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 407) — Admit a gate-passing candidate into the pool (§5.2).
-- `reject_candidate(repository: Repository, *, request_id: str, gate_result: GateResult | None=None, failure_reason: str | None=None, lease_epoch: int | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 457) — Reject a gate-failing candidate (§5.2).
-- `obsolete_mint_work_for_card_versions(repository: Repository, card_version_ids: Sequence[str], *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 480) — Card/family retirement makes not-yet-terminal mint work ``obsolete`` (§5.6).
-- `class RotationDecision` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 515)
-- `rotation_decision(repository: Repository, *, surface_id: str, warmth_threshold: float | None=None, cadence: int | None=None) -> RotationDecision` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 523) — Decide whether a rotating surface needs rotation (§5.3): rotate once the warmth projection crosses the registered threshold OR the exposure cadence is reached.
-- `needs_rotation(repository: Repository, *, surface_id: str) -> bool` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 545)
+- `class MintWorkerError(RuntimeError)` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 73) — A mint worker failure.
+- `class GateOutcome` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 78)
+- `class GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 85)
+  - `admitted(self) -> bool` (line 91; public)
+  - `first_failure(self) -> str | None` (line 95; public)
+  - `as_dict(self) -> dict[str, Any]` (line 101; public)
+- `request_candidates(repository: Repository, *, card_version_id: str, anchor_surface_id: str | None=None, requested_angle: Mapping[str, Any] | None=None, generator_version: str=MINT_GENERATOR_VERSION, gate_policy_version: str=MINT_GATE_POLICY_VERSION, token_cost: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 117) — Enqueue a durable, idempotent pre-mint job (§5.6).
+- `claim_next_mint_job(repository: Repository, *, worker_id: str, lease_seconds: int=300, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 146) — Claim the next pending mint job under a lease (§5.6, 033 pattern).
+- `run_all_gates(repository: Repository, *, request: Mapping[str, Any], candidate: Mapping[str, Any]) -> GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 206) — Run the §5.2 gates on a generated candidate.
+- `process_mint_job(repository: Repository, *, request: Mapping[str, Any], candidate: Mapping[str, Any], reviewer: str='structural_gate', clock: Clock | None=None) -> GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 325) — Run the gates on a claimed job's candidate and transition the request: ``candidate_ready`` then ``admitted`` on pass, ``rejected`` on gate failure.
+- `admit_candidate(repository: Repository, *, request_id: str, candidate_surface_id: str | None, gate_result: GateResult | None=None, lease_epoch: int | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 392) — Admit a gate-passing candidate into the pool (§5.2).
+- `reject_candidate(repository: Repository, *, request_id: str, gate_result: GateResult | None=None, failure_reason: str | None=None, lease_epoch: int | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 442) — Reject a gate-failing candidate (§5.2).
+- `obsolete_mint_work_for_card_versions(repository: Repository, card_version_ids: Sequence[str], *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 465) — Card/family retirement makes not-yet-terminal mint work ``obsolete`` (§5.6).
+- `class RotationDecision` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 500)
+- `rotation_decision(repository: Repository, *, surface_id: str, warmth_threshold: float | None=None, cadence: int | None=None) -> RotationDecision` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 508) — Decide whether a rotating surface needs rotation (§5.3): rotate once the warmth projection crosses the registered threshold OR the exposure cadence is reached.
+- `needs_rotation(repository: Repository, *, surface_id: str) -> bool` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 530)
 
 ### Module constants
 
-- `MINT_GATE_POLICY_VERSION` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 41)
-- `MINT_GENERATOR_VERSION` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 42)
-- `ROTATION_CADENCE_ADMINISTRATIONS` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 46)
-- `SPARE_SURFACE_COUNT` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 49)
-- `GATE_NAMES` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 54)
-- `_UNSEEN_CREDIT_PURPOSES` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 68)
+- `MINT_GATE_POLICY_VERSION` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 44)
+- `MINT_GENERATOR_VERSION` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 45)
+- `ROTATION_CADENCE_ADMINISTRATIONS` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 49)
+- `SPARE_SURFACE_COUNT` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 52)
+- `GATE_NAMES` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 57)
+- `_UNSEEN_CREDIT_PURPOSES` ([src/learnloop/substrate/surface_mint.py](../../../../../../src/learnloop/substrate/surface_mint.py), line 70)
 
 ## Internal implementation anchors
 
-- `_card_bounds(repository: Repository, card_version_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 171)
-- `_within_task_feature_bounds(features: Mapping[str, Any], bounds: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 181) — Every declared task-feature bound must hold.
-- `_within_difficulty_bounds(difficulty: Any, bounds: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 204)
-- `_stale_lease_result(request: Mapping[str, Any], reason: str) -> GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 329) — A non-admitting result for a job that is no longer this worker's to process (B1 fencing).
-- `_mark_surface_admitted(repository: Repository, *, surface_id: str, gate_result: GateResult, admitted: bool, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 391) — Raw authoring write -- private (B5).
-- `_administration_count(repository: Repository, surface_id: str) -> int` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 495) — Administrations of the CARD this surface belongs to (§5.3 cadence).
+- `_card_bounds(repository: Repository, card_version_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 173)
+- `_within_task_feature_bounds(features: Mapping[str, Any], bounds: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 183) — Every declared task-feature bound must hold.
+- `_stale_lease_result(request: Mapping[str, Any], reason: str) -> GateResult` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 314) — A non-admitting result for a job that is no longer this worker's to process (B1 fencing).
+- `_mark_surface_admitted(repository: Repository, *, surface_id: str, gate_result: GateResult, admitted: bool, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 376) — Raw authoring write -- private (B5).
+- `_administration_count(repository: Repository, surface_id: str) -> int` ([source](../../../../../../src/learnloop/substrate/surface_mint.py), line 480) — Administrations of the CARD this surface belongs to (§5.3 cadence).
 
 ## Who imports or calls it
 

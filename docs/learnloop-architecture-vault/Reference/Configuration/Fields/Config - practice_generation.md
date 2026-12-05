@@ -17,8 +17,6 @@ source_paths:
   - "src/learnloop/config/template.py"
   - "tests/test_config_refactor.py"
   - "src/learnloop/ai/plan_fallback.py"
-  - "src/learnloop/content/authoring/practice_generation.py"
-  - "tests/test_difficulty_band_guards.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/practice-generation"
@@ -39,10 +37,10 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 
 | Dotted path | Effective value | Shape | Origin | Function | Runtime/refactor status | Consumer/source anchors |
 |---|---|---|---|---|---|---|
-| `practice_generation.practice_success_band` | `[0.7, 0.85]` | array | modeled default or validator seed | Controls practice success band in target-success bands for generated practice and probes, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:416`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/practice_generation.py:462` |
-| `practice_generation.probe_success_band` | `[0.45, 0.55]` | array | modeled default or validator seed | Controls probe success band in target-success bands for generated practice and probes, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:417`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/practice_generation.py:659` |
-| `practice_generation.difficulty_floor` | `0.15` | number | modeled default or validator seed | Controls difficulty floor in target-success bands for generated practice and probes, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:427`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/practice_generation.py:465` |
-| `practice_generation.min_band_width` | `0.1` | number | modeled default or validator seed | Sets the minimum band width required by target-success bands for generated practice and probes. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:428`; `src/learnloop/ai/plan_fallback.py:138`; `src/learnloop/content/authoring/practice_generation.py:466` |
+| `practice_generation.practice_success_band` | `[0.7, 0.85]` | array | modeled default or validator seed | Controls practice success band in target-success bands for generated practice and probes, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:416`; `src/learnloop/ai/plan_fallback.py:138` |
+| `practice_generation.probe_success_band` | `[0.45, 0.55]` | array | modeled default or validator seed | Controls probe success band in target-success bands for generated practice and probes, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:417`; `src/learnloop/ai/plan_fallback.py:138` |
+| `practice_generation.difficulty_floor` | `0.15` | number | modeled default or validator seed | Controls difficulty floor in target-success bands for generated practice and probes, using the typed value shown here as the fresh-vault default. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:427`; `src/learnloop/ai/plan_fallback.py:138` |
+| `practice_generation.min_band_width` | `0.1` | number | modeled default or validator seed | Sets the minimum band width required by target-success bands for generated practice and probes. | **ACTIVE** — Declared by the canonical typed configuration; exact runtime consumers are cited when a statically resolvable path exists. | `src/learnloop/config/schema.py:428`; `src/learnloop/ai/plan_fallback.py:138` |
 
 > [!warning] Omitted does not mean frozen in the file
 > Most values are intentionally absent from `learnloop.toml`. Every effective default is one line of `tests/goldens/effective_defaults.toml`, so a changed default shows up in review, where the `algorithms.algorithm_version` decision is made, instead of every default being dumped into each vault.
@@ -51,7 +49,7 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 
 Every row cites the exact Pydantic field declaration (or typed dynamic-key container). Additional anchors appear only when static analysis resolves the complete dotted path, a typed submodel parameter, or an alias derived from one of those paths; a declaration-only row means no direct runtime read was resolved, not that a same-named token was accepted as evidence. The broad tests most directly mentioning this section include:
 
-- `tests/test_difficulty_band_guards.py`
+None found by exact static reference scan.
 
 ## Extension and modification guidance
 

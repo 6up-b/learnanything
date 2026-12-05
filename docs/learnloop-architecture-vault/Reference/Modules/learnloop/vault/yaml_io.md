@@ -286,6 +286,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_doctor_warns_on_duplicate_learning_objects`
   - `test_doctor_warns_on_unknown_yaml_key_that_looks_like_typo`
 - [tests/test_error_hunt_items.py](../../../../../../tests/test_error_hunt_items.py) — direct import
+- [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
 - [tests/test_exam_protection_identity.py](../../../../../../tests/test_exam_protection_identity.py) — direct import
   - `test_a_scope_edited_outside_the_writer_names_no_reading`

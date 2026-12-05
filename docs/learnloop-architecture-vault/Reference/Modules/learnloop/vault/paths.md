@@ -197,6 +197,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `VaultPaths`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `VaultPaths`
 - [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `VaultPaths`
+- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `VaultPaths`
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py); calls `VaultPaths`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `VaultPaths`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `VaultPaths`

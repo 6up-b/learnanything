@@ -127,6 +127,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop_sidecar/handlers/goals|learnloop_sidecar.handlers.goals]] — imports `GoalReport`, `goal_material_gaps`, `goal_report`, `resolve_goal_scope`; statically calls `goal_material_gaps`, `goal_report`, `resolve_goal_scope`
 - [[Reference/Modules/learnloop_sidecar/handlers/knowledge_map|learnloop_sidecar.handlers.knowledge_map]] — imports `resolve_goal_scope`; statically calls `resolve_goal_scope`
 
+### Repository tooling consumers
+
+- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `resolve_goal_scope`
+
 ## Dependencies
 
 ### LearnLoop dependencies

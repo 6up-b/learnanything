@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/practice_index.py](../../../../../../src/learnloop_sidecar/handlers/practice_index.py) |
-| Source lines | 136 |
+| Source lines | 134 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -58,20 +58,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class FindPracticeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 19)
-- `class CallerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 43) — Who is asking.
-- `class FindPracticeRpcInput(FindPracticeInput)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 51)
-- `class PracticeUsageInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 56)
-- `find_practice_rpc(ctx: SidecarContext, params: FindPracticeRpcInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 69) — Ranked practice proposals for a request; the scheduler still serves.
-- `plan_minutes_estimator(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 104) — The daily plan's minutes estimator, built by the adapter (the service never imports the plan).
-- `record_practice_usage_rpc(ctx: SidecarContext, params: PracticeUsageInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 125) — A learner tap on a proposal (practised, skipped, too easy, not what I asked).
+- `class CallerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 41) — Who is asking.
+- `class FindPracticeRpcInput(FindPracticeInput)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 49)
+- `class PracticeUsageInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 54)
+- `find_practice_rpc(ctx: SidecarContext, params: FindPracticeRpcInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 67) — Ranked practice proposals for a request; the scheduler still serves.
+- `plan_minutes_estimator(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 102) — The daily plan's minutes estimator, built by the adapter (the service never imports the plan).
+- `record_practice_usage_rpc(ctx: SidecarContext, params: PracticeUsageInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 123) — A learner tap on a proposal (practised, skipped, too easy, not what I asked).
 
 ### Module constants
 
-- `FRONTEND_CALLER_KINDS` ([src/learnloop_sidecar/handlers/practice_index.py](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 65)
+- `FRONTEND_CALLER_KINDS` ([src/learnloop_sidecar/handlers/practice_index.py](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 63)
 
 ## Internal implementation anchors
 
-- `_injected(vault: Any, repository: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 113) — The service's arms and valuer, injected (practice_index never imports them), with the daily plan's minutes estimator built here (the service never imports the plan).
+- `_injected(vault: Any, repository: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/practice_index.py), line 111) — The service's arms and valuer, injected (practice_index never imports them), with the daily plan's minutes estimator built here (the service never imports the plan).
 
 ## Who imports or calls it
 

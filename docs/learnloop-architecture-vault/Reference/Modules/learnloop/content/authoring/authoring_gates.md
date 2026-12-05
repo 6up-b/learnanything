@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py) |
-| Source lines | 420 |
+| Source lines | 415 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,7 +63,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `class InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 293) — The composed Stage-5.3/6 instrument gates, with named handles.
   - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 307; internal)
   - `diagnostics(self) -> list[dict[str, Any]]` (line 320; public) — Gate outcomes in the synthesis lanes' ``gate_diagnostics`` shape.
-- `build_instrument_gates(vault: Any, repository: Any | None=None, *, grading_client: Any=None, rung_gate: Any | None=None, difficulty_band_by_lo: dict[str, tuple[float, float]] | None=None, leading: Sequence[RowGate]=()) -> InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 379) — The standard composition: leading → surface → rung → persona → pair.
+- `build_instrument_gates(vault: Any, repository: Any | None=None, *, grading_client: Any=None, rung_gate: Any | None=None, leading: Sequence[RowGate]=()) -> InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 379) — The standard composition: leading → surface → rung → persona → pair.
 
 ### Module constants
 

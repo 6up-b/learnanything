@@ -566,6 +566,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py)
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py)
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py)
+- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py)
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py)
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py)
 
@@ -1387,8 +1388,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_hypothesis_set_prior_stays_uniform_without_weights`
   - `test_question_join_records_prediction_and_appends_a_dialogue_hypothesis`
   - `test_submit_eliciting_response_records_a_factor_response`
-- [tests/test_difficulty_band_guards.py](../../../../../../tests/test_difficulty_band_guards.py) — direct import
-  - `test_diagnostic_plan_band_is_never_degenerate`
 - [tests/test_difficulty_four_way.py](../../../../../../tests/test_difficulty_four_way.py) — direct import
   - `test_the_prefix_replay_predicts_as_ads_own_observer_does`
 - [tests/test_discrimination_profiles.py](../../../../../../tests/test_discrimination_profiles.py) — direct import
@@ -1435,6 +1434,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_k5_8_a_quarantined_answer_kept_its_review_live_and_keeps_it_on_replay`
   - `test_r5_a_same_second_legacy_regrade_of_an_exam_answer_reaches_the_exam_channel`
   - `test_the_upgrade_moves_every_case_once_and_a_second_rebuild_moves_nothing`
+- [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
   - `test_a_held_out_textbook_unit_never_feeds_synthesis_as_teaching`
 - [tests/test_exam_protection_identity.py](../../../../../../tests/test_exam_protection_identity.py) — direct import

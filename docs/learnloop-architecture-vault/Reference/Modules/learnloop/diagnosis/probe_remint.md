@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_remint.py](../../../../../../src/learnloop/diagnosis/probe_remint.py) |
-| Source lines | 319 |
+| Source lines | 317 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `remint_practice_mode(item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_remint.py), line 87) — Deterministic ordinary mode from the probe's shape.
 - `remint_attempt_types(item: PracticeItem) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/probe_remint.py), line 106) — The ordinary attempt-type set: the probe's own set minus the diagnostic administration type, with a real answering type guaranteed.
 - `existing_remint(vault: LoadedVault, source_practice_item_id: str) -> PracticeItem | None` ([source](../../../../../../src/learnloop/diagnosis/probe_remint.py), line 121) — The already-minted remint of this probe, if any (provenance query).
-- `remint_probe_as_practice_item(root: Path, vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_remint.py), line 229) — Mint the ordinary practice-item copy of one administered probe.
+- `remint_probe_as_practice_item(root: Path, vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_remint.py), line 227) — Mint the ordinary practice-item copy of one administered probe.
 
 ### Module constants
 

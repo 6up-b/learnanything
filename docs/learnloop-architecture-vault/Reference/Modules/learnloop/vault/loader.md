@@ -213,6 +213,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py); calls `load_vault`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `load_vault`
 - [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `load_vault`
+- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `load_vault`
 - [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py); calls `load_vault`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `load_vault`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `load_vault`
@@ -998,14 +999,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_later_topic_can_revoke_an_earlier_parts_pair_gate_verdict`
   - `test_a_member_whose_counterpart_does_not_exist_is_refused`
   - `test_a_pair_differing_only_in_its_numbers_is_rejected`
-  - `test_a_pair_in_band_with_a_structural_manipulation_passes`
   - `test_a_pair_must_declare_one_symmetric_differing_component`
   - `test_a_pair_must_satisfy_both_the_persona_gate_and_the_pair_gate`
   - `test_a_pair_the_persona_gate_cannot_plant_does_not_ship`
-  - `test_a_pair_whose_members_fall_in_different_bands_is_rejected`
+  - `test_a_pair_with_a_structural_manipulation_passes`
   - `test_incremental_pair_judgment_keeps_applied_members_and_refuses_the_later_row`
-  - `test_members_far_apart_inside_one_wide_band_are_also_rejected`
   - `test_the_doctor_catches_a_one_sided_pair_binding`
+  - `test_the_pair_gates_read_no_difficulty_label`
   - `test_three_rows_claiming_one_pair_key_are_refused_together`
 - [tests/test_controller_ownership.py](../../../../../../tests/test_controller_ownership.py) — direct import
 - [tests/test_controller_snapshot.py](../../../../../../tests/test_controller_snapshot.py) — direct import
@@ -1255,10 +1255,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_empty_eliciting_response_is_refused`
   - `test_answering_the_question_first_leaves_the_one_tap_card_open`
   - `test_submit_eliciting_response_records_a_factor_response`
-- [tests/test_difficulty_band_guards.py](../../../../../../tests/test_difficulty_band_guards.py) — direct import
-  - `test_diagnostic_plan_band_is_never_degenerate`
-  - `test_promotion_band_is_floored_like_the_expansion_planner`
-  - `test_promotion_band_unchanged_at_ordinary_mastery`
 - [tests/test_difficulty_four_way.py](../../../../../../tests/test_difficulty_four_way.py) — direct import
   - `test_arm_a_equals_a_plain_shadow_rebuild`
   - `test_stdout_shows_counts_only_and_the_json_keeps_the_values`
@@ -1320,7 +1316,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_facet_projection_calibration`
   - `test_known_pairs_produce_known_brier_and_bins`
 - [tests/test_exam_pool.py](../../../../../../tests/test_exam_pool.py) — direct import
+  - `test_reservation_covers_scope_facets_and_strata`
   - `test_uncovered_facets_reported_when_no_item_tests_a_facet`
+- [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
+  - `test_a_reservation_recorded_before_the_upgrade_keeps_its_strata`
+  - `test_at_the_tag_ties_go_to_a_new_surface_group_then_the_item_id`
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
   - `test_a_held_out_textbook_unit_never_feeds_synthesis_as_teaching`
   - `test_a_reader_import_of_held_out_material_is_refused_before_any_model_call`

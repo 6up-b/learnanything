@@ -111,6 +111,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `copy_tree_with_databases`
 - [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `copy_tree_with_databases`, `is_companion_file_name`, `is_database_file_name`
 - [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `is_companion_file_name`, `is_database_file_name`
+- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `is_companion_file_name`, `is_database_file_name`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `copy_tree_with_databases`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `copy_tree_with_databases`
 - [scripts/s0_landing.py](../../../../../../scripts/s0_landing.py); calls `copy_tree_with_databases`
@@ -190,6 +191,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_stdout_is_counts_only_and_a_live_vault_or_an_out_inside_is_refused`
 - [tests/test_embedding_store.py](../../../../../../tests/test_embedding_store.py) — direct import
   - `test_replay_preserves_paid_inputs_without_models`
+- [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
+  - `test_the_comparison_prints_counts_only_and_refuses_a_live_vault`
 - [tests/test_exam_protection_review.py](../../../../../../tests/test_exam_protection_review.py) — direct import
   - `test_replay_never_reads_the_switch`
 - [tests/test_figure_prefetch_migration.py](../../../../../../tests/test_figure_prefetch_migration.py) — direct import

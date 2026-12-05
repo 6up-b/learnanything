@@ -46,39 +46,39 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py) |
-| Source lines | 590 |
+| Source lines | 605 |
 | Owning package | [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ExamPoolReport` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 84)
-  - `as_dict(self) -> dict[str, Any]` (line 102; public)
-- `reserved_item_ids(repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 119) — All practice item ids currently reserved (unreleased) across all goals.
-- `release_exam_pool(repository: Repository, goal_id: str, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 129) — Release every unreleased reservation for ``goal_id``.
-- `reserve_exam_pool(vault: LoadedVault, repository: Repository, goal: Goal, *, item_count: int | None=None, defer_if_insufficient: bool=False, practice_floor: int=PRACTICE_FLOOR, clock: Clock | None=None) -> ExamPoolReport` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 139) — Reserve up to ``item_count`` held-out items covering the goal's scope.
-- `withdrawn_reasons_text(reasons: Any) -> str` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 336) — How the learner saw withdrawn exam items, in words ("an answer revealed, ...").
-- `withdrawn_note(withdrawn: list[dict[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 342) — The learner-facing line for withdrawn exam items, or None.
-- `withdraw_exposed_reservations(vault: LoadedVault, repository: Repository, goal_id: str, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 352) — Release this goal's reserved exam items the learner has been shown since (or before) they were reserved, and say why (Codex review F5).
+- `class ExamPoolReport` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 88)
+  - `as_dict(self) -> dict[str, Any]` (line 106; public)
+- `reserved_item_ids(repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 123) — All practice item ids currently reserved (unreleased) across all goals.
+- `release_exam_pool(repository: Repository, goal_id: str, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 133) — Release every unreleased reservation for ``goal_id``.
+- `reserve_exam_pool(vault: LoadedVault, repository: Repository, goal: Goal, *, item_count: int | None=None, defer_if_insufficient: bool=False, practice_floor: int=PRACTICE_FLOOR, clock: Clock | None=None) -> ExamPoolReport` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 143) — Reserve up to ``item_count`` held-out items covering the goal's scope.
+- `withdrawn_reasons_text(reasons: Any) -> str` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 346) — How the learner saw withdrawn exam items, in words ("an answer revealed, ...").
+- `withdrawn_note(withdrawn: list[dict[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 352) — The learner-facing line for withdrawn exam items, or None.
+- `withdraw_exposed_reservations(vault: LoadedVault, repository: Repository, goal_id: str, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 362) — Release this goal's reserved exam items the learner has been shown since (or before) they were reserved, and say why (Codex review F5).
 
 ### Module constants
 
-- `_DIFFICULTY_STRATA` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 43)
-- `PRACTICE_FLOOR` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 80)
-- `WITHDRAWN_NOTE` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 329)
-- `_WITHDRAWN_REASONS` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 332)
+- `_DIFFICULTY_STRATA` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 47)
+- `PRACTICE_FLOOR` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 84)
+- `WITHDRAWN_NOTE` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 339)
+- `_WITHDRAWN_REASONS` ([src/learnloop/goals/exam_pool.py](../../../../../../src/learnloop/goals/exam_pool.py), line 342)
 
 ## Internal implementation anchors
 
-- `_difficulty_stratum(item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 46)
-- `class _Candidate` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 58)
-- `_unverified_imports(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 307)
-- `_shown_items(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 317) — Items whose own material the learner has already been shown (exam protection, owner default 2026-10-13: such material never becomes an exam item): a reveal of the answer, the canonical exercise or its book solution read in a source, or the prompt rendered in a proposal, ever.
-- `_candidates(vault: LoadedVault, repository: Repository, scope: dict[str, set[str]], own_reserved_ids: set[str]) -> list[_Candidate]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 388) — Reservable items: active, never attempted, never shown, not reserved elsewhere.
-- `_item_components(vault: LoadedVault, item: PracticeItem, covered: set[str]) -> frozenset[tuple[str, str]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 459) — The (facet, capability) blueprint components ``item`` can testify to.
-- `_practiced_surface_families(vault: LoadedVault, attempted: set[str]) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 520) — Independent-evidence groups the learner has already been served.
-- `_select(candidates: list[_Candidate], item_count: int) -> list[_Candidate]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 543) — Greedy blueprint-coverage selection with stratification + surface novelty.
+- `_difficulty_stratum(item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 50)
+- `class _Candidate` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 62)
+- `_unverified_imports(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 317)
+- `_shown_items(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 327) — Items whose own material the learner has already been shown (exam protection, owner default 2026-10-13: such material never becomes an exam item): a reveal of the answer, the canonical exercise or its book solution read in a source, or the prompt rendered in a proposal, ever.
+- `_candidates(vault: LoadedVault, repository: Repository, scope: dict[str, set[str]], own_reserved_ids: set[str], *, stratify: bool) -> list[_Candidate]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 398) — Reservable items: active, never attempted, never shown, not reserved elsewhere.
+- `_item_components(vault: LoadedVault, item: PracticeItem, covered: set[str]) -> frozenset[tuple[str, str]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 472) — The (facet, capability) blueprint components ``item`` can testify to.
+- `_practiced_surface_families(vault: LoadedVault, attempted: set[str]) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 533) — Independent-evidence groups the learner has already been served.
+- `_select(candidates: list[_Candidate], item_count: int, *, stratify: bool) -> list[_Candidate]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 556) — Greedy blueprint-coverage selection with surface novelty.
 
 ## Who imports or calls it
 
@@ -91,10 +91,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `reserved_item_ids`; statically calls `reserved_item_ids`
 - [[Reference/Modules/learnloop_sidecar/handlers/exams|learnloop_sidecar.handlers.exams]] — imports `reserve_exam_pool`, `withdrawn_note`; statically calls `reserve_exam_pool`, `withdrawn_note`
 
+### Repository tooling consumers
+
+- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `_candidates`, `_difficulty_stratum`, `_select`
+
 ## Dependencies
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `exam_strata_retired`; calls `exam_strata_retired`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `utc_now_iso`; calls `SystemClock`, `utc_now_iso`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `exposed_items`; calls `exposed_items`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
@@ -156,6 +161,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reservation_is_idempotent_per_goal`
   - `test_scheduler_skips_reserved_items`
   - `test_uncovered_facets_reported_when_no_item_tests_a_facet`
+- [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
+  - `test_a_reservation_recorded_before_the_upgrade_keeps_its_strata`
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
   - `test_an_exposed_import_never_becomes_an_exam_item`
 - [tests/test_exam_protection_review.py](../../../../../../tests/test_exam_protection_review.py) — direct import

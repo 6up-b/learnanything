@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-This module keeps practice generation behavior inside its owning package, [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]]. Its public surface centers on `PracticeExpansionTarget`, `PracticeExpansionPlan`, `PracticeExpansionResult`, `PracticeExpansionError`, `DiagnosticPracticeTarget`, `DiagnosticPracticePlan`, `DiagnosticPracticeResult`, `build_practice_expansion_plan` and 12 more public symbols.
+This module keeps practice generation behavior inside its owning package, [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]]. Its public surface centers on `PracticeExpansionTarget`, `PracticeExpansionPlan`, `PracticeExpansionResult`, `PracticeExpansionError`, `DiagnosticPracticeTarget`, `DiagnosticPracticePlan`, `DiagnosticPracticeResult`, `build_practice_expansion_plan` and 10 more public symbols.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,100 +48,89 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py) |
-| Source lines | 2544 |
+| Source lines | 2305 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PracticeExpansionTarget` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 46)
-  - `as_dict(self) -> dict[str, Any]` (line 97; public)
-- `class PracticeExpansionPlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 145)
-  - `requested_new_items(self) -> int` (line 153; public)
-  - `as_dict(self) -> dict[str, Any]` (line 156; public)
-- `class PracticeExpansionResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 176)
-  - `as_dict(self) -> dict[str, Any]` (line 189; public)
-- `class PracticeExpansionError(ValueError)` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 200)
-- `class DiagnosticPracticeTarget` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 205)
-  - `as_dict(self) -> dict[str, Any]` (line 225; public)
-- `class DiagnosticPracticePlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 249)
-  - `requested_new_items(self) -> int` (line 253; public)
-  - `as_dict(self) -> dict[str, Any]` (line 256; public)
-- `class DiagnosticPracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 264)
-  - `as_dict(self) -> dict[str, Any]` (line 276; public)
-- `build_practice_expansion_plan(vault: LoadedVault, repository: Repository, *, subjects: list[str] | None=None, target_items_per_lo: int=5, max_new_per_lo: int=3, max_los: int | None=None, focus_concepts: list[str] | None=None, learning_object_ids: list[str] | None=None, mode_mix: dict[str, int] | None=None, require_completed_probe: bool=True, exclude_item_ids: set[str] | None=None, force_named_targets: bool=True, ad_commission_id: str | None=None) -> PracticeExpansionPlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 291) — ``ad_commission_id``: a serve-time adaptive difficulty commission this plan generates for (its LO's target is written at that commission's point, §6.1, §7.1).
-- `build_diagnostic_practice_plan(vault: LoadedVault, repository: Repository, *, learning_object_id: str | None=None, max_needs: int=3, clock: Clock | None=None) -> DiagnosticPracticePlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 583)
-- `generate_diagnostic_practice_proposal(root: Path, codex_client: AIProviderClient, *, learning_object_id: str | None=None, max_needs: int=3, extra_instructions: str | None=None, codex_revision: str | None=None) -> DiagnosticPracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 788)
-- `section_questions_key(client: AIProviderClient, lo_ids: list[str], source_refs: list[dict[str, Any]], reason: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 897)
-- `topic_questions_key(learning_object_id: str, source_refs: list[dict[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 902) — The checkpoint scope of one topic's first set of questions: its frozen request and its prepared part.
-- `generate_post_probe_practice_proposal(root: Path, codex_client: AIProviderClient, *, subjects: list[str] | None=None, target_items_per_lo: int=5, max_new_per_lo: int=3, max_los: int | None=None, focus_concepts: list[str] | None=None, focus_facets: list[str] | None=None, extra_instructions: str | None=None, codex_revision: str | None=None, learning_object_ids: list[str] | None=None, mode_mix: dict[str, int] | None=None, require_completed_probe: bool=True, source_refs: list[dict[str, Any]] | None=None, ad_commission_id: str | None=None, checkpoint_scope: str | None=None, progress: Callable[[int, int], None] | None=None, part_status: Callable[[list[dict[str, Any]]], None] | None=None, topic_scopes: Mapping[str, str] | None=None, applied_patch_ids: Sequence[str]=(), note_filter: Callable[[str], bool] | None=None) -> PracticeExpansionResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 930) — ``checkpoint_scope`` writes one part per topic under that scope (a section job's); ``topic_scopes`` does the same with each topic's part under its own scope (topic work's), judged also against the applied rows of ``applied_patch_ids``.
-- `build_goal_practice_plan(vault: LoadedVault, repository: Repository, goal, *, target_items_per_lo: int=5, max_new_per_lo: int=3) -> tuple[PracticeExpansionPlan, list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1101) — Expansion plan covering a goal's scope, sized by *practicable* supply.
-- `generate_goal_practice_proposal(root: Path, codex_client: AIProviderClient, *, goal_id: str, target_items_per_lo: int=5, max_new_per_lo: int=3, extra_instructions: str | None=None, codex_revision: str | None=None) -> PracticeExpansionResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1151) — Generate Practice Items that populate an active goal's scope.
-- `class LeakageBlock` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1244) — One generated practice item blocked by the held-out leakage gate (§8.5).
-  - `as_dict(self) -> dict[str, Any]` (line 1251; public)
-- `class CrossSourcePracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1260)
-  - `as_dict(self) -> dict[str, Any]` (line 1267; public)
-- `generate_cross_source_practice_proposal(root: Path, codex_client: AIProviderClient, *, subjects: list[str] | None=None, target_items_per_lo: int=5, max_new_per_lo: int=3, max_los: int | None=None, focus_concepts: list[str] | None=None, focus_facets: list[str] | None=None, learning_object_ids: list[str] | None=None, max_spans_per_item: int=4, extra_instructions: str | None=None, codex_revision: str | None=None) -> CrossSourcePracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1380) — Assessment-blueprint-driven, multi-source practice generation with HARD leakage controls (spec §8.5, ING M8).
-- `ability_logit(ability: float | None) -> float` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2462)
-- `success_band_difficulty(ability_logit: float, success_band: tuple[float, float], *, discrimination: float, difficulty_scale: float, difficulty_floor: float=0.0, min_band_width: float=0.0) -> tuple[float, float]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2490) — ``(easier, harder)`` authored-difficulty band spanning a target success interval.
+- `class PracticeExpansionTarget` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 45)
+  - `as_dict(self) -> dict[str, Any]` (line 95; public)
+- `class PracticeExpansionPlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 140)
+  - `requested_new_items(self) -> int` (line 148; public)
+  - `as_dict(self) -> dict[str, Any]` (line 151; public)
+- `class PracticeExpansionResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 171)
+  - `as_dict(self) -> dict[str, Any]` (line 184; public)
+- `class PracticeExpansionError(ValueError)` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 195)
+- `class DiagnosticPracticeTarget` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 200)
+  - `as_dict(self) -> dict[str, Any]` (line 219; public)
+- `class DiagnosticPracticePlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 242)
+  - `requested_new_items(self) -> int` (line 246; public)
+  - `as_dict(self) -> dict[str, Any]` (line 249; public)
+- `class DiagnosticPracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 257)
+  - `as_dict(self) -> dict[str, Any]` (line 269; public)
+- `build_practice_expansion_plan(vault: LoadedVault, repository: Repository, *, subjects: list[str] | None=None, target_items_per_lo: int=5, max_new_per_lo: int=3, max_los: int | None=None, focus_concepts: list[str] | None=None, learning_object_ids: list[str] | None=None, mode_mix: dict[str, int] | None=None, require_completed_probe: bool=True, exclude_item_ids: set[str] | None=None, force_named_targets: bool=True, ad_commission_id: str | None=None) -> PracticeExpansionPlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 284) — ``ad_commission_id``: a serve-time adaptive difficulty commission this plan generates for (its LO's target is written at that commission's point, §6.1, §7.1).
+- `build_diagnostic_practice_plan(vault: LoadedVault, repository: Repository, *, learning_object_id: str | None=None, max_needs: int=3, clock: Clock | None=None) -> DiagnosticPracticePlan` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 566)
+- `generate_diagnostic_practice_proposal(root: Path, codex_client: AIProviderClient, *, learning_object_id: str | None=None, max_needs: int=3, extra_instructions: str | None=None, codex_revision: str | None=None) -> DiagnosticPracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 753)
+- `section_questions_key(client: AIProviderClient, lo_ids: list[str], source_refs: list[dict[str, Any]], reason: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 862)
+- `topic_questions_key(learning_object_id: str, source_refs: list[dict[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 867) — The checkpoint scope of one topic's first set of questions: its frozen request and its prepared part.
+- `generate_post_probe_practice_proposal(root: Path, codex_client: AIProviderClient, *, subjects: list[str] | None=None, target_items_per_lo: int=5, max_new_per_lo: int=3, max_los: int | None=None, focus_concepts: list[str] | None=None, focus_facets: list[str] | None=None, extra_instructions: str | None=None, codex_revision: str | None=None, learning_object_ids: list[str] | None=None, mode_mix: dict[str, int] | None=None, require_completed_probe: bool=True, source_refs: list[dict[str, Any]] | None=None, ad_commission_id: str | None=None, checkpoint_scope: str | None=None, progress: Callable[[int, int], None] | None=None, part_status: Callable[[list[dict[str, Any]]], None] | None=None, topic_scopes: Mapping[str, str] | None=None, applied_patch_ids: Sequence[str]=(), note_filter: Callable[[str], bool] | None=None) -> PracticeExpansionResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 895) — ``checkpoint_scope`` writes one part per topic under that scope (a section job's); ``topic_scopes`` does the same with each topic's part under its own scope (topic work's), judged also against the applied rows of ``applied_patch_ids``.
+- `build_goal_practice_plan(vault: LoadedVault, repository: Repository, goal, *, target_items_per_lo: int=5, max_new_per_lo: int=3) -> tuple[PracticeExpansionPlan, list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1060) — Expansion plan covering a goal's scope, sized by *practicable* supply.
+- `generate_goal_practice_proposal(root: Path, codex_client: AIProviderClient, *, goal_id: str, target_items_per_lo: int=5, max_new_per_lo: int=3, extra_instructions: str | None=None, codex_revision: str | None=None) -> PracticeExpansionResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1110) — Generate Practice Items that populate an active goal's scope.
+- `class LeakageBlock` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1199) — One generated practice item blocked by the held-out leakage gate (§8.5).
+  - `as_dict(self) -> dict[str, Any]` (line 1206; public)
+- `class CrossSourcePracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1215)
+  - `as_dict(self) -> dict[str, Any]` (line 1222; public)
+- `generate_cross_source_practice_proposal(root: Path, codex_client: AIProviderClient, *, subjects: list[str] | None=None, target_items_per_lo: int=5, max_new_per_lo: int=3, max_los: int | None=None, focus_concepts: list[str] | None=None, focus_facets: list[str] | None=None, learning_object_ids: list[str] | None=None, max_spans_per_item: int=4, extra_instructions: str | None=None, codex_revision: str | None=None) -> CrossSourcePracticeResult` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1324) — Assessment-blueprint-driven, multi-source practice generation with HARD leakage controls (spec §8.5, ING M8).
 
 ### Module constants
 
-- `_CONSTRUCTED_RESPONSE_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1981)
-- `_BLUEPRINT_SPREAD_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1997)
-- `_CONJUNCTIVE_ITEM_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2024)
-- `_DISCRIMINATION_PROFILE_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2052)
-- `_LADDERED_STEM_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2073)
-- `_ERROR_HUNT_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2092)
-- `_CONTRAST_PAIR_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2112)
-- `_CONTRACT_CELL_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2141)
-- `_TEACH_BACK_GENERATION_GUIDANCE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2157)
-- `_BAND_LINES` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2194)
-- `_BAND_WAYPOINT_LINE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2198)
+- `_CONSTRUCTED_RESPONSE_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1871)
+- `_BLUEPRINT_SPREAD_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1887)
+- `_CONJUNCTIVE_ITEM_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1914)
+- `_DISCRIMINATION_PROFILE_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1942)
+- `_LADDERED_STEM_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1963)
+- `_ERROR_HUNT_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1982)
+- `_CONTRAST_PAIR_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2002)
+- `_CONTRACT_CELL_RULE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2030)
+- `_TEACH_BACK_GENERATION_GUIDANCE` ([src/learnloop/content/authoring/practice_generation.py](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2046)
 
 ## Internal implementation anchors
 
-- `_ad_gate_vault(plan: Any, vault: LoadedVault) -> LoadedVault` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 499) — The vault the post-generation gates compare a commissioned batch against: AD's material view of it (fix round 10), so a withheld item's surface family or facet never decides whether a commissioned item is kept.
-- `_ad_request_options(plan: Any, *, grounding: Sequence[tuple[Any, Any]]=()) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 508) — The authoring call's AD options (fix round 9, R2): with a plan built through AD's material view, the authoring context is built from the vault that view sees (re-read at send time), and the serialized request is revalidated before it is sent; a request quoting withheld material…
-- `_ad_material_view(vault: LoadedVault, repository: Repository) -> Any` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 525) — AD's material view for this plan (computed once), or None when AD is off or the held-out predicate is unavailable: then the incumbent's target path runs.
-- `_ad_commissioned_rung(vault: LoadedVault, repository: Repository, learning_object_id: str, rung: RungTarget | None, *, commission_id: str | None=None, view: Any=None) -> tuple[RungTarget | None, str | None]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 541) — The generation contract's waypoint (adaptive difficulty §7.1): with AD off, nothing commissioned, or no material view (the predicate unavailable), the incumbent's rung exactly.
-- `_stale_repeat_failure_need(vault: LoadedVault, repository: Repository, need: dict[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 672) — Lazily retire repeat-failure needs whose streak has since resolved.
-- `_stale_tutor_gap_need(vault: LoadedVault, repository: Repository, need: dict[str, Any], *, now: datetime) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 719) — Lazily retire tutor_gap_declaration needs (spec §3 G3).
-- `_attempt_failed(attempt: dict[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 774) — Failure predicate mirroring ``question_signal._attempt_failed`` (§3 G3).
-- `_reject_duplicate_practice_prompts(rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 912)
-- `_empty_goal_scope_message(goal: Any, ad_view: Any) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1082) — Why a goal has no scope to populate (refactor bug ledger D-7: the refusal hid a cause).
-- `_blueprint_shaping(vault: LoadedVault, learning_object) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1276) — Task-family / capability distribution from the LO's assessment blueprints.
-- `_cross_source_difficulty_lines(plan: Any) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1303)
-- `_cross_source_instructions(plan: PracticeExpansionPlan, context_by_lo: dict[str, list[dict[str, Any]]], shaping_by_lo: dict[str, list[dict[str, Any]]], *, extra_instructions: str | None, focus_facets: list[str] | None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1324)
-- `_validate_mode_mix(mode_mix: dict[str, int] | None) -> None` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1513)
-- `_validate_named_learning_objects(vault: LoadedVault, repository: Repository, learning_object_ids: list[str], *, require_completed_probe: bool=True, contract_backed: set[str] | None=None) -> None` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1523) — Named --los targets must exist, be active, and have a completed probe.
-- `_contrast_pair_requests_by_facet(vault: LoadedVault, repository: Repository) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1565) — Canonical facet id -> the A4 authoring requests that name it (Meas §3.A4).
-- `_contrast_pair_requests_for(by_facet: Mapping[str, list[dict[str, Any]]], learning_object: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1602) — The requests this LO can discharge: those naming a facet its blueprints use.
-- `class _RungGate` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1624) — Deterministic rung admission over persisted proposal rows (row_transform seam): a generated item that overshoots or contradicts its target waypoint is forced off the auto-apply route; the diagnostics surface on the result.
-- `_mode_mix_compliance(plan: PracticeExpansionPlan, mode_mix: dict[str, int], proposal_items: list[dict[str, Any]]) -> tuple[list[str], list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1823) — Check the persisted proposal against the requested per-LO mode counts.
-- `_active_practice_item_counts(vault: LoadedVault, repository: Repository, *, exclude_item_ids: set[str] | None=None, items: Any=None, states: Any=None) -> dict[str, int]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1863) — ``items``/``states``: AD's material view's items and item states under the generation contract (fix round 12); None reads the vault and the repository.
-- `_blueprint_components(learning_object) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1886) — The distinct (facet, capability, role) requirements of an LO's blueprints.
-- `_active_surface_families(vault: LoadedVault, repository: Repository, *, items: Any=None, states: Any=None) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1926) — Surface families already in use per LO, so a batch cannot re-run them.
-- `_active_evidence_facet_unions(vault: LoadedVault, repository: Repository, *, items: Any=None, states: Any=None) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1943) — Canonical facet vocabulary available to each Learning Object.
-- `_target_subjects(plan: PracticeExpansionPlan, subjects: list[str] | None) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1973)
-- `_ladder_capabilities(target: 'PracticeExpansionTarget') -> int` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2173) — How many distinct capabilities this target's contract spans (Meas §3.A2).
-- `_ad_contract_lines() -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2201)
-- `_ad_waypoint_line() -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2210)
-- `_contract(plan: Any) -> tuple[bool, bool]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2216) — Adaptive difficulty §7.1: ``(some target is written to the contract, some carries a band)``.
-- `_difficulty_lines(plan: Any) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2225)
-- `_waypoint_line(plan: Any) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2236)
-- `_practice_expansion_instructions(plan: PracticeExpansionPlan, *, extra_instructions: str | None, focus_facets: list[str] | None=None, mode_mix: dict[str, int] | None=None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2243)
-- `_diagnostic_practice_instructions(plan: DiagnosticPracticePlan, *, extra_instructions: str | None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2307)
-- `_diagnostic_item_ids_by_need(plan: DiagnosticPracticePlan, proposal_items: list[dict[str, Any]]) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2335)
-- `_is_diagnostic_practice_item_row(item: dict[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2361)
-- `_repair_rationales_from_focus(diagnostic_focus: dict[str, Any] | None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2373)
-- `_repair_rationales(repository: Repository, attempt_id: str | None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2397) — Pull the grader's repair-suggestion rationales for the source attempt.
-- `_diagnostic_source_refs(plan: DiagnosticPracticePlan) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2429)
-- `_ability_estimate(facet_means: dict[str, float], mastery_mean: float | None) -> float` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2449) — Best available ability estimate (probability scale) for difficulty targeting.
-- `_logit(probability: float) -> float` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2466)
-- `_difficulty_for_success(ability_logit: float, target_success: float, *, discrimination: float, difficulty_scale: float) -> float` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2471) — Authored difficulty in [0,1] whose IRT ``b`` yields ``target_success`` at ``ability_logit``.
-- `_guard_degenerate_band(band: tuple[float, float], *, min_band_width: float) -> tuple[float, float]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2523) — Restore width to a band that clamped to ``[x, x]``; never re-centre it.
+- `_ad_gate_vault(plan: Any, vault: LoadedVault) -> LoadedVault` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 482) — The vault the post-generation gates compare a commissioned batch against: AD's material view of it (fix round 10), so a withheld item's surface family or facet never decides whether a commissioned item is kept.
+- `_ad_request_options(plan: Any, *, grounding: Sequence[tuple[Any, Any]]=()) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 491) — The authoring call's AD options (fix round 9, R2): with a plan built through AD's material view, the authoring context is built from the vault that view sees (re-read at send time), and the serialized request is revalidated before it is sent; a request quoting withheld material…
+- `_ad_material_view(vault: LoadedVault, repository: Repository) -> Any` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 508) — AD's material view for this plan (computed once), or None when AD is off or the held-out predicate is unavailable: then the incumbent's target path runs.
+- `_ad_commissioned_rung(vault: LoadedVault, repository: Repository, learning_object_id: str, rung: RungTarget | None, *, commission_id: str | None=None, view: Any=None) -> tuple[RungTarget | None, str | None]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 524) — The generation contract's waypoint (adaptive difficulty §7.1): with AD off, nothing commissioned, or no material view (the predicate unavailable), the incumbent's rung exactly.
+- `_stale_repeat_failure_need(vault: LoadedVault, repository: Repository, need: dict[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 637) — Lazily retire repeat-failure needs whose streak has since resolved.
+- `_stale_tutor_gap_need(vault: LoadedVault, repository: Repository, need: dict[str, Any], *, now: datetime) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 684) — Lazily retire tutor_gap_declaration needs (spec §3 G3).
+- `_attempt_failed(attempt: dict[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 739) — Failure predicate mirroring ``question_signal._attempt_failed`` (§3 G3).
+- `_reject_duplicate_practice_prompts(rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 877)
+- `_empty_goal_scope_message(goal: Any, ad_view: Any) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1041) — Why a goal has no scope to populate (refactor bug ledger D-7: the refusal hid a cause).
+- `_blueprint_shaping(vault: LoadedVault, learning_object) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1231) — Task-family / capability distribution from the LO's assessment blueprints.
+- `_cross_source_difficulty_lines() -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1258)
+- `_cross_source_instructions(plan: PracticeExpansionPlan, context_by_lo: dict[str, list[dict[str, Any]]], shaping_by_lo: dict[str, list[dict[str, Any]]], *, extra_instructions: str | None, focus_facets: list[str] | None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1268)
+- `_validate_mode_mix(mode_mix: dict[str, int] | None) -> None` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1453)
+- `_validate_named_learning_objects(vault: LoadedVault, repository: Repository, learning_object_ids: list[str], *, require_completed_probe: bool=True, contract_backed: set[str] | None=None) -> None` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1463) — Named --los targets must exist, be active, and have a completed probe.
+- `_contrast_pair_requests_by_facet(vault: LoadedVault, repository: Repository) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1505) — Canonical facet id -> the A4 authoring requests that name it (Meas §3.A4).
+- `_contrast_pair_requests_for(by_facet: Mapping[str, list[dict[str, Any]]], learning_object: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1542) — The requests this LO can discharge: those naming a facet its blueprints use.
+- `class _RungGate` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1564) — Deterministic rung admission over persisted proposal rows (row_transform seam): a generated item that overshoots or contradicts its target waypoint is forced off the auto-apply route; the diagnostics surface on the result.
+- `_mode_mix_compliance(plan: PracticeExpansionPlan, mode_mix: dict[str, int], proposal_items: list[dict[str, Any]]) -> tuple[list[str], list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1713) — Check the persisted proposal against the requested per-LO mode counts.
+- `_active_practice_item_counts(vault: LoadedVault, repository: Repository, *, exclude_item_ids: set[str] | None=None, items: Any=None, states: Any=None) -> dict[str, int]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1753) — ``items``/``states``: AD's material view's items and item states under the generation contract (fix round 12); None reads the vault and the repository.
+- `_blueprint_components(learning_object) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1776) — The distinct (facet, capability, role) requirements of an LO's blueprints.
+- `_active_surface_families(vault: LoadedVault, repository: Repository, *, items: Any=None, states: Any=None) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1816) — Surface families already in use per LO, so a batch cannot re-run them.
+- `_active_evidence_facet_unions(vault: LoadedVault, repository: Repository, *, items: Any=None, states: Any=None) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1833) — Canonical facet vocabulary available to each Learning Object.
+- `_target_subjects(plan: PracticeExpansionPlan, subjects: list[str] | None) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 1863)
+- `_ladder_capabilities(target: 'PracticeExpansionTarget') -> int` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2062) — How many distinct capabilities this target's contract spans (Meas §3.A2).
+- `_ad_contract_lines() -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2083) — Adaptive difficulty's generation contract (§7.1) for every target, commissioned or not: an item is written at its waypoint's features and its difficulty is measured from the answers.
+- `_ad_waypoint_line() -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2096)
+- `_practice_expansion_instructions(plan: PracticeExpansionPlan, *, extra_instructions: str | None, focus_facets: list[str] | None=None, mode_mix: dict[str, int] | None=None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2102)
+- `_diagnostic_practice_instructions(plan: DiagnosticPracticePlan, *, extra_instructions: str | None) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2166)
+- `_diagnostic_item_ids_by_need(plan: DiagnosticPracticePlan, proposal_items: list[dict[str, Any]]) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2194)
+- `_is_diagnostic_practice_item_row(item: dict[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2220)
+- `_repair_rationales_from_focus(diagnostic_focus: dict[str, Any] | None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2232)
+- `_repair_rationales(repository: Repository, attempt_id: str | None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2256) — Pull the grader's repair-suggestion rationales for the source attempt.
+- `_diagnostic_source_refs(plan: DiagnosticPracticePlan) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_generation.py), line 2288)
 
 ## Who imports or calls it
 
@@ -154,7 +143,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/content/authoring/rung_variants|learnloop.content.authoring.rung_variants]] — imports `PracticeExpansionError`, `PracticeExpansionPlan`, `_RungGate`, `build_practice_expansion_plan`; statically calls `PracticeExpansionPlan`, `_RungGate`, `build_practice_expansion_plan`
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `generate_diagnostic_practice_proposal`; statically calls `generate_diagnostic_practice_proposal`
 - [[Reference/Modules/learnloop/reader/section_generation|learnloop.reader.section_generation]] — imports `PracticeExpansionError`, `build_practice_expansion_plan`, `topic_questions_key`; statically calls `build_practice_expansion_plan`, `topic_questions_key`
-- [[Reference/Modules/learnloop/tutor/promotions|learnloop.tutor.promotions]] — imports `PracticeExpansionError`, `ability_logit`, `generate_diagnostic_practice_proposal`, `success_band_difficulty`; statically calls `ability_logit`, `generate_diagnostic_practice_proposal`, `success_band_difficulty`
+- [[Reference/Modules/learnloop/tutor/promotions|learnloop.tutor.promotions]] — imports `PracticeExpansionError`, `generate_diagnostic_practice_proposal`; statically calls `generate_diagnostic_practice_proposal`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `PracticeExpansionError`, `generate_diagnostic_practice_proposal`, `generate_post_probe_practice_proposal`; statically calls `generate_diagnostic_practice_proposal`, `generate_post_probe_practice_proposal`
 
 ## Dependencies
@@ -191,7 +180,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `dataclasses`, `datetime`, `json`, `logging`, `math`, `pathlib`, `typing`
+- Standard library: `__future__`, `dataclasses`, `datetime`, `json`, `logging`, `pathlib`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -226,14 +215,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_contrast_pairs.py](../../../../../../../tests/test_contrast_pairs.py) — direct import
   - `test_incremental_duplicate_judgment_preserves_the_earlier_row`
   - `test_refusing_a_member_rechecks_personas_on_the_actual_apply_subset`
-- [tests/test_difficulty_band_guards.py](../../../../../../../tests/test_difficulty_band_guards.py) — direct import
-  - `test_diagnostic_plan_band_is_never_degenerate`
-  - `test_guard_is_inert_at_zero_min_width`
-  - `test_guard_never_touches_a_band_with_width`
-  - `test_guard_widens_a_ceiling_collapsed_band_downward`
-  - `test_guard_widens_a_floor_collapsed_band_away_from_the_clamp`
-  - `test_probe_band_collapses_unguarded_and_stays_boundary_centred_guarded`
-  - `test_promotion_band_unchanged_at_ordinary_mastery`
 - [tests/test_facet_diagnostics_v03.py](../../../../../../../tests/test_facet_diagnostics_v03.py) — direct import
   - `test_diagnostic_plan_carries_grader_repair_rationales`
   - `test_need_target_builder_freezes_structured_repair_focus`

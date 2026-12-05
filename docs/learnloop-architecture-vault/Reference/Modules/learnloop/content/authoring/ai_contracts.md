@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py) |
-| Source lines | 454 |
+| Source lines | 453 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,34 +57,34 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - `class FigureRolePayload(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 31)
 - `class ExerciseAuthoredItem(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 36) — One selected textbook exercise completed into a full PracticeItem contract (reader exercise import).
-- `class ExerciseAuthoringContext` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 99)
-- `class ConceptAnimationContext` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 121)
-- `class ExerciseAuthoring(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 139)
-- `class ManimAnimation(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 144)
-- `class VideoStoryboardContext` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 152)
-- `class VideoShot(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 169)
-- `class VideoStoryboard(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 175)
-- `exercise_authoring_prompt(context: ExerciseAuthoringContext) -> str` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 425)
-- `concept_animation_prompt(context: ConceptAnimationContext) -> str` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 441)
-- `video_storyboard_prompt(context: VideoStoryboardContext) -> str` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 449)
+- `class ExerciseAuthoringContext` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 98)
+- `class ConceptAnimationContext` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 120)
+- `class ExerciseAuthoring(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 138)
+- `class ManimAnimation(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 143)
+- `class VideoStoryboardContext` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 151)
+- `class VideoShot(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 168)
+- `class VideoStoryboard(WireModel)` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 174)
+- `exercise_authoring_prompt(context: ExerciseAuthoringContext) -> str` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 424)
+- `concept_animation_prompt(context: ConceptAnimationContext) -> str` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 440)
+- `video_storyboard_prompt(context: VideoStoryboardContext) -> str` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 448)
 
 ### Module constants
 
-- `BANNED_RESPONSE_MODES` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 86)
-- `LOW_MASTERY_RESPONSE_MODES` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 91)
+- `BANNED_RESPONSE_MODES` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 85)
+- `LOW_MASTERY_RESPONSE_MODES` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 90)
 - `EXERCISE_AUTHORING_PROMPT_VERSION` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 185)
 - `CONCEPT_ANIMATION_PROMPT_VERSION` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 186)
 - `VIDEO_STORYBOARD_PROMPT_VERSION` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 187)
 - `EXERCISE_AUTHORING_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 189)
-- `EXERCISE_AUTHORING_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 237)
-- `FIGURE_ROLE_INSTRUCTIONS` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 243)
-- `CONCEPT_ANIMATION_SCENE_SCAFFOLD` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 257)
-- `CONCEPT_ANIMATION_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 313)
-- `VIDEO_STORYBOARD_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 380)
+- `EXERCISE_AUTHORING_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 236)
+- `FIGURE_ROLE_INSTRUCTIONS` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 242)
+- `CONCEPT_ANIMATION_SCENE_SCAFFOLD` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 256)
+- `CONCEPT_ANIMATION_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 312)
+- `VIDEO_STORYBOARD_PROMPT` ([src/learnloop/content/authoring/ai_contracts.py](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 379)
 
 ## Internal implementation anchors
 
-- `_exercise_context(context: ExerciseAuthoringContext) -> dict` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 433)
+- `_exercise_context(context: ExerciseAuthoringContext) -> dict` ([source](../../../../../../../src/learnloop/content/authoring/ai_contracts.py), line 432)
 
 ## Who imports or calls it
 
@@ -145,6 +145,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_multi_exercise_split_skips_paraphrased_statement`
   - `test_selection_level_edited_text_overrides_combined_surface`
   - `test_single_item_paraphrase_falls_back_to_full_selection`
+  - `test_the_authored_contract_carries_no_difficulty_label`
   - `test_unknown_facets_fall_back_and_unknown_lo_uses_hint`
 - [tests/test_generated_content_contracts.py](../../../../../../../tests/test_generated_content_contracts.py) — direct import
   - `test_empty_exercise_batch_is_corrected_with_import_admission`
