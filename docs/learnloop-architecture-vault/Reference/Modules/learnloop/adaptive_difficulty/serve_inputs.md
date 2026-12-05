@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/serve_inputs.py](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py) |
-| Source lines | 323 |
+| Source lines | 334 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,10 +56,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `never_attempted(connection: Any, practice_item_id: str, served_at: str, *, view: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 62) — No attempt of any kind on the item before (or at) the serve (read through the operation's material view: the served item is visible, or nothing reaches here).
 - `pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connection: Any=None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 72) — §5.3: the item's reveal sum before ``served_at`` already reaches the auto-prime threshold.
-- `z_v1_recalibration(connection: Any, served_at: str, *, view: Any, exclude_hash: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 189) — The logit intercept fitted on past items only: item-scoped ``llm_v1:item`` receipts received before the serve whose revision's first presentation was answered before it.
-- `signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *, view: Any, label_signal: bool) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 248) — ``label_signal``: the vault reads the label as ``z_llm`` (``successor.label_signal_read``).
-- `feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 270)
-- `build_row(repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, created_at: str, view: Any, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 287)
+- `z_v1_recalibration(connection: Any, served_at: str, *, view: Any, exclude_hash: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 200) — The logit intercept fitted on past items only: item-scoped ``llm_v1:item`` receipts received before the serve whose revision's first presentation was answered before it.
+- `signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *, view: Any, label_signal: bool) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 259) — ``label_signal``: the vault reads the label as ``z_llm`` (``successor.label_signal_read``).
+- `feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 281)
+- `build_row(repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, created_at: str, view: Any, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 298)
 
 ### Module constants
 
@@ -91,10 +91,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_z_llm(item: Any, *, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 116)
 - `_smoothed(rate: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 127)
 - `_z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 137)
-- `_outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *, attempts: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 164) — §5.3's binary event on a revision's first bound plan presentation, if it completed before ``served_at``; None when there is none or it was pre-exposed.
-- `_z_v1(connection: Any, content_hash: str, served_at: str, recalibration: Mapping[str, Any], *, view: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 222)
-- `_z_origin(item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 242)
-- `_audited_value(dimension: str, value: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 266)
+- `_outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *, attempts: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 175) — §5.3's binary event on a revision's first bound plan presentation, if it completed before ``served_at``; None when there is none or it was pre-exposed.
+- `_z_v1(connection: Any, content_hash: str, served_at: str, recalibration: Mapping[str, Any], *, view: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 233)
+- `_z_origin(item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 253)
+- `_audited_value(dimension: str, value: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 277)
 
 ## Who imports or calls it
 
@@ -138,6 +138,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_ad23_fix_r7.py](../../../../../../tests/test_ad23_fix_r7.py) — direct import
+- [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
 
 ## Modification guidance
 

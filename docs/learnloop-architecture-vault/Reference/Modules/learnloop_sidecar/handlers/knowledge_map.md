@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/knowledge_map.py](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py) |
-| Source lines | 1022 |
+| Source lines | 1021 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -58,10 +58,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `get_knowledge_map(ctx: SidecarContext, _params) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 48) — Deterministic 2D embedding of every practice item (the knowledge map).
-- `get_knowledge_map_history(ctx: SidecarContext, _params) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 229) — Attempt events + reconstructed mastery trajectories for the chronicle.
-- `class PreviewEdge(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 788)
-- `class PreviewKnowledgeMapParams(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 794)
-- `preview_knowledge_map(ctx: SidecarContext, params: PreviewKnowledgeMapParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 800) — Item-map MDS against a hypothetical semantic edge set (§8 layer honesty).
+- `get_knowledge_map_history(ctx: SidecarContext, _params) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 228) — Attempt events + reconstructed mastery trajectories for the chronicle.
+- `class PreviewEdge(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 787)
+- `class PreviewKnowledgeMapParams(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 793)
+- `preview_knowledge_map(ctx: SidecarContext, params: PreviewKnowledgeMapParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 799) — Item-map MDS against a hypothetical semantic edge set (§8 layer honesty).
 
 ### Module constants
 
@@ -74,25 +74,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_placement_map(vault, repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 194) — Learner field F2: LOs assumed known (not tested), for honest labels (G4).
-- `_facet_field(vault, repository, *, assumed_los: set[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 289) — Facet topology + dual evidence/prediction axes for the gravity field.
-- `_cold_check_pending_learning_objects(vault, repository) -> set[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 513) — Learning objects carrying a live, unspent repair cold check.
-- `_facet_current_retentions(vault, repository) -> dict[str, float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 541) — Evidence-weighted present-day FSRS retention by facet item family.
-- `_weighted_adjacency(nodes, edge_weights) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 580)
-- `_shortest_paths(start: str, adjacency) -> tuple[dict[str, float], dict[str, str]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 590)
-- `_facet_graph_distances(facets: list[str], adjacency) -> list[list[float]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 607)
-- `_next_gap(vault, repository, points, adjacency) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 622) — One model-selected gap pin, routed to its native drill-down.
-- `_diagnostic_target(repository, attempt_id: str) -> tuple[str, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 713) — Route ambiguity to its probe episode when one owns the observation.
-- `_item_title(prompt: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 726)
-- `_facet_vector(item) -> dict[str, float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 733) — L2-normalized facet weights (missing declared weights default to 1.0).
-- `_cosine_distance(u: dict[str, float], v: dict[str, float]) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 749)
-- `_vault_edge_tuples(vault) -> list[tuple[str, str, str]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 756) — The loaded vault's semantic edges as ``(source, target, relation_type)``.
-- `_item_map_geometry(vault, edges: list[tuple[str, str, str]]) -> tuple[list, dict[str, str | None], list[list[float]], list[tuple[float, float]], float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 762) — Pure item-map geometry against an explicit semantic edge set.
-- `_concept_geodesics(edges: list[tuple[str, str, str]], concepts: set[str]) -> dict[tuple[str, str], int | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 850) — BFS hop counts between concepts over undirected structural edges.
-- `_blended_distances(items: list, vectors: list[dict[str, float]], concept_of: dict[str, str | None], hops: dict[tuple[str, str], int | None]) -> list[list[float]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 881)
-- `_classical_mds(distances: list[list[float]]) -> tuple[list[tuple[float, float]], float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 914) — Cached exact MDS keyed by the deterministic distance matrix.
-- `_classical_mds_cached(distances: tuple[tuple[float, ...], ...]) -> tuple[tuple[tuple[float, float], ...], float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 925) — Torgerson classical MDS to 2D, plus Kruskal stress-1.
-- `_jacobi_eigh(matrix: list[list[float]]) -> tuple[list[float], list[list[float]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 985) — Cyclic Jacobi eigendecomposition for a small symmetric matrix.
+- `_placement_map(vault, repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 193) — Learner field F2: LOs assumed known (not tested), for honest labels (G4).
+- `_facet_field(vault, repository, *, assumed_los: set[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 288) — Facet topology + dual evidence/prediction axes for the gravity field.
+- `_cold_check_pending_learning_objects(vault, repository) -> set[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 512) — Learning objects carrying a live, unspent repair cold check.
+- `_facet_current_retentions(vault, repository) -> dict[str, float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 540) — Evidence-weighted present-day FSRS retention by facet item family.
+- `_weighted_adjacency(nodes, edge_weights) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 579)
+- `_shortest_paths(start: str, adjacency) -> tuple[dict[str, float], dict[str, str]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 589)
+- `_facet_graph_distances(facets: list[str], adjacency) -> list[list[float]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 606)
+- `_next_gap(vault, repository, points, adjacency) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 621) — One model-selected gap pin, routed to its native drill-down.
+- `_diagnostic_target(repository, attempt_id: str) -> tuple[str, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 712) — Route ambiguity to its probe episode when one owns the observation.
+- `_item_title(prompt: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 725)
+- `_facet_vector(item) -> dict[str, float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 732) — L2-normalized facet weights (missing declared weights default to 1.0).
+- `_cosine_distance(u: dict[str, float], v: dict[str, float]) -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 748)
+- `_vault_edge_tuples(vault) -> list[tuple[str, str, str]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 755) — The loaded vault's semantic edges as ``(source, target, relation_type)``.
+- `_item_map_geometry(vault, edges: list[tuple[str, str, str]]) -> tuple[list, dict[str, str | None], list[list[float]], list[tuple[float, float]], float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 761) — Pure item-map geometry against an explicit semantic edge set.
+- `_concept_geodesics(edges: list[tuple[str, str, str]], concepts: set[str]) -> dict[tuple[str, str], int | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 849) — BFS hop counts between concepts over undirected structural edges.
+- `_blended_distances(items: list, vectors: list[dict[str, float]], concept_of: dict[str, str | None], hops: dict[tuple[str, str], int | None]) -> list[list[float]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 880)
+- `_classical_mds(distances: list[list[float]]) -> tuple[list[tuple[float, float]], float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 913) — Cached exact MDS keyed by the deterministic distance matrix.
+- `_classical_mds_cached(distances: tuple[tuple[float, ...], ...]) -> tuple[tuple[tuple[float, float], ...], float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 924) — Torgerson classical MDS to 2D, plus Kruskal stress-1.
+- `_jacobi_eigh(matrix: list[list[float]]) -> tuple[list[float], list[list[float]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 984) — Cyclic Jacobi eigendecomposition for a small symmetric matrix.
 
 ## Who imports or calls it
 

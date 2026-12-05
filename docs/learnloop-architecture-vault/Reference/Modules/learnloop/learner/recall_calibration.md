@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/recall_calibration.py](../../../../../../src/learnloop/learner/recall_calibration.py) |
-| Source lines | 349 |
+| Source lines | 348 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -70,9 +70,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `_run_scenario(root: Path, scenario: str) -> RecallCalibrationRow` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 132)
 - `_fresh_calibration_vault(root: Path)` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 206)
-- `_attempt(repository: Repository, vault, *, points: float, practice_item_id: str='pi_calibration_main', attempt_type: str='independent_attempt', error_type: str | None=None, hints_used: int=0, days: int=0)` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 289)
-- `_intervention_decision(vault, repository: Repository, result, event: dict, debug: dict) -> FollowupDecision` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 318)
-- `_intervention_status(decision: FollowupDecision) -> str` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 342)
+- `_attempt(repository: Repository, vault, *, points: float, practice_item_id: str='pi_calibration_main', attempt_type: str='independent_attempt', error_type: str | None=None, hints_used: int=0, days: int=0)` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 288)
+- `_intervention_decision(vault, repository: Repository, result, event: dict, debug: dict) -> FollowupDecision` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 317)
+- `_intervention_status(decision: FollowupDecision) -> str` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 341)
 
 ## Who imports or calls it
 

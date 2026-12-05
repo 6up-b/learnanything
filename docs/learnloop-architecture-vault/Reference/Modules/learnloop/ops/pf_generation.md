@@ -47,26 +47,25 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py) |
-| Source lines | 2201 |
+| Source lines | 2155 |
 | Owning package | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PFRefused(ValueError)` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 142) — A configuration the spec forbids (e.g.
-- `class GenerationOptions` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 147)
-- `class Candidate` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 161)
-  - `alive(self) -> bool` (line 180; public)
-  - `expected_answer(self) -> str` (line 184; public)
-  - `content_hash(self) -> str` (line 188; public)
-- `selection_state(rows: list[Mapping[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 217) — How far a mint request's selection got, from its persisted candidates.
-- `panel_difficulty(parent_difficulty: float | None, parent_rate: tuple[int, int], variant_rate: tuple[int, int], scale: float) -> float` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 254) — Per-variant offset from the parent on the 2PL difficulty scale.
-- `family_targets(vault: LoadedVault, options: GenerationOptions) -> list[tuple[ActivityFamily, PracticeItem]]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 311) — Families with an active member, each with its parent (anchor) item.
-- `class RequiredMethodJudgmentIncomplete(RuntimeError)` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 398) — A selected variant has no required-method verdict yet (review F17): the family's job stays retryable instead of completing.
-- `generate_practice(vault: LoadedVault, *, caps: SpendCaps, options: GenerationOptions=GenerationOptions(), dry_run: bool=False, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, clients: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1960) — Plan (and unless ``dry_run``, run) PF-b generation; aggregate-only report.
-- `publish_backlog(vault: LoadedVault, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2157) — Publish selected-but-capped candidates under today's cap; no model calls.
-- `pf_status(vault: LoadedVault, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2174)
+- `class PFRefused(ValueError)` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 141) — A configuration the spec forbids (e.g.
+- `class GenerationOptions` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 146)
+- `class Candidate` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 160)
+  - `alive(self) -> bool` (line 178; public)
+  - `expected_answer(self) -> str` (line 182; public)
+  - `content_hash(self) -> str` (line 186; public)
+- `selection_state(rows: list[Mapping[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 215) — How far a mint request's selection got, from its persisted candidates.
+- `family_targets(vault: LoadedVault, options: GenerationOptions) -> list[tuple[ActivityFamily, PracticeItem]]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 287) — Families with an active member, each with its parent (anchor) item.
+- `class RequiredMethodJudgmentIncomplete(RuntimeError)` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 374) — A selected variant has no required-method verdict yet (review F17): the family's job stays retryable instead of completing.
+- `generate_practice(vault: LoadedVault, *, caps: SpendCaps, options: GenerationOptions=GenerationOptions(), dry_run: bool=False, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, clients: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1914) — Plan (and unless ``dry_run``, run) PF-b generation; aggregate-only report.
+- `publish_backlog(vault: LoadedVault, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2111) — Publish selected-but-capped candidates under today's cap; no model calls.
+- `pf_status(vault: LoadedVault, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2128)
 
 ### Module constants
 
@@ -82,9 +81,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `PF_AGREEMENT_KEYS` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 134)
 - `PLAN_ROLES` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 136)
 - `LEASE_SECONDS` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 138)
-- `DIFFICULTY_BOUNDS` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 139)
-- `SELECTION_ORDER_KEY` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 213)
-- `SELECTION_COMPLETE_KEY` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 214)
+- `SELECTION_ORDER_KEY` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 211)
+- `SELECTION_COMPLETE_KEY` ([src/learnloop/ops/pf_generation.py](../../../../../../src/learnloop/ops/pf_generation.py), line 212)
 
 ### Explicit exports
 
@@ -100,31 +98,29 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `RequiredMethodJudgmentIncomplete`
 - `family_targets`
 - `generate_practice`
-- `panel_difficulty`
 - `pf_run_lock`
 - `pf_status`
 - `publish_backlog`
 
 ## Internal implementation anchors
 
-- `_candidate_from_row(row: dict[str, Any]) -> Candidate` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 192) — A persisted candidate as the run holds it (review F20: a resumed job).
-- `_sha(payload: Any) -> str` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 246)
-- `_logit(probability: float) -> float` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 250)
-- `_item_context(item: PracticeItem, vault: LoadedVault | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 272) — Item-side material only; the resolved rubric (item or practice-mode default).
-- `_family_context(family: ActivityFamily) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 286)
-- `_run_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 292)
-- `_resolve_path(vault: LoadedVault, family: ActivityFamily, requested: str) -> str` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 336)
-- `class _Context` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 344)
-- `class _FamilyRun` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 403)
-- `_job_angle(family_id: str, path: str, relation: str, round_id: str, tier: str | None, count: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1668) — A family job's requested angle: its mint request's identity (with the parent's card version) and its generation seed.
-- `_resumable_job(vault: LoadedVault, repository: Repository, family: ActivityFamily, parent: PracticeItem, path: str, options: GenerationOptions, round_id: str, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1676) — A job of this round whose selection already started, read-only (round 3, F17/F20/F22).
-- `_plan_resume(vault: LoadedVault, family: ActivityFamily, parent: PracticeItem, path: str, options: GenerationOptions, roles: Mapping[str, list[RoleClient]], resume: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1747) — The plan of a resumable job: only its unfinished work (round 3, F17/F20/F22).
-- `_tier_routes(vault: LoadedVault, tier: str | None) -> list[str] | None` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1809)
-- `_plan_family(vault: LoadedVault, family: ActivityFamily, parent: PracticeItem, path: str, options: GenerationOptions, roles: Mapping[str, list[RoleClient]], repository: Repository | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1818)
-- `_plan_estimates(plans: list[dict[str, Any]], caller: PFCaller, roles: Mapping[str, list[RoleClient]]) -> tuple[SpendEstimate, SpendEstimate]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1901)
-- `_seed_families(vault: LoadedVault, repository: Repository, seed_items: tuple[str, ...], clock: Clock | None) -> LoadedVault` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1935) — Owner-requested single-item families (an authored record; P12).
-- `_publish_slots(vault: LoadedVault, repository: Repository, clock: Clock | None) -> int` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2132)
-- `_results_by_model(repository: Repository, run_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2144) — Every PF report splits by model id (Slice 2 §13).
+- `_candidate_from_row(row: dict[str, Any]) -> Candidate` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 190) — A persisted candidate as the run holds it (review F20: a resumed job).
+- `_sha(payload: Any) -> str` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 244)
+- `_item_context(item: PracticeItem, vault: LoadedVault | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 248) — Item-side material only; the resolved rubric (item or practice-mode default).
+- `_family_context(family: ActivityFamily) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 262)
+- `_run_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 268)
+- `_resolve_path(vault: LoadedVault, family: ActivityFamily, requested: str) -> str` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 312)
+- `class _Context` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 320)
+- `class _FamilyRun` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 379)
+- `_job_angle(family_id: str, path: str, relation: str, round_id: str, tier: str | None, count: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1622) — A family job's requested angle: its mint request's identity (with the parent's card version) and its generation seed.
+- `_resumable_job(vault: LoadedVault, repository: Repository, family: ActivityFamily, parent: PracticeItem, path: str, options: GenerationOptions, round_id: str, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1630) — A job of this round whose selection already started, read-only (round 3, F17/F20/F22).
+- `_plan_resume(vault: LoadedVault, family: ActivityFamily, parent: PracticeItem, path: str, options: GenerationOptions, roles: Mapping[str, list[RoleClient]], resume: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1701) — The plan of a resumable job: only its unfinished work (round 3, F17/F20/F22).
+- `_tier_routes(vault: LoadedVault, tier: str | None) -> list[str] | None` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1763)
+- `_plan_family(vault: LoadedVault, family: ActivityFamily, parent: PracticeItem, path: str, options: GenerationOptions, roles: Mapping[str, list[RoleClient]], repository: Repository | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1772)
+- `_plan_estimates(plans: list[dict[str, Any]], caller: PFCaller, roles: Mapping[str, list[RoleClient]]) -> tuple[SpendEstimate, SpendEstimate]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1855)
+- `_seed_families(vault: LoadedVault, repository: Repository, seed_items: tuple[str, ...], clock: Clock | None) -> LoadedVault` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 1889) — Owner-requested single-item families (an authored record; P12).
+- `_publish_slots(vault: LoadedVault, repository: Repository, clock: Clock | None) -> int` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2086)
+- `_results_by_model(repository: Repository, run_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_generation.py), line 2098) — Every PF report splits by model id (Slice 2 §13).
 
 ## Who imports or calls it
 
@@ -192,7 +188,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_selection_whose_parent_contract_changed_is_never_published`
   - `test_every_filter_and_selection_decision_is_ledgered`
   - `test_generation_fails_closed_without_bubblewrap_before_any_paid_call`
-  - `test_panel_difficulty_is_a_logit_offset_from_the_parent`
   - `test_publish_cap_holds_per_utc_day_and_the_backlog_publishes_next_day`
 - [tests/test_pf_reports.py](../../../../../../tests/test_pf_reports.py) — direct import
   - `test_each_scaling_tier_runs_its_own_program_writer_on_identical_inputs`

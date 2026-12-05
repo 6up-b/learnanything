@@ -604,6 +604,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_irt_difficulty.py](../../../../../../tests/test_irt_difficulty.py) — direct import
 - [tests/test_km2b_consumer_rekey.py](../../../../../../tests/test_km2b_consumer_rekey.py) — direct import
   - `test_goal_projection_reads_canonical_state`
+- [tests/test_label_writers_stopped.py](../../../../../../tests/test_label_writers_stopped.py) — direct import
 - [tests/test_laddered_stems.py](../../../../../../tests/test_laddered_stems.py) — direct import
   - `test_a_part_with_no_capability_cannot_be_placed_in_a_column`
 - [tests/test_library_ask_expand.py](../../../../../../tests/test_library_ask_expand.py) — direct import

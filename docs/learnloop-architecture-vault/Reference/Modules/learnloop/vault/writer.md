@@ -334,7 +334,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_compile_concept_edge_update_preserves_existing_endpoints`
 - [tests/test_pf_generation.py](../../../../../../tests/test_pf_generation.py) — direct import
   - `test_a_selection_whose_parent_contract_changed_is_never_published`
-  - `test_an_unparseable_parent_reference_gives_a_neutral_difficulty_basis`
+  - `test_an_unparseable_parent_reference_records_the_parents_zero_rate_and_no_label`
   - `test_every_pf_request_reaches_its_transport_as_an_isolated_turn`
   - `test_source_anchored_items_need_a_quote_verified_span_and_must_not_be_closed_book`
 - [tests/test_plan_first_transport_today_quiet.py](../../../../../../tests/test_plan_first_transport_today_quiet.py) — direct import

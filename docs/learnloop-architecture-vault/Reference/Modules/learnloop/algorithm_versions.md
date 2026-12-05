@@ -380,6 +380,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_report_renders_a_guard_block_without_entries`
   - `test_v2_f2_a_report_without_the_lock_does_not_count_archives`
 - [tests/test_ad_label_signal_retired.py](../../../../../tests/test_ad_label_signal_retired.py) — direct import
+  - `test_a_vault_born_at_the_tag_replays_as_an_upgraded_one`
   - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
   - `test_the_tag_follows_the_capture_tag`
 - [tests/test_ai_config.py](../../../../../tests/test_ai_config.py) — direct import

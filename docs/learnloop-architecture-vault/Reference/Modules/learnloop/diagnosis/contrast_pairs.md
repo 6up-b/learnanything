@@ -47,65 +47,65 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py) |
-| Source lines | 984 |
+| Source lines | 986 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `pair_key(item_id: str, counterpart_id: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 98) — The shared key of one pair: the two ids, sorted, joined by ``|``.
-- `serving_seed(key: str, *, session_id: str | None, scope: str=SEED_PER_SESSION) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 120) — The seed of one pair's member-order draw (recorded on its serving rows).
-- `class ContrastPairDisposition(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 135) — What authoring may do about one identifiability finding.
-  - `authorable(self) -> bool` (line 170; public)
-- `class ContrastPairRequest` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 205) — One authoring request: separate these two things with one manipulation.
-  - `facet_ids(self) -> tuple[str, ...]` (line 228; public)
-  - `as_dict(self) -> dict[str, Any]` (line 231; public) — Payload handed to the authoring model — the request, not the report.
-- `class ContrastPairCommissionPlan` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 265) — The commissioning queue for A4, in finding order, deferrals included.
-  - `commissioned(self) -> tuple[ContrastPairRequest, ...]` (line 271; public)
-  - `deferred(self) -> tuple[ContrastPairRequest, ...]` (line 275; public)
-  - `for_subject(self, subject_id: str | None) -> tuple[ContrastPairRequest, ...]` (line 280; public)
-  - `summary(self) -> dict[str, Any]` (line 285; public)
-  - `as_dict(self) -> dict[str, Any]` (line 296; public)
-- `commission_contrast_pairs(vault: LoadedVault, repository: Repository | None=None, *, subject_id: str | None=None) -> ContrastPairCommissionPlan` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 304) — Turn identifiability findings into contrast-pair authoring requests.
-- `class PairGateReason(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 365) — Why a pair was refused.
-- `answer_skeleton(text: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 391) — The expected answer with every numeral masked (§3.A4 gate 2's test).
-- `class PairVerdict` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 421) — One pair's authoring verdict, and the numbers that decided it.
-  - `as_dict(self) -> dict[str, Any]` (line 428; public)
-- `judge_pair(first: Mapping[str, Any], second: Mapping[str, Any]) -> PairVerdict` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 437) — §3.A4's structural authoring gates over one pair's payloads: one declared, symmetric differing component, and expected answers that differ in structure, not only in their numbers.
-- `class ContrastPairGate` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 467) — §3.A4's authoring gates as a ``row_transform`` (the seam every gate rides).
-  - `__init__(self, vault: LoadedVault) -> None` (line 481; internal)
-  - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 486; internal)
-  - `_resolve_single(self, key: str, row: dict[str, Any]) -> None` (line 532; internal) — A member whose counterpart is not in this batch.
-  - `_record(self, row: dict[str, Any], key: str, verdict: PairVerdict) -> None` (line 554; internal)
-- `class AdjacencyBasis(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 591) — Why the two members were or were not served adjacent (§3.A4).
-- `randomization_draw(seed: str) -> float` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 604) — A deterministic uniform draw in [0, 1) from a seed string.
-- `class PairServingDecision` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 620) — One pair's serving decision, before it is written or applied to a queue.
-  - `as_dict(self) -> dict[str, Any]` (line 631; public)
-- `plan_contrast_pair_serving(vault: LoadedVault, ordered_item_ids: Sequence[str], *, session_id: str | None, seed_scope: str=SEED_PER_SESSION) -> list[PairServingDecision]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 643) — Decide, for every pair in a queue, which member goes first and whether the two are separated.
-- `apply_serving_decisions(ordered_item_ids: Sequence[str], decisions: Sequence[PairServingDecision]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 722) — Reorder a queue so each pair's randomized first member precedes the other.
-- `record_contrast_pair_servings(repository: Repository, decisions: Iterable[PairServingDecision], *, session_id: str | None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 747) — Persist the serving decisions; returns rows written.
-- `contrast_pair_order_effect(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 805) — ``contrast_pair_order_effect``: A4's revert producer.
+- `pair_key(item_id: str, counterpart_id: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 100) — The shared key of one pair: the two ids, sorted, joined by ``|``.
+- `serving_seed(key: str, *, session_id: str | None, scope: str=SEED_PER_SESSION) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 122) — The seed of one pair's member-order draw (recorded on its serving rows).
+- `class ContrastPairDisposition(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 137) — What authoring may do about one identifiability finding.
+  - `authorable(self) -> bool` (line 172; public)
+- `class ContrastPairRequest` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 207) — One authoring request: separate these two things with one manipulation.
+  - `facet_ids(self) -> tuple[str, ...]` (line 230; public)
+  - `as_dict(self) -> dict[str, Any]` (line 233; public) — Payload handed to the authoring model — the request, not the report.
+- `class ContrastPairCommissionPlan` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 267) — The commissioning queue for A4, in finding order, deferrals included.
+  - `commissioned(self) -> tuple[ContrastPairRequest, ...]` (line 273; public)
+  - `deferred(self) -> tuple[ContrastPairRequest, ...]` (line 277; public)
+  - `for_subject(self, subject_id: str | None) -> tuple[ContrastPairRequest, ...]` (line 282; public)
+  - `summary(self) -> dict[str, Any]` (line 287; public)
+  - `as_dict(self) -> dict[str, Any]` (line 298; public)
+- `commission_contrast_pairs(vault: LoadedVault, repository: Repository | None=None, *, subject_id: str | None=None) -> ContrastPairCommissionPlan` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 306) — Turn identifiability findings into contrast-pair authoring requests.
+- `class PairGateReason(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 367) — Why a pair was refused.
+- `answer_skeleton(text: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 393) — The expected answer with every numeral masked (§3.A4 gate 2's test).
+- `class PairVerdict` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 423) — One pair's authoring verdict, and the numbers that decided it.
+  - `as_dict(self) -> dict[str, Any]` (line 430; public)
+- `judge_pair(first: Mapping[str, Any], second: Mapping[str, Any]) -> PairVerdict` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 439) — §3.A4's structural authoring gates over one pair's payloads: one declared, symmetric differing component, and expected answers that differ in structure, not only in their numbers.
+- `class ContrastPairGate` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 469) — §3.A4's authoring gates as a ``row_transform`` (the seam every gate rides).
+  - `__init__(self, vault: LoadedVault) -> None` (line 483; internal)
+  - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 488; internal)
+  - `_resolve_single(self, key: str, row: dict[str, Any]) -> None` (line 534; internal) — A member whose counterpart is not in this batch.
+  - `_record(self, row: dict[str, Any], key: str, verdict: PairVerdict) -> None` (line 556; internal)
+- `class AdjacencyBasis(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 593) — Why the two members were or were not served adjacent (§3.A4).
+- `randomization_draw(seed: str) -> float` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 606) — A deterministic uniform draw in [0, 1) from a seed string.
+- `class PairServingDecision` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 622) — One pair's serving decision, before it is written or applied to a queue.
+  - `as_dict(self) -> dict[str, Any]` (line 633; public)
+- `plan_contrast_pair_serving(vault: LoadedVault, ordered_item_ids: Sequence[str], *, session_id: str | None, seed_scope: str=SEED_PER_SESSION) -> list[PairServingDecision]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 645) — Decide, for every pair in a queue, which member goes first and whether the two are separated.
+- `apply_serving_decisions(ordered_item_ids: Sequence[str], decisions: Sequence[PairServingDecision]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 724) — Reorder a queue so each pair's randomized first member precedes the other.
+- `record_contrast_pair_servings(repository: Repository, decisions: Iterable[PairServingDecision], *, session_id: str | None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 749) — Persist the serving decisions; returns rows written.
+- `contrast_pair_order_effect(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 807) — ``contrast_pair_order_effect``: A4's revert producer.
 
 ### Module constants
 
-- `CONTRAST_PAIR_VERSION` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 95)
-- `SEED_PER_SESSION` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 116)
-- `SEED_PER_PAIR` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 117)
-- `DEFERRAL_REASON` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 176)
-- `_DIGITS` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 388)
-- `ORDER_EFFECT_METRIC` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 788)
-- `MIN_COMPLETED_PAIRS` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 791)
-- `ORDER_DOMINANCE_CEILING` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 796)
-- `ORDER_EFFECT_ALPHA` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 802)
+- `CONTRAST_PAIR_VERSION` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 97)
+- `SEED_PER_SESSION` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 118)
+- `SEED_PER_PAIR` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 119)
+- `DEFERRAL_REASON` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 178)
+- `_DIGITS` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 390)
+- `ORDER_EFFECT_METRIC` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 790)
+- `MIN_COMPLETED_PAIRS` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 793)
+- `ORDER_DOMINANCE_CEILING` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 798)
+- `ORDER_EFFECT_ALPHA` ([src/learnloop/diagnosis/contrast_pairs.py](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 804)
 
 ## Internal implementation anchors
 
-- `_disposition_for(finding: IdentifiabilityFinding) -> ContrastPairDisposition` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 190) — Total over the finding vocabulary.
-- `_expected_text(payload: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 413)
-- `_payload_of(item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 569) — A persisted item rendered as the payload shape the gates read.
-- `_latest_correctness(attempts: Sequence[Mapping[str, Any]]) -> float | None` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 962) — The most recent scored correctness on one item, or ``None``.
-- `_adjacency_tally(servings: Sequence[Mapping[str, Any]]) -> dict[str, int]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 979)
+- `_disposition_for(finding: IdentifiabilityFinding) -> ContrastPairDisposition` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 192) — Total over the finding vocabulary.
+- `_expected_text(payload: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 415)
+- `_payload_of(item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 571) — A persisted item rendered as the payload shape the gates read.
+- `_latest_correctness(attempts: Sequence[Mapping[str, Any]]) -> float | None` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 964) — The most recent scored correctness on one item, or ``None``.
+- `_adjacency_tally(servings: Sequence[Mapping[str, Any]]) -> dict[str, int]` ([source](../../../../../../src/learnloop/diagnosis/contrast_pairs.py), line 981)
 
 ## Who imports or calls it
 
@@ -154,6 +154,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/diagnosis_identity_helpers.py](../../../../../../tests/diagnosis_identity_helpers.py) — direct import
 - [tests/plan_determinism_helpers.py](../../../../../../tests/plan_determinism_helpers.py) — direct import
 - [tests/test_contrast_pairs.py](../../../../../../tests/test_contrast_pairs.py) — direct import
+  - `test_a_commissioned_request_asks_for_members_close_in_difficulty_not_a_band`
   - `test_a_later_topic_can_revoke_an_earlier_parts_pair_gate_verdict`
   - `test_a_member_can_pair_with_an_item_already_in_the_vault`
   - `test_a_member_whose_counterpart_does_not_exist_is_refused`
