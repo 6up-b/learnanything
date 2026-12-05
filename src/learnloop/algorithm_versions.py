@@ -1121,6 +1121,12 @@ DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION = "mvp-0.82"
 # rows recorded before stay as written, and so do the forecasts recorded from them. AD's state is re-derived by a
 # whole-vault rebuild. One constant: renumbering the tag is this line. The successor of mvp-0.82.
 AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION = "mvp-0.83"
+# A goal's held-out exam pool reads no difficulty label (docs/reviews/algorithm-mvp-0.84.md): a new reservation's
+# ties no longer prefer a difficulty stratum not yet represented; they go to a surface group not yet used in the
+# reservation, then the item id, and the row records no stratum. Reservations recorded before keep their stratum as
+# written; nothing stored is rewritten or re-derived. One constant: renumbering the tag is this line. The successor of
+# mvp-0.83.
+EXAM_STRATA_RETIRED_ALGORITHM_VERSION = "mvp-0.84"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1203,6 +1209,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     NOT_RIGHT_NOW_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
+    EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
 )
 
 
@@ -1403,6 +1410,16 @@ def ad_label_signal_retired(algorithm_version: str | None) -> bool:
     retirement's tag); below it the predecessor's signal exactly. Takes the vault's tag."""
 
     return algorithm_version in AD_LABEL_SIGNAL_RETIRED_VERSIONS
+
+
+EXAM_STRATA_RETIRED_VERSIONS: frozenset[str] = successors_from(EXAM_STRATA_RETIRED_ALGORITHM_VERSION)
+
+
+def exam_strata_retired(algorithm_version: str | None) -> bool:
+    """A new exam reservation reads no difficulty label: no stratum in its ties or its rows (the exam strata
+    retirement's tag); below it the predecessor's stratified reservation exactly. Takes the vault's tag."""
+
+    return algorithm_version in EXAM_STRATA_RETIRED_VERSIONS
 
 
 # Versions where surprise is scored from AD's forecast probability directly and a delayed check's tie draw is seeded

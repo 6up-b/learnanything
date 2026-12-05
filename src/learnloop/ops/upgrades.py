@@ -33,6 +33,7 @@ from pathlib import Path
 from learnloop import activation_journal
 from learnloop.algorithm_versions import (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
+    EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
@@ -390,6 +391,9 @@ UPGRADES: tuple[Link, ...] = (
     # weight out of the priors), so AD's derived tables are re-derived by the rebuild. Serve-input rows and the
     # forecasts recorded from them stay as written; surprise keeps reading those recorded forecasts.
     Link(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION, whole_vault_rebuild),
+    # A new exam reservation ties on no difficulty stratum: only reservations made after the upgrade differ, and a
+    # reservation is a raw row, never replayed; recorded reservations keep their stratum as written.
+    Link(EXAM_STRATA_RETIRED_ALGORITHM_VERSION, idempotent_projection),
 )
 
 

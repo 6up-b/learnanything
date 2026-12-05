@@ -373,7 +373,7 @@ AUDITED_READERS = {
         },
     ),
     'src/learnloop/goals/exam_pool.py': (
-        'scalar: stratify the held-out pool',
+        'scalar: stratify the held-out pool, below the exam strata retirement only',
         {
             '_difficulty_stratum: item.difficulty': 1,
         },

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from learnloop.algorithm_versions import EXAM_STRATA_RETIRED_ALGORITHM_VERSION, SUCCESSOR_CHAIN
 from learnloop.clock import FrozenClock
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
 from learnloop.goals.exam_pool import (
@@ -10,14 +11,18 @@ from learnloop.goals.exam_pool import (
 from learnloop.scheduling.scheduler import read_due_queue
 from learnloop.vault.loader import load_vault
 
-from tests.helpers import NOW, NOW_ISO
+from tests.helpers import NOW, NOW_ISO, set_algorithm_version
 from tests.exam_pool_helpers import _add_item, _vault_with_items
 
 GOAL_ID = "goal_linear_algebra_ml"
 
 
 def test_reservation_covers_scope_facets_and_strata(tmp_path):
-    vault, _paths, repository = _vault_with_items(tmp_path)
+    # The label strata decide the tie between the two recall items only below the exam strata retirement
+    # (at its tag: tests/test_exam_pool_strata_retired.py).
+    _vault, paths, repository = _vault_with_items(tmp_path)
+    set_algorithm_version(paths, SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(EXAM_STRATA_RETIRED_ALGORITHM_VERSION) - 1])
+    vault = load_vault(paths.root)
     goal = vault.goals[0]
 
     report = reserve_exam_pool(vault, repository, goal, item_count=3, clock=FrozenClock(NOW))
