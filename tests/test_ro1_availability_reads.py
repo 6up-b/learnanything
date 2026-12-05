@@ -312,6 +312,16 @@ def test_every_time_cutoff_read_of_attempts_uses_the_predicate_or_is_allowlisted
     assert set(OCCURRENCE_TIME_READS) <= found, sorted(set(OCCURRENCE_TIME_READS) - found)
 
 
+@pytest.mark.xfail(strict=True, reason="the scan reads one literal at a time: a cutoff held in a fragment is missed")
+def test_a_cutoff_assembled_from_fragments_is_discovered():
+    """``lesson_weight.qualifying_outcomes`` bounds attempts with ``AND a.created_at <= ?`` held in a variable
+    (``bound``) and spliced into the query that names ``FROM practice_attempts``, beside a reveal subquery from
+    ``serve_eligibility.shown_before_sql``: the scan must see the assembled query, not each literal alone."""
+
+    found = {(module, function) for module, function, _line, _asks in _cutoff_reads()}
+    assert ("learnloop/learner/lesson_weight.py", "qualifying_outcomes") in found
+
+
 def test_the_decision_time_readers_ask_the_predicate():
     """The readers ruling R1 names, and every other decision-time one: they ask the predicate (a
     Python-side cutoff over loaded rows is not visible to the SQL scan, so these are named)."""
