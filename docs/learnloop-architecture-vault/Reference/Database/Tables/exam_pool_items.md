@@ -20,10 +20,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/goals.py"
   - "src/learnloop/goals/exam_pool.py"
-  - "src/learnloop/adaptive_difficulty/protection.py"
   - "src/learnloop/content/authoring/practice_generation.py"
   - "src/learnloop/content/sources/exam_material.py"
-  - "src/learnloop/figures/protection.py"
+  - "src/learnloop/goals/exam_session.py"
+  - "src/learnloop/scheduling/controller_ownership.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -97,15 +97,11 @@ Indexes and uniqueness:
 
 ### Upstream callers of the repository access surface
 
-- `src/learnloop/adaptive_difficulty/protection.py`
 - `src/learnloop/content/authoring/practice_generation.py`
 - `src/learnloop/content/sources/exam_material.py`
-- `src/learnloop/figures/protection.py`
 - `src/learnloop/goals/exam_pool.py`
 - `src/learnloop/goals/exam_session.py`
-- `src/learnloop/learner_protection.py`
 - `src/learnloop/scheduling/controller_ownership.py`
-- `src/learnloop/workbench/compare_methods.py`
 - `src/learnloop_sidecar/handlers/goals.py`
 
 > [!note] Static-reference boundary
@@ -114,6 +110,8 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/test_ad_protected_tables.py`
+- `tests/test_assessment_hold.py`
+- `tests/test_assessment_hold_readers.py`
 - `tests/test_exam_protection_review.py`
 - `tests/test_followups_batch5_recap_protection.py`
 - `tests/test_protection_surface_matrix.py`
@@ -125,14 +123,12 @@ Indexes and uniqueness:
 - `tests/exam_scope_fixtures.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/teacher_fakes.py`
+- `tests/test_ai_compare.py`
 - `tests/test_characterization_assessment_exam.py`
 - `tests/test_deliverable_path.py`
 - `tests/test_exam_pool.py`
 - `tests/test_exam_protection.py`
 - `tests/test_followup_single_use.py`
-- `tests/test_goal_scope_material.py`
-- `tests/test_learner_pick_proposal.py`
-- `tests/test_practice_index_admission.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

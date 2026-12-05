@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/ExamScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/ExamScreen.tsx) |
-| Source lines | 609 |
+| Source lines | 612 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,42 +54,42 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ExamScreen(` — function, line 27
+- `export function ExamScreen(` — function, line 28
 
 ## Internal implementation anchors
 
-- `type Phase = "loading" | "error" | "exam" | "finishing" | "report"` — type, line 20
-- `const startedRef = useRef(false)` — const, line 45
-- `const items = session?.items ?? []` — const, line 47
-- `const currentIndex = useMemo( ()` — const, line 49
-- `const current = currentIndex >= 0 ? items[currentIndex] : null` — const, line 53
-- `const finish = useCallback( (sessionId: string)` — const, line 55
-- `const command = error as CommandError` — const, line 65
-- `const allAnswered = snap.items.every((it)` — const, line 88
-- `const command = error as CommandError` — const, line 96
-- `const submit = useCallback(async ()` — const, line 109
-- `const trimmed = answer.trim()` — const, line 111
-- `const nextAnswered = new Set(answered)` — const, line 120
-- `const done = session.items.every((it)` — const, line 124
-- `const onKey = (event: KeyboardEvent)` — const, line 140
-- `const ctrl = event.ctrlKey || event.metaKey` — const, line 142
-- `const answeredCount = answered.size` — const, line 191
-- `function pct(value: number | null): string` — function, line 271
-- `function ItemReview(` — function, line 280
-- `const repair = outcome.repairSuggestions[0] ?? null` — const, line 291
-- `const scoreLine = outcome.rubricScore != null && outcome.maxPoints != null ? `$` — const, line 292
-- `function ExamReport(` — function, line 395
-- `const itemsById = useMemo(()` — const, line 405
-- `const map = new Map<string, ExamItemDto>()` — const, line 406
-- `const predicted = report.predictedScoreFraction` — const, line 410
-- `const scored = report.scoreFraction` — const, line 411
-- `const facets = useMemo(()` — const, line 413
-- `const sortKey = (f: ExamFacetOutcomeDto)` — const, line 414
-- `const tone = f.observedCorrectness != null ? masteryTone(f.observedCorrectness, COLOR) : COLOR.textFaint` — const, line 469
-- `const pred = it.predictedCorrectness` — const, line 502
-- `const obs = it.observedCorrectness` — const, line 503
-- `const obsTone = obs != null ? masteryTone(obs, COLOR) : COLOR.textFaint` — const, line 504
-- `const open = openIndex === i` — const, line 505
+- `type Phase = "loading" | "error" | "exam" | "finishing" | "report"` — type, line 21
+- `const startedRef = useRef(false)` — const, line 46
+- `const items = session?.items ?? []` — const, line 48
+- `const currentIndex = useMemo( ()` — const, line 50
+- `const current = currentIndex >= 0 ? items[currentIndex] : null` — const, line 54
+- `const finish = useCallback( (sessionId: string)` — const, line 56
+- `const command = error as CommandError` — const, line 66
+- `const allAnswered = snap.items.every((it)` — const, line 89
+- `const command = error as CommandError` — const, line 97
+- `const submit = useCallback(async ()` — const, line 110
+- `const trimmed = answer.trim()` — const, line 112
+- `const nextAnswered = new Set(answered)` — const, line 121
+- `const done = session.items.every((it)` — const, line 125
+- `const onKey = (event: KeyboardEvent)` — const, line 141
+- `const ctrl = event.ctrlKey || event.metaKey` — const, line 143
+- `const answeredCount = answered.size` — const, line 192
+- `function pct(value: number | null): string` — function, line 274
+- `function ItemReview(` — function, line 283
+- `const repair = outcome.repairSuggestions[0] ?? null` — const, line 294
+- `const scoreLine = outcome.rubricScore != null && outcome.maxPoints != null ? `$` — const, line 295
+- `function ExamReport(` — function, line 398
+- `const itemsById = useMemo(()` — const, line 408
+- `const map = new Map<string, ExamItemDto>()` — const, line 409
+- `const predicted = report.predictedScoreFraction` — const, line 413
+- `const scored = report.scoreFraction` — const, line 414
+- `const facets = useMemo(()` — const, line 416
+- `const sortKey = (f: ExamFacetOutcomeDto)` — const, line 417
+- `const tone = f.observedCorrectness != null ? masteryTone(f.observedCorrectness, COLOR) : COLOR.textFaint` — const, line 472
+- `const pred = it.predictedCorrectness` — const, line 505
+- `const obs = it.observedCorrectness` — const, line 506
+- `const obsTone = obs != null ? masteryTone(obs, COLOR) : COLOR.textFaint` — const, line 507
+- `const open = openIndex === i` — const, line 508
 
 ## Who imports or calls it
 
@@ -106,6 +106,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CommandError`, `ExamFacetOutcomeDto`, `ExamItemDto`, `ExamItemOutcomeDto`, `ExamReportSnapshot`, `ExamSessionSnapshot`
 - [[Reference/Desktop/TypeScript/app/algoConfig|src/app/algoConfig.ts]] — import-or-re-export; imports `masteryTone`
 - [[Reference/Desktop/TypeScript/app/keymap|src/app/keymap.ts]] — import-or-re-export; imports `screenLeavesKey`
+- [[Reference/Desktop/TypeScript/components/HeldNotice|src/components/HeldNotice.tsx]] — import-or-re-export; imports `HeldNotice`
 - [[Reference/Desktop/TypeScript/components/ItemPresentation|src/components/ItemPresentation.tsx]] — import-or-re-export; imports `ItemPresentation`
 - [[Reference/Desktop/TypeScript/components/RepairTrace|src/components/RepairTrace.tsx]] — import-or-re-export; imports `RepairTraceBlocks`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`, `Faint`, `KeyBar`
@@ -127,6 +128,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/ExamScreen.heldNotice.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/ExamScreen.heldNotice.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_goals.py](../../../../../../tests/test_sidecar_goals.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_exams.py](../../../../../../tests/test_sidecar_exams.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_goal_projection.py](../../../../../../tests/test_goal_projection.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py) |
-| Source lines | 916 |
+| Source lines | 1000 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,13 +61,22 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `window(session: RS.ReaderSession | None, *, until: str | None=None) -> RS.ReaderSession` ([source](../../../../../../src/learnloop/reader/recap.py), line 144) — A session-shaped window over all history up to ``until`` (or the session's end).
 - `session_summary(vault: Any, repository: Any, *, extraction_id: str, session: RS.ReaderSession, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 238) — ``ReaderSessionSummaryV1`` for one reader session (a pure read).
 - `demonstrated_since(vault: Any, repository: Any, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 498) — The LOs demonstrated now that became so after ``after`` (a pure read).
-- `source_learning_objects(vault: Any, repository: Any, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 563) — The Learning Objects this source teaches (provenance-linked to a section).
-- `since_last_time(vault: Any, repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 572) — :func:`demonstrated_since` over the real ledger for this source's LOs.
-- `retired_checks(repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 578) — Checks retired since as no longer needed (RW6b's re-valuation writes them: a ``retired`` commitment event whose detail names the reason ``no_longer_needed`` and this source), with how the question was answered (``answered_by``: a solve on ``solved_at``, or the rivals settled).
-- `build_recap(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 629) — The returning card for a source, or ``{"recap": None}`` (a pure read).
-- `build_wrap_up(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 744) — The session's three lists: resolved, still open, worth reinforcing.
-- `wrap_up_offer(vault: Any, repository: Any, *, now: datetime) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 852) — The offer where the learner lands (S11): the most recent reader session had activity and no ``wrap_up_opened`` followed its start.
-- `record_recap_event(repository: Any, *, extraction_id: str, event: str, visit_id: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 877) — One salience-only ``reader_action_invoked`` with payload ``event``.
+- `class CertificationCrossings` ([source](../../../../../../src/learnloop/reader/recap.py), line 519) — :func:`demonstrated_since` over one state of the grading ledger, its replays kept between questions.
+  - `__init__(self, vault: Any, repository: Any) -> None` (line 531; internal)
+  - `_load(self) -> None` (line 543; internal)
+  - `_stretch(self, moment: str) -> int` (line 563; internal)
+  - `_curves_for(self, stretch: int) -> dict[str, list[Any]]` (line 569; internal)
+  - `_need(self, facets: Iterable[str]) -> None` (line 585; internal)
+  - `demonstrated_now(self, lo: Any) -> bool` (line 592; public)
+  - `certified(self, lo: Any, moment: str) -> bool` (line 597; public)
+  - `since(self, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]` (line 608; public)
+- `source_learning_objects(vault: Any, repository: Any, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 646) — The Learning Objects this source teaches (provenance-linked to a section).
+- `since_last_time(vault: Any, repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 655) — :func:`demonstrated_since` over the real ledger for this source's LOs.
+- `retired_checks(repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 661) — Checks retired since as no longer needed (RW6b's re-valuation writes them: a ``retired`` commitment event whose detail names the reason ``no_longer_needed`` and this source), with how the question was answered (``answered_by``: a solve on ``solved_at``, or the rivals settled).
+- `build_recap(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 712) — The returning card for a source, or ``{"recap": None}`` (a pure read).
+- `build_wrap_up(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 827) — The session's three lists: resolved, still open, worth reinforcing.
+- `wrap_up_offer(vault: Any, repository: Any, *, now: datetime) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 935) — The offer where the learner lands (S11): the most recent reader session had activity and no ``wrap_up_opened`` followed its start.
+- `record_recap_event(repository: Any, *, extraction_id: str, event: str, visit_id: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 960) — One salience-only ``reader_action_invoked`` with payload ``event``.
 
 ### Module constants
 
@@ -98,6 +107,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `WRAP_UP_EVENTS`
 - `build_recap`
 - `build_wrap_up`
+- `CertificationCrossings`
 - `demonstrated_since`
 - `help_line`
 - `recap_enabled`
@@ -128,10 +138,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_claims(vault: Any, repository: Any, session: RS.ReaderSession, worked: Sequence[Mapping[str, Any]], attempts: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 417) — Facets the session's work was assisted on, with no unassisted success since.
 - `_effective_success_since(points: Sequence[Any], since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 464) — Some attempt made at or after ``since`` whose latest point still banks unassisted, unprimed credit (the attempt's effective grading, after the embedded-share cap: what it adds to certification credit now, against the cells' final totals).
 - `_capabilities_at(points: Sequence[Any], moment: str) -> set[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 486) — The capabilities a facet had demonstrated credit at, as of ``moment`` (its curve's last point at or before it; every cell as the ledger banks it).
-- `_dismissed(repository: Any, extraction_id: str, since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 610)
-- `_continue_at(repository: Any, extraction_id: str, session: RS.ReaderSession) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 617)
-- `_status_action(action: str, extraction_id: str, root_id: str, resolution: str, trigger: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 738)
-- `_source_id(repository: Any, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 844)
+- `_dismissed(repository: Any, extraction_id: str, since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 693)
+- `_continue_at(repository: Any, extraction_id: str, session: RS.ReaderSession) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 700)
+- `_status_action(action: str, extraction_id: str, root_id: str, resolution: str, trigger: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 821)
+- `_source_id(repository: Any, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 927)
 
 ## Who imports or calls it
 
@@ -144,6 +154,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]] — imports `module`; statically calls `_source_id`, `session_summary`
 - [[Reference/Modules/learnloop/intent/control|learnloop.intent.control]] — imports `source_learning_objects`; statically calls `source_learning_objects`
 - [[Reference/Modules/learnloop/source_retrieval/passage_cues|learnloop.source_retrieval.passage_cues]] — imports `session_summary`, `source_learning_objects`; statically calls `session_summary`, `source_learning_objects`
+- [[Reference/Modules/learnloop_sidecar/certification_crossings|learnloop_sidecar.certification_crossings]] — imports `CertificationCrossings`; statically calls `CertificationCrossings`
 - [[Reference/Modules/learnloop_sidecar/handlers/recap|learnloop_sidecar.handlers.recap]] — imports `module`; statically calls `build_recap`, `build_wrap_up`, `recap_enabled`, `record_recap_event`, `wrap_up_enabled`, `wrap_up_offer`
 
 ## Dependencies
@@ -175,7 +186,7 @@ Use this module in context through:
 
 - [[Reader to Practice Workflow]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/router_reader|learnloop.daily_plan.router_reader]], [[Reference/Modules/learnloop/instructional/reader_digest|learnloop.instructional.reader_digest]], [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]], [[Reference/Modules/learnloop/intent/control|learnloop.intent.control]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/router_reader|learnloop.daily_plan.router_reader]], [[Reference/Modules/learnloop/instructional/reader_digest|learnloop.instructional.reader_digest]], [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]], [[Reference/Modules/learnloop/intent/control|learnloop.intent.control]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -183,6 +194,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/reader_recap_review_r2_helpers.py](../../../../../../tests/reader_recap_review_r2_helpers.py) — direct import
 - [tests/test_ad23_inversion.py](../../../../../../tests/test_ad23_inversion.py) — direct import
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
+  - `test_one_replay_per_stretch_between_late_writes_not_one_per_moment`
+  - `test_the_crossings_are_the_ones_a_replay_at_every_moment_dates`
 - [tests/test_intent_codex_review.py](../../../../../../tests/test_intent_codex_review.py) — direct import
 - [tests/test_reader_followups.py](../../../../../../tests/test_reader_followups.py) — direct import
   - `test_a_claim_needing_an_independent_check_is_a_retention_question`

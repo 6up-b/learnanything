@@ -64,7 +64,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function openScopes(state: ScopeState): DeskScope[]` — function, line 186
 - `export interface KeyLike` — interface, line 190
 - `export interface Resolution` — interface, line 238
-- `export const SELECTION_SHORTCUTS: ReadonlySet<string> = new Set(["reading.companion", "reading.companion-dock", "reading.search"])` — const, line 249
+- `export const SELECTION_SHORTCUTS: ReadonlySet<string> = new Set(["reading.companion", "reading.companion-dock", "reading.search", "reading.clip"])` — const, line 249
 - `export function resolveKey(event: KeyLike, state: ScopeState, mods:` — function, line 251
 - `export class ModifierTracker` — class, line 272
 - `export const WHICH_KEY_HOLD_MS = 400` — const, line 299

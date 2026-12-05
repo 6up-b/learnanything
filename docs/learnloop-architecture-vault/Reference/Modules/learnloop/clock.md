@@ -96,10 +96,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]] — imports `Clock`
 - [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]] — imports `Clock`, `SystemClock`, `parse_utc`; statically calls `SystemClock`, `parse_utc`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/attempts/grade_resolution|learnloop.attempts.grade_resolution]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/grader_calibration|learnloop.attempts.grader_calibration]] — imports `Clock`
-- [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/observations|learnloop.attempts.observations]] — imports `Clock`
 - [[Reference/Modules/learnloop/attempts/outcome_schemas|learnloop.attempts.outcome_schemas]] — imports `Clock`
@@ -175,7 +175,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/daily_plan/adherence/ambient|learnloop.daily_plan.adherence.ambient]] — imports `Clock`, `SystemClock`; statically calls `SystemClock`
 - [[Reference/Modules/learnloop/daily_plan/adherence/cliffhangers|learnloop.daily_plan.adherence.cliffhangers]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] — imports `Clock`
 - [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] — imports `Clock`, `SystemClock`, `parse_utc`; statically calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/daily_plan/admission|learnloop.daily_plan.admission]] — imports `parse_utc`; statically calls `parse_utc`
@@ -246,7 +245,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/diagnosis/causal_probe_coherence|learnloop.diagnosis.causal_probe_coherence]] — imports `Clock`, `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/diagnosis/causal_probe_commissioning|learnloop.diagnosis.causal_probe_commissioning]] — imports `Clock`
 - [[Reference/Modules/learnloop/diagnosis/contrast_pairs|learnloop.diagnosis.contrast_pairs]] — imports `Clock`
-- [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/diagnosis_adjudication|learnloop.diagnosis.diagnosis_adjudication]] — imports `Clock`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_augmentation|learnloop.diagnosis.diagnostic_augmentation]] — imports `Clock`
 - [[Reference/Modules/learnloop/diagnosis/diagnostic_gate|learnloop.diagnosis.diagnostic_gate]] — imports `Clock`
@@ -260,7 +258,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/diagnosis/machine_checks|learnloop.diagnosis.machine_checks]] — imports `Clock`
 - [[Reference/Modules/learnloop/diagnosis/misconceptions|learnloop.diagnosis.misconceptions]] — imports `Clock`, `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/diagnosis/missing_vocabulary|learnloop.diagnosis.missing_vocabulary]] — imports `Clock`
-- [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/probe_audit|learnloop.diagnosis.probe_audit]] — imports `Clock`, `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/diagnosis/probe_blocks|learnloop.diagnosis.probe_blocks]] — imports `Clock`
 - [[Reference/Modules/learnloop/diagnosis/probe_completion|learnloop.diagnosis.probe_completion]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
@@ -282,14 +279,11 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/diagnosis/recurrence/live|learnloop.diagnosis.recurrence.live]] — imports `Clock`
 - [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]] — imports `Clock`, `SystemClock`, `parse_utc`; statically calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/diagnosis/scoreboard|learnloop.diagnosis.scoreboard]] — imports `Clock`, `FrozenClock`, `parse_utc`, `utc_now_iso`; statically calls `FrozenClock`, `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/diagnosis/split/capture|learnloop.diagnosis.split.capture]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] — imports `Clock`, `parse_utc`; statically calls `parse_utc`
-- [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/split/reports|learnloop.diagnosis.split.reports]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/diagnosis/text_gaps/capture|learnloop.diagnosis.text_gaps.capture]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/jobs|learnloop.diagnosis.text_gaps.jobs]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/pipeline|learnloop.diagnosis.text_gaps.pipeline]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/report|learnloop.diagnosis.text_gaps.report]] — imports `utc_now_iso`; statically calls `utc_now_iso`
@@ -316,11 +310,13 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `Clock`
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] — imports `Clock`
+- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]] — imports `Clock`
 - [[Reference/Modules/learnloop/followup_run/marks|learnloop.followup_run.marks]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/followup_run/serving|learnloop.followup_run.serving]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
+- [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `Clock`
 - [[Reference/Modules/learnloop/followup_serve/queue|learnloop.followup_serve.queue]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/goals/certification_cold_probe|learnloop.goals.certification_cold_probe]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
@@ -455,10 +451,13 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/scheduling/evaluation|learnloop.scheduling.evaluation]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/scheduling/family_memory_model|learnloop.scheduling.family_memory_model]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
+- [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/scheduling/intent/feasibility|learnloop.scheduling.intent.feasibility]] — imports `FrozenClock`; statically calls `FrozenClock`
 - [[Reference/Modules/learnloop/scheduling/intent/followup_gate|learnloop.scheduling.intent.followup_gate]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/scheduling/intent/recall_targets|learnloop.scheduling.intent.recall_targets]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/scheduling/intent/serving|learnloop.scheduling.intent.serving]] — imports `parse_utc`; statically calls `parse_utc`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/scheduling/randomization_layer|learnloop.scheduling.randomization_layer]] — imports `Clock`
 - [[Reference/Modules/learnloop/scheduling/reentry_summary|learnloop.scheduling.reentry_summary]] — imports `Clock`, `SystemClock`, `parse_utc`; statically calls `SystemClock`, `parse_utc`
@@ -511,6 +510,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `Clock`
 - [[Reference/Modules/learnloop/teacher/diagnosed_sources|learnloop.teacher.diagnosed_sources]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
@@ -531,6 +531,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/workbench/ladder|learnloop.workbench.ladder]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/workbench/route_example|learnloop.workbench.route_example]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `utc_now_iso`; statically calls `utc_now_iso`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `FrozenClock`, `SystemClock`; statically calls `FrozenClock`, `SystemClock`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `SystemClock`; statically calls `SystemClock`
 - [[Reference/Modules/learnloop_sidecar/handlers/as_printed|learnloop_sidecar.handlers.as_printed]] — imports `SystemClock`; statically calls `SystemClock`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
@@ -576,7 +577,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] and 474 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] and 475 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -642,6 +643,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../tests/lp_claim_fixes_review_helpers.py) — direct import
 - [tests/mobile_v2_plan_helpers.py](../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/next_practice_helpers.py](../../../../../tests/next_practice_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_as_learner_text_helpers.py](../../../../../tests/notes_as_learner_text_helpers.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/passage_cue_fakes.py](../../../../../tests/passage_cue_fakes.py) — direct import
@@ -699,6 +701,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te1b_suggestions_helpers.py](../../../../../tests/teacher_te1b_suggestions_helpers.py) — direct import
 - [tests/teacher_te2_probes_helpers.py](../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te2log_receipt_helpers.py](../../../../../tests/teacher_te2log_receipt_helpers.py) — direct import
+- [tests/teacher_te6_helpers.py](../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_action_loss.py](../../../../../tests/test_action_loss.py) — direct import
 - [tests/test_activity_backfill.py](../../../../../tests/test_activity_backfill.py) — direct import
   - `test_backfill_logs_attempt_duration_for_a_pre_substrate_attempt_of_a_live_vault`
@@ -761,6 +764,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assessment_contracts.py](../../../../../tests/test_assessment_contracts.py) — direct import
   - `test_mvp07_attempt_stamps_observation_lineage`
 - [tests/test_assessment_enforcement.py](../../../../../tests/test_assessment_enforcement.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end`
+  - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_assumed_known.py](../../../../../tests/test_assumed_known.py) — direct import
   - `test_new_vaults_start_with_placement_on`
 - [tests/test_attempt_ai_flow.py](../../../../../tests/test_attempt_ai_flow.py) — direct import
@@ -789,8 +795,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_startup_records_one_recalibration_for_an_unstamped_practised_vault`
 - [tests/test_capability_residual.py](../../../../../tests/test_capability_residual.py) — direct import
   - `test_residual_activation_replay_deterministic`
-- [tests/test_capture_copies.py](../../../../../tests/test_capture_copies.py) — direct import
-- [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
 - [tests/test_card_lineage.py](../../../../../tests/test_card_lineage.py) — direct import
 - [tests/test_causal_activity_policy.py](../../../../../tests/test_causal_activity_policy.py) — direct import
   - `test_canonical_projection_version_change_is_a_recalibration_boundary`
@@ -883,6 +887,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_selection_never_picks_an_administered_diagnostic_surface`
   - `test_shared_surface_group_makes_the_certificate_unmeasurable`
   - `test_withdrawn_certificate_schedules_nothing_and_cancels_a_queued_probe`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_certification_serving_reservation.py](../../../../../tests/test_certification_serving_reservation.py) — direct import
   - `test_dead_by_date_matches_the_no_reservation_rows`
   - `test_dead_by_date_reads_agree_across_lazy_housekeeping`
@@ -1361,9 +1366,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_core_reads_no_database_clock_or_id_stream`
 - [tests/test_grade_resolution_pipeline.py](../../../../../tests/test_grade_resolution_pipeline.py) — direct import
 - [tests/test_grader_channel_prior_knobs.py](../../../../../tests/test_grader_channel_prior_knobs.py) — direct import
-- [tests/test_grading_capture.py](../../../../../tests/test_grading_capture.py) — direct import
-  - `test_paid_grade_survives_interrupted_publication`
-  - `test_regrade_binds_new_request_to_new_epoch`
 - [tests/test_grading_cli.py](../../../../../tests/test_grading_cli.py) — direct import
   - `test_a_confirmation_of_an_adjudicated_grade_stays_the_head`
   - `test_adjudicate_refuses_to_commit_a_head_its_replay_displaced`
@@ -1416,6 +1418,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_identifiability_doctor.py](../../../../../tests/test_identifiability_doctor.py) — direct import
   - `test_graph_identifiability_report_and_probe_scheduling`
   - `test_pre_first_practice_doctor_watermark`
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+  - `test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve`
 - [tests/test_ih6_workbench_open_item.py](../../../../../tests/test_ih6_workbench_open_item.py) — direct import
   - `test_the_days_start_is_local_midnight_on_daylight_saving_change_days`
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
@@ -1641,6 +1645,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mvp017_route_check_replay.py](../../../../../tests/test_mvp017_route_check_replay.py) — direct import
 - [tests/test_next_practice.py](../../../../../tests/test_next_practice.py) — direct import
   - `test_a_due_after_the_clocks_go_back_stays_on_its_own_day`
+- [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
+- [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
 - [tests/test_observation_ledger_bulk.py](../../../../../tests/test_observation_ledger_bulk.py) — direct import
   - `test_canonical_projection_bulk_loads_historical_contracts_once`
   - `test_p0_replays_bulk_load_calibration_references_once`
@@ -1663,11 +1669,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_p0_projection_cutover.py](../../../../../tests/test_p0_projection_cutover.py) — direct import
 - [tests/test_p2_leakage_suite.py](../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_p3_journeys.py](../../../../../tests/test_p3_journeys.py) — direct import
-- [tests/test_paid_result_recovery.py](../../../../../tests/test_paid_result_recovery.py) — direct import
-  - `test_a_lesson_check_grade_is_kept_per_request_and_a_rubric_edit_is_a_new_request`
-  - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
-  - `test_an_answer_revealed_between_the_failure_and_the_retry_primes_the_retry`
-  - `test_an_unchanged_retry_pays_once_and_publishes_the_retry_s_own_timing_and_instant`
 - [tests/test_pfc_unassessed_readers.py](../../../../../tests/test_pfc_unassessed_readers.py) — direct import
   - `test_a_cold_retry_with_nothing_assessed_neither_confirms_nor_fails_the_repair`
 - [tests/test_pinned_draws.py](../../../../../tests/test_pinned_draws.py) — direct import
@@ -1947,7 +1948,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_adjudication_of_a_regrade_revises_its_epoch_under_its_contract`
   - `test_an_adjudication_releases_an_unrecorded_hold_under_the_contract_it_cites`
   - `test_rebuild_converges_after_an_adjudication_as_it_did_before`
-- [tests/test_regrade_paid_recovery.py](../../../../../tests/test_regrade_paid_recovery.py) — direct import
 - [tests/test_remediation_cold_retry.py](../../../../../tests/test_remediation_cold_retry.py) — direct import
   - `test_a_deferred_cold_retry_still_expires_on_its_original_window`
   - `test_an_attempt_during_the_deferral_cannot_burn_the_measurement`
@@ -2221,10 +2221,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_source_vector_backfill.py](../../../../../tests/test_source_vector_backfill.py) — direct import
 - [tests/test_span_reanchor.py](../../../../../tests/test_span_reanchor.py) — direct import
 - [tests/test_span_view.py](../../../../../tests/test_span_view.py) — direct import
-- [tests/test_split_diagnosis_capture.py](../../../../../tests/test_split_diagnosis_capture.py) — direct import
-  - `test_diagnosis_checkpoint_reuses_paid_result_after_publication_failure`
-  - `test_diagnosis_lease_lost_in_model_publishes_no_diagnosis`
-  - `test_unbound_diagnosis_checkpoint_gets_recorded_live_reread`
 - [tests/test_sqlite_wal_lifecycle.py](../../../../../tests/test_sqlite_wal_lifecycle.py) — direct import
   - `test_finished_ingest_batch_truncates_the_wal`
   - `test_ingest_batch_checkpoints_once_when_it_becomes_terminal`
@@ -2324,10 +2320,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_teach_back_item_with_unmapped_criterion_is_invalid`
   - `test_teach_back_item_without_rubric_is_invalid_despite_default_rubrics`
   - `test_well_formed_teach_back_item_is_valid`
-- [tests/test_teach_back_paid_grade_recovery.py](../../../../../tests/test_teach_back_paid_grade_recovery.py) — direct import
-  - `test_a_retried_teach_back_finish_records_the_grade_its_first_finish_paid_for_at_its_own_moment`
-  - `test_a_retried_teach_back_regrade_publishes_the_proposal_it_paid_for`
-  - `test_a_teach_back_finish_retried_after_its_criteria_text_changed_never_records_the_old_grade`
 - [tests/test_teacher_exam_question_guard.py](../../../../../tests/test_teacher_exam_question_guard.py) — direct import
 - [tests/test_teacher_from_check.py](../../../../../tests/test_teacher_from_check.py) — direct import
   - `test_the_stop_reports_its_episode_and_a_real_decision_reads_as_topic_words`
@@ -2364,6 +2356,27 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te5_review_recovery.py](../../../../../tests/test_teacher_te5_review_recovery.py) — direct import
   - `test_a_graded_answer_survives_a_crash_and_is_graded_once`
   - `test_an_answer_edited_after_a_stranded_one_is_graded_as_its_own_revision`
+- [tests/test_teacher_te6_coldness.py](../../../../../tests/test_teacher_te6_coldness.py) — direct import
+  - `test_an_exposure_between_opening_and_submitting_makes_the_answer_primed_and_the_check_exposed`
+  - `test_another_lesson_on_the_lo_before_the_question_was_ready_exposes_it`
+- [tests/test_teacher_te6_content_access.py](../../../../../tests/test_teacher_te6_content_access.py) — direct import
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_an_exposure_since_it_was_ready_withdraws_it_unserved`
+- [tests/test_teacher_te6_delayed_evidence.py](../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
+  - `test_a_rebuild_neither_publishes_a_sealed_check_early_nor_loses_a_served_one`
+  - `test_the_delivery_reader_pools_generated_checks_apart`
+- [tests/test_teacher_te6_lifecycle.py](../../../../../tests/test_teacher_te6_lifecycle.py) — direct import
+  - `test_an_exposure_is_recorded_by_the_worker_and_delivery_stops_counting_it_pending`
+- [tests/test_teacher_te6_publication.py](../../../../../tests/test_teacher_te6_publication.py) — direct import
+  - `test_a_check_whose_learning_object_left_the_vault_is_missing_and_today_still_builds`
+  - `test_a_learning_object_unreadable_for_a_moment_is_retried_not_recorded_missing`
+  - `test_a_lost_file_is_not_repaired_once_the_check_is_exposed`
+  - `test_a_served_checks_administration_survives_a_moment_its_learning_object_is_unreadable`
+  - `test_an_exposure_recorded_after_the_build_read_the_check_is_never_published_over`
+  - `test_an_exposure_recorded_after_the_claim_keeps_the_file_unwritten`
+- [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
+  - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
+  - `test_a_recorded_exposure_holds_in_the_answers_transaction`
 - [tests/test_today_headline.py](../../../../../tests/test_today_headline.py) — direct import
   - `test_a_blueprint_lo_with_an_integration_gap_is_learning`
 - [tests/test_today_surfaces.py](../../../../../tests/test_today_surfaces.py) — direct import
@@ -2452,9 +2465,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_writer_upserts_graph_error_lo_and_practice_item`
 - [tests/test_voi_forecasts.py](../../../../../tests/test_voi_forecasts.py) — direct import
 - [tests/test_voi_merge_composition.py](../../../../../tests/test_voi_merge_composition.py) — direct import
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_source_flow.py](../../../../../tests/test_wb3_source_flow.py) — direct import
 - [tests/test_workbench_assistance.py](../../../../../tests/test_workbench_assistance.py) — direct import
   - `test_an_abandoned_problem_writes_no_attempt_and_a_rebuild_leaves_the_evidence`
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
+  - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 - [tests/test_writer_fence.py](../../../../../tests/test_writer_fence.py) — direct import
 - [tests/tutor_citations_helpers.py](../../../../../tests/tutor_citations_helpers.py) — direct import
 - [tests/ux_phase1_round2_review_helpers.py](../../../../../tests/ux_phase1_round2_review_helpers.py) — direct import

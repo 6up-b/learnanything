@@ -395,6 +395,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_method_phrasing_report.py](../../../../../../tests/test_method_phrasing_report.py) — direct import
 - [tests/test_minimal_repair_selection_a1.py](../../../../../../tests/test_minimal_repair_selection_a1.py) — direct import
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
 - [tests/test_part_read_first_set.py](../../../../../../tests/test_part_read_first_set.py) — direct import
 - [tests/test_persona_gate.py](../../../../../../tests/test_persona_gate.py) — direct import
 - [tests/test_pf_generation.py](../../../../../../tests/test_pf_generation.py) — direct import
@@ -550,6 +551,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_writer_preserves_unknown_keys_and_timestamps`
 - [tests/test_voi_forecasts.py](../../../../../../tests/test_voi_forecasts.py) — direct import
 - [tests/test_voi_v2.py](../../../../../../tests/test_voi_v2.py) — direct import
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_path_and_km.py](../../../../../../tests/test_wb3_path_and_km.py) — direct import
   - `test_desk_and_goal_posture_and_assemble_for_intent`
 - [tests/test_writer_fence_recovery.py](../../../../../../tests/test_writer_fence_recovery.py) — direct import
@@ -560,6 +562,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_fast_read_returns_plain_python_containers`
   - `test_libyaml_and_pure_python_safe_loaders_agree_on_fixture_yaml`
 - [tests/voi_stopping_helpers.py](../../../../../../tests/voi_stopping_helpers.py) — direct import
+- [tests/wb3_path_km_helpers.py](../../../../../../tests/wb3_path_km_helpers.py) — direct import
 
 ## Modification guidance
 

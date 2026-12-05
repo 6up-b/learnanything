@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/FeedbackScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/FeedbackScreen.tsx) |
-| Source lines | 3773 |
+| Source lines | 3774 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -234,164 +234,165 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const simple = simplePracticeFeedback()` — const, line 1577
 - `const reactionAvailable = typeof api.practiceRecordReaction === "function"` — const, line 1601
 - `const itemId = feedback?.practiceItemId` — const, line 1604
-- `let cancelled = false` — let, line 1606
-- `const handleRecordReaction = useCallback( async (id: string, reaction: AttemptReactionCode): Promise<ReturnBridgeInfo | null>` — const, line 1620
-- `const raw = await api.practiceRecordReaction(` — const, line 1623
-- `const parsed = parseReturnBridge(raw)` — const, line 1624
-- `const ref = feedback?.sourceRefs?.find((entry)` — const, line 1627
-- `const handleOpenReturnBridge = useCallback( (bridge: ReturnBridgeInfo)` — const, line 1642
-- `const matchedRef = feedback?.sourceRefs?.find( (ref)` — const, line 1644
-- `const sourceId = matchedRef?.sourceId ?? null` — const, line 1648
-- `const visitId = useRef(mintVisitId()).current` — const, line 1676
-- `const planMode = Boolean(nextPlan && onPlanStep)` — const, line 1681
-- `const autoAdvance = Boolean(nextQueue && onOpenNext) && !planMode` — const, line 1682
-- `const nextItem = useNextQueueItem(autoAdvance ? nextQueue : null, feedback !== null)` — const, line 1683
-- `const nextPlanStep = useNextPlanStep(planMode && nextPlan ? nextPlan.sessionId : null, feedback !== null)` — const, line 1684
-- `const planDone = planMode && nextPlanStep.step?.kind === "done"` — const, line 1687
-- `const nextReading = useNextReadingQuestion(planMode ? nextQueue : null, planDone, feedback?.practiceItemId ?? null)` — const, line 1688
-- `const readingLabel = !planDone ? null : nextReading.known ? nextReading.item : "unknown"` — const, line 1689
-- `const nothingNext = planDone && readingLabel === null` — const, line 1693
-- `const planRead = useDailyPlan(nothingNext && nextPlan ? nextPlan.sessionId : null, nothingNext)` — const, line 1694
-- `const books = useCachedQuery<SourceLibrarySnapshot>(nothingNext ? ["get_source_library"] : null, ()` — const, line 1695
-- `const keptNote = nothingNext ? keptForCheckLine(planRead.data?.nextPractice, readingItemIds(books.data?.sources)) : null` — const, line 1696
-- `const advanceGeneration = useRef(0)` — const, line 1698
-- `const advancingRef = useRef(false)` — const, line 1699
-- `const pendingQueueWrites = useRef(new Set<Promise<void>>())` — const, line 1705
-- `const trackQueueWrite = useCallback(<T,>(write: Promise<T>): Promise<T>` — const, line 1706
-- `const settledWrite: Promise<void> = write.then(()` — const, line 1707
-- `const resolveNext = nextItem.resolve` — const, line 1712
-- `const resolvePlanStep = nextPlanStep.resolve` — const, line 1713
-- `const openNextReading = nextReading.open` — const, line 1714
-- `const followup = followupRead && followupRead.workflowId === feedback?.followup?.workflowId ? followupRead : feedback?.followup ?? null` — const, line 1724
-- `const followupRef = useRef<FollowupDto | null>(null)` — const, line 1728
-- `const followupHeldRef = useRef(false)` — const, line 1729
-- `const goOn = useCallback(async ()` — const, line 1732
-- `const generation = ++advanceGeneration.current` — const, line 1736
-- `let step: PlanStepDto | null = null` — let, line 1738
-- `const picked = await openNextReading(nextPlan.sessionId).catch(()` — const, line 1745
-- `const generation = ++advanceGeneration.current` — const, line 1763
-- `let head: ScheduledItemDto | null = null` — let, line 1765
-- `const actOnNext = useCallback((next: FollowupNextDto | null)` — const, line 1780
-- `const actOnNextRef = useRef(actOnNext)` — const, line 1792
-- `const advance = useCallback(async ()` — const, line 1794
-- `const owner = followupRef.current` — const, line 1795
-- `let next: FollowupNextDto | null = null` — let, line 1797
-- `const somethingElseChosen = useCallback((result: SomethingElseChosenDto)` — const, line 1810
-- `const entry = lessonEntryFor(result)` — const, line 1811
-- `const followupOpen = followup !== null && (followup.state === "pending" || followup.held)` — const, line 1822
-- `let stopped = false` — let, line 1825
-- `const timer = window.setInterval(()` — const, line 1826
-- `const asked = nextWaiting ? api.followupNext(attemptId).then((next)` — const, line 1829
-- `const wasHeld = useRef(false)` — const, line 1849
-- `const continueWithout = useCallback(async ()` — const, line 1857
-- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1860
-- `const showAnyway = useCallback(async ()` — const, line 1867
-- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1869
-- `const goBack = useCallback(()` — const, line 1875
-- `const refreshAfterDiagnosis = useCallback(()` — const, line 1884
-- `const diagnosis = useDiagnosisCard(attemptId, simple ? feedback?.diagnosisStatus : null, refreshAfterDiagnosis, onError)` — const, line 1893
-- `const contestKey = useRef<` — const, line 1905
-- `const marksKept = useRef<` — const, line 1911
-- `const marksRead = marksKept.current?.attemptId === attemptId ? marksKept.current.marks : null` — const, line 1913
-- `const tapReplaced = marksRead !== null && marksRead.attemptId === feedback?.attemptId && marksRead.replacesCardTap` — const, line 1914
-- `const listsOn = marksRead !== null && feedback?.attemptId === attemptId` — const, line 1915
-- `const causalHypotheses = feedback?.causalFeedback?.causalHypotheses ?? []` — const, line 1916
-- `const errorInputRef = useRef<HTMLInputElement>(null)` — const, line 1961
-- `const noteTitleRef = useRef<HTMLInputElement>(null)` — const, line 1970
-- `const noteBodyRef = useRef<HTMLTextAreaElement>(null)` — const, line 1971
-- `const suggestions = useMemo<CandidateErrorTypeDto[]>(()` — const, line 1973
-- `const all = item?.candidateErrorTypes ?? []` — const, line 1974
-- `const q = errorTypeInput.trim().toLowerCase()` — const, line 1975
-- `const filtered = q ? all.filter((e)` — const, line 1976
-- `let cancelled = false` — let, line 1983
-- `let cancelled = false` — let, line 2019
-- `const handleAnswerClarification = async ()` — const, line 2038
-- `const answer = clarificationAnswer.trim()` — const, line 2039
-- `const result = await trackQueueWrite(api.answerGradingClarification(feedback.attemptId, answer))` — const, line 2043
-- `const handleSkipClarification = ()` — const, line 2063
-- `const applyRepairStatus = useCallback( (next: CausalRepairStatusDto)` — const, line 2075
-- `const repairCaseId = useMemo(()` — const, line 2087
-- `const causal = feedback?.causalFeedback` — const, line 2088
-- `const need = causal?.probeNeed` — const, line 2089
-- `const repairAttemptId = feedback?.attemptId ?? null` — const, line 2105
-- `let cancelled = false` — let, line 2110
-- `const rereadRepairStatus = useCallback(()` — const, line 2130
-- `const inspectIds = feedback ? uniqueIds([ feedback.attemptId, feedback.practiceItemId, feedback.learningObjectId, ...feedback.errorAttributions.map((event)` — const, line 2158
-- `const practiceItemIds = feedback ? uniqueIds([feedback.practiceItemId]) : []` — const, line 2167
-- `const shownAttempt = useRef(attemptId)` — const, line 2187
-- `const refreshItemAfterRegrade = useCallback((bundle: FeedbackBundle)` — const, line 2189
-- `const handleRegrade = async ()` — const, line 2198
-- `const before = gradeSide(feedback)` — const, line 2201
-- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId))` — const, line 2203
-- `const handleContest = async ()` — const, line 2222
-- `const before = verdictOf(` — const, line 2226
-- `const prior = gradeSide(feedback)` — const, line 2229
-- `const reason = contestReason.trim()` — const, line 2230
-- `const bound = contestKey.current` — const, line 2231
-- `const key = bound && bound.reason === reason ? bound.key : newClientKey("contest")` — const, line 2232
-- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId, reason, key))` — const, line 2235
-- `const outcome = updated.contest` — const, line 2239
-- `const reviewed = outcome?.reviewRequested ? " It's marked for review." : ""` — const, line 2240
-- `const after = verdictOf(` — const, line 2245
-- `const contestCausal = (reason: UnresolvedCauseSelfReportResponse, factorId: string | null | undefined)` — const, line 2266
-- `const handleTriggerFollowup = async ()` — const, line 2289
-- `const updated = await trackQueueWrite(api.triggerFollowup(feedback.attemptId))` — const, line 2293
-- `const handlePrimedRetry = async ()` — const, line 2306
-- `const result = await api.startPrimedRetry(feedback.attemptId)` — const, line 2310
-- `const handleGuidedRedo = async ()` — const, line 2328
-- `const redo = await api.startGuidedRedo(feedback.attemptId)` — const, line 2332
-- `const handleRateFollowup = async (useful: boolean)` — const, line 2344
-- `const updated = await api.rateFollowup(feedback.attemptId, useful)` — const, line 2348
-- `const handleElicitingResponse = async (suggestionIndex: number, responseMd: string)` — const, line 2363
-- `const result = await trackQueueWrite(api.submitElicitingResponse(` — const, line 2367
-- `const doAddError = async (errorType: string, severity?: number)` — const, line 2384
-- `const updated = await api.addErrorEvent(feedback.attemptId, errorType.trim(), severity)` — const, line 2392
-- `const handleAddError = ()` — const, line 2403
-- `const sel = selectedSuggestionIdx >= 0 ? suggestions[selectedSuggestionIdx] : null` — const, line 2404
-- `const handleUnresolvedCauseReport = async ( factorId: string, response: UnresolvedCauseSelfReportResponse, candidateIndex?: number | null, )` — const, line 2408
-- `const resetNote = ()` — const, line 2425
-- `const openNoteCapture = ()` — const, line 2432
-- `const doSaveNote = async ()` — const, line 2438
-- `const title = noteTitle.trim()` — const, line 2440
-- `const body = noteBody.trim()` — const, line 2441
-- `const subjectId = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 2446
-- `const stamp = new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14)` — const, line 2454
-- `const noteId = `$` — const, line 2455
-- `const result = await api.addNote(` — const, line 2458
-- `const onKey = (event: KeyboardEvent)` — const, line 2477
-- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 2481
-- `const right = verdictOf(` — const, line 2497
-- `function simpleScreen( f: FeedbackBundle, matchedMisconception: FeedbackBundle["matchedMisconception"] | null, elicitingIndex: number, elicitingSuggestion: FeedbackBundle["repairSuggestions"][number] | null, errorPanel: ReactNode, notePanel: ReactNode, )` — function, line 2522
-- `const held = f.heldForReview === true` — const, line 2530
-- `const verdict = verdictOf(` — const, line 2531
-- `const contestAvailable = f.gradingSource !== "self" && verdict !== "right"` — const, line 2533
-- `const fixId = matchedMisconception?.id ?? (!repairStatus ? f.causalFeedback?.commonRepair?.misconceptionId ?? null : null)` — const, line 2537
-- `let step: FeedbackNextStep | null = null` — let, line 2540
-- `let stepIsRetry = false` — let, line 2541
-- `const probeIsNext = followup !== null && (followup.state === "pending" || followup.state === "ready")` — const, line 2543
-- `const card = diagnosis.status === "done" ? diagnosis.card : null` — const, line 2557
-- `const causal = f.causalFeedback ?? null` — const, line 2558
-- `const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option)` — const, line 2560
-- `const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"))` — const, line 2561
-- `const why =` — const, line 2562
-- `const nextLabel = nextWaiting ? "preparing a question…" : origin === "reader" ? "back to the book" : planMode ? nextPlanKeyLabel(advancing, nextPlanStep.step, readingLabel) : autoAdvance ? nextKeyLabel(autoAdvance, advancing, nextItem.head, nextItem.empty) :…` — const, line 2588
-- `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2598
-- `const criteria = answeredCriterionRows(f)` — const, line 2610
-- `const showTier = f.criterionEvidence.some((row)` — const, line 2611
-- `const f = feedback` — const, line 2984
-- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 2985
-- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 2987
-- `const interventionNeed = f.interventionNeed` — const, line 2988
-- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 2992
-- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 2993
-- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 2997
-- `const errorPanel = addingError ? ( <div style=` — const, line 3004
-- `const s = suggestions[selectedSuggestionIdx]` — const, line 3051
-- `const notePanel = addingNote ? ( <div style=` — const, line 3079
-- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3512
-- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3755
-- `const title = head.learningObjectTitle` — const, line 3764
-- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3771
+- `const attemptId = feedback?.attemptId` — const, line 1605
+- `let cancelled = false` — let, line 1607
+- `const handleRecordReaction = useCallback( async (id: string, reaction: AttemptReactionCode): Promise<ReturnBridgeInfo | null>` — const, line 1621
+- `const raw = await api.practiceRecordReaction(` — const, line 1624
+- `const parsed = parseReturnBridge(raw)` — const, line 1625
+- `const ref = feedback?.sourceRefs?.find((entry)` — const, line 1628
+- `const handleOpenReturnBridge = useCallback( (bridge: ReturnBridgeInfo)` — const, line 1643
+- `const matchedRef = feedback?.sourceRefs?.find( (ref)` — const, line 1645
+- `const sourceId = matchedRef?.sourceId ?? null` — const, line 1649
+- `const visitId = useRef(mintVisitId()).current` — const, line 1677
+- `const planMode = Boolean(nextPlan && onPlanStep)` — const, line 1682
+- `const autoAdvance = Boolean(nextQueue && onOpenNext) && !planMode` — const, line 1683
+- `const nextItem = useNextQueueItem(autoAdvance ? nextQueue : null, feedback !== null)` — const, line 1684
+- `const nextPlanStep = useNextPlanStep(planMode && nextPlan ? nextPlan.sessionId : null, feedback !== null)` — const, line 1685
+- `const planDone = planMode && nextPlanStep.step?.kind === "done"` — const, line 1688
+- `const nextReading = useNextReadingQuestion(planMode ? nextQueue : null, planDone, feedback?.practiceItemId ?? null)` — const, line 1689
+- `const readingLabel = !planDone ? null : nextReading.known ? nextReading.item : "unknown"` — const, line 1690
+- `const nothingNext = planDone && readingLabel === null` — const, line 1694
+- `const planRead = useDailyPlan(nothingNext && nextPlan ? nextPlan.sessionId : null, nothingNext)` — const, line 1695
+- `const books = useCachedQuery<SourceLibrarySnapshot>(nothingNext ? ["get_source_library"] : null, ()` — const, line 1696
+- `const keptNote = nothingNext ? keptForCheckLine(planRead.data?.nextPractice, readingItemIds(books.data?.sources)) : null` — const, line 1697
+- `const advanceGeneration = useRef(0)` — const, line 1699
+- `const advancingRef = useRef(false)` — const, line 1700
+- `const pendingQueueWrites = useRef(new Set<Promise<void>>())` — const, line 1706
+- `const trackQueueWrite = useCallback(<T,>(write: Promise<T>): Promise<T>` — const, line 1707
+- `const settledWrite: Promise<void> = write.then(()` — const, line 1708
+- `const resolveNext = nextItem.resolve` — const, line 1713
+- `const resolvePlanStep = nextPlanStep.resolve` — const, line 1714
+- `const openNextReading = nextReading.open` — const, line 1715
+- `const followup = followupRead && followupRead.workflowId === feedback?.followup?.workflowId ? followupRead : feedback?.followup ?? null` — const, line 1725
+- `const followupRef = useRef<FollowupDto | null>(null)` — const, line 1729
+- `const followupHeldRef = useRef(false)` — const, line 1730
+- `const goOn = useCallback(async ()` — const, line 1733
+- `const generation = ++advanceGeneration.current` — const, line 1737
+- `let step: PlanStepDto | null = null` — let, line 1739
+- `const picked = await openNextReading(nextPlan.sessionId).catch(()` — const, line 1746
+- `const generation = ++advanceGeneration.current` — const, line 1764
+- `let head: ScheduledItemDto | null = null` — let, line 1766
+- `const actOnNext = useCallback((next: FollowupNextDto | null)` — const, line 1781
+- `const actOnNextRef = useRef(actOnNext)` — const, line 1793
+- `const advance = useCallback(async ()` — const, line 1795
+- `const owner = followupRef.current` — const, line 1796
+- `let next: FollowupNextDto | null = null` — let, line 1798
+- `const somethingElseChosen = useCallback((result: SomethingElseChosenDto)` — const, line 1811
+- `const entry = lessonEntryFor(result)` — const, line 1812
+- `const followupOpen = followup !== null && (followup.state === "pending" || followup.held)` — const, line 1823
+- `let stopped = false` — let, line 1826
+- `const timer = window.setInterval(()` — const, line 1827
+- `const asked = nextWaiting ? api.followupNext(attemptId).then((next)` — const, line 1830
+- `const wasHeld = useRef(false)` — const, line 1850
+- `const continueWithout = useCallback(async ()` — const, line 1858
+- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1861
+- `const showAnyway = useCallback(async ()` — const, line 1868
+- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1870
+- `const goBack = useCallback(()` — const, line 1876
+- `const refreshAfterDiagnosis = useCallback(()` — const, line 1885
+- `const diagnosis = useDiagnosisCard(attemptId, simple ? feedback?.diagnosisStatus : null, refreshAfterDiagnosis, onError)` — const, line 1894
+- `const contestKey = useRef<` — const, line 1906
+- `const marksKept = useRef<` — const, line 1912
+- `const marksRead = marksKept.current?.attemptId === attemptId ? marksKept.current.marks : null` — const, line 1914
+- `const tapReplaced = marksRead !== null && marksRead.attemptId === feedback?.attemptId && marksRead.replacesCardTap` — const, line 1915
+- `const listsOn = marksRead !== null && feedback?.attemptId === attemptId` — const, line 1916
+- `const causalHypotheses = feedback?.causalFeedback?.causalHypotheses ?? []` — const, line 1917
+- `const errorInputRef = useRef<HTMLInputElement>(null)` — const, line 1962
+- `const noteTitleRef = useRef<HTMLInputElement>(null)` — const, line 1971
+- `const noteBodyRef = useRef<HTMLTextAreaElement>(null)` — const, line 1972
+- `const suggestions = useMemo<CandidateErrorTypeDto[]>(()` — const, line 1974
+- `const all = item?.candidateErrorTypes ?? []` — const, line 1975
+- `const q = errorTypeInput.trim().toLowerCase()` — const, line 1976
+- `const filtered = q ? all.filter((e)` — const, line 1977
+- `let cancelled = false` — let, line 1984
+- `let cancelled = false` — let, line 2020
+- `const handleAnswerClarification = async ()` — const, line 2039
+- `const answer = clarificationAnswer.trim()` — const, line 2040
+- `const result = await trackQueueWrite(api.answerGradingClarification(feedback.attemptId, answer))` — const, line 2044
+- `const handleSkipClarification = ()` — const, line 2064
+- `const applyRepairStatus = useCallback( (next: CausalRepairStatusDto)` — const, line 2076
+- `const repairCaseId = useMemo(()` — const, line 2088
+- `const causal = feedback?.causalFeedback` — const, line 2089
+- `const need = causal?.probeNeed` — const, line 2090
+- `const repairAttemptId = feedback?.attemptId ?? null` — const, line 2106
+- `let cancelled = false` — let, line 2111
+- `const rereadRepairStatus = useCallback(()` — const, line 2131
+- `const inspectIds = feedback ? uniqueIds([ feedback.attemptId, feedback.practiceItemId, feedback.learningObjectId, ...feedback.errorAttributions.map((event)` — const, line 2159
+- `const practiceItemIds = feedback ? uniqueIds([feedback.practiceItemId]) : []` — const, line 2168
+- `const shownAttempt = useRef(attemptId)` — const, line 2188
+- `const refreshItemAfterRegrade = useCallback((bundle: FeedbackBundle)` — const, line 2190
+- `const handleRegrade = async ()` — const, line 2199
+- `const before = gradeSide(feedback)` — const, line 2202
+- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId))` — const, line 2204
+- `const handleContest = async ()` — const, line 2223
+- `const before = verdictOf(` — const, line 2227
+- `const prior = gradeSide(feedback)` — const, line 2230
+- `const reason = contestReason.trim()` — const, line 2231
+- `const bound = contestKey.current` — const, line 2232
+- `const key = bound && bound.reason === reason ? bound.key : newClientKey("contest")` — const, line 2233
+- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId, reason, key))` — const, line 2236
+- `const outcome = updated.contest` — const, line 2240
+- `const reviewed = outcome?.reviewRequested ? " It's marked for review." : ""` — const, line 2241
+- `const after = verdictOf(` — const, line 2246
+- `const contestCausal = (reason: UnresolvedCauseSelfReportResponse, factorId: string | null | undefined)` — const, line 2267
+- `const handleTriggerFollowup = async ()` — const, line 2290
+- `const updated = await trackQueueWrite(api.triggerFollowup(feedback.attemptId))` — const, line 2294
+- `const handlePrimedRetry = async ()` — const, line 2307
+- `const result = await api.startPrimedRetry(feedback.attemptId)` — const, line 2311
+- `const handleGuidedRedo = async ()` — const, line 2329
+- `const redo = await api.startGuidedRedo(feedback.attemptId)` — const, line 2333
+- `const handleRateFollowup = async (useful: boolean)` — const, line 2345
+- `const updated = await api.rateFollowup(feedback.attemptId, useful)` — const, line 2349
+- `const handleElicitingResponse = async (suggestionIndex: number, responseMd: string)` — const, line 2364
+- `const result = await trackQueueWrite(api.submitElicitingResponse(` — const, line 2368
+- `const doAddError = async (errorType: string, severity?: number)` — const, line 2385
+- `const updated = await api.addErrorEvent(feedback.attemptId, errorType.trim(), severity)` — const, line 2393
+- `const handleAddError = ()` — const, line 2404
+- `const sel = selectedSuggestionIdx >= 0 ? suggestions[selectedSuggestionIdx] : null` — const, line 2405
+- `const handleUnresolvedCauseReport = async ( factorId: string, response: UnresolvedCauseSelfReportResponse, candidateIndex?: number | null, )` — const, line 2409
+- `const resetNote = ()` — const, line 2426
+- `const openNoteCapture = ()` — const, line 2433
+- `const doSaveNote = async ()` — const, line 2439
+- `const title = noteTitle.trim()` — const, line 2441
+- `const body = noteBody.trim()` — const, line 2442
+- `const subjectId = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 2447
+- `const stamp = new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14)` — const, line 2455
+- `const noteId = `$` — const, line 2456
+- `const result = await api.addNote(` — const, line 2459
+- `const onKey = (event: KeyboardEvent)` — const, line 2478
+- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 2482
+- `const right = verdictOf(` — const, line 2498
+- `function simpleScreen( f: FeedbackBundle, matchedMisconception: FeedbackBundle["matchedMisconception"] | null, elicitingIndex: number, elicitingSuggestion: FeedbackBundle["repairSuggestions"][number] | null, errorPanel: ReactNode, notePanel: ReactNode, )` — function, line 2523
+- `const held = f.heldForReview === true` — const, line 2531
+- `const verdict = verdictOf(` — const, line 2532
+- `const contestAvailable = f.gradingSource !== "self" && verdict !== "right"` — const, line 2534
+- `const fixId = matchedMisconception?.id ?? (!repairStatus ? f.causalFeedback?.commonRepair?.misconceptionId ?? null : null)` — const, line 2538
+- `let step: FeedbackNextStep | null = null` — let, line 2541
+- `let stepIsRetry = false` — let, line 2542
+- `const probeIsNext = followup !== null && (followup.state === "pending" || followup.state === "ready")` — const, line 2544
+- `const card = diagnosis.status === "done" ? diagnosis.card : null` — const, line 2558
+- `const causal = f.causalFeedback ?? null` — const, line 2559
+- `const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option)` — const, line 2561
+- `const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"))` — const, line 2562
+- `const why =` — const, line 2563
+- `const nextLabel = nextWaiting ? "preparing a question…" : origin === "reader" ? "back to the book" : planMode ? nextPlanKeyLabel(advancing, nextPlanStep.step, readingLabel) : autoAdvance ? nextKeyLabel(autoAdvance, advancing, nextItem.head, nextItem.empty) :…` — const, line 2589
+- `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2599
+- `const criteria = answeredCriterionRows(f)` — const, line 2611
+- `const showTier = f.criterionEvidence.some((row)` — const, line 2612
+- `const f = feedback` — const, line 2985
+- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 2986
+- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 2988
+- `const interventionNeed = f.interventionNeed` — const, line 2989
+- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 2993
+- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 2994
+- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 2998
+- `const errorPanel = addingError ? ( <div style=` — const, line 3005
+- `const s = suggestions[selectedSuggestionIdx]` — const, line 3052
+- `const notePanel = addingNote ? ( <div style=` — const, line 3080
+- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3513
+- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3756
+- `const title = head.learningObjectTitle` — const, line 3765
+- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3772
 
 ## Who imports or calls it
 

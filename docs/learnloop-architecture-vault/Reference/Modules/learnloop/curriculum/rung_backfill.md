@@ -46,16 +46,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/rung_backfill.py](../../../../../../src/learnloop/curriculum/rung_backfill.py) |
-| Source lines | 156 |
+| Source lines | 160 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RungBackfillError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 39)
-- `request_rung_backfill(client: StructuredTransport, context: RungBackfillContext) -> RungBackfillClassification` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 43) — Classify legacy item rungs through the shared transport.
-- `backfill_item_rungs(root: Path, repository: Repository, client: Any, *, subject: str | None=None, dry_run: bool=False, batch_size: int=40, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 56) — Classify + stamp rung metadata on active items that lack it.
+- `class RungBackfillError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 40)
+- `request_rung_backfill(client: StructuredTransport, context: RungBackfillContext) -> RungBackfillClassification` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 44) — Classify legacy item rungs through the shared transport.
+- `backfill_item_rungs(root: Path, repository: Repository, client: Any, *, subject: str | None=None, dry_run: bool=False, batch_size: int=40, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/rung_backfill.py), line 57) — Classify + stamp rung metadata on active items that lack it.
 
 ## Internal implementation anchors
 
@@ -74,6 +74,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `StructuredTransport`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_items`; calls `held_items`
 - [[Reference/Modules/learnloop/curriculum/ai_contracts|learnloop.curriculum.ai_contracts]] — imports `RungBackfillClassification`, `RungBackfillContext`, `rung_backfill_prompt`; calls `RungBackfillContext`, `rung_backfill_prompt`
 - [[Reference/Modules/learnloop/curriculum/depth_rungs|learnloop.curriculum.depth_rungs]] — imports `TASK_FEATURE_SCHEMA_SLUG`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
@@ -99,6 +100,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_the_rung_backfill_sends_nothing_of_a_held_item`
 - [tests/test_structured_transport_parity.py](../../../../../../tests/test_structured_transport_parity.py) — direct import
 
 ## Modification guidance

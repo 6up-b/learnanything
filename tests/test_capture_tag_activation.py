@@ -17,7 +17,7 @@ import pytest
 
 from learnloop.algorithm_versions import (
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
-    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+    NOT_RIGHT_NOW_ALGORITHM_VERSION as OLD,
 )
 from learnloop.clock import FrozenClock
 from learnloop.db.copies import copy_tree_with_databases

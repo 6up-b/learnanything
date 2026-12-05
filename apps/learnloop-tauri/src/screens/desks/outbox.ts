@@ -120,6 +120,9 @@ export function clientIdFor(vaultKey: string, storage: Pick<Storage, "getItem" |
 export class DeskOutbox {
   private nextSeq = 1;
   private sending: Promise<FlushOutcome> | null = null;
+  /** Called with each batch and the server's reply to it, before anything else reads the reply: a flush reports
+   *  only its last outcome, so an op's own result is read here or not at all. */
+  onReply: ((batch: Batch, reply: DeskApplyDto | PadApplyDto | InkSaveDto | InkEraseDto) => void) | null = null;
 
   constructor(
     readonly clientId: string,
@@ -253,6 +256,7 @@ export class DeskOutbox {
         return { kind: "offline", message };
       }
       this.store.remove(batch.seq);
+      this.onReply?.(batch, reply);
       if (batch.pad && reply.results.some((result) => result.status === "ok" && result.keptBoth)) {
         this.nextSeq = Math.max(this.nextSeq, reply.appliedSeq + 1);
         if (!reply.results.some((result) => result.status !== "ok")) return { kind: "kept-both", reply: reply as PadApplyDto, batch };

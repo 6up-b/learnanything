@@ -50,27 +50,27 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/knowledge_map_v3.py](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py) |
-| Source lines | 108 |
+| Source lines | 112 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ProgressSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 35)
-- `class DeltaSnapshotInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 40)
-- `class CapabilityReceiptsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 44)
-  - `_require_target(self) -> CapabilityReceiptsInput` (line 49; internal)
-  - `resolved_id(self) -> str` (line 55; public)
-- `class DependencyConeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 59)
-- `knowledge_map_progress_summary_handler(ctx: SidecarContext, params: ProgressSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 64) — Return ``Recently Moved to ●`` strip items and pending cold check count.
-- `knowledge_map_delta_snapshot_handler(ctx: SidecarContext, params: DeltaSnapshotInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 76) — Return before-depth at ``now - window_days`` vs.
-- `knowledge_map_capability_receipts_handler(ctx: SidecarContext, params: CapabilityReceiptsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 88) — Return ordered capability receipt timeline for a facet or learning object.
-- `knowledge_map_dependency_cone_handler(ctx: SidecarContext, params: DependencyConeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 100) — Return upstream prerequisite cone and downstream unlock cone IDs.
+- `class ProgressSummaryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 36)
+- `class DeltaSnapshotInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 41)
+- `class CapabilityReceiptsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 45)
+  - `_require_target(self) -> CapabilityReceiptsInput` (line 50; internal)
+  - `resolved_id(self) -> str` (line 56; public)
+- `class DependencyConeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 60)
+- `knowledge_map_progress_summary_handler(ctx: SidecarContext, params: ProgressSummaryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 65) — Return ``Recently Moved to ●`` strip items and pending cold check count.
+- `knowledge_map_delta_snapshot_handler(ctx: SidecarContext, params: DeltaSnapshotInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 78) — Return before-depth at ``now - window_days`` vs.
+- `knowledge_map_capability_receipts_handler(ctx: SidecarContext, params: CapabilityReceiptsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 91) — Return ordered capability receipt timeline for a facet or learning object.
+- `knowledge_map_dependency_cone_handler(ctx: SidecarContext, params: DependencyConeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 104) — Return upstream prerequisite cone and downstream unlock cone IDs.
 
 ### Module constants
 
-- `KNOWLEDGE_MAP_V3_RPCS` ([src/learnloop_sidecar/handlers/knowledge_map_v3.py](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 27)
+- `KNOWLEDGE_MAP_V3_RPCS` ([src/learnloop_sidecar/handlers/knowledge_map_v3.py](../../../../../../src/learnloop_sidecar/handlers/knowledge_map_v3.py), line 28)
 
 ## Internal implementation anchors
 
@@ -88,6 +88,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] — imports `capability_receipts`, `delta_snapshot`, `dependency_cone`, `progress_summary`; calls `capability_receipts`, `delta_snapshot`, `dependency_cone`, `progress_summary`
+- [[Reference/Modules/learnloop_sidecar/certification_crossings|learnloop_sidecar.certification_crossings]] — imports `certified_since`; calls `certified_since`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `versioned`; calls `versioned`
 - [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `method`; calls `method`

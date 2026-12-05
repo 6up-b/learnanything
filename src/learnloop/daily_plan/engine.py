@@ -108,7 +108,7 @@ from learnloop.daily_plan.types import (
 from learnloop import provenance
 from learnloop.daily_plan import boundary_records
 from learnloop.daily_plan import measurement as objectives
-from learnloop.daily_plan import objective_job, plan_records
+from learnloop.daily_plan import objective_job, plan_records, put_off
 from learnloop.daily_plan.boundary_records import FAILURE_NOTE, wall_now
 from learnloop.data_capture import prefilter
 from learnloop.router_objective import ask_availability, decision_state
@@ -3996,6 +3996,7 @@ def _reconcile_changes(
     # check) applies to the plan's unserved items too; with intent changing
     # nothing this is None and reconciliation is DL1's.
     intent = intent_view(env) if any(item.served_at is None for item in open_items) else None
+    deferred = put_off.deferrals(env) if open_items else {}
     if open_items:
         earliest = min(item.planned_at for item in open_items)
         ids = sorted({item.practice_item_id for item in open_items})
@@ -4050,10 +4051,9 @@ def _reconcile_changes(
                 and practice_item_servable(vault, practice_item)
                 and unservable_reason(practice_item) is None
             )
-            if not servable:
-                writes.append(
-                    (item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": "no_longer_servable"})
-                )
+            displaced = "no_longer_servable" if not servable else put_off.reason(item, deferred)
+            if displaced is not None:
+                writes.append((item.block_id, "item_displaced", {"practice_item_id": item.practice_item_id, "reason": displaced}))
                 item.displaced_at = now
                 continue
             if item.practice_item_id in generated_closed and (
@@ -5349,7 +5349,7 @@ def advance_with_context(
     assert record is not None
     record = reconcile(env, record)
     if skip_practice_item_id:
-        record = _skip(env, record, skip_practice_item_id)
+        record = skip_planned_item(env, record, skip_practice_item_id)
     if not record.is_open:
         return record, _done_step(record), None
     # One scheduler build per call: follow-up detection, the boundary decision
@@ -6016,7 +6016,7 @@ def _serve(env: PlanEnv, block: PlannedBlock, item: PlannedItem, *, candidate_id
         return presentation_id
 
 
-def _skip(env: PlanEnv, record: PlanRecord, practice_item_id: str) -> PlanRecord:
+def skip_planned_item(env: PlanEnv, record: PlanRecord, practice_item_id: str) -> PlanRecord:
     target = next(
         (item for item in record.items() if item.practice_item_id == practice_item_id and not item.resolved),
         None,
@@ -6769,7 +6769,7 @@ __all__ = [
     "remembered_minutes",
     "review_population",
     "set_minutes",
-    "simulate_blocks",
+    "simulate_blocks", "skip_planned_item",
     "staged_plans_deterministic",
     "stop_today",
     "unregister_plan_decision_logger",

@@ -209,6 +209,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/source_service_fakes.py](../../../../../../tests/source_service_fakes.py) — direct import
 - [tests/test_approach_maps.py](../../../../../../tests/test_approach_maps.py) — direct import
   - `test_worked_examples_come_from_t6_under_the_item_bound_policy`
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_reviewed_source_readers_refuse_held`
 - [tests/test_batch3_landing.py](../../../../../../tests/test_batch3_landing.py) — direct import
   - `test_iv_with_the_student_off_rw5ds_grounding_retrieval_is_p1s`
 - [tests/test_compare_methods.py](../../../../../../tests/test_compare_methods.py) — direct import

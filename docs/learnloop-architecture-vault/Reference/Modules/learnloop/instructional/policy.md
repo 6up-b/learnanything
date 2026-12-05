@@ -54,9 +54,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `cold_administration_open(repository: Repository, item_id: str | None) -> bool` ([source](../../../../../../src/learnloop/instructional/policy.py), line 33) — Whether ``item_id`` is reserved by an open cold follow-up task, by a live remediation episode that chose it as its cold item (its task does not exist until the primed attempt), or for a goal's held-out exam.
+- `cold_administration_open(repository: Repository, item_id: str | None) -> bool` ([source](../../../../../../src/learnloop/instructional/policy.py), line 33) — Whether ``item_id`` is reserved by an open cold follow-up task, by a live remediation episode that chose it as its cold item (its task does not exist until the primed attempt), or held for an assessment.
 - `attempt_window_open(repository: Repository, item_id: str | None) -> bool | None` ([source](../../../../../../src/learnloop/instructional/policy.py), line 55) — False once the item's latest attempt was a correct submission; else True.
-- `cold_notes(repository: Repository, item_id: str | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/instructional/policy.py), line 79) — Why a cold administration is open, when it is for the exam's sake.
+- `cold_notes(repository: Repository, item_id: str | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/instructional/policy.py), line 79) — Why a cold administration is open, when an assessment holds the item (nothing is retrieved for it).
 - `learning_objects_for_event(vault: LoadedVault, event: Mapping[str, Any]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/instructional/policy.py), line 85) — The LOs a tutor question is about: its item's, its note's or its span's.
 - `caller_for_question_event(vault: LoadedVault, repository: Repository, event_id: str, *, post_attempt: bool=False) -> CallerContext` ([source](../../../../../../src/learnloop/instructional/policy.py), line 106) — The tutor's caller context, rebuilt from the stored question event.
 - `caller_for(repository: Repository, kind: str, ref: str | None=None, *, item_id: str | None=None, attempt_id: str | None=None, learning_object_ids: Sequence[str]=(), post_attempt: bool=False, context: str | None=None) -> CallerContext` ([source](../../../../../../src/learnloop/instructional/policy.py), line 142) — A server-side caller with no question event (plan, Reader UI, need, agent).
@@ -112,7 +112,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `COLD_FOLLOWUP_TASK_KINDS`
-- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `exam_reserved`; calls `exam_reserved`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `held_item`; calls `held_item`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/held_grades|learnloop.held_grades]] — imports `held_for_review_attempts`; calls `held_for_review_attempts`
@@ -137,6 +137,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_assessment_hold.py](../../../../../../tests/test_assessment_hold.py) — direct import
+  - `test_a_held_item_is_a_cold_administration_with_no_grounding`
+- [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_reviewed_source_readers_refuse_held`
 - [tests/test_compare_sources_keep.py](../../../../../../tests/test_compare_sources_keep.py) — direct import
   - `test_a_tutor_keep_takes_a_take_with_the_library_answer_off`
 - [tests/test_diagnosis_input_provenance.py](../../../../../../tests/test_diagnosis_input_provenance.py) — direct import

@@ -50,28 +50,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/workbench_help.py](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py) |
-| Source lines | 724 |
+| Source lines | 741 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class WorkbenchCheckInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 179)
-- `workbench_check(ctx: SidecarContext, params: WorkbenchCheckInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 184) — "Check my work" (``Ctrl+K``, a job): the steps' verdicts, counted as one hint once shown.
-- `class SuggestHelpInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 211)
-- `suggest_help(ctx: SidecarContext, params: SuggestHelpInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 232) — Help opened (``Ctrl+H``): the five rungs at once, and the suggested rung when the chooser returns (a job; the ladder works without it).
-- `class RequestHelpInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 269)
-- `request_help(ctx: SidecarContext, params: RequestHelpInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 288) — Take a rung (choose and take are separate keys on the ladder), reply to a hint or pick the book's way or a smaller step (a job).
-- `class HelpJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 360)
-- `help_job(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 540) — A check, suggestion, hint or bridge job's state, at once (never a wait).
-- `cancel_help(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 565) — Cancel a check or hint before it is shown: never delivered, its row stays unshown and counts nothing.
-- `class WorkbenchDiscriminateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 639)
-- `answer_discriminating(ctx: SidecarContext, params: WorkbenchDiscriminateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 646) — The learner's answer to a question before a hint (§5.8): an assist row on the question's step, never a step and never the submitted answer; it moves no posterior and writes no probe observation.
-- `class WorkbenchHelpStyleInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 664)
-- `set_help_style(ctx: SidecarContext, params: WorkbenchHelpStyleInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 670) — The header's help style for this problem only (D31); null follows the stored preference again.
-- `class WorkbenchHelpStateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 682)
-- `help_state(ctx: SidecarContext, params: WorkbenchHelpStateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 687) — What a resumed problem restores (§5.1 "the same assistance history"): the last shown check and every shown hint under its step.
+- `class WorkbenchCheckInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 194)
+- `workbench_check(ctx: SidecarContext, params: WorkbenchCheckInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 199) — "Check my work" (``Ctrl+K``, a job): the steps' verdicts, counted as one hint once shown.
+- `class SuggestHelpInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 226)
+- `suggest_help(ctx: SidecarContext, params: SuggestHelpInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 247) — Help opened (``Ctrl+H``): the five rungs at once, and the suggested rung when the chooser returns (a job; the ladder works without it).
+- `class RequestHelpInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 284)
+- `request_help(ctx: SidecarContext, params: RequestHelpInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 303) — Take a rung (choose and take are separate keys on the ladder), reply to a hint or pick the book's way or a smaller step (a job).
+- `class HelpJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 375)
+- `help_job(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 557) — A check, suggestion, hint or bridge job's state, at once (never a wait).
+- `cancel_help(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 582) — Cancel a check or hint before it is shown: never delivered, its row stays unshown and counts nothing.
+- `class WorkbenchDiscriminateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 656)
+- `answer_discriminating(ctx: SidecarContext, params: WorkbenchDiscriminateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 663) — The learner's answer to a question before a hint (§5.8): an assist row on the question's step, never a step and never the submitted answer; it moves no posterior and writes no probe observation.
+- `class WorkbenchHelpStyleInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 681)
+- `set_help_style(ctx: SidecarContext, params: WorkbenchHelpStyleInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 687) — The header's help style for this problem only (D31); null follows the stored preference again.
+- `class WorkbenchHelpStateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 699)
+- `help_state(ctx: SidecarContext, params: WorkbenchHelpStateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 704) — What a resumed problem restores (§5.1 "the same assistance history"): the last shown check and every shown hint under its step.
 
 ### Module constants
 
@@ -93,22 +93,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_guard(ctx: SidecarContext)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 97) — The common switch guard of all eight RPCs: with ``workbench.help_enabled`` (or ``workbench.enabled``) off, refuse ``help_disabled`` before anything is read or changed (fix round 4, item 7: ``workbench.cancel_help`` too).
 - `_live_symbolic_switch(ctx: SidecarContext) -> Callable[[], bool]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 108) — Fix round 12: the sidecar's CURRENT ``workbench.symbolic_checks_enabled`` (after a reload too), for a job that outlives a switch change.
 - `_require(ctx: SidecarContext, session_id: str, *, bound: bool=True, open_: bool=True)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 121)
-- `_start(ctx: SidecarContext, kind: str, session: dict[str, Any], item: Any, work: Callable[[Any, Callable[[], bool]], dict[str, Any]], *, book_way: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 143)
-- `_diagnostic_block(repository: Any, item: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 150)
-- `_queue_stuck(ctx: SidecarContext, vault: Any, repository: Any, session_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 156) — In-session updates (§5.2): the stuck steps' newest text to learner-text gaps.
-- `_queue_text(ctx: SidecarContext, vault: Any, repository: Any, source_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 166)
-- `_hint_clients(ctx: SidecarContext) -> tuple[Any, Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 217)
-- `_context_labels(context: hint_workbench.WorkbenchHintContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 224)
-- `_immediate(result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 364)
-- `class _RevealNotRecorded(Exception)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 368)
-- `_deliver(ctx: SidecarContext, meta: _JobMeta, assist_id: str, *, hint: bool) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 372) — Show a prepared workbench row; a hint's key overlap goes to the reveal ledger in the same transaction (a failed reveal shows nothing).
-- `_check_payload(ctx: SidecarContext, meta: _JobMeta, result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 401)
-- `_payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 416)
-- `_rw2c_fields_now(vault: Any, kind: str, result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 513) — RW2c fix round 2 (3): a cached job result carries RW2c's fields only while their switches are on NOW (a reload may have turned them off since the job finished): a hint's example job, a bridge's draw and book, an example's draw.
-- `_record(ctx: SidecarContext, session_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 532)
-- `_start_bridge(ctx: SidecarContext, meta: _JobMeta, hint_assist_id: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 586) — "Compare with the book" (§5.2 bridging): in the background after a hint is shown in the Reader, never delaying it.
-- `_show_bridge(repository: Any, assist_id: str, *, kind: str=BRIDGE, book_session_id: str | None=None) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 624)
-- `_example_state(vault: Any, repository: Any, session: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 714)
+- `_refuse_held(repository: Any, item_id: str | None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 144) — No help of any kind on an item an assessment holds (``exam_material.held_items``: an exam item, a lesson's delayed check until it is answered).
+- `_start(ctx: SidecarContext, kind: str, session: dict[str, Any], item: Any, work: Callable[[Any, Callable[[], bool]], dict[str, Any]], *, book_way: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 158)
+- `_diagnostic_block(repository: Any, item: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 165)
+- `_queue_stuck(ctx: SidecarContext, vault: Any, repository: Any, session_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 171) — In-session updates (§5.2): the stuck steps' newest text to learner-text gaps.
+- `_queue_text(ctx: SidecarContext, vault: Any, repository: Any, source_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 181)
+- `_hint_clients(ctx: SidecarContext) -> tuple[Any, Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 232)
+- `_context_labels(context: hint_workbench.WorkbenchHintContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 239)
+- `_immediate(result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 379)
+- `class _RevealNotRecorded(Exception)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 383)
+- `_deliver(ctx: SidecarContext, meta: _JobMeta, assist_id: str, *, hint: bool) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 387) — Show a prepared workbench row; a hint's key overlap goes to the reveal ledger in the same transaction (a failed reveal shows nothing).
+- `_check_payload(ctx: SidecarContext, meta: _JobMeta, result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 416)
+- `_payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 431)
+- `_rw2c_fields_now(vault: Any, kind: str, result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 530) — RW2c fix round 2 (3): a cached job result carries RW2c's fields only while their switches are on NOW (a reload may have turned them off since the job finished): a hint's example job, a bridge's draw and book, an example's draw.
+- `_record(ctx: SidecarContext, session_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 549)
+- `_start_bridge(ctx: SidecarContext, meta: _JobMeta, hint_assist_id: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 603) — "Compare with the book" (§5.2 bridging): in the background after a hint is shown in the Reader, never delaying it.
+- `_show_bridge(repository: Any, assist_id: str, *, kind: str=BRIDGE, book_session_id: str | None=None) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 641)
+- `_example_state(vault: Any, repository: Any, session: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_help.py), line 731)
 
 ## Who imports or calls it
 
@@ -124,6 +125,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `record_reveal_strict`, `reveal_episode_id`; calls `record_reveal_strict`, `reveal_episode_id`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `HELD_REFUSALS`, `held_item`; calls `held_item`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/stores/help_assists|learnloop.db.stores.help_assists]] — imports `assist`, `mark_bridge_shown`, `workbench_rows`; calls `assist`, `mark_bridge_shown`, `workbench_rows`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/jobs|learnloop.diagnosis.text_gaps.jobs]] — imports `enqueue_workbench_text`; calls `enqueue_workbench_text`
@@ -138,6 +140,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/workbench/compare_methods|learnloop.workbench.compare_methods]] — imports `compare_enabled`; calls `compare_enabled`
 - [[Reference/Modules/learnloop/workbench/ladder|learnloop.workbench.ladder]] — imports `module`; calls `fallback_level`, `help_enabled`, `hint_context`, `hint_views`, `last_shown_check`, `live_workbench_steps`, `passage_draw_enabled`, `queue_stuck_texts`, `served_claims`, `standalone_examples`, `unavailable_message`
 - [[Reference/Modules/learnloop/workbench/route_example|learnloop.workbench.route_example]] — imports `module`; calls `examples_enabled`, `s3_available`
+- [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `ASSESSMENT_HELD`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `SidecarContext`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `ParamsModel`, `to_camel`, `versioned`; calls `to_camel`, `versioned`
 - [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`

@@ -37,8 +37,10 @@ class TableRole(str, Enum):
 
 
 # Rebuild roles do not expand the collection contract. Keep locked hypothesis
-# sets out of the dataset's JSONL inventory and adjudication evidence.
-CAPTURE_EXCLUDED_TABLES = frozenset({"hypothesis_sets"})
+# sets out of the dataset's JSONL inventory and adjudication evidence, and a
+# lesson's sealed delayed checks (teacher TE6): their questions travel with the
+# database (a backup or the export's snapshot keeps them) but are never rendered.
+CAPTURE_EXCLUDED_TABLES = frozenset({"hypothesis_sets", "lesson_delayed_sealed"})
 
 
 # Keep this list alphabetical so schema diffs and review are mechanical.  An
@@ -448,6 +450,14 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # them, so neither is DERIVED and neither has a replayer.
     ("lesson_episodes", TableRole.RECEIPT),
     ("lesson_activity_intervals", TableRole.RECEIPT),
+    # Teacher v2 TE6 (migration 279; spec_teacher_v2 §7.2): each delayed check's commitment (the vault-or-generated
+    # draw as the node lands) and what became of it, one append-only row per event. The receipt, the brief and
+    # the delivery reader read it; replay never does, so it has no replayer.
+    ("lesson_delayed_checks", TableRole.RECEIPT),
+    # Teacher v2 TE6 (migration 279): a generated delayed check's content, sealed from its writing until its serve
+    # makes it an ordinary item. Written once by the author; no rebuild can recreate a model's question, so it is an
+    # input, never derived (a rebuild that cleared it would lose every check not served yet).
+    ("lesson_delayed_sealed", TableRole.RAW_LEDGER),
     # Deliverable curriculum C2 (migration 229): snapshots of the learner's
     # notes taken only when linked, and the link decisions (the model's
     # proposals, the learner's links and hides). Learner-voice records, never

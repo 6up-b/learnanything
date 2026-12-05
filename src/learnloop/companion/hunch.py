@@ -5,8 +5,9 @@
 - ``record_exchange_context``: writes ``companion_exchange_context`` atomically including
   WB3's ``learner_hunch``, ``pinned_span_ids_json``, ``recent_symbol_lookups_json``, and
   ``motivation_excerpt`` columns (respecting the table's append-only triggers).
-- ``get_motivation_anchor``: strictly returns ``None`` when ``answered=False`` OR when the
-  practice item is neither user-authored nor goal/Quest-linked.
+- ``get_motivation_anchor``: strictly returns ``None`` until the vault holds the learner's answer to
+  this serving (``answered_this_serving``) OR when the practice item is neither user-authored nor
+  goal/Quest-linked.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.db.attempt_order import LEGACY_ORDER, AttemptOrder, attempt_order_for
 
 MAX_HUNCH_CHARS = 600
 MAX_PINNED_SPANS = 20
@@ -143,11 +145,99 @@ def _item_eligibility_from_vault(vault: Any | None, practice_item_id: str) -> tu
     return user_authored, goal_linked, resolved_goal
 
 
+#: Every serving of an item, by the identity its answer consumes: (table, identity column, time column, the attempt
+#: column naming the identity it answered, extra condition). A serving at or after the answer that is not the
+#: answer's own is a serving the answer does not answer; a tie in the second counts as one (it never shows early).
+_SERVINGS: tuple[tuple[str, str, str, str, str], ...] = (
+    ("plan_presentations", "id", "served_at", "plan_presentation_id", ""),
+    ("scheduler_slate_candidates", "id", "created_at", "scheduler_candidate_id", " AND was_returned = 1"),
+    ("probe_presentations", "id", "COALESCE(served_at, created_at)", "probe_presentation_id", ""),
+)
+
+
+def answered_this_serving(connection: sqlite3.Connection, practice_item_id: str, attempt_id: str | None, *,
+                          order: AttemptOrder = LEGACY_ORDER) -> bool:
+    """Whether the vault holds ``attempt_id`` as the learner's answer to the current serving of the item. The
+    client's word is not enough: the anchor quotes where the question came from, so before an answer it is a hint.
+
+    The answer: an attempt on this item (a skip is no answer), the item's newest in the ledger's ``order`` (the
+    vault's, ``db.attempt_order.attempt_order_for``: occurrence time, then the application sequence or the id, never
+    the database's row numbering, which an import or a copy need not keep). The serving it
+    answers is bound by identity: no plan presentation, queue offer, probe presentation or inline administration of
+    the item at or after the answer other than the one the attempt consumed; no protected administration of the item
+    unanswered now (an open inline check, a probe presentation still selected or served); and no direct open in
+    progress (an open session's checkpoint drafting this item under another retry key than the answer's)."""
+
+    if not attempt_id or not _table_exists(connection, "practice_attempts"):
+        return False
+    row = connection.execute(
+        "SELECT id, created_at, plan_presentation_id, scheduler_candidate_id, probe_presentation_id, submission_id "
+        "FROM practice_attempts WHERE id = ? AND practice_item_id = ? AND COALESCE(attempt_type, '') <> 'skip'",
+        (str(attempt_id), practice_item_id),
+    ).fetchone()
+    if row is None:
+        return False
+    answered_at, own_submission = str(row[1]), row[5]
+    own = {"plan_presentation_id": row[2], "scheduler_candidate_id": row[3], "probe_presentation_id": row[4]}
+    if _newer_attempt(connection, practice_item_id, (answered_at, str(row[0])), order):
+        return False
+    for table, identity, at, attempt_column, extra in _SERVINGS:
+        if _table_exists(connection, table) and connection.execute(
+            f"SELECT 1 FROM {table} WHERE practice_item_id = ? AND {at} >= ? AND {identity} IS NOT ?{extra} LIMIT 1",
+            (practice_item_id, answered_at, own[attempt_column]),
+        ).fetchone() is not None:
+            return False
+    if _table_exists(connection, "probe_presentations") and connection.execute(
+        "SELECT 1 FROM probe_presentations WHERE practice_item_id = ? AND status IN ('selected', 'served') LIMIT 1",
+        (practice_item_id,),
+    ).fetchone() is not None:
+        return False
+    if _table_exists(connection, "check_administrations") and connection.execute(
+        "SELECT 1 FROM check_administrations WHERE practice_item_id = ? "
+        "AND (state = 'open' OR (opened_at >= ? AND attempt_id IS NOT ?)) LIMIT 1",
+        (practice_item_id, answered_at, str(attempt_id)),
+    ).fetchone() is not None:
+        return False
+    return not _drafting_elsewhere(connection, practice_item_id, own_submission)
+
+
+def _newer_attempt(connection: sqlite3.Connection, practice_item_id: str, position: tuple[str, str],
+                   order: AttemptOrder) -> bool:
+    # Any attempt on the item after the answer in the ledger's order (a skip too: the serving moved on past it).
+    before, parameters = order.before_sql(position)
+    return connection.execute(
+        f"SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND id <> ? AND NOT {before} LIMIT 1",
+        (practice_item_id, position[1], *parameters),
+    ).fetchone() is not None
+
+
+def _drafting_elsewhere(connection: sqlite3.Connection, practice_item_id: str, own_submission: Any) -> bool:
+    # A direct open records no presentation; its draft does: a checkpoint on this item under another retry key is
+    # a serving of it still unanswered. Only an open session's: starting afresh ends the old session and leaves its
+    # checkpoint behind, and a draft nobody can return to serves nothing.
+    if not _table_exists(connection, "session_checkpoints"):
+        return False
+    for (focus_json,) in connection.execute(
+        "SELECT checkpoint.focus_block_state_json FROM session_checkpoints AS checkpoint "
+        "LEFT JOIN sessions AS session ON session.id = checkpoint.session_id "
+        "WHERE checkpoint.current_practice_item_id = ? AND session.ended_at IS NULL", (practice_item_id,),
+    ):
+        try:
+            focus = json.loads(focus_json or "{}")
+        except (TypeError, ValueError):
+            focus = {}
+        practice = focus.get("practice") if isinstance(focus, dict) else None
+        key = (practice.get("submissionId") or practice.get("submission_id")) if isinstance(practice, dict) else None
+        if key is None or key != own_submission:
+            return True
+    return False
+
+
 def get_motivation_anchor(
     connection: sqlite3.Connection,
     practice_item_id: str,
     *,
-    answered: bool = True,
+    attempt_id: str | None,
     vault: Any | None = None,
     is_user_authored: bool | None = None,
     is_goal_linked: bool | None = None,
@@ -155,15 +245,17 @@ def get_motivation_anchor(
     """Return the optional post-answer autobiographical Motivation Anchor for an item.
 
     **Strict invariants (DA8):**
-    1. Pre-answer (``answered=False``): ALWAYS returns ``None`` to preserve cold blindness.
+    1. Pre-answer: ALWAYS returns ``None`` to preserve cold blindness. "Answered" is the vault's state
+       (:func:`answered_this_serving` on ``attempt_id``), never a caller's flag.
     2. Scope: ONLY returned for **user-authored** or **goal/Quest-linked** items; returns
        ``None`` for generic system-generated items with no learner authorship or goal link.
     """
 
-    if not answered:
-        return None
     item_id = str(practice_item_id or "").strip()
     if not item_id:
+        return None
+    order = attempt_order_for(vault.config) if getattr(vault, "config", None) is not None else LEGACY_ORDER
+    if not answered_this_serving(connection, item_id, attempt_id, order=order):
         return None
 
     vault_user_authored, vault_goal_linked, vault_goal_id = _item_eligibility_from_vault(vault, item_id)

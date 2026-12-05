@@ -193,6 +193,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_only_administered_diagnostic_candidates_means_no_held_out_surface`
   - `test_rate_is_correct_over_a_mix_of_held_and_failed_certificates`
   - `test_selection_never_picks_an_administered_diagnostic_surface`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_characterization_certification_ledger.py](../../../../../../tests/test_characterization_certification_ledger.py) — direct import
 - [tests/test_cli_json.py](../../../../../../tests/test_cli_json.py) — direct import
   - `test_proposals_json_contract`
@@ -472,6 +473,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_surfaced_belief_corrections.py](../../../../../../tests/test_surfaced_belief_corrections.py) — direct import
 - [tests/test_teacher_te2_probes.py](../../../../../../tests/test_teacher_te2_probes.py) — direct import
   - `test_a_probe_is_generated_once_served_cold_and_never_again`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
+- [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
+  - `test_a_rebuild_neither_publishes_a_sealed_check_early_nor_loses_a_served_one`
 - [tests/test_today_headline.py](../../../../../../tests/test_today_headline.py) — direct import
   - `test_a_blueprint_lo_with_an_integration_gap_is_learning`
 - [tests/test_unresolved_cause_gate.py](../../../../../../tests/test_unresolved_cause_gate.py) — direct import
@@ -483,6 +488,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_voi_stopping.py](../../../../../../tests/test_voi_stopping.py) — direct import
   - `test_a_served_probe_records_its_probability_over_the_composed_queue`
 - [tests/test_voi_v2.py](../../../../../../tests/test_voi_v2.py) — direct import
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
+  - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 - [tests/test_writer_fence.py](../../../../../../tests/test_writer_fence.py) — direct import
 - [tests/voi_restore_scenarios.py](../../../../../../tests/voi_restore_scenarios.py) — direct import
 - [tests/voi_stopping_helpers.py](../../../../../../tests/voi_stopping_helpers.py) — direct import

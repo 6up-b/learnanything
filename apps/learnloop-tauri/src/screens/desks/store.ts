@@ -30,6 +30,14 @@ export type DeskNotice =
   | { kind: "offline"; message: string }
   | { kind: "load-failed"; message: string };
 
+/** One table cell's unresolved edit: the learner's words, the cell's words the edit began from, and another window's
+ *  words after a refused save. */
+export interface CellDraft {
+  draft: string;
+  base: string;
+  theirs?: string;
+}
+
 /** Ops are sent shortly after the last change, so a burst of moves goes out together. */
 export const FLUSH_IDLE_MS = 250;
 
@@ -79,6 +87,38 @@ export class DeskStore {
     private readonly timers: Timers,
   ) {
     this.outbox = new DeskOutbox(clientId, transport, new MemoryOutboxStore());
+    this.outbox.onReply = (batch, reply) => {
+      batch.pad?.ops.forEach((op, index) => {
+        if (op.op === "set_table_cell" && op.versionId && reply.results[index]) this.cellReceipts.set(op.versionId, reply.results[index]);
+      });
+    };
+  }
+
+  /** Each table cell write's own answer from the server, by the write's version id, until its editor takes it. A
+   *  flush that reports "saved" says nothing about one write: a refused one is dropped from the outbox, and a failed
+   *  read after it leaves the refused words on the client's copy. */
+  private cellReceipts = new Map<string, WriteOpResultDto>();
+
+  /** The server's answer to the table cell write `versionId` (taken: asked once), or undefined if none came yet. */
+  takeCellReceipt(versionId: string): WriteOpResultDto | undefined {
+    const receipt = this.cellReceipts.get(versionId);
+    this.cellReceipts.delete(versionId);
+    return receipt;
+  }
+
+  /** A table's unresolved cell edits (words not yet stored, the base each names, another window's words), by pad and
+   *  block, then cell: the editor is unmounted when its pad window closes or the desks are left, and these words
+   *  exist nowhere else. Session memory: the outbox holds only what was sent. */
+  private cellDrafts = new Map<string, Record<string, CellDraft>>();
+
+  heldCellDrafts(padId: string, blockId: string): Record<string, CellDraft> {
+    return this.cellDrafts.get(`${padId}\u0000${blockId}`) ?? {};
+  }
+
+  holdCellDrafts(padId: string, blockId: string, drafts: Record<string, CellDraft>): void {
+    const key = `${padId}\u0000${blockId}`;
+    if (Object.keys(drafts).length) this.cellDrafts.set(key, drafts);
+    else this.cellDrafts.delete(key);
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -280,6 +320,11 @@ export class DeskStore {
     const run = this.flushChain.then(() => this.flushOnce());
     this.flushChain = run.then(() => undefined, () => undefined);
     return run;
+  }
+
+  /** Whether any desk or pad write is still waiting for the server (a pad made here may not exist there yet). */
+  hasUnsent(): boolean {
+    return this.outbox.pending > 0;
   }
 
   /** Every desk (and pad) write queued so far, acknowledged by the server: sent now, not at the idle flush.

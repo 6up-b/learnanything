@@ -159,7 +159,7 @@ Indexes and uniqueness:
 - `tests/learner_data_relax_2_helpers.py`
 - `tests/mcp_world.py`
 - `tests/source_service_fakes.py`
-- `tests/test_capture_copies.py`
+- `tests/test_assessment_hold_census.py`
 - `tests/test_causal_repair_sidecar_rpcs.py`
 - `tests/test_cli_commands.py`
 - `tests/test_diagnosis_input_provenance.py`

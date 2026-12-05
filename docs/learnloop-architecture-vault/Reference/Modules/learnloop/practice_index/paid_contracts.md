@@ -113,12 +113,12 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_practice_index_dossiers.py](../../../../../../tests/test_practice_index_dossiers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
 - [tests/test_practice_index_find.py](../../../../../../tests/test_practice_index_find.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
 - [tests/test_practice_index_paid.py](../../../../../../tests/test_practice_index_paid.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../../tests/test_teacher_te6_delayed_check_walk.py) — imports consumer [[Reference/Modules/learnloop/practice_index/dossiers|learnloop.practice_index.dossiers]]
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
 - [tests/test_mcp_c1a_review.py](../../../../../../tests/test_mcp_c1a_review.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
 - [tests/test_source_retrieval_guards.py](../../../../../../tests/test_source_retrieval_guards.py) — imports consumer [[Reference/Modules/learnloop/practice_index/listwise|learnloop.practice_index.listwise]]
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
 - [tests/path_contract_helpers.py](../../../../../../tests/path_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
-- [tests/test_ad1_codex_rereview_fixes.py](../../../../../../tests/test_ad1_codex_rereview_fixes.py) — imports consumer [[Reference/Modules/learnloop/practice_index/paid|learnloop.practice_index.paid]]
 
 ## Modification guidance
 

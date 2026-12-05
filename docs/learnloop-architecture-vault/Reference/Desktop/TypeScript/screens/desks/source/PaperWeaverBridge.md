@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/source/PaperWeaverBridge.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/PaperWeaverBridge.tsx) |
-| Source lines | 123 |
+| Source lines | 124 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/source/_area|TypeScript/screens/desks/source]] |
 | Refactor status | `ACTIVE` |
@@ -54,13 +54,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface BridgeConceptRef` — interface, line 8
-- `export interface PaperWeaverBridgeData` — interface, line 18
-- `export function PaperWeaverBridge(` — function, line 25
+- `export interface BridgeConceptRef` — interface, line 9
+- `export interface PaperWeaverBridgeData` — interface, line 19
+- `export function PaperWeaverBridge(` — function, line 26
 
 ## Internal implementation anchors
 
-- `const isVeiled = Boolean(concept.veiled || bridge.veiled)` — const, line 78
+- `const isVeiled = Boolean(concept.veiled || bridge.veiled)` — const, line 79
 
 ## Who imports or calls it
 
@@ -76,6 +76,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/render/MarkdownMath|src/render/MarkdownMath.tsx]] — import-or-re-export; imports `MarkdownMath`
+- [[Reference/Desktop/TypeScript/screens/desks/fitMath|src/screens/desks/fitMath.tsx]] — import-or-re-export; imports `FitMath`
 
 ### Assets, platform, and third-party dependencies
 
@@ -91,6 +92,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/desks/source/flowCardsFitMath.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/flowCardsFitMath.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/source/FormulaDagCard.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/FormulaDagCard.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_ingest_m3.py](../../../../../../../../tests/test_sidecar_ingest_m3.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_source_ingestion.py](../../../../../../../../tests/test_source_ingestion.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

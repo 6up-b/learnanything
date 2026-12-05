@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { COLOR, FONT_MONO } from "../../../components/term";
 import { MarkdownMath } from "../../../render/MarkdownMath";
+import { FitMath } from "../fitMath";
 
 export interface BridgeConceptRef {
   loId: string;
@@ -115,7 +116,7 @@ export function PaperWeaverBridge({
             fontStyle: bridge.veiled ? "italic" : "normal",
           }}
         >
-          <MarkdownMath value={bridge.bridgeMd} />
+          <FitMath><MarkdownMath value={bridge.bridgeMd} /></FitMath>
         </div>
       ) : null}
     </div>

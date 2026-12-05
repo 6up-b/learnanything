@@ -16,6 +16,9 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/241_followup_generate_serve.sql"
+  - "src/learnloop/adaptive_difficulty/column_classes.py"
+  - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/db/stores/assessment_hold.py"
   - "src/learnloop/db/stores/followup_serve.py"
   - "src/learnloop/followup_serve/identity.py"
 tags:
@@ -41,7 +44,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/241_followup_generate_serve.sql`.
-- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`.
+- **Schema touched by:** `241_followup_generate_serve.sql`, `248_teacher_te2_sources.sql`, `279_teacher_te6_delayed_generated.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -84,6 +87,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/stores/assessment_hold.py`
 - `src/learnloop/db/stores/followup_serve.py`
 - `src/learnloop/followup_serve/identity.py`
 
@@ -105,6 +109,11 @@ None found by exact static reference scan.
 - `tests/test_goal_series.py`
 - `tests/test_teacher_te2_probes.py`
 - `tests/test_teacher_te2_review_fixes.py`
+- `tests/test_teacher_te6_content_access.py`
+- `tests/test_teacher_te6_delayed_check_walk.py`
+- `tests/test_teacher_te6_delayed_doors.py`
+- `tests/test_teacher_te6_delayed_evidence.py`
+- `tests/test_teacher_te6_publication.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

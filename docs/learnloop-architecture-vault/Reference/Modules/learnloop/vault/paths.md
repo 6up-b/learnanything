@@ -141,6 +141,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/curriculum/graph_edit_proposals|learnloop.curriculum.graph_edit_proposals]] — imports `VaultPaths`; statically calls `VaultPaths`
 - [[Reference/Modules/learnloop/curriculum/integration_backfill|learnloop.curriculum.integration_backfill]] — imports `VaultPaths`; statically calls `VaultPaths`
 - [[Reference/Modules/learnloop/diagnosis/grading_hardcases|learnloop.diagnosis.grading_hardcases]] — imports `VaultPaths`; statically calls `VaultPaths`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/planted|learnloop.diagnosis.offline_review.planted]] — imports `VaultPaths`; statically calls `VaultPaths`
 - [[Reference/Modules/learnloop/diagnosis/recurrence/benchmarks|learnloop.diagnosis.recurrence.benchmarks]] — imports `VaultPaths`; statically calls `VaultPaths`
 - [[Reference/Modules/learnloop/diagnosis/split/embeddings|learnloop.diagnosis.split.embeddings]] — imports `VaultPaths`; statically calls `VaultPaths`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/actions|learnloop.diagnosis.text_gaps.actions]] — imports `VaultPaths`; statically calls `VaultPaths`
@@ -216,7 +217,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]], [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]], [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]], [[Reference/Modules/learnloop/cli/curriculum|learnloop.cli.curriculum]] and 95 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]], [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]], [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]], [[Reference/Modules/learnloop/cli/curriculum|learnloop.cli.curriculum]] and 96 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -259,6 +260,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad23_t1_routes.py](../../../../../../tests/test_ad23_t1_routes.py) — direct import
   - `test_inside_an_ad_operation_no_route_asks_and_no_grant_serves`
 - [tests/test_ai_compare.py](../../../../../../tests/test_ai_compare.py) — direct import
+  - `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent`
   - `test_a_draft_the_tutor_would_reject_is_invalid`
   - `test_a_dry_run_may_make_the_copy_and_copy_from_needs_a_new_directory`
   - `test_a_json_repair_carries_the_budget_of_the_request_it_repairs`

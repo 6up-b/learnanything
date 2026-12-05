@@ -50,23 +50,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py) |
-| Source lines | 36 |
+| Source lines | 63 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 14)
-- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 23)
+- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 16)
+- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 45)
 
 ### Module constants
 
-- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 20)
+- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 22)
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_held_door(name: str, handler: Handler, *, items: bool, attempts: bool) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 25) — ``handler`` behind the held-item door (``assessment_doors``): a method that takes an item id is refused an item an assessment holds (an exam item, a lesson's delayed check until it is answered) unless it administers it, and one that takes an attempt id is refused an attempt on s…
 
 ## Who imports or calls it
 
@@ -165,11 +165,12 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `ATTEMPT_ID_FIELDS`, `ITEM_ID_FIELDS`, `refuse_held_attempt`, `refuse_held_item`; calls `refuse_held_attempt`, `refuse_held_item`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `EmptyParams`, `ParamsModel`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `typing`
+- Standard library: `__future__`, `collections`, `dataclasses`, `functools`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -204,6 +205,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mobile_v2_plan_helpers.py](../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v3_probes_helpers.py](../../../../../tests/mobile_v3_probes_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../tests/mobile_v4_reader_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/owner_capture_1025_helpers.py](../../../../../tests/owner_capture_1025_helpers.py) — direct import
 - [tests/plan_determinism_helpers.py](../../../../../tests/plan_determinism_helpers.py) — direct import
 - [tests/plan_first_transport_offer_grants_helpers.py](../../../../../tests/plan_first_transport_offer_grants_helpers.py) — direct import
@@ -236,12 +238,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_approach_maps.py](../../../../../tests/test_approach_maps.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_a_figure_authors_one_word_unsupported_kind_never_leaves_through_why`
+- [tests/test_assessment_hold_census.py](../../../../../tests/test_assessment_hold_census.py) — direct import
+  - `test_every_method_that_takes_an_attempt_refuses_one_on_a_held_item_unless_it_shows_only_the_submission`
+  - `test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administers_it`
 - [tests/test_causal_repair_sidecar_rpcs.py](../../../../../tests/test_causal_repair_sidecar_rpcs.py) — direct import
   - `test_causal_repair_methods_are_registered_and_accept_the_client_payloads`
 - [tests/test_chatgpt_plan_sidecar.py](../../../../../tests/test_chatgpt_plan_sidecar.py) — direct import
   - `test_rpcs_are_registered`
 - [tests/test_compare_sources_keep.py](../../../../../tests/test_compare_sources_keep.py) — direct import
   - `test_every_registered_handler_reading_source_objects_is_pinned`
+- [tests/test_compare_table_quotes_and_provenance.py](../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
 - [tests/test_daily_loop_lo_lifecycle_serving.py](../../../../../tests/test_daily_loop_lo_lifecycle_serving.py) — direct import
 - [tests/test_daily_loop_reader_retire.py](../../../../../tests/test_daily_loop_reader_retire.py) — direct import
   - `test_sidecar_retire_takes_the_card_out_of_today`
@@ -291,6 +297,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_request_is_a_job_and_the_read_that_returns_it_shows_it`
   - `test_with_no_draft_in_the_request_the_session_checkpoints_draft_is_read`
 - [tests/test_host_queue_revision.py](../../../../../tests/test_host_queue_revision.py) — direct import
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+  - `test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve`
 - [tests/test_instruct_handoff_ih1.py](../../../../../tests/test_instruct_handoff_ih1.py) — direct import
   - `test_the_sidecar_method_never_fails_the_page_and_is_not_phone_allowed`
 - [tests/test_instrument_servability_journeys.py](../../../../../tests/test_instrument_servability_journeys.py) — direct import
@@ -333,6 +341,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_v3_carried.py](../../../../../tests/test_mobile_v3_carried.py) — direct import
   - `test_an_items_own_hint_revealed_on_the_phone_records_the_phones_surface_and_the_desktops_stays_practice`
 - [tests/test_mobile_v4_plan.py](../../../../../tests/test_mobile_v4_plan.py) — direct import
+- [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
+- [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
 - [tests/test_notebook_rpcs.py](../../../../../tests/test_notebook_rpcs.py) — direct import
   - `test_an_owner_is_a_pad_or_a_lesson`
   - `test_params_refuse_an_extra_field`
@@ -436,6 +446,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_voi_stopping.py](../../../../../tests/test_voi_stopping.py) — direct import
   - `test_the_continue_decision_rides_on_the_committed_presentation_and_the_offer`
   - `test_with_the_switches_off_the_offer_logs_no_value_decisions`
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_adherence_and_practice.py](../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_adherence_sidecar_rpcs_registered_and_callable`
 - [tests/test_wb3_pads_craft.py](../../../../../tests/test_wb3_pads_craft.py) — direct import

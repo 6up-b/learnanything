@@ -16,10 +16,10 @@ export interface ReturnBridgeInfo {
 }
 
 export const FRICTION_CHIPS: { code: AttemptReactionCode; label: string }[] = [
-  { code: "parroting", label: "parroting" },
-  { code: "fuzzy_why", label: "fuzzy why" },
-  { code: "wall_of_text", label: "wall of text" },
-  { code: "already_solid", label: "already solid" }
+  { code: "parroting", label: "I repeated it" },
+  { code: "fuzzy_why", label: "not sure why" },
+  { code: "wall_of_text", label: "too much text" },
+  { code: "already_solid", label: "knew it already" }
 ];
 
 export interface FrictionReactionChipsProps {

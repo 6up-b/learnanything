@@ -124,6 +124,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/reader_rd0_migration_helpers.py`
+- `tests/test_compare_table_quotes_and_provenance.py`
 - `tests/test_reader_rd0_guards_migration.py`
 - `tests/test_reader_rd0_migration.py`
 - `tests/test_reader_rd0_protocol.py`

@@ -71,6 +71,7 @@ from learnloop.ids import new_ulid
 from learnloop.teacher import carried as CQ
 from learnloop.teacher import checks as CK
 from learnloop.teacher import compaction as C
+from learnloop.teacher import delayed_generated as DG
 from learnloop.teacher import episodes as E
 from learnloop.teacher import exposure as X
 from learnloop.teacher import guards as G
@@ -1484,11 +1485,15 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                     clock=clock)
         reference = None
         if retained is not None:
+            # The node closed before this answer: its reference reads the draw committed when it closed (none for a
+            # node closed below TE6's tag), never a draw taken now under a tag its forecast was not made at.
+            committed = DG.check_of(repository, state.lesson_id, node_id)
             reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
                                           exclude=_lesson_shown(vault, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
-                                          prior_nodes=_landed_before(state, node_id))
+                                          prior_nodes=_landed_before(state, node_id),
+                                          draw=(committed.draw or None) if committed is not None else None)
         mass = CK.check_mass(vault, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
                              item=item, as_of=as_of, p_teacher_retained=(retained or {}).get("p"), family=family,
                              reference=reference)
@@ -2670,6 +2675,12 @@ def _forecast(vault: Any, repository: Any, state: LessonState, request: ActionRe
         data["written"] = bool(written)
         _append(repository, state, actor="code", action="forecast", refs=_effect_refs(turn_entry, effect),
                 payload=data, clock=clock)
+        draw = (inputs.get("reference") or {}).get("draw") if kind == "lesson_step_retained" else None
+        if draw and lo:
+            # TE6 (spec_teacher_v2 §7.2 step 1): the node's retention commitment is made as it lands, with the draw
+            # its forecast just read; a generated question starts being written now.
+            DG.commit_at_landing(vault, repository, lesson_id=state.lesson_id, node_id=node, learning_object_id=lo,
+                                 draw=draw, clock=clock)
     state.forecasts[key] = data
     if kind == "lesson_step_retained":
         state.landed.append(str(request.node))
@@ -2722,7 +2733,14 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
                 goal_learning_object_ids=(state.brief.get("goal") or {}).get("learning_object_ids") or [],
                 lesson_items_by_lo=lesson_items_by_lo, shown_items=[*state.minted.values(), *shown],
                 taught_learning_objects=[node["lo_id"] for node in landed if node.get("lo_id")],
-                forecast_items=forecast_items, clock=clock)
+                forecast_items=forecast_items, draw_for=_draw_for(loaded, repository, state), clock=clock)
+            if DG.on(loaded):
+                # TE6: each retention check's commitment and events; a generated question admitted already is
+                # screened against everything the lesson displayed, the recap included.
+                screen = _delayed_screen(state, recap, shown)
+                exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
+                warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=state.lesson_id,
+                                                    entries=delayed_checks, exposure=exposure, clock=clock)]
         if T2.lesson_te2(state):
             # TE2: an unanswered probe is retired unused with its lesson (its job skipped, its item never served);
             # a gap's and an added topic's episodes close with their outcome.
@@ -2744,6 +2762,58 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     state.lesson["closed_at"], state.lesson["close_reason"] = now, reason
     outcome.shown.append({"kind": "close", "reason": reason, "recap": recap,
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
+
+
+def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data: Mapping[str, Any], *,
+                          clock: Clock | None = None) -> list[dict[str, Any]]:
+    """The close's delayed checks as the lesson view lists them. From TE6 each is read now from the one current
+    lifecycle reader (a question written after the close appears, one still being written or missing says so, an
+    exposure shows at once), never its question; below the tag, the committed checks as the close recorded them."""
+
+    def title(lo: Any) -> str | None:
+        learning_object = vault.learning_objects.get(str(lo or ""))
+        return learning_object.title if learning_object is not None else None
+
+    entries = data.get("delayed_checks") or []
+    if not DG.on(vault):
+        return [{"learning_object_id": c.get("learning_object_id"), "title": title(c.get("learning_object_id")),
+                 "purpose": c.get("purpose"), "due": c.get("due")} for c in entries if c.get("commitment_id")]
+    from learnloop.clock import utc_now_iso
+    from learnloop.scheduling import lesson_delayed as LD
+
+    return [{"learning_object_id": c["learning_object_id"], "title": title(c["learning_object_id"]),
+             "purpose": c["purpose"], "due": c["due"], "state": c["state"], "reason": c["reason"]}
+            for c in LD.lifecycle(repository, state.lesson_id, entries, now=utc_now_iso(clock))]
+
+
+def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
+    """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
+    passages and recap, its own check items and the vault items it showed."""
+
+    return {"texts": [*_taught(state), *([recap] if recap else [])], "minted": sorted(state.minted.values()),
+            "shown": list(shown_items)}
+
+
+def _draw_for(vault: Any, repository: Any, state: LessonState) -> Any:
+    """TE6: each landed node's vault-or-generated draw for the close: the one its landing committed, else (a node
+    landed at the close, by a right check) the draw on the close's vault pick. None below the tag.
+
+    A node whose landing forecast was written with no commitment landed below the tag (the vault was upgraded while
+    the lesson was open): its allocation is its predecessor's, the one its forecast read, so it draws nothing (None)."""
+
+    if not DG.on(vault):
+        return None
+    committed = {key[1]: check.draw for key, check in DG.checks(repository, state.lesson_id).items() if check.draw}
+    landed_before = {str(data.get("node")) for data in state.forecasts.values()
+                     if data.get("kind") == "lesson_step_retained"} - set(committed)
+
+    def draw_for(node_id: str, item: Any | None) -> dict[str, Any] | None:
+        if node_id in landed_before:
+            return None
+        return dict(committed.get(node_id) or DG.source_draw(state.lesson_id, node_id,
+                                                             vault_item_id=item.id if item is not None else None))
+
+    return draw_for
 
 
 def _close_te2(vault: Any, repository: Any, state: LessonState, *, closed_at: str, clock: Clock | None) -> None:
@@ -2827,6 +2897,12 @@ def _lesson_shown(vault: Any, state: LessonState) -> list[str]:
     from learnloop.teacher import delayed as D
 
     return [*state.minted.values(), *D.shown_vault_items(vault, displayed_texts(state))]
+
+
+def taught_texts(state: LessonState) -> list[str]:
+    """What the lesson showed, its words and the passages they cited (TE6's screen reads a closed lesson's)."""
+
+    return _taught(state)
 
 
 def _taught(state: LessonState) -> list[str]:
@@ -2940,6 +3016,11 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
         # TE2-log: the episode ids by kind, the minutes and the placement forecasts (absent off: TE1's receipt).
         **episode_fields,
         **te2_fields,
+        # TE6: what this lesson displayed, for every generated check (absent when it has none): a question still being
+        # written is screened against it when it lands, and a job retried across the close reads the same inputs the
+        # close's screen read, never an empty lesson. The job reads it here instead of the lesson's journal.
+        **({"delayed_screen": _delayed_screen(state, recap, shown_items)}
+           if any(entry.get("source") == DG.GENERATED for entry in delayed_checks) else {}),
     }
 
 
@@ -3170,12 +3251,7 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
             feed.append(_figure_entry(vault, repository, data))
         elif action == "close":
             feed.append({"kind": "close", "reason": data.get("reason"), "recap": data.get("recap"),
-                         "delayed_checks": [{"learning_object_id": c.get("learning_object_id"),
-                                             "title": (vault.learning_objects.get(c.get("learning_object_id") or "")
-                                                       .title if vault.learning_objects.get(
-                                                           c.get("learning_object_id") or "") else None),
-                                             "purpose": c.get("purpose"), "due": c.get("due")}
-                                            for c in data.get("delayed_checks") or [] if c.get("commitment_id")]})
+                         "delayed_checks": _close_delayed_checks(vault, repository, state, data, clock=clock)})
     screen = _DisplayScreen(vault, repository, state)
     feed = [screen.entry(entry) for entry in feed]
     for entry in feed:

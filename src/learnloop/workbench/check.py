@@ -694,6 +694,12 @@ def run_check(
     """Check the steps; the row is written prepared (``shown = 0``) and shown
     when the workbench receives it. Never raises for a model failure."""
 
+    from learnloop.content.sources.exam_material import HELD_REFUSALS, held_item
+
+    hold = held_item(repository, getattr(item, "id", None))
+    if hold is not None:
+        # The check's prompt carries the key and the rubric: an item an assessment holds is never checked.
+        return CheckResult("unavailable", reason="assessment_held", message=HELD_REFUSALS[hold])
     section = vault.config.workbench
     live = [step for step in steps if step.body_md.strip()]
     if not [step for step in live if step.kind == "step"]:

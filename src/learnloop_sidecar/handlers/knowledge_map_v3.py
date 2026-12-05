@@ -19,6 +19,7 @@ from learnloop.curriculum.knowledge_map_transparency import (
     dependency_cone,
     progress_summary,
 )
+from learnloop_sidecar.certification_crossings import certified_since
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.registry import method
@@ -68,7 +69,8 @@ def knowledge_map_progress_summary_handler(
 
     vault, repository = ctx.require_vault()
     with repository.connection() as connection:
-        result = progress_summary(connection, days=params.days, vault=vault, limit=params.limit)
+        result = progress_summary(connection, days=params.days, vault=vault, limit=params.limit,
+                                  certified_since=certified_since(vault, repository))
     return versioned(result)
 
 
@@ -80,7 +82,8 @@ def knowledge_map_delta_snapshot_handler(
 
     vault, repository = ctx.require_vault()
     with repository.connection() as connection:
-        result = delta_snapshot(connection, window_days=params.window_days, vault=vault)
+        result = delta_snapshot(connection, window_days=params.window_days, vault=vault,
+                                certified_since=certified_since(vault, repository))
     return versioned(result)
 
 
@@ -92,7 +95,8 @@ def knowledge_map_capability_receipts_handler(
 
     vault, repository = ctx.require_vault()
     with repository.connection() as connection:
-        result = capability_receipts(connection, params.resolved_id, vault=vault)
+        result = capability_receipts(connection, params.resolved_id, vault=vault,
+                                     certified_since=certified_since(vault, repository))
     return versioned(result)
 
 

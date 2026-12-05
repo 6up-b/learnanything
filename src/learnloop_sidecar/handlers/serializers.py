@@ -341,6 +341,9 @@ def practice_item_detail(
     learning_object = vault.learning_object_for_item(item)
     if learning_object is None:
         raise SidecarError("not_found", f"{practice_item_id} references a missing Learning Object.")
+    from learnloop.content.sources.exam_material import held_item
+
+    hold = held_item(repository, item.id)
     scheduler = explain_practice_item(vault, repository, practice_item_id)
     rubric = _rubric_for_item(vault, item)
     max_points = rubric.max_points if rubric is not None else 4
@@ -417,9 +420,13 @@ def practice_item_detail(
             # anything ASKING the learner to answer must render `presentation`,
             # which carries the prompt as one of its blocks.
             "presentation": item_presentation(item),
-            "expected_answer": item.expected_answer,
+            # An item an assessment holds (an exam item, a lesson's delayed check until it is answered) carries no
+            # key, rubric or hints, as the exam's own snapshot never did: it is graded, never self-graded, and its
+            # screen offers no help (``assessment_hold`` says why).
+            "assessment_hold": {"kind": hold} if hold is not None else None,
+            "expected_answer": None if hold is not None else item.expected_answer,
             "difficulty": item.difficulty,
-            "hints": item.hints,
+            "hints": [] if hold is not None else item.hints,
             "hint_policy": {
                 "max_useful_hints": item.hint_policy.max_useful_hints,
                 "fsrs_rating_cap_by_hint": {str(k): v for k, v in item.hint_policy.fsrs_rating_cap_by_hint.items()},
@@ -427,7 +434,7 @@ def practice_item_detail(
                     str(k): v for k, v in item.hint_policy.mastery_alpha_dampening_by_hint.items()
                 },
             },
-            "rubric": rubric_dto(rubric),
+            "rubric": None if hold is not None else rubric_dto(rubric),
             "candidate_error_types": _candidate_error_types(vault, learning_object.concept),
             "tags": item.tags,
             "source_refs": [
@@ -685,6 +692,8 @@ def attempt_detail(vault: LoadedVault, repository: Repository, attempt_id: str) 
         raise SidecarError("not_found", f"Attempt {attempt_id} was not found.")
     from learnloop.diagnosis.causal_attribution import causal_episode_for_attempt
 
+    feedback = feedback_bundle(vault, repository, attempt_id)
+    held = feedback.get("assessmentHold") is not None
     return versioned(
         {
             "id": attempt["id"],
@@ -708,10 +717,11 @@ def attempt_detail(vault: LoadedVault, repository: Repository, attempt_id: str) 
             "scheduler_slate_id": attempt.get("scheduler_slate_id"),
             "scheduler_candidate_id": attempt.get("scheduler_candidate_id"),
             "created_at": attempt["created_at"],
-            "feedback": feedback_bundle(vault, repository, attempt_id),
+            "feedback": feedback,
             # Debug-only P1 audit surface. The learner-facing feedback bundle
-            # receives the narrower claim-checked projection below.
-            "causal_episode": causal_episode_for_attempt(repository, attempt_id),
+            # receives the narrower claim-checked projection below. None while
+            # the item is held: the episode quotes the diagnosis of the answer.
+            "causal_episode": None if held else causal_episode_for_attempt(repository, attempt_id),
         }
     )
 
@@ -938,8 +948,7 @@ def feedback_bundle(
     # epoch the grade now stands on (``grading_record`` above).
     graded_contract = attempt_graded_contract(repository, attempt_id)
     contract = graded_contract.contract if graded_contract is not None else None
-    return versioned(
-        {
+    bundle = {
             "attempt_id": attempt_id,
             "practice_item_id": item.id,
             "learning_object_id": attempt["learning_object_id"],
@@ -1082,7 +1091,41 @@ def feedback_bundle(
             "regrade": regrade,
             **_diagnosis_status_field(repository, attempt_id),
         }
-    )
+    from learnloop.content.sources.exam_material import held_item
+
+    hold = held_item(repository, item.id)
+    return versioned(held_attempt_projection(bundle, hold) if hold is not None else bundle)
+
+
+#: What an attempt's feedback shows while its item is still held for an assessment (an exam answer recorded by its
+#: sitting, the pool not yet released: an interrupted finish): the learner's own submission and its status. Every
+#: other field is blanked to its empty value (the screens read the same shape): the key, the criteria, the question
+#: (an exam's is shown only in its sitting), the grader's feedback and evidence, the diagnosis and its repairs, the
+#: sources. A lesson's delayed check is never held here: its membership ends with its answer.
+HELD_ATTEMPT_FIELDS = frozenset({
+    "attempt_id", "practice_item_id", "learning_object_id", "learning_object_title", "held_for_review",
+    "learner_answer_md", "learner_explanation_md", "rubric_score", "max_points", "correctness", "grader_confidence",
+    "grading_source", "fallback_reason", "manual_review_reason", "fsrs_rating", "next_due_at", "surprise",
+    "mastery_before", "mastery_after", "mastery_step", "feedback_shown_count", "feedback_first_shown_at",
+    "feedback_last_shown_at", "primed", "auto_primed", "auto_primed_reveal_total", "followup_source",
+    "followup_rating", "followup_queued", "question_hint_equivalents", "diagnosis_status",
+})
+
+
+def held_attempt_projection(bundle: Mapping[str, Any], kind: str) -> dict[str, Any]:
+    """``bundle`` with only :data:`HELD_ATTEMPT_FIELDS` kept, the rest empty, and ``assessment_hold`` saying why."""
+
+    def empty(value: Any) -> Any:
+        if isinstance(value, bool):
+            return False
+        if isinstance(value, list):
+            return []
+        return None
+
+    projected = {key: (value if key in HELD_ATTEMPT_FIELDS else empty(value)) for key, value in bundle.items()}
+    projected["answered_source"] = "unrecorded"
+    projected["assessment_hold"] = {"kind": kind}
+    return projected
 
 
 def _diagnosis_status_field(repository: Repository, attempt_id: str) -> dict[str, Any]:

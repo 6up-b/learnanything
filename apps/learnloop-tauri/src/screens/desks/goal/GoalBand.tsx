@@ -158,26 +158,26 @@ export function GoalBand({
       </div>
       <div className="gb-tools">
         {showPostureToggle ? (
-          <div className="gb-posture" role="group" aria-label="desk posture" data-gb-posture="">
+          <div className="gb-posture" role="group" aria-label="how this desk starts" data-gb-posture="">
             <button
               type="button"
               className={`gb-posture-btn${activePosture === "syllabus" ? " on" : ""}`}
               aria-pressed={activePosture === "syllabus"}
               data-posture-btn="syllabus"
-              title="Syllabus · Source-first"
+              title="Read the sources in order"
               onClick={() => onPostureChange?.("syllabus")}
             >
-              Syllabus
+              in order
             </button>
             <button
               type="button"
               className={`gb-posture-btn${activePosture === "quest" ? " on" : ""}`}
               aria-pressed={activePosture === "quest"}
               data-posture-btn="quest"
-              title="Quest · Work-first"
+              title="Start from the problems, read what they need"
               onClick={() => onPostureChange?.("quest")}
             >
-              Quest
+              problems first
             </button>
           </div>
         ) : null}

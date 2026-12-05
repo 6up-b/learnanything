@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
+from learnloop.scheduling.serving_exclusions import learner_deferred_item_ids
 
 BACKOFF_SCHEDULE_DAYS: tuple[int, ...] = (1, 3, 7)
 TRIAGE_THRESHOLD = 3
@@ -168,35 +169,57 @@ def active_deferred_item_ids(
     now: datetime | str | None = None,
     clock: Clock | None = None,
 ) -> set[str]:
-    """Return practice item IDs currently inside their guilt-free backoff window."""
+    """Return practice item IDs currently inside their guilt-free backoff window: the set serving withholds."""
 
-    if not _table_exists(connection, "item_deferrals"):
-        return set()
     now_iso = _now_dt(now, clock).strftime("%Y-%m-%dT%H:%M:%SZ") if now is not None else utc_now_iso(clock)
-    rows = connection.execute(
-        "SELECT d.practice_item_id, d.backoff_until, d.created_at "
-        "FROM item_deferrals AS d "
-        "INNER JOIN ("
-        "  SELECT practice_item_id, MAX(rowid) AS max_rowid FROM item_deferrals GROUP BY practice_item_id"
-        ") AS latest ON latest.practice_item_id = d.practice_item_id AND latest.max_rowid = d.rowid "
-        "WHERE d.backoff_until > ?",
-        (now_iso,),
-    ).fetchall()
-    deferred: set[str] = set()
-    for item_id, _backoff_until, defer_created in rows:
-        last_attempt = _last_attempt_timestamp(connection, str(item_id))
-        if last_attempt is not None and last_attempt >= str(defer_created):
-            continue
-        deferred.add(str(item_id))
-    return deferred
+    return set(learner_deferred_item_ids(connection, now_iso=now_iso))
+
+
+#: Why "Not right now" is not offered, in the learner's words. A probe and a teach-back keep their own ways out: a
+#: generated probe's skip abandons it (it is single-use), a probe presentation ends with its episode, and a teach-back
+#: conversation is left from its own screen; a deferral would hold the item behind the workflow's back instead. A
+#: check with a deadline is a measurement: held for a backoff it could lapse unanswered, and ending it on the
+#: learner's word would record a declined opportunity the learner was never shown as one, so it is answered or left.
+NOT_DEFERRABLE: dict[str, str] = {
+    "probe": "This short check is part of a diagnosis: skip it to leave it.",
+    "teach_back": "A teach-back is left from its own screen.",
+    "check": "This is a check: answer it now, or leave it and it stays due.",
+}
+
+
+def deferral_refusal(connection: sqlite3.Connection, item: Any, *, generated_probe: bool,
+                     deadline_check: str | None = None) -> str | None:
+    """Why ``item`` cannot be put off with "Not right now" (a key of :data:`NOT_DEFERRABLE`), or None.
+
+    The one predicate: the server refuses the deferral with it and every surface offers the control by it.
+    ``generated_probe``: the item is a generated probe (the follow-up workflow's own record). ``deadline_check``: the
+    measurement with a deadline the item is now (a due cold retry or certification check taken cold, a due "Check
+    once", the day's randomized check, an exam-class item), as the caller read it from the vault's state
+    (``learnloop_sidecar.deferral_view.deadline_check``), or None."""
+
+    mode = str(getattr(item, "practice_mode", "") or "")
+    if mode == "teach_back":
+        return "teach_back"
+    if generated_probe or mode == "diagnostic_microprobe":
+        return "probe"
+    if _table_exists(connection, "probe_presentations") and connection.execute(
+        "SELECT 1 FROM probe_presentations WHERE practice_item_id = ? AND status IN ('selected', 'served') LIMIT 1",
+        (str(item.id),),
+    ).fetchone() is not None:
+        return "probe"
+    if deadline_check is not None:
+        return "check"
+    return None
 
 
 __all__ = [
     "BACKOFF_SCHEDULE_DAYS",
+    "NOT_DEFERRABLE",
     "TRIAGE_STATES",
     "TRIAGE_THRESHOLD",
     "active_deferred_item_ids",
     "backoff_days_for_count",
     "defer_item",
+    "deferral_refusal",
     "latest_deferral",
 ]

@@ -34,7 +34,7 @@ import anyio
 import pytest
 from mcp import Client
 
-from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION as OLD
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION as OLD
 from learnloop import learner_protection as protection
 from learnloop.config.schema import LearnLoopConfig
 from learnloop.content.sources import exam_material as EM

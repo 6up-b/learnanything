@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/outbox.ts](../../../../../../../apps/learnloop-tauri/src/screens/desks/outbox.ts) |
-| Source lines | 268 |
+| Source lines | 272 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -74,20 +74,20 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const key = `learnloop.desks.client.$` — const, line 108
 - `const stored = storage?.getItem(key)` — const, line 110
 - `const minted = mint()` — const, line 112
-- `const head = state.serverSeq.find((entry)` — const, line 132
-- `const pending = this.store.load()` — const, line 133
-- `const maxPending = pending.length ? pending[pending.length - 1].seq : 0` — const, line 134
-- `let seq = fromSeq` — let, line 152
-- `const body: BatchBody = Array.isArray(each) ?` — const, line 154
-- `const seq = this.nextSeq` — const, line 178
-- `const seq = this.nextSeq` — const, line 186
-- `const seq = this.nextSeq` — const, line 194
-- `const seq = this.nextSeq` — const, line 203
-- `let last: FlushOutcome =` — let, line 220
-- `let reply: DeskApplyDto | PadApplyDto | InkSaveDto | InkEraseDto` — let, line 224
-- `const message = errorText(error)` — const, line 239
-- `const code = error && typeof error === "object" && "code" in error ? String((error as` — const, line 240
-- `const rest = this.store.load().map((each): BatchBody` — const, line 249
+- `const head = state.serverSeq.find((entry)` — const, line 135
+- `const pending = this.store.load()` — const, line 136
+- `const maxPending = pending.length ? pending[pending.length - 1].seq : 0` — const, line 137
+- `let seq = fromSeq` — let, line 155
+- `const body: BatchBody = Array.isArray(each) ?` — const, line 157
+- `const seq = this.nextSeq` — const, line 181
+- `const seq = this.nextSeq` — const, line 189
+- `const seq = this.nextSeq` — const, line 197
+- `const seq = this.nextSeq` — const, line 206
+- `let last: FlushOutcome =` — let, line 223
+- `let reply: DeskApplyDto | PadApplyDto | InkSaveDto | InkEraseDto` — let, line 227
+- `const message = errorText(error)` — const, line 242
+- `const code = error && typeof error === "object" && "code" in error ? String((error as` — const, line 243
+- `const rest = this.store.load().map((each): BatchBody` — const, line 252
 
 ## Who imports or calls it
 

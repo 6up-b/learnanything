@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
 
 import pytest
 
@@ -26,166 +25,16 @@ from learnloop.curriculum.knowledge_map_transparency import (
     dependency_cone,
     progress_summary,
 )
-from learnloop.vault.yaml_io import read_yaml, yaml_to_string
+from learnloop.vault.yaml_io import read_yaml
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.handlers import knowledge_map_v3 as km_h
 from learnloop_sidecar.handlers import path_v3 as path_h
 from learnloop_sidecar.registry import METHOD_REGISTRY
-
-
-def _make_vault_dir(tmp_path: Path) -> tuple[Path, Repository]:
-    """Create a minimal vault directory with goals.yaml and a migrated SQLite database."""
-
-    root = tmp_path / "vault"
-    (root / "profile").mkdir(parents=True, exist_ok=True)
-    goals_yaml = {
-        "schema_version": 2,
-        "goals": [
-            {
-                "id": "goal_vi",
-                "title": "Variational Inference",
-                "statement": "Understand ELBO and mean-field variational inference",
-                "status": "active",
-                "posture": "syllabus",
-                "created_at": "2026-10-01T00:00:00Z",
-                "updated_at": "2026-10-01T00:00:00Z",
-            }
-        ],
-    }
-    (root / "profile" / "goals.yaml").write_text(yaml_to_string(goals_yaml), encoding="utf-8")
-    db_path = root / "state.sqlite"
-    repo = Repository(db_path)
-    return root, repo
-
-
-def _fake_vault(root: Path) -> Any:
-    """Lightweight vault stand-in with LOs, prereqs, concepts, and blueprints."""
-
-    lo_kl = SimpleNamespace(
-        id="lo_kl",
-        title="KL Divergence",
-        concept_id="c_kl",
-        prerequisites=[],
-        blueprints=[
-            SimpleNamespace(
-                recipes=[
-                    SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_kl_def", capability="recall")],
-                        any_of=[],
-                        integration=None,
-                    )
-                ]
-            )
-        ],
-    )
-    lo_jensen = SimpleNamespace(
-        id="lo_jensen",
-        title="Jensen Inequality",
-        concept_id="c_jensen",
-        prerequisites=[],
-        blueprints=[
-            SimpleNamespace(
-                recipes=[
-                    SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_jensen", capability="recall")],
-                        any_of=[],
-                        integration=None,
-                    )
-                ]
-            )
-        ],
-    )
-    lo_elbo = SimpleNamespace(
-        id="lo_elbo",
-        title="ELBO Decomposition",
-        concept_id="c_elbo",
-        prerequisites=["c_kl", "c_jensen"],
-        blueprints=[
-            SimpleNamespace(
-                recipes=[
-                    SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_elbo", capability="derive")],
-                        any_of=[],
-                        integration=None,
-                    )
-                ]
-            )
-        ],
-    )
-    lo_cavi = SimpleNamespace(
-        id="lo_cavi",
-        title="Coordinate Ascent VI",
-        concept_id="c_cavi",
-        prerequisites=["c_elbo"],
-        blueprints=[
-            SimpleNamespace(
-                recipes=[
-                    SimpleNamespace(
-                        all_of=[SimpleNamespace(facet="f_cavi", capability="apply")],
-                        any_of=[],
-                        integration=None,
-                    )
-                ]
-            )
-        ],
-    )
-    edges = [
-        SimpleNamespace(from_concept_id="c_kl", to_concept_id="c_elbo", relation_type="prerequisite"),
-        SimpleNamespace(from_concept_id="c_elbo", to_concept_id="c_cavi", relation_type="prerequisite"),
-    ]
-    facets = {
-        "f_kl_def": SimpleNamespace(id="f_kl_def", title="KL Divergence Definition"),
-        "f_jensen": SimpleNamespace(id="f_jensen", title="Jensen Inequality"),
-        "f_elbo": SimpleNamespace(id="f_elbo", title="ELBO Identity"),
-        "f_cavi": SimpleNamespace(id="f_cavi", title="CAVI Update"),
-    }
-    return SimpleNamespace(
-        root=root,
-        learning_objects={
-            "lo_kl": lo_kl,
-            "lo_jensen": lo_jensen,
-            "lo_elbo": lo_elbo,
-            "lo_cavi": lo_cavi,
-        },
-        concept_edges=edges,
-        evidence_facets=facets,
-        practice_items={},
-        canonical_facet_id=lambda fid: str(fid),
-    )
-
-
-def _seed_ledger(connection: Any, ledger_id: str = "led_1") -> None:
-    connection.execute(
-        """
-        INSERT OR IGNORE INTO judgment_ledger (
-            id, created_at, task, left_kind, left_id, right_kind, right_id,
-            judge, judge_model, prompt_version, input_hash, verdict, rationale
-        ) VALUES (?, '2026-10-01T00:00:00Z', 'deliverable_path', 'goal', 'goal_vi',
-                  'section', 'sec_1', 'llm', 'test-model', 'v1', 'sha256:seed', 'ok', 'seed')
-        """,
-        (ledger_id,),
-    )
-
-
-def _seed_path_sections(connection: Any) -> None:
-    _seed_ledger(connection)
-    rows = [
-        ("dps_1", "goal_vi", "learn_to_use_it", "lo_kl", "ext_bishop", "sec_1_6", "prerequisite", 1, "KL prereq"),
-        ("dps_2", "goal_vi", "learn_to_use_it", "lo_jensen", "ext_bishop", "sec_1_7", "prerequisite", 2, "Jensen prereq"),
-        ("dps_3", "goal_vi", "learn_to_use_it", "lo_elbo", "ext_bishop", "sec_10_1", "core", 3, "ELBO core"),
-        ("dps_4", "goal_vi", "learn_to_use_it", "lo_cavi", "ext_bishop", "sec_10_2", "core", 4, "CAVI core"),
-    ]
-    for rid, gid, depth, lo_id, ext_id, sec_id, label, ordinal, reason in rows:
-        connection.execute(
-            """
-            INSERT INTO deliverable_path_sections (
-                id, goal_id, depth, learning_object_id, extraction_id, section_id,
-                label, ordinal, reason, state_key, ledger_id, model, prompt_version, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'sk_1', 'led_1', 'test', 'v1', '2026-10-01T00:00:00Z')
-            """,
-            (rid, gid, depth, lo_id, ext_id, sec_id, label, ordinal, reason),
-        )
+from tests.wb3_path_km_helpers import fake_vault as _fake_vault
+from tests.wb3_path_km_helpers import make_vault_dir as _make_vault_dir
+from tests.wb3_path_km_helpers import seed_path_sections as _seed_path_sections
+from tests.wb3_path_km_helpers import ledger_crossings
 
 
 def _make_ctx(root: Path, repo: Repository) -> SidecarContext:
@@ -208,7 +57,7 @@ def test_dependency_trace_returns_upstream_blockers_and_downstream_unlocks(tmp_p
     vault = _fake_vault(root)
     with repo.connection() as conn:
         _seed_path_sections(conn)
-        # Mark lo_jensen as demonstrated cold; leave lo_kl undemonstrated.
+        # Mark lo_jensen as demonstrated (its facet certified); leave lo_kl undemonstrated.
         conn.execute(
             """
             INSERT INTO practice_attempts (
@@ -216,6 +65,16 @@ def test_dependency_trace_returns_upstream_blockers_and_downstream_unlocks(tmp_p
                 hints_used, primed, created_at, updated_at
             ) VALUES ('att_j', 'item_j', 'lo_jensen', 'recall', 'independent_attempt', 0.95, 0, 0,
                       '2026-11-10T12:00:00Z', '2026-11-10T12:00:00Z')
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO facet_capability_evidence (
+                facet_id, capability, direct_positive_mass, direct_negative_mass, embedded_positive_mass,
+                embedded_negative_mass, certification_credit, independent_surface_groups_json, algorithm_version,
+                created_at, updated_at
+            ) VALUES ('f_jensen', 'recall', 2.0, 0.0, 0.0, 0.0, 1.0, '["s1"]', 'mvp-0.78',
+                      '2026-11-10T12:05:00Z', '2026-11-10T12:05:00Z')
             """
         )
         conn.commit()
@@ -541,14 +400,14 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
         conn.commit()
 
         # 1. progress_summary
-        summary = progress_summary(conn, days=7, vault=vault, now=now_iso)
+        crossed = ledger_crossings(lo_elbo=("2026-11-23T10:00:00Z", "att_cold"))
+        summary = progress_summary(conn, days=7, vault=vault, now=now_iso, certified_since=crossed)
         assert summary["pending_cold_check_count"] == 1
-        moved_ids = {item["id"] for item in summary["moved_to_demonstrated"]}
-        assert "f_elbo" in moved_ids or "lo_elbo" in moved_ids
+        assert {item["id"] for item in summary["moved_to_demonstrated"]} == {"lo_elbo"}
 
         # 2. delta_snapshot (7d window -> att_old is before cutoff, att_cold is after cutoff)
-        delta_a = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso)
-        delta_b = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso)
+        delta_a = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso, certified_since=crossed)
+        delta_b = delta_snapshot(conn, window_days=7, vault=vault, now=now_iso, certified_since=crossed)
         assert json.dumps(delta_a, sort_keys=True) == json.dumps(delta_b, sort_keys=True)
 
         lo_elbo_delta = next(x for x in delta_a["learning_objects"] if x["id"] == "lo_elbo")
@@ -562,12 +421,14 @@ def test_knowledge_map_transparency_projections_deterministic(tmp_path: Path) ->
         assert f_elbo_delta["delta"] > 0
 
         # 3. capability_receipts (worked_with_help -> demonstrated_cold -> spoken teach-back with pad deep link)
-        rcpts = capability_receipts(conn, "f_elbo", vault=vault)
+        rcpts = capability_receipts(conn, "f_elbo", vault=vault, certified_since=crossed)
         stages = [r["stage"] for r in rcpts["receipts"]]
-        assert stages == ["worked_with_help", "demonstrated_cold", "teach_back"]
+        # The cold answer is an answer on your own; "demonstrated cold" is the facet's certification, its own receipt.
+        assert stages == ["worked_with_help", "attempted", "demonstrated_cold", "teach_back"]
         assert rcpts["receipts"][1]["surface"] == "reader_inline"
-        assert rcpts["receipts"][2]["spoken"] is True
-        assert rcpts["receipts"][2]["deep_link"] == "learnloop://pad/pad_1/blk_spoken_1"
+        assert rcpts["receipts"][2]["surface"] == "certification"
+        assert rcpts["receipts"][3]["spoken"] is True
+        assert rcpts["receipts"][3]["deep_link"] == "learnloop://pad/pad_1/blk_spoken_1"
         assert rcpts["has_demonstrated_cold"] is True
         assert rcpts["has_teach_back"] is True
 

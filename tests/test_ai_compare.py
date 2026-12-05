@@ -941,3 +941,50 @@ def test_a_json_repair_carries_the_budget_of_the_request_it_repairs(source, serv
     assert all(call["valid"] for call in calls.values()), {kind: call.get("error") for kind, call in calls.items()}
     assert {kind: call["physical_requests"] for kind, call in calls.items()} == {
         "grading": 2, "diagnosis": 4, "generation": 2}
+
+
+def _reserve_for_an_exam(root: Path, attempt_id: str) -> str:
+    """An exam reserves the item the attempt answered, as an interrupted exam finish leaves it: the answer recorded,
+    the pool not released (the item stays held)."""
+
+    from learnloop.db.repositories import Repository
+
+    database = VaultPaths(root, load_vault(root).config).sqlite_path
+    [(item_id,)] = _rows(database, "SELECT practice_item_id FROM practice_attempts WHERE id = ?", attempt_id)
+    Repository(database).insert_exam_pool_items([{"id": f"epi_{attempt_id}", "goal_id": "goal_exam",
+                                                  "practice_item_id": item_id, "reserved_at": "2026-11-01T00:00:00Z"}])
+    return item_id
+
+
+def test_an_explicit_diagnosis_attempt_on_a_held_item_is_refused_before_anything_is_sent(source, server):
+    server.default_reply = responder()
+    _result, plan = _invoke("--vault", str(source), "--profiles", "chatgpt", "--attempts", "0", "--no-generation",
+                            "--diagnosis-mode", "exact", "--dry-run")
+    attempt_id = plan["targets"]["diagnosis"]
+    assert attempt_id
+    _reserve_for_an_exam(source, attempt_id)
+    result, payload = _invoke("--vault", str(source), "--profiles", "chatgpt", "--attempts", "0", "--no-generation",
+                              "--diagnosis-attempt", attempt_id, "--diagnosis-mode", "exact")
+    assert result.exit_code != 0 and payload["error"] == "held_for_assessment", payload
+    assert server.requests == []
+
+
+def test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent(source, server):
+    from learnloop.cli.ai_compare import CompareRequest, run_compare
+    from learnloop.db.repositories import Repository
+
+    server.default_reply = responder()
+    vault = load_vault(source)
+    repository = Repository(VaultPaths(source, vault.config).sqlite_path)
+    request = CompareRequest(profiles=("chatgpt",), grading_attempts=0, generation=False, diagnosis_mode="exact")
+    held: list[str] = []
+
+    def progress(message: str) -> None:
+        # Said as each call starts, after the plan chose its target: the exam reserves the item then.
+        if ": diagnosis " in message and not held:
+            held.append(_reserve_for_an_exam(source, message.rsplit(" ", 1)[1]))
+
+    report = run_compare(vault, repository, request, progress=progress)
+    [row] = report["results"]
+    assert held and row["diagnosis"]["error"] == "not_run: held_for_assessment"
+    assert server.requests == [] and row["spend"]["used"]["calls"] == 0 and report["calls_made"] == 0

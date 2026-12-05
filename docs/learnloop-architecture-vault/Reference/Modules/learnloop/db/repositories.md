@@ -269,6 +269,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/diagnosis/misconceptions|learnloop.diagnosis.misconceptions]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/missing_vocabulary|learnloop.diagnosis.missing_vocabulary]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/links|learnloop.diagnosis.offline_review.links]] — imports `Repository`
+- [[Reference/Modules/learnloop/diagnosis/offline_review/planted|learnloop.diagnosis.offline_review.planted]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/spot_check|learnloop.diagnosis.offline_review.spot_check]] — imports `Repository`
 - [[Reference/Modules/learnloop/diagnosis/probe_audit|learnloop.diagnosis.probe_audit]] — imports `Repository`
@@ -344,6 +345,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `Repository`
 - [[Reference/Modules/learnloop/followup_run/serving|learnloop.followup_run.serving]] — imports `Repository`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `Repository`
+- [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `Repository`
 - [[Reference/Modules/learnloop/followup_serve/queue|learnloop.followup_serve.queue]] — imports `Repository`
 - [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] — imports `Repository`
 - [[Reference/Modules/learnloop/goals/certification_cold_probe|learnloop.goals.certification_cold_probe]] — imports `Repository`
@@ -621,7 +623,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]], [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]], [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 417 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]], [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]], [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] and 419 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -696,6 +698,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mobile_v2_plan_helpers.py](../../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../../tests/mobile_v4_reader_helpers.py) — direct import
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_fixtures.py](../../../../../../tests/notes_fixtures.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../../tests/p2_acceptance_helpers.py) — direct import
 - [tests/paid_guard_contract_helpers.py](../../../../../../tests/paid_guard_contract_helpers.py) — direct import
@@ -944,6 +947,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_generate_authoring_proposal_with_fake_client_has_lineage`
   - `test_insert_and_complete_agent_run`
   - `test_persist_authoring_proposal_records_agent_run`
+- [tests/test_ai_compare.py](../../../../../../tests/test_ai_compare.py) — direct import
+  - `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent`
 - [tests/test_annotations.py](../../../../../../tests/test_annotations.py) — direct import
   - `test_duplicate_quote_uses_context_or_needs_reanchor`
   - `test_duplicate_quote_with_glyph_context_anchors_the_right_occurrence`
@@ -1100,6 +1105,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_cold_verification_records_its_near_clone_basis`
 - [tests/test_causal_trace_consistency_p2.py](../../../../../../tests/test_causal_trace_consistency_p2.py) — direct import
   - `test_cli_renders_probe_need_and_per_hypothesis_state`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_characterization_certification_ledger.py](../../../../../../tests/test_characterization_certification_ledger.py) — direct import
 - [tests/test_characterization_mastery_reliability.py](../../../../../../tests/test_characterization_mastery_reliability.py) — direct import
 - [tests/test_characterization_probe_family_em.py](../../../../../../tests/test_characterization_probe_family_em.py) — direct import
@@ -1745,6 +1751,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_learner_text_gaps_composition.py](../../../../../../tests/test_learner_text_gaps_composition.py) — direct import
 - [tests/test_learner_text_gaps_review.py](../../../../../../tests/test_learner_text_gaps_review.py) — direct import
   - `test_f13_the_pipeline_switched_off_queues_exactly_as_the_predecessor_version`
+- [tests/test_lesson_delayed_sealed_census.py](../../../../../../tests/test_lesson_delayed_sealed_census.py) — direct import
+  - `test_the_open_names_return_no_word_of_the_question`
 - [tests/test_lesson_grade_forecast.py](../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
 - [tests/test_lesson_outcome_assessed.py](../../../../../../tests/test_lesson_outcome_assessed.py) — direct import
@@ -1828,6 +1836,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ingest_job_and_direct_inventory_key_windows_identically`
   - `test_inventory_window_checkpoint_that_no_longer_validates_is_discarded`
   - `test_synthesis_pass_checkpoint_that_no_longer_validates_is_discarded`
+- [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
+  - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`
+  - `test_an_exam_reserved_item_is_never_put_off`
 - [tests/test_notes_linked.py](../../../../../../tests/test_notes_linked.py) — direct import
   - `test_r6_two_concurrent_refreshes_resolve_to_the_newest_read`
 - [tests/test_observation_ledger_bulk.py](../../../../../../tests/test_observation_ledger_bulk.py) — direct import
@@ -2759,6 +2770,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_workbench_trace.py](../../../../../../tests/test_workbench_trace.py) — direct import
   - `test_a_workbench_attempt_carries_its_trace_under_the_suffix_and_never_a_map`
   - `test_every_other_attempt_renders_exactly_as_before`
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
+  - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 - [tests/test_writer_fence.py](../../../../../../tests/test_writer_fence.py) — direct import
   - `test_a_death_after_the_publication_keeps_the_database_tag_until_the_completion`
   - `test_a_predecessor_binary_cannot_grade_or_regrade_after_the_activation`
@@ -2777,6 +2790,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/voi_forecasts_helpers.py](../../../../../../tests/voi_forecasts_helpers.py) — direct import
 - [tests/voi_restore_scenarios.py](../../../../../../tests/voi_restore_scenarios.py) — direct import
 - [tests/voi_stopping_helpers.py](../../../../../../tests/voi_stopping_helpers.py) — direct import
+- [tests/wb3_path_km_helpers.py](../../../../../../tests/wb3_path_km_helpers.py) — direct import
 - [tests/why_cases_helpers.py](../../../../../../tests/why_cases_helpers.py) — direct import
 - [tests/writer_fence_helpers.py](../../../../../../tests/writer_fence_helpers.py) — direct import
 

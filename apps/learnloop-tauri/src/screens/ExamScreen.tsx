@@ -11,6 +11,7 @@ import type {
 import { COLOR, FONT_MONO, Faint, KeyBar } from "../components/term";
 import { Card, SectionHeader } from "../components/ui";
 import { ItemPresentation } from "../components/ItemPresentation";
+import { HeldNotice } from "../components/HeldNotice";
 import { RepairTraceBlocks } from "../components/RepairTrace";
 import { masteryTone } from "../app/algoConfig";
 import { MarkdownMath } from "../render/MarkdownMath";
@@ -198,8 +199,10 @@ export function ExamScreen({
             <span style={{ fontFamily: FONT_MONO, color: COLOR.amber }}>
               {current ? current.index + 1 : answeredCount}/{current ? current.total : items.length}
             </span>
-            <Faint>no hints · no tutor · answers are final</Faint>
+            <Faint>answers are final</Faint>
           </div>
+          {/* The no-help line a later check shows too (an exam item is held the same way until the exam is done). */}
+          <HeldNotice kind="exam" />
           {current ? (
             <>
               {/* Meas §3.A2/§3.A3: the same presentation payload and the same

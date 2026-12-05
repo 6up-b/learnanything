@@ -158,7 +158,8 @@ _CAPS = dict(max_candidates=0, max_pairs=0, max_retries=2, max_calls=4, max_tota
 class MapOutcome:
     """What one build or merge did. ``status``: built | merged | current |
     up_to_date | not_stored | failed_before | disabled | not_found | no_map |
-    busy | stale | capped | unpriced | unavailable | failed | planned."""
+    busy | stale | capped | unpriced | unavailable | failed | planned | held
+    (an assessment holds the item: ``exam_material.held_items``)."""
 
     status: str
     practice_item_id: str
@@ -871,6 +872,9 @@ def build_map(vault: LoadedVault, repository: Repository, practice_item_id: str,
     if item is None:
         outcome.status = "not_found"
         return outcome
+    if _held(repository, item.id):
+        outcome.status = "held"
+        return outcome
     until = None if wait_seconds is None else time.monotonic() + max(0.0, wait_seconds)
     lock = _item_lock(repository.sqlite_path, item.id)
     acquired = lock.acquire(timeout=wait_seconds) if wait_seconds else lock.acquire(blocking=wait_seconds is None)
@@ -921,9 +925,25 @@ def _settled_build(vault: LoadedVault, repository: Repository, item: PracticeIte
     return False
 
 
+def _held(repository: Repository, item_id: str) -> bool:
+    """Whether an assessment holds the item (an exam item, a lesson's delayed check until it is answered): its map's
+    prompt carries the key and the reference route, so none is built for it. Unreadable counts as held."""
+
+    from learnloop.content.sources.exam_material import held_item
+
+    try:
+        return held_item(repository, item_id) is not None
+    except Exception:  # noqa: BLE001 - a hold that cannot be read is not known to be over
+        return True
+
+
 def _build_claimed(vault: LoadedVault, repository: Repository, item: PracticeItem, outcome: MapOutcome,
                    claim: _Claim, *, client: Any | None, clock: Clock | None, deadline: float | None,
                    find: Callable[..., Any] | None) -> MapOutcome:
+    if _held(repository, item.id):
+        # Asked again under the claim: a background build admitted before the item's serve published it.
+        outcome.status = "held"
+        return outcome
     trigger = str(outcome.trigger)
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         item_hash, structure = item_revision(vault, connection, item)
@@ -1202,6 +1222,8 @@ def schedule_build_on_serve(vault: LoadedVault, sqlite_path: Any, practice_item_
             return None
         if _active_item(vault, practice_item_id) is None:
             return None
+        if _held(Repository.attach(Path(sqlite_path)), practice_item_id):
+            return None
         registry = builds if builds is not None else _DEFAULT_BUILDS
         candidate = (str(Path(sqlite_path)), practice_item_id)
         with _INFLIGHT_GUARD:
@@ -1268,6 +1290,8 @@ def schedule_merge_after_hint(vault: LoadedVault, sqlite_path: Any, practice_ite
         if client is None and os.environ.get(BUILDS_ENV, "").strip().lower() == "off":
             return None
         if _active_item(vault, practice_item_id) is None:
+            return None
+        if _held(Repository.attach(Path(sqlite_path)), practice_item_id):
             return None
         registry = builds if builds is not None else _DEFAULT_BUILDS
         candidate = (str(Path(sqlite_path)), practice_item_id)

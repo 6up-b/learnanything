@@ -72,7 +72,7 @@ describe("CompareTableBlock", () => {
     const youBox = screen.getByLabelText("Your synthesis for Factorization assumption") as HTMLTextAreaElement;
     fireEvent.change(youBox, { target: { value: "Both drop posterior covariance; Murphy flags multimodality." } });
     fireEvent.blur(youBox);
-    expect(onEditYouCell).toHaveBeenCalledWith("r1", "you", "Both drop posterior covariance; Murphy flags multimodality.");
+    expect(onEditYouCell).toHaveBeenCalledWith("r1", "you", "Both drop posterior covariance; Murphy flags multimodality.", "Both drop covariance.");
 
     // + point and + book add rows and columns
     fireEvent.click(screen.getByRole("button", { name: "+ point" }));
@@ -193,13 +193,13 @@ describe("ClipAccumulatorRail", () => {
     );
 
     expect(screen.getByText(/2 clips staged/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Drop as compare_table" }));
+    fireEvent.click(screen.getByRole("button", { name: "drop as a comparison table" }));
     expect(onDropAsCompareTable).toHaveBeenCalledWith(clips);
 
-    fireEvent.click(screen.getByRole("button", { name: "Drop as quotes" }));
+    fireEvent.click(screen.getByRole("button", { name: "drop as quotes" }));
     expect(onDropAsQuotes).toHaveBeenCalledWith(clips);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    fireEvent.click(screen.getByRole("button", { name: "clear" }));
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 });

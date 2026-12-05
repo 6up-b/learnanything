@@ -82,13 +82,13 @@ def world(tmp_path, monkeypatch):
     """The chat frontend's world at the capture tag's predecessor: the tests using it characterize the release
     switch, which decides only below that tag."""
 
-    from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION
+    from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
     from tests.helpers import set_algorithm_version
 
     no_model_calls(monkeypatch)
     hold_att_held(monkeypatch)
     built = build_world(tmp_path / "w")
-    set_algorithm_version(built.paths, REVISED_PROBE_READING_ALGORITHM_VERSION)
+    set_algorithm_version(built.paths, NOT_RIGHT_NOW_ALGORITHM_VERSION)
     return built
 
 

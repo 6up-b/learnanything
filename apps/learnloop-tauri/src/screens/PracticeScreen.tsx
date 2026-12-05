@@ -8,6 +8,7 @@ import type {
   AttemptResultDto,
   AttemptType,
   CandidateErrorTypeDto,
+  NotRightNowDto,
   PracticeItemDetail,
   ProbeBlockEndDto,
   ProbeContractDto,
@@ -24,6 +25,8 @@ import { CardControls } from "../components/CardControls";
 import { Waiting } from "../components/Waiting";
 import { WAITING_COPY } from "../copy/waiting";
 import { ItemPresentation } from "../components/ItemPresentation";
+import { HeldNotice } from "../components/HeldNotice";
+import { HELD_GRADING_UNAVAILABLE } from "../copy/heldNotice";
 import { BlockBar, COLOR, Faint, FONT_MONO, modePillColor, TermSelect } from "../components/term";
 import { algoConfig, masteryTone, setAdaptiveHelpStyle, STUCK_PROMPT_TEXT } from "../app/algoConfig";
 import { isTypingTarget } from "../app/keyboard";
@@ -132,6 +135,11 @@ function activeProbeContract(contract: ProbeContractDto): ProbeContractDto | nul
     throw new Error("The diagnostic safety contract was incomplete. Retry before answering.");
   }
   return contract;
+}
+
+/** "Not right now", its key shown on it where the row shows keys. */
+export function notRightNowLabel(options: { key?: boolean } = {}): string {
+  return options.key === false ? "Not right now" : "Not right now (d)";
 }
 
 export function PracticeScreen({
@@ -317,10 +325,13 @@ export function PracticeScreen({
   const hintSeenRef = useRef(hintSeen);
   hintSeenRef.current = hintSeen;
   const seeHint = useCallback(() => setHintSeen(true), []);
-  const [fallbackRequired, setFallbackRequired] = useState(!gradingReady);
+  const [fallbackRequested, setFallbackRequired] = useState(!gradingReady);
+  const fallbackRequired = !item?.assessmentHold && fallbackRequested;
+  const [heldGradingUnavailable, setHeldGradingUnavailable] = useState(false);
   // The self-grade panel is only revealed once the learner clicks Submit (and
   // grading actually needs a self-grade), never while they are still answering.
-  const [selfGradeVisible, setSelfGradeVisible] = useState(false);
+  const [selfGradeRequested, setSelfGradeVisible] = useState(false);
+  const selfGradeVisible = !item?.assessmentHold && selfGradeRequested;
   const [selfGrade, setSelfGrade] = useState<SelfGradeInputDto>({
     criterionPoints: {},
     confidence: 3,
@@ -471,6 +482,8 @@ export function PracticeScreen({
   // the server (stored state), so the footer never says less than Submit.
   const [serverRecord, setServerRecord] = useState<HelpRecordDto | null>(null);
   const openAsk = (options?: { proactiveOpen?: boolean }) => {
+    // No tutor on an item an assessment holds (its notice says so; the server refuses it too).
+    if (item?.assessmentHold) return;
     if (panelOn && !options?.proactiveOpen) {
       if (stepsShown.current) {
         // §7.6: Ask about the focused step, under it.
@@ -541,7 +554,15 @@ export function PracticeScreen({
   // Mobile M2a (§6.5): this session continued on a phone; stop writing until it comes back.
   const sessionMovedRef = useRef(sessionMoved);
   sessionMovedRef.current = sessionMoved;
-  const draftSavingDisabled = () => suppressDraftFlush.current || teachBackRef.current || sessionMovedRef.current;
+  // Set while "Not right now" settles this question and kept after it (the triage prompt included): the edits that
+  // re-enable autosave never reach a question put off, or a save landing after the server cleared its checkpoint
+  // would restore it on the next start.
+  const deferralFreeze = useRef(false);
+  useEffect(() => {
+    deferralFreeze.current = false;
+  }, [practiceItemId]);
+  const draftSavingDisabled = () =>
+    suppressDraftFlush.current || deferralFreeze.current || teachBackRef.current || sessionMovedRef.current;
 
   /** Queue a save of the latest draft behind any save already in flight. */
   const saveDraft = useCallback(() => {
@@ -625,10 +646,15 @@ export function PracticeScreen({
   }), [settleDraftForVaultSwitch]);
 
   useEffect(() => {
+    setFallbackRequired(!gradingReady);
+    if (gradingReady) setSelfGradeVisible(false);
+  }, [gradingReady]);
+
+  useEffect(() => {
     setAnswer(restoredAnswer ?? "");
     setHintsUsed(restoredHints ?? 0);
     setBookLeft(false);
-    setFallbackRequired(!gradingReady);
+    setHeldGradingUnavailable(false);
     // A draft whose full answer was already shown reopens locked to the
     // trace it froze, at the self-grade when it is still needed (F1).
     const frozen = restoredDisclosure
@@ -650,7 +676,7 @@ export function PracticeScreen({
     setWhyLine(frozen?.explanationMd ?? "");
     setStuck(Boolean(restoredStuck));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gradingReady, practiceItemId, restoredAnswer, restoredHints, restoredStuck, restoredDisclosure]);
+  }, [practiceItemId, restoredAnswer, restoredHints, restoredStuck, restoredDisclosure]);
 
   useEffect(() => {
     let cancelled = false;
@@ -779,6 +805,17 @@ export function PracticeScreen({
 
   const practiceReady = item !== null && probeLoadState === "ready";
   const probeActive = Boolean(probe?.active && probe.presentationId);
+  // The one "Not right now" predicate: every control (the button, `d`, `^s`) and deferNotNow itself read it. The
+  // server's own refusal comes first (a probe or a teach-back keeps its own way out; the RPC refuses by the same
+  // predicate); a probe this screen holds open, or a self-grade under way, is not put off either.
+  const notRightNow = item?.notRightNow ?? null;
+  const canDefer = deferAvailable && Boolean(notRightNow?.offered) && !isTeachBack && !probeActive && !selfGradeVisible;
+  // Below the tag a deferral lets go of nothing (the plan serves the question again), so Skip stays beside it.
+  const deferReplacesSkip = canDefer && Boolean(notRightNow?.letsGo);
+  const deferKeys = [
+    ...(canDefer ? [{ key: "d", label: "not right now" }] : []),
+    ...(deferReplacesSkip ? [] : [{ key: "^s", label: "skip" }]),
+  ];
   useEffect(() => setRefusal(null), [practiceItemId, probeActive]);
   const interactionReady = practiceReady && committedRecovery === null && !vaultChanging && !sessionMoved;
 
@@ -1032,16 +1069,17 @@ export function PracticeScreen({
         if (!isTeachBack) pressStuck();
       } else if (ctrl && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        void skip();
+        // Where "Not right now" lets go of the question it is the one way past it (the owner's word over "Skip"),
+        // so the old skip key puts it off too.
+        if (deferReplacesSkip) void deferNotNow();
+        else void skip();
       } else if (
         !ctrl &&
         !event.altKey &&
         !event.shiftKey &&
         event.key.toLowerCase() === "d" &&
         !isTypingTarget(event.target) &&
-        !isTeachBack &&
-        !selfGradeVisible &&
-        deferAvailable
+        canDefer
       ) {
         event.preventDefault();
         void deferNotNow();
@@ -1093,10 +1131,17 @@ export function PracticeScreen({
     return score;
   }, [item, selfGrade]);
 
+  // An item an assessment holds (a later check from a lesson, served here as
+  // its own Check once): no help of any kind until it is answered, as on the
+  // exam screen. The server sends no key, rubric or hints for it and refuses
+  // every help request; this card shows no help control and HeldNotice says
+  // why and when help comes back.
+  const assessmentHold = item?.assessmentHold ?? null;
   // A check on your own: a hint would void it (apply_attempt rejects a hinted
   // or primed cold retry), so the plain card offers none and says why.
   const onYourOwnCheck =
-    item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe";
+    item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe" ||
+    assessmentHold !== null;
 
   // Daily-loop DL2: a due "Check once" is a check on your own (Reader §9.3
   // item 10). Help is never blocked: the first press opens the help ladder,
@@ -1115,7 +1160,7 @@ export function PracticeScreen({
   // hint may be taken (never in a diagnostic block or on a cold follow-up,
   // which a hint would void) and not in steps, where this screen has no book
   // (UX §5.1: hidden while the book is hidden).
-  const asPrinted = useAsPrinted(item?.id);
+  const asPrinted = useAsPrinted(assessmentHold ? undefined : item?.id);
   const originalPageOffered = !probeActive && !onYourOwnCheck && !isTeachBack && !intentCheck?.locatorsHidden;
   function openOriginalPage(target: { extractionId: string; spanId: string; outlineSpanIds: string[] }) {
     if (!pageSeen && !bookCounts) firstHint.mark(attemptProgressRef.current);
@@ -1128,7 +1173,7 @@ export function PracticeScreen({
   // Reader CA2 (§15 Q4): a cold follow-up the server serves with the take
   // step (its view carries the ladder header) offers help like any check on
   // your own; without it, the predecessor's "no hints on this one" stands.
-  const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader);
+  const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader) && assessmentHold === null;
   const coldCheck = Boolean(intentCheck?.cold) || onYourOwnCheck;
 
   /** Reader CA2: the practice Ask's target, the attempt's key and the live
@@ -1212,11 +1257,12 @@ export function PracticeScreen({
     // Codex review F1: recorded on the draft at once (its checkpoint is what
     // the submit counts), then the record is read back.
     latestDraft.current = { ...latestDraft.current, submissionId: key, earlierOpened: true };
-    void saveDraft().catch(() => undefined).then(() => refreshHelpRecord());
+    void (draftSavingDisabled() ? Promise.resolve() : saveDraft()).catch(() => undefined).then(() => refreshHelpRecord());
   }
 
   function revealHint() {
-    if (!practiceReady) return;
+    // A held item's notice already says there is no help (the key does nothing, as the absent button does).
+    if (!practiceReady || assessmentHold) return;
     if (simple && onYourOwnCheck && !coldTakeStep) {
       setRefusal(NO_HINTS_ON_YOUR_OWN);
       return;
@@ -1467,7 +1513,9 @@ export function PracticeScreen({
         return;
       }
       const command = getCommandError(error);
-      if (command?.code === "grading_fallback_required") {
+      if (assessmentHold && (command?.code === "grading_unavailable_held" || command?.code === "grading_fallback_required")) {
+        setHeldGradingUnavailable(true);
+      } else if (command?.code === "grading_fallback_required") {
         setFallbackRequired(true);
         // The grader went away mid-submit: the plain self-grade opens the
         // same way as the first Submit, frozen before any full answer (F1).
@@ -1502,13 +1550,20 @@ export function PracticeScreen({
   }
 
   async function deferNotNow() {
-    if (!item || !interactionReady || deferring || submitting || !deferAvailable) return;
+    if (!item || !interactionReady || deferring || submitting || !canDefer) return;
     const deferredIdentity = { practiceItemId: item.id, submissionId: submissionId.current };
     setDeferring(true);
+    // No save starts from here on, and the ones already queued land before the deferral: the server then clears
+    // the checkpoint they wrote, and nothing writes it again.
+    deferralFreeze.current = true;
     try {
+      await draftWrites.current.catch(() => undefined);
+      // The server settles this draft's checkpoint with the deferral (only under this retry key), so a restart
+      // never restores the question put off.
       const raw = await api.practiceDeferNotNow({
         practiceItemId: item.id,
-        sessionId: session.sessionId
+        sessionId: session.sessionId,
+        submissionId: submissionId.current
       });
       if (!mountedRef.current) return;
       const result = parseDeferralResult(raw);
@@ -1520,6 +1575,8 @@ export function PracticeScreen({
       onCheckpointCleared(deferredIdentity);
       onBack();
     } catch (error) {
+      // Refused or failed: the question is still the learner's, and its draft is saved again.
+      deferralFreeze.current = false;
       if (mountedRef.current) onError(errorMessage(error, "Could not defer this practice item."));
     } finally {
       if (mountedRef.current) setDeferring(false);
@@ -1775,7 +1832,16 @@ export function PracticeScreen({
               the factor) this check verifies would point the learner straight at
               the material the check exists to measure them retrieving unaided.
               What it verifies is said afterwards, in the feedback banner. */}
-          {intentCheck?.banner ? (
+          {assessmentHold ? (
+            // An item an assessment holds: the one no-help line, the exam screen's own (HeldNotice), in place of the
+            // Check once banner, whose "help is still here" does not hold for it.
+            <>
+              <HeldNotice kind={assessmentHold.kind} />
+              {heldGradingUnavailable ? (
+                <p role="status">{HELD_GRADING_UNAVAILABLE}</p>
+              ) : null}
+            </>
+          ) : intentCheck?.banner ? (
             // DL2: the cold banner (Reader §9.3 item 10), provenance-free.
             // Reader CA2 (§7.7): it changes only after a question about the
             // maths; a clarification leaves it as it was.
@@ -1784,7 +1850,7 @@ export function PracticeScreen({
               {askConverted ? ASK_COPY.convertedBanner : figureConverted ? PANEL_FIGURE_COPY.banner : intentCheck.banner}
             </div>
           ) : null}
-          {coldTakeStep ? null : simple && onYourOwnCheck ? (
+          {coldTakeStep || assessmentHold ? null : simple && onYourOwnCheck ? (
             // The quiet line (§7.4, Reader doc U11), provenance-free: naming
             // what it checks would hand over the material it measures.
             <div style={{ ...quietLine, marginTop: 8 }}>
@@ -2314,7 +2380,7 @@ export function PracticeScreen({
               // check on your own offers no hint.
               <div className="form-row" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 {fallbackRequired && selfGradeVisible && !selfGradeDetailsOpen ? null : (
-                  <PrimaryAction hotkey="^↵" onClick={() => void submit()} disabled={submitting || assistPending}>Submit</PrimaryAction>
+                  <PrimaryAction hotkey="^↵" onClick={() => void submit()} disabled={submitting || assistPending}>{heldGradingUnavailable ? "Try again" : "Submit"}</PrimaryAction>
                 )}
                 {ratingTap && !isTeachBack ? (
                   <DifficultyRatingTap sessionId={session.sessionId} value={difficultyRating}
@@ -2328,19 +2394,19 @@ export function PracticeScreen({
                 {!stuck && !selfGradeVisible ? (
                   <QuietAction onClick={pressStuck} disabled={submitting}>I'm stuck</QuietAction>
                 ) : null}
-                {!probeActive && !selfGradeVisible ? (
+                {!probeActive && !selfGradeVisible && !assessmentHold ? (
                   <QuietAction onClick={() => openAsk()} disabled={submitting}>Ask</QuietAction>
                 ) : null}
-                {!selfGradeVisible ? (
+                {!selfGradeVisible && !deferReplacesSkip ? (
                   <QuietAction onClick={() => void skip()} disabled={submitting || deferring}>Skip</QuietAction>
                 ) : null}
-                {!selfGradeVisible && deferAvailable ? (
+                {canDefer ? (
                   <QuietAction
                     onClick={() => void deferNotNow()}
                     disabled={submitting || deferring}
-                    ariaLabel="Not right now (d)"
+                    ariaLabel={notRightNowLabel()}
                   >
-                    Not right now
+                    {notRightNowLabel()}
                   </QuietAction>
                 ) : null}
                 <span style={{ flex: 1 }} />
@@ -2350,7 +2416,7 @@ export function PracticeScreen({
             <div className="form-row" style={{ marginTop: 16 }}>
               <button className="queue-row focused" type="button" onClick={() => void submit()} disabled={submitting || assistPending}>
                 <span className="queue-hotkey">^↵</span>
-                <span className="queue-title">Submit</span>
+                <span className="queue-title">{heldGradingUnavailable ? "Try again" : "Submit"}</span>
                 <span className="queue-score">
                   {selfGradeVisible ? `${scorePreview}/${item.rubric?.maxPoints ?? 4}` : ""}
                 </span>
@@ -2361,7 +2427,7 @@ export function PracticeScreen({
                   <span className="queue-title">I'm stuck</span>
                 </button>
               ) : null}
-              {!selfGradeVisible && deferAvailable ? (
+              {canDefer ? (
                 <button
                   className="queue-row"
                   type="button"
@@ -2370,7 +2436,7 @@ export function PracticeScreen({
                   disabled={submitting || deferring}
                 >
                   <span className="queue-hotkey">d</span>
-                  <span className="queue-title">Not right now</span>
+                  <span className="queue-title">{notRightNowLabel({ key: false })}</span>
                 </button>
               ) : null}
               {ratingTap && !isTeachBack ? (
@@ -2379,6 +2445,13 @@ export function PracticeScreen({
               ) : null}
             </div>
             )}
+            {notRightNow?.refusal === "check" && notRightNow.reason ? (
+              // A check with a deadline is never put off: said in one sentence where "Not right now" would be.
+              <div data-testid="practice-check-not-deferrable" role="note"
+                   style={{ marginTop: 8, color: COLOR.textDim, fontFamily: FONT_MONO, fontSize: 12 }}>
+                {notRightNow.reason}
+              </div>
+            ) : null}
             {deferNotice?.needsTriage ? (
               <div
                 data-testid="practice-defer-triage-banner"
@@ -2549,8 +2622,7 @@ export function PracticeScreen({
         ...(probeActive || (onYourOwnCheck && !coldTakeStep) || (item.hints.length === 0 && !adaptive) ? []
           : [adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" }]),
         { key: "^d", label: "I'm stuck" },
-        { key: "^s", label: "skip" },
-        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : []),
+        ...deferKeys,
         // Reader CA2 (§7.6): in steps the key asks about the focused step.
         ...(probeActive ? [] : [{ key: "?", label: panelOn && stepsMode ? "ask about this step" : "ask" }]),
         { key: "esc", label: "back" }
@@ -2567,8 +2639,7 @@ export function PracticeScreen({
         { key: "^enter", label: "submit" },
         adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" },
         { key: "^d", label: "I'm stuck" },
-        { key: "^s", label: "skip" },
-        ...(deferAvailable ? [{ key: "d", label: "not right now" }] : []),
+        ...deferKeys,
         { key: "?", label: "ask tutor" },
         { key: "esc", label: "today" }
       ]} />

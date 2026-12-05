@@ -11,10 +11,12 @@ from textual.screen import Screen
 from textual.widgets import Button, Input, Label
 
 from learnloop.ai.routing import ready_client_for_task
+from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE, held_item
 from learnloop.config import CODEX_PROVIDER_NAMES
 from learnloop.attempts.attempts import (
     AttemptDraft,
     AttemptResult,
+    AttemptValidationError,
     SelfGradeInput,
     complete_attempt_with_ai_fallback,
     complete_attempt_with_ai_required,
@@ -70,6 +72,7 @@ class FeedbackScreen(Screen):
         # grade (an empty "I'm stuck" answer, scored 0). The screen shows it
         # with the worked answer at once: no grader, no self-grade form.
         self.committed = committed
+        self.assessment_hold = held_item(state.repository, item.practice_item_id)
         self.practice_item = state.vault.practice_items[item.practice_item_id]
         self.learning_object = state.vault.learning_objects[item.learning_object_id]
         self.rubric = state.vault.rubric_for_item(self.practice_item)
@@ -99,7 +102,7 @@ class FeedbackScreen(Screen):
             with Vertical(id="results"):
                 yield TextStatic("", id="result-head")
                 yield TextStatic("", id="score-block")
-                yield TextStatic(self._worked_answer_content(), id="worked-answer")
+                yield TextStatic("" if self.assessment_hold else self._worked_answer_content(), id="worked-answer")
                 yield TextStatic("Rubric · criterion evidence", classes="section-header")
                 yield TextStatic("", id="rubric-evidence")
                 yield TextStatic("", id="tutor-note")
@@ -114,30 +117,31 @@ class FeedbackScreen(Screen):
 
             # ── self-grade form (hidden once graded) ──────────────────────
             with Vertical(id="grade-form"):
-                yield TextStatic(
-                    Content.assemble(("Expected: ", "$text-disabled"), (expected, "$foreground")),
-                    id="expected-answer",
-                )
                 yield TextStatic("", id="grading-status")
-                yield TextStatic(self._rubric_content(), id="rubric")
-                if self.rubric is not None:
-                    for criterion in self.rubric.criteria:
-                        yield Label(f"{criterion.id} points (0-{criterion.points:g})")
-                        yield Input(
-                            value=str(self.criterion_points[criterion.id]),
-                            id=f"criterion-{criterion.id}",
-                        )
-                    if self.rubric.fatal_errors:
-                        yield Label("Fatal errors")
-                        for fatal in self.rubric.fatal_errors:
-                            yield Button(fatal.id, id=f"fatal-{fatal.id}", classes="fatal-toggle")
-                        yield TextStatic("Fatal errors: none", id="fatal-summary")
-                yield Label("Confidence (1-5)")
-                yield Input(value=str(self.confidence), id="confidence-input")
-                yield Label("Error type")
-                yield Input(value="", placeholder="Optional error type", id="error-type-input")
+                if not self.assessment_hold:
+                    yield TextStatic(
+                        Content.assemble(("Expected: ", "$text-disabled"), (expected, "$foreground")),
+                        id="expected-answer",
+                    )
+                    yield TextStatic(self._rubric_content(), id="rubric")
+                    if self.rubric is not None:
+                        for criterion in self.rubric.criteria:
+                            yield Label(f"{criterion.id} points (0-{criterion.points:g})")
+                            yield Input(
+                                value=str(self.criterion_points[criterion.id]),
+                                id=f"criterion-{criterion.id}",
+                            )
+                        if self.rubric.fatal_errors:
+                            yield Label("Fatal errors")
+                            for fatal in self.rubric.fatal_errors:
+                                yield Button(fatal.id, id=f"fatal-{fatal.id}", classes="fatal-toggle")
+                            yield TextStatic("Fatal errors: none", id="fatal-summary")
+                    yield Label("Confidence (1-5)")
+                    yield Input(value=str(self.confidence), id="confidence-input")
+                    yield Label("Error type")
+                    yield Input(value="", placeholder="Optional error type", id="error-type-input")
                 yield TextStatic("", id="feedback-summary")
-                yield Button("Submit grade", id="grade-button")
+                yield Button("Try again" if self.assessment_hold else "Submit grade", id="grade-button")
 
             yield Button("Back to today", id="today-button")
         yield KeyBar(keys=[("n / enter", "Next item"), ("esc", "Back to queue")])
@@ -155,7 +159,7 @@ class FeedbackScreen(Screen):
             self.run_worker(self.auto_submit_ai(), exclusive=True)
         else:
             self.query_one("#grading-status", TextStatic).update(
-                Content("AI grading is unavailable. Enter a self-grade below.")
+                Content(self._grading_unavailable())
             )
 
     # ── reactive watchers ──────────────────────────────────────────────────
@@ -218,6 +222,9 @@ class FeedbackScreen(Screen):
         if committed is not None:
             self._complete_result(committed)
             return committed
+        if held_item(self.state.repository, self.item.practice_item_id) is not None:
+            # The form below was never built for a held item, and the core refuses its self-grade anyway.
+            raise AttemptValidationError("An item held for an assessment requires automatic grading.")
         self._read_form_state()
         provider_name, runtime, client = self._grading_provider()
         self_grade = SelfGradeInput(
@@ -269,7 +276,7 @@ class FeedbackScreen(Screen):
         provider_name, runtime, client = self._grading_provider()
         if not runtime.ready or client is None:
             self.query_one("#grading-status", TextStatic).update(
-                Content("AI grading is unavailable. Enter a self-grade below.")
+                Content(self._grading_unavailable())
             )
             return None
         try:
@@ -300,11 +307,17 @@ class FeedbackScreen(Screen):
                 self._complete_result(committed)
                 return committed
             self.query_one("#grading-status", TextStatic).update(
-                Content(f"AI grading failed: {type(exc).__name__}. Enter a self-grade below.")
+                Content(self._grading_unavailable() if self.assessment_hold else
+                        f"AI grading failed: {type(exc).__name__}. Enter a self-grade below.")
             )
             return None
         self._complete_result(result)
         return result
+
+    def _grading_unavailable(self) -> str:
+        if self.assessment_hold:
+            return HELD_GRADING_UNAVAILABLE
+        return "AI grading is unavailable. Enter a self-grade below."
 
     def _committed_result(self) -> AttemptResult | None:
         return committed_submission_result(self.state.repository, self.draft.submission_id)
@@ -650,7 +663,10 @@ class FeedbackScreen(Screen):
             self.app.pop_screen()
 
     def action_submit(self) -> None:
-        self.submit()
+        if held_item(self.state.repository, self.item.practice_item_id) is not None:
+            self.run_worker(self.auto_submit_ai(), exclusive=True)
+        else:
+            self.submit()
 
     def action_next(self) -> None:
         # Daily-loop P2 (spec_daily_loop_v1.md §6.5): Next opens the head of the
@@ -674,7 +690,7 @@ class FeedbackScreen(Screen):
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "grade-button":
-            self.submit()
+            self.action_submit()
         elif event.button.id == "today-button":
             self.return_to_today()
         elif event.button.id and event.button.id.startswith("fatal-"):

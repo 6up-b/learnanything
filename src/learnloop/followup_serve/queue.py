@@ -88,10 +88,40 @@ def skip_lesson_job(repository: Repository, lesson_id: str, node_id: str, *, rea
                                          at=utc_now_iso(clock))
 
 
+#: Teacher TE6 (migration 279): the job kind of a lesson's generated delayed check.
+LESSON_DELAYED_KIND = "lesson_delayed"
+
+
+def delayed_dedupe_key(lesson_id: str, node_id: str, purpose: str = "retention") -> str:
+    """Teacher TE6: one generation per (lesson, node, purpose); the key names the check (spec_teacher_v2 §7.2)."""
+
+    return f"{LESSON_DELAYED_KIND}:{lesson_id}:{node_id}:{purpose}"
+
+
+def enqueue_lesson_delayed(repository: Repository, lesson_id: str, node_id: str, *, purpose: str = "retention",
+                           clock: Clock | None = None) -> str | None:
+    """A landed node's generated delayed check (teacher TE6): its one generation job, deduplicated on the check; the
+    worker writes it through FG1's authoring operation (``teacher.delayed_generated``). None for a repeat."""
+
+    with repository.atomic(), repository.connection() as connection:
+        return store.enqueue_generation_job(
+            connection, kind=LESSON_DELAYED_KIND, dedupe_key=delayed_dedupe_key(lesson_id, node_id, purpose),
+            at=utc_now_iso(clock),
+        )
+
+
+def delayed_job(repository: Repository, lesson_id: str, node_id: str, purpose: str = "retention") -> dict | None:
+    with repository.connection() as connection:
+        if not store.present(connection, "followup_generation_jobs"):
+            return None
+        return store.generation_job(connection, delayed_dedupe_key(lesson_id, node_id, purpose))
+
+
 def pending_jobs(repository: Repository) -> int:
     with repository.connection() as connection:
         return store.runnable_generation_jobs(connection) if store.present(connection, "followup_generation_jobs") else 0
 
 
-__all__ = ["enqueue_entry", "enqueue_factor", "enqueue_lesson", "enqueue_need", "enqueue_workflow", "lesson_dedupe_key",
+__all__ = ["LESSON_DELAYED_KIND", "delayed_dedupe_key", "delayed_job", "enqueue_entry", "enqueue_factor",
+           "enqueue_lesson", "enqueue_lesson_delayed", "enqueue_need", "enqueue_workflow", "lesson_dedupe_key",
            "pending_jobs", "requeue_workflow", "skip_lesson_job"]

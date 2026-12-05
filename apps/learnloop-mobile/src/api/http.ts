@@ -152,7 +152,7 @@ async function errorFrom(response: Response): Promise<CommandError> {
 /** What an error says about the connection line, as it passes. */
 function noteError(error: CommandError, status: number): void {
   if (status === 503) markReachable(BUSY_CODES.has(error.code));
-  if (error.code === "grading_fallback_required") markGradingDown();
+  if (error.code === "grading_fallback_required" || error.code === "grading_unavailable_held") markGradingDown();
   // A method this build names and the host does not: the host moved on (§5.2).
   if (error.code === "method_not_allowed") markStale();
 }
@@ -195,7 +195,7 @@ export async function rpcOutcome<T>(method: PhoneMethod, params: unknown, reques
       const command = error as CommandError;
       if (!command.retryable || !RETRY_SAFE.has(method) || attempt >= MAX_RETRIES) throw error;
       // A provider outage waits for the learner, not for this loop.
-      if (command.code === "grading_fallback_required") throw error;
+      if (command.code === "grading_fallback_required" || command.code === "grading_unavailable_held") throw error;
       await sleep(RETRY_BASE_MS * 2 ** attempt);
     }
   }
@@ -270,7 +270,7 @@ export async function pollJob<T>(jobId: string, isCancelled: () => boolean = () 
       const job = await getJson<JobState<T>>(`/api/v1/jobs/${encodeURIComponent(jobId)}`);
       if (job.state === "completed") return job.result as T;
       if (job.state === "failed" || job.state === "recorded") {
-        if (job.error?.code === "grading_fallback_required") markGradingDown();
+        if (job.error?.code === "grading_fallback_required" || job.error?.code === "grading_unavailable_held") markGradingDown();
         throw job.error ?? ({ code: "internal", message: "The request failed.", retryable: false } satisfies CommandError);
       }
     } catch (error) {

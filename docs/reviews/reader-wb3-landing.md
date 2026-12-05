@@ -105,7 +105,10 @@ Fixed here, fail-first:
   `tests/test_wb3_path_and_km.py::test_a_helped_attempt_is_never_shown_as_demonstrated_cold` (failed for all three
   attempt types before the fix).
 
-Listed for the orchestrator, ranked (ledger rows WB3-2..WB3-6 where they are bugs):
+Listed for the orchestrator, ranked (ledger rows WB3-2..WB3-6 where they are bugs). **Taken by the fix round
+(2026-12-03, `docs/reviews/reader-wb3-fix-round.md`):** items 1 to 5 fixed, each with a fail-first test, none
+needing an algorithm tag; item 6's 0.8 and 0.85 replaced by the canonical certification and assisted tests (the
+spec's own product numbers and two display constants left, with the reasons there); items 7 and 8 unchanged.
 
 1. WB3-2: the Today Ignition step serves outside the router and shows a stem. `daily_plan/adherence/ignition.py`
    `_select_ignition_step` (the `practice_item_state` query, due first then lowest retrievability) picks an item by
@@ -160,3 +163,11 @@ diff selects the full suite (migration 277, the fixture, `pyproject.toml`), and 
 copy was made and no shadow rebuild of an owner vault was run (`docs/algorithm-change-playbook.md` step 7 is for
 the orchestrator with the owner's copies; `algorithm-mvp-0.78.md` has the counts-only procedure). The desktop app
 and the phone were not launched.
+
+## 8. The fix round and its review
+
+The fix round (`docs/reviews/reader-wb3-fix-round.md`) closed §6's items; its adversarial review (2026-12-03, land
+after fixes) found eleven more (ledger WB3R-1 to WB3R-11), fixed in that record's §10. One changes this record's
+tag story: "Not right now"'s hold in serving and its plan skip are no longer `mvp-0.78`'s; they belong to the
+successor `NOT_RIGHT_NOW_ALGORITHM_VERSION` (its own algorithm record), and below it a deferral is only its row, as
+on origin/main.

@@ -22,6 +22,7 @@ import { RemoteImageAsLink } from "../components/RemoteImageAsLink";
 import { PhoneMarkdown } from "../read/PageImage";
 import { Sheet } from "../shell/Sheet";
 import { WAITING_COPY } from "@desktop/copy/waiting";
+import { heldNoticeLine } from "@desktop/copy/heldNotice";
 import { Waiting, CAN_LEAVE } from "../components/Waiting";
 
 /** §3.4: plain LaTeX entry with a small bar of common commands; a real math keyboard is later. */
@@ -598,10 +599,13 @@ export function QuestionScreen({
   const ownHints = item.hints ?? [];
   // Mobile v2 V3 (D3): a probe answered here is cold too. Its contract disables hints, Ask, worked examples and the
   // answer; the phone offers none of them (it has no Ask or tutor at all), and the server refuses a hint during it.
-  const cold = Boolean(target.noHelp) || Boolean((item as PhoneItemDetail).noHelp) || probe !== null;
+  // An item an assessment holds (a later check from a lesson) offers no help at all, and says so in the desktop's own
+  // words in place of the Check once banner (whose "help is still here" does not hold for it).
+  const held = heldNoticeLine(item.assessmentHold);
+  const cold = Boolean(target.noHelp) || Boolean((item as PhoneItemDetail).noHelp) || probe !== null || held !== null;
   const helpOffered = !cold && !item.intentCheck && !item.activeFollowupKind && ownHints.length > 0;
   const revealed = helpOffered ? ownHints.slice(0, Math.min(assist.hintsUsed, ownHints.length)) : [];
-  const checkBanner = (probe?.intentCheck ?? item.intentCheck)?.banner;
+  const checkBanner = held ? null : (probe?.intentCheck ?? item.intentCheck)?.banner;
   // Mobile v2 §4.3: the symbol bar and Submit sit together in the thumb zone, kept above the
   // keyboard by the shell's visual-viewport inset; the secondary actions wrap beneath.
   return (
@@ -613,6 +617,7 @@ export function QuestionScreen({
           {probe.followupWhy ? <span className="dim"> · {probe.followupWhy}</span> : null}
         </p>
       ) : null}
+      {held ? <p className="banner" role="note" data-testid="held-notice">{held}</p> : null}
       {checkBanner ? <p className="banner">{checkBanner}</p> : null}
       {eligibilityMessage ? <p className="dim">{eligibilityMessage}</p> : null}
       {/* An error hunt's work already in its prompt is shown once (the desktop's rule). */}

@@ -9,22 +9,15 @@ from __future__ import annotations
 from collections import deque
 from datetime import timedelta
 import json
-import math
 import sqlite3
 from typing import Any
 import uuid
 
 from learnloop.clock import parse_utc, utc_now_iso
-from learnloop.substrate.intervention_outcomes import UNAIDED_TYPES
+from learnloop.curriculum.knowledge_map_transparency import demonstrated_learning_objects
 
 #: Minimum cooldown (days) between Pass 1 completion and Pass 2 unlock (spec §2.4 RP4).
 PASS2_MIN_DAYS = 3
-
-#: Minimum cold unassisted correctness to count an LO as demonstrated when facet credit is unavailable.
-_COLD_PASS_THRESHOLD = 0.8
-# A cold pass is an unaided production: the canonical attempt types, no hint, no prime.
-_UNAIDED = tuple(sorted(UNAIDED_TYPES))
-_UNAIDED_MARKS = ", ".join("?" for _ in _UNAIDED)
 
 
 def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
@@ -60,76 +53,33 @@ def _safe_json_list(raw: Any) -> list[Any]:
     return parsed if isinstance(parsed, list) else []
 
 
-def _sigmoid(x: float) -> float:
-    if x >= 0:
-        z = math.exp(-x)
-        return 1.0 / (1.0 + z)
-    z = math.exp(x)
-    return z / (1.0 + z)
-
-
 def _lo_readiness_map(
     connection: sqlite3.Connection,
     *,
     vault: Any = None,
 ) -> dict[str, str]:
-    """Classify each known LO as 'demonstrated' | 'in_progress' | 'untested' purely from SQLite/vault."""
+    """Classify each known LO as 'demonstrated' | 'in_progress' | 'untested' purely from SQLite/vault.
+
+    'demonstrated' is the LO's certification (``goal_certification.lo_certification``: a recipe's capabilities, one
+    alternative of each ``any_of`` group, its contract modalities; :func:`demonstrated_learning_objects`), never an
+    answer's score or a mastery mean: a single right answer, a high mean with no cold pass behind it, or a facet
+    certified at another capability than the recipe asks is 'in_progress'. Without the vault nothing is demonstrated."""
 
     status: dict[str, str] = {}
-
-    # 1. Explicit cold unassisted passes in practice_attempts.
     if _table_exists(connection, "practice_attempts"):
         for row in _rows_as_dicts(
             connection,
-            f"""
-            SELECT learning_object_id,
-                   MAX(CASE WHEN correctness >= ? AND COALESCE(hints_used, 0) = 0
-                                 AND COALESCE(primed, 0) = 0 AND attempt_type IN ({_UNAIDED_MARKS})
-                            THEN 1 ELSE 0 END) AS has_cold_pass,
-                   COUNT(*) AS attempt_count
-            FROM practice_attempts
-            WHERE learning_object_id IS NOT NULL
-            GROUP BY learning_object_id
-            """,
-            (_COLD_PASS_THRESHOLD, *_UNAIDED),
+            "SELECT DISTINCT learning_object_id FROM practice_attempts WHERE learning_object_id IS NOT NULL",
         ):
-            lo_id = str(row["learning_object_id"])
-            if int(row["has_cold_pass"] or 0) > 0:
-                status[lo_id] = "demonstrated"
-            elif int(row["attempt_count"] or 0) > 0:
-                status.setdefault(lo_id, "in_progress")
-
-    # 2. Facet certification credit when vault maps LOs -> facets.
-    if vault is not None and _table_exists(connection, "facet_capability_evidence"):
-        certified_facets: set[str] = set()
-        for row in _rows_as_dicts(
-            connection,
-            "SELECT DISTINCT facet_id FROM facet_capability_evidence WHERE certification_credit >= 1.0",
-        ):
-            certified_facets.add(str(row["facet_id"]))
-        learning_objects = getattr(vault, "learning_objects", {}) or {}
-        for lo_id, lo in learning_objects.items():
-            facets: set[str] = set()
-            for blueprint in getattr(lo, "blueprints", ()) or ():
-                for recipe in getattr(blueprint, "recipes", ()) or ():
-                    for comp in (*getattr(recipe, "all_of", ()), *getattr(recipe, "any_of", ())):
-                        facet = getattr(comp, "facet", None)
-                        if facet:
-                            facets.add(str(facet))
-            if facets and facets.issubset(certified_facets):
-                status[lo_id] = "demonstrated"
-
-    # 3. learning_object_mastery evidence_count > 0 indicates in_progress if not already demonstrated.
+            status[str(row["learning_object_id"])] = "in_progress"
     if _table_exists(connection, "learning_object_mastery"):
         for row in _rows_as_dicts(
             connection,
-            "SELECT learning_object_id, logit_mean, evidence_count FROM learning_object_mastery",
+            "SELECT learning_object_id FROM learning_object_mastery WHERE evidence_count > 0",
         ):
-            lo_id = str(row["learning_object_id"])
-            if int(row["evidence_count"] or 0) > 0 and lo_id not in status:
-                mean = _sigmoid(float(row["logit_mean"] or 0.0))
-                status[lo_id] = "demonstrated" if mean >= 0.85 else "in_progress"
-
+            status[str(row["learning_object_id"])] = "in_progress"
+    for lo_id in demonstrated_learning_objects(connection, vault):
+        status[lo_id] = "demonstrated"
     return status
 
 
@@ -328,10 +278,9 @@ def dependency_trace(
     prereqs_of, unlocks_of, primary_sections, titles = _build_dependency_graph(
         connection, goal_id, vault=vault
     )
+    # The path's "already_shown" label also covers assumed and check-pending LOs: it is shown on the blocker's
+    # section, never read as demonstrated.
     readiness_map = _lo_readiness_map(connection, vault=vault)
-    for lo_id, sec in primary_sections.items():
-        if sec.get("label") == "already_shown":
-            readiness_map.setdefault(lo_id, "demonstrated")
     read_sections = _read_sections_set(connection)
 
     # BFS upstream from target_lo_id

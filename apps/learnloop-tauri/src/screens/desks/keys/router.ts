@@ -243,10 +243,10 @@ export interface Resolution {
 /** The binding this key event reaches, and the scope that owns it; null when no workbench scope takes
  * it (the key goes on to the window and the shell). The first open scope that owns a matching chord
  * wins; a scope that owns nothing for it either stops the key there or passes it down. */
-/** What a selection is for on the desks (c asks about it, shift+c at the dock, / searches it): they reach the
+/** What a selection is for on the desks (c asks about it, shift+c at the dock, / searches it, a stages it as a clip): they reach the
  * reading view through a claimed typing scope as long as the focus stays on the reading surface. A box that
  * claims typed keys over a selection would otherwise take the very keys the selection invites. */
-export const SELECTION_SHORTCUTS: ReadonlySet<string> = new Set(["reading.companion", "reading.companion-dock", "reading.search"]);
+export const SELECTION_SHORTCUTS: ReadonlySet<string> = new Set(["reading.companion", "reading.companion-dock", "reading.search", "reading.clip"]);
 
 export function resolveKey(event: KeyLike, state: ScopeState, mods: { alt: boolean; ctrl: boolean }): Resolution | null {
   if (state.typingClaim && !state.typing) {

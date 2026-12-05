@@ -307,6 +307,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad1_attempt_columns_helpers.py](../../../../../tests/ad1_attempt_columns_helpers.py) — direct import
+- [tests/assessment_hold_helpers.py](../../../../../tests/assessment_hold_helpers.py) — direct import
 - [tests/capture_desktop_helpers.py](../../../../../tests/capture_desktop_helpers.py) — direct import
 - [tests/daily_plan_kill_switch_helpers.py](../../../../../tests/daily_plan_kill_switch_helpers.py) — direct import
 - [tests/device_eligibility_helpers.py](../../../../../tests/device_eligibility_helpers.py) — direct import
@@ -323,6 +324,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mobile_v2_plan_helpers.py](../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v3_probes_helpers.py](../../../../../tests/mobile_v3_probes_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../tests/mobile_v4_reader_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/part_read_helpers.py](../../../../../tests/part_read_helpers.py) — direct import
 - [tests/plan_determinism_helpers.py](../../../../../tests/plan_determinism_helpers.py) — direct import
 - [tests/plan_first_transport_offer_grants_helpers.py](../../../../../tests/plan_first_transport_offer_grants_helpers.py) — direct import
@@ -391,6 +393,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_resume_clears_a_pause`
   - `test_settings_payload_lists_plan_profiles_and_their_routes`
   - `test_sign_in_from_the_desktop_without_a_vault`
+- [tests/test_compare_table_quotes_and_provenance.py](../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
 - [tests/test_config_refactor.py](../../../../../tests/test_config_refactor.py) — direct import
   - `test_legacy_codex_is_input_only_and_sidecar_does_not_reexport_it`
 - [tests/test_daily_loop_lo_lifecycle_serving.py](../../../../../tests/test_daily_loop_lo_lifecycle_serving.py) — direct import
@@ -491,6 +494,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_hypothesis_marks.py](../../../../../tests/test_hypothesis_marks.py) — direct import
   - `test_off_means_no_key_no_rows_and_the_same_replies`
   - `test_with_no_causes_on_the_attempt_the_bundle_has_no_key`
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
+  - `test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve`
 - [tests/test_ih6_workbench_open_item.py](../../../../../tests/test_ih6_workbench_open_item.py) — direct import
   - `test_the_desktop_learns_the_switch_from_its_config_only_while_on`
 - [tests/test_ingest_jobs.py](../../../../../tests/test_ingest_jobs.py) — direct import
@@ -537,6 +542,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_v3_probes.py](../../../../../tests/test_mobile_v3_probes.py) — direct import
   - `test_g10_a_phone_admission_is_one_transaction_with_its_cap_count`
 - [tests/test_mobile_v4_plan.py](../../../../../tests/test_mobile_v4_plan.py) — direct import
+- [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
+- [tests/test_not_right_now_settles_its_question.py](../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import
 - [tests/test_owner_capture_1025.py](../../../../../tests/test_owner_capture_1025.py) — direct import
 - [tests/test_part_read_first_set.py](../../../../../tests/test_part_read_first_set.py) — direct import
@@ -703,6 +710,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_without_the_decision_log_the_desktop_config_has_no_suggestions`
 - [tests/test_teacher_te2_sidecar.py](../../../../../tests/test_teacher_te2_sidecar.py) — direct import
   - `test_the_config_carries_the_te2_key_with_lessons`
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 - [tests/test_upgrades.py](../../../../../tests/test_upgrades.py) — direct import
 - [tests/test_ux11_html_extraction.py](../../../../../tests/test_ux11_html_extraction.py) — direct import
 - [tests/test_ux2_source_macros.py](../../../../../tests/test_ux2_source_macros.py) — direct import
@@ -739,6 +747,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_voi_stopping.py](../../../../../tests/test_voi_stopping.py) — direct import
   - `test_the_continue_decision_rides_on_the_committed_presentation_and_the_offer`
   - `test_with_the_switches_off_the_offer_logs_no_value_decisions`
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
 - [tests/test_wb3_path_and_km.py](../../../../../tests/test_wb3_path_and_km.py) — direct import
 - [tests/test_wb3_source_flow.py](../../../../../tests/test_wb3_source_flow.py) — direct import
   - `test_sidecar_source_flow_handlers_end_to_end`

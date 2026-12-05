@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Mapping, Sequence
 
 from learnloop.attempts.grading_support import capture_prompt
+from learnloop.content.sources.exam_material import held_items
 from learnloop.clock import Clock
 from learnloop.attempts.input_capture import grade_request
 from learnloop.attempts.ai_contracts import (
@@ -853,6 +854,9 @@ def run_planted_diagnostic_evaluation(
     )
     separated = generator_family != diagnostician_family
     selected_cases = list(cases) if cases is not None else cases_from_discrimination_profiles(vault)
+    # The generator and the diagnostician both read the item (stem, key, rubric): never one an assessment holds.
+    held = held_items(repository, {case.practice_item_id for case in selected_cases})
+    selected_cases = [case for case in selected_cases if case.practice_item_id not in held]
     evaluated_cases: list[PlantedDiagnosticCase] = []
     if separated:
         for case in selected_cases:

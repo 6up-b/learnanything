@@ -172,7 +172,7 @@ function parseIgnitionStep(raw: unknown): IgnitionStepData | null {
   if (!obj) return null;
   const rawKind = asString(obj.kind);
   const kind: IgnitionStepData["kind"] =
-    rawKind === "re3_setup_only" || rawKind === "desk_resume" || rawKind === "quick_reflection"
+    rawKind === "plan_next" || rawKind === "desk_resume" || rawKind === "quick_reflection"
       ? rawKind
       : "quick_reflection";
   return {
@@ -181,7 +181,6 @@ function parseIgnitionStep(raw: unknown): IgnitionStepData | null {
     ctaLabel: asString(pick(obj, "ctaLabel", "cta_label")) ?? "Start 60s Ignition",
     estimatedSeconds: asNumber(pick(obj, "estimatedSeconds", "estimated_seconds"), 60),
     penFree: asBool(pick(obj, "penFree", "pen_free"), true),
-    practiceItemId: asString(pick(obj, "practiceItemId", "practice_item_id")),
     prompt: asString(obj.prompt),
     deskId: asString(pick(obj, "deskId", "desk_id"))
   };
@@ -255,9 +254,12 @@ export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null {
       const attemptId = asString(pick(rec, "attemptId", "attempt_id"));
       const practiceItemId = asString(pick(rec, "practiceItemId", "practice_item_id"));
       const label = asString(rec.label);
-      if (!attemptId || !label) continue;
+      // A certification receipt need not name an attempt: it names one only when this session's answer made it.
+      const receiptId = asString(pick(rec, "receiptId", "receipt_id")) ?? attemptId;
+      if (!receiptId || !label) continue;
       peakReceipts.push({
-        attemptId,
+        receiptId,
+        attemptId: attemptId ?? null,
         practiceItemId: practiceItemId ?? "",
         label,
         badge: asString(rec.badge) ?? "●",
@@ -271,7 +273,6 @@ export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null {
     today: asString(obj.today) ?? "",
     wholeLibrarySolidPct: asNullableNumber(pick(obj, "wholeLibrarySolidPct", "whole_library_solid_pct")),
     sessionAttempts: asNumber(pick(obj, "sessionAttempts", "session_attempts"), 0),
-    sessionSharpCount: asNumber(pick(obj, "sessionSharpCount", "session_sharp_count"), 0),
     hardestSharePct: asNullableNumber(pick(obj, "hardestSharePct", "hardest_share_pct")),
     contextLine,
     peakReceipts,

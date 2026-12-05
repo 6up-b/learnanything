@@ -93,14 +93,15 @@ const LAUNCH_SURFACE = {
   headline: "Check why the KL term drops in §10.1.2",
   headlineSource: "cliffhanger",
   eventAnchor: "Right after morning coffee",
+  // A sidecar from before the fix named a question and its stem here; the client must open neither by id.
   ignitionStep: {
-    kind: "re3_setup_only",
-    title: "60s Setup-Only warm-up · ELBO",
+    kind: "plan_next",
+    title: "One warm-up question from today's plan",
     ctaLabel: "Start 60s Ignition",
-    estimatedSeconds: 60,
+    estimatedSeconds: 90,
     penFree: true,
     practiceItemId: "pi_elbo_1",
-    prompt: "Write only the first symbolic move for decomposing log p(X)."
+    prompt: null
   },
   rings: {
     day: "2026-11-25",
@@ -130,7 +131,7 @@ const LAUNCH_SURFACE = {
     windowDays: 28,
     coldCheckFluency: { direction: "up", arrow: "↑", recentMean: 0.89, priorMean: 0.77 },
     practiceRhythm: { direction: "steady", arrow: "→", recentActiveDays: 9, priorActiveDays: 9 },
-    summaryLine: "cold-check fluency ↑ · rhythm steady"
+    summaryLine: "answers on your own ↑ · rhythm steady"
   },
   freshStart: {
     needed: true,
@@ -145,9 +146,8 @@ const WRAP_UP_SUMMARY = {
   today: "2026-11-25",
   wholeLibrarySolidPct: 91,
   sessionAttempts: 8,
-  sessionSharpCount: 6,
   hardestSharePct: 9,
-  contextLine: "Today focused on your hardest 9% (6/8 sharp). Across your active library, ~91% of concepts remain solid.",
+  contextLine: "Today focused on your hardest 9%. Across your active library, ~91% of concepts remain solid.",
   peakReceipts: [
     {
       attemptId: "att_peak_1",
@@ -186,7 +186,8 @@ const SAMPLE_ITEM: PracticeItemDetail = {
   evidenceWeights: {},
   rubric: { maxPoints: 4, criteria: [{ id: "c1", description: "Correct identity", points: 4 }], fatalErrors: [] },
   mastery: { mean: 0.6, variance: 0.1 },
-  elicitation: null
+  elicitation: null,
+  notRightNow: { offered: true, refusal: null, reason: null, letsGo: true }
 } as unknown as PracticeItemDetail;
 
 const SAMPLE_FEEDBACK: FeedbackBundle = {
@@ -307,10 +308,12 @@ afterEach(() => {
 describe("TodayScreen WB3 adherence wiring", () => {
   it("mounts CalmDailyRings + IgnitionLaunchCard from adherenceLaunchSurface and wires pause toggle & ignition CTA", async () => {
     const onOpenPractice = vi.fn();
+    const onGotoReader = vi.fn();
     render(
       <TodayScreen
         session={null}
         algorithmVersion="wb3"
+        onGotoReader={onGotoReader}
         onOpenPractice={onOpenPractice}
         onOpenPrimedPractice={vi.fn()}
         onAsk={vi.fn()}
@@ -322,7 +325,7 @@ describe("TodayScreen WB3 adherence wiring", () => {
 
     expect(await screen.findByTestId("calm-daily-rings")).toBeTruthy();
     expect(screen.getByTestId("humane-streak-label").textContent).toBe("8-day streak · 1 rest day paused");
-    expect(screen.getByTestId("trends-28d-line").textContent).toContain("cold-check fluency ↑");
+    expect(screen.getByTestId("trends-28d-line").textContent).toContain("answers on your own ↑");
     expect(screen.getByTestId("ignition-launch-card")).toBeTruthy();
     expect(screen.getByTestId("ignition-headline").textContent).toBe("Check why the KL term drops in §10.1.2");
     expect(screen.getByTestId("fresh-start-banner").textContent).toContain("Fresh Start");
@@ -341,9 +344,11 @@ describe("TodayScreen WB3 adherence wiring", () => {
       expect(screen.getByTestId("humane-streak-label").textContent).toBe("8-day streak · 2 rest days paused");
     });
 
-    // Ignition CTA launches the setup-only warm-up item.
+    // The Ignition CTA never opens a question by id outside the router: with no plan and an empty list it opens
+    // the desk.
     fireEvent.click(screen.getByTestId("start-ignition-btn"));
-    expect(onOpenPractice).toHaveBeenCalledWith("pi_elbo_1", null);
+    expect(onOpenPractice).not.toHaveBeenCalled();
+    expect(onGotoReader).toHaveBeenCalled();
   });
 
   it("mounts ZeroSighWrapUp on session end and saves tomorrow's cliffhanger handle", async () => {
@@ -436,7 +441,8 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     });
     expect(api.practiceDeferNotNow).toHaveBeenCalledWith({
       practiceItemId: "pi_elbo_1",
-      sessionId: "s_1"
+      sessionId: "s_1",
+      submissionId: expect.any(String)
     });
     expect(first.onBack).toHaveBeenCalledOnce();
 
@@ -452,6 +458,9 @@ describe("PracticeScreen WB3 deferral wiring", () => {
     const third = practiceProps();
     render(<PracticeScreen {...third} />);
     await screen.findByText("Decompose log p(X) into ELBO + KL.");
+    // "Not right now" is the one way past the question (the owner's word over "Skip"), its key shown on it.
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(screen.queryByText("skip")).toBeNull();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Not right now (d)" }));
@@ -461,6 +470,110 @@ describe("PracticeScreen WB3 deferral wiring", () => {
       "Deferred 3× — rewrite, attach to a passage/goal, or retire?"
     );
     expect(third.onBack).not.toHaveBeenCalled();
+  });
+
+  it("below the tag, where a deferral lets nothing go, Skip stays beside it and ^s skips", async () => {
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: true, refusal: null, reason: null, letsGo: false } });
+    api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Not right now (d)" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+    expect(api.skipPracticeItem).toHaveBeenCalledOnce();
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+  });
+
+  it("no control, button or key puts off what the server refuses (a probe, a teach-back)", async () => {
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "probe", reason: "This short check is part of a diagnosis: skip it to leave it.", letsGo: true } });
+    api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "d" });
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    expect(api.skipPracticeItem).toHaveBeenCalledOnce();
+  });
+
+  it("during an open probe presentation the bare d key puts nothing off", async () => {
+    api.getProbeContract.mockResolvedValue({
+      version: 1, active: true, presentationId: "pp_1", forcedAttemptType: "diagnostic_probe",
+      restrictions: { hintsDisabled: true, askTutorDisabled: true, workedExampleDisabled: true, answerRevealDisabled: true, feedbackDeferred: true }
+    });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "d" });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
+  });
+
+  it("a check with a deadline offers no deferral, says why in one sentence, and neither d nor ^s puts it off", async () => {
+    const sentence = "This is a check: answer it now, or leave it and it stays due.";
+    api.getPracticeItem.mockResolvedValue({ ...SAMPLE_ITEM, notRightNow: { offered: false, refusal: "check", reason: sentence, letsGo: true } });
+    api.skipPracticeItem.mockResolvedValue({ version: 1, sections: [] });
+    const props = practiceProps();
+    render(<PracticeScreen {...props} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+
+    expect(screen.queryByRole("button", { name: /Not right now/ })).toBeNull();
+    expect(screen.queryByTestId("practice-defer-not-now")).toBeNull();
+    expect(screen.getByTestId("practice-check-not-deferrable").textContent).toBe(sentence);
+    expect(screen.queryByText(/ends this check/)).toBeNull();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "d" });
+    });
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    expect(api.skipPracticeItem).not.toHaveBeenCalled();
+    // ^s is Skip on a check, as anywhere: it leaves the check due, and the screen goes back.
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+    expect(api.skipPracticeItem).toHaveBeenCalledExactlyOnceWith({ sessionId: "s_1", practiceItemId: "pi_elbo_1" });
+    await waitFor(() => expect(props.onBack).toHaveBeenCalledOnce());
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+  });
+
+  it("waits for the draft saves already queued and saves nothing after, the triage prompt included", async () => {
+    let release: (value: unknown) => void = () => undefined;
+    api.savePracticeDraft.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
+    api.practiceDeferNotNow.mockResolvedValueOnce({
+      version: 1, deferCountInRun: 3, backoffDays: 7, needsTriage: true,
+      triagePrompt: "Deferred 3× — rewrite, attach to a passage/goal, or retire?"
+    });
+    render(<PracticeScreen {...practiceProps()} />);
+    await screen.findByText("Decompose log p(X) into ELBO + KL.");
+    fireEvent.change(screen.getByRole("textbox", { name: "answer" }), { target: { value: "half an answer" } });
+    await waitFor(() => expect(api.savePracticeDraft).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Not right now (d)" }));
+    });
+    // The save in flight lands first: the server's clearing of the checkpoint is then the last word.
+    expect(api.practiceDeferNotNow).not.toHaveBeenCalled();
+    await act(async () => {
+      release({});
+    });
+    await waitFor(() => expect(api.practiceDeferNotNow).toHaveBeenCalledOnce());
+    expect(await screen.findByTestId("practice-defer-triage-banner")).toBeTruthy();
+
+    const saves = api.savePracticeDraft.mock.calls.length;
+    fireEvent.change(screen.getByRole("textbox", { name: "answer" }), { target: { value: "half an answer, typed on" } });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    });
+    cleanup();
+    expect(api.savePracticeDraft.mock.calls.length).toBe(saves);
   });
 });
 
@@ -530,7 +643,7 @@ describe("FeedbackScreen WB3 friction chips & motivation anchor wiring", () => {
     const toggle = await screen.findByTestId("motivation-anchor-toggle");
     expect(api.practiceMotivationAnchor).toHaveBeenCalledWith({
       practiceItemId: "pi_elbo_1",
-      answered: true
+      attemptId: "att_wb3_1"
     });
     expect(toggle.textContent).toBe("why I saved this ▸");
     expect(screen.queryByTestId("motivation-anchor-body")).toBeNull();

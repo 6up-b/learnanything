@@ -678,6 +678,12 @@ def request_hint(
         return HintResultV1(status=DISABLED, reason="adaptive_disabled",
                             message="Adaptive hints are off; the item's own hints are shown as before.")
     _validate(request)
+    from learnloop.content.sources.exam_material import HELD_REFUSALS, held_item
+
+    hold = held_item(repository, request.practice_item_id)
+    if hold is not None:
+        # The writer's and the chooser's prompts carry the key: an item an assessment holds gets no hint, whoever asks.
+        return HintResultV1(status=REFUSED, reason="assessment_held", message=HELD_REFUSALS[hold])
     item = _active_item(vault, request.practice_item_id)
     is_cancelled = cancelled or (lambda: False)
     requested_at = utc_now_iso(clock)

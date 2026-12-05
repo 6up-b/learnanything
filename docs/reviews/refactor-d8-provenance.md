@@ -5,7 +5,8 @@ at `4ab79cae2bccd59aab38f8c2ce0bab2bba374844`, the unchanged tip for the part 2 
 The worker made no commits; the orchestrator owns staging and commits. This is **not a completed D8 landing**.
 The six owner defaults are accepted. None was reopened or replaced by a switch.
 
-Number reservation on this checkout: successor `mvp-0.80`; capture migration **279**.
+Number reservation on this checkout: successor `mvp-0.82`; capture migration **280** (reserved as `mvp-0.80` and 279
+until the merge that renumbered them).
 The successor is not installed in the algorithm chain, upgrade table, or expected activation table.
 Do not activate release from this work: the required production adapters are not implemented.
 
@@ -883,7 +884,7 @@ or existing behavioral assertion changed during cleanup. Tip is unchanged; all c
 
 Base: part 5's tip `1010114c9a`. Each step is its own commit on `refactor/d8-provenance`; the orchestrator lands.
 Numbers: the tag and the capture migration keep the numbers reserved in part 1 (named there and in
-`algorithm-mvp-0.80.md`); renumber both there if another landing takes them first.
+`algorithm-mvp-0.82.md`); renumber both there if another landing takes them first.
 
 ### What the tag does
 
@@ -892,7 +893,7 @@ grading and regrade, offline grading and diagnosis, deterministic copies, physic
 sends before dispatch, and chat releases a model-written text only through that capture (the old switch decides only
 below the tag). The activation completes the predecessor's replay, freezes history once (certified only from retained
 prompts, else labelled), then runs the idempotent projection. An ordinary rebuild at the tag writes no provenance;
-doctor reports a missing capture. Full summary: `algorithm-mvp-0.80.md`.
+doctor reports a missing capture. Full summary: `algorithm-mvp-0.82.md`.
 
 ### Per item
 

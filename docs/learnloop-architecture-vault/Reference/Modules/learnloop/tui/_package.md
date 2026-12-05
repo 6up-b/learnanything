@@ -50,7 +50,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/tui/__init__|learnloop.tui]] | [[Reference/Modules/learnloop/tui/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/tui/app|learnloop.tui.app]] | [[Reference/Modules/learnloop/tui/app#^module-purpose|purpose]] | `ACTIVE` | 1 | 13 |
 | [[Reference/Modules/learnloop/tui/minutes_memory|learnloop.tui.minutes_memory]] | [[Reference/Modules/learnloop/tui/minutes_memory#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/tui/state|learnloop.tui.state]] | [[Reference/Modules/learnloop/tui/state#^module-purpose|purpose]] | `ACTIVE` | 5 | 0 |
+| [[Reference/Modules/learnloop/tui/state|learnloop.tui.state]] | [[Reference/Modules/learnloop/tui/state#^module-purpose|purpose]] | `ACTIVE` | 5 | 2 |
 | [[Reference/Modules/learnloop/tui/theme|learnloop.tui.theme]] | [[Reference/Modules/learnloop/tui/theme#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/tui/widgets|learnloop.tui.widgets]] | [[Reference/Modules/learnloop/tui/widgets#^module-purpose|purpose]] | `ACTIVE` | 5 | 2 |
 

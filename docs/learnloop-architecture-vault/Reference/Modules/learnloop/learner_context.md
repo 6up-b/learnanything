@@ -342,6 +342,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_protection_surface_matrix.py](../../../../../tests/test_protection_surface_matrix.py) — direct import
 - [tests/test_ro1_availability_reads.py](../../../../../tests/test_ro1_availability_reads.py) — direct import
   - `test_the_learner_contexts_traces_exclude_an_exam_not_yet_imported`
+- [tests/test_teacher_te6_delayed_check_walk.py](../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 
 ## Modification guidance
 

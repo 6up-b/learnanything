@@ -40,6 +40,8 @@ from learnloop.ids import new_ulid
 from learnloop.outcome_contract import GRADE_CONTRACT_UNRECORDED
 from learnloop.ai.runs import finish_agent_run
 from learnloop.params.fitted_params import resolve_fsrs_weights
+from learnloop.attempts import delayed_check_exposure
+from learnloop.content.sources.exam_material import held_item
 from learnloop.scheduling.fsrs import (
     FSRS6_DEFAULT_WEIGHTS,
     MemoryState,
@@ -1051,6 +1053,8 @@ def complete_self_graded_attempt(
         # An empty stuck answer has nothing to self-grade either: whatever
         # door it arrives through, it is the same deterministic zero.
         return complete_empty_stuck_attempt(vault, repository, draft, clock=clock)
+    if held_item(repository, draft.practice_item_id) is not None:  # graded only: a self-grade shows the key first
+        raise AttemptValidationError("An item held for an assessment requires automatic grading.")
     now_iso = utc_now_iso(clock)
     attempt_id = attempt_id or new_ulid()
     # `draft` is rebound: the resolver may have forced `primed` from the reveal
@@ -3126,6 +3130,8 @@ def _apply_attempt_in_transaction(
         )
         if normalized_draft is not attempt.draft:
             attempt = replace(attempt, draft=normalized_draft)
+    # Asked in the answer's own transaction: a delayed check whose topic was shown since its commitment is primed.
+    attempt, delayed_exposure = delayed_check_exposure.primed_if_exposed(vault, repository, attempt, clock=clock)
 
     # Rebuild equivalence (2026-10-25): replay recomputes this attempt with the
     # whole ledger on disk, so the canonical belief cache is first brought to
@@ -3161,6 +3167,8 @@ def _apply_attempt_in_transaction(
     _dual_write_grade_channel(vault, repository, attempt, application, clock=clock)
     # Teacher TE2: a lesson probe's class and interpretation, before the projection below reads them.
     _record_lesson_probe(vault, repository, attempt, application, clock=clock)
+    if delayed_exposure is not None:
+        delayed_check_exposure.record(vault, repository, delayed_exposure, application.result.attempt_id, clock=clock)
     # Meas §3.A6: append the grader's trace observations. After persistence
     # because the FK needs the attempt row, and before `_project_canonical_belief`
     # below because A1 guard 1 reads them to decide which supporting targets earn

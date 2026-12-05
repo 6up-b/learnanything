@@ -1263,7 +1263,12 @@ describe("RD3b: the companion's summon, dissolve and dock (spec §8.3)", () => {
       vi.advanceTimersByTime(300);
     });
     expect(panel()).toBeNull();
-    expect(document.querySelector("[data-desk-companion-tab]")).not.toBeNull();
+    const tab = document.querySelector("[data-desk-companion-tab]");
+    expect(tab).not.toBeNull();
+    // WB3V-9: with nothing asked the closed tab's whole label fits its 230 px at 11 px mono (31 characters), so it
+    // is never cut to "nothing asked ye…".
+    expect(tab!.textContent).toBe("◇ companion · nothing asked c");
+    expect([...tab!.textContent!].length).toBeLessThanOrEqual(31);
   });
 
   it("shift+c opens it at its dock; c sends it back to the drawer; the tab reopens it", async () => {

@@ -15,25 +15,31 @@ import asyncio
 GRADING_SECONDS = 60.0
 
 
-async def wait_for_feedback_result(pilot, feedback, *, seconds: float = GRADING_SECONDS):
-    """Wait until ``feedback`` has a result or its workers have all finished, then let the screen
-    settle. Returns ``feedback.result`` (``None`` when grading finished without one)."""
+async def wait_for_feedback_result(pilot, feedback, *, seconds: float = GRADING_SECONDS, started=None):
+    """Wait until ``feedback`` has a result or its grading workers have all finished, then let the screen
+    settle. Returns ``feedback.result`` (``None`` when grading finished without one).
+
+    Textual drops a finished worker from the app's manager, so a grading that ends without a result
+    leaves no worker to see: every worker seen is kept here and asked itself. One that finished before
+    this helper first looked is never seen: ``started`` (true once that work began, e.g. its grader was
+    called) says so, and no unfinished worker after it means the work is done."""
 
     loop = asyncio.get_running_loop()
     deadline = loop.time() + seconds
+    seen: set = set()
     while feedback.result is None:
-        mine = [worker for worker in feedback.app.workers if worker.node is feedback]
-        if mine and all(worker.is_finished for worker in mine):
+        seen.update(worker for worker in feedback.app.workers if worker.node is feedback)
+        pending = [worker for worker in seen if not worker.is_finished]
+        if not pending and (seen or (started is not None and started())):
             break
         if loop.time() > deadline:
             raise AssertionError(f"the feedback screen's grading did not finish within {seconds:.0f} s")
-        pending = [worker for worker in mine if not worker.is_finished]
         if pending:
             # The grading worker exists: wait on it (its errors surface below as no result).
             await asyncio.wait({asyncio.ensure_future(_finished(worker)) for worker in pending},
                                timeout=max(0.0, deadline - loop.time()))
         else:
-            # Not started yet (the screen's on_mount starts it): let the app process its messages.
+            # Not started yet (the screen's on_mount or a button starts it): let the app process its messages.
             await pilot.pause()
     await pilot.pause()
     return feedback.result

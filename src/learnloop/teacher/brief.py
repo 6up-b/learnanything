@@ -614,7 +614,7 @@ def _last_lessons(vault: Any, repository: Any, learning_object_ids: Sequence[str
             receipt = store.receipt(connection, row["id"]) or {}
             checks = []
             for entry in receipt.get("delayed_checks") or []:
-                result = _delayed_result(connection, entry)
+                result = _delayed_result(connection, entry, str(row["id"]))
                 checks.append({**{k: entry.get(k) for k in ("purpose", "learning_object_id", "due")}, **result})
             recaps[str(row["id"])] = receipt.get("recap")
             out.append({"id": f"l:{row['id']}", "closed_at": row["closed_at"], "close_reason": row["close_reason"],
@@ -630,8 +630,28 @@ def _last_lessons(vault: Any, repository: Any, learning_object_ids: Sequence[str
     return out
 
 
-def _delayed_result(connection: Any, entry: Mapping[str, Any]) -> dict[str, Any]:
+#: Teacher TE6: a generated check's words, by the ledger's state, before it has an answer.
+_GENERATED_WORDS = {
+    "being_written": "its question is still being written",
+    "missing": "no question could be written for it",
+    "exposed": "withdrawn: what it asks was shown again before it was asked",
+}
+
+
+def _delayed_result(connection: Any, entry: Mapping[str, Any], lesson_id: str = "") -> dict[str, Any]:
     item_id = entry.get("item_id")
+    if entry.get("source") == "generated":
+        # Teacher TE6: the receipt was written before its question existed; the ledger says what became of it.
+        from learnloop.db.stores.lessons import delayed_events
+
+        events = {str(row["event"]): row for row in delayed_events(connection, lesson_id=lesson_id)
+                  if str(row["node_id"]) == str(entry.get("node_id")) and row["purpose"] == entry.get("purpose")}
+        for state in ("exposed", "missing"):
+            if state in events:
+                return {"result": _GENERATED_WORDS[state]}
+        if "ready" not in events:
+            return {"result": _GENERATED_WORDS["being_written"]}
+        item_id = events["ready"]["item_id"]
     if not item_id:
         return {"result": "no question was found for it"}
     row = connection.execute(

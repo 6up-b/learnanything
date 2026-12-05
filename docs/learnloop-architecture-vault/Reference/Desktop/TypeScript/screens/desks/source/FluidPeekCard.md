@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/source/FluidPeekCard.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/FluidPeekCard.tsx) |
-| Source lines | 160 |
+| Source lines | 161 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/source/_area|TypeScript/screens/desks/source]] |
 | Refactor status | `ACTIVE` |
@@ -54,16 +54,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface FluidPeekData` — interface, line 10
-- `export function FluidPeekCard(` — function, line 33
+- `export interface FluidPeekData` — interface, line 11
+- `export function FluidPeekCard(` — function, line 34
 
 ## Internal implementation anchors
 
-- `const PROVENANCE_COLOR: Record<ReadinessStatus, string> =` — const, line 26
-- `const isVeiled = Boolean(peek.veiled || peek.provenance?.status === "veiled")` — const, line 44
-- `const status: ReadinessStatus = isVeiled ? "veiled" : (peek.provenance?.status ?? "unread")` — const, line 45
-- `const dot = peek.provenance?.dot ?? (status === "demonstrated" ? "●" : status === "in_progress" ? "◌" : "○")` — const, line 46
-- `const onKeyDown = (event: KeyboardEvent)` — const, line 49
+- `const PROVENANCE_COLOR: Record<ReadinessStatus, string> =` — const, line 27
+- `const isVeiled = Boolean(peek.veiled || peek.provenance?.status === "veiled")` — const, line 45
+- `const status: ReadinessStatus = isVeiled ? "veiled" : (peek.provenance?.status ?? "unread")` — const, line 46
+- `const dot = peek.provenance?.dot ?? (status === "demonstrated" ? "●" : status === "in_progress" ? "◌" : "○")` — const, line 47
+- `const onKeyDown = (event: KeyboardEvent)` — const, line 50
 
 ## Who imports or calls it
 
@@ -80,6 +80,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/app/keymap|src/app/keymap.ts]] — import-or-re-export; imports `screenLeavesKey`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/render/MarkdownMath|src/render/MarkdownMath.tsx]] — import-or-re-export; imports `MarkdownMath`
+- [[Reference/Desktop/TypeScript/screens/desks/fitMath|src/screens/desks/fitMath.tsx]] — import-or-re-export; imports `FitMath`
 - [[Reference/Desktop/TypeScript/screens/desks/source/SymbolGlossPopover|src/screens/desks/source/SymbolGlossPopover.tsx]] — import-or-re-export; imports `ReadinessStatus`
 
 ### Assets, platform, and third-party dependencies
@@ -96,6 +97,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/desks/source/flowCardsFitMath.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/flowCardsFitMath.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/source/FormulaDagCard.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/FormulaDagCard.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_ingest_m3.py](../../../../../../../../tests/test_sidecar_ingest_m3.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_source_ingestion.py](../../../../../../../../tests/test_source_ingestion.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

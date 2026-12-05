@@ -15,6 +15,7 @@ evidence: the explicit exits are ``pads.emission`` (committed words to learner-t
 from __future__ import annotations
 
 from collections.abc import Callable
+import copy
 import re
 from typing import Annotated, Any, Literal, Union
 
@@ -27,6 +28,7 @@ from learnloop.desks.content_ref import WireModel
 from learnloop.desks.protocol import OpConflict, OpRefused, apply_batch, run_op
 from learnloop.ids import new_ulid
 from learnloop.pads import ink as ink_core
+from learnloop.pads.veil_marks import carries_veil
 from learnloop.pads.submission import tags as submission_tags
 
 BlockKind = Literal["text", "note", "source_quote", "source_piece", "tutor_quote", "figure", "sketch", "cell", "ink",
@@ -179,15 +181,33 @@ class TransformBlock(_Op):
     provenance: Provenance | None = None
 
 
+class SetTableCell(_Op):
+    """The learner's own cell of a compare table (a ``› you`` column), patched onto the stored table. Every other cell
+    stays the server's: a client's copy of the table may be the veiled view of an open check, and writing that copy
+    back would store the veil over the source quotes. No expected head: the patch touches only this cell, so a newer
+    head elsewhere in the table is kept, not overwritten. ``expected_body_md`` is the cell as the client read it when
+    the learner began typing: when another window has written the same cell since, nothing is stored and the op is a
+    conflict carrying the cell's current words, so the client keeps these in its editor beside them and a later save
+    names those as its base. Without it the write is last-writer-wins, as before the base was sent."""
+
+    op: Literal["set_table_cell"]
+    block_id: str = Field(min_length=1)
+    row_id: str = Field(min_length=1)
+    col_id: str = Field(min_length=1)
+    body_md: str
+    version_id: str | None = None
+    expected_body_md: str | None = None
+
+
 PadOp = Annotated[
     Union[CreatePad, SetTitle, Keep, Unkeep, InsertBlock, EditBlock, RemoveBlock, MoveBlock, LiftOut, LinkAnchor,
-          UnlinkAnchor, EraseInk, TransformBlock],
+          UnlinkAnchor, EraseInk, TransformBlock, SetTableCell],
     Field(discriminator="op"),
 ]
 
 PAD_OPS: tuple[str, ...] = (
     "create_pad", "set_title", "keep", "unkeep", "insert_block", "edit_block", "remove_block", "move_block",
-    "lift_out", "link_anchor", "unlink_anchor", "erase_ink", "transform_block",
+    "lift_out", "link_anchor", "unlink_anchor", "erase_ink", "transform_block", "set_table_cell",
 )
 
 
@@ -508,6 +528,37 @@ def _successor(head: dict[str, Any], version_id: str, client_id: str, now: str, 
     return row
 
 
+def _set_table_cell(connection: Any, pad_id: str, client_id: str, op: SetTableCell, now: str,
+                    heads: dict[str, str]) -> dict[str, Any]:
+    head = _current_head(connection, pad_id, op.block_id, None)
+    if head["tombstone"]:
+        raise OpRefused("block_removed", "That block was removed.")
+    if head["kind"] != "compare_table":
+        raise OpRefused("wrong_block_kind", "That block is not a comparison table.")
+    payload = copy.deepcopy(head["payload"] or {})
+    column = next((col for col in payload.get("columns") or []
+                   if isinstance(col, dict) and str(col.get("col_id")) == op.col_id), None)
+    if column is None or column.get("kind") != "learner":
+        raise OpRefused("not_your_cell", "Only your own column can be written here.")
+    row = next((each for each in payload.get("rows") or []
+                if isinstance(each, dict) and str(each.get("row_id")) == op.row_id), None)
+    if row is None:
+        raise OpRefused("row_not_found", "This row was removed. Reopen the table.")
+    cells = row.setdefault("cells", {})
+    standing = str((cells.get(op.col_id) or {}).get("body_md") or "")
+    if op.expected_body_md is not None and standing != op.expected_body_md and standing != op.body_md:
+        # Written in another window since this edit began: storing these words would overwrite words the learner never
+        # saw here. The learner column is never veiled, so its current words may go back with the conflict.
+        raise OpConflict({"block_id": op.block_id, "head_version_id": head["version_id"], "row_id": op.row_id,
+                          "col_id": op.col_id, "body_md": standing})
+    cells[op.col_id] = {**(cells.get(op.col_id) or {}), "body_md": op.body_md}
+    version_id = _version_id(connection, op.version_id)
+    store.insert_version(connection, _successor(head, version_id, client_id, now, payload=payload))
+    heads[op.block_id] = version_id
+    store.touch_pad(connection, pad_id, now)
+    return {"head_version_id": version_id}
+
+
 def _apply_anchor_or_ink_op(connection: Any, pad_id: str, client_id: str, op: Any, now: str,
                             heads: dict[str, str]) -> dict[str, Any]:
     if isinstance(op, (LinkAnchor, UnlinkAnchor)):
@@ -585,6 +636,10 @@ def _apply_pad_op(connection: Any, pad_id: str, client_id: str, op: Any, now: st
         heads[op.block_id] = version_id
         store.touch_pad(connection, pad_id, now)
         return {"head_version_id": version_id}
+    if isinstance(op, SetTableCell):
+        return _set_table_cell(connection, pad_id, client_id, op, now, heads)
+    if isinstance(op, (EditBlock, TransformBlock)) and op.payload is not None and carries_veil(op.payload):
+        raise OpRefused("veiled_copy", "This table was shown with parts hidden during a check. Reopen it to edit it.")
     if isinstance(op, EditBlock):
         target_head = _current_head(connection, pad_id, op.block_id, None)
         if not target_head["tombstone"] and target_head["kind"] == "synced_ref":

@@ -36,6 +36,7 @@ from learnloop.daily_plan.engine import (
     PlanInactiveError,
     PlanStillOpenError,
     advance_with_context,
+    get_or_create_today,
     keep_going,
     learner_pick,
     more_new,
@@ -45,6 +46,7 @@ from learnloop.daily_plan.engine import (
     prefetch_boundary,
     reading_ended,
     set_minutes,
+    skip_planned_item,
     stop_today,
 )
 from learnloop.daily_plan.headline import today_headline
@@ -574,6 +576,41 @@ def next_plan_item(ctx: SidecarContext, params: NextPlanItemInput) -> dict[str, 
         bind_plan_step(env.repository, step)
         _schedule_ad(ctx, env, step=step)
     return result
+
+
+def todays_planned_items(ctx: SidecarContext) -> list[Any]:
+    """Today's open plan's items as stored (a read: nothing is built, decided or served), or none when the plan is
+    off or not open."""
+
+    vault, repository = ctx.require_vault()
+    if not plan_active(vault):
+        return []
+    from learnloop.daily_plan.engine import latest_today
+
+    record = latest_today(_env(ctx, vault, repository, None))
+    return [] if record is None or not record.is_open else record.items()
+
+
+def plan_env_for_write(ctx: SidecarContext, session_id: str) -> PlanEnv | None:
+    """The plan's environment for a write naming ``session_id`` (its owner checked, as for any plan write), or None
+    when the plan is off. Built before the caller's transaction: building it may start the plan's background work."""
+
+    required = _require(ctx, session_id, writes=True)
+    return None if required is None else required[2]
+
+
+def skip_deferred_in_plan(env: PlanEnv, practice_item_id: str) -> bool:
+    """"Not right now" on a plan's question: the plan skips it as its own skip link does, so the next Continue serves
+    something else. Only the skip is written here (inside the caller's transaction); the next read decides the next
+    step. A deferral never builds a plan that is not there. Whether a planned question was skipped."""
+
+    record = get_or_create_today(env, create=False)
+    if record is None or not record.is_open:
+        return False
+    if not any(item.practice_item_id == practice_item_id and not item.resolved for item in record.items()):
+        return False
+    skip_planned_item(env, record, practice_item_id)
+    return True
 
 
 @method("plan_something_else_options", PlanSomethingElseOptionsInput)

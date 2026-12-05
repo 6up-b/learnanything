@@ -108,6 +108,10 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("fitted_parameters", DENIED),
     ("followup_tasks", DENIED),
     ("forecast_receipts", PROTECTED),
+    # Teacher TE6: a lesson's delayed check is withheld from AD until it is answered, and the predicate reads that
+    # from FG1's single-use identity, its burns and the check's own ledger (``followup_serve.delayed_access``).
+    ("generated_probe_burns", PREDICATE),
+    ("generated_probe_items", PREDICATE),
     ("grade_adjudications", DENIED),
     ("grade_interpretations", DENIED),
     # A grader calibration model's Dirichlet alphas (migration 066): its numbers, immutable with it
@@ -164,6 +168,8 @@ _ROLES: tuple[tuple[str, str], ...] = (
     # lesson tables are (spec_teacher_v1 §18.1; TE3a moves the lesson tables it reads).
     ("lesson_activity_intervals", DENIED),
     ("lesson_episodes", DENIED),
+    # Teacher TE6 (migration 279): a delayed check's lifecycle, read only by the predicate (see the identity above).
+    ("lesson_delayed_checks", PREDICATE),
     ("learner_text_gap_reversals", DENIED),
     # Router objective RO2 (§6.3, rung H3 "gaps"): the gaps named from the learner's own text; a row
     # names its attempt, its item and what it matched or made.

@@ -57,6 +57,10 @@ import { LessonOfferBlock } from "./LessonOfferBlock";
 import { lessonEntryFor, SomethingElse } from "./SomethingElse";
 import { LessonSuggestionCard } from "./LessonSuggestionCard";
 import { QuestionInProgress } from "./QuestionInProgress";
+import { CalmDailyRings } from "./CalmDailyRings";
+import { IgnitionLaunchCard, type IgnitionStepData } from "./IgnitionLaunchCard";
+import { ZeroSighWrapUp } from "./ZeroSighWrapUp";
+import { useAdherenceSurface } from "./useAdherenceSurface";
 import type { LessonEntry } from "../LessonScreen";
 import { todayQueueInput } from "../../app/autoAdvance";
 import { aboutMinutes, planStepAction, questionInProgressLine, useDailyPlan, waitingLine } from "../../app/dailyPlan";
@@ -149,6 +153,8 @@ export interface TodayPlaceProps {
   onOpenBook?: (card: SourceLibraryCard) => void;
   /** Go to the Library's books, where a card asks for something Today can't do. */
   onOpenLibrary?: () => void;
+  /** The Reader, where the last desk is (the 60-second step's way in when there is no question today). */
+  onOpenReader?: () => void;
   onError: (message: string, report?: ErrorReport) => void;
 }
 
@@ -513,6 +519,7 @@ export function TodayPlace({
   onConnectAi,
   onOpenBook,
   onOpenLibrary,
+  onOpenReader,
   onError
 }: TodayPlaceProps) {
   const planQuery = useDailyPlan(session?.sessionId ?? null);
@@ -735,6 +742,25 @@ export function TodayPlace({
   const inProgressProblem = inProgress ? openProblems.data?.problems.find((problem) => problem.sessionId === inProgress.workbenchSessionId) ?? null : null;
   const inProgressItem = inProgress?.practiceItemId ?? null;
   const rows = plan && !done ? todayRows(plan) : [];
+
+  // WB3 daily adherence (spec §6.1, §6.4, §6.5), as on the classic Today: the rings always; before a session, one
+  // launch card whose step is the plan's own Begin (the router picks the question and records it); once the day is
+  // done, the wrap-up. Nothing shows below the tag (the surface says `enabled: false`).
+  const adherence = useAdherenceSurface({ refreshKey: session?.sessionId ?? null });
+  const adherenceOn = adherence.surface?.enabled === true;
+  const [wrapUpDismissed, setWrapUpDismissed] = useState(false);
+  const loadWrapUp = adherence.loadWrapUp;
+  useEffect(() => {
+    // A day that planned nothing (a first evening) has nothing to wrap up.
+    if (adherenceOn && done && !emptyDay) void loadWrapUp(session?.sessionId ?? null);
+  }, [adherenceOn, done, emptyDay, loadWrapUp, session?.sessionId]);
+  function startIgnition(step: IgnitionStepData) {
+    if (step.kind === "plan_next" && plan && !done && !waiting) {
+      void begin();
+      return;
+    }
+    onOpenReader?.();
+  }
 
   // ── The plan's actions: exactly classic Start's and Today's RPCs ────────
   async function begin() {
@@ -1239,6 +1265,38 @@ export function TodayPlace({
           <LessonSuggestionCard sessionId={session?.sessionId ?? null} onStartLesson={onStartLesson} onError={onError} />
         ) : null}
         {!list && onStartLesson ? <OpenLessons lessonOpen={lessonOpen} onStartLesson={onStartLesson} /> : null}
+        {!list && adherenceOn && adherence.surface ? (
+          <div data-testid="today-adherence-band" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <CalmDailyRings
+              rings={adherence.surface.rings}
+              streak={adherence.surface.streak}
+              trends28d={adherence.surface.trends28d}
+              busy={adherence.busy}
+              onTogglePauseDay={adherence.togglePauseDay}
+            />
+            {!session && plan && !done && !waiting ? (
+              <IgnitionLaunchCard
+                headline={adherence.surface.headline}
+                headlineSource={adherence.surface.headlineSource}
+                eventAnchor={adherence.surface.eventAnchor}
+                ignitionStep={adherence.surface.ignitionStep}
+                freshStart={adherence.surface.freshStart}
+                plannedMinutes={plan.minutesBudget}
+                busy={busy || adherence.busy}
+                onStartIgnition={startIgnition}
+                onOpenFullPlan={() => setList(true)}
+              />
+            ) : null}
+            {done && !emptyDay && !wrapUpDismissed && adherence.wrapUpSummary ? (
+              <ZeroSighWrapUp
+                summary={adherence.wrapUpSummary}
+                evergreenRevisit={adherence.surface.evergreenRevisit}
+                onSaveCliffhanger={(text) => adherence.saveCliffhanger(text, { sessionId: session?.sessionId ?? null, goalId: primaryGoal?.id ?? null })}
+                onClose={() => setWrapUpDismissed(true)}
+              />
+            ) : null}
+          </div>
+        ) : null}
         {body}
         {held && planOn && data && !list && (done || emptyDay) ? (
           <div data-testid="today-held" role="status" style={{ fontSize: 13, color: COLOR.textDim }}>

@@ -509,55 +509,138 @@ def demonstrated_since(
     Demonstrated curve, so a regrade counts when it landed and never rewrites
     what an earlier attempt banked before it (round 2 F1). It is dated by the
     certifying attempt: the point after ``after`` at which the LO last went
-    from not demonstrated to demonstrated. Newest first; ties by id (review F1)."""
+    from not demonstrated to demonstrated. Newest first; ties by id (review F1).
+    :class:`CertificationCrossings` holds the replays, so a reader asking
+    several times over one ledger keeps one."""
 
-    los = [vault.learning_objects[lo] for lo in sorted(set(learning_object_ids)) if lo in vault.learning_objects]
-    now_demonstrated = [lo for lo in los if lo_certification(vault, repository, lo).demonstrated]
-    if not now_demonstrated:
-        return []
-    facets_by_lo = {
-        lo.id: sorted({vault.canonical_facet_id(str(f)) for f in learning_object_facet_union(lo)})
-        for lo in now_demonstrated
-    }
-    facets = sorted({f for fs in facets_by_lo.values() for f in fs})
-    snapshot = vault_timeline_snapshot(vault, repository)
-    curves = facet_evidence_timelines(vault, repository, facets, snapshot=snapshot)
-    curves_then: dict[str, dict[str, list[Any]]] = {}
+    return CertificationCrossings(vault, repository).since(learning_object_ids, after=after)
 
-    def certified(lo: Any, moment: str) -> bool:
-        if moment not in curves_then:
-            curves_then[moment] = facet_evidence_timelines(vault, repository, facets, snapshot=snapshot,
-                                                           as_of=moment)
-        then = curves_then[moment]
 
-        def as_of(facet_id: str) -> set[str]:
-            return _capabilities_at(then.get(vault.canonical_facet_id(facet_id)) or [], moment)
+class CertificationCrossings:
+    """:func:`demonstrated_since` over one state of the grading ledger, its replays kept between questions.
 
-        return lo_certification(vault, repository, lo, demonstrated=as_of).demonstrated
+    The ledger as it stood at a moment differs from the ledger now only by the rows written after it. A row written
+    with its attempt (a first grading) belongs to an attempt applied after the moment, whose events lie after it and
+    whose novelty reaches only attempts after it, so it changes nothing about the moment. Only a row written behind
+    its attempt, after the attempt was applied (a regrade, a correction, a supersession: a *late write*), changes what
+    earlier attempts banked. So every moment between two late writes reads the same replay: the ledger as it stood
+    just before the next late write (the last row written before it), or the ledger now after the last one. One
+    replay per stretch between late writes, not one per moment, and none twice: a stretch is replayed only when a
+    moment in it is asked about, then kept."""
 
-    rows = []
-    for lo in now_demonstrated:
-        if certified(lo, after):
-            continue
-        points = [p for facet in facets_by_lo[lo.id] for p in curves.get(facet) or [] if _later(p.t, after)]
-        moments = sorted({p.t for p in points}, key=lambda t: (_when(t), t))
-        was, dated = False, None
-        for moment in moments:
-            now = certified(lo, moment)
-            if now and not was:
-                dated = moment
-            was = now
-        if dated is None or not was:
-            # The curve and the ledger disagree: claim nothing.
-            continue
-        at_moment = sorted((p for p in points if p.t == dated), key=lambda p: (float(p.delta) <= 1e-9, p.attempt_id))
-        rows.append({
-            "learning_object_id": lo.id,
-            "title": lo.title,
-            "demonstrated_on": dated,
-            "attempt_id": at_moment[0].attempt_id if at_moment else None,
-        })
-    return sorted(rows, key=lambda row: (row["demonstrated_on"], row["learning_object_id"]), reverse=True)
+    def __init__(self, vault: Any, repository: Any) -> None:
+        self.vault = vault
+        self.repository = repository
+        self.replays = 0
+        self._snapshot: Any = None
+        self._late: list[tuple[datetime, str]] = []
+        self._written: list[tuple[datetime, str]] = []
+        self._facets: set[str] = set()
+        self._curves: dict[int, dict[str, list[Any]]] = {}
+        self._now: dict[str, bool] = {}
+        self._then: dict[tuple[str, str], bool] = {}
+
+    def _load(self) -> None:
+        if self._snapshot is not None:
+            return
+        self._snapshot = vault_timeline_snapshot(self.vault, self.repository)
+        applied = {str(attempt["id"]): _when(str(attempt.get("created_at") or "")) for attempt in self._snapshot.attempts}
+        late: set[tuple[datetime, str]] = set()
+        written: set[tuple[datetime, str]] = set()
+        for attempt_id, records in self._snapshot.grading_by_attempt.items():
+            at = applied.get(attempt_id)
+            for record in records:
+                for stamp in (record.created_at, record.superseded_at):
+                    moment = _when(stamp)
+                    if moment is None:
+                        continue
+                    written.add((moment, str(stamp)))
+                    if at is None or moment > at:
+                        late.add((moment, str(stamp)))
+        self._late = sorted(late)
+        self._written = sorted(written)
+
+    def _stretch(self, moment: str) -> int:
+        when = _when(moment)
+        if when is None:
+            return len(self._late)
+        return sum(1 for late_at, _stamp in self._late if late_at <= when)
+
+    def _curves_for(self, stretch: int) -> dict[str, list[Any]]:
+        if stretch not in self._curves:
+            if stretch == len(self._late):
+                cutoff: str | None = None
+            else:
+                before = [stamp for at, stamp in self._written if at < self._late[stretch][0]]
+                if not before:
+                    # Nothing was written before the first late write: as of then the ledger was empty.
+                    self._curves[stretch] = {}
+                    return self._curves[stretch]
+                cutoff = before[-1]
+            self.replays += 1
+            self._curves[stretch] = facet_evidence_timelines(
+                self.vault, self.repository, sorted(self._facets), snapshot=self._snapshot, as_of=cutoff)
+        return self._curves[stretch]
+
+    def _need(self, facets: Iterable[str]) -> None:
+        missing = set(facets) - self._facets
+        if missing:
+            # A question about facets not replayed yet: every stretch is replayed again over the wider set.
+            self._facets |= missing
+            self._curves.clear()
+
+    def demonstrated_now(self, lo: Any) -> bool:
+        if lo.id not in self._now:
+            self._now[lo.id] = lo_certification(self.vault, self.repository, lo).demonstrated
+        return self._now[lo.id]
+
+    def certified(self, lo: Any, moment: str) -> bool:
+        key = (lo.id, moment)
+        if key not in self._then:
+            then = self._curves_for(self._stretch(moment))
+
+            def as_of(facet_id: str) -> set[str]:
+                return _capabilities_at(then.get(self.vault.canonical_facet_id(facet_id)) or [], moment)
+
+            self._then[key] = lo_certification(self.vault, self.repository, lo, demonstrated=as_of).demonstrated
+        return self._then[key]
+
+    def since(self, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]:
+        vault = self.vault
+        los = [vault.learning_objects[lo] for lo in sorted(set(learning_object_ids)) if lo in vault.learning_objects]
+        now_demonstrated = [lo for lo in los if self.demonstrated_now(lo)]
+        if not now_demonstrated:
+            return []
+        self._load()
+        facets_by_lo = {
+            lo.id: sorted({vault.canonical_facet_id(str(f)) for f in learning_object_facet_union(lo)})
+            for lo in now_demonstrated
+        }
+        self._need(f for fs in facets_by_lo.values() for f in fs)
+        curves = self._curves_for(len(self._late))
+        rows = []
+        for lo in now_demonstrated:
+            if self.certified(lo, after):
+                continue
+            points = [p for facet in facets_by_lo[lo.id] for p in curves.get(facet) or [] if _later(p.t, after)]
+            moments = sorted({p.t for p in points}, key=lambda t: (_when(t), t))
+            was, dated = False, None
+            for moment in moments:
+                now = self.certified(lo, moment)
+                if now and not was:
+                    dated = moment
+                was = now
+            if dated is None or not was:
+                # The curve and the ledger disagree: claim nothing.
+                continue
+            at_moment = sorted((p for p in points if p.t == dated), key=lambda p: (float(p.delta) <= 1e-9, p.attempt_id))
+            rows.append({
+                "learning_object_id": lo.id,
+                "title": lo.title,
+                "demonstrated_on": dated,
+                "attempt_id": at_moment[0].attempt_id if at_moment else None,
+            })
+        return sorted(rows, key=lambda row: (row["demonstrated_on"], row["learning_object_id"]), reverse=True)
 
 
 def source_learning_objects(vault: Any, repository: Any, extraction_id: str) -> list[str]:
@@ -903,6 +986,7 @@ __all__ = [
     "WRAP_UP_EVENTS",
     "build_recap",
     "build_wrap_up",
+    "CertificationCrossings",
     "demonstrated_since",
     "help_line",
     "recap_enabled",

@@ -1,28 +1,45 @@
 # Migration-head fixture
 
-**Holds migration 279 (`279_diagnosis_input_captures.sql`), the head.** The directory's name carries no number (since
+**Holds migration 280 (`280_diagnosis_input_captures.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
 
-## D8 input provenance (migration 279), `refactor/d8-provenance`, 2026-12-03
+## D8 input provenance (migration 280), `refactor/d8-provenance`, 2026-12-04
 
-Upgraded in place (base: origin/main's tracked 278 file at `bbecc8da7b`, blob `b2885c8dbb`, the same blob as the
-branch's) by the B1 procedure below: `279_diagnosis_input_captures.sql` (the append-only `diagnosis_input_captures`
-ledger with its two autoindexes and its update, delete and replacing-insert guards; `text_write_provenance` gains the
-nullable `capture_id` and `capture_selection_json`, an index on the first, a replacing-insert guard and the two guards
-that bind a capture-backed record to recorded captures and fragments; five `writer_fence_<table>_insert` triggers)
-applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy outside the checkout under
-`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[279]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+Upgraded in place (base: origin/main's tracked 279 file at `ffe95eac68`, blob `feeb94fcf8`, TE6's, below) by the B1 procedure
+below: `280_diagnosis_input_captures.sql` (the append-only `diagnosis_input_captures` ledger with its two autoindexes
+and its update, delete and replacing-insert guards; `text_write_provenance` gains the nullable `capture_id` and
+`capture_selection_json`, an index on the first, a replacing-insert guard and the two guards that bind a
+capture-backed record to recorded captures and fragments; five `writer_fence_<table>_insert` triggers) applied through
+`learnloop.db.migrate.apply_migrations` on a backup-API copy outside the checkout under
+`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[280]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
 `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok and `foreign_key_check` empty; the tracked file removed
-and the copy written into its place with `backup_database`, no companion files. Compared with the 278 file: fifteen
+and the copy written into its place with `backup_database`, no companion files. Compared with the 279 file: fifteen
 objects added (the table, its two autoindexes, the index, the eleven triggers), none removed, `text_write_provenance`
-alone redefined (its two added columns; it holds no rows here), and the only table whose rows changed on the 278
-columns is `schema_migrations` (gains 279). The new ledger is empty: historical captures are written by the
-successor's activation, never by the migration. The file stays 8,097,792 bytes (1,977 pages of 4,096, 22 of them on
-the freelist).
+alone redefined (its two added columns), and the only table whose rows changed is `schema_migrations` (gains 280).
+The new ledger is empty: historical captures are written by the successor's activation, never by the migration. The
+file stays 8,097,792 bytes (1,977 pages of 4,096, 12 of them on the freelist). The branch first built this migration
+as 279 on the 278 file; this rebuild on main's 279 replaces that one.
+
+## Teacher TE6's generated delayed checks (migration 279), `teacher/te6-generated-delayed-checks`, 2026-12-02
+
+Upgraded in place (no rename) on main's 278 file (refactor J3's, blob `b2885c8dbb`, below) by the B1 procedure below:
+`279_teacher_te6_delayed_generated.sql` (`followup_generation_jobs.kind` and `generated_probe_items.source` gain
+`lesson_delayed`, each table rebuilt with its index and append-only triggers recreated; the new append-only RECEIPT
+table `lesson_delayed_checks` and the new append-only RAW_LEDGER table `lesson_delayed_sealed`, each with its index,
+its no-update and no-delete triggers and its writer-fence insert trigger) applied through
+`learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 278 file, outside the checkout, under
+`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[279]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+`journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file removed and
+the copy written into its place with `backup_database`, no companion files. Compared with the 278 file: fourteen
+objects added (the two tables, their four autoindexes, two indexes, four append-only triggers and two writer-fence
+triggers), none removed, and the only changed definitions are the two rebuilt tables'. Both rebuilt tables were empty
+here; the only table whose rows changed is `schema_migrations` (gains 279). The file stays 8,097,792 bytes (1,977
+pages of 4,096, 19 of them on the freelist). The branch first built 279 on the 277 file; this rebuild on 278 replaces
+that one.
 
 ## Refactor J3 (migration 278), `refactor/j3-table-drops`, 2026-12-02
 

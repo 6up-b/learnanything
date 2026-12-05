@@ -195,6 +195,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/figures/routes|learnloop.figures.routes]] — imports `IMAGE_INPUT`, `ISOLATED_TURN`, `render_structured_prompt`; statically calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `execute_structured_operation`; statically calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `execute_structured_operation`; statically calls `execute_structured_operation`
+- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `execute_structured_operation`; statically calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]] — imports `render_structured_prompt`; statically calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/hints/outcome|learnloop.hints.outcome]] — imports `render_structured_prompt`; statically calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/hints/writer|learnloop.hints.writer]] — imports `render_structured_prompt`; statically calls `render_structured_prompt`

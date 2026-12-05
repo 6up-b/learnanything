@@ -4,7 +4,9 @@ import { useState, type FormEvent } from "react";
 import { COLOR, FONT_MONO } from "../../components/term";
 
 export interface PeakReceipt {
-  attemptId: string;
+  receiptId: string;
+  /** The answer that made the certification, when it is this session's; null for the learning object's own receipt. */
+  attemptId: string | null;
   practiceItemId: string;
   label: string;
   badge: string;
@@ -26,7 +28,6 @@ export interface WrapUpSummaryData {
   today: string;
   wholeLibrarySolidPct: number | null;
   sessionAttempts: number;
-  sessionSharpCount: number;
   hardestSharePct: number | null;
   contextLine: string;
   peakReceipts: PeakReceipt[];
@@ -123,7 +124,7 @@ export function ZeroSighWrapUp({
           </div>
           <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, color: COLOR.text }}>
             {summary.peakReceipts.map((receipt) => (
-              <li key={receipt.attemptId} data-testid={`peak-receipt-${receipt.attemptId}`}>
+              <li key={receipt.receiptId} data-testid={`peak-receipt-${receipt.attemptId ?? receipt.receiptId}`}>
                 <span style={{ color: COLOR.green }}>{receipt.badge}</span> {receipt.label}
               </li>
             ))}

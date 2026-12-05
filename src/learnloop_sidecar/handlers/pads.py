@@ -18,6 +18,7 @@ from pydantic import Field
 
 from learnloop.desks.protocol import ProtocolError
 from learnloop.pads import carried as carried_core
+from learnloop.pads import compare_table
 from learnloop.pads import emission
 from learnloop.pads import proposals as proposal_core
 from learnloop.pads import submission as submission_core
@@ -70,6 +71,11 @@ def pad_get_handler(ctx: SidecarContext, params: PadGetInput) -> dict[str, Any]:
     except PadNotFound as exc:
         raise SidecarError("pad_not_found", "Couldn’t find this pad. Open it again from the window list.") from exc
     # A block's payload and an anchor's JSON are the client's, returned with their keys as stored.
+    tables = [block for block in view["blocks"] if block.get("kind") == "compare_table" and block.get("payload")]
+    if tables:
+        with repository.connection() as connection:
+            for block in tables:
+                block["payload"] = compare_table.veiled_for_open_check(connection, block["payload"])
     for block in view["blocks"]:
         block["payload"] = Verbatim(block["payload"])
     for anchor in view["anchors"]:

@@ -319,15 +319,17 @@ def test_motivation_anchor_hidden_pre_answer_and_strictly_scoped(conn: sqlite3.C
         "'Debugging Exercise 5.14 in Variational Inference Quest')"
     )
 
-    # Pre-answer: MUST ALWAYS return None!
-    assert get_motivation_anchor(conn, "item_quest", answered=False, is_goal_linked=True) is None
-    assert get_motivation_anchor(conn, "item_quest", answered=False, is_user_authored=True) is None
+    # Pre-answer (no answer recorded): MUST ALWAYS return None!
+    assert get_motivation_anchor(conn, "item_quest", attempt_id=None, is_goal_linked=True) is None
+    assert get_motivation_anchor(conn, "item_quest", attempt_id=None, is_user_authored=True) is None
 
+    _insert_attempt(conn, attempt_id="att_quest", item_id="item_quest", created_at="2026-11-25T10:00:00Z")
+    _insert_attempt(conn, attempt_id="att_generic", item_id="item_generic_system", created_at="2026-11-25T10:00:00Z")
     # Generic system item (neither user-authored nor goal-linked): MUST return None even post-answer!
-    assert get_motivation_anchor(conn, "item_generic_system", answered=True) is None
+    assert get_motivation_anchor(conn, "item_generic_system", attempt_id="att_generic") is None
 
     # Goal-linked item post-answer: returns collapsed autobiographical origin anchor.
-    anchor = get_motivation_anchor(conn, "item_quest", answered=True)
+    anchor = get_motivation_anchor(conn, "item_quest", attempt_id="att_quest")
     assert anchor is not None
     assert anchor["toggle_label"] == "why I saved this ▸"
     assert anchor["collapsed_by_default"] is True
@@ -409,8 +411,9 @@ def test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count(conn: sqlite
     assert surface["enabled"] is True
     assert surface["headline"] == "Check sign of KL term in eq. (10.3)"
     assert surface["headline_source"] == "cliffhanger"
-    assert surface["ignition_step"]["kind"] == "re3_setup_only"
-    assert surface["ignition_step"]["practice_item_id"] != "lib_9"
+    # The router picks the plan's first question when the step is pressed; the card names none.
+    assert surface["ignition_step"]["kind"] == "plan_next"
+    assert surface["ignition_step"]["practice_item_id"] is None
     assert surface["evergreen_revisit"] is not None
     assert surface["evergreen_revisit"]["age_days"] >= 14
     assert surface["evergreen_revisit"]["estimated_seconds"] == 90
@@ -420,8 +423,9 @@ def test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count(conn: sqlite
     wrap = build_wrap_up_summary(conn, "2026-11-25")
     assert wrap["display_only"] is True
     assert wrap["whole_library_solid_pct"] is not None and wrap["whole_library_solid_pct"] >= 80
-    assert len(wrap["peak_receipts"]) == 1
-    assert wrap["peak_receipts"][0]["badge"] == "●"
+    # A high score alone earns no ●: nothing it answered is certified (the receipts by certification are pinned in
+    # tests/test_demonstrated_needs_certification_not_a_number.py).
+    assert wrap["peak_receipts"] == []
     assert "remain solid" in wrap["context_line"]
 
     # Ambient thread rotates across cliffhanger / desk_thread / ignition and NEVER exposes debt counts!
@@ -569,10 +573,13 @@ def test_adherence_sidecar_rpcs_registered_and_callable(tmp_path: Path, monkeypa
         react = call(ctx, "practice.record_reaction", {"attemptId": "att_rpc_1", "reaction": "fuzzy_why"})
         assert react["reaction"] == "fuzzy_why" and react["affectsFsrs"] is False
 
-        hidden = call(ctx, "practice.motivation_anchor", {"practiceItemId": "pi_rpc_1", "answered": False, "isUserAuthored": True})
+        hidden = call(ctx, "practice.motivation_anchor", {"practiceItemId": "pi_rpc_1", "attemptId": "att_rpc_1", "isUserAuthored": True})
         assert hidden["visible"] is False and hidden["anchor"] is None
 
-        shown = call(ctx, "practice.motivation_anchor", {"practiceItemId": "pi_rpc_1", "answered": True, "isUserAuthored": True})
+        with _repository.connection() as connection:
+            _insert_attempt(connection, attempt_id="att_rpc_1", item_id="pi_rpc_1", created_at="2026-11-25T10:00:00Z")
+            connection.commit()
+        shown = call(ctx, "practice.motivation_anchor", {"practiceItemId": "pi_rpc_1", "attemptId": "att_rpc_1", "isUserAuthored": True})
         assert shown["visible"] is True and shown["anchor"]["toggleLabel"] == "why I saved this ▸"
 
         overlay = call(

@@ -17,6 +17,7 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/277_wb3_reader_workbench_v3_and_adherence.sql"
   - "src/learnloop/daily_plan/adherence/deferrals.py"
+  - "src/learnloop/scheduling/serving_exclusions.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -81,6 +82,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/daily_plan/adherence/deferrals.py`
+- `src/learnloop/scheduling/serving_exclusions.py`
 
 ### Direct SQL writers
 
@@ -95,6 +97,8 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/test_not_right_now_refuses_a_deadline_check.py`
+- `tests/test_not_right_now_settles_its_question.py`
 - `tests/wb3_migration_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.

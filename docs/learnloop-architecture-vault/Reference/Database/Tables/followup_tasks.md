@@ -165,6 +165,7 @@ Indexes and uniqueness:
 - `tests/ad23_fakes.py`
 - `tests/cold_retry_reschedule_helpers.py`
 - `tests/mcp_world.py`
+- `tests/not_right_now_helpers.py`
 - `tests/router_r2a_serving_helpers.py`
 - `tests/test_causal_cold_outcomes.py`
 - `tests/test_certification_serving_reservation.py`
@@ -181,7 +182,6 @@ Indexes and uniqueness:
 - `tests/test_reader_followups_review.py`
 - `tests/test_reader_rw6b_landing.py`
 - `tests/test_remediation_cold_retry.py`
-- `tests/test_voi_forecasts.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

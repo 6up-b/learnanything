@@ -31,7 +31,7 @@ from typing import Any
 
 import pytest
 
-from learnloop.algorithm_versions import REVISED_PROBE_READING_ALGORITHM_VERSION as OLD
+from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION as OLD
 from learnloop.learner_context import (
     HELD_BACK,
     REVISION_UNKNOWN_BEHIND,

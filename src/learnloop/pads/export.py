@@ -12,6 +12,7 @@ from typing import Any
 
 from learnloop.db.stores import pad_reads as reads
 from learnloop.pads.blocks import PadNotFound
+from learnloop.pads.compare_table import veiled_for_open_check
 
 
 def is_distilled_block(head: Mapping[str, Any]) -> bool:
@@ -186,6 +187,9 @@ def _export_on_connection(connection: Any, pad_id: str, fmt: str) -> dict[str, A
         meta_line = " · ".join(meta_links)
 
         if kind == "compare_table":
+            # An export is a way to read the table too: while a check is open it shows what pad.get shows, the cells
+            # the check's veil sets cover held back, in either format.
+            payload = veiled_for_open_check(connection, payload)
             table_str = _render_compare_table(payload, fmt, links)
             table_title = str(payload.get("title") or head.get("body_md") or "").strip()
             heading = (f"** {table_title}\n" if fmt == "org" else f"## {table_title}\n\n") if table_title else ""

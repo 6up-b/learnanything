@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { screenLeavesKey } from "../../../app/keymap";
 import { COLOR, FONT_MONO } from "../../../components/term";
 import { MarkdownMath } from "../../../render/MarkdownMath";
+import { FitMath } from "../fitMath";
 import type { ReadinessStatus } from "./SymbolGlossPopover";
 
 export interface FluidPeekData {
@@ -152,7 +153,7 @@ export function FluidPeekCard({
         </div>
       ) : (
         <div data-fluid-peek-body="" style={{ lineHeight: 1.6 }}>
-          <MarkdownMath value={peek.excerptMd} />
+          <FitMath><MarkdownMath value={peek.excerptMd} /></FitMath>
         </div>
       )}
     </aside>

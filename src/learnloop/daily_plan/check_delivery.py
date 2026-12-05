@@ -31,8 +31,13 @@ not held for review as of ``as_of`` (``held_grades``). Another attempt on the sa
 (``intent.checks.settle_answered_checks``) is never called: its satisfaction events are read as evidence, and an
 answer it has not yet settled is derived the same way it would derive it.
 
-Retention and transfer are pooled apart; every entry so far is the vault-item picker's (:data:`LEGACY_REGIME`), so a
-future generated regime is never pooled with it silently.
+Retention and transfer are pooled apart, and so are the regimes: a vault item's check (:data:`LEGACY_REGIME`) and,
+from teacher TE6 (mvp-0.80), a generated question's (:data:`GENERATED_REGIME`: its entry says ``source: generated``;
+its question and commitment are read from the delayed-check ledger as of the decision, since the receipt was written
+before the question existed). A generated check that was never written by its date, failed its screen or was exposed
+before its serve is a failure; one still being written is censored. :func:`statistics` reads the legacy regime alone,
+as the offer's valuation always has; the generated regime's counts are there for the report and the owner's call on
+pricing it (docs/reviews/teacher-te6.md).
 
 **The seed** (:func:`posterior`): ``e`` is 1 when the delayed checks' candidate rule finds an eligible question for the
 topic at the decision, else 0; ``alpha = e + S`` and ``beta = (1 − e) + F``. One hypothetical promised check is one
@@ -61,6 +66,8 @@ SEED_BASIS = "legacy"
 SEED_TRIALS = 1.0
 #: The delivery regime of every receipt so far: the vault-item picker (``teacher.delayed``).
 LEGACY_REGIME = "legacy_vault_item"
+#: Teacher TE6: a lesson's generated delayed check (``teacher.delayed_generated``).
+GENERATED_REGIME = "generated_lesson_delayed"
 PURPOSES = ("retention", "transfer")
 
 SUCCESS = "success"
@@ -416,6 +423,17 @@ def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial,
                 if key in seen:
                     key = f"{key}#{ordinal}"
                 seen.add(key)
+                regime = LEGACY_REGIME
+                if entry.get("source") == "generated":
+                    regime, entry, settled = GENERATED_REGIME, *_generated_entry(repository, entry, str(lesson_id),
+                                                                                 as_of=as_of, known=known)
+                    if settled is not None:
+                        out.append(Trial(
+                            key=key, lesson_id=str(lesson_id), purpose=purpose,
+                            learning_object_id=str(entry["learning_object_id"]) if entry.get("learning_object_id")
+                            else None, item_id=entry.get("item_id"), commitment_id=entry.get("commitment_id"),
+                            regime=regime, outcome=settled[0], reason=settled[1], attempt_id=None))
+                        continue
                 outcome, reason, attempt_id = _outcome(repository, connection, entry, snapshots, as_of=as_of,
                                                        cutoff=cutoff, default_days=default_days, known=known)
                 out.append(Trial(
@@ -423,8 +441,29 @@ def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial,
                     learning_object_id=str(entry["learning_object_id"]) if entry.get("learning_object_id") else None,
                     item_id=str(entry["item_id"]) if entry.get("item_id") else None,
                     commitment_id=str(entry["commitment_id"]) if entry.get("commitment_id") else None,
-                    regime=LEGACY_REGIME, outcome=outcome, reason=reason, attempt_id=attempt_id))
+                    regime=regime, outcome=outcome, reason=reason, attempt_id=attempt_id))
     return tuple(out)
+
+
+def _generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *, as_of: str,
+                     known: str) -> tuple[dict[str, Any], tuple[str, str] | None]:
+    """A generated check's entry as of ``as_of`` (its question and commitment from the ledger), and its settled
+    ``(outcome, reason)`` when the ledger alone decides it: missing or exposed is a failure, still being written is
+    censored. None when it is ready: the ordinary reading decides (answered cold, pending, stopped...)."""
+
+    from learnloop.scheduling import lesson_delayed as LD
+
+    check = LD.checks(repository, lesson_id, until=as_of).get((lesson_id, str(entry.get("node_id")),
+                                                               str(entry.get("purpose"))))
+    if check is None:
+        return dict(entry), (CENSORED, PENDING)
+    shown = LD.current_state(repository, check, now=as_of, entry=entry, known=known)
+    out = {**entry, "item_id": check.item_id, "commitment_id": check.commitment_id, "missing": False}
+    if shown["state"] in (LD.MISSING, LD.EXPOSED):
+        return out, (FAILURE, MISSING if shown["state"] == LD.MISSING else f"generated_{LD.EXPOSED}")
+    if check.recorded_state()[0] == LD.BEING_WRITTEN:
+        return out, (CENSORED, PENDING)
+    return out, None
 
 
 def statistics(repository: Any, *, as_of: str, config: Any = None,
@@ -437,7 +476,7 @@ def statistics(repository: Any, *, as_of: str, config: Any = None,
 
 __all__ = [
     "ANSWERED_COLD", "CENSORED", "DELIVERY_POLICY_VERSION", "DeliveryCounts", "DeliveryPosterior", "FAILURE",
-    "LEGACY_REGIME", "MISSING", "NOT_A_TRIAL", "NOT_PENDING", "NOT_YET_DUE", "PAUSED", "PENDING", "PRIORS_VERSION",
+    "GENERATED_REGIME", "LEGACY_REGIME", "MISSING", "NOT_A_TRIAL", "NOT_PENDING", "NOT_YET_DUE", "PAUSED", "PENDING", "PRIORS_VERSION",
     "PURPOSES", "REPLACED", "SEED_BASIS", "SEED_TRIALS", "SETTLED", "STOPPED", "SUCCESS", "Trial", "UNGRADED",
     "classify", "counts", "posterior", "statistics",
 ]

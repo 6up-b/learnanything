@@ -3038,3 +3038,47 @@ describe("the live walk sectionend-1: the whole book read during its first build
     expect(props.onOpenBook).toHaveBeenCalledTimes(1);
   });
 });
+
+// WB3V-5: the daily adherence the classic Today had is on the simple shell's Today too, and its 60-second step is
+// the plan's own Begin (the router picks the question and records it; WB3-2).
+describe("WB3 daily adherence on the simple Today", () => {
+  const SURFACE = {
+    version: 1, enabled: true, today: "2026-10-26", headline: "Check why the constant cancels", headlineSource: "cliffhanger", eventAnchor: null,
+    ignitionStep: { kind: "plan_next", title: "One warm-up question from today's plan", ctaLabel: "Start 60s Ignition", estimatedSeconds: 90, penFree: true, prompt: null, deskId: "desk_1" },
+    rings: { day: "2026-10-26", rings: {
+      showUp: { label: "Show Up", current: 0, target: 1, progress: 0, closed: false },
+      activeRecall: { label: "Active Recall", current: 0, target: 3, progress: 0, closed: false },
+      readingSynthesis: { label: "Reading & Synthesis", current: 0, target: 1, progress: 0, closed: false } } },
+    streak: { today: "2026-10-26", todayPaused: false, streakDays: 2, pausedDaysInStreak: 0, label: "2-day streak", freshStartNeeded: false, unpausedGapDays: 0, rhythm14d: [] },
+    trends28d: null, freshStart: { needed: false, unpausedGapDays: 0, message: null }, evergreenRevisit: null
+  };
+
+  it("shows the rings and the launch card before a session; the step serves the plan's first question", async () => {
+    const f = apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
+    const props = show();
+    expect(await screen.findByTestId("today-adherence-band")).toBeTruthy();
+    expect(screen.getByTestId("calm-daily-rings")).toBeTruthy();
+    expect(screen.getByTestId("ignition-headline").textContent).toBe("Check why the constant cancels");
+    fireEvent.click(screen.getByTestId("start-ignition-btn"));
+    await waitFor(() => expect(f.nextPlanItem).toHaveBeenCalledWith({ sessionId: "s_new", serve: true }));
+    await waitFor(() => expect(props.onBeginSession).toHaveBeenCalledTimes(1));
+  });
+
+  it("a first evening's empty day shows the rings but no wrap-up (nothing was done to wrap up)", async () => {
+    const wrapUp = vi.fn(async () => ({ version: 1, today: "2026-10-26", contextLine: "Clean pause point", peakReceipts: [], cliffhangerPrompt: "Handle for tomorrow?" }));
+    apis(dto(emptyPlan()), { adherenceLaunchSurface: vi.fn(async () => SURFACE), adherenceWrapUpSummary: wrapUp });
+    show();
+    expect(await screen.findByTestId("today-adherence-band")).toBeTruthy();
+    await flush();
+    expect(screen.queryByTestId("zero-sigh-wrap-up")).toBeNull();
+    expect(wrapUp).not.toHaveBeenCalled();
+  });
+
+  it("below the tag (the surface off) shows nothing of it", async () => {
+    apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => ({ ...SURFACE, enabled: false })) });
+    show();
+    await screen.findByTestId("today-sentence");
+    await flush();
+    expect(screen.queryByTestId("today-adherence-band")).toBeNull();
+  });
+});

@@ -8,7 +8,8 @@ Registers:
 - ``adherence.wrap_up_summary``: L4 display-only whole-library retention context & Peak-End receipts.
 - ``practice.defer_not_now``: guilt-free exponential-backoff deferral (1d -> 3d -> 7d) + 3x triage prompt.
 - ``practice.record_reaction``: append-only 1-tap metacognitive friction chip (never FSRS / blind grader).
-- ``practice.motivation_anchor``: strictly post-answer autobiographical origin anchor (user-authored / goal-linked only).
+- ``practice.motivation_anchor``: strictly post-answer (the vault's recorded answer) autobiographical origin anchor
+  (user-authored / goal-linked only).
 - ``figure.overlay_learner_step``: amber-dashed learner step overlay for Show Me / Marimo figures (help only).
 """
 
@@ -21,9 +22,11 @@ from pydantic import Field
 
 from learnloop.daily_plan.adherence.ambient import build_ambient_thread
 from learnloop.daily_plan.adherence.cliffhangers import MAX_CLIFFHANGER_CHARS, record_cliffhanger
-from learnloop.daily_plan.adherence.deferrals import defer_item
+from learnloop.algorithm_versions import not_right_now_on
+from learnloop.daily_plan.adherence.deferrals import NOT_DEFERRABLE, active_deferred_item_ids, defer_item
 from learnloop.daily_plan.adherence.ignition import build_launch_surface
 from learnloop.daily_plan.adherence.pause_days import compute_humane_streak, set_pause_day
+from learnloop.daily_plan.adherence.waiting_room import waiting_room_entries
 from learnloop.daily_plan.adherence.wrap_up import build_wrap_up_summary
 from learnloop.clock import SystemClock
 from learnloop.companion.hunch import get_motivation_anchor
@@ -33,6 +36,9 @@ from learnloop.attempts.reactions import record_attempt_reaction
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
+from learnloop_sidecar.deferral_view import deferral_refusal_now
+from learnloop_sidecar.handlers.daily_plan import skip_deferred_in_plan, todays_planned_items
+from learnloop_sidecar.handlers.sessions import clear_checkpoint, draft_self_grade_disclosure, require_owned_session
 from learnloop_sidecar.registry import method
 
 ADHERENCE_RPCS: tuple[str, ...] = (
@@ -97,6 +103,9 @@ class DeferNotNowInput(ParamsModel):
     practice_item_id: str = Field(min_length=1, max_length=200)
     session_id: str | None = None
     triage_resolution: Literal["pending", "rewritten", "linked", "retired"] | None = None
+    # The draft's retry key on the practice screen: the session's checkpoint is settled only while it still holds
+    # this item's draft under this key (a newer item's draft is never cleared).
+    submission_id: str | None = Field(default=None, max_length=200)
 
 
 class RecordReactionInput(ParamsModel):
@@ -106,7 +115,8 @@ class RecordReactionInput(ParamsModel):
 
 class MotivationAnchorInput(ParamsModel):
     practice_item_id: str = Field(min_length=1, max_length=200)
-    answered: bool = False
+    # The attempt the learner's feedback shows: whether it answers this serving is read from the vault.
+    attempt_id: str | None = Field(default=None, max_length=200)
     is_user_authored: bool | None = None
     is_goal_linked: bool | None = None
 
@@ -129,9 +139,15 @@ def adherence_launch_surface(ctx: SidecarContext, params: LaunchSurfaceInput) ->
             connection,
             vault.config,
             today,
-            vault=vault,
             planned_recall_target=params.planned_recall_target,
         )
+        deferred = active_deferred_item_ids(connection)
+    # The phone's waiting room: today's planned micro-drills, named without their stems (opened through the plan).
+    titles = {lo_id: lo.title for lo_id, lo in vault.learning_objects.items()}
+    entries = waiting_room_entries(todays_planned_items(ctx), vault.practice_items, titles, deferred)
+    # Never a question "Not right now" would be refused on (a check with a deadline, a probe): the room offers both.
+    payload["waiting_room"] = [entry for entry in entries
+                               if deferral_refusal_now(vault, repository, entry["practice_item_id"]) is None]
     return versioned(payload)
 
 
@@ -181,26 +197,76 @@ def adherence_ambient_thread(ctx: SidecarContext, params: AmbientThreadInput) ->
 
 @method("adherence.wrap_up_summary", WrapUpSummaryInput)
 def adherence_wrap_up_summary(ctx: SidecarContext, params: WrapUpSummaryInput) -> dict[str, Any]:
-    _vault, repository = ctx.require_vault()
+    vault, repository = ctx.require_vault()
     today = _today_iso(params.today)
+    from learnloop_sidecar.certification_crossings import certified_since
+
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        summary = build_wrap_up_summary(connection, today, session_id=params.session_id)
+        summary = build_wrap_up_summary(connection, today, session_id=params.session_id,
+                                        certified_since=certified_since(vault, repository))
     return versioned(summary)
+
+
+def _settle_deferred_checkpoint(repository: Any, session_id: str, practice_item_id: str,
+                                submission_id: str | None) -> bool:
+    # The put-off question's draft goes with it: left in the checkpoint, a restart restores the question straight into
+    # Practice. Only this item's draft under this retry key: a newer item's draft saved meanwhile stays. A self-grade
+    # disclosure the draft showed is settled as the skip that clears a checkpoint settles it (``clear_checkpoint``):
+    # without one, nothing is written to the reveal ledger.
+    checkpoint = repository.fetch_session_checkpoint(session_id)
+    if checkpoint is None or checkpoint.get("current_practice_item_id") != practice_item_id:
+        return False
+    focus = checkpoint.get("focus_block_state")
+    practice = focus.get("practice") if isinstance(focus, dict) else None
+    saved = (practice.get("submissionId") or practice.get("submission_id")) if isinstance(practice, dict) else None
+    if submission_id is not None and saved is not None and saved != submission_id:
+        return False
+    return clear_checkpoint(repository, session_id)
 
 
 @method("practice.defer_not_now", DeferNotNowInput)
 def practice_defer_not_now(ctx: SidecarContext, params: DeferNotNowInput) -> dict[str, Any]:
-    _vault, repository = ctx.require_vault()
+    vault, repository = ctx.require_vault()
+    item_id = params.practice_item_id
+    lets_go = not_right_now_on(vault.config)
+
+    def refuse_if_not_deferrable() -> None:
+        disclosure = (draft_self_grade_disclosure(repository.fetch_session_checkpoint(params.session_id))
+                      if params.session_id else None)
+        refusal = deferral_refusal_now(vault, repository, item_id, disclosure=disclosure,
+                                       submission_id=params.submission_id)
+        if refusal is not None:
+            raise SidecarError("not_deferrable", NOT_DEFERRABLE[refusal], details={"reason": refusal})
+
+    # Decided before anything is prepared: building the plan's environment prepares the queue (it may satisfy a
+    # "Check once", settle measurement states, queue follow-ups and start background work), which a refused deferral
+    # must not leave behind. A read here, decided again inside the transaction that writes.
+    refuse_if_not_deferrable()
+    plan_env = None
+    if lets_go and params.session_id:
+        from learnloop_sidecar.handlers.daily_plan import plan_env_for_write
+
+        plan_env = plan_env_for_write(ctx, params.session_id)
     try:
-        with repository.connection() as connection:
-            deferral = defer_item(
-                connection,
-                params.practice_item_id,
-                session_id=params.session_id,
-                triage_resolution=params.triage_resolution,
-            )
+        # One transaction: the refusal is decided from the state the deferral writes over, and the deferral, the
+        # plan's skip and the draft's checkpoint commit together or not at all, under the session owner checked
+        # inside it.
+        with repository.atomic():
+            if params.session_id:
+                require_owned_session(ctx, repository, params.session_id)
+            refuse_if_not_deferrable()
+            with repository.connection() as connection:
+                deferral = defer_item(connection, item_id, session_id=params.session_id,
+                                      triage_resolution=params.triage_resolution)
+            # Below the tag a deferral is never refused and writes its row and nothing else: the plan, the checkpoint
+            # and the reveal ledger stay as the predecessor left them (a vault's records promise its tag's behaviour).
+            deferral["plan_skipped"] = (skip_deferred_in_plan(plan_env, item_id) if plan_env is not None else False)
+            deferral["draft_cleared"] = (
+                _settle_deferred_checkpoint(repository, params.session_id, item_id, params.submission_id)
+                if lets_go and params.session_id else False)
     except ValueError as exc:
         raise SidecarError("validation_error", str(exc)) from exc
+    deferral["lets_go"] = lets_go
     return versioned(deferral)
 
 
@@ -222,7 +288,7 @@ def practice_motivation_anchor(ctx: SidecarContext, params: MotivationAnchorInpu
         anchor = get_motivation_anchor(
             connection,
             params.practice_item_id,
-            answered=params.answered,
+            attempt_id=params.attempt_id,
             vault=vault,
             is_user_authored=params.is_user_authored,
             is_goal_linked=params.is_goal_linked,

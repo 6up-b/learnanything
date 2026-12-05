@@ -16,7 +16,10 @@ These exclusions keep an item out of every routine selection, whatever ranks it:
   for an open remediation retry or certification check (from ``mvp-0.64``,
   for every open remediation episode that has chosen its cold item);
 - **staged-controller ownership**: during the dual-controller cutover the
-  staged policy owns these commitments' items (design §A.2 rule 3).
+  staged policy owns these commitments' items (design §A.2 rule 3);
+- **"Not right now" deferrals** (from ``NOT_RIGHT_NOW_ALGORITHM_VERSION``): an
+  item the learner put off stays out of serving for its backoff, or until the
+  learner attempts it.
 
 A selector that picks an item *outside the scheduler's timing* (the optional
 quick check of learner field F2, a ``find_practice`` proposal of the Phase 5b
@@ -62,20 +65,21 @@ ruling R1: one admission predicate).
 """
 from __future__ import annotations
 
+import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any, Protocol
 
-from learnloop.algorithm_versions import untaken_episode_end_on
+from learnloop.algorithm_versions import not_right_now_on, untaken_episode_end_on
 from learnloop.clock import Clock
 from learnloop.content.sources.exam_material import held_out_items, held_out_selection_active
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
 from learnloop.goals.exam_pool import reserved_item_ids
 from learnloop.scheduling import controller_ownership
-from learnloop.serve_eligibility import FollowupTask
+from learnloop.serve_eligibility import COLD_FOLLOWUP_TASK_KINDS, FollowupTask
 from learnloop.substrate.instrument_serving import unservable_reason
 from learnloop.vault.lifecycle import practice_item_servable
 
@@ -102,6 +106,13 @@ class ServingExclusions:
     #: FG1 §4.2: every generated probe. A request (a "Check once", a learner pick) never
     #: gets one, even unserved: it is never a practice item.
     generated_probe_ids: frozenset[str] = frozenset()
+    #: Items the learner put off with "Not right now", inside their backoff and not attempted since. Empty below
+    #: ``NOT_RIGHT_NOW_ALGORITHM_VERSION``.
+    learner_deferred_item_ids: frozenset[str] = frozenset()
+    #: Teacher TE6: the generated delayed checks whose own Check once may serve them now (ready, on or after their
+    #: date, unanswered, not exposed). They stay in the reserved set for every other selector; only a request for
+    #: them (their check) passes the reservation (:func:`admission_reason`).
+    lesson_delayed_due_ids: frozenset[str] = frozenset()
 
     @property
     def item_ids(self) -> frozenset[str]:
@@ -109,7 +120,7 @@ class ServingExclusions:
 
         return (self.reserved_exam_item_ids | self.rung_variant_hold_ids | self.staged_owned_item_ids
                 | self.held_out_item_ids | self.generated_probe_closed_ids | self.generated_probe_reserved_ids
-                | self.cold_check_reserved_item_ids)
+                | self.cold_check_reserved_item_ids | self.learner_deferred_item_ids)
 
     @property
     def out_of_timing_item_ids(self) -> frozenset[str]:
@@ -144,13 +155,86 @@ def routine_serving_exclusions(vault: Any, repository: Repository, *, now: datet
         generated_probe_closed_ids=closed,
         generated_probe_reserved_ids=reserved,
         generated_probe_ids=all_generated_probe_ids(repository),
+        lesson_delayed_due_ids=_lesson_delayed_due(repository, now),
         staged_owned_item_ids=frozenset(controller_ownership.staged_owned_practice_item_ids(vault, repository)),
         held_out_item_ids=held_out_items(vault, repository) if held_out_selection_active(vault) else frozenset(),
         cold_check_reserved_item_ids=frozenset(cold_reserved),
+        learner_deferred_item_ids=_learner_deferred(vault, repository, now),
     )
 
 
-def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
+def _learner_deferred(vault: Any, repository: Repository, now: datetime) -> frozenset[str]:
+    # Below the tag a deferral removed nothing from the support the router draws its exploration and its randomized
+    # check over: holding it there would change those draws for a vault whose records promise the old ones.
+    if not not_right_now_on(getattr(vault, "config", None)):
+        return frozenset()
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        return learner_deferred_item_ids(connection, now_iso=_iso(now))
+
+
+def learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -> frozenset[str]:
+    """Items whose latest "Not right now" deferral is still inside its backoff at ``now_iso``, with no attempt
+    since it. An attempt ends the deferral at once: the learner chose to answer it after all."""
+
+    return frozenset(learner_deferrals(connection, now_iso=now_iso))
+
+
+def learner_deferrals(connection: sqlite3.Connection, *, now_iso: str) -> dict[str, str]:
+    """:func:`learner_deferred_item_ids` with each item's deferral time (its latest deferral's ``created_at``)."""
+
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'item_deferrals'").fetchone() is None:
+        return {}
+    rows = connection.execute(
+        "SELECT d.practice_item_id, d.created_at FROM item_deferrals AS d "
+        "INNER JOIN (SELECT practice_item_id, MAX(rowid) AS max_rowid FROM item_deferrals GROUP BY practice_item_id) "
+        "AS latest ON latest.practice_item_id = d.practice_item_id AND latest.max_rowid = d.rowid "
+        "WHERE d.backoff_until > ?",
+        (now_iso,),
+    ).fetchall()
+    deferred: dict[str, str] = {}
+    for item_id, deferred_at in rows:
+        attempted = connection.execute(
+            "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? "
+            "AND COALESCE(attempt_type, '') <> 'skip' LIMIT 1",
+            (str(item_id), str(deferred_at)),
+        ).fetchone()
+        if attempted is None:
+            deferred[str(item_id)] = str(deferred_at)
+    return deferred
+
+
+def hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingExclusions,
+                            withheld: Callable[[str, str], None]) -> list[dict[str, Any]]:
+    """The follow-up door's "Not right now": a deferred item's follow-up is withheld for the backoff, except a cold
+    measurement (a cold retry, a certification check). A check is never put off (``deferrals.NOT_DEFERRABLE``): one
+    due when the learner pressed refused the deferral, and one falling due later is served when it does, inside its
+    window, whatever the ordinary question's backoff. Nothing is written: a withheld task keeps the status the due
+    read gave it and is offered again when the backoff ends."""
+
+    deferred = exclusions.learner_deferred_item_ids
+    kept = []
+    for task in pending:
+        if str(task["practice_item_id"]) in deferred and str(task.get("action_type") or "") not in COLD_FOLLOWUP_TASK_KINDS:
+            withheld("learner_deferred", str(task["practice_item_id"]))
+        else:
+            kept.append(task)
+    return kept
+
+
+def _lesson_delayed_due(repository: Repository, now: datetime) -> frozenset[str]:
+    """Teacher TE6's due generated checks (``scheduling.lesson_delayed.due_items``), read at the caller's instant."""
+
+    from learnloop.followup_serve.identity import LESSON_DELAYED_SOURCE, ids_of_source
+
+    if not ids_of_source(repository, LESSON_DELAYED_SOURCE):
+        return frozenset()
+    from learnloop.scheduling.lesson_delayed import due_items
+
+    return due_items(repository, now=_iso(now))
+
+
+def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions, *,
+                            own_check: bool = False) -> str | None:
     """Why routine serving never offers ``item`` now, or None.
 
     The checks ``serve_due_queue`` runs first for every item, in its order and
@@ -158,13 +242,16 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     inactive state, an exam reservation, held-out material, a pending-variant
     hold, staged ownership, a dialogue-turn instance, an administered
     diagnostic probe, a stimulus the practice surface cannot render, no
-    learning object, and a put-away LO or adopted reference card."""
+    learning object, and a put-away LO or adopted reference card.
+
+    ``own_check``: the item is a due generated delayed check asked for by its own Check once (teacher TE6). Its
+    question stays parked (inactive) and reserved for everything else, so only those two gates let it through."""
 
     item_id = item.id
     # Learner-retired items are never served, independent of sync ordering.
     if item.status != "active":
         return "retired"
-    if state is not None and not state.active:
+    if state is not None and not state.active and not own_check:
         return "inactive_state"
     if item_id in exclusions.reserved_exam_item_ids:
         return "reserved_exam"
@@ -186,8 +273,11 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     # FG1 §4.2: single use, by one durable identity, before any mode or attempt rule.
     if item_id in exclusions.generated_probe_closed_ids:
         return "generated_probe_closed"
-    if item_id in exclusions.generated_probe_reserved_ids:
+    if item_id in exclusions.generated_probe_reserved_ids and not own_check:
         return "generated_probe_reserved"
+    # "Not right now": serving it again at once would ignore the learner's answer to this very question.
+    if item_id in exclusions.learner_deferred_item_ids:
+        return "learner_deferred"
     # Ephemeral dialogue-turn instances (§8.1) exist only to carry their one
     # committed diagnostic attempt; they are never ordinary practice.
     if item.practice_mode == "diagnostic_microprobe":
@@ -212,6 +302,15 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     return None
 
 
+def reachable_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
+    """The routine gate as the build's reachable set asks it: a due generated delayed check (teacher TE6) passes its
+    reservation and parking here, so it reaches the admission, which serves it only as its own Check once (a
+    request) and refuses it to every routine path."""
+
+    return routine_withhold_reason(vault, item, state, exclusions,
+                                   own_check=item.id in exclusions.lesson_delayed_due_ids)
+
+
 #: The routine gate's reason codes, in the order :func:`routine_withhold_reason` asks.
 ROUTINE_GATES: tuple[str, ...] = (
     "retired",
@@ -223,6 +322,7 @@ ROUTINE_GATES: tuple[str, ...] = (
     "staged_owned",
     "generated_probe_closed",
     "generated_probe_reserved",
+    "learner_deferred",
     "diagnostic_microprobe",
     "diagnostic_probe_administered",
     "unservable_stimulus",
@@ -301,10 +401,13 @@ def admission_reason(
     device's (last, so every other reason keeps its own code). ``gates``
     None asks the routine gate only (a selector outside the build)."""
 
-    reason = routine_withhold_reason(vault, item, state, exclusions)
+    # Teacher TE6: a due generated delayed check, asked for as a request (its Check once is the only request that
+    # names it: no other selector lists a reserved question), passes its reservation and its parking.
+    own_check = requested and item.id in exclusions.lesson_delayed_due_ids
+    reason = routine_withhold_reason(vault, item, state, exclusions, own_check=own_check)
     if reason is not None:
         return reason
-    if requested and item.id in exclusions.generated_probe_ids:
+    if requested and item.id in exclusions.generated_probe_ids and not own_check:
         # FG1 §4.2: shared admission, so "Check once" and its standing assignments too.
         return "generated_probe_reserved"
     if intent_gate is not None and (reason := intent_gate(item.id)) is not None:
@@ -372,4 +475,5 @@ def out_of_timing_serving_exclusions(
         generated_probe_closed_ids=routine.generated_probe_closed_ids,
         generated_probe_reserved_ids=routine.generated_probe_reserved_ids,
         generated_probe_ids=routine.generated_probe_ids,
+        learner_deferred_item_ids=routine.learner_deferred_item_ids,
     )

@@ -1,0 +1,19 @@
+{
+  "method": "plan_learner_pick",
+  "requests": [
+    {
+      "wrapper": "planLearnerPick",
+      "envelope": {
+        "method": "plan_learner_pick",
+        "params": {
+          "sessionId": "s1",
+          "practiceItemId": "i1",
+          "idempotencyKey": "k1"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "enabled"
+  ]
+}

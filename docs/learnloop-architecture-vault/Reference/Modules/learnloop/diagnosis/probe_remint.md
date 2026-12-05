@@ -123,6 +123,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_probe_made_from_held_out_material_is_not_kept_as_practice`
 - [tests/test_teacher_te2_probes.py](../../../../../../tests/test_teacher_te2_probes.py) — direct import
   - `test_a_probe_is_generated_once_served_cold_and_never_again`
+- [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
+  - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
 
 ## Modification guidance
 

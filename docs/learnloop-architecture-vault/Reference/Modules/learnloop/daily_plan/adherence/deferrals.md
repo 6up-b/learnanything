@@ -47,43 +47,47 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py) |
-| Source lines | 202 |
+| Source lines | 225 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `backoff_days_for_count(defer_count_in_run: int) -> int` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 81) — Return exponential backoff duration in days: 1d -> 3d -> 7d.
-- `defer_item(connection: sqlite3.Connection, practice_item_id: str, *, session_id: str | None=None, triage_resolution: str | None=None, now: datetime | str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 88) — Record a guilt-free "not right now" deferral with exponential backoff and zero FSRS mutation.
-- `latest_deferral(connection: sqlite3.Connection, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 141) — Return the latest deferral row for ``practice_item_id``, if any.
-- `active_deferred_item_ids(connection: sqlite3.Connection, *, now: datetime | str | None=None, clock: Clock | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 165) — Return practice item IDs currently inside their guilt-free backoff window.
+- `backoff_days_for_count(defer_count_in_run: int) -> int` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 82) — Return exponential backoff duration in days: 1d -> 3d -> 7d.
+- `defer_item(connection: sqlite3.Connection, practice_item_id: str, *, session_id: str | None=None, triage_resolution: str | None=None, now: datetime | str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 89) — Record a guilt-free "not right now" deferral with exponential backoff and zero FSRS mutation.
+- `latest_deferral(connection: sqlite3.Connection, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 142) — Return the latest deferral row for ``practice_item_id``, if any.
+- `active_deferred_item_ids(connection: sqlite3.Connection, *, now: datetime | str | None=None, clock: Clock | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 166) — Return practice item IDs currently inside their guilt-free backoff window: the set serving withholds.
+- `deferral_refusal(connection: sqlite3.Connection, item: Any, *, generated_probe: bool, deadline_check: str | None=None) -> str | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 190) — Why ``item`` cannot be put off with "Not right now" (a key of :data:`NOT_DEFERRABLE`), or None.
 
 ### Module constants
 
-- `BACKOFF_SCHEDULE_DAYS` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 19)
-- `TRIAGE_THRESHOLD` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 20)
-- `TRIAGE_STATES` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 21)
-- `_RESOLVED_TRIAGE_STATES` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 22)
+- `BACKOFF_SCHEDULE_DAYS` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 20)
+- `TRIAGE_THRESHOLD` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 21)
+- `TRIAGE_STATES` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 22)
+- `_RESOLVED_TRIAGE_STATES` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 23)
+- `NOT_DEFERRABLE` ([src/learnloop/daily_plan/adherence/deferrals.py](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 183)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `BACKOFF_SCHEDULE_DAYS`
+- `NOT_DEFERRABLE`
 - `TRIAGE_STATES`
 - `TRIAGE_THRESHOLD`
 - `active_deferred_item_ids`
 - `backoff_days_for_count`
 - `defer_item`
+- `deferral_refusal`
 - `latest_deferral`
 
 ## Internal implementation anchors
 
-- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 25)
-- `_now_dt(now: datetime | str | None, clock: Clock | None) -> datetime` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 35)
-- `_last_attempt_timestamp(connection: sqlite3.Connection, practice_item_id: str) -> str | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 45)
-- `_prior_deferrals_in_run(connection: sqlite3.Connection, practice_item_id: str) -> int` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 56)
+- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 26)
+- `_now_dt(now: datetime | str | None, clock: Clock | None) -> datetime` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 36)
+- `_last_attempt_timestamp(connection: sqlite3.Connection, practice_item_id: str) -> str | None` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 46)
+- `_prior_deferrals_in_run(connection: sqlite3.Connection, practice_item_id: str) -> int` ([source](../../../../../../../src/learnloop/daily_plan/adherence/deferrals.py), line 57)
 
 ## Who imports or calls it
 
@@ -91,14 +95,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]] — imports `BACKOFF_SCHEDULE_DAYS`, `TRIAGE_STATES`, `TRIAGE_THRESHOLD`, `active_deferred_item_ids`, `backoff_days_for_count`, `defer_item`, `latest_deferral`
-- [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] — imports `active_deferred_item_ids`; statically calls `active_deferred_item_ids`
-- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `defer_item`; statically calls `defer_item`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `NOT_DEFERRABLE`, `deferral_refusal`; statically calls `deferral_refusal`
+- [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `NOT_DEFERRABLE`, `active_deferred_item_ids`, `defer_item`; statically calls `active_deferred_item_ids`, `defer_item`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; calls `SystemClock`, `parse_utc`, `utc_now_iso`
+- [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `learner_deferred_item_ids`; calls `learner_deferred_item_ids`
 
 ### Platform and third-party dependencies
 
@@ -112,12 +117,14 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]], [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]], [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]].
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/adherence/__init__|learnloop.daily_plan.adherence]], [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]], [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/test_not_right_now_settles_its_question.py](../../../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
+  - `test_the_predicate_refuses_a_teach_back_a_microprobe_and_an_open_probe_presentation`
 - [tests/test_wb3_adherence_and_practice.py](../../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count`
   - `test_not_right_now_backoff_1_3_7_triage_and_zero_fsrs_mutation`

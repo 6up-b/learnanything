@@ -23,6 +23,7 @@ from tests.teacher_fakes import (
 )
 from tests.ux_phase1_support import set_config
 from tests.teacher_te1_review_fixes_helpers import _cold, _lesson_with_check, _metered, _rows, _spend, _turn
+from tests.teacher_te6_helpers import force_arm
 
 T0 = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)
 KEY = "quokka zebra marmot: two, five"
@@ -353,7 +354,9 @@ def test_f2_a_held_cold_grade_resolves_nothing_until_released(tmp_path):
 # --- F5: the pool compares both predictors on the same cold item and horizon ---------------------------
 
 
-def test_f5_the_pool_inverts_on_the_committed_cold_item_not_the_check(tmp_path):
+def test_f5_the_pool_inverts_on_the_committed_cold_item_not_the_check(tmp_path, monkeypatch):
+    # The vault arm: from mvp-0.80 a generated draw's reference names no item (tests/test_teacher_te6_*).
+    force_arm(monkeypatch, "vault")
     paths, repository = build_teacher_vault(tmp_path / "vault")
     _lesson_with_check(paths, repository, at=T0, retained=0.3)
     inputs = json.loads(_rows(repository, "SELECT weight_inputs_json FROM lesson_checks")[0][0])

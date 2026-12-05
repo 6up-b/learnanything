@@ -19,11 +19,11 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/capture/report.py"
+  - "src/learnloop/companion/hunch.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/collection.py"
   - "src/learnloop/db/stores/practice_state.py"
-  - "src/learnloop/db/stores/router.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/diagnosis/causal_attribution.py"
@@ -168,6 +168,7 @@ Indexes and uniqueness:
 - `tests/test_facet_outcome_view.py`
 - `tests/test_forecast_receipts.py`
 - `tests/test_migrations.py`
+- `tests/test_motivation_anchor_waits_for_a_recorded_answer.py`
 - `tests/test_owner_capture_1025.py`
 - `tests/test_plan_determinism.py`
 - `tests/test_probability_prep.py`
@@ -175,7 +176,6 @@ Indexes and uniqueness:
 - `tests/test_router_offer_log.py`
 - `tests/test_scheduler.py`
 - `tests/test_sidecar_teach_back.py`
-- `tests/test_voi_forecasts.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

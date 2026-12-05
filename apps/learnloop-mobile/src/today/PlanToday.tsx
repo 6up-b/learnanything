@@ -13,7 +13,7 @@ import { WAITING_COPY } from "@desktop/copy/waiting";
 import { Waiting } from "../components/Waiting";
 import { RouterLine, WhyLink } from "../practice/RouterLine";
 import { CalmRingsStrip } from "./CalmRingsStrip";
-import { MAX_WAITING_ROOM_SECONDS, WaitingRoom, type WaitingRoomCandidate, type WaitingRoomItemKind } from "./WaitingRoom";
+import { WaitingRoom, type WaitingRoomCandidate, type WaitingRoomItemKind } from "./WaitingRoom";
 import { currentWhy, doneLine, planSentence, stepOf, waitingForDesktop } from "./planWords";
 import { NO_QUESTIONS_YET, causeSentence, causeUnderway, heldLine, readingItemIds, todayCause } from "@desktop/app/todayCause";
 import { nextPracticeLines, useLatestNextPractice, useNextDayRefresh } from "@desktop/app/nextPractice";
@@ -30,67 +30,12 @@ function isReadyLaunchSurface(data: LaunchSurfaceDto | null | undefined): data i
   );
 }
 
-function waitingRoomKindOf(practiceMode: string | null | undefined): WaitingRoomItemKind {
-  switch (practiceMode) {
-    case "spoken_explain_back":
-      return "spoken_explain_back";
-    case "re3_spot_it":
-    case "spot_it":
-      return "re3_spot_it";
-    case "pass2_contrast":
-    case "contrast":
-      return "pass2_contrast";
-    case "long_derivation":
-      return "long_derivation";
-    case "full_proof":
-      return "full_proof";
-    default:
-      return "re3_setup_only";
-  }
-}
-
-function buildWaitingRoomCandidates(
-  launchSurface: LaunchSurfaceDto | null,
-  plan: PhonePlanDto["plan"] | null | undefined,
-  deferredIds: ReadonlySet<string>
-): WaitingRoomCandidate[] {
-  const candidates: WaitingRoomCandidate[] = [];
-  const seen = new Set<string>();
-  const ignition = launchSurface?.ignitionStep;
-  if (
-    ignition &&
-    ignition.kind === "re3_setup_only" &&
-    ignition.practiceItemId &&
-    !deferredIds.has(ignition.practiceItemId)
-  ) {
-    seen.add(ignition.practiceItemId);
-    candidates.push({
-      id: ignition.practiceItemId,
-      title: ignition.title,
-      prompt: ignition.prompt ?? ignition.title,
-      kind: "re3_setup_only",
-      estimatedSeconds: ignition.estimatedSeconds,
-      penFree: ignition.penFree
-    });
-  }
-  for (const block of plan?.blocks ?? []) {
-    for (const item of block.items ?? []) {
-      const id = item.practiceItemId;
-      if (!id || seen.has(id) || deferredIds.has(id) || item.state === "done" || item.doneAt) continue;
-      const estimatedSeconds = Math.round((item.estMinutes ?? 0) * 60);
-      if (estimatedSeconds <= 0 || estimatedSeconds > MAX_WAITING_ROOM_SECONDS) continue;
-      seen.add(id);
-      candidates.push({
-        id,
-        title: item.learningObjectTitle || "Quick check",
-        prompt: item.promptPreview || item.learningObjectTitle || "Quick pen-free check",
-        kind: waitingRoomKindOf(item.practiceMode),
-        estimatedSeconds,
-        penFree: true
-      });
-    }
-  }
-  return candidates;
+/** The waiting room's entries are the server's (no stem; only micro-drills), less what was put off here just now. */
+function waitingRoomCandidates(surface: LaunchSurfaceDto | null, deferredIds: ReadonlySet<string>): WaitingRoomCandidate[] {
+  return (surface?.waitingRoom ?? [])
+    .filter((entry) => !deferredIds.has(entry.practiceItemId))
+    .map((entry) => ({ id: entry.practiceItemId, title: entry.title, kind: entry.kind as WaitingRoomItemKind,
+      estimatedSeconds: entry.estimatedSeconds, penFree: true }));
 }
 
 /** A day whose plan has nothing in it: no question and no reading planned (the desktop's `planWasEmpty`). */
@@ -120,6 +65,7 @@ export function PlanToday({
   onMode,
   onSomethingElse,
   onStartIgnition,
+  onStartWaitingItem,
   onResume,
   onError
 }: {
@@ -137,8 +83,10 @@ export function PlanToday({
   onMode: (mode: "plan" | "queue") => void;
   /** IH3: "Something else would help" was chosen and served (the plan's reply: an item opens, or Today shows it). */
   onSomethingElse?: (reply: PhoneSomethingElseDto) => void;
-  /** WB3 DA1/DA3: 1-tap 60s Ignition or Waiting Room micro-drill launch (optional item id). */
-  onStartIgnition?: (practiceItemId: string | null) => void;
+  /** WB3 DA1: 1-tap 60s Ignition, the plan's own next step. */
+  onStartIgnition?: () => void;
+  /** WB3 DA3: a waiting-room entry, opened through the plan (it serves and records the planned question). */
+  onStartWaitingItem?: (practiceItemId: string) => void;
   /** UX fix stage 4 (F19): a question left for Today has a draft; this reopens it as it was. */
   onResume?: (() => void) | null;
   onError: (error: unknown) => void;
@@ -171,10 +119,7 @@ export function PlanToday({
       cancelled = true;
     };
   }, [sessionId]);
-  const waitingRoomItems = useMemo(
-    () => buildWaitingRoomCandidates(launchSurface, query.data?.plan, deferredIds),
-    [launchSurface, query.data?.plan, deferredIds]
-  );
+  const waitingRoomItems = useMemo(() => waitingRoomCandidates(launchSurface, deferredIds), [launchSurface, deferredIds]);
   // First questions arrive (P11): an empty day says why, in the desktop's words for the same states (the shared
   // `todayCause`), read from the books' lines as the Read tab gets them. Today's list is not read here, so a book's
   // questions are named by how many were written, and the primary action stays the plan's. A failed read says nothing.
@@ -246,9 +191,9 @@ export function PlanToday({
   }
 
   function handleStartIgnition() {
-    const itemId = launchSurface?.ignitionStep.practiceItemId ?? null;
+    // No item: the plan's next step, chosen and recorded by the router.
     if (onStartIgnition) {
-      onStartIgnition(itemId);
+      onStartIgnition();
       return;
     }
     if (session) onNext();
@@ -257,12 +202,8 @@ export function PlanToday({
 
   function handleStartWaitingItem(item: WaitingRoomCandidate) {
     setWaitingRoomOpen(false);
-    if (onStartIgnition) {
-      onStartIgnition(item.id);
-      return;
-    }
-    if (session) onNext();
-    else onBegin(Math.max(1, Math.round(plan?.minutesBudget ?? 10)));
+    // Through the plan's own serving: the plan serves the planned question and records the serve.
+    onStartWaitingItem?.(item.id);
   }
 
   async function handleDeferNotNow(item: WaitingRoomCandidate) {
@@ -273,6 +214,13 @@ export function PlanToday({
         res.triagePrompt ?? `Deferred for ${res.backoffDays} ${res.backoffDays === 1 ? "day" : "days"} — no penalty.`
       );
     } catch (error) {
+      // A check with a deadline (or a probe) is never put off: the desktop says why in one sentence, and the room,
+      // which never offers one, drops it (it stays due where it is served).
+      if ((error as CommandError | undefined)?.code === "not_deferrable") {
+        setDeferredIds((current) => new Set([...current, item.id]));
+        setWaitingNotice((error as CommandError).message);
+        return;
+      }
       onError(error);
     }
   }

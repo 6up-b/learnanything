@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/check.py](../../../../../../src/learnloop/workbench/check.py) |
-| Source lines | 875 |
+| Source lines | 881 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -81,7 +81,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class CheckResult` ([source](../../../../../../src/learnloop/workbench/check.py), line 663)
 - `last_check(repository: Repository, workbench_session_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/check.py), line 671) — The problem's last SHOWN check row, or None.
 - `run_check(vault: Any, repository: Repository, *, workbench_session_id: str, submission_id: str, item: Any, steps: Sequence[hint_workbench.WorkbenchStep], client: Any | None=None, sandbox_run: Callable[..., Any] | None=None, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None, symbolic_now: Callable[[], bool] | None=None) -> CheckResult` ([source](../../../../../../src/learnloop/workbench/check.py), line 680) — Check the steps; the row is written prepared (``shown = 0``) and shown when the workbench receives it.
-- `check_view(row: Mapping[str, Any], steps: Sequence[hint_workbench.WorkbenchStep], *, symbolic_enabled: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/check.py), line 790) — What the workbench shows of a check (no map node or route: the map contains the solution and reaches the learner only through hints).
+- `check_view(row: Mapping[str, Any], steps: Sequence[hint_workbench.WorkbenchStep], *, symbolic_enabled: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/check.py), line 796) — What the workbench shows of a check (no map node or route: the map contains the solution and reaches the learner only through hints).
 
 ### Module constants
 
@@ -163,6 +163,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Contract`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `render_structured_prompt`; calls `render_structured_prompt`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `HELD_REFUSALS`, `held_item`; calls `held_item`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/help_assists|learnloop.db.stores.help_assists]] — imports `module`; calls `insert_assist`, `workbench_rows`

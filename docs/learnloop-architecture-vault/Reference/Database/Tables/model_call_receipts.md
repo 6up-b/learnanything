@@ -18,6 +18,7 @@ source_paths:
   - "migrations/160_model_call_receipts.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/ai/execution.py"
   - "src/learnloop/cli/receipts.py"
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/content/pipeline/wait_detail.py"
@@ -25,7 +26,6 @@ source_paths:
   - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/db/stores/learner_gaps.py"
   - "src/learnloop/adaptive_difficulty/claims.py"
-  - "src/learnloop/ai/execution.py"
   - "src/learnloop/cli/probability_arms.py"
   - "src/learnloop/content/authoring/source_exercise_import.py"
 tags:

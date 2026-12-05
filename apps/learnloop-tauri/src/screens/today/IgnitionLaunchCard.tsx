@@ -3,13 +3,14 @@
 import type { KeyboardEvent } from "react";
 import { COLOR, FONT_MONO } from "../../components/term";
 
+/** The step names no question: `plan_next` serves the plan's next step through the router when pressed (the
+ *  decision and its exposure are recorded there), and `deskId` is the desk to open when the plan has none today. */
 export interface IgnitionStepData {
-  kind: "re3_setup_only" | "desk_resume" | "quick_reflection";
+  kind: "plan_next" | "desk_resume" | "quick_reflection";
   title: string;
   ctaLabel: string;
   estimatedSeconds: number;
   penFree: boolean;
-  practiceItemId?: string | null;
   prompt?: string | null;
   deskId?: string | null;
 }

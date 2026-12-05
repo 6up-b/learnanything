@@ -18,6 +18,7 @@ from tests.input_capture_migration_helpers import INPUT_CAPTURE_ADDED_OBJECTS
 from tests.helpers import MIGRATION_HEAD_FIXTURE, migration_head
 from tests.reader_rd4_migration_helpers import undo_266
 from tests.teacher_te2_migration_helpers import REBUILT
+from tests.teacher_te6_migration_helpers import undo_279
 
 HEAD = MIGRATION_HEAD_FIXTURE / "state.sqlite"
 PREVIOUS = Path(__file__).resolve().parents[1] / "migrations" / "247_lesson_episodes.sql"
@@ -41,8 +42,9 @@ def test_the_head_fixture_holds_248_in_rollback_mode():
     assert HEAD.read_bytes()[18:20] == b"\x01\x01"
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as connection:
         sql = {row[0]: row[1] for row in connection.execute("SELECT name, sql FROM sqlite_master")}
-        assert "'lesson')" in sql["followup_generation_jobs"]
-        assert "'manual', 'lesson')" in sql["generated_probe_items"]
+        # 279 (teacher TE6) widened both again, after 248's 'lesson'.
+        assert "'lesson', 'lesson_delayed')" in sql["followup_generation_jobs"]
+        assert "'manual', 'lesson', 'lesson_delayed')" in sql["generated_probe_items"]
         assert "'lesson', 'external_chat'" in sql["learner_text_gaps"]
         assert "'lesson', 'external_chat'" in sql["learner_text_gap_jobs"]
         assert "refusal_reason" in sql["lesson_episodes"]
@@ -55,7 +57,9 @@ def _downgraded(database: Path) -> None:
     with closing(sqlite3.connect(HEAD)) as source, closing(sqlite3.connect(database)) as target:
         source.backup(target)
     with closing(sqlite3.connect(database)) as connection:
-        # 266 rebuilt two of these tables after 248; its schema goes first (its ledger row stays, so only 248 runs).
+        # 279 and 266 rebuilt four of these tables after 248; their schemas go first, newest first (their ledger rows
+        # stay, so only 248 runs).
+        undo_279(connection)
         undo_266(connection)
         connection.execute("PRAGMA foreign_keys = OFF")
         rows = {name: sql for name, sql in connection.execute(
@@ -102,11 +106,12 @@ def test_248_changes_exactly_its_objects_and_keeps_every_row(tmp_path):
         assert changed == {*REBUILT, "lesson_episodes", "lesson_episodes_close_once"}
         for table in REBUILT:
             assert connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == counts[table]
-    # The head as 248 left it: the head with 266's schema undone.
+    # The head as 248 left it: the head with 279's and 266's schema undone.
     before_266 = tmp_path / "before_266.sqlite"
     with closing(sqlite3.connect(HEAD)) as source, closing(sqlite3.connect(before_266)) as target:
         source.backup(target)
     with closing(sqlite3.connect(before_266)) as head:
+        undo_279(head)
         undo_266(head)
         expected = {row[0]: row[1] for row in head.execute("SELECT name, sql FROM sqlite_master")}
     for name in changed:

@@ -39,8 +39,6 @@ from learnloop.daily_plan.adherence.rings import (
     compute_daily_rings,
 )
 from learnloop.daily_plan.adherence.wrap_up import (
-    SHARP_CORRECTNESS_THRESHOLD,
-    SOLID_RETRIEVABILITY_THRESHOLD,
     build_wrap_up_summary,
 )
 
@@ -55,8 +53,6 @@ __all__ = [
     "PAUSE_ACTIONS",
     "PAUSE_REASONS",
     "RHYTHM_DAYS",
-    "SHARP_CORRECTNESS_THRESHOLD",
-    "SOLID_RETRIEVABILITY_THRESHOLD",
     "TREND_DELTA_THRESHOLD",
     "TRIAGE_STATES",
     "TRIAGE_THRESHOLD",

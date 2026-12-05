@@ -2,8 +2,8 @@
 
 Builds a single calm launch payload combining:
 1. Yesterday's Zeigarnik Cliffhanger Handle (or active Desk thread).
-2. One 60–90s ``Ignition Step`` (pen-free RE3 Setup-Only warm-up check, or instant 1-click
-   jump to the learner's last active Desk slot).
+2. One 60–90s ``Ignition Step``: the plan's own next question, served through the router when pressed (the step
+   names none itself), or a 1-click jump to the learner's last active Desk slot when there is no practice.
 3. Apple-style 3-arc Calm Daily Rings + 14-day rhythm + humane streak + 28-day trends.
 4. Calm Fresh-Start flag when unpaused gap > 2 days.
 5. Optional periodic 90s Spaced Evergreen ``Distilled`` pad revisit (<= 1 per 3 active days
@@ -18,12 +18,9 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from learnloop.daily_plan.adherence.cliffhangers import latest_cliffhanger
-from learnloop.daily_plan.adherence.deferrals import active_deferred_item_ids
 from learnloop.daily_plan.adherence.pause_days import active_activity_days, compute_humane_streak
 from learnloop.daily_plan.adherence.rings import compute_28d_trends, compute_daily_rings
 from learnloop.algorithm_versions import wb3_on
-from learnloop.clock import Clock
-from learnloop.recognition.setup_only import build_setup_only_prompt
 
 EVERGREEN_MIN_AGE_DAYS = 14
 EVERGREEN_CADENCE_ACTIVE_DAYS = 3
@@ -66,55 +63,36 @@ def _latest_active_desk(connection: sqlite3.Connection) -> dict[str, Any] | None
     }
 
 
-def _select_ignition_step(
-    connection: sqlite3.Connection,
-    today_date: date,
-    *,
-    vault: Any | None = None,
-    clock: Clock | None = None,
-) -> dict[str, Any]:
-    """Choose one low-friction 60–90s Ignition Step: pen-free RE3 Setup-Only or active Desk resume."""
+def _has_active_practice(connection: sqlite3.Connection) -> bool:
+    if not _table_exists(connection, "practice_item_state"):
+        return False
+    return connection.execute("SELECT 1 FROM practice_item_state WHERE active = 1 LIMIT 1").fetchone() is not None
 
-    deferred = active_deferred_item_ids(
-        connection,
-        now=f"{today_date.isoformat()}T12:00:00Z",
-        clock=clock,
-    )
-    if _table_exists(connection, "practice_item_state"):
-        rows = connection.execute(
-            "SELECT practice_item_id, retrievability, due_at "
-            "FROM practice_item_state "
-            "WHERE active = 1 "
-            "ORDER BY CASE WHEN due_at IS NOT NULL AND substr(due_at, 1, 10) <= ? THEN 0 ELSE 1 END, "
-            "COALESCE(retrievability, 1.0) ASC, practice_item_id ASC "
-            "LIMIT 25",
-            (today_date.isoformat(),),
-        ).fetchall()
-        for item_id, _retr, _due_at in rows:
-            item_key = str(item_id)
-            if item_key in deferred:
-                continue
-            item = vault.practice_items.get(item_key) if (vault is not None and hasattr(vault, "practice_items")) else None
-            stem = str(getattr(item, "prompt", "") or getattr(item, "title", "") or f"Practice item {item_key}")
-            concept = str(getattr(item, "concept", "") or getattr(item, "learning_object_id", "") or item_key)
-            drill = build_setup_only_prompt(
-                practice_item_id=item_key,
-                concept=concept,
-                source_problem=stem,
-            )
-            return {
-                "kind": "re3_setup_only",
-                "title": f"60s Setup-Only warm-up · {concept}",
-                "cta_label": "Start 60s Ignition",
-                "estimated_seconds": drill["estimated_seconds"],
-                "pen_free": True,
-                "practice_item_id": item_key,
-                "prompt": drill["prompt"],
-                "template_kind": drill["template_kind"],
-                "desk_id": None,
-            }
+
+def _select_ignition_step(connection: sqlite3.Connection) -> dict[str, Any]:
+    """The one 60–90s first step: the plan's own next question when there is practice, else the last desk.
+
+    The step never names a question. Which one comes first is the router's decision, made and recorded when the
+    learner presses the step (the client serves the plan's next step, as Continue does): a pick made here would be
+    served outside the router, with its stem shown before any exposure record, and could be an item the router holds
+    as a cold or delayed check or as exam material. ``desk_id`` is what the client opens when the plan has no question
+    today.
+    """
 
     desk = _latest_active_desk(connection)
+    if _has_active_practice(connection):
+        return {
+            "kind": "plan_next",
+            "title": "One warm-up question from today's plan",
+            "cta_label": "Start 60s Ignition",
+            "estimated_seconds": 90,
+            "pen_free": True,
+            "practice_item_id": None,
+            "prompt": None,
+            "template_kind": None,
+            "desk_id": desk["desk_id"] if desk is not None else None,
+            "focus_window_id": desk["focus_window_id"] if desk is not None else None,
+        }
     if desk is not None:
         return {
             "kind": "desk_resume",
@@ -241,9 +219,7 @@ def build_launch_surface(
     config: Any,
     today: date | datetime | str,
     *,
-    vault: Any | None = None,
     planned_recall_target: int = 3,
-    clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Assemble the zero-decision System-1 launch card for Desktop Today and Mobile."""
 
@@ -254,7 +230,7 @@ def build_launch_surface(
     streak = compute_humane_streak(connection, today_date)
     rings = compute_daily_rings(connection, today_date, planned_recall_target=planned_recall_target)
     trends_28d = compute_28d_trends(connection, today_date)
-    ignition_step = _select_ignition_step(connection, today_date, vault=vault, clock=clock)
+    ignition_step = _select_ignition_step(connection)
     evergreen_revisit = _select_evergreen_revisit(connection, today_date)
 
     if cliffhanger is not None:

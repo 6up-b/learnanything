@@ -204,6 +204,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_causal_p2_acceptance.py](../../../../../../tests/test_causal_p2_acceptance.py) — direct import
   - `test_projection_bulk_loads_candidate_cause_error_events_once`
   - `test_projection_version_names_the_open_cause_union`
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_characterization_certification_ledger.py](../../../../../../tests/test_characterization_certification_ledger.py) — direct import
   - `test_projection_mass_identical_across_grader_confidence`
   - `test_regrade_of_grading_evidence_changes_projection`

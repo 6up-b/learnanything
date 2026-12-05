@@ -73,6 +73,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]] — imports `lo_certification`; statically calls `lo_certification`
 - [[Reference/Modules/learnloop/daily_plan/headline|learnloop.daily_plan.headline]] — imports `lo_certification`, `required_capabilities_for_facet`; statically calls `lo_certification`, `required_capabilities_for_facet`
 - [[Reference/Modules/learnloop/diagnosis/probe_targeting|learnloop.diagnosis.probe_targeting]] — imports `demonstrated_capabilities_for_facet`, `lo_certification`; statically calls `demonstrated_capabilities_for_facet`, `lo_certification`
 - [[Reference/Modules/learnloop/diagnosis/scoreboard|learnloop.diagnosis.scoreboard]] — imports `lo_certification`; statically calls `lo_certification`
@@ -108,13 +109,14 @@ Use this module in context through:
 
 - [[Goals Exams and Certification Workflow]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/headline|learnloop.daily_plan.headline]], [[Reference/Modules/learnloop/diagnosis/probe_targeting|learnloop.diagnosis.probe_targeting]], [[Reference/Modules/learnloop/diagnosis/scoreboard|learnloop.diagnosis.scoreboard]], [[Reference/Modules/learnloop/goals/certification_cold_probe|learnloop.goals.certification_cold_probe]], [[Reference/Modules/learnloop/goals/goal_projection|learnloop.goals.goal_projection]] and 8 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/curriculum/knowledge_map_transparency|learnloop.curriculum.knowledge_map_transparency]], [[Reference/Modules/learnloop/daily_plan/headline|learnloop.daily_plan.headline]], [[Reference/Modules/learnloop/diagnosis/probe_targeting|learnloop.diagnosis.probe_targeting]], [[Reference/Modules/learnloop/diagnosis/scoreboard|learnloop.diagnosis.scoreboard]], [[Reference/Modules/learnloop/goals/certification_cold_probe|learnloop.goals.certification_cold_probe]] and 9 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/reading_paths_helpers.py](../../../../../../tests/reading_paths_helpers.py) — direct import
+- [tests/test_certification_crossings_replay_once_per_ledger_state.py](../../../../../../tests/test_certification_crossings_replay_once_per_ledger_state.py) — direct import
 - [tests/test_goal_certification_any_of.py](../../../../../../tests/test_goal_certification_any_of.py) — direct import
   - `test_all_of_only_recipe_behaviour_is_unchanged`
   - `test_any_of_only_recipe_does_not_certify_without_evidence`
@@ -135,6 +137,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f1_r3_a_hold_released_after_the_cutoff_still_holds_at_the_cutoff`
 - [tests/test_reading_paths.py](../../../../../../tests/test_reading_paths.py) — direct import
   - `test_a_stored_already_shown_is_shown_as_core_once_the_evidence_no_longer_holds`
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
+  - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 
 ## Modification guidance
 

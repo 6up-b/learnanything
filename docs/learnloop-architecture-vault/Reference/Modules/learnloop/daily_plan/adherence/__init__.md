@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/adherence/__init__.py](../../../../../../../src/learnloop/daily_plan/adherence/__init__.py) |
-| Source lines | 79 |
+| Source lines | 75 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -69,8 +69,6 @@ No public top-level function or class definition is declared in this file.
 - `PAUSE_ACTIONS`
 - `PAUSE_REASONS`
 - `RHYTHM_DAYS`
-- `SHARP_CORRECTNESS_THRESHOLD`
-- `SOLID_RETRIEVABILITY_THRESHOLD`
 - `TREND_DELTA_THRESHOLD`
 - `TRIAGE_STATES`
 - `TRIAGE_THRESHOLD`
@@ -112,7 +110,7 @@ No live LearnLoop module directly imports this module in the static graph.
 - [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] — imports `EVERGREEN_CADENCE_ACTIVE_DAYS`, `EVERGREEN_ESTIMATED_SECONDS`, `EVERGREEN_MIN_AGE_DAYS`, `build_launch_surface`
 - [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] — imports `DEFAULT_FRESH_START_GAP_DAYS`, `PAUSE_ACTIONS`, `PAUSE_REASONS`, `RHYTHM_DAYS`, `active_activity_days`, `active_pause_days`, `compute_humane_streak`, `set_pause_day`
 - [[Reference/Modules/learnloop/daily_plan/adherence/rings|learnloop.daily_plan.adherence.rings]] — imports `DEFAULT_RECALL_TARGET`, `TREND_DELTA_THRESHOLD`, `compute_28d_trends`, `compute_daily_rings`
-- [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] — imports `SHARP_CORRECTNESS_THRESHOLD`, `SOLID_RETRIEVABILITY_THRESHOLD`, `build_wrap_up_summary`
+- [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] — imports `build_wrap_up_summary`
 
 ### Platform and third-party dependencies
 

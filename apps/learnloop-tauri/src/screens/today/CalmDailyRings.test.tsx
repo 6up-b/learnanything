@@ -45,7 +45,7 @@ const SAMPLE_TRENDS: Trends28dData = {
   windowDays: 28,
   coldCheckFluency: { direction: "up", arrow: "↑", recentMean: 0.88, priorMean: 0.76 },
   practiceRhythm: { direction: "steady", arrow: "→", recentActiveDays: 9, priorActiveDays: 9 },
-  summaryLine: "cold-check fluency ↑ · rhythm steady"
+  summaryLine: "answers on your own ↑ · rhythm steady"
 };
 
 describe("CalmDailyRings", () => {
@@ -65,7 +65,7 @@ describe("CalmDailyRings", () => {
     expect(screen.getByTestId("ring-arc-active-recall")).toBeTruthy();
     expect(screen.getByTestId("ring-arc-reading-synthesis")).toBeTruthy();
     expect(screen.getByTestId("humane-streak-label").textContent).toBe("12-day streak · 2 rest days paused");
-    expect(screen.getByTestId("trends-28d-line").textContent).toContain("cold-check fluency ↑");
+    expect(screen.getByTestId("trends-28d-line").textContent).toContain("answers on your own ↑");
 
     const strip = screen.getByTestId("rhythm-14d-strip");
     expect(strip.children.length).toBe(14);
@@ -79,13 +79,12 @@ describe("CalmDailyRings", () => {
 
 describe("IgnitionLaunchCard", () => {
   const step: IgnitionStepData = {
-    kind: "re3_setup_only",
-    title: "60s Setup-Only warm-up · ELBO",
+    kind: "plan_next",
+    title: "One warm-up question from today's plan",
     ctaLabel: "Start 60s Ignition",
-    estimatedSeconds: 60,
+    estimatedSeconds: 90,
     penFree: true,
-    practiceItemId: "pi_1",
-    prompt: "Write only the first symbolic move for decomposing log p(X)."
+    prompt: null
   };
 
   it("displays cliffhanger headline, Fresh-Start banner, and launches on click or Enter", () => {
@@ -141,11 +140,10 @@ describe("ZeroSighWrapUp", () => {
     today: "2026-11-25",
     wholeLibrarySolidPct: 91,
     sessionAttempts: 10,
-    sessionSharpCount: 6,
     hardestSharePct: 8,
-    contextLine: "Today focused on your hardest 8% (6/10 sharp). Across your active library, ~91% of concepts remain solid.",
+    contextLine: "Today focused on your hardest 8%. Across your active library, ~91% of concepts remain solid.",
     peakReceipts: [
-      { attemptId: "att_1", practiceItemId: "pi_1", label: "ELBO decomposition", badge: "●", kind: "demonstrated_cold" }
+      { receiptId: "rcpt_certified_lo_elbo", attemptId: "att_1", practiceItemId: "pi_1", label: "ELBO decomposition", badge: "●", kind: "demonstrated_cold" }
     ],
     cliffhangerPrompt: "Handle for tomorrow?"
   };

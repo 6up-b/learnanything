@@ -53,7 +53,7 @@ describe("PathView v3 (RP1–RP4)", () => {
     expect(expanded.getAttribute("data-path-mode")).toBe("full");
 
     // Dock as slot action works
-    fireEvent.click(screen.getByRole("button", { name: "Dock as slot" }));
+    fireEvent.click(screen.getByRole("button", { name: "open as a window" }));
     expect(onDockAsSlot).toHaveBeenCalledTimes(1);
   });
 
@@ -77,12 +77,12 @@ describe("PathView v3 (RP1–RP4)", () => {
       />,
     );
 
-    expect(screen.getByRole("tab", { name: "Spine" }).getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(screen.getByRole("tab", { name: "Dependencies" }));
+    expect(screen.getByRole("tab", { name: "path" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "what needs what" }));
     expect(document.querySelector("[data-gp-dag]")).toBeTruthy();
     expect(document.querySelectorAll("[data-gp-dag-node]").length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Trace" }));
+    fireEvent.click(screen.getByRole("tab", { name: "read so far" }));
     expect(document.querySelector("[data-gp-trace-view]")).toBeTruthy();
     fireEvent.click(document.querySelector(`[data-gp-trace-item='${BOOK}_s1']`)!);
     expect(onOpen).toHaveBeenCalledWith({ extractionId: BOOK, startSpanId: `${BOOK}_s1_h` });
@@ -152,7 +152,7 @@ describe("PathView v3 (RP1–RP4)", () => {
     );
 
     expect(screen.queryByText(/Open Today to answer on your own/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Answer cold check here" }));
+    fireEvent.click(screen.getByRole("button", { name: "answer it here" }));
     expect(onStartColdCheck).toHaveBeenCalledWith("lo_fx_softmax");
 
     expect(screen.getByText(/Pass 2 · Connect with §4 Cross-entropy/)).toBeTruthy();
@@ -183,7 +183,7 @@ describe("GoalBand posture toggle (RP5) & StackedSpines (RP2)", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Quest" }));
+    fireEvent.click(screen.getByRole("button", { name: "problems first" }));
     expect(onPostureChange).toHaveBeenCalledWith("quest");
 
     rerender(

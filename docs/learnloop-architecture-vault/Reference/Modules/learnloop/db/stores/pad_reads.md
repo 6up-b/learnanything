@@ -183,6 +183,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_compare_table_quotes_and_provenance.py](../../../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
+  - `test_two_windows_writing_different_cells_both_land`
 - [tests/test_notebook_pad_cells.py](../../../../../../../tests/test_notebook_pad_cells.py) — direct import
   - `test_a_cells_code_is_never_learner_text`
   - `test_cells_are_pad_blocks_with_append_only_versions_and_their_provenance`

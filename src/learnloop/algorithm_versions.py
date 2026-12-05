@@ -1098,9 +1098,23 @@ WB3_ALGORITHM_VERSION = "mvp-0.78"
 # as the observation that revision would have made. One constant: renumbering the tag is this line.
 # Built on mvp-0.77 under its reserved name while mvp-0.78 landed first; the successor of mvp-0.78.
 REVISED_PROBE_READING_ALGORITHM_VERSION = "mvp-0.79"
-
-# Capture-backed text provenance: new invocations retain their input evidence before dispatch.
-DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION = "mvp-0.80"
+# Teacher v2 TE6 (docs/reviews/algorithm-mvp-0.80.md): a lesson's delayed retention check may be a generated question,
+# drawn against a vault item where one exists, reserved for its check from admission to serve or expiry; the
+# lesson-weight fit learns a difficulty offset for generated checks. The successor of mvp-0.79. One constant:
+# renumbering the tag is this line.
+DELAYED_GENERATED_ALGORITHM_VERSION = "mvp-0.80"
+# "Not right now" lets go of the question (docs/reviews/algorithm-<this tag>.md): serving withholds a deferred item for
+# its backoff (the routine gate and the follow-up door, so exploration and the randomized check draw over the support
+# without it), a deferral in a session skips the question in today's open plan, and a deferral that would outlast an
+# open check's window ends that check with its typed disposition. Below it a deferral writes its row and nothing else
+# reads it but the Ignition card, as before. One constant: renumbering the tag is this line.
+# Built as mvp-0.80 while TE6 landed first; the successor of mvp-0.80.
+NOT_RIGHT_NOW_ALGORITHM_VERSION = "mvp-0.81"
+# Capture-backed text provenance (docs/reviews/algorithm-<this tag>.md): model-written text is released only by the
+# capture of what its writer was shown, frozen before dispatch; historical text is frozen once by the activation.
+# One constant: renumbering the tag is this line. Built as mvp-0.80 while TE6 and "not right now" landed first; the
+# successor of mvp-0.81.
+DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION = "mvp-0.82"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1179,6 +1193,8 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
     WB3_ALGORITHM_VERSION,
     REVISED_PROBE_READING_ALGORITHM_VERSION,
+    DELAYED_GENERATED_ALGORITHM_VERSION,
+    NOT_RIGHT_NOW_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
 )
 
@@ -1441,6 +1457,16 @@ def cutoff_reads_the_view(algorithm_version: str | None) -> bool:
 
 
 PROBE_ROUTER_FIXES_VERSIONS = successors_from(PROBE_ROUTER_FIXES_ALGORITHM_VERSION)
+DELAYED_GENERATED_VERSIONS = successors_from(DELAYED_GENERATED_ALGORITHM_VERSION)
+
+
+def delayed_generated_on(algorithm_version: str | None) -> bool:
+    """Teacher TE6 (mvp-0.80): a landed node's retention check is drawn between a vault item and a generated question
+    (generated when no vault item exists), the generated one reserved for its check until served or expired, and the
+    lesson-weight fit reads a generated check's outcome with a learned difficulty offset. Below it mvp-0.79's exactly.
+    Takes the vault's tag."""
+
+    return algorithm_version in DELAYED_GENERATED_VERSIONS
 
 
 def probe_router_fixes_on(algorithm_version: str | None) -> bool:
@@ -1482,6 +1508,18 @@ def wb3_on(config: object) -> bool:
 
     algorithms = getattr(config, "algorithms", None)
     return getattr(algorithms, "algorithm_version", None) in WB3_VERSIONS
+
+
+NOT_RIGHT_NOW_VERSIONS: frozenset[str] = successors_from(NOT_RIGHT_NOW_ALGORITHM_VERSION)
+
+
+def not_right_now_on(config: object) -> bool:
+    """"Not right now" lets go of the question: serving holds the item for its backoff, the open plan skips it, and a
+    deferral past an open check's window ends that check. Below it a deferral is only its own row. ``config`` is a
+    vault's config, as :func:`wb3_on`'s."""
+
+    algorithms = getattr(config, "algorithms", None)
+    return getattr(algorithms, "algorithm_version", None) in NOT_RIGHT_NOW_VERSIONS
 
 
 # The newest successor: the last tag in the chain. ``learnloop upgrade`` with

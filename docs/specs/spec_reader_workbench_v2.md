@@ -1131,7 +1131,7 @@ The timings are in §4.3. Reduced motion removes all of it.
 **Tab width grades** (a per-machine view preference; default `distance`):
 - `flat`;
 - `order`: tab and paper narrow by 9 px per index, so they stay one sheet;
-- `distance`: margins of 14 px plus 9 px per unit of distance from the fractional open pad, capped at 4. **As a tab merges, curved fillets flare it into its paper** (radial-gradient fillets whose opacity is `m`), and the paper's top edge is drawn along the row, so the tab bar becomes one object with its paper as the next pad is revealed (O3). The margin transition is .25 s.
+- `distance`: margins of 14 px plus 9 px per unit of distance from the fractional open pad, capped at 4. **As a tab merges, curved fillets flare it into its paper** (radial-gradient fillets whose opacity is `m`), and the paper's top edge is drawn along the row, so the tab bar becomes one object with its paper as the next pad is revealed (O3). The margin transition is .25 s. *(Owner, 2026-12-03: the flat merge, with no fillets, is kept for now; `docs/reviews/reader-wb3-fix-round.md`.)*
 
 The mockup's `stacked` accordion and `tabbed` header modes are not built.
 

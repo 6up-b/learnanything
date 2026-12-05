@@ -126,6 +126,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   authoredQuestionAction: [() => phone.authoredQuestionAction("aq_1", "All the linear combinations.")],
   // WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back.
   launchSurface: [() => phone.launchSurface(), () => phone.launchSurface({ today: "2026-11-25", plannedRecallTarget: 3 })],
+  planLearnerPick: [() => phone.planLearnerPick("s1", "i1", "k1")],
   setPauseDay: [
     () => phone.setPauseDay({ day: "2026-11-25", action: "pause", reason: "rest" }),
     () => phone.setPauseDay({ day: "2026-11-25", action: "cancel", reason: "rest" })
@@ -134,7 +135,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   wrapUpSummary: [() => phone.wrapUpSummary(), () => phone.wrapUpSummary({ sessionId: "s1" })],
   deferNotNow: [() => phone.deferNotNow({ practiceItemId: "i1", sessionId: "s1" })],
   recordReaction: [() => phone.recordReaction({ attemptId: "a1", reaction: "fuzzy_why" })],
-  motivationAnchor: [() => phone.motivationAnchor({ practiceItemId: "i1", answered: true })],
+  motivationAnchor: [() => phone.motivationAnchor({ practiceItemId: "i1", attemptId: "a1" })],
   spokenTranscribe: [() => phone.spokenTranscribe({ padId: "pad_1", transcriptHint: "Orthogonal eigenvectors span the space." })]
 };
 
@@ -171,6 +172,7 @@ const READS: Record<string, readonly string[]> = {
   // here, on a vault whose plan is off, every one says whether it is.
   get_daily_plan: ["enabled", "plan"],
   next_plan_item: ["enabled"],
+  plan_learner_pick: ["enabled"],
   set_plan_minutes: ["enabled"],
   plan_keep_going: ["enabled"],
   router_objective_explain: ["available", "lines"],

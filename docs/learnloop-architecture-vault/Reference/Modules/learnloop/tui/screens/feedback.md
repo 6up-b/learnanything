@@ -47,62 +47,63 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tui/screens/feedback.py](../../../../../../../src/learnloop/tui/screens/feedback.py) |
-| Source lines | 681 |
+| Source lines | 697 |
 | Owning package | [[Reference/Modules/learnloop/tui/screens/_package|learnloop.tui.screens]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class FeedbackScreen(Screen)` ([source](../../../../../../../src/learnloop/tui/screens/feedback.py), line 34) — Grade an attempt, then show the prototype's read-only results display.
-  - `__init__(self, state: TuiState, item: ScheduledItem, draft: AttemptDraft, *, committed: AttemptResult | None=None)` (line 57; internal)
-  - `compose(self) -> ComposeResult` (line 88; public)
-  - `on_mount(self) -> None` (line 145; public)
-  - `watch_surprise_direction(self, value: str | None) -> None` (line 162; public)
-  - `watch_graded(self, value: bool) -> None` (line 165; public)
-  - `watch_has_errors(self, value: bool) -> None` (line 168; public)
-  - `_rubric_content(self) -> Content` (line 171; internal)
-  - `set_points(self, criterion_id: str, points: float) -> None` (line 185; public)
-  - `set_confidence(self, confidence: int) -> None` (line 190; public)
-  - `set_error_type(self, error_type: str | None) -> None` (line 195; public)
-  - `toggle_fatal(self, fatal_error_id: str) -> None` (line 200; public)
-  - `submit(self) -> AttemptResult` (line 210; public)
-  - `_submit(self) -> AttemptResult` (line 214; internal)
-  - `async auto_submit_ai(self) -> AttemptResult | None` (line 257; public)
-  - `async _auto_submit_ai(self) -> AttemptResult | None` (line 262; internal)
-  - `_committed_result(self) -> AttemptResult | None` (line 309; internal)
-  - `async auto_submit_codex(self) -> AttemptResult | None` (line 312; public)
-  - `_grading_provider(self)` (line 315; internal)
-  - `_ai_ready(self) -> bool` (line 324; internal)
-  - `_provider_label(self) -> str` (line 328; internal)
-  - `_run_inline_diagnosis(self, result: AttemptResult) -> None` (line 332; internal) — Slice 1 §11: the TUI has no daemon; a queued diagnosis runs inline after the grade is shown, and its summary is shown when it finishes.
-  - `_complete_result(self, result: AttemptResult, *, model: bool=True) -> None` (line 361; internal)
-  - `_render_results(self, result: AttemptResult) -> None` (line 416; internal)
-  - `_record_worked_answer_reveal(self, result: AttemptResult) -> None` (line 426; internal) — The worked answer is now visible: debit the reveal ledger (re-review F8).
-  - `_worked_answer_content(self) -> Content` (line 445; internal) — The item's worked answer, shown after an empty stuck answer.
-  - `_result_head_content(self, result: AttemptResult) -> Content` (line 455; internal)
-  - `_score_block_content(self, result: AttemptResult) -> Content` (line 464; internal)
-  - `_rubric_evidence_content(self, result: AttemptResult) -> Content` (line 481; internal)
-  - `_tutor_note_content(self, result: AttemptResult) -> Content` (line 514; internal)
-  - `_error_content(self, result: AttemptResult) -> Content` (line 525; internal)
-  - `_belief_content(self, result: AttemptResult) -> Content` (line 554; internal)
-  - `_followup_content(self) -> Content` (line 571; internal)
-  - `_schedule_content(self, result: AttemptResult) -> Content` (line 591; internal)
-  - `_criterion_mark(self, awarded: float, points: float) -> tuple[str, str]` (line 603; internal)
-  - `_mastery_mean_sd(self) -> tuple[float, float]` (line 610; internal)
-  - `_breadcrumb_content(self) -> Content` (line 618; internal)
-  - `_read_form_state(self) -> None` (line 629; internal)
-  - `_render_fatal_summary(self) -> None` (line 640; internal)
-  - `return_to_today(self) -> None` (line 646; public)
-  - `action_submit(self) -> None` (line 652; public)
-  - `action_next(self) -> None` (line 655; public)
-  - `advance_to_next(self) -> None` (line 664; public)
-  - `action_back(self) -> None` (line 672; public)
-  - `on_button_pressed(self, event: Button.Pressed) -> None` (line 675; public)
+- `class FeedbackScreen(Screen)` ([source](../../../../../../../src/learnloop/tui/screens/feedback.py), line 36) — Grade an attempt, then show the prototype's read-only results display.
+  - `__init__(self, state: TuiState, item: ScheduledItem, draft: AttemptDraft, *, committed: AttemptResult | None=None)` (line 59; internal)
+  - `compose(self) -> ComposeResult` (line 91; public)
+  - `on_mount(self) -> None` (line 149; public)
+  - `watch_surprise_direction(self, value: str | None) -> None` (line 166; public)
+  - `watch_graded(self, value: bool) -> None` (line 169; public)
+  - `watch_has_errors(self, value: bool) -> None` (line 172; public)
+  - `_rubric_content(self) -> Content` (line 175; internal)
+  - `set_points(self, criterion_id: str, points: float) -> None` (line 189; public)
+  - `set_confidence(self, confidence: int) -> None` (line 194; public)
+  - `set_error_type(self, error_type: str | None) -> None` (line 199; public)
+  - `toggle_fatal(self, fatal_error_id: str) -> None` (line 204; public)
+  - `submit(self) -> AttemptResult` (line 214; public)
+  - `_submit(self) -> AttemptResult` (line 218; internal)
+  - `async auto_submit_ai(self) -> AttemptResult | None` (line 264; public)
+  - `async _auto_submit_ai(self) -> AttemptResult | None` (line 269; internal)
+  - `_grading_unavailable(self) -> str` (line 317; internal)
+  - `_committed_result(self) -> AttemptResult | None` (line 322; internal)
+  - `async auto_submit_codex(self) -> AttemptResult | None` (line 325; public)
+  - `_grading_provider(self)` (line 328; internal)
+  - `_ai_ready(self) -> bool` (line 337; internal)
+  - `_provider_label(self) -> str` (line 341; internal)
+  - `_run_inline_diagnosis(self, result: AttemptResult) -> None` (line 345; internal) — Slice 1 §11: the TUI has no daemon; a queued diagnosis runs inline after the grade is shown, and its summary is shown when it finishes.
+  - `_complete_result(self, result: AttemptResult, *, model: bool=True) -> None` (line 374; internal)
+  - `_render_results(self, result: AttemptResult) -> None` (line 429; internal)
+  - `_record_worked_answer_reveal(self, result: AttemptResult) -> None` (line 439; internal) — The worked answer is now visible: debit the reveal ledger (re-review F8).
+  - `_worked_answer_content(self) -> Content` (line 458; internal) — The item's worked answer, shown after an empty stuck answer.
+  - `_result_head_content(self, result: AttemptResult) -> Content` (line 468; internal)
+  - `_score_block_content(self, result: AttemptResult) -> Content` (line 477; internal)
+  - `_rubric_evidence_content(self, result: AttemptResult) -> Content` (line 494; internal)
+  - `_tutor_note_content(self, result: AttemptResult) -> Content` (line 527; internal)
+  - `_error_content(self, result: AttemptResult) -> Content` (line 538; internal)
+  - `_belief_content(self, result: AttemptResult) -> Content` (line 567; internal)
+  - `_followup_content(self) -> Content` (line 584; internal)
+  - `_schedule_content(self, result: AttemptResult) -> Content` (line 604; internal)
+  - `_criterion_mark(self, awarded: float, points: float) -> tuple[str, str]` (line 616; internal)
+  - `_mastery_mean_sd(self) -> tuple[float, float]` (line 623; internal)
+  - `_breadcrumb_content(self) -> Content` (line 631; internal)
+  - `_read_form_state(self) -> None` (line 642; internal)
+  - `_render_fatal_summary(self) -> None` (line 653; internal)
+  - `return_to_today(self) -> None` (line 659; public)
+  - `action_submit(self) -> None` (line 665; public)
+  - `action_next(self) -> None` (line 671; public)
+  - `advance_to_next(self) -> None` (line 680; public)
+  - `action_back(self) -> None` (line 688; public)
+  - `on_button_pressed(self, event: Button.Pressed) -> None` (line 691; public)
 
 ### Module constants
 
-- `_RATING_PILL` ([src/learnloop/tui/screens/feedback.py](../../../../../../../src/learnloop/tui/screens/feedback.py), line 31)
+- `_RATING_PILL` ([src/learnloop/tui/screens/feedback.py](../../../../../../../src/learnloop/tui/screens/feedback.py), line 33)
 
 ## Internal implementation anchors
 
@@ -120,11 +121,12 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `ready_client_for_task`; calls `ready_client_for_task`
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `AttemptResult`, `SelfGradeInput`, `complete_attempt_with_ai_fallback`, `complete_attempt_with_ai_required`, `complete_attempt_with_codex_fallback`, `complete_attempt_with_codex_required`; calls `SelfGradeInput`, `complete_attempt_with_ai_fallback`, `complete_attempt_with_codex_fallback`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `AttemptResult`, `AttemptValidationError`, `SelfGradeInput`, `complete_attempt_with_ai_fallback`, `complete_attempt_with_ai_required`, `complete_attempt_with_codex_fallback`, `complete_attempt_with_codex_required`; calls `AttemptValidationError`, `SelfGradeInput`, `complete_attempt_with_ai_fallback`, `complete_attempt_with_codex_fallback`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `UNASSESSED_CRITERION_LABEL`
 - [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]] — imports `committed_submission_result`, `run_post_attempt_pipeline`; calls `committed_submission_result`, `run_post_attempt_pipeline`
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `record_answer_display_reveal`; calls `record_answer_display_reveal`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `CODEX_PROVIDER_NAMES`
+- [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `HELD_GRADING_UNAVAILABLE`, `held_item`; calls `held_item`
 - [[Reference/Modules/learnloop/diagnosis/followups|learnloop.diagnosis.followups]] — imports `FollowupDecision`
 - [[Reference/Modules/learnloop/diagnosis/probe_blocks|learnloop.diagnosis.probe_blocks]] — imports `end_diagnostic_block`; calls `end_diagnostic_block`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `DIAGNOSE_KIND`, `DONE`, `NOT_NEEDED`, `diagnosis_status`, `drain`; calls `diagnosis_status`, `drain`
@@ -154,6 +156,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_active_errors_overlay.py](../../../../../../../tests/test_active_errors_overlay.py) — direct import
+- [tests/test_assessment_hold_readers.py](../../../../../../../tests/test_assessment_hold_readers.py) — direct import
+  - `test_tui_keeps_a_held_draft_and_retries_automatic_grading_without_showing_the_key`
 - [tests/test_daily_loop_start_minutes.py](../../../../../../../tests/test_daily_loop_start_minutes.py) — direct import
 - [tests/test_e2e_tui.py](../../../../../../../tests/test_e2e_tui.py) — direct import
   - `test_tui_end_to_end_self_graded_practice`

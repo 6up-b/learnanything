@@ -126,6 +126,24 @@ function keepBoth(pads: Pads, padId: string, state: PadState, op: Extract<PadOpD
   return replace(pads, padId, withBlock(state, kept));
 }
 
+/** The placeholder a check's veil puts in a comparison table's view (the server's `veil_marks.VEILED_PLACEHOLDER`). */
+export const VEILED_PLACEHOLDER = "veiled during cold check";
+
+/** A payload with a check's veil in it: a view read during an open check, never a table to write back (the server
+ *  refuses it: `veil_marks.carries_veil`). */
+export function carriesVeil(payload: unknown): boolean {
+  const rows = (payload as { rows?: unknown } | null)?.rows;
+  if (!Array.isArray(rows)) return false;
+  return rows.some((row) => {
+    if (!row || typeof row !== "object") return false;
+    const { veiled, cells } = row as { veiled?: unknown; cells?: unknown };
+    if (veiled === true) return true;
+    return Object.values(cells && typeof cells === "object" ? cells : {}).some((cell) =>
+      Boolean(cell) && typeof cell === "object"
+      && ((cell as { veiled?: unknown }).veiled === true || (cell as { summary?: unknown }).summary === VEILED_PLACEHOLDER));
+  });
+}
+
 /** One op on one pad, as the server applies it. `now` stamps what the server would stamp. */
 export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string): Pads {
   if (op.op === "create_pad") {
@@ -156,12 +174,18 @@ export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string)
       return replace(pads, padId, withBlock({ ...state, pad: { ...state.pad, updatedAt: now } }, block));
     }
     case "edit_block": {
+      if (op.payload !== undefined && carriesVeil(op.payload)) {
+        throw new PadOpRefusal("veiled_copy", "This table was shown with parts hidden during a check. Reopen it to edit it.");
+      }
       const current = state.blocks.find((block) => block.blockId === op.blockId);
       // Typed over a version that is no longer the head (another device's edit, or the block removed there): the
       // head stays, and these words land as a block of their own right after it, marked as the conflict they are.
       if (op.keepBoth && (!current || current.headVersionId !== op.expectedHead)) return keepBoth(pads, padId, state, op, current ?? null, now);
       const head = requireHead(state, op.blockId, op.expectedHead);
-      if (!EDITABLE_KINDS.has(head.kind)) throw new PadOpRefusal("not_editable", "Add your own note below this line.");
+      // A comparison table's own marks (a stale mark acknowledged) are written as the server takes them; its words
+      // are never typed over here (its cells go one at a time: set_table_cell).
+      const tableMarks = head.kind === "compare_table" && op.bodyMd === undefined;
+      if (!EDITABLE_KINDS.has(head.kind) && !tableMarks) throw new PadOpRefusal("not_editable", "Add your own note below this line.");
       const next: PadBlockDto = {
         ...head, headVersionId: op.versionId ?? `${head.blockId}~${now}`, updatedAt: now,
         ...(op.bodyMd !== undefined ? { bodyMd: op.bodyMd } : {}),
@@ -221,6 +245,30 @@ export function applyPadOp(pads: Pads, padId: string, op: PadOpDto, now: string)
         return replace(pads, padId, { ...withBlock(state, next), pad: { ...state.pad, updatedAt: now } });
       }
       return replace(pads, padId, { ...state, pad: { ...state.pad, updatedAt: now } });
+    }
+    case "set_table_cell": {
+      const block = state.blocks.find((each) => each.blockId === op.blockId);
+      if (!block) throw new PadOpRefusal("block_not_found", "Couldn’t find this line. Reopen the pad and try again.");
+      if (block.kind !== "compare_table") throw new PadOpRefusal("wrong_block_kind", "That block is not a comparison table.");
+      const table = block.payload as { columns?: { col_id?: string; kind?: string }[]; rows?: { row_id?: string; cells?: Record<string, Record<string, unknown>> }[] };
+      if (!(table.columns ?? []).some((column) => column.col_id === op.colId && column.kind === "learner")) {
+        throw new PadOpRefusal("not_your_cell", "Only your own column can be written here.");
+      }
+      const target = (table.rows ?? []).find((row) => row.row_id === op.rowId);
+      if (!target) throw new PadOpRefusal("row_not_found", "This row was removed. Reopen the table.");
+      const standing = String(target.cells?.[op.colId]?.body_md ?? "");
+      if (op.expectedBodyMd !== undefined && standing !== op.expectedBodyMd && standing !== op.bodyMd) {
+        // Another window wrote this cell since the edit began: nothing is stored (as on the server), and the conflict
+        // carries the newer words for the editor to show beside the learner's.
+        throw new PadOpConflict({ block_id: op.blockId, head_version_id: block.headVersionId, row_id: op.rowId, col_id: op.colId, body_md: standing });
+      }
+      // Only the learner's cell changes here, as on the server; the rest of the copy stays what was shown.
+      const rows = (table.rows ?? []).map((row) => (row.row_id === op.rowId
+        ? { ...row, cells: { ...(row.cells ?? {}), [op.colId]: { ...(row.cells?.[op.colId] ?? {}), body_md: op.bodyMd } } }
+        : row));
+      const next: PadBlockDto = { ...block, headVersionId: op.versionId ?? `${block.blockId}~${now}`, payload: { ...block.payload, rows }, updatedAt: now,
+        submissions: block.submissions.map((submission) => ({ ...submission, current: false })) };
+      return replace(pads, padId, withBlock(state, next));
     }
   }
 }

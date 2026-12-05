@@ -36,6 +36,7 @@ _labels: ContextVar[dict[str, str] | None] = ContextVar("model_call_labels", def
 _annotations: ContextVar[dict[str, Any] | None] = ContextVar("model_call_annotations", default=None)
 _reasoning_effort: ContextVar[str | None] = ContextVar("model_reasoning_effort", default=None)
 _withhold_input: ContextVar[bool] = ContextVar("model_withhold_input", default=False)
+_withhold_output: ContextVar[bool] = ContextVar("model_withhold_output", default=False)
 _truncation_retry: ContextVar[bool] = ContextVar("model_truncation_retry", default=False)
 _request_gate: ContextVar["RequestGate | None"] = ContextVar("model_request_gate", default=None)
 _background: ContextVar[bool] = ContextVar("model_background", default=False)
@@ -91,6 +92,24 @@ def withhold_receipt_input():
         yield
     finally:
         _withhold_input.reset(token)
+
+
+@contextmanager
+def withhold_receipt_text():
+    """Calls started in this context keep neither prompt nor answer text on their receipts.
+
+    For a call whose answer must exist in one store only: a lesson's generated delayed check (teacher TE6), sealed
+    until it is served, would otherwise sit word for word in ``model_call_receipts``, which exports, receipts views and
+    every receipt reader show. The receipt keeps its hashes, usage, status and budget, so the call is accounted and
+    audited; a crash after the answer cannot be recovered from the receipt, and the job's next run writes it again.
+    """
+
+    tokens = (_withhold_input.set(True), _withhold_output.set(True))
+    try:
+        yield
+    finally:
+        _withhold_output.reset(tokens[1])
+        _withhold_input.reset(tokens[0])
 
 
 @contextmanager
@@ -626,6 +645,7 @@ def _observed_call(
     })
     token = _parent.set(call_id)
     metadata_token = _metadata.set(metadata)
+    withhold_output = _withhold_output.get()
     try:
         yield metadata
     except BaseException as exc:
@@ -638,7 +658,7 @@ def _observed_call(
     finally:
         _parent.reset(token)
         _metadata.reset(metadata_token)
-        _record_finish(observer, call_id, metadata)
+        _record_finish(observer, call_id, {**metadata, "output_text": None} if withhold_output else metadata)
 
 
 def _failure_status(exc: BaseException) -> str:

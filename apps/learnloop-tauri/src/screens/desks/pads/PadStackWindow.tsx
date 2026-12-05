@@ -11,7 +11,7 @@ import { LiveMarkdownEditor } from "../../../render/LiveMarkdownEditor";
 import { FitMath } from "../fitMath";
 import { useHubListener, useScopeClaim, useWindowPaused } from "../lifecycle";
 import { dayHeading, usePadsHost, type PadStackHandle, type PadsHost } from "./host";
-import { EDITABLE_KINDS, firstLine, isLearnersWords, keyAfter, padName, type PadState, plainLine } from "./model";
+import { EDITABLE_KINDS, PadOpRefusal, firstLine, isLearnersWords, keyAfter, padName, type PadState, plainLine } from "./model";
 import { PadMenu, ArrangeOverlay, SubmitSheet, type MenuRequest } from "./PadOverlays";
 import { SketchCanvas } from "./SketchCanvas";
 import { InkBlock, InkJot } from "../pen/InkLine";
@@ -22,7 +22,7 @@ import { problemOf, problemsVersion, subscribeProblems } from "../problem/proble
 import { activePad, fractionalOpen, mergeAmount, paperMinHeight, scrollTargetFor, tabMargin, type PadGeometry, type TabGrade } from "./stickyTabs";
 import { isLessonItem, lessonOfKey, lessonTabMeta, lessonTabTitle, stackItemKeys } from "../lesson/model";
 import { LessonPaper } from "../lesson/LessonPaper";
-import { CompareTableBlock, type CompareTablePayload } from "./CompareTableBlock";
+import { CompareTableBlock, type CellSaveOutcome, type CompareTablePayload } from "./CompareTableBlock";
 import { SpokenBlock } from "./SpokenBlock";
 
 interface StaleUpstreamEntry {
@@ -65,6 +65,14 @@ function hasCompareTableLearnerText(payload: Record<string, unknown> | undefined
   }
   return false;
 }
+
+/** "Turn into" in the learner's words: the block kinds' names are the code's. */
+const TURN_INTO_WORDS: Record<"text" | "note" | "cell" | "compare_table", string> = {
+  text: "as plain text",
+  note: "as a note",
+  cell: "as a Python cell",
+  compare_table: "as a comparison table",
+};
 
 const NO_OPENINGS: string[] = [];
 const noSubscribe = () => () => undefined;
@@ -366,11 +374,15 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   // -- proposals: read when a pad is shown (never while the window is paused), again after a write ------
   const proposalsFor = useCallback((padId: string) => {
     if (paused) return;
-    void host.api.padProposals({ padId }).then(
+    const ask = () => host.api.padProposals({ padId }).then(
       (out) => setProposals((now) => ({ ...now, [padId]: out.proposals })),
       () => undefined,
     );
-  }, [host.api, paused]);
+    // A pad made here (the desk's running pad, a new named one) is known before its creating write is acknowledged:
+    // asked for then, the server answers pad_not_found. Writes still queued are sent first.
+    if (store.hasUnsent()) void store.settled().then(ask);
+    else void ask();
+  }, [host.api, paused, store]);
   const loadedKey = pads.map((pad) => (pad ? pad.pad.padId : "")).join("|");
   useEffect(() => {
     if (paused) return;
@@ -390,6 +402,35 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       return false;
     }
     return true;
+  }, [host, store]);
+
+  /** One `› you` cell of a comparison table, alone: this copy of the table may be a check's veiled view, and sending
+   *  it whole would store the veil over the book's quotes. `expectedBodyMd` is the cell as the edit began: another
+   *  window's words written since are never overwritten (the server refuses the write and stores nothing), and the
+   *  outcome is this write's own answer: a refusal hands the editor the words it carries (refused here before sending,
+   *  the client's copy holds them). "saved" only on that answer: the outbox draining, or the copy matching, says
+   *  nothing about this write (a refused one leaves the outbox too, and a failed read after it leaves its words). */
+  const writeCell = useCallback(async (padId: string, blockId: string, rowId: string, colId: string, bodyMd: string,
+    expectedBodyMd: string): Promise<CellSaveOutcome> => {
+    const stored = (): string => {
+      const block = store.pads[padId]?.blocks.find((each) => each.blockId === blockId);
+      const rows = ((block?.payload ?? {}) as { rows?: { row_id?: string; cells?: Record<string, { body_md?: string }> }[] }).rows ?? [];
+      return String(rows.find((row) => row.row_id === rowId)?.cells?.[colId]?.body_md ?? "");
+    };
+    if (pausedRef.current) return { status: "unsaved" };
+    const versionId = host.mintId("ver");
+    const refused = store.commitPad(padId, [{ op: "set_table_cell", blockId, rowId, colId, bodyMd, expectedBodyMd, versionId }]);
+    if (refused?.code === "conflict") return { status: "conflict", current: stored() };
+    if (refused) {
+      host.toast(`couldn't change the pad · ${refused.message}`);
+      return { status: "unsaved" };
+    }
+    await store.settled();
+    const receipt = store.takeCellReceipt(versionId);
+    if (receipt?.status === "ok") return { status: "saved" };
+    // The sidecar's reply is camel-cased (`bodyMd`); the desks' fixture server answers as the pad model raises it.
+    if (receipt?.status === "conflict") return { status: "conflict", current: String(receipt.current.bodyMd ?? receipt.current.body_md ?? "") };
+    return { status: "unsaved" };
   }, [host, store]);
 
   const insertAfter = useCallback((padId: string, after: string | null, block: { kind: PadBlockDto["kind"]; provenance: PadBlockDto["provenance"]; bodyMd?: string; payload?: Record<string, unknown> }, edit = false): string | null => {
@@ -432,6 +473,24 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
     setEditing({ padId, blockId: block.blockId, draft: block.bodyMd, original: block.bodyMd, focus: Date.now() });
   };
 
+  /** A write that sends a block's whole payload, built from the block as the store holds it. A comparison table
+   *  read under a check's veil is refused (a view, never a table to store); when that copy is stale (the read after
+   *  the check lifted failed or was dropped) the pad is read again and the write built once more from it, so a lost
+   *  refresh never leaves the table refusing every edit. */
+  const writeWhole = useCallback(async (padId: string, blockId: string, build: (block: PadBlockDto) => Parameters<typeof store.commitPad>[1]) => {
+    const attempt = (): PadOpRefusal | null => {
+      const block = store.pads[padId]?.blocks.find((each) => each.blockId === blockId);
+      if (!block || pausedRef.current) return null;
+      return store.commitPad(padId, build(block));
+    };
+    let refused = attempt();
+    if (refused?.code === "veiled_copy") {
+      await store.refreshPad(padId);
+      refused = attempt();
+    }
+    if (refused) host.toast(refused.code === "veiled_copy" ? "hidden during this check · back when you answer" : `couldn't change the pad · ${refused.message}`);
+  }, [host, store]);
+
   const toggleFoldBlock = useCallback((padId: string, block: PadBlockDto) => {
     const p = (block.payload ?? {}) as Record<string, unknown>;
     const nextFolded = !Boolean(p.folded);
@@ -448,22 +507,25 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   }, [host, write]);
 
   const acknowledgeUpstream = useCallback((padId: string, block: PadBlockDto, staleItems: Array<{ blockId: string; updatedAt: string }>) => {
-    const p = (block.payload ?? {}) as Record<string, unknown>;
-    const acked: Record<string, string> = { ...((p.acknowledged_upstream_versions as Record<string, string> | undefined) ?? {}) };
-    const state = store.pads[padId];
-    for (const item of staleItems) {
-      const upstream = state?.blocks.find((b) => b.blockId === item.blockId);
-      acked[item.blockId] = upstream?.headVersionId ?? item.updatedAt;
-    }
-    write(padId, [{
-      op: "edit_block",
-      blockId: block.blockId,
-      expectedHead: block.headVersionId,
-      versionId: host.mintId("ver"),
-      payload: { ...p, acknowledged_upstream_versions: acked, stale_upstream: [] },
-    }]);
     setStaleOpenBlockId(null);
-  }, [host, store, write]);
+    // Any block may carry the mark, a comparison table too, whose copy may be a check's veiled view.
+    void writeWhole(padId, block.blockId, (current) => {
+      const p = (current.payload ?? {}) as Record<string, unknown>;
+      const acked: Record<string, string> = { ...((p.acknowledged_upstream_versions as Record<string, string> | undefined) ?? {}) };
+      const state = store.pads[padId];
+      for (const item of staleItems) {
+        const upstream = state?.blocks.find((b) => b.blockId === item.blockId);
+        acked[item.blockId] = upstream?.headVersionId ?? item.updatedAt;
+      }
+      return [{
+        op: "edit_block",
+        blockId: current.blockId,
+        expectedHead: current.headVersionId,
+        versionId: host.mintId("ver"),
+        payload: { ...p, acknowledged_upstream_versions: acked, stale_upstream: [] },
+      }];
+    });
+  }, [host, store, writeWhole]);
 
   const runTurnInto = useCallback((padId: string, block: PadBlockDto, targetKind: string) => {
     setTurnIntoBlockId(null);
@@ -471,15 +533,14 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       onTransformBlock(padId, block.blockId, block.headVersionId, targetKind);
       return;
     }
-    const p = (block.payload ?? {}) as Record<string, unknown>;
-    write(padId, [{
+    void writeWhole(padId, block.blockId, (current) => [{
       op: "edit_block",
-      blockId: block.blockId,
-      expectedHead: block.headVersionId,
+      blockId: current.blockId,
+      expectedHead: current.headVersionId,
       versionId: host.mintId("ver"),
-      payload: { ...p, transformed_to_kind: targetKind },
+      payload: { ...((current.payload ?? {}) as Record<string, unknown>), transformed_to_kind: targetKind },
     }]);
-  }, [host, onTransformBlock, write]);
+  }, [host, onTransformBlock, writeWhole]);
 
   // `alt+f` toggles derivation/code folding on the currently edited or hovered foldable block.
   useHubListener<KeyboardEvent>("window", "keydown", (event) => {
@@ -792,20 +853,8 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             blockId={block.blockId}
             payload={ctPayload}
             editable={!paused}
-            onEditYouCell={(rowId, colId, bodyMd) => {
-              const nextRows = (ctPayload.rows ?? []).map((row) =>
-                row.row_id === rowId
-                  ? { ...row, cells: { ...row.cells, [colId]: { ...(row.cells?.[colId] ?? {}), body_md: bodyMd } } }
-                  : row,
-              );
-              write(padId, [{
-                op: "edit_block",
-                blockId: block.blockId,
-                expectedHead: block.headVersionId,
-                versionId: host.mintId("ver"),
-                payload: { ...payload, rows: nextRows },
-              }]);
-            }}
+            onEditYouCell={(rowId, colId, bodyMd, expectedBodyMd) => writeCell(padId, block.blockId, rowId, colId, bodyMd, expectedBodyMd)}
+            held={{ drafts: store.heldCellDrafts(padId, block.blockId), hold: (drafts) => store.holdCellDrafts(padId, block.blockId, drafts) }}
             onOpenPassage={(extId, spanId, srcId) => host.openPassage(extId, spanId, undefined, srcId ?? null)}
           />
         );
@@ -928,22 +977,22 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
               type="button"
               className="wb3-stale-pill"
               data-stale-upstream="yes"
-              title="Upstream block changed"
+              title="a block this one draws on changed"
               onClick={(event) => {
                 event.stopPropagation();
                 setStaleOpenBlockId((now) => (now === block.blockId ? null : block.blockId));
                 window.dispatchEvent(new CustomEvent("learnloop:pad-flash", { detail: { blockId: staleItems[0].blockId } }));
               }}
             >
-              ↻ upstream changed
+              ↻ changed above
             </button>
           ) : null}
           {canTurnInto ? (
             <button
               type="button"
               className="wb3-turn-into-btn"
-              aria-label="Turn Into"
-              title="Turn Into another block kind"
+              aria-label="turn into another kind"
+              title="turn into another kind"
               onClick={(event) => {
                 event.stopPropagation();
                 setTurnIntoBlockId((now) => (now === block.blockId ? null : block.blockId));
@@ -962,7 +1011,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           ) : null}
           {staleOpenBlockId === block.blockId && staleItems.length > 0 ? (
             <div className="wb3-stale-popover" data-stale-popover="">
-              <span>Upstream changed ({staleItems.map((s) => s.blockId).join(", ")})</span>
+              <span>A block this one draws on changed.</span>
               <button
                 type="button"
                 onClick={(event) => {
@@ -975,7 +1024,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             </div>
           ) : null}
           {turnIntoBlockId === block.blockId ? (
-            <div className="wb3-turn-into-menu" role="group" aria-label="Turn into options">
+            <div className="wb3-turn-into-menu" role="group" aria-label="turn into">
               {(["text", "note", "cell", "compare_table"] as const)
                 .filter((kind) => kind !== blockKind)
                 .map((kind) => (
@@ -987,7 +1036,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
                       runTurnInto(padId, block, kind);
                     }}
                   >
-                    Turn into {kind}
+                    {TURN_INTO_WORDS[kind]}
                   </button>
                 ))}
             </div>
@@ -1184,14 +1233,14 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   return (
     <div className="desk-pads" data-pad-stack={windowId} data-pad-view-mode={padViewMode} ref={rootRef}>
       <div className="pbar">
-        <div className="wb3-view-toggle" role="group" aria-label="Pad view mode">
+        <div className="wb3-view-toggle" role="group" aria-label="what the pads show">
           <button
             type="button"
             aria-pressed={padViewMode === "working"}
             className={padViewMode === "working" ? "active" : undefined}
             onClick={() => changeViewMode("working")}
           >
-            Working
+            all notes
           </button>
           <button
             type="button"
@@ -1199,7 +1248,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             className={padViewMode === "distilled" ? "active" : undefined}
             onClick={() => changeViewMode("distilled")}
           >
-            Distilled
+            summary
           </button>
         </div>
         {infoProp === undefined ? <button type="button" className="pinfo" aria-label="where your words go" aria-expanded={info} onClick={() => setInfo((now) => !now)}><span className="ic">ⓘ</span>yours</button> : null}

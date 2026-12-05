@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from learnloop.algorithm_versions import (
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION as TAG,
-    REVISED_PROBE_READING_ALGORITHM_VERSION as OLD,
+    NOT_RIGHT_NOW_ALGORITHM_VERSION as OLD,
     SUCCESSOR_CHAIN,
 )
 from learnloop.ai.input_capture import enabled

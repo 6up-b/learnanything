@@ -237,7 +237,21 @@ def _reserved(vault: Any, repository: Repository) -> Any:
         raise AdmissionFailed(str(rejected)) from rejected
 
 
-def persist_item(
+@dataclass(frozen=True)
+class GatedItem:
+    """An authored question that passed admission's checks, not written anywhere yet: the practice item it becomes,
+    its family link (``Repository.link_probe_item_family``'s arguments) and its identity revision."""
+
+    payload: dict[str, Any]
+    family: dict[str, Any]
+    revision: str
+
+    @property
+    def id(self) -> str:
+        return str(self.payload["id"])
+
+
+def gated_item(
     vault: Any,
     repository: Repository,
     probe: AuthoredProbe,
@@ -246,11 +260,17 @@ def persist_item(
     card: Any,
     workflow_id: str | None,
     episode_id: str | None = None,
-    source: str = "workflow",
     client: Any = None,
     clock: Clock | None = None,
-) -> str:
-    """The mint's persistence and single-use handling, reused (§4.1). Inactive until admitted."""
+    practice_mode: str = "diagnostic_probe",
+    attempt_types: Sequence[str] = ("diagnostic_probe", "dont_know"),
+) -> GatedItem:
+    """The mint's payload and checks (§4.1), nothing written: reserved questions (a sealed delayed check's by its
+    hashes), the structural instance gate, never-before-seen, and no repeat of a sealed delayed check's id, surface
+    family or prompt (which no vault item holds until it is served).
+
+    ``practice_mode`` and ``attempt_types``: a probe's by default. Teacher TE6's delayed check is answered as a
+    Check once (an ordinary cold attempt on your own), so it is an ordinary mode; its single use is the identity's."""
 
     from learnloop.diagnosis.probe_episodes import administered_surface_exclusions
     from learnloop.diagnosis.probe_instance_generation import (
@@ -260,7 +280,6 @@ def persist_item(
         instance_gate_errors,
     )
     from learnloop.diagnosis.ai_contracts import FOLLOWUP_PROBE_PROMPT_VERSION
-    from learnloop.vault.writer import upsert_practice_item
 
     learning_object = vault.learning_objects[str(card.learning_object_id)]
     authored = probe.authored
@@ -275,8 +294,8 @@ def persist_item(
         **payload,
         # The mode is what carries the freshness rules downstream; the identity below is
         # what makes it single use at every door.
-        "practice_mode": "diagnostic_probe",
-        "attempt_types_allowed": ["diagnostic_probe", "dont_know"],
+        "practice_mode": practice_mode,
+        "attempt_types_allowed": list(attempt_types),
         "grading_rubric": {
             **payload["grading_rubric"],
             "max_points": total,
@@ -292,49 +311,76 @@ def persist_item(
     if findings:
         raise AdmissionFailed(QUESTION_MATCHES_RESERVED,
                               detail={"phrases": matching_phrases(learner_visible_text(payload), findings)})
-    errors = instance_gate_errors(vault, payload, card, template)
+    errors = instance_gate_errors(vault, payload, card, template) + _sealed_repeats(repository, payload)
     if errors:
         raise AdmissionFailed("instance_gate", detail={"errors": errors})
     attempted_ids, attempted_surfaces = administered_surface_exclusions(vault, repository)
     if payload["id"] in attempted_ids or payload["surface_family"] in attempted_surfaces:
         raise AdmissionFailed("seen_before")
-    # The identity, and the family link whose pending review parks the item from state sync,
-    # commit before the file exists. A crash after it leaves a question no door serves: the
-    # retry withdraws it (``identity.retire_unbound``), or it stays parked. Never the reverse:
-    # a file with neither would sync as an active ordinary item.
-    with repository.atomic():
-        repository.link_probe_item_family(
-            practice_item_id=payload["id"],
-            instrument_card_id=card.id,
-            instrument_card_version=card.version,
-            generator_id=LLM_GENERATOR_ID,
-            generator_version=LLM_GENERATOR_VERSION,
-            generation_seed=workflow_id or episode_id or payload["id"],
-            instance_metadata={
-                "review_status": "pending_review",
-                "surface_family": payload["surface_family"],
-                "single_use_probe_mint": True,
-                "generated_by": "followup_probe_authoring",
-                "generator_model": getattr(client, "model", None),
-                "prompt_version": FOLLOWUP_PROBE_PROMPT_VERSION,
-                **({"followup_workflow_id": workflow_id} if workflow_id else {}),
-            },
-            clock=clock,
-        )
-        identity.register(
-            repository, practice_item_id=payload["id"], revision=identity.item_revision(payload), source=source,
-            workflow_id=workflow_id, probe_episode_id=episode_id, clock=clock,
-        )
-    upsert_practice_item(vault.root, payload, clock=clock)
-    # TE2 landing ruling R3: the state row carries the item's content hash, as state sync would stamp it (and as
-    # the remint does), so a rebuild of a vault holding a generated probe reproduces its row exactly.
-    from learnloop.vault.hashes import practice_item_hash
-    from learnloop.vault.models import PracticeItem
+    family = {
+        "practice_item_id": payload["id"],
+        "instrument_card_id": card.id,
+        "instrument_card_version": card.version,
+        "generator_id": LLM_GENERATOR_ID,
+        "generator_version": LLM_GENERATOR_VERSION,
+        "generation_seed": workflow_id or episode_id or payload["id"],
+        "instance_metadata": {
+            "review_status": "pending_review",
+            "surface_family": payload["surface_family"],
+            "single_use_probe_mint": True,
+            "generated_by": "followup_probe_authoring",
+            "generator_model": getattr(client, "model", None),
+            "prompt_version": FOLLOWUP_PROBE_PROMPT_VERSION,
+            **({"followup_workflow_id": workflow_id} if workflow_id else {}),
+        },
+    }
+    return GatedItem(payload=payload, family=family, revision=identity.item_revision(payload))
 
-    repository.upsert_practice_item_state(
-        payload["id"], active=False, content_hash=practice_item_hash(PracticeItem.model_validate(payload)), clock=clock,
-    )
-    return str(payload["id"])
+
+def _sealed_repeats(repository: Repository, payload: Mapping[str, Any]) -> list[str]:
+    """The instance gate's duplication rule against the questions sealed for delayed checks on the same LO (teacher
+    TE6): the same id, surface family or prompt, compared by the sealed store's index and the prompt's hash, never
+    by reading a sealed question."""
+
+    from learnloop.content.authoring.practice_leakage import text_digest
+    from learnloop.db.stores import lesson_delayed_sealed as sealed
+
+    with repository.connection() as connection:
+        rows = sealed.index(connection, learning_object_id=str(payload.get("learning_object_id") or ""))
+    prompt = text_digest(str(payload.get("prompt") or "").strip())
+    errors = []
+    for row in rows:
+        if row["item_id"] == payload.get("id"):
+            errors.append(f"duplicate id of a sealed delayed check {row['item_id']}")
+        if row.get("surface_family") and row["surface_family"] == payload.get("surface_family"):
+            errors.append(f"duplicate surface family of a sealed delayed check {row['item_id']}")
+        if (row.get("digests") or {}).get("prompt") == prompt:
+            errors.append(f"duplicate prompt of a sealed delayed check {row['item_id']}")
+    return errors
+
+
+def persist_item(
+    vault: Any,
+    repository: Repository,
+    probe: AuthoredProbe,
+    *,
+    template: Any,
+    card: Any,
+    workflow_id: str | None,
+    episode_id: str | None = None,
+    source: str = "workflow",
+    client: Any = None,
+    clock: Clock | None = None,
+) -> str:
+    """The mint's persistence and single-use handling, reused (§4.1). Inactive until admitted."""
+
+    from learnloop.followup_serve.publish import publish_parked
+
+    gated = gated_item(vault, repository, probe, template=template, card=card, workflow_id=workflow_id,
+                       episode_id=episode_id, client=client, clock=clock)
+    publish_parked(vault, repository, gated.payload, family=gated.family, revision=gated.revision, source=source,
+                   workflow_id=workflow_id, episode_id=episode_id, clock=clock)
+    return gated.id
 
 
 def admit(repository: Repository, *, candidate_id: str, receipt: Mapping[str, Any], clock: Clock | None = None) -> None:
@@ -447,5 +493,5 @@ def commission_and_pin(
 
 __all__ = [
     "AdmissionFailed", "AdmittedProbe", "MACHINE_REVIEWER", "OfferRefused", "admit", "author_probe",
-    "blind_generator", "commission_and_pin", "commission_only", "manipulation_contract", "persist_item",
+    "blind_generator", "commission_and_pin", "commission_only", "GatedItem", "gated_item", "manipulation_contract", "persist_item",
 ]

@@ -161,7 +161,7 @@ export function TransparencyStrip({
         )}
         <Faint>·</Faint>
         <span data-km-pending-checks="" style={{ color: pendingCount > 0 ? COLOR.amber : COLOR.textFaint }}>
-          {pendingCount} cold check{pendingCount === 1 ? "" : "s"} pending ◌
+          {pendingCount} check{pendingCount === 1 ? "" : "s"} on your own waiting ◌
         </span>
       </div>
 
@@ -175,7 +175,7 @@ export function TransparencyStrip({
             onClick={() => onScopeChange("library")}
             style={chipButtonStyle(scope === "library")}
           >
-            Whole Library
+            everything
           </button>
           <button
             type="button"
@@ -188,7 +188,7 @@ export function TransparencyStrip({
               opacity: !hasActiveGoal && scope !== "goal" ? 0.5 : 1,
             }}
           >
-            Active Goal/Quest
+            your goal
           </button>
           {scope === "goal" && goalReadinessCounts ? (
             <span data-km-goal-counts="" style={{ marginLeft: 4, color: COLOR.textDim }}>

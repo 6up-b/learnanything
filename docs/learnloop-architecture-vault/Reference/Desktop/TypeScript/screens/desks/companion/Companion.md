@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/companion/Companion.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/Companion.tsx) |
-| Source lines | 794 |
+| Source lines | 796 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/companion/_area|TypeScript/screens/desks/companion]] |
 | Refactor status | `ACTIVE` |
@@ -61,7 +61,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface CompanionProps` — interface, line 43
 - `export interface CompanionTutor` — interface, line 91
 - `export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Companion(props, ref)` — const, line 116
-- `export function appendHistory(now: CompanionHistoryDto, page: CompanionHistoryDto): CompanionHistoryDto` — function, line 726
+- `export function appendHistory(now: CompanionHistoryDto, page: CompanionHistoryDto): CompanionHistoryDto` — function, line 728
 
 ## Internal implementation anchors
 
@@ -132,17 +132,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const anchorOrigin = state.mode === "anchored" && state.anchored ? `$` — const, line 378
 - `const tabRect = dockRect(dock, stage)` — const, line 380
 - `const tabLabel = `◇ companion · $` — const, line 381
-- `function LookedUp(` — function, line 568
-- `const view = exchange.answer?.tutor ?? null` — const, line 569
-- `const excerpt = view.excerpt` — const, line 576
-- `const send = ()` — const, line 577
-- `function ExchangeView(` — function, line 629
-- `let answer: ReactNode` — let, line 638
-- `const days = now.days.map((day)` — const, line 727
-- `const seen = new Set(days.flatMap((day)` — const, line 728
-- `let into = days.find((each)` — let, line 730
-- `let deskInto = into.desks.find((each)` — let, line 736
-- `function HistoryView(` — function, line 751
+- `function LookedUp(` — function, line 570
+- `const view = exchange.answer?.tutor ?? null` — const, line 571
+- `const excerpt = view.excerpt` — const, line 578
+- `const send = ()` — const, line 579
+- `function ExchangeView(` — function, line 631
+- `let answer: ReactNode` — let, line 640
+- `const days = now.days.map((day)` — const, line 729
+- `const seen = new Set(days.flatMap((day)` — const, line 730
+- `let into = days.find((each)` — let, line 732
+- `let deskInto = into.desks.find((each)` — let, line 738
+- `function HistoryView(` — function, line 753
 
 ## Who imports or calls it
 

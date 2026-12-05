@@ -28,6 +28,7 @@ from learnloop.content.proposals.ai_contracts import (
 from learnloop.content.proposals.create_ids import reserve_vault_create_ids
 from learnloop.ai.transport import execute_structured_operation
 from learnloop.db.repositories import Repository
+from learnloop.content.sources.exam_material import held_item
 from learnloop.db.stores.learner_model import MisconceptionRecord
 from learnloop.vault.repository import vault_repository
 from learnloop.ai.runs import finish_agent_run
@@ -836,7 +837,8 @@ def build_diagnostic_authoring_context(
         )
     source_item = vault.practice_items.get(str(target.source_practice_item_id or ""))
     source_block = None
-    if source_item is not None:
+    # The block carries the source item's question and key to the author: not while an assessment holds it.
+    if source_item is not None and held_item(repository, source_item.id) is None:
         expected = source_item.expected_answer
         source_block = {
             "id": source_item.id,

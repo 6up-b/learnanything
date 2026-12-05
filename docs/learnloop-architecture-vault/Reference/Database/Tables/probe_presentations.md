@@ -19,11 +19,11 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/attempts/attempts.py"
+  - "src/learnloop/companion/hunch.py"
+  - "src/learnloop/daily_plan/adherence/deferrals.py"
   - "src/learnloop/daily_plan/probe_continuation.py"
   - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/db/records.py"
-  - "src/learnloop/db/repositories.py"
-  - "src/learnloop/db/stores/followup_serve.py"
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/diagnosis/causal_discrimination.py"
   - "src/learnloop/diagnosis/diagnostic_pack.py"
@@ -126,6 +126,8 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/attempts/attempts.py`
+- `src/learnloop/companion/hunch.py`
+- `src/learnloop/daily_plan/adherence/deferrals.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/followup_serve.py`
 - `src/learnloop/db/stores/probes.py`
@@ -186,11 +188,11 @@ Database triggers:
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_learner_protection_predicates.py`
 - `tests/test_mcp_c1a_landing.py`
+- `tests/test_motivation_anchor_waits_for_a_recorded_answer.py`
+- `tests/test_not_right_now_settles_its_question.py`
 - `tests/test_p2_leakage_suite.py`
 - `tests/test_placement_opening_probes.py`
 - `tests/test_probability_prep.py`
-- `tests/test_probe_audit.py`
-- `tests/test_probe_episodes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

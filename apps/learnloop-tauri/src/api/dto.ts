@@ -1,4 +1,5 @@
 import type { SourceCategory } from "./sourceKinds";
+import type { AssessmentHoldDto } from "../copy/heldNotice";
 export type IsoTimestamp = string;
 export type Ulid = string;
 
@@ -1037,7 +1038,11 @@ export interface PracticeItemDetail {
    *  the learner to ANSWER must render `presentation` instead. */
   prompt: string;
   presentation: ItemPresentationDto;
-  expectedAnswer: string | Record<string, unknown>;
+  /** Set when an assessment holds the item (an exam item, a lesson's later check until it is answered): it then
+   *  carries no key, rubric or hints, and no help is offered (copy/heldNotice). Absent from an older sidecar. */
+  assessmentHold?: AssessmentHoldDto | null;
+  /** Null for an item an assessment holds: graded, never self-graded, so no key reaches the screen before. */
+  expectedAnswer: string | Record<string, unknown> | null;
   difficulty: number | null;
   hints: string[];
   hintPolicy: {
@@ -1066,6 +1071,18 @@ export interface PracticeItemDetail {
   /** Daily-loop DL2: present only when this session serve is a due "Check
    *  once" (a check on your own; Reader §9.3 item 10). */
   intentCheck?: IntentCheckDto;
+  /** What "Not right now" does for this serve (session serves only). */
+  notRightNow?: NotRightNowDto;
+}
+
+/** "Not right now" for one serve: offered by the server's own predicate (a probe or a teach-back keeps its own way
+ *  out; a check with a deadline is answered or left, never put off), `reason` the plain sentence for a refusal;
+ *  `letsGo` when the deferral passes the question (the plan skips it and serving holds it), else Skip stays beside it. */
+export interface NotRightNowDto {
+  offered: boolean;
+  refusal: "probe" | "teach_back" | "check" | null;
+  reason: string | null;
+  letsGo: boolean;
 }
 
 // ── Daily-loop DL2: intent (spec_daily_loop_v1.md §5) ─────────────────────────
@@ -10528,8 +10545,21 @@ export type LessonFeedEntryDto =
   | { kind: "notice"; text: string }
   /** Reader RW5d P4b: the step's figure (the teacher's visual), inline; `figure` only while it may be shown. */
   | { kind: "figure"; node?: string | null; goal?: string | null; status: LessonFigureStatus; figure: FigureViewDto | null }
-  | { kind: "close"; reason: string; recap?: string | null;
-      delayedChecks: Array<{ learningObjectId: string; title?: string | null; purpose: string; due: string }> };
+  | { kind: "close"; reason: string; recap?: string | null; delayedChecks: LessonDelayedCheckDto[] };
+
+/** Teacher TE6: where a lesson's later cold check stands (no state: one set before generated checks, committed). */
+export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed";
+
+/** One of a closed lesson's later cold checks, as the lesson view lists it: never its question. `due` is null when no
+ *  day was set (a check that went missing before it had one); `reason` says why a check is missing or exposed. */
+export interface LessonDelayedCheckDto {
+  learningObjectId: string;
+  title?: string | null;
+  purpose: string;
+  due: string | null;
+  state?: LessonDelayedCheckState | null;
+  reason?: string | null;
+}
 
 /** lesson.turn / lesson.view: the lesson as the screen shows it (never a check's solution). */
 export interface LessonViewDto {
@@ -10842,7 +10872,7 @@ export interface DeskApplyDto {
 
 export type PadKind = "running" | "named" | "problem" | "ink" | "lesson_additions";
 export type PadBlockKind = "text" | "note" | "source_quote" | "source_piece" | "tutor_quote" | "figure" | "sketch"
-  | "cell" | "ink" | "lifted" | "check_cell";
+  | "cell" | "ink" | "lifted" | "check_cell" | "compare_table";
 export type PadProvenance = "learner" | "source" | "tutor" | "learnloop" | "ink_transcription" | "learner_correction";
 
 export interface PadDto {
@@ -10929,7 +10959,13 @@ export type PadOpDto =
   // The pen's barrel button: a tombstone over standing strokes of one ink block of this pad (RD8a).
   | { op: "erase_ink"; blockId: string; strokeIds: string[]; eraseId?: string;
       /** The version taking LearnLoop's reading off the line when every stroke is erased (client-minted). */
-      versionId?: string };
+      versionId?: string }
+  // The learner's own cell of a comparison table, patched onto the stored table: the client's copy may be a check's
+  // veiled view, so the whole table is never sent back.
+  // `expectedBodyMd`: the cell as it read when the learner began typing. Written meanwhile in another window, nothing
+  // is stored: the result is a conflict whose `current.body_md` holds the newer words, never an overwrite of them.
+  | { op: "set_table_cell"; blockId: string; rowId: string; colId: string; bodyMd: string; versionId?: string;
+      expectedBodyMd?: string };
 
 export interface PadApplyInput { clientId: string; seq: number; padId: string; ops: PadOpDto[] }
 export interface PadApplyDto {

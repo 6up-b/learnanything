@@ -271,6 +271,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/workbench/help_outcomes|learnloop.workbench.help_outcomes]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/workbench/ladder|learnloop.workbench.ladder]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/workbench/route_example|learnloop.workbench.route_example]] — imports `connect`; statically calls `connect`
+- [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `connect`; statically calls `connect`
@@ -314,7 +315,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]] and 193 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]] and 194 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -336,6 +337,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hypothesis_marks_context_helpers.py](../../../../../../tests/hypothesis_marks_context_helpers.py) — direct import
 - [tests/learner_blindness_relax_helpers.py](../../../../../../tests/learner_blindness_relax_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
+- [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/plan_follows_path_helpers.py](../../../../../../tests/plan_follows_path_helpers.py) — direct import
 - [tests/query_student_fakes.py](../../../../../../tests/query_student_fakes.py) — direct import
 - [tests/reader_rd4_helpers.py](../../../../../../tests/reader_rd4_helpers.py) — direct import
@@ -483,8 +485,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assumed_known.py](../../../../../../tests/test_assumed_known.py) — direct import
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
   - `test_an_attempt_on_an_item_with_no_row_inserts_the_whole_row`
-- [tests/test_capture_payload_states.py](../../../../../../tests/test_capture_payload_states.py) — direct import
-  - `test_the_request_is_exact_only_where_a_receipt_kept_its_bytes`
 - [tests/test_chatgpt_plan_landing.py](../../../../../../tests/test_chatgpt_plan_landing.py) — direct import
   - `test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts`
 - [tests/test_chatgpt_plan_runaway.py](../../../../../../tests/test_chatgpt_plan_runaway.py) — direct import
@@ -634,9 +634,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_report_summarises_any_number_of_rows`
 - [tests/test_hypothesis_marks_context.py](../../../../../../tests/test_hypothesis_marks_context.py) — direct import
   - `test_the_whole_report_carries_the_section_in_json_and_in_words`
-- [tests/test_input_capture_migration.py](../../../../../../tests/test_input_capture_migration.py) — direct import
-  - `test_migration_preserves_raw_evidence_without_backfill`
-- [tests/test_input_capture_store.py](../../../../../../tests/test_input_capture_store.py) — direct import
+- [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
 - [tests/test_intent_plan.py](../../../../../../tests/test_intent_plan.py) — direct import
   - `test_plan_report_counts_the_recall_target_fallbacks`
 - [tests/test_judge_routes.py](../../../../../../tests/test_judge_routes.py) — direct import
@@ -679,7 +677,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f6_a_question_retargeted_by_a_later_reading_is_observed_at_the_reading`
   - `test_f8_the_adapter_reads_the_marker_before_scanning`
 - [tests/test_learner_text_source_widening.py](../../../../../../tests/test_learner_text_source_widening.py) — direct import
-- [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`
@@ -754,6 +751,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_narrative_rollback_overlap.py](../../../../../../tests/test_narrative_rollback_overlap.py) — direct import
   - `test_a_reader_arriving_after_the_claim_delays_the_narrative_by_the_lease_and_doesnt_lose_it`
   - `test_a_reader_past_the_busy_timeout_doesnt_lose_the_narrative`
+- [tests/test_not_right_now_is_honoured_by_serving.py](../../../../../../tests/test_not_right_now_is_honoured_by_serving.py) — direct import
+- [tests/test_not_right_now_settles_its_question.py](../../../../../../tests/test_not_right_now_settles_its_question.py) — direct import
+  - `test_a_generated_probe_is_not_put_off_and_the_screen_is_told`
+  - `test_the_predicate_refuses_a_teach_back_a_microprobe_and_an_open_probe_presentation`
 - [tests/test_notes_vault_search.py](../../../../../../tests/test_notes_vault_search.py) — direct import
   - `test_c2b_f1_a_note_under_a_protected_section_header_is_no_note`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
@@ -1065,6 +1066,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_voi_merge_composition.py](../../../../../../tests/test_voi_merge_composition.py) — direct import
 - [tests/test_voi_stopping.py](../../../../../../tests/test_voi_stopping.py) — direct import
   - `test_the_decision_features_receipt_reads_the_overlay_and_says_so`
+- [tests/test_waiting_room_offers_planned_drills_without_stems.py](../../../../../../tests/test_waiting_room_offers_planned_drills_without_stems.py) — direct import
+  - `test_an_entry_opens_through_the_plans_recorded_serving`
 - [tests/test_wb3_adherence_and_practice.py](../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_companion_ask_persists_hunch_pins_symbols_and_passes_hunch_to_prompt`
 - [tests/test_whole_comparison_provenance_surfaces.py](../../../../../../tests/test_whole_comparison_provenance_surfaces.py) — direct import
@@ -1076,6 +1079,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_why_get_returns_ids_numbers_and_codes_and_never_a_payload`
   - `test_why_is_still_a_pure_read_with_the_new_options`
   - `test_why_resolves_goal_and_lesson_subjects`
+- [tests/test_wrap_up_receipts_follow_certification_crossings.py](../../../../../../tests/test_wrap_up_receipts_follow_certification_crossings.py) — direct import
+  - `test_an_answer_takes_no_credit_from_a_certification_made_in_a_later_session`
 - [tests/test_writer_fence.py](../../../../../../tests/test_writer_fence.py) — direct import
   - `test_a_death_after_the_publication_keeps_the_database_tag_until_the_completion`
   - `test_a_death_between_the_activation_and_the_publication_leaves_the_predecessor_in_force`

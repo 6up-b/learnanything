@@ -55,10 +55,10 @@ from learnloop.scheduling.serving_exclusions import (
     admission_reason,
     out_of_timing_serving_exclusions,
     routine_serving_exclusions,
-    routine_withhold_reason,
+    reachable_withhold_reason,
 )
 from learnloop.diagnosis import voi_stopping as voi
-from learnloop.scheduling import slate_record
+from learnloop.scheduling import serving_exclusions, slate_record
 from learnloop.scheduling.slate_record import record_slate
 from learnloop.scheduling.selection_rewards import (
     SchedulerIntent,
@@ -291,6 +291,12 @@ def _due_queue(
         # appears). Same guard as the supply sweep: side-effect-free builds
         # stay pure.
         reconcile_empty_probe_pools(vault, repository, clock=clock)
+        # Teacher TE6: a lesson's generated delayed check due today is served by this build, so its sealed question
+        # becomes an item here, before the reads below, which then see it as any parked item with its own check.
+        # A read build never publishes one: it lists no generated check that is still sealed.
+        from learnloop.scheduling.lesson_delayed_serve import publish_due
+
+        publish_due(vault, repository, session_id=session.session_id, clock=clock)
     cap_lifted = False
     if session.session_id is not None:
         from learnloop.diagnosis.calibration_sessions import calibration_cap_lifted
@@ -730,11 +736,9 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
         # item, or one a "Check once" still holds, is never resurrected. The
         # task stays pending (nothing is written) and serves once intent
         # allows it again.
-        pending_followups = [
-            pending
-            for pending in pending_followups
-            if intent_view.withhold_reason(str(pending["practice_item_id"])) is None
-        ]
+        pending_followups = [pending for pending in pending_followups
+                             if intent_view.withhold_reason(str(pending["practice_item_id"])) is None]
+    pending_followups = serving_exclusions.hold_deferred_followups(pending_followups, admission.reads.exclusions, withheld)
     if device_refusals is not None:
         # Mobile PR-6: the follow-up door again; the task stays pending for the desktop.
         pending_followups = [
@@ -3508,7 +3512,7 @@ def _reachable_items(
     return [
         item
         for item in items
-        if routine_withhold_reason(vault, item, item_states.get(item.id), exclusions) is None
+        if reachable_withhold_reason(vault, item, item_states.get(item.id), exclusions) is None
         and (intent_gate is None or intent_gate(item.id) is None)
     ]
 

@@ -1315,11 +1315,11 @@ owner moves one to a later step.
 | Id | Found in | Bug | Fail-first test | Fix | Status |
 |---|---|---|---|---|---|
 | WB3-1 | Landing review (help counted as unaided) | The knowledge map's "demonstrated cold" (`capability_receipts`, `delta_snapshot`, `progress_summary`) and the reading path's "demonstrated" (`path_v3._lo_readiness_map`) took any attempt with correctness at least 0.8 and no hint or prime as a cold pass, so a right answer after a guided walkthrough, a reconstruction after one or a self-report showed as demonstrated cold and cleared a path blocker. | `tests/test_wb3_path_and_km.py::test_a_helped_attempt_is_never_shown_as_demonstrated_cold` (three attempt types) | Both read the canonical unaided test (`substrate.intervention_outcomes.UNAIDED_TYPES` / `is_assisted`: attempt type, hint, prime). | fixed |
-| WB3-2 | Landing review (serving outside the router; exposure) | The Today Ignition step (`daily_plan/adherence/ignition.py` `_select_ignition_step`) picks a practice item by its own SQL order (due first, then lowest retrievability, first 25), shows the item's whole prompt on the Today card as a "setup-only" warm-up, and the card opens the item as an ordinary practice attempt with no scheduler candidate (`TodayScreen.handleStartIgnition`): a choice no router decision records, a stem shown before the attempt that no exposure ledger records, an item the router may be holding back as a delayed or cold check, and the setup-only drill it names is not what is graded. | none yet | Route the pick through the router (or the plan's next block) and show the stem only inside the attempt; or show no stem. Needs a design call. | open |
-| WB3-3 | Landing review (feature half-wired) | "Not right now" (`practice.defer_not_now`, `item_deferrals`) is read only by the Ignition pick; the practice queue and the daily plan still serve a deferred item at once. | none yet | Filter the served queue by `active_deferred_item_ids`, or say in the UI that deferral only affects the warm-up. | open |
-| WB3-4 | Landing review (check veil) | `pads.compare_table.veil_compare_table_for_check` is called by nothing: no RPC veils a compare table's source cells while a check is open. On the desk the default hold covers the pad, so the gap shows only through "show it anyway" on the pad region or any non-desk reader of pad blocks. | none yet | Apply it where pad blocks are served during an open check, or delete it and rely on the hold, saying so in the spec. | open |
-| WB3-5 | Landing review (emission provenance) | A `compare_table` row whose `prompt_provenance` is missing is stored as `learner` (`pads/compare_table._normalize_rows`, `add_row`'s default), and learner prompts are emitted as the learner's words: a client that forgets the field turns a model-written prompt into learner text in `learner_text_gaps`. | none yet | Default to `model` (or refuse a missing provenance) and have the desktop send it explicitly. | open |
-| WB3-6 | Landing review (cold blindness by client flag) | `practice.motivation_anchor` returns the originating question or excerpt whenever the client says `answered=true`; the server does not check that an attempt on the item exists. | none yet | Read `answered` from the attempt ledger. | open |
+| WB3-2 | Landing review (serving outside the router; exposure) | The Today Ignition step (`daily_plan/adherence/ignition.py` `_select_ignition_step`) picks a practice item by its own SQL order (due first, then lowest retrievability, first 25), shows the item's whole prompt on the Today card as a "setup-only" warm-up, and the card opens the item as an ordinary practice attempt with no scheduler candidate (`TodayScreen.handleStartIgnition`): a choice no router decision records, a stem shown before the attempt that no exposure ledger records, an item the router may be holding back as a delayed or cold check, and the setup-only drill it names is not what is graded. | `tests/test_ignition_step_is_the_plans_own_next_step.py`; `screens/today/AdherenceWiring.test.tsx` (the CTA opens nothing by id) | The step names no question (`kind: plan_next`, no item, no prompt); pressing it runs the plan's Continue/Begin (the router's decision, recorded) or opens the last desk (`0ae6765aa9`; record `docs/reviews/reader-wb3-fix-round.md`) | fixed |
+| WB3-3 | Landing review (feature half-wired) | "Not right now" (`practice.defer_not_now`, `item_deferrals`) is read only by the Ignition pick; the practice queue and the daily plan still serve a deferred item at once. | `tests/test_not_right_now_is_honoured_by_serving.py` | From mvp-0.78 the routine gate withholds a deferred item (`learner_deferred`) and the follow-up door holds a deferred check; a deferral in a session skips the question in today's plan (`da69844ee0`, the plan skip at every tag in `b028411d0f`) | fixed (the serving hold and the plan skip moved under the successor tag `NOT_RIGHT_NOW_ALGORITHM_VERSION` by WB3R-1: below it a deferral changes no serving and no plan, `64271ea725`, `71ba1a4288`) |
+| WB3-4 | Landing review (check veil) | `pads.compare_table.veil_compare_table_for_check` is called by nothing: no RPC veils a compare table's source cells while a check is open. On the desk the default hold covers the pad, so the gap shows only through "show it anyway" on the pad region or any non-desk reader of pad blocks. | `tests/test_compare_table_quotes_and_provenance.py` | `pad.get` and the compare-table RPCs pass tables through `veiled_for_open_check` (`e0034e1f9a`) | fixed |
+| WB3-5 | Landing review (emission provenance) | A `compare_table` row whose `prompt_provenance` is missing is stored as `learner` (`pads/compare_table._normalize_rows`, `add_row`'s default), and learner prompts are emitted as the learner's words: a client that forgets the field turns a model-written prompt into learner text in `learner_text_gaps`. | `tests/test_compare_table_quotes_and_provenance.py` | Missing or unknown provenance is stored as `unknown`; only `learner` emits (`e0034e1f9a`) | fixed |
+| WB3-6 | Landing review (cold blindness by client flag) | `practice.motivation_anchor` returns the originating question or excerpt whenever the client says `answered=true`; the server does not check that an attempt on the item exists. | `tests/test_motivation_anchor_waits_for_a_recorded_answer.py` | The RPC takes the feedback's attempt id; the anchor shows only for this item's newest attempt with no plan serving since (`2d2b1ee646`) | fixed (bound to the consumed serving on every path by WB3R-4, `355c256352`) |
 
 ## Refactor J3 (the second dead-table family, migration 278)
 
@@ -1327,6 +1327,213 @@ owner moves one to a later step.
 |---|---|---|---|---|---|
 | J3-1 | `tests/test_drop_dead_table_remainder_migration.py:_rows` | The new retained-row comparison assumed every SQLite table has `rowid`; FTS storage includes WITHOUT ROWID tables, so the preservation test failed before exercising the migration. | `test_an_empty_family_is_dropped_and_nothing_else_changes` initially raised `OperationalError: no such column: rowid`. | Compare row multisets with `Counter`, preserving duplicate counts without requiring a storage-specific ordering column. | Fixed |
 | J3-2 | Landing review (`src/learnloop/sim/kinship_admission.py`) | Removing `kinship_feature.run_admission_gate` left the admission sim with no importer anywhere (src, scripts, apps, tests, registries, dynamic imports), still named in an import-linter ignore, and its docstring pointing at the removed `kinship_feature._default_judge`. | none: an unreached module has no behaviour to fail; the proof is the caller search and `lint-imports` after the ignore went. | The module and its `pyproject.toml` ignore are deleted; the two registered constants that lost their consumers stay (the parameter manifest hash covers every registered entry), with comments saying so. | Fixed |
+
+## From teacher TE6 (2026-12-01)
+
+- **TE6-1 (open; deadline: the next vault-reference landing).** Two of the architecture vault's validators fail at the
+  TE6 base (`a3831d1d48`) on drift no TE6 commit touches: `db_validate_reference.py` ("Configuration.md" and
+  "Database.md" state 1,151 configuration leaves; the effective config has 1,150) and `desktop_validate.py` (437
+  TypeScript files recorded, 438 found; one more entry-reachable module; the lifecycle classification asks for review).
+  `generate_all.py` does not rewrite either prose number. Fix: correct the two prose counts and re-run the desktop
+  catalog's inventory with the change that added the file.
+- **TE6-2 (open; owner's call).** `tests/test_cli_help_snapshot.py --write` writes the optional `notebook` commands
+  into `tests/cli_surface.json` when the environment has `--extra notebook` installed (as the implementer setup now
+  does), so the snapshot's writer depends on the extras installed. TE6 edited only the `upgrade --to` default by hand.
+  Fix: the snapshot leaves optional-extra commands out (or the setup line fixes which extras the snapshot assumes).
+
+### TE6 adversarial review fix round (2026-12-02)
+
+Found by the Codex Astra review of TE6 (1 blocker, 10 majors) and verified against the code; each fixed in this round
+with a fail-first test (record `docs/reviews/teacher-te6.md`, "Review fix round").
+
+- **TE6-R1 (fixed; blocker).** A reserved, open or withdrawn delayed check's question and key escaped through read
+  doors: the inspector served `practice_item_detail` with no reservation guard and listed the item among suggestions
+  matched on its words; a sessionless `get_practice_item` refused only `RESERVED`, so a withdrawn (closed) one was
+  readable; `learner_protection.withheld_items` knew probe modes, not this origin, so a second author's
+  `existing_prompts` carried the first check's question. Fix: one decision, `followup_serve.delayed_access`
+  (reserved / served and unanswered / answered / withdrawn), asked by the item door, the inspector and its
+  suggestions, and the shared withholding (reason `reserved`, so `reserved_questions` also refuses an author's echo);
+  the protection matrix gains four `6.delayed-*` rows. Tests: `tests/test_teacher_te6_content_access.py`, the matrix.
+- **TE6-R2 (fixed).** An answered check re-opened as practice on the device that served it: the delayed door let a
+  burned item through to FG1's claim, which ends an administration only on a probe presentation. Fix: the door reads
+  the decision (an attempt is `answered`: closed on every device). Test: `test_an_answered_check_is_feedback_...`.
+- **TE6-R3 (fixed).** A close during authoring stranded the question: the worker's close read was taken before the
+  model call, so it admitted the question after the close without screening it. Fix: the admission and the close read
+  are one transaction; a run that dies after admitting is screened by its retry without another author call. Tests:
+  `tests/test_teacher_te6_job_handoffs.py`.
+- **TE6-R4 (fixed).** Exposure was tracked from `ready`, missing another lesson's re-teaching while the question was
+  being written and anything shown between opening and submitting; a non-cold answer could be unassisted evidence.
+  Fix: exposure runs from the commitment (other lessons' checks counted), is asked again in `apply_attempt`'s
+  transaction, and an exposed answer is recorded `primed` with `exposed` on the check's ledger. Tests:
+  `tests/test_teacher_te6_coldness.py`.
+- **TE6-R5 (fixed).** The screen passed a one-token key the lexical stand-in cannot measure (`0`, `No`) and a worked
+  example restated around the same object. Fix: such a question is `uncertain` (never `passed`), the check missing
+  `screen_uncertain`; no tuned number (the stand-in's own domain; a shared bracketed object), stricter only (screen
+  v2). Tests: `tests/test_teacher_te6_screen.py`.
+- **TE6-R6 (fixed).** A vault draw whose item was gone by the close mutated its draw (`fallback`) and kept the
+  assignment's propensity as if it described the served source. Fix: the draw is the immutable assignment; the entry
+  records `realized` (`generated`, propensity 1, policy `vault_item_gone`); the reader shows `assigned` and the
+  realized source. Test: `test_a_vault_draw_whose_item_is_gone_...`.
+- **TE6-R7 (fixed).** The author job's physical requests were not bounded: the plan transport retries a transient
+  failure, refreshes a token and repairs JSON inside one `complete()`. Fix: each send runs under `single_request()`;
+  the worker's retry or the correction's spend pays for the next request. Test:
+  `test_every_physical_request_of_the_author_job_is_debited_against_its_allowance` (a transport double that fails
+  transiently).
+- **TE6-R8 (fixed).** A node landed below mvp-0.80 drew at a close after the upgrade. Fix: a node whose landing
+  forecast carries no commitment keeps its predecessor's allocation (no draw, no ledger row). Test:
+  `test_a_node_landed_before_the_upgrade_keeps_its_predecessors_allocation`.
+- **TE6-R9 (fixed).** The lesson view listed only committed checks from the frozen close event, and an exposed check
+  that every queue leaves out stayed pending for delivery. Fix: `lesson_delayed.lifecycle` / `current_state`, read by
+  the view and the delivery reader; the follow-up worker records each exposure no door reaches. Tests:
+  `tests/test_teacher_te6_lifecycle.py`.
+- **TE6-R10 (fixed).** The phone's delayed check depended on `mobile.phone_probes`. Fix: ordinary phone eligibility
+  plus the check's own reservation; every phone door takes the session pin. Test:
+  `test_the_phone_serves_a_due_check_without_the_probe_switch`.
+- **TE6-R11 (fixed; test).** The evidence test compared one replay with another. Fix: live persisted rows against a
+  full rebuild, with a vault item's check as the control. Test:
+  `test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_row`.
+- **TE6-R12 (fixed; found by this round's gate).** TE6's two delta_gen module constants
+  (`lesson_weight.SOURCE_OFFSET_PRIOR_SD`, `SOURCE_OFFSET_GRID_POINTS`) were never registered in the parameter
+  registry, so `registry audit` was unclean (8 failures in `tests/test_registry_audit.py` and
+  `tests/test_grading_cli.py`, which the first TE6 commit's targeted run left out). Fix: one prior and one structural
+  entry in `params/parameter_registry.py`.
+- **TE6-R11b (open, narrowed; deadline: before teacher v2's arc closes; not TE6's own).** In the TE6 test harness a
+  full rebuild after one Check once answer rewrites five DERIVED tables (`ad_attempt_trace`, `ad_state`,
+  `hypothesis_recurrence_state`, `learning_object_mastery`, `subject_identifiability_watermarks`) and writes rows into
+  seven raw/receipt tables (the activity catalogue's five, `derived_state_rebuilds`, `mastery_seed_inputs`), for a
+  vault item's check exactly as for a generated one. The raw/receipt part, settled in review round 3 by a probe on
+  the harness with no answer at all (each step's table diff, then a second rebuild): `mastery_seed_inputs` is a
+  harness artefact (state sync writes it on every load; the harness never synced, and after one sync the rebuild
+  writes none); `derived_state_rebuilds` is the rebuild's own receipt, by design; the activity catalogue
+  (`activity_families`, `activity_family_versions`, `activity_cards`, `activity_card_versions`, `activity_surfaces`)
+  and `outcome_schemas`/`outcome_schema_versions` are real: the rebuild's first replayer
+  (`rebuild_orchestrator._run_activity_substrate` → `compat.activity_backfill.backfill_activity_substrate`) ensures
+  a default practice family, card and surface for every vault item that has none, which no live path wrote for an
+  item never administered. Idempotent (a second rebuild writes only its receipt), but it is a rebuild writing
+  RAW_LEDGER rows, against the owner's rule. Open: whether live should ensure them at item creation (state sync) or
+  the backfill should move out of the rebuild; and the five DERIVED rewrites, not investigated. The TE6 test pins
+  that a generated check adds nothing to it.
+
+### TE6 review round 3: the sealed store (2026-12-02)
+
+Found by the Codex Astra verify review of TE6 (`d3e2ed78de`: do not land) and by this round's own walk test; each
+verified against the code and fixed with a fail-first test (record `docs/reviews/teacher-te6.md`, "Review round 3").
+
+- **TE6-V1 (fixed by redesign; the review's blocker).** Tutor Q&A (an arbitrary delayed item's question, key and
+  rubric in its practice context) and adaptive difficulty's background feature audit (its protection set omits
+  delayed reservations) sent a reserved check's content to a model; the protection matrix's `S` cells for the
+  delayed rows proved nothing about the reservation. Class: a reserved question existed as an ordinary practice item
+  and every door had to remember to refuse it. Fix: a generated question is sealed (`lesson_delayed_sealed`,
+  migration 279) until the serving build on its date publishes it; exactly three call sites read the content
+  (census `tests/test_lesson_delayed_sealed_census.py`); `tests/test_teacher_te6_sealed_walk.py` walks the readers.
+- **TE6-V2 (fixed; found by the walk).** The author's model-call receipts kept the question, key and rubric
+  (`model_call_receipts.output_text`, and the correction's prompt in `input_text`), readable by every receipt reader
+  and the dataset export. Fix: `ai.execution.withhold_receipt_text()` around the author's call (hashes, usage, status
+  and budget kept; a receipt checkpoint is never written without its text).
+- **TE6-V3 (fixed; found by the walk).** The dataset export rendered every RAW_LEDGER table as JSONL, so the sealed
+  table would have been exported word for word. Fix: `lesson_delayed_sealed` joins `CAPTURE_EXCLUDED_TABLES`
+  (it travels in the export's snapshot and in backups, as the database does).
+- **TE6-R3b (fixed).** A job retried across the close read the admitted check as still being written, then the
+  close's receipt after the close screened it, and screened it again against no lesson (the receipt kept its screen
+  inputs only while a check was being written). Fix: `screen_and_commit` re-reads the check under the write lock and
+  never screens a screened one; the receipt keeps the screen inputs for every generated check. Tests:
+  `test_a_retry_that_read_the_check_before_the_close_never_screens_it_again`,
+  `test_the_receipt_keeps_the_screen_inputs_of_every_generated_check`.
+- **TE6-N1 (fixed).** The self-grade disclosure of the exact frozen, unchanged submission counted as an exposure of
+  the check (the answer recorded primed), and a worker pass could withdraw the pending check over it. Fix: the
+  answer's retry key and trace go into the exposure rule, which exempts exactly its own disclosure
+  (`serve_eligibility.is_own_disclosure`); a reader with no answer leaves a disclosure on the check's own item to the
+  answer's transaction. Tests: `test_the_self_grade_of_the_frozen_unchanged_submission_is_not_an_exposure`,
+  `test_an_answer_edited_after_the_key_was_shown_is_exposed`.
+- **TE6-N2 (fixed).** While the committing lesson was open, reveals were filtered row by row at the house threshold
+  (two 0.2 reveals on sibling items never exposed the check). Fix: summed over the whole window against the same
+  threshold, the committing lesson's own displays still excluded. Tests:
+  `test_exposure_while_the_lesson_is_open_is_cumulative_over_the_window` and its one-small-reveal control.
+- **TE6-R8b (fixed).** Answering an inline check after the upgrade recomputed the node's cold reference under the
+  new tag (a generated draw for a node landed below it). Fix: the answer's reference reads the draw the landing
+  committed, none for a node landed below the tag. Test:
+  `test_an_inline_check_answered_after_the_upgrade_keeps_the_predecessors_allocation`.
+- **TE6-N3 (fixed).** The close card said "A cold check comes ..." for every listed check, so a missing (all
+  single-digit keys of a numeric subject screen uncertain) or exposed one read as a promise, and a check with no
+  date showed none. Fix: the DTO carries state, reason and a nullable date; the renderer words each state.
+  Tests: `apps/learnloop-tauri/src/screens/LessonView.delayedChecks.test.tsx`,
+  `test_an_uncertain_check_is_in_the_lesson_view_as_missing_with_its_reason`.
+- **TE6-N4 (fixed).** A lifecycle reading as of T found a later answer (`answer_after` unbounded), turning an
+  earlier exposed failure into pending. Fix: the read is bounded by the reading's instant under the attempt ledger's
+  availability rule. Test: `test_a_later_answer_never_changes_an_earlier_delivery_reading`.
+- **TE6-R5b (recorded, not fixed; owner's call).** A semantic paraphrase (the derivative of `x²` taught as `2x`, the
+  check asking it of `t` with key `2t`) passes the lexical stand-in. It cannot decide paraphrase; no tuned number
+  was added. `uncertain` stays strict and every uncertain or missing check is visible (TE6-N3); the Decider's reveal
+  judgment closes it when it lands.
+
+### TE6 review round 4: the published check (2026-12-03)
+
+Found by the Codex Astra verify review of TE6 at `88b7636f76` ("do not land", D1-D10); the orchestrator's rulings
+decided which are fixed. Each fixed row's test failed before its fix (record, "Review round 4").
+
+- **TE6-D1 (accepted, not fixed; owner's call).** The Library's raw SQLite browser (`sqlite_table`, `sqlite_exec`)
+  reads `lesson_delayed_sealed.sealed_json` before the date. Accepted under the proportionate protection bar: a
+  learner who opens the raw database browser is going out of their way to spoil their own check, as every ordinary
+  item's key is a readable vault file. The browser lists every table from `sqlite_master` (not a curated list), so
+  leaving the table out would need new machinery: nothing changed.
+- **TE6-D2 (accepted, not fixed; owner's call).** The dataset export's `snapshot.sqlite` carries the seal, as every
+  backup carries the database. Accepted under the same bar (unpacking an export's snapshot); the rendered files carry
+  nothing (the walk scans them).
+- **TE6-D7 (accepted, not fixed; owner's call).** The seal's open `digests_json` holds unsalted hashes, so a
+  low-entropy key (`125`, `0.25`) can be recovered by enumeration. Accepted under the same bar (brute-forcing a hash).
+- **TE6-D3 (fixed).** An author's criterion ids and surface suffix (which can name the answer) were copied into the
+  ordinary `admitted` event and the seal's open index. Fix: the job renames them before admission (`c1`, `c2`...;
+  a job-hash surface family); the event keeps the count. Test: `test_teacher_te6_opaque_metadata.py`.
+- **TE6-D4 (fixed; the blocker; redone in review round 5).** From its serve to its answer the check is an ordinary
+  item file, and tutor Q&A, AD, hints, the explanation, the printed copy, teach-back and figures could take it; round
+  4's fix (one TE6 decision asked at three places) left the approach map on open and Check my work. Round 5 (owner,
+  2026-12-03: delayed checks are exam items): a published, unanswered check is a member of the exam class
+  (`exam_material.held_items`: the exam pool's reservations and the checks' states, `db.stores.assessment_hold`),
+  which every exam reader asks
+  (learner protection, AD, the cold administration and its retrieval note, figure prebuilds, compare methods, facet
+  dossiers, the inspector); TE6's `content_withheld_ids`, AD's extra line and the tutor's own refusal are gone. The
+  class's own gaps, closed for exam items too: the sidecar's per-method door asks the class
+  (`assessment_doors`), the tutor refuses a held item (an exam item went out cold with its key), the approach map,
+  the hint service and workbench help and Check my work refuse in the core, the item detail carries no key, rubric or
+  hints, and a held item is never self-graded. Matrix: CO, AS, KY of the delayed rows equal `6.exam-reserved`'s;
+  `6.exam-reserved` AS R, KY W. Tests: `test_assessment_hold.py` (35 failed first),
+  `test_assessment_hold_census.py`, `test_teacher_te6_published_doors.py`, the walk.
+- **TE6-D5 (fixed).** An edited answer sent after the check's own key was shown, but after the display's routine
+  coverage lapsed, was persisted cold; a recorded `exposed` was not honoured at the answer. Fix: any reveal on the
+  check's own item since the commitment counts with no lapse (only the exact frozen submission's own disclosure is
+  exempt); a recorded `exposed` is terminal in the answer's transaction. Tests in
+  `test_teacher_te6_retry_and_exposure.py`.
+- **TE6-D6 (fixed; round 5 fixed its lock order).** The serve step read the check before its claim and wrote
+  `served` over an exposure the worker recorded meanwhile; a lost file could be repaired after one. Fix: the claim
+  reloads lifecycle, withdrawal and exposure in its transaction; the file step reloads them and writes inside its
+  transaction. Round 4's file step held `BEGIN IMMEDIATE` while it waited for the vault lock (a proposal acceptance
+  holds the vault lock while it writes SQLite: a wait until a timeout); round 5 takes the vault lock first. Tests in
+  `test_teacher_te6_publication.py`, one of which fails if another writer can get in while the file is written.
+- **TE6-D8 (fixed; round 5 fixed its transient case).** A sealed check whose LO left the vault raised in the serve
+  step on every build, aborting Today. Fix: recorded `missing` (`content_gone`, worded in the lesson view), withdrawn
+  if already served; one check's failure is logged by id and kind and never stops the build. Round 4 recorded it
+  from any snapshot, so a file unreadable for a moment (an editor saving, a sync) cancelled a valid check for good;
+  round 5 records it only when a fresh reading under the vault lock, with no unreadable file, agrees, and otherwise
+  keeps the check (and a served check's administration) for the next build. Tests in
+  `test_teacher_te6_publication.py`.
+- **TE6-D9 (fixed).** A malformed author answer's validation error, chained under `AIInvalidOutput`, quoted the
+  draft into the worker's logged traceback. Fix: the job raises `AuthorFailed(kind)` outside the handler; the worker
+  records the kind. Test: `test_teacher_te6_author_failures.py` (log capture at DEBUG over every logger).
+- **TE6-D10 (fixed; test; round 5 finished it).** The walk tracked success by method name across origins, had no
+  positive control for AD (whose audit never reached its unpriced recording model), counted MCP errors as answers and
+  walked one state. Fix: `test_teacher_te6_delayed_check_walk.py` (three states, per case and origin, controls for
+  both model paths). Run against the source before TE6-D4, it found the tutor's and AD's prompts and, through the
+  tutor's question, an assessment contract snapshot holding the check in the export's
+  `assessment_contract_versions.jsonl`. Round 5: the opened check's own door shows its question and neither its key nor
+  its rubric; a case serves it through a practice session (the approach map's background build) and runs Check my
+  work and help in steps, beside an ordinary item whose same calls reach their models (failed first on the served
+  detail's key and rubric).
+- **TE6-D4b (decided: kept; owner, 2026-12-04).** Found by the three-state walk: the daily plan's item rows
+  (`daily_plan.view._item_row`, `prompt_preview`) show a published, unopened check's question (not its key or rubric)
+  on the desktop and the phone, before its own door opens it; the TUI's Today builds the same preview. The owner kept
+  it: the question the learner is about to be asked. Pinned by
+  `test_the_plan_previews_a_published_checks_question_and_never_its_key_rubric_or_hints` (desktop, phone, TUI: the
+  question, never the key, rubric or a hint), which replaced the strict xfail.
 
 ## Reader workbench v3 visual comparison and persona walk (2026-12-02)
 
@@ -1336,19 +1543,105 @@ Found by the visual comparison and persona walks of workbench v3 (record
 
 | Id | Found in | Bug | Fail-first test | Fix | Status |
 |---|---|---|---|---|---|
-| WB3V-7 | Beginner 5–7, student 29–42, returner 6 | WB3 words a learner meets without explanation (Syllabus/Quest, Working/Distilled, Spine/DAG/Trace, Side-Peek, Turn Into, SKIM's labels, the friction chips, "Recently Moved to ●", "Whole Library / Active Goal/Quest", "Delta") | `copy/denyList.workbench.test.ts`, `screens/knowledgeMap/TransparencyStrip.test.tsx` | Plain jargon fixed by the jargon sweep (UX-90): "DAG"/"FormulaDAG", "Recently Moved to ●", "Delta" | partly fixed on `ux/progress-words-jargon` (`fe98164a0f`), not landed; the rest is the naming pass, open for the owner |
-| WB3V-8 | Student 40–49 | Practice shows "Skip" and "Not right now (d)" side by side with no difference said; `d` sits one modifier from `^d` | none yet | The naming is the owner's call (the jargon sweep found no deny-list term in it) | open; with WB3-3's fix and the owner's naming call |
+| WB3V-7 | Beginner 5–7, student 29–42, returner 6 | WB3 words a learner meets without explanation (Syllabus/Quest, Working/Distilled, Spine/DAG/Trace, Side-Peek, Turn Into, SKIM's labels, the friction chips, "Recently Moved to ●", "Whole Library / Active Goal/Quest", "Delta") | `screens/desks/wb3Words.test.ts` | WB3's labels in plain words (`b028411d0f`) | fixed |
+| WB3V-8 | Student 40–49 | Practice shows "Skip" and "Not right now (d)" side by side with no difference said; `d` sits one modifier from `^d` | `screens/today/AdherenceWiring.test.tsx` (deferral wiring) | "Not right now (d)" replaces Skip where offered; ^s defers too (`b028411d0f`) | fixed |
 | WB3V-1 | Own-notes and student walks; probe of the book sheet | A book passage's display math was never fitted in a source window (spec §13.4): a wide equation ran past the paper's edge and the whole sheet scrolled sideways. Predates WB3: the passages never used the fit | `screens/desks/source/ScopedSource.displayMath.test.tsx` | `FitPassageMath` (`screens/desks/fitMath.tsx`) fits the passage element on its text; the scroll case gets the desks' visible bar | fixed |
-| WB3V-2 | Student walk; class-name audit | WB3's desk surfaces are mostly unstyled (at least 97 class names with no rule): the posture and Working/Distilled toggles read as one word with no pressed state, the path's Side-Peek mode renders a few pixels high over the key footer, the clip rail and sandbox popover mount in the shell's flow | none (a design is owed first) | A style pass from a design the owner approves | open |
+| WB3V-2 | Student walk; class-name audit | WB3's desk surfaces are mostly unstyled (at least 97 class names with no rule): the posture and Working/Distilled toggles read as one word with no pressed state, the path's Side-Peek mode renders a few pixels high over the key footer, the clip rail and sandbox popover mount in the shell's flow | `apps/learnloop-tauri/src/styles/deskClassRules.test.ts` | Every WB3 class styled from the existing tokens and patterns; the path rail positioned off the grid (`ffe3989a27`) | fixed |
 | WB3V-3 | Beginner walk (skim mode) | The source window's paper remapped every wash but `--wash-red`, and not `--red`: the Limits chip and limit-tagged passages sat on the shell's near-black wash in light red | `screens/desks/paperPalette.test.ts` | `--red` and `--wash-red` remapped in the paper block | fixed |
-| WB3V-4 | Beginner walk | The clip key `a` does nothing while a selection shows (the intent box claims typed keys; `SELECTION_SHORTCUTS` passes only c, shift+c, /), though its own message says to select and press a | none yet | Owner call: pass `a` through, move the clip to the selection's actions, or change the key | open |
-| WB3V-5 | Every walk | WB3's Today adherence (rings, Ignition, wrap-up, pause days, fresh starts) is mounted only in the classic Today; the default shell's Today shows none of it | none yet | Owner call on placement; WB3-2 first | open |
-| WB3V-6 | Own-notes walk; VR RD3 `dock=right` | The companion's hunch box shows when nothing has been asked ("Quick hunch before I answer?") and pushes the docked thread's question and answer out of view at 1280 × 800 | none yet | Owner call on when it shows | open |
-| WB3V-13 | Desk harness on main (`--only intent`) | "a quick check placed before a section shows in the book's window" fails on main (242 passed, 1 failed; 239 passed, 0 failed on the pre-WB3 build): after the run's earlier steps leave a saved reading position in section 1 (`learnloop.reader.position.fx_src_softmax`), the book renders no `[data-quick-check]` at all; a fresh page shows it. Not isolated to a commit | the desk harness check | Find which WB3 or highlight-colour change in `ScopedSource.tsx` hides a section's before-reading check when the saved position is earlier, and whether that is intended | open |
-| WB3V-10 | Own-notes walk | A Markdown heading "Questions I still have" shows as "Questions i still have" in the source window's head (the section title's case changed somewhere between extraction and display). Not WB3 | none yet | Not investigated | open |
-| WB3V-11 | Every walk's analyst log | The first desk's pad stack asks `pad.proposals` for its pad before the pad exists (`pad_not_found`, once, silent). Predates WB3 (RD4) | none yet | Ask after the pad's first `pad.get`, or treat a missing pad as no proposals | open |
-| WB3V-14 | VR RD4 `tabs=distance,pad=2,padf=0.4` | The pad tabs' fillets went with the highlight-colour build (the merged tab spans the paper's width and merges by colour); undocumented, and the spec still lists distance fillets for RD4. May be deliberate | none | Owner: keep (and correct the spec) or restore | open |
-| WB3V-15 | Code read during the walk | `FluidPeekCard` (a lemma's excerpt) and `PaperWeaverBridge` (a bridge header) render Markdown through `MarkdownMath` without `FitMath`, so a display equation there is not fitted (spec §13.4) | none (not reachable with faked routes) | Wrap in `FitMath` with WB3V-2's style pass | open |
+| WB3V-4 | Beginner walk | The clip key `a` does nothing while a selection shows (the intent box claims typed keys; `SELECTION_SHORTCUTS` passes only c, shift+c, /), though its own message says to select and press a | `screens/desks/keys/router.test.ts` | `reading.clip` joins `SELECTION_SHORTCUTS` (`ac3f71f380`) | fixed |
+| WB3V-5 | Every walk | WB3's Today adherence (rings, Ignition, wrap-up, pause days, fresh starts) is mounted only in the classic Today; the default shell's Today shows none of it | `screens/today/TodayPlace.test.tsx` (WB3 daily adherence) | The simple Today mounts the rings, the launch card (the plan's Begin) and the wrap-up (`f451ffb80d`) | fixed |
+| WB3V-6 | Own-notes walk; VR RD3 `dock=right` | The companion's hunch box shows when nothing has been asked ("Quick hunch before I answer?") and pushes the docked thread's question and answer out of view at 1280 × 800 | `screens/desks/useWb3Desk.test.tsx` (hunch) | The hunch box shows only while a question is typed (`b1e7d582ec`) | fixed |
+| WB3V-13 | Desk harness on main (`--only intent`) | "a quick check placed before a section shows in the book's window" fails on main (242 passed, 1 failed; 239 passed, 0 failed on the pre-WB3 build): after the run's earlier steps leave a saved reading position in section 1 (`learnloop.reader.position.fx_src_softmax`), the book renders no `[data-quick-check]` at all; a fresh page shows it. Not isolated to a commit | `scripts/desk_harness/run.py --only intent` (failed on main) | Not a regression: the rule is unchanged; the step depended on the old `p` guide moving the saved place. The step now sets its own place (`45e720f8df`) | fixed (harness) |
+| WB3V-10 | Own-notes walk | A Markdown heading "Questions I still have" shows as "Questions i still have" in the source window's head (the section title's case changed somewhere between extraction and display). Not WB3 | `screens/reader/sectionWords.test.tsx` (WB3V-10) | `sectionWords` capitalises a one-letter i (`8bac270b50`); keeping the heading's own words needs a text-extractor version (left) | fixed (display) |
+| WB3V-11 | Every walk's analyst log | The first desk's pad stack asks `pad.proposals` for its pad before the pad exists (`pad_not_found`, once, silent). Predates WB3 (RD4) | `screens/desks/pads/PadStackWindow.test.tsx` (not made yet) | The stack sends queued writes first, then asks (`e82d95bac6`) | fixed |
+| WB3V-14 | VR RD4 `tabs=distance,pad=2,padf=0.4` | The pad tabs' fillets went with the highlight-colour build (the merged tab spans the paper's width and merges by colour); undocumented, and the spec still lists distance fillets for RD4. May be deliberate | — (owner decision) | Decided by the owner (flat look kept); the comparison counts the seven rows as decided (`9ed83800ac`) | closed (decided) |
+| WB3V-15 | Code read during the walk | `FluidPeekCard` (a lemma's excerpt) and `PaperWeaverBridge` (a bridge header) render Markdown through `MarkdownMath` without `FitMath`, so a display equation there is not fitted (spec §13.4) | `screens/desks/source/flowCardsFitMath.test.tsx` | Both cards wrap their Markdown in `FitMath` (`2866c753df`) | fixed |
+| WB3V-9 | Every walk | The closed companion tab clipped its own label ("◇ companion · nothing asked ye…": 33 characters in a 230 px tab) | `screens/desks/DeskShell.test.tsx` (the tab's label) | "nothing asked" with no thread (`d965a98991`) | fixed |
+| WB3F-1 | Fix round (`reader-wb3-fix-round.md`), code read | The phone's waiting room (`apps/learnloop-mobile/src/today/PlanToday.tsx` `buildWaitingRoomCandidates`) opens a plan block's item by id with no scheduler candidate (`startIgnition(item.id)` → `setView question`), outside the plan's serve: the same shape as WB3-2 for items the plan already placed | `tests/test_waiting_room_offers_planned_drills_without_stems.py`; `apps/learnloop-mobile/src/today/Today.plan.test.tsx` (the waiting room) | The server names the entries (`adherence.launch_surface`'s `waitingRoom`: planned micro-drills by practice mode, no stem, no default kind); the phone opens one through `plan_learner_pick` (`a7455c759c`; review round WB3R-5) | fixed |
+
+Found by the adversarial review of the fix round (2026-12-03), fixed in its review fix round (record
+`docs/reviews/reader-wb3-fix-round.md`, "Review fix round").
+
+| Id | Found by | Defect | Test | Fix | Status |
+|---|---|---|---|---|---|
+| WB3R-1 | Adversarial review of the WB3 fix round | The deferral hold in serving (candidates removed before exploration and randomized-check eligibility) and the plan skip on deferral changed admissions and decision records under the existing tags `mvp-0.78`/`mvp-0.79` | `tests/test_not_right_now_is_honoured_by_serving.py` (below the tag: no `item_skipped`, Continue serves the same question, the queue keeps it) | Successor tag `NOT_RIGHT_NOW_ALGORITHM_VERSION`; below it exactly origin/main's behaviour (`64271ea725`, `71ba1a4288`) | fixed |
+| WB3R-2 | Adversarial review of the WB3 fix round | A veiled comparison table read with a check open was written back whole by a learner-cell edit, storing the veil over the source cells | `tests/test_compare_table_quotes_and_provenance.py`; `PadStackWindow.test.tsx`, `pads/model.test.ts`, `checks/deskChecks.test.tsx` | `set_table_cell` patches the learner cell on the stored table; a veiled payload is refused; pads holding a table are read again when protection changes (`f15bf65f1f`) | fixed |
+| WB3R-3 | Adversarial review of the WB3 fix round | `pad.export_markdown` (Markdown and Org) rendered a table's veiled source cells while a check was open | `tests/test_compare_table_quotes_and_provenance.py` (export, both formats) | The export reads tables through `veiled_for_open_check` (`f15bf65f1f`) | fixed |
+| WB3R-4 | Adversarial review of the WB3 fix round | The motivation anchor checked only later plan presentations by time: a queue, inline or direct serving since the answer, an open protected administration, or a same-second serving did not withhold it | `tests/test_motivation_anchor_waits_for_a_recorded_answer.py` | Bound to the answer's own serving identities on every path; refused while a protected administration is open; ties count as later (`355c256352`) | fixed |
+| WB3R-5 | Adversarial review of the WB3 fix round | The phone's waiting room kept WB3-2's bypass (WB3F-1) | see WB3F-1 | see WB3F-1 (`a7455c759c`) | fixed |
+| WB3R-6 | Adversarial review of the WB3 fix round | A deferral left the put-off draft's checkpoint, so a restart restored the deferred question into Practice | `tests/test_not_right_now_settles_its_question.py` | The deferral clears this item's checkpoint (under its retry key, session owner checked) in its own transaction (`71ba1a4288`) | fixed |
+| WB3R-7 | Adversarial review of the WB3 fix round | The "canonical certification" predicate discarded capability, treated `any_of` alternatives as mandatory and read non-contract modalities | `tests/test_demonstrated_needs_certification_not_a_number.py` | `goal_certification.lo_certification` over the ledger (`demonstrated_learning_objects`) (`70d5276594`) | fixed |
+| WB3R-8 | Adversarial review of the WB3 fix round | A deferred cold retry or certification check with less time left than the backoff lapsed unseen; "stays pending" was not true (the due read marks tasks served) | `tests/test_not_right_now_settles_its_question.py` | The deferral ends such a check with its disposition (`right_censored_expired`, stage `deferral`); the control says so first; the claim corrected (`71ba1a4288`) | superseded by WB3S-3: the rule that ended the check is withdrawn; a check with a deadline is not deferrable |
+| WB3R-9 | Adversarial review of the WB3 fix round | Probes and teach-backs accepted a deferral through the bare `d` key and the classic button; no server check | `tests/test_not_right_now_settles_its_question.py`; `AdherenceWiring.test.tsx` | One predicate (`deferrals.deferral_refusal`) refuses on the server and drives every control (`71ba1a4288`) | fixed from the tag: the refusals are tag-gated (WB3T-1); below it every deferral is accepted, as on origin/main |
+| WB3R-10 | Adversarial review of the WB3 fix round | Wrap-up ● receipts attributed a certification to any earlier unaided answer on the facet (by the ledger cell's `updated_at`) | `tests/test_demonstrated_needs_certification_not_a_number.py`; `tests/test_wrap_up_receipts_follow_certification_crossings.py` | Receipts from certification crossings replayed from the grading ledger, attributed only to the window's certifying attempt (`70d5276594`) | fixed |
+| WB3R-11 | Adversarial review of the WB3 fix round | The desks' class test missed conditional classes and counted any selector mention as styling; its exemptions were not hooks | `src/styles/deskClassRules.test.ts` | Conditional literals read, subject/parent-marker rules only, exemptions documented per use (`3c00f9b0e5`) | fixed |
+| WB3S-1 | Scoped verification of the WB3 review fix round | Below the tag a deferral cleared the session's checkpoint and settled its self-grade disclosure (a reveal written, later attempts primed), where origin/main wrote the deferral's row alone | `tests/test_not_right_now_settles_its_question.py` (below the tag only `item_deferrals` grows; at the tag no reveal without a disclosure, and one disclosed is settled as skip settles it) | The checkpoint clearing is behind `NOT_RIGHT_NOW_ALGORITHM_VERSION`; at the tag it is `clear_checkpoint`, the skip's (`e058abdbd9`) | fixed |
+| WB3S-2 | Scoped verification of the WB3 review fix round | Two windows writing the same learner cell of a comparison table: the stale one silently overwrote the other | `tests/test_compare_table_quotes_and_provenance.py`; `pads/model.test.ts`; `PadStackWindow.test.tsx` | `set_table_cell` carries `expected_body_md`; a stale write of the same cell keeps the newer words and lands beside the table (`keep_both`) or is a conflict; other cells merge (`db9030a01d`) | superseded by WB3T-2/WB3T-3: the keep-both path is removed; a stale cell is refused and the words stay in the editor |
+| WB3S-3 | Scoped verification of the WB3 review fix round | The withdrawal rule recorded a declined cold opportunity with no coldness or `not_before` check, ending checks the learner never saw | `tests/test_not_right_now_refuses_a_deadline_check.py` | The rule is withdrawn: a check with a deadline is not deferrable (`deferrals.deferral_refusal`, `deferral_view.deadline_check`, decided in the deferral's transaction); `withdraw_cold_measurement` back to origin/main (`e058abdbd9`) | fixed |
+| WB3S-4 | Scoped verification of the WB3 review fix round | At the tag a stored plan still served a put-off item (a plan built or served before the deferral, a below-tag deferral after the upgrade, a sessionless phone deferral) | `tests/test_not_right_now_is_honoured_by_serving.py` | Plan reconciliation displaces it (`item_displaced`, `learner_deferred`), appending only (`e058abdbd9`) | fixed; its cold-check exemption narrowed to a check due now (WB3T-6) |
+| WB3S-5 | Scoped verification of the WB3 review fix round | The phone's waiting room ended checks silently ("Not right now" with no consequence shown, "no penalty" afterwards) | `tests/test_not_right_now_refuses_a_deadline_check.py` (the room never lists a check); `Today.plan.test.tsx` (a refusal said in one sentence) | No deferral ends a check any more; the room lists no item the deferral would refuse (`e058abdbd9`, `e8accc23c6`) | fixed |
+| WB3S-6 | Scoped verification of the WB3 review fix round | An ended session's leftover checkpoint vetoed the motivation anchor for good | `tests/test_motivation_anchor_waits_for_a_recorded_answer.py` | `_drafting_elsewhere` reads checkpoints of open sessions only (`1d1945f9b6`) | fixed |
+| WB3S-7 | Scoped verification of the WB3 review fix round | A queued draft save could land after the deferral (and the triage branch re-enabled autosave), restoring the put-off question on the next start | `AdherenceWiring.test.tsx`; `tests/test_not_right_now_settles_its_question.py` | The screen freezes and drains its saves before deferring, through triage; the server refuses a save whose retry key predates a deferral of the item in the session (`e058abdbd9`, `e8accc23c6`) | fixed in part: the freeze and drain stand; the server refusal is removed (WB3T-4) |
+| WB3S-8 | Scoped verification of the WB3 review fix round | Certification crossings replayed the whole ledger per moment, per request | `tests/test_certification_crossings_replay_once_per_ledger_state.py` | One replay per stretch between late writes, shared across requests until the database's commit version moves (`6810b5f166`) | fixed |
+| WB3S-9 | Scoped verification of the WB3 review fix round | The "held and comes back" test inspected task status only | `tests/test_not_right_now_refuses_a_deadline_check.py` | Serving exclusion during the backoff and serving after it asserted; a check falling due in the backoff is served (`e058abdbd9`) | fixed |
+| WB3S-X1 | Scoped verification of the WB3 review fix round | `answered_this_serving` ordered attempts by SQLite `rowid` | `tests/test_motivation_anchor_waits_for_a_recorded_answer.py` | The vault's attempt order (`db.attempt_order`) (`1d1945f9b6`) | fixed |
+| WB3S-X2 | Scoped verification of the WB3 review fix round | A lost read after a check lifted left a veiled table copy that refused every whole-table write | `PadStackWindow.test.tsx` | The pad is read again on a veiled-copy refusal and the write built once more (`db9030a01d`) | fixed |
+| WB3S-X3 | Found while fixing WB3S-X2 | The desktop's pad model refused "Mark still valid" on a comparison table (its editable kinds lack `compare_table`; the server's include it) | `PadStackWindow.test.tsx` | A table's own marks (an edit with no words) are written as the server takes them (`db9030a01d`) | fixed |
+| WB3T-1 | Second scoped verification of the WB3 fix rounds | Below the successor tag the deferral refused a due check (and a probe or teach-back), writing no `item_deferrals` row where origin/main wrote one; those rows drive the backoff and the third deferral's triage | `tests/test_not_right_now_refuses_a_deadline_check.py` (mvp-0.77 and mvp-0.79: a due check and a generated probe put off, one row each, every other stored value unchanged, backoff 1/3/7 and triage on the third) | `deferral_refusal_now` returns nothing below `NOT_RIGHT_NOW_ALGORITHM_VERSION` (`34f43c6935`) | fixed |
+| WB3T-2 | Second scoped verification of the WB3 fix rounds | A table cell's draft kept after a keep-both conflict sent the other window's words (a later render) as its base on the next blur, overwriting them; a refresh while typing did the same | `PadStackWindow.test.tsx` (a read while typing and a second blur: nothing sent over A's words, B's kept in the editor; a save after the sight names A's words and lands); `pads/model.test.ts`; `tests/test_compare_table_quotes_and_provenance.py` | The base is captured when editing begins and never moves under the editor; a stale write is refused with the current words and stores nothing; one save at a time (`59c2826af4`) | fixed |
+| WB3T-3 | Second scoped verification of the WB3 fix rounds | The keep-both block beside the table carried no table quote context, so copied source words could be emitted as the learner's | `tests/test_compare_table_quotes_and_provenance.py` (no block is made beside the table) | The keep-both path for cells is removed: no conflict block exists (`59c2826af4`) | fixed |
+| WB3T-4 | Second scoped verification of the WB3 fix rounds | The draft-save refusal by time refused a newer draft of the same question in another window, and a new key's second save in the deferral's second; clients ignored `ok: false`, so the words were lost on restart | `tests/test_not_right_now_settles_its_question.py` (B's newer key saves twice after A's older key is put off, restart shows B's words; a key opened again saves twice in the deferral's second) | The refusal is removed: no stored state names a settled retry key without a migration; the practice screen's freeze and drain remain (`87cf1264db`) | fixed |
+| WB3T-5 | Second scoped verification of the WB3 fix rounds | A refused session deferral first built the plan's environment, which prepares the queue (a "Check once" satisfied, measurement states, follow-ups, background work) before the refusal | `tests/test_not_right_now_refuses_a_deadline_check.py` (every stored value unchanged, the queue preparation never called; an accepted deferral still prepares it) | The refusal is read before `plan_env_for_write` and decided again inside the transaction (`34f43c6935`) | fixed |
+| WB3T-6 | Second scoped verification of the WB3 fix rounds | A put-off planned question whose cold check fell due later stayed in the plan through its backoff (any open cold task exempted it) | `tests/test_not_right_now_is_honoured_by_serving.py` | Only `serve_eligibility.cold_check_due_now` exempts; the check is served when due (`bb1f1fdb44`) | fixed |
+| WB3T-7 | Second scoped verification of the WB3 fix rounds | Weak tests: the protected-check keyboard test passed without Skip; "nothing written" compared row counts; the reopened draft saved once; `deadline_check` lacked the draft's retry key and trace | `AdherenceWiring.test.tsx`; `tests/not_right_now_helpers.stored_rows` (the deferral, ignition and below-tag tests); `tests/test_not_right_now_settles_its_question.py`; `tests/test_not_right_now_refuses_a_deadline_check.py` (the frozen self-grade's coldness equals submit's, for the frozen and a changed trace) | Assertions strengthened; `deadline_check` takes the frozen self-grade's key and trace from the checkpoint (`261ac3799f`, `34f43c6935`, `bb1f1fdb44`) | fixed |
+| WB3T-X1 | Found while testing WB3T-7 | A session serve of an item after its frozen self-grade's own key display re-times its due cold check past the display's coverage (in the test, past the check's window): the serve's cold-check hold reads the display without the draft's exemption, while submit would take the frozen answer cold. On origin/main too | none yet (seen in `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it` before it was ordered to serve first) | not fixed here (the serve path is outside this round); the orchestrator to schedule | open: before the WB3 arc closes |
+| WB3M-1 | The merge with origin/main's TE6 (delayed checks held as exam items) | At the deferral's tag a published or opened delayed check was refused as a generated probe, with the diagnosis probe's sentence ("part of a diagnosis"), and `deadline_check` asked the exam pool's reservations, not the held class every assessment door asks | `tests/test_not_right_now_refuses_a_deadline_check.py::test_a_delayed_check_an_assessment_holds_is_a_check_and_never_put_off` (failed: refusal `probe`) | `deadline_check` asks `exam_material.held_items` first; a held delayed check is refused as a check (`121af5fa77`) | fixed |
+| WB3U-1 | Third scoped verification of the WB3 fix rounds (N2) | A table cell write refused by the server whose read-back then failed (a sidecar restart) was reported saved: the outbox had drained and the client's copy still held the refused words, so the editor dropped its draft, and the next successful read replaced the learner's words with the other window's | `PadStackWindow.test.tsx` ("a refused save whose read-back fails stays refused…") | The write's own receipt (by version id, from each reply) decides the outcome; a conflict carries the server's words (`da18e749bc`) | fixed |
+| WB3U-2 | Third scoped verification of the WB3 fix rounds (N1) | An unresolved cell edit (the learner's words after a refused save) lived only in the editor component: closing the pad window and Undo Close, or leaving the desks, lost the words | `PadStackWindow.test.tsx` ("refused words outlive the window…") | The desk store holds unresolved cell edits by pad, block and cell for the session; stored or reverted, they leave (`da18e749bc`) | fixed |
+| WB3U-3 | Third scoped verification of the WB3 fix rounds (N3) | Weak tests: the refresh test typed before the read (the base was captured without focus), and the double blur met a local conflict, passing with the in-flight guard removed | `PadStackWindow.test.tsx` (focus then read then first keystroke; a held-back reply with refocus, typing and blur: one cell write committed) | Tests that fail with their guard removed (`da18e749bc`) | fixed |
+
+## Teacher TE6 Round 6: remaining assessment-class readers (2026-12-03/04)
+
+| Id | Found in | Bug | Fail-first test | Fix | Status |
+|---|---|---|---|---|---|
+| TE6-R6-1 | TUI feedback and core self-grade | A held item's key and rubric appeared before an attempt committed, and the core accepted a self-grade | `test_assessment_hold_readers.py::test_core_self_grade_refuses_held_item` (3 failures); `test_tui_keeps_a_held_draft_and_retries_automatic_grading_without_showing_the_key` (fails on the pre-draft screen: `#expected-answer` exists) | Core self-grade asks `held_item`; the TUI builds no form, key or rubric for a held item, keeps its draft and retries the automatic grader from its own button | fixed |
+| TE6-R6-2 | Method-phrasing maintenance | YAML activity admitted a held key and criteria to both judges and report/proposal generation | `test_method_phrasing_excludes_held_from_models_reports_and_proposals` (9 failures); `test_method_phrasing_sends_nothing_of_an_item_held_after_selection`, `test_the_rubric_writer_refuses_an_item_held_after_the_deciders_reading` (both fail with the in-run and dispatch checks removed) | Excluded at selection, before each judge's and the writer's request (before admission), and from the final report | fixed |
+| TE6-R6-3 | Generated offline planted cases | Live held items were treated as fixtures and sent to the generator | `test_planted_candidates_and_prompt_exclude_live_held_item` (3 failures); `test_a_planted_prompt_is_refused_when_its_items_became_held_after_selection` | Candidates read the live vault's holds; `refuse_held_candidates` before the paid request | fixed |
+| TE6-R6-4 | Desktop and phone grading retry | Desktop opened self-grade when grading was initially down; timeouts returned the self-grade fallback code; phone treated the held code as a transport retry | `test_mid_call_timeout_is_retryable_without_self_grade` (1 failure); desktop held notice (2 failures); phone held retry (1 failure) | Held UI state never enters or sends a self-grade; one server refusal before and during the call (`grading_unavailable_held`, the server's sentence on every screen); the phone surfaces it at once | fixed |
+| TE6-R6-5 | Census re-examination: source exercise import | Re-verifying an existing item's key (`_ladder_for_item`) sent a held item's statement and key to the matcher and the key ladder | `test_key_verification_sends_nothing_of_a_held_item`, `test_a_pending_import_check_on_a_held_item_waits_for_the_hold_to_end` (6 failures without the check) | Asks the class first; `held_for_assessment`; a pending import check stays pending, claim released | fixed |
+| TE6-R6-6 | Census re-examination: offline probes | Exclusion rested on grading metadata (`ai`/`codex` attempts only), not membership | `test_an_offline_review_never_targets_or_probes_an_item_an_assessment_holds` (the held item was a target and a probe without the guards) | Real targets and probes exclude live holds; asked again before each probe | fixed |
+| TE6-R6-7 | Desktop recovery test within fix 4 | A false-to-true `gradingReady` prop change reran draft restoration and erased the answer | Held-notice test with readiness rerender: 1 failed, 4 passed | Grader availability updates are apart from draft restoration | fixed |
+| TE6-R6-8 | Review of the draft's TUI fix | After a held answer committed the TUI showed the key under the empty-stuck caption and wrote no reveal-ledger row | the TUI test's last assertion (key absent after commit) | Removed: no key after a model-graded answer on that screen, held or not | fixed before landing |
+| TE6-R6-9 | `tests/tui_helpers.wait_for_feedback_result` | Textual drops a finished worker from the manager, so a grading that ended without a result left the helper pausing until its 60 s ceiling (the expanded TUI case's stall when driven through the button) | the TUI test through the button: "did not finish within 60 s" | Keeps every worker it saw; `started` for work finished before it looked | fixed |
+| TE6-R6-10 | Census widened (grader callers; `execute_structured_operation`, `resolved_rubric`) | Held items' questions or keys reached models in the PF-c report, the valid-alternative suite, ai-compare, the taxonomy and probe regrade checks, the planted diagnostic evaluation, the rung backfill and the authoring context (existing items shown to authors; a diagnostic author's source item) | `test_the_pfc_report_and_the_valid_alternative_suite_never_take_a_held_item`, `test_the_rung_backfill_sends_nothing_of_a_held_item`, `test_authors_see_held_questions_to_avoid_duplicates_but_never_their_keys_or_rubrics` (round 9 replaces the authoring exclusion assertions; question excerpts are now allowed, keys and rubrics remain excluded); the regrade checks, ai-compare and the planted evaluation by the grader census | Each asks the class | fixed |
+| TE6-R6-11 | Review of the draft's dispatch rechecks | A refusal inside the admitted spend context was recorded as a failed paid call | by reading (`ReviewRun.paid`, `SpendBudget.request`) | Refusals run before admission | fixed |
+| TE6-R6-12 | Structure ratchets with the draft | `submit_attempt_on` rose over 200 lines and `attempts.py` over its golden | `tests/test_structure_ratchets.py` | One refusal helper; the exposure priming moved to its module; no golden raised | fixed |
+| TE6-R6-13 | The gate on the draft's core refusal | `test_one_instant_per_grade` and `test_ih7`'s protected-material miss self-graded a reserved exam item as setup, now refused (a held item is graded, never self-graded); the draft's new function-local imports also broke `test_architecture`'s frozen edge inventory | the two tests (AttemptValidationError) and `test_function_local_domain_imports_match_the_frozen_edge_inventory` | The two tests grade through `apply_attempt` as a model grade (assertions unchanged); the class is imported at module level, method phrasing without the tutor | fixed |
+| TE6-R7-1 | Resumed offline review (Astra verification of round 6, blocker) | A run interrupted after checkpointing a planted case and resumed after one of its items became held graded, diagnosed and judged the held item from the saved case (saved cases and targets skip candidate filtering; the resume is accepted because a hold changes no vault file) | `test_a_resumed_offline_review_sends_nothing_of_a_planted_case_whose_item_became_held` (both variants fail: the case's prompts were sent) | Every grading, diagnosis, judging, Decider and probe request asks the live hold before admission (`HeldSinceSelection`); a planted target carries its history items; the target's remaining work is skipped and named | fixed |
+| TE6-R7-2 | Generated practice repeating a held question (blocker) | Authors were not shown a held item, but one returned under a new id was persisted for review or auto-applied on every proposal route | `tests/test_assessment_hold_authoring.py` (16 failures: generic, repair, import, diagnostic, ingestion for an exam item, a sealed and a published check; synthesis) | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+| TE6-R7-3 | `ai compare --diagnosis-attempt` (major) | Explicit selection checked existence only, so an exam answer awaiting its pool's release went to the diagnoser with its key | `test_an_explicit_diagnosis_attempt_on_a_held_item_is_refused_before_anything_is_sent`, `test_a_diagnosis_whose_item_became_held_after_planning_is_not_sent` (both fail) | Explicit targets on a held item refused (`held_for_assessment`); each call asks the hold before admission | fixed |
+| TE6-R7-4 | Attempt-id doors (major) | Between an exam answer's commit and its pool's release, the attempt's feedback (key, criteria, grader feedback) reached the desktop and phone by attempt id, and every method acting on the attempt used it | `test_an_exam_answer_awaiting_its_pools_release_shows_nothing_of_the_item_by_its_attempt_id` (fails: key and criteria in the bundle); the census's attempt-door test | The shared projection keeps submission and status fields only while held; `get_feedback` records no open then; the registry's door covers every method taking an attempt id (four reviewed open) | fixed |
+| TE6-R7-5 | Test gap (minor) | The "held after selection" planted test called the refusal directly and stayed green with the runner's call removed | `test_a_planted_prompt_built_before_its_item_became_held_is_never_sent_or_paid_for` (fails with the runner's call removed) | Replaced by the runner test (hold after the prompt is built; no transport call, no receipt) | fixed |
+| TE6-R7-6 | Import check on an item held for good | A pending key verification on a check withdrawn unanswered stayed pending for ever | `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified` (fails: `held_for_assessment`, still pending) | The recovery ends it: `model_answer`, `reason = not_verified_held_for_assessment`, never verified | fixed |
+| TE6-R7-7 | Found in round 7: diagnosis history | An earlier attempt on an item an exam now reserves still shows its question (never its key) in another attempt's diagnosis history, live and in the offline review (`VaultHistoryStore` does not ask the class) | by reading, and the offline-review test's first draft (a real target's diagnosis carried the reserved item's history row) | open: owner call before TE6 lands (the history store is the live diagnoser's; exam items rarely have earlier attempts) | open |
+| TE6-R7-8 | Found in round 7: practice written outside the proposal routes | The Reader's quick-check escalation, probe re-minting, PF publication and teach-back items write practice without the proposal routes; not re-examined for the held-question matcher | by reading the writers of `upsert_practice_item` | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+
+## Teacher TE6 Round 8: generated-question screening (2026-12-04)
+
+| Id | Found in | Bug | Fail-first test | Fix | Status |
+|---|---|---|---|---|---|
+| TE6-R8-1 | Verification B1, blocker | Filtering a held question left author-written batch prose in persistence, the review screen and repair requests | Hold-authoring route assertions fail on original summaries; repair-model regression fails on original rationale; 3 repair-summary variants fail on the draft summary | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+| TE6-R8-2 | Verification M1, major | A held key's number alone rejected unrelated questions; punctuation normalization conflated mathematical operators | Corrected numeric/operator route fixtures against the original matcher: 8 failed, 2 already passed | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+| TE6-R8-3 | Verification M2, major | An entirely filtered topic persisted an empty review batch and replayed its empty checkpoint forever | Per-topic route fails on the original review error; Reader job regression covers queue, retry and successful-part reuse | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+| TE6-R8-4 | Verification minor 1 | A removed synthesis question still supplied an identifiability anchor | Synthesis missing-anchor route: 1 failed before target rebuild | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+| TE6-R8-5 | Verification minor 2 | Held-feedback assertions did not detect opens or reveal charges while held | Focused route fails when hold accounting guards are removed | Test snapshots open metadata and reveal ledger, releases the pool, checks first-open charge and idempotent re-open | fixed |
+| TE6-R8-6 | Draft validation, guarded-dispatch census | Nesting the transport call in a named callback made the census see an additional model-request caller | test_ad23_contract.py::test_request_authoring_proposal_is_called_from_the_guarded_dispatch_only | Round 9: duplicate screen and its supporting machinery removed; existing item questions restored to the authoring do-not-duplicate list. Follow-up admission retains its pre-round-7 matcher. | removed |
+
+### TE6 round 9: duplicate screen removed
+
+| Id | Found in | Problem | Evidence | Decision | Status |
+| --- | --- | --- | --- | --- | --- |
+| TE6-R9-1 | Removal review: sealed delayed checks | A sealed, not yet published delayed check is not a vault item. A general author cannot see its question in the do-not-duplicate context and could write a similar question. | The authoring builder iterates vault practice items; sealed checks have no item until publication. | Accepted under the owner's proportionate-protection rule, like the paraphrase case R5; no general duplicate screen. Follow-up admission still screens sealed digests. | open |
 
 ## D8 successor activation verification blockers
 
