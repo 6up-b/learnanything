@@ -71,8 +71,9 @@ After the run's state has settled (H5's rule), the page waits until no request h
 settle time (0.5 s; a request counts as done once its answer arrived, because marimo's page holds its health check's
 body open), its fonts are loaded, its finite animations have finished and two frames are drawn. Then, cell by cell:
 scroll it into view (marimo renders lazily inside its own scroll container), wait for quiet again, and run the probe.
-Measuring a state may take as long as running it (120 s); a page that never goes quiet is measured anyway and the
-record says `settled: false`.
+Measuring a state may take as long as running it (120 s), enforced on the host side; every wait inside it is bounded
+on the host side too. A cell measured on a page that was not quiet, or a measurement that ran out of time, is a
+`layout_incomplete` finding (review fix round, below).
 
 The probe walks the cell's flat tree (open shadow roots and slots included: marimo's UI elements and anywidgets
 render in shadow DOM) and reports, per cell, candidates past the tolerance with their boxes, never their text:
@@ -120,8 +121,8 @@ Every check has two (`tests/test_notebook_layout.py` fails the build when one is
 | overlap | two absolutely placed labels on top of each other |
 | clipped_text | a long line in a 120 px box with `overflow: hidden` |
 | overflow | a 400 px box in a 120 px clipping box; a 40-column table wider than the cell |
-| svg_text | a label placed past the right edge of its `viewBox` |
-| katex_display | a 40-term display formula (`mo.md("$$…$$")`) |
+| svg_text | a label placed past the right edge of its `viewBox`; a label inside a letterboxed SVG's box but past its viewBox (fix round) |
+| katex_display | a 40-term display formula (`mo.md("$$…$$")`); an 8-term one that fits its own 600 px display but not the 200 px scrolling box round it (fix round) |
 | palette | a box painted `rgb(255, 0, 255)` |
 | placement | an 80 px box, judged only under values the test sets |
 | measured, bound | record breaks only (they are about the record) |
@@ -214,9 +215,10 @@ notebook playwright install chromium`), and the browser tests **fail** with the 
 the extra they skip like every notebook test.
 
 The browser never runs with the account's HOME: each run gets a scratch directory (removed afterwards) holding its
-HOME, XDG directories, TMPDIR and profile; the tests use their own temporary directories. Every request to another
-origin than the session's is aborted and its origin recorded (`refused_origins`), and the frame's own CSP refuses the
-rest; nothing leaves the machine.
+HOME, XDG directories, TMPDIR and profile; the tests use their own temporary directories. The pinned headless shell is
+launched by its path, so nothing is written into the browser cache (review fix round). Every HTTP request to another
+origin than the session's is aborted and its origin recorded (`refused_origins`), the frame's own CSP refuses the
+rest, and WebRTC is removed from every frame (review fix round, which says what that does not cover).
 
 ## Found on the way
 
@@ -245,6 +247,55 @@ rest; nothing leaves the machine.
   refused, so FormulaAnimation shows no math and the others an error. Fix: serve those modules from the frame's own
   origin (as the theme's fonts are) or keep the widgets out of the authoring roster; their cards should say so until
   then. Deadline: before an authored notebook uses one of them.
+
+## Review fix round (2026-12-05)
+
+An adversarial review (Codex, static reading of the 11 commits) asked for fixes before landing: three blockers, three
+majors, one minor. The branch was first merged with origin/main `27164f16ad` (generated vault notes taken from main and
+regenerated afterwards). Each fix has fail-first or mutation evidence: a deliberate break of the branch the fix added
+(`mutate.py` in the session's scratch: apply one exact change, run the one test, restore), each failing exactly that
+test.
+
+| Finding | What was done | Evidence |
+|---|---|---|
+| **B1** WebRTC is egress the HTTP router never sees | Not a network sandbox: the notebook runtime's sandbox has no network at all and the frame proxy is on host loopback, so putting Chromium in it is not a small change. Instead, enforceably: an init script removes every `RTC*` and `webkitRTC*` global from every frame's document before its own scripts run (`NO_WEBRTC_JS`; top document, `srcdoc`, `data:`, `blob:` and `about:blank` frames all checked), the browser runs behind a dead loopback proxy (`http://127.0.0.1:9`, loopback bypassed), and with `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` | Before: ICE gathering against a STUN and a TURN-over-TCP listener on loopback produced two host candidates and reached both listeners. After: no constructor in any frame, nothing received (`test_no_frame_of_the_page_can_start_webrtc_and_nothing_reaches_a_loopback_listener`, local only). Mutation (init script emptied): the test fails |
+| **B2** unsettled measurements passed | Each cell carries its own post-scroll readiness (`settled`: no request in flight for the settle time after the scroll, which rechecks the network that lazy rendering starts, then fonts, finite animations, two frames). A cell measured on a page that was not quiet, or a state whose page never settled, is `layout_incomplete` | Mutation (the new condition disabled): `test_a_cell_or_state_measured_on_a_page_that_was_not_quiet_is_a_layout_gap` fails. In the browser, a page whose font never arrives is measured within its budget and reports `layout_incomplete` |
+| **B3** the cap could drop a real finding | The probe gets each exception's selector and checks, and sets covered candidates aside (counted, listed as `excepted`) before its cap of 20; only colours off the page's palette are background candidates | `test_a_real_finding_behind_more_covered_candidates_than_the_cap_is_still_found`: 25 covered FormulaAnimation-step overlaps then one real overlap, and 25 in-palette colours then one off-palette box. Mutations (exception filter off; palette filter off): the test fails for each |
+| **M1** no enforced timeout | `settle` is bounded on the host (`asyncio.wait_for`) as well as in the page (a font that never loads held `document.fonts.ready` forever); the whole observation is bounded (`measure_within`, the state budget), a timeout is a measurement error (`layout_incomplete`). Closing the context and stopping the driver are bounded by the runtime's stop timeout (10 s), and on expiry `kill_browser_processes` SIGKILLs this process's descendants whose program is the browser or the driver | `test_a_page_that_never_settles_is_measured_as_unsettled_within_its_budget` and `test_a_measurement_that_never_returns_is_an_error_within_the_hosts_deadline` (a probe that never answers, 2 s deadline). Mutations (host bounds removed from `settle`, from `measure_within`): each test hangs until killed at 120 s. The kill fallback itself was not exercised by a test |
+| **M2** launch could write into the account's browser cache | The pinned headless shell is launched by its path (resolved from Playwright's `browsers.json` revision; Linux x86-64), which skips Playwright's host validation, the step that writes `DEPENDENCIES_VALIDATED` when it is missing or over 30 days old. Full Chrome was tried first and rejected: it keeps a singleton socket in TMPDIR, whose path a test's deep temporary directory overflows | One-off check on hard-linked copies of the cache under scratch (the copy's marker unlinked, or replaced by an unlinked 40-day-old file, so nothing could reach the real cache's files): the previous launch added `chromium_headless_shell-1255/DEPENDENCIES_VALIDATED` with the marker absent; the new launch changed no name, size or mtime in the copy with the marker absent or expired. The real cache's marker was unchanged throughout (link count 1, Nov 21). Not a test: it needs the cache on the test's filesystem |
+| **M3** breaks that survived removal of their branch | Two breaks that depend on their own branch, in the static page and in the real marimo notebook: `svg_letterbox_break` (a label inside a letterboxed SVG's box but past its viewBox) and `katex_ancestor_break` (display math inside a 600 px display, within a 200 px scrolling box) | Mutations: the viewBox mapping removed, `svg_letterbox_break` is lost while `svg_text_break` is still caught; ancestor scrollports removed, `katex_ancestor_break` is lost (static page and the sandbox's real marimo render) while `katex_display_break` is still caught |
+| Minor: the contract protected the wrong direction | A forbidden contract over every LearnLoop root package names `learnloop.cli.notebook_browser`, with `learnloop.cli.notebook -> learnloop.cli.notebook_browser` as its one exception | Mutation: a sidecar handler importing the driver breaks it |
+
+**What B1 does not cover.** The init script is what the regression rests on. It runs in every document Chromium creates
+for these pages (all frame kinds tried); a document where Playwright's init scripts do not run would get WebRTC back.
+The second layers were measured too and are partial: with the init script removed, this headless build still sent
+STUN to a loopback server under the UDP policy flag, and the dead proxy bypasses loopback. External STUN and TURN were
+not tried (no real network). The browser can still reach other loopback ports where the frame's CSP allows it (it
+allows only the session's own). A network namespace would cover all of it and is the follow-up if the owner wants
+one: ledger NBH-17.
+
+### Fix-round verification
+
+Same wrapper, scope and lock as the first round, after merging origin/main `27164f16ad`.
+
+| Command | Result |
+|---|---|
+| Every `tests/test_notebook_*.py` (17 files, sandbox ones included) with the identity pins, retired config identities, architecture, test layout, effective defaults golden, CLI help snapshot, structure ratchets, `test_plan_first_transport.py` and the public-tip guards, `-n 4` | 854 passed |
+| `scripts/affected_tests.py` on the source and test diff against origin/main (195 files; `pyproject.toml`, `uv.lock` and docs left out as in the first round: `pyproject.toml` alone selects the full suite, and its one change here is the import contract, checked by `lint-imports`), two chunks at `-n 4` behind the shared lock | 2167 passed, 3 skipped, 1 xfailed; 3000 passed, 10 skipped, 2 xfailed |
+| `ruff check` | All checks passed |
+| `lint-imports --no-cache` | 56 kept, 0 broken |
+| `scripts/check_gate_partition.py` | landing 36335 + arc_close 66 |
+| The four vault validators, after the regeneration | all four exit 0; a second `generate_all.py` run changes nothing |
+
+**Existing assertions changed:** two fixture shapes, not behaviour: the record test's measured cell carries
+`settled: True` (a measurement now says whether the page was quiet), and the exceptions test compares
+`probe_args()` with the selectors and checks it now passes (the probe applies exceptions itself).
+
+**Rule notes:** exact-pattern multi-line edits were again made with short scripts (the browser module's launch and
+wait block, the probe's cap and palette, the helpers' breaks, the record section, the ledger rows), each checked to
+match once. The merge's three conflicted generated vault notes were taken from main, then regenerated. The M2
+check created and removed hard-linked copies of the browser cache under the worktree's scratch cache directory
+(`~/.cache/learnloop-nbh6-tmp`), never writing through a link.
 
 ## Not done, not verified
 
