@@ -231,7 +231,9 @@ number rose. Per-file numbers that drifted on the base (`attempts/attempts.py` 5
   landing 36,769, arc close 66).
 - Desktop: `npm run typecheck` clean; the 25 vitest files that render or mock the changed screens and DTOs
   (`--maxWorkers=4`): 196 passed; `npm run frontend:build` built.
-- The vault references and their four validators: after the references' commit (below).
+- The vault references: regenerated in `03647c0be8` (the `[practice_generation]` section note removed by hand: the
+  generator counts one note per section and keeps a stale one), a second run changes nothing; the two hand-written
+  leaf counts corrected in `f547eb0486`. The four validators pass.
 
 ## Not verified
 
