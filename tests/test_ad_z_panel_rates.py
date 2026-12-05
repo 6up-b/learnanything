@@ -123,3 +123,27 @@ def test_items_without_a_rated_panel_or_with_another_source_keep_their_reason(tm
     row = (receipt, stripped, published_at)
     assert _z_panel(paths, _unlabelled(item), AFTER_PUBLISH) == _predecessor(None, row, AFTER_PUBLISH)
     assert _z_panel(paths, _marked(item), AFTER_PUBLISH) == _predecessor("solver_panel", row, AFTER_PUBLISH)
+
+
+def test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item(tmp_path):
+    """A serve computes the signal for every support item. Unlabelled items (every item since H6) all reach the
+    panel read, and ``published_item_id`` has no index, so the operation reads the published candidates once, not
+    once per item; the signals are what a fresh read per item gives."""
+
+    paths, repository, published = _published(tmp_path)
+    vault = load_vault(paths.root)
+    support = [_unlabelled(item) for item in vault.practice_items.values()]
+    assert len(support) > 3
+    expected = {item.id: _z_panel(paths, item, AFTER_PUBLISH) for item in support}
+    reads: list[str] = []
+    with ad_operation(vault, Repository(paths.sqlite_path), read_only=True) as op, \
+            closing(connect(paths.sqlite_path, read_only=True)) as connection:
+        connection.set_trace_callback(lambda sql: reads.append(sql) if "FROM pf_candidates" in sql else None)
+        try:
+            got = {item.id: signal_vector(connection, item, item_revision(item)[0], AFTER_PUBLISH, view=op.view,
+                                          label_signal=False)[0]["z_panel"] for item in support}
+        finally:
+            connection.set_trace_callback(None)
+    assert got == expected
+    assert sum(value["available"] for value in got.values()) == len(published)
+    assert len(reads) == 1, reads

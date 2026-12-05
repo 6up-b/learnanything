@@ -261,6 +261,8 @@ class MaterialView:
         self._memo: dict[Any, Any] | None = None
         self._projected: Any = None
         self._epoch: Any = _UNSET
+        #: ``published_panels``' read, with the connection it was read on.
+        self._published_panels: tuple[Any, dict[str, dict[str, Any]]] | None = None
 
 
     # -- the protection epoch ----------------------------------------------------------------------
@@ -323,6 +325,22 @@ class MaterialView:
         sql = f"/* ad-rules */ SELECT {_select(table)} FROM {table}" + (f" WHERE {where}" if where else "") + (
             f" ORDER BY {order}" if order else "") + (f" LIMIT {int(limit)}" if limit is not None else "")
         return self.filter(connection, table, _rows(connection, sql, args))
+
+    def published_panels(self, connection: Any) -> dict[str, dict[str, Any]]:
+        """Each published PF item's latest published candidate the view keeps (``published_at``, then id,
+        descending), by ``published_item_id``: the rows :func:`serve_inputs` reads ``z_panel`` from. One read per
+        operation and connection: the signal is computed for every support item a serve scores, and
+        ``published_item_id`` has no index, so a read per item scanned the table once per item."""
+
+        cached = self._published_panels
+        if cached is not None and cached[0] is connection:
+            return cached[1]
+        latest: dict[str, dict[str, Any]] = {}
+        for row in self.rows(connection, "pf_candidates", "published_item_id IS NOT NULL AND status = 'published'",
+                             order="published_at DESC, id DESC"):
+            latest.setdefault(str(row["published_item_id"]), row)
+        self._published_panels = (connection, latest)
+        return latest
 
     def filter(self, connection: Any, table: str, rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
         """:meth:`rows`' rule over rows a store already read (decoded JSON columns included)."""

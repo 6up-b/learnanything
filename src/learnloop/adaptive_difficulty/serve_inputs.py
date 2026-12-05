@@ -149,10 +149,8 @@ def _z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]:
 
     from learnloop.adaptive_difficulty.material_view import current_view
 
-    found = (current_view().rows(connection, "pf_candidates", "published_item_id = ? AND status = 'published'",
-                                 (str(item.id),), order="published_at DESC, id DESC")
-             if store.has_table(connection, "pf_candidates") else [])
-    row = (found[0]["id"], found[0]["panel_json"], found[0]["published_at"]) if found else None
+    found = current_view().published_panels(connection).get(str(item.id))
+    row = (found["id"], found["panel_json"], found["published_at"]) if found is not None else None
     try:
         panel = json.loads(row[1] or "{}") if row is not None else {}
     except (TypeError, ValueError):
