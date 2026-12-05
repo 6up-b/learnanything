@@ -29,6 +29,7 @@ def answer_shown_where(*, items=None, basis=None, since=None, since_inclusive=Fa
                        routine_by_coverage_only=False, bound=None, unlinked_kinds=(), exclude_ids=())
     -> tuple[str, list]
 def items_shown(connection, *, cutoff=None, **window) -> set[str]
+def shown_exists(connection, **window) -> bool                # LIMIT 1: whether any row counts
 def rows_shown(connection, columns, *, distinct=False, order=None, **window) -> list[Row]
 def total_shown(connection, **window) -> float
 def shown_before_sql(*, alias, item, before) -> str          # EXISTS for a correlated subquery
@@ -90,10 +91,10 @@ listed again.
 | `db/stores/source_service.py:222` `shown_items` | live: exam protection | the items, ever, but not an `answer_display` linked to an attempt; **any row** | `items_shown(items=..., unlinked_kinds=...)` |
 | `db/stores/source_service.py:779` `serve_time_exposure` | live: an independent check at serve | the item's family, at or after since, or a routine display from an hour before; **any row**, ids recorded | `rows_shown(...)`, the same SQL text, so the same ids in the same order |
 | `instructional/exposure.py:174` `independent_check_eligibility` | live | as `serve_time_exposure` | as `serve_time_exposure` |
-| `diagnosis/text_gaps/provenance.py:76` | live: a learner question's write record | the item, at or before the question; **any row** | `items_shown(items=[item], until=at)` |
+| `diagnosis/text_gaps/provenance.py:76` | live: a learner question's write record | the item, at or before the question; **any row** | `shown_exists(items=[item], until=at)` |
 | `learner/lesson_weight.py:1207` `qualifying_outcomes` | replay: lesson-check outcomes and the lesson-weight fit | the item, strictly before the attempt; **any row** (correlated `NOT EXISTS`) | `NOT {shown_before_sql(...)}`, the same SQL text |
 | `instructional/reader_followups.py:379` `revealed_families` | live: a Reader session's follow-up candidates | every row, then those inside the session; **any row** | `rows_shown(distinct, order=created_at)`, the session filter kept |
-| `learner_context.py:1385` | live: the tutor's and the MCP read model's "revealed before" | the item, at or before the attempt; a count only ever compared with zero, so **any row** | `items_shown(items=[item], until=...)` |
+| `learner_context.py:1385` | live: the tutor's and the MCP read model's "revealed before" | the item, at or before the attempt; a count only ever compared with zero, so **any row** | `shown_exists(items=[item], until=...)` |
 
 ### Left: a question that is not one of the two
 
@@ -134,17 +135,35 @@ an alias):
   questions; each reader asked at six instants, bounded and live, with and without a submission.
 
 **How the before-values were captured.** The test and its pins were committed (`765e881f01`) on top of the base with
-no source change, the pins written by `python tests/test_reveal_read_identity.py --capture` on that tree. The tutor
-context's case was added after the move; its pins, and all the others again, were captured by the same command run
-against an export of the base commit's `src/`, `tests/` and `migrations/` (`git archive 37cf005a55`, the export's
-`src` first on the path, checked by an assertion on `learnloop.__file__`); every pin already committed came out
-identical (`6ef7d00843`). The pins were never rewritten after a source change.
+no source change, the pins written by the capture mode on that tree. The tutor context's case was added after the
+move; its pins, and all the others again, were captured against an export of the base commit's source
+(`git archive 37cf005a55` of `src/`, `tests/`, `migrations/`, the head fixture), and every pin already committed came
+out identical (`6ef7d00843`). In the review's fix round the capture mode became `--capture --base-export DIR`: it
+refuses a directory with `.git` or without `src/learnloop`, puts the export's `src` and root first on the path, and
+refuses to write unless `learnloop` and `tests.helpers` were imported from the export; it writes the pins into the
+export, to be copied over only after every earlier pin is checked unchanged. Three cases were added that way: the
+coldness receipt (`evaluate_final_coldness` for each open cold task, with and without the cold attempt, at six
+instants), intervention outcomes (`outcome_for`: an intervention two days before an unaided attempt on each item at
+each instant, against the ledger's exposure evidence) and the SQL twin's sum (`total_shown`, below); every earlier pin
+came out identical again. The pins were never rewritten after a source change.
 
-Two moved readers have no case of their own and rely on their existing tests, which ran in the gate: the coldness
-receipt (its scan is private; the window and target are passed through unchanged) and intervention outcomes (no
-public entry reaches the check without interventions). One reading difference exists only on corrupt data: the
-intervention check used to parse every row's stamp until the first match, it now parses only the rows on the item
-or its LO (a stamp is written by `utc_now_iso`, so none is unreadable).
+**The twin's sum against the removed method.** The `total_shown` case asks, for each item, four `since`, four `until`,
+with and without a linked attempt and with and without routine coverage, what the base's
+`Repository.total_reveal_amount` returned (on the base the case calls it; now it calls `total_shown`, with the base's
+`until` as `bound` when routine coverage is on, and as both `until` and `bound` when it is not). Fail-first: before the
+fix round's change, the twin let a display linked to the attempt through after `until`; the case failed on
+`pi_svd_define_001|attempt_minus_1h|attempt_minus_30m|True|False`, `until` 1.0 against the base's 0.0. `until` now
+bounds the linked branch too (routine coverage unchanged).
+
+**Exact equality.** The pins compare floats by `repr`. `test_submit_exposure_is_the_sql_total_row_for_row` now
+asserts `exposure.total == max(sql, 0.0)` exactly (it used `approx(abs=1e-12)`): `math.fsum` is correctly rounded and
+SQLite's compensated `SUM` gives the same double on those ledgers. Exactness across the two forms is not guaranteed in
+general (a compensated sum is not always correctly rounded), which is why each reader is pinned against its own base
+form, Python against Python and SQL against SQL, never across.
+
+One reading difference exists only on corrupt data: the intervention check used to parse every row's stamp until the
+first match, it now parses only the rows on the item or its LO (a stamp is written by `utc_now_iso`, so none is
+unreadable).
 
 ## Ledger
 
@@ -155,6 +174,8 @@ or its LO (a stamp is written by `utc_now_iso`, so none is unreadable).
   linked display). Every other reader leaves a linked post-attempt row out (`POST_ATTEMPT_REVEAL_KINDS`). Shown to
   the tutor and the MCP read model only; no stored value. Not fixed here (stage 0 changes nothing).
 - **RA-DESIGN-1** stays open for stage 1's tag, as the brief says.
+- Text-gap provenance and the tutor context ask existence with `shown_exists` (`LIMIT 1`): provenance had `LIMIT 1`
+  on the base and the first round read every matching row (the review's minor); same booleans.
 
 ## Not done here, for stage 1
 
@@ -169,8 +190,11 @@ or its LO (a stamp is written by `utc_now_iso`, so none is unreadable).
 See the report of this step (test counts there). Identity pins, the protection surface matrix and the goldens did
 not move; the structure ratchet's `scheduler.py` line count went down (4472 to 4468) and was lowered by hand.
 
-One test entry changed: `tests/test_ro1_availability_reads.py` listed `lesson_weight.qualifying_outcomes` on
-`OCCURRENCE_TIME_READS` only because its SQL text held `r.created_at < a.created_at`, the bound on the reveal
-subquery (a reveal row's stamp against the attempt's, not a cutoff on attempts). That subquery now comes from
-`shown_before_sql`, so the scan no longer finds a cutoff there and the test's own stale-entry check failed; the
-entry is removed. The scan still flags any cutoff on `practice_attempts` the function adds later.
+The RO1 availability scan (`tests/test_ro1_availability_reads.py`) read one literal at a time. Once the reveal
+subquery's text moved into `shown_before_sql`, it no longer saw `lesson_weight.qualifying_outcomes`, whose real
+attempt cutoff (`AND a.created_at <= ?` when `until` is given) sits in a variable, `bound`, spliced into the query.
+The first round removed the entry; the review found that this hid a real bounded read. The fix round makes the scan
+read an f-string whole: a spliced local name as every literal it is given in the function, a spliced call of a
+module-level helper that returns literal SQL (`shown_before_sql`) as that text. The entry is back, and
+`test_a_cutoff_assembled_from_fragments_is_discovered` asserts the function is found (a strict xfail first, at
+`b6f941cf4e`). No other function newly surfaced.
