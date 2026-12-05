@@ -1381,14 +1381,12 @@ def _traces(connection: Any, repository: Any, los: set[str], limits: ContextLimi
             f"AND attempt_id IN ({_marks(ids)}) ORDER BY created_at", ids,
         ):
             hypotheses.setdefault(str(row["attempt_id"]), []).append(dict(row))
-    reveals: dict[str, int] = {}
+    reveals: dict[str, bool] = {}
     if _table(connection, "reveal_events"):
+        from learnloop.serve_eligibility import items_shown
+
         for row in rows:
-            found = connection.execute(
-                "SELECT COUNT(*) FROM reveal_events WHERE practice_item_id = ? AND created_at <= ?",
-                (row["practice_item_id"], row["created_at"]),
-            ).fetchone()
-            reveals[row["id"]] = int(found[0])
+            reveals[row["id"]] = bool(items_shown(connection, items=[row["practice_item_id"]], until=row["created_at"]))
     traces: list[dict[str, Any]] = []
     for row in rows:
         attempt_id = str(row["id"])
@@ -1409,7 +1407,7 @@ def _traces(connection: Any, repository: Any, los: set[str], limits: ContextLimi
             "graded_by": "blind_grader" if attempt_id in blind else "recorded",
             "hints_used": int(row.get("hints_used") or 0), "assisted": primed_only(
                 submitted_facts(attempt_type=row.get("attempt_type"), primed=row.get("primed"))),
-            "revealed_before": reveals.get(attempt_id, 0) > 0,
+            "revealed_before": reveals.get(attempt_id, False),
             "declared_stuck": bool(row.get("declared_stuck")), "said_dont_know": bool(row.get("declared_dont_know")),
             "cold_check": cold.get(attempt_id),
             "entry_surface": row.get("entry_surface"), "evidence_origin": row.get("evidence_origin"),
