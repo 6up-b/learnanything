@@ -8,6 +8,8 @@ import json
 
 #: A long display formula: wider than the workbench frame at any KaTeX size.
 LONG_FORMULA = ' + '.join(f'a_{{{i}}} x_{{{i}}}' for i in range(40))
+#: Wider than 200 px and narrower than 600 px in KaTeX at the theme's size.
+MEDIUM_FORMULA = ' + '.join(f'a_{{{i}}} x_{{{i}}}' for i in range(8))
 
 #: Cells whose output is HTML the static page can hold too: name -> HTML.
 HTML_CELLS: dict[str, str] = {
@@ -21,6 +23,10 @@ HTML_CELLS: dict[str, str] = {
     'wide_table_break': '<table><tr>' + '<td>column</td>' * 40 + '</tr></table>',
     'svg_text_break': '<svg viewBox="0 0 100 40" width="200" height="80">'
                       '<text x="60" y="24">a label far past the edge</text></svg>',
+    # A square viewBox in a wide SVG is letterboxed: this label is inside the SVG's box but past its viewBox, which
+    # only the viewBox's mapping to the screen can tell.
+    'svg_letterbox_break': '<svg viewBox="0 0 100 100" width="200" height="80">'
+                           '<text x="104" y="50" font-size="10">past</text></svg>',
     'palette_break': '<div style="background:rgb(255, 0, 255);padding:8px">a box the page has no colour for</div>',
     'narrow_box': '<div style="width:80px;height:20px;border:1px solid var(--border)"></div>',
     'offstage_step_excepted': '<div style="position:relative;height:60px">'
@@ -40,8 +46,8 @@ BREAKS: dict[str, list[str]] = {
     'overlap': ['overlap_break'],
     'clipped_text': ['clipped_text_break'],
     'overflow': ['overflow_break', 'wide_table_break'],
-    'svg_text': ['svg_text_break'],
-    'katex_display': ['katex_display_break'],
+    'svg_text': ['svg_text_break', 'svg_letterbox_break'],
+    'katex_display': ['katex_display_break', 'katex_ancestor_break'],
     'palette': ['palette_break'],
     'placement': ['narrow_box'],
 }
@@ -66,6 +72,10 @@ def broken_layout_notebook() -> str:
     for name, html in HTML_CELLS.items():
         cells.append(_cell(name, f'mo.Html({json.dumps(html)})'))
     cells.append(_cell('katex_display_break', f'mo.md(r"$${LONG_FORMULA}$$")'))
+    # Display math that fits its own (wide) box but not the scrolling box round it: only the ancestor check sees it.
+    cells.append(_cell('katex_ancestor_break',
+                       'mo.Html(\'<div style="width:200px;overflow-x:auto"><div style="width:600px">\' + '
+                       f'mo.md(r"$${MEDIUM_FORMULA}$$").text + \'</div></div>\')'))
     cells.append(_cell('reveal', 'mo.md("revealed once the gate opens")', held=True))
     return ('import marimo\n\napp = marimo.App()\n' + ''.join(cells)
             + '\n\nif __name__ == "__main__":\n    app.run()\n')
@@ -91,6 +101,10 @@ STATIC_ONLY: dict[str, str] = {
     'katex_display_break': '<div class="katex-display"><span class="katex"><span class="katex-html" '
                            'style="display:block;white-space:nowrap;text-align:center">'
                            + 'a + ' * 120 + 'b</span></span></div>',
+    'katex_ancestor_break': '<div style="width:200px;overflow-x:auto"><div class="katex-display" '
+                            'style="width:600px"><span class="katex"><span class="katex-html" '
+                            'style="display:block;white-space:nowrap;text-align:center">'
+                            + 'a + ' * 12 + 'b</span></span></div></div>',
     'math_fits': '<div class="katex-display"><span class="katex"><span class="katex-html" '
                  'style="display:block;white-space:nowrap;text-align:center">a + b = c</span></span></div>',
     'details_excepted': '<details><summary>more</summary><div style="position:absolute;top:0;left:0">'

@@ -106,7 +106,7 @@ PROBE = r"""
     return probe.style.color !== '';
   };
 
-  if (op === 'page') {
+  const pagePalette = () => {
     const root = getComputedStyle(document.documentElement);
     const palette = new Set();
     for (let i = 0; i < root.length; i++) {
@@ -121,8 +121,11 @@ PROBE = r"""
       const c = rgba(getComputedStyle(el).backgroundColor);
       if (c[3] === 255) palette.add(c.slice(0, 3).join(','));
     }
+    return palette;
+  };
+  if (op === 'page') {
     return {viewport: {width: innerWidth, height: innerHeight, dpr: devicePixelRatio},
-            palette: [...palette].sort(), cells: cellsOf().length};
+            palette: [...pagePalette()].sort(), cells: cellsOf().length};
   }
 
   if (op !== 'measure') throw new Error('unknown probe op ' + op);
@@ -165,7 +168,8 @@ PROBE = r"""
   const exceptions = Object.entries(args.exceptions || {});
   const exceptedBy = (el) => {
     const names = [];
-    for (const [name, selector] of exceptions) {
+    for (const [name, entry] of exceptions) {
+      const selector = entry.selector;
       for (let e = el; e; e = up(e)) {
         if (e.matches && e.matches(selector)) { names.push(name); break; }
       }
@@ -216,7 +220,24 @@ PROBE = r"""
   const limit = args.limit || 20;
   const lists = {overlaps: [], clipped_text: [], overflow: [], svg_text: [], katex: [], backgrounds: []};
   const counts = Object.fromEntries(Object.keys(lists).map(k => [k, 0]));
-  const add = (kind, item) => { counts[kind] += 1; if (lists[kind].length < limit) lists[kind].push(item); };
+  // A candidate a registered exception covers for this kind's check is set aside before the cap, so a cell with many
+  // covered candidates cannot crowd out the one that is not.
+  const CHECK = {overlaps: 'overlap', clipped_text: 'clipped_text', overflow: 'overflow', svg_text: 'svg_text',
+                 katex: 'katex_display', backgrounds: 'palette'};
+  const coveredBy = (kind, item) => (item.excepted_by || []).filter(
+    name => ((args.exceptions || {})[name] || {checks: []}).checks.includes(CHECK[kind]));
+  const covered = [];
+  const coveredCounts = Object.fromEntries(Object.keys(lists).map(k => [k, 0]));
+  const add = (kind, item) => {
+    const by = coveredBy(kind, item);
+    if (by.length) {
+      coveredCounts[kind] += 1;
+      if (covered.length < limit) covered.push({kind, check: CHECK[kind], exceptions: by});
+      return;
+    }
+    counts[kind] += 1;
+    if (lists[kind].length < limit) lists[kind].push(item);
+  };
 
   // -- text units: line fragments with their layout group ------------------------------------------------------------
   const groupOf = (el) => {
@@ -432,7 +453,9 @@ PROBE = r"""
       colours.set(key, entry);
     }
   }
-  for (const entry of colours.values()) add('backgrounds', entry);
+  // Only colours off the page's palette are candidates, so in-palette colours cannot crowd them out either.
+  const palette = pagePalette();
+  for (const entry of colours.values()) if (!palette.has(entry.colour)) add('backgrounds', entry);
 
   // The output area against what it shows: text and painted boxes past its edges (wider than the cell, or held in
   // a scrolling output that is shorter than its content).
@@ -459,6 +482,7 @@ PROBE = r"""
       return false;
     }) && ![...elements(output)].some(e => REPLACED.has(e.tagName.toLowerCase())),
   };
-  return {cell: args.name, found: true, box: box(cellBox), texts: units.length, counts, ...lists, placement};
+  return {cell: args.name, found: true, box: box(cellBox), texts: units.length, counts, ...lists,
+          excepted: covered, excepted_counts: coveredCounts, placement};
 }
 """

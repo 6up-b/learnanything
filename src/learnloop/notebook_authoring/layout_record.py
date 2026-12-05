@@ -65,7 +65,8 @@ def probe_args() -> dict[str, Any]:
     """What the browser driver passes the probe with every ``op``."""
 
     return {'tolerance': RENDER_TOLERANCE_PX, 'limit': layout_probe.CANDIDATES_PER_KIND,
-            'exceptions': {name: entry['selector'] for name, entry in sorted(LAYOUT_EXCEPTIONS.items())}}
+            'exceptions': {name: {'selector': entry['selector'], 'checks': list(entry['checks'])}
+                           for name, entry in sorted(LAYOUT_EXCEPTIONS.items())}}
 
 
 def probe_sha256() -> str:
@@ -100,7 +101,8 @@ def build_layout(states: Sequence[dict[str, Any]], run_record: dict[str, Any]) -
             'viewport': dict(layout_probe.VIEWPORT), 'tolerance_px': RENDER_TOLERANCE_PX,
             'measured_passes': list(MEASURED_PASSES),
             'presentation': {name: entry['value'] for name, entry in PRESENTATION_SETTINGS.items()},
-            'exceptions': {name: entry['selector'] for name, entry in sorted(LAYOUT_EXCEPTIONS.items())},
+            'exceptions': {name: {'selector': entry['selector'], 'checks': list(entry['checks'])}
+                           for name, entry in sorted(LAYOUT_EXCEPTIONS.items())},
             'cells': names, 'states': rows}
 
 
@@ -126,8 +128,9 @@ def _past(candidate: dict[str, Any]) -> bool:
 
 
 def check_measured(record: dict[str, Any], context: dict[str, Any]) -> list[Finding]:
-    """Every state that completed was measured, cell for cell: the page showed the revision's cells, in its order,
-    and found each one."""
+    """Every state that completed was measured, cell for cell, on a quiet page: the page showed the revision's
+    cells, in its order, found each one, and was settled (no request in flight, fonts loaded, finite animations
+    done) before each cell was measured. A measurement taken on a page still rendering may miss what it is for."""
 
     findings = []
     for s in record['states']:
@@ -144,6 +147,11 @@ def check_measured(record: dict[str, Any], context: dict[str, Any]) -> list[Find
         if missing:
             findings.append(_finding('layout_incomplete', f"The {_label(s)} page had no box for "
                                      + ', '.join(missing) + '.', cells=missing, state=_label(s)))
+        unsettled = [c['cell'] for c in s['cells'] if c.get('found') and not c.get('settled')]
+        if unsettled or not s.get('settled'):
+            findings.append(_finding('layout_incomplete', f"The {_label(s)} page was not quiet when "
+                                     + (', '.join(unsettled) if unsettled else 'it was first measured')
+                                     + ' was measured.', cells=unsettled, state=_label(s)))
     return findings
 
 
@@ -292,6 +300,9 @@ def excepted(record: dict[str, Any]) -> list[dict[str, Any]]:
     rows = []
     for s in _measured(record):
         for cell in s['cells']:
+            # Set aside in the page, before its cap (the probe's ``excepted``), or by the checks here.
+            rows += [{'state': _label(s), 'cell': cell['cell'], 'check': row['check'], 'exceptions': row['exceptions']}
+                     for row in cell.get('excepted') or ()]
             for list_name, check in lists.items():
                 for candidate in cell.get(list_name) or ():
                     if candidate not in _kept([candidate], check):

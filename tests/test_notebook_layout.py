@@ -27,7 +27,7 @@ PALETTE = ['247,245,240', '31,30,28', '255,255,255']
 
 
 def measured_cell(name, *, empty=False, **lists):
-    cell = {'cell': name, 'found': True, 'box': [4, 40, 508, 60], 'texts': 0,
+    cell = {'cell': name, 'found': True, 'settled': True, 'box': [4, 40, 508, 60], 'texts': 0,
             **{kind: [] for kind in ('overlaps', 'clipped_text', 'overflow', 'svg_text', 'katex', 'backgrounds')},
             'placement': {'empty': True, 'box': [4, 40, 508, 60]} if empty else {
                 'empty': False, 'box': [4, 40, 508, 60], 'content': [104, 40, 308, 60], 'left_gap': 100,
@@ -176,6 +176,35 @@ def test_a_function_cells_mark_on_the_page_is_its_name_and_findings_carry_the_ce
     assert [(f['kind'], f['cells'], f['index']) for f in found] == [('text_overlap', ['figure'], 1)]
 
 
+def test_a_cell_or_state_measured_on_a_page_that_was_not_quiet_is_a_layout_gap():
+    # A cell measured before the page settled may not have rendered what it is for (lazy display math, say).
+    unsettled = deepcopy(states())
+    unsettled[0]['observed']['cells'][1]['settled'] = False
+    found = findings(build_layout(unsettled, run_record()))
+    assert [(f['kind'], f['cells'], f['state']) for f in found] == [('layout_incomplete', ['figure'], 'locked#0')]
+    whole = deepcopy(states())
+    whole[1]['observed']['settled'] = False
+    found = findings(build_layout(whole, run_record()))
+    assert [(f['kind'], f['state']) for f in found] == [('layout_incomplete', 'released#0')]
+
+
+def test_a_measurement_that_ran_out_of_time_is_a_layout_gap():
+    timed_out = deepcopy(states())
+    timed_out[0]['observed'] = {'error': 'the page was not measured within 120 s', 'timed_out': True}
+    found = findings(build_layout(timed_out, run_record()))
+    assert [(f['kind'], f['state']) for f in found] == [('layout_incomplete', 'locked#0')]
+    assert 'not measured within 120 s' in found[0]['message']
+
+
+def test_candidates_the_page_set_aside_for_an_exception_are_reported_as_excepted():
+    recorded = record()
+    _cell(recorded, 0, 'figure')['excepted'] = [{'kind': 'overlaps', 'check': 'overlap',
+                                                 'exceptions': ['FormulaAnimation-off-stage-steps']}]
+    assert findings(recorded) == []
+    assert excepted(recorded) == [{'state': 'locked#0', 'cell': 'figure', 'check': 'overlap',
+                                   'exceptions': ['FormulaAnimation-off-stage-steps']}]
+
+
 def test_a_state_that_did_not_complete_is_the_run_checks_not_a_layout_gap():
     crashed = deepcopy(states())
     crashed[1].update(outcome='crashed', observed=None)
@@ -210,7 +239,8 @@ def test_exceptions_are_declarative_entries_with_selectors_checks_and_reasons():
         assert set(entry) == {'selector', 'checks', 'why'}, name
         assert entry['selector'] and entry['why'], name
         assert set(entry['checks']) <= set(LAYOUT_CHECKS) - {'measured', 'placement', 'bound'}, name
-    assert layout_record.probe_args()['exceptions'] == {n: e['selector'] for n, e in LAYOUT_EXCEPTIONS.items()}
+    assert layout_record.probe_args()['exceptions'] == {
+        n: {'selector': e['selector'], 'checks': e['checks']} for n, e in LAYOUT_EXCEPTIONS.items()}
 
 
 def test_the_owners_presentation_values_are_unset_and_placement_fails_nothing_while_unset():

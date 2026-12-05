@@ -7,13 +7,16 @@ same run as ``--scope run``. Once a state has settled, the page is measured with
 harness's probe); this module reads none of what it measures.
 
 Isolation: the browser runs with a HOME, profile and temporary directory of its own under the caller's ``workdir``,
-never the account's, and every request to another origin than the session's is aborted (and its origin recorded),
-so nothing leaves the machine.
+never the account's. Its network: every HTTP request to another origin than the session's is aborted (and its
+origin recorded); WebRTC, which Playwright's router never sees, is removed from every frame's document before the
+page's own scripts run (:data:`NO_WEBRTC_JS`, the enforcement the regression test rests on); anything else that would
+leave loopback goes to a dead proxy. It is not a network namespace.
 
 Finding the browser: Playwright's Chromium is a separate download. It is looked for in ``PLAYWRIGHT_BROWSERS_PATH``
 when set, otherwise in the account's own Playwright cache (``~/.cache/ms-playwright`` of the account in the password
-database, not of ``$HOME``, which checks run with an empty one). Where neither has the build this Playwright needs,
-:class:`BrowserUnavailable` says how to install it; nothing falls back to another browser.
+database, not of ``$HOME``, which checks run with an empty one), and launched by its path, so nothing is written
+there. Where it is missing, :class:`BrowserUnavailable` says how to install it; nothing falls back to another
+browser. Every wait is bounded on this side, and a browser that will not close is killed.
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from learnloop.cli.notebook_headless import SETTLE_SECONDS, STATE_SECONDS, FrameClosed, FrameOpener
-from learnloop.notebook_runtime import adapter
+from learnloop.notebook_runtime import adapter, settings
 
 BROWSERS_ENV = "PLAYWRIGHT_BROWSERS_PATH"
 _CLOSED = object()
@@ -74,7 +77,10 @@ async def _playwright(path: Path, workdir: Path) -> AsyncIterator[Any]:
     try:
         yield playwright
     finally:
-        await playwright.stop()
+        try:
+            await asyncio.wait_for(playwright.stop(), settings.STOP_TIMEOUT_SECONDS)
+        except Exception:  # noqa: BLE001 - a driver that will not stop is killed below
+            kill_browser_processes(path)
 
 
 def _browser_env(workdir: Path) -> dict[str, str]:
@@ -87,25 +93,105 @@ def _browser_env(workdir: Path) -> dict[str, str]:
             "LANG": "C.UTF-8"}
 
 
+#: Where a request that would leave loopback goes: a closed loopback port. Playwright's router already aborts other
+#: origins' HTTP; the proxy also takes what the router never sees and the browser proxies (TURN over TCP). A second
+#: layer only: with WebRTC left in the page, this headless build still sent STUN to a loopback server.
+_DEAD_PROXY = {"server": "http://127.0.0.1:9", "bypass": "127.0.0.1,localhost"}
+_LAUNCH_ARGS = ["--disable-background-networking", "--disable-component-update", "--disable-sync", "--no-first-run",
+                "--disable-default-apps",
+                # Chromium's policy for WebRTC's UDP outside a proxy (a second layer, as above).
+                "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
+#: Run in every frame's document before its own scripts: the page gets no WebRTC to start (model-written widget
+#: JavaScript runs in it by design, and ICE gathering is network traffic Playwright's router does not see).
+NO_WEBRTC_JS = r"""
+(() => {
+  for (const name of Object.getOwnPropertyNames(globalThis)) {
+    if (/^(webkit)?RTC/.test(name)) {
+      try { delete globalThis[name]; } catch (e) {}
+      try { Object.defineProperty(globalThis, name, {value: undefined, writable: false, configurable: false}); }
+      catch (e) {}
+    }
+  }
+})();
+"""
+
+
+def headless_shell(path: Path) -> Path:
+    """The headless Chromium build this Playwright pins, under ``path`` (Playwright's own layout on Linux x86-64, the
+    platform the notebook sandbox runs on)."""
+
+    import json
+    import platform
+
+    import playwright
+
+    if platform.system() != "Linux" or platform.machine() not in ("x86_64", "AMD64"):
+        raise BrowserUnavailable("The layout check's browser is set up for Linux x86-64 only.")
+    browsers = json.loads((Path(playwright.__file__).parent / "driver" / "package" / "browsers.json").read_text())
+    revision = next(b["revision"] for b in browsers["browsers"] if b["name"] == "chromium-headless-shell")
+    return path / f"chromium_headless_shell-{revision}" / "chrome-headless-shell-linux64" / "chrome-headless-shell"
+
+
 async def _launch(playwright: Any, path: Path, workdir: Path, viewport: Mapping[str, int]) -> Any:
+    # Launched by its path, which Playwright then does not "validate": that validation writes a marker file into the
+    # account's browser cache whenever the last one is over 30 days old. The headless shell, as Playwright's own
+    # headless launch would pick; full Chrome also keeps a singleton socket whose path a deep TMPDIR overflows.
+    executable = headless_shell(path)
+    if not executable.is_file():
+        raise BrowserUnavailable(f"Playwright's Chromium is not in {path}. {install_hint(path)}")
     try:
-        return await playwright.chromium.launch_persistent_context(
-            str(workdir / "profile"), headless=True, env=_browser_env(workdir), viewport=dict(viewport),
-            device_scale_factor=1, color_scheme="light", locale="en-US", timezone_id="UTC",
-            service_workers="block", accept_downloads=False,
-            args=["--disable-background-networking", "--disable-component-update", "--disable-sync",
-                  "--no-first-run", "--disable-default-apps"])
+        context = await playwright.chromium.launch_persistent_context(
+            str(workdir / "profile"), executable_path=str(executable), headless=True, env=_browser_env(workdir),
+            viewport=dict(viewport), device_scale_factor=1, color_scheme="light", locale="en-US",
+            timezone_id="UTC", service_workers="block", accept_downloads=False, proxy=_DEAD_PROXY,
+            args=_LAUNCH_ARGS)
     except Exception as exc:  # noqa: BLE001 - Playwright raises its own Error for every launch failure
         text = str(exc)
-        if "Executable doesn't exist" in text or "playwright install" in text:
-            raise BrowserUnavailable(f"Playwright's Chromium is not in {path}. {install_hint(path)}") from exc
         raise BrowserUnavailable(f"Chromium did not start: {text.strip().splitlines()[0] if text.strip() else exc!r}"
                                  ) from exc
+    await context.add_init_script(NO_WEBRTC_JS)
+    return context
+
+
+def kill_browser_processes(path: Path) -> list[int]:
+    """SIGKILL every process this process started (at any depth) whose program is under ``path`` (the browsers) or
+    Playwright's driver: the fallback when a wedged browser does not close. The pids killed."""
+
+    import signal
+
+    import playwright
+
+    roots = (Path(path).resolve(), Path(playwright.__file__).resolve().parent)
+    parents: dict[int, int] = {}
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            try:
+                parents[int(entry.name)] = int((entry / "stat").read_text().rsplit(")", 1)[1].split()[1])
+            except (OSError, IndexError, ValueError):
+                continue
+    mine, frontier = set(), {os.getpid()}
+    while frontier:
+        frontier = {pid for pid, parent in parents.items() if parent in frontier and pid not in mine}
+        mine |= frontier
+    killed = []
+    for pid in sorted(mine):
+        try:
+            program = Path(os.readlink(f"/proc/{pid}/exe")).resolve()
+        except OSError:
+            continue
+        if any(program.is_relative_to(root) for root in roots):
+            try:
+                os.kill(pid, signal.SIGKILL)
+                killed.append(pid)
+            except ProcessLookupError:
+                pass
+    return killed
 
 
 @asynccontextmanager
 async def browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIterator[Any]:
-    """An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``), closed on exit."""
+    """An isolated headless Chromium (HOME, profile and temporary directory under ``workdir``, no WebRTC, nothing off
+    loopback), closed on exit within the runtime's stop timeout, killed if it will not close."""
 
     path = browsers_path()
     async with _playwright(path, workdir) as playwright:
@@ -113,7 +199,10 @@ async def browser_context(workdir: Path, viewport: Mapping[str, int]) -> AsyncIt
         try:
             yield context
         finally:
-            await context.close()
+            try:
+                await asyncio.wait_for(context.close(), settings.STOP_TIMEOUT_SECONDS)
+            except Exception:  # noqa: BLE001 - a browser that will not close is killed
+                kill_browser_processes(path)
 
 
 def check_browser(workdir: Path) -> str:
@@ -128,15 +217,21 @@ def check_browser(workdir: Path) -> str:
 
 async def settle(page: Any, budget_seconds: float) -> bool:
     """Wait until the page's fonts are loaded, its finite animations have finished and two frames have been drawn;
-    False when the budget ran out first."""
+    False when the budget ran out first, enforced here as well as in the page (a font that never loads, or a renderer
+    that never draws, would otherwise hold the wait forever)."""
 
-    return bool(await page.evaluate(_SETTLE_JS, max(0, int(budget_seconds * 1000))))
+    budget = max(0.0, budget_seconds)
+    try:
+        return bool(await asyncio.wait_for(page.evaluate(_SETTLE_JS, int(budget * 1000)), budget))
+    except asyncio.TimeoutError:
+        return False
 
 
 async def measure_page(page: Any, probe: str, probe_args: Mapping[str, Any],
                        quiet: Callable[[], Awaitable[bool]]) -> dict[str, Any]:
     """The page's own facts and each cell's measurement, each cell scrolled into view and ``quiet`` awaited before
-    it is measured (marimo renders a cell only once it is near the screen)."""
+    it is measured (marimo renders a cell only once it is near the screen). Each cell says whether the page was
+    quiet when it was measured (``settled``); one that was not is not a measurement the checks accept."""
 
     args = dict(probe_args)
     settled = await quiet()
@@ -145,9 +240,24 @@ async def measure_page(page: Any, probe: str, probe_args: Mapping[str, Any],
     cells = []
     for index, name in enumerate(names):
         await page.evaluate(probe, {**args, "op": "scroll", "index": index, "name": name})
-        settled = await quiet() and settled
-        cells.append(await page.evaluate(probe, {**args, "op": "measure", "index": index, "name": name}))
+        ready = await quiet()
+        settled = settled and ready
+        cell = await page.evaluate(probe, {**args, "op": "measure", "index": index, "name": name})
+        cells.append({**cell, "settled": ready})
     return {"page": facts, "cells": cells, "settled": settled}
+
+
+async def measure_within(page: Any, probe: str, probe_args: Mapping[str, Any],
+                         quiet: Callable[[], Awaitable[bool]], seconds: float) -> dict[str, Any]:
+    """:func:`measure_page`, bounded by ``seconds`` on this side: a page that has not been measured by then is a
+    measurement error (the record's ``layout_incomplete``), whatever the page is doing."""
+
+    try:
+        return await asyncio.wait_for(measure_page(page, probe, probe_args, quiet), seconds)
+    except asyncio.TimeoutError:
+        return {"error": f"the page was not measured within {seconds:g} s", "timed_out": True}
+    except Exception as exc:  # noqa: BLE001 - a page that cannot be measured is a gap in the record
+        return {"error": f"{type(exc).__name__}: {str(exc).strip().splitlines()[0] if str(exc).strip() else ''}"}
 
 
 class _PageFrame:
@@ -194,10 +304,8 @@ class _PageFrame:
             return None
         # Measuring a state may take as long as running it did, and no longer.
         deadline = time.monotonic() + STATE_SECONDS
-        try:
-            measured = await measure_page(self._page, self._probe, self._probe_args, lambda: self._quiet(deadline))
-        except Exception as exc:  # noqa: BLE001 - a page that cannot be measured is a gap in the record
-            return {"error": f"{type(exc).__name__}: {str(exc).strip().splitlines()[0] if str(exc).strip() else ''}"}
+        measured = await measure_within(self._page, self._probe, self._probe_args, lambda: self._quiet(deadline),
+                                        STATE_SECONDS)
         return {**measured, "refused_origins": sorted(self._network["refused"]),
                 "console_errors": self._network["console_errors"]}
 
