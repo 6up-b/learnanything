@@ -236,13 +236,6 @@ AUDITED_READERS = {
             "author_exercises: 'difficulty'": 1,
         },
     ),
-    'src/learnloop/content/authoring/rung_variants.py': (
-        'scalar: copy the source label into the direction probe payload, which nothing reads',
-        {
-            "_variant_kind: 'difficulty'": 1,
-            '_variant_kind: source_item.difficulty': 1,
-        },
-    ),
     'src/learnloop/content/proposals/patches.py': (
         'FSRS: preserve memory state while deactivating a rejected item',
         {
@@ -287,28 +280,6 @@ AUDITED_READERS = {
         'scalar/IRT: item prediction with the EB item-parameter posterior',
         {
             'predicted_item_success: resolve_item_irt_params(item, learning_object, vault.config.mastery, None if label_retired(version) else repository.item_parameter_state(item.id), algorithm_version=version)': 1,
-        },
-    ),
-    'src/learnloop/diagnosis/causal_probe_coherence.py': (
-        'scalar: compare source and candidate instrument fields',
-        {
-            "_item_diff: 'difficulty'": 3,
-            "_item_diff: candidate.get('difficulty')": 1,
-            "_item_diff: source.get('difficulty')": 1,
-        },
-    ),
-    'src/learnloop/diagnosis/contrast_pairs.py': (
-        'scalar: copy the label into the payload shape the pair gates read, which no gate reads',
-        {
-            "_payload_of: 'difficulty'": 1,
-            '_payload_of: item.difficulty': 1,
-        },
-    ),
-    'src/learnloop/diagnosis/probe_remint.py': (
-        'scalar: copy label to reminted item',
-        {
-            "_remint_payload: 'difficulty'": 1,
-            '_remint_payload: source.difficulty': 1,
         },
     ),
     'src/learnloop/diagnosis/probes.py': (
@@ -358,13 +329,6 @@ AUDITED_READERS = {
         'scalar: stratify the held-out pool, below the exam strata retirement only',
         {
             '_difficulty_stratum: item.difficulty': 1,
-        },
-    ),
-    'src/learnloop/instructional/tools.py': (
-        'scalar: serialize practice view',
-        {
-            "_practice_view: 'difficulty'": 1,
-            '_practice_view: item.difficulty': 1,
         },
     ),
     'src/learnloop/learner/lesson_weight.py': (
@@ -471,12 +435,6 @@ AUDITED_READERS = {
             "<module>: 'difficulty'": 2,
         },
     ),
-    'src/learnloop/teacher/actions.py': (
-        'scalar: copy tool-result difficulty via a literal-key comprehension',
-        {
-            "find: 'difficulty'": 1,
-        },
-    ),
     'src/learnloop/teacher/brief.py': (
         'scalar/IRT: LO success prediction and interval, no item posterior',
         {
@@ -496,14 +454,6 @@ AUDITED_READERS = {
             '_difficulty: self.learning_object.difficulty_prior': 2,
             '_difficulty: self.practice_item.difficulty': 2,
             '_difficulty: state.difficulty': 2,
-        },
-    ),
-    'src/learnloop/tutor/teach_back.py': (
-        'scalar: copy source item label with existing default',
-        {
-            "_ensure_lo_wide_teach_back_item: 'difficulty'": 1,
-            "ensure_teach_back_item: 'difficulty'": 1,
-            'ensure_teach_back_item: source_item.difficulty': 2,
         },
     ),
     'src/learnloop/vault/hashes.py': (

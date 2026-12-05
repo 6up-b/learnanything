@@ -273,7 +273,6 @@ def _practice_view(vault: LoadedVault, result: Mapping[str, Any], withhold: _Wit
             # statement is shortened, so a long stem never clips the
             # instruction away.
             "prompt": fit_presented_prompt(item.prompt, item.required_method, PROMPT_CHARS, _clip),
-            "difficulty": item.difficulty,
             "expected_minutes": minutes, "source_label": canonical.label if canonical is not None else None,
             "rationale": entry.get("rationale"),
         })

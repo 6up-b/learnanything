@@ -238,7 +238,8 @@ def test_remint_creates_ordinary_copy_and_probe_stays_retired(tmp_path):
     assert minted.prompt == probe.prompt
     assert minted.expected_answer == probe.expected_answer
     assert minted.evidence_facets == probe.evidence_facets
-    assert minted.difficulty == probe.difficulty
+    # The difficulty label is not copied: nothing reads it, and the copy starts without one.
+    assert probe.difficulty is not None and minted.difficulty is None and minted.difficulty_source is None
     assert minted.grading_rubric is not None
     assert [c.id for c in minted.grading_rubric.criteria] == ["correctness"]
     assert minted.trace_contract is not None

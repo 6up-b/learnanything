@@ -198,7 +198,7 @@ def find(vault: Any, repository: Any, state: Any, request: ActionRequestV1, *, m
     else:
         result = {"intent": result.get("intent"), "status": result.get("status"),
                   "items": [{k: entry.get(k) for k in ("practice_item_id", "learning_object_id", "prompt",
-                                                       "difficulty", "source_label")}
+                                                       "source_label")}
                             for entry in result.get("items") or []]}
     return {**result, "tool_call_id": out.get("tool_call_id"), "book_additions": added}
 

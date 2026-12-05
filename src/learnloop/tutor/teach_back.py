@@ -973,8 +973,6 @@ def ensure_teach_back_item(
             },
             "prompt": authored.prompt_md.strip(),
             "expected_answer": authored.expected_answer_md.strip(),
-            "difficulty": source_item.difficulty if source_item.difficulty is not None else 0.6,
-            "difficulty_source": source_item.difficulty_source or "author",
             "tags": [
                 "teach_back",
                 "learner_requested",
@@ -1412,8 +1410,6 @@ def _ensure_lo_wide_teach_back_item(
             "expected_answer": "A full explanation covering: "
             + "; ".join(facet_line(facet_id) for facet_id in chosen)
             + ".",
-            "difficulty": 0.6,
-            "difficulty_source": "author",
             "tags": ["teach_back", "learner_requested"],
             "grading_rubric": {"max_points": 4, "criteria": criteria, "fatal_errors": []},
             "provenance": {"origin": "human"},

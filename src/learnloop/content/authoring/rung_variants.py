@@ -249,7 +249,6 @@ def _variant_kind(source_item: PracticeItem, rung: RungTarget, direction: str) -
     """A rung whose demanded point moves against direction is a trajectory shift."""
 
     probe_payload = {
-        "difficulty": source_item.difficulty,
         "task_features": rung.task_features,
         "variant_contract": {
             "intended_manipulations": [

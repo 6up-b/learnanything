@@ -573,7 +573,6 @@ def _payload_of(item: PracticeItem) -> dict[str, Any]:
         "id": item.id,
         "learning_object_id": item.learning_object_id,
         "expected_answer": item.expected_answer,
-        "difficulty": item.difficulty,
         "contrast_of": item.contrast_of,
         "differing_component": (
             item.differing_component.model_dump(mode="json")

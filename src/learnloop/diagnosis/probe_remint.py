@@ -185,8 +185,6 @@ def _remint_payload(
         "trace_contract": _dump(source.trace_contract),
         "prompt": source.prompt,
         "expected_answer": source.expected_answer,
-        "difficulty": source.difficulty,
-        "difficulty_source": source.difficulty_source,
         "tags": tags,
         "hints": list(source.hints),
         "hint_policy": _dump(source.hint_policy),

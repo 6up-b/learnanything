@@ -1265,7 +1265,8 @@ def _item_diff(
         source.get("practice_mode"),
         candidate.get("practice_mode"),
     )
-    compare("difficulty", source.get("difficulty"), candidate.get("difficulty"))
+    # No difficulty-label axis: generated candidates carry no label, so a source's label would read as an
+    # undeclared change and reject every candidate made from a labelled item.
     compare(
         "surface_family",
         source.get("surface_family"),
