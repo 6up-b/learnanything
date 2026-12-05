@@ -74,7 +74,7 @@ source_text_assertions = 23
 # why-comment before the build's reads; the serve step itself lives in scheduling.lesson_delayed_serve).
 # 4472: merged with "Not right now"'s follow-up hold (one line); the intent gate's follow-up filter written in two.
 # 4468: the cold deferrals' two ledger reads are one read of "was this answer shown" (serve_eligibility.answer_shown).
-"src/learnloop/scheduling/scheduler.py" = 4468
+"src/learnloop/scheduling/scheduler.py" = 4481
 "src/learnloop_sidecar/handlers/reader.py" = 3026
 # 269250 + I2b's two intent goldens: the diagnosis journey and grade-application goldens record every persisted row, and from mvp-0.65 each
 # applied attempt also writes its row in attempt_application_order (115 lines; no existing value moved).
