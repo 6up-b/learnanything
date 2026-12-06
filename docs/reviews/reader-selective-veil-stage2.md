@@ -130,6 +130,49 @@ is not remounted and receives the blocks read again. Follow-along's pending answ
 fail-first at `095cc0ab1f`: no re-ask existed). Harness: a note being written across an opening and the answer, saved as
 typed; the veil walk no longer replants its surfaces after the answer (they stay).
 
+### Its review's two paths, and the pattern searched for (RD7-103, RD7-104)
+
+The scoped review found two narrower paths that still lost typing, both an effect keyed on an object the in-place
+re-read replaces: video transcripts regrouped their cues when a held cue's words arrived or went (an inline quick
+check or "still unclear" line moved under another parent), and the Ask history re-hydrated on the new render object,
+folding an expanded answer and its "didn't help" draft. Searching every effect in the source and video window's
+subtree whose dependencies hold the render object, the original's manifest or follow-along's result:
+
+| Effect | What it does on a new object | Verdict |
+|---|---|---|
+| Transcript cue grouping (`YouTubeWatchPanel`) | regrouped by the words' lengths and sentence ends | fixed: grouping decided once per transcript (cue ids and times), kept while only words change |
+| Ask history hydration (`useReaderInquiry`) | read the history again, folded every restored exchange | fixed: keyed by the reading; folds only exchanges not seen before; a source reset hydrates again |
+| Notes read (`refreshAnnotations` and its effect) | read the notes again | fixed: keyed by the reading; a source reset reads them again |
+| Pen surface (`ScopedSource`, and `nodesForRange` through the passages' map) | handed the pen a new surface: the pen layer mounted again (a handwritten note being written lost) and read its notes again | fixed: keyed by the reading's identity; `nodesForRange` reads the map through a ref |
+| PDF pane covered pages (`PdfReaderPane`) | rebuilt the find's matches, which jumps to the first match | fixed earlier (pages kept by value) |
+| PDF pane selection model | rebuilt from the new blocks; the page draw effect re-reads the page text only | safe: nothing typed, the page stays drawn |
+| Reading position resume (`useReadingProgress`) | keyed on the render view id | safe: same id |
+| Preparing hand-over, history resume, translated place (`useReadingProgress`) | guarded by refs or one-shot state | safe |
+| Section check authoring request and its poll (`useReadingProgress`) | request guarded by a ref; the poll restarts its interval | safe: no learner state (a stalled author's timeout restarts) |
+| Reading progress tracker (`useReadingProgress`) | compares with the last read | safe |
+| Reading place saved, Alt+arrow return, inquiry check poll (`useReaderInquiry`) | a storage write, a listener, a poll restarting | safe |
+| Offered figure press, beside hand-off (`ScopedSource`) | guarded by refs | safe |
+| Window inquiry registration (`ScopedSource`) | registers the same callbacks again | safe: nothing runs until called |
+| Key listeners (rail tabs, library find, undo) | listen again | safe |
+| Reading visit (`useReaderVisit`) | keyed on the render view id | safe: same id |
+| Follow-along chip (`VideoDesk`) | the answer is dropped and asked again | intended: no learner state |
+
+A re-read that fails now says so in the window ("couldn't read this book again after your check · try again"), instead
+of being swallowed.
+
+What the tests prove now. `YouTubeWatchPanel.checkDrafts.test.tsx` (the real panel and real editors; fails at
+`e4e8fc544b`): text typed in an inline quick check and a "still unclear" line under a cue stays when a neighbouring cue
+is unveiled, veiled again and the check closes. `PdfReaderPane.checkDrafts.test.tsx` (the real pane over a stub
+document; fails at `095cc0ab1f`, the find re-scrolling): the same two editors under a passage, the zoom, the find query
+and the document stay across new blocks. `SourceWindow.checkOpenings.test.tsx` (the real desks): the note being edited
+across an opening and the close, saved as typed; the window's element (and a field placed in it, and its scroll offset)
+the same; a read still out replaced; the PDF pane (a stand-in) not remounted; an opening reads the view and nothing
+else (no history hydration, no notes read, no reopening; fails at `e4e8fc544b`); a failed re-read's line and try again
+(fails at `e4e8fc544b`). Not driven one by one: the new note, the authored question and the ask composer (their text
+lives in the window's state, which only an opening of the source resets, and the "nothing else" test proves none
+happens), and the history's "didn't help" draft (its owner shows only with the tutor's answer modes on; the same test
+proves the history is not hydrated again). The harness's fixture has no inline quick check or tutor answer to drive.
+
 ## Not verified
 
 - The real WebKitGTK app was not launched; the harness runs headless Chromium over the fixture sidecar, which does not
