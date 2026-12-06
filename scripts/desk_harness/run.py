@@ -2138,6 +2138,54 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
     results.check("not now after a practice opening closes the check", len(await calls(page, "check_abandon_inline")) == 1,
                   len(await calls(page, "check_abandon_inline")))
 
+    # A note being edited when the check begins (`?notes=1`): the window is not remounted, so the learner's words stay
+    # in the editor through the begin and the answer, and are saved as typed after it.
+    await page.goto(f"{base}/desk-harness.html?checks=1&notes=1")
+    await page.wait_for_selector("[data-check-marker]", timeout=8000)
+    first = f"{BOOK} [data-span-id='fx_ext_softmax_s1_1']"
+    await page.wait_for_selector(f"{first} [data-window-note-mark]", timeout=8000)
+    await page.click(f"{first} [data-window-note-mark]")
+    await page.click(f"{BOOK} [role='group'][aria-label='your notes on this passage'] >> text=edit note")
+    await page.fill(f"{BOOK} textarea[placeholder='your note…']", "softmax weighs, it does not rank")
+    await page.click("[data-check-marker] >> text=check now")
+    await page.wait_for_selector("[data-check-card]", timeout=8000)
+    await settle(page, 900)
+    kept = await page.evaluate(f"() => document.querySelector(\"{BOOK} textarea[placeholder='your note…']\")?.value ?? null")
+    results.check("a note being edited when the check begins keeps the learner's words (no remount)", kept == "softmax weighs, it does not rank", kept)
+    answer_box = "[data-check-card] textarea"
+    await page.fill(answer_box, "p_k - [k = y]")
+    await page.press(answer_box, "Enter")
+    await page.wait_for_selector("[data-check-phase='answered']", timeout=8000)
+    await settle(page, 900)
+    await shot(page, shots, "checks-note-kept")
+    after = await page.evaluate(f"() => document.querySelector(\"{BOOK} textarea[placeholder='your note…']\")?.value ?? null")
+    await page.click(f"{BOOK} [role='group'][aria-label='your notes on this passage'] >> text=save ↵")
+    await settle(page, 600)
+    saved = [call["input"] for call in await calls(page, "reader_edit_annotation")]
+    results.check("after the answer the note is still being edited with the learner's words, and saves them as typed",
+                  after == "softmax weighs, it does not rank" and saved == [{"annotationId": "fx_ann_note", "learnerText": "softmax weighs, it does not rank"}],
+                  [after, saved])
+
+    # A book being prepared, with its original (`?preparing=1&original=1`): the check closes its pages (the fixture
+    # answers as the server's door: no file name), nothing is fetched by an empty name, and they come back after.
+    await page.goto(f"{base}/desk-harness.html?checks=1&preparing=1&original=1")
+    await page.wait_for_selector("[data-check-marker]", timeout=8000)
+    await settle(page, 900)
+    prep = "[data-desk-window='fx_w_prep']"
+    before = len(await calls(page, "reader_pdf_view"))
+    await page.click("[data-check-marker] >> text=check now")
+    await page.wait_for_selector("[data-check-card]", timeout=8000)
+    await settle(page, 1200)
+    closed = await page.evaluate(f"() => [Boolean(document.querySelector(\"{prep} [data-check-closed='original']\")), document.querySelectorAll(\"{prep} [data-pdf-page]\").length]")
+    results.check("a preparing book's original reads its manifest again at the begin and shows the closed line, no pages",
+                  len(await calls(page, "reader_pdf_view")) > before and closed == [True, 0], [before, closed])
+    reread = len(await calls(page, "reader_pdf_view"))
+    await page.click("[data-check-card] >> text=not now")
+    await settle(page, 1200)
+    back = await page.evaluate(f"() => Boolean(document.querySelector(\"{prep} [data-check-closed='original']\"))")
+    results.check("after not now the preparing book reads its manifest again and its closed line goes",
+                  len(await calls(page, "reader_pdf_view")) > reread and back is False, [reread, back])
+
 
 # What a reader or a screen reader could find on the page outside what an open check holds: the visible text (text
 # nodes not under an inert or aria-hidden subtree, painted, not transparent), the titles and accessible labels, the
@@ -2402,10 +2450,7 @@ async def run_veilsweep(page: Page, base: str, results: Results, shots: Path | N
     await page.press(f"{BOOK} [data-check-card='inline'] textarea", "Enter")
     await page.wait_for_selector(f"{BOOK} [data-check-phase='answered']", timeout=8000)
     await settle(page, 900)
-    # The answer moves the read epoch: the book's window reads its view again (a remount), so what was planted in it
-    # went with the old one. Planted again, the same.
-    await page.evaluate(PLANT_JS, ANSWER_KEY)
-    await settle(page, 300)
+    # The answer moves the read epoch: the window reads again in place (no remount), so what was planted stays.
     await canvas.scroll_into_view_if_needed()
     await settle(page, 300)
     box = await canvas.bounding_box()

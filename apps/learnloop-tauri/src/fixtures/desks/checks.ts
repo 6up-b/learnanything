@@ -63,6 +63,11 @@ interface Open {
 
 export class FixtureChecks {
   private open: Open | null = null;
+
+  /** Whether an administration is open (the harness's stand-in for the server's door asks it). */
+  holdingNow(): boolean {
+    return this.open !== null;
+  }
   private answered = new Set<string>();
   /** Closed administrations by their begin request (a late retry is refused with what became of it). */
   private closed = new Map<string, { state: string; outcome: string | null }>();
