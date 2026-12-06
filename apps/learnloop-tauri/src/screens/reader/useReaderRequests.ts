@@ -19,6 +19,8 @@ export interface SynthesizedObject {
   contentMd: string;
   exactText: string;
   spanId: string | null;
+  /** A check open on the desks holds its words (the server sends the object's place and no quote or content). */
+  held?: boolean;
 }
 
 const ACTIVE_REQUEST_STATUSES = new Set(["queued", "running", "pending"]);
@@ -47,7 +49,8 @@ function flattenSourceObjects(heads: Array<Record<string, unknown>>): Map<string
       status: String(version.status ?? "proposed"),
       contentMd,
       exactText: String(version.exactText ?? ""),
-      spanId: citations.length ? String(citations[0].spanId ?? "") || null : null
+      spanId: citations.length ? String(citations[0].spanId ?? "") || null : null,
+      ...(version.checkHidden ? { held: true } : {})
     });
   }
   return flattened;

@@ -10,7 +10,8 @@ import pytest
 from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.request_origin import RequestOrigin
-from tests.check_door_helpers import BOOK, EXCHANGE, texts_of, veil_vault
+from tests.check_door_helpers import (BOOK, EXCHANGE, OBJECT_CITED, OBJECT_CONTENT, OBJECT_QUOTE, seed_source_object,
+                                      texts_of, veil_vault)
 from tests.workbench_help_fakes import call
 
 
@@ -83,3 +84,31 @@ def test_not_now_and_the_answer_send_everything(tmp_path, monkeypatch):
     vault.call("check.submit_inline", {"administrationToken": token, "submissionId": "sub_withheld",
                                        "answerMd": "F(x) = x^2, so 1/4.", "veilsRevision": revision})
     assert EXCHANGE in texts_of(_thread(vault.ctx))
+
+
+
+def _objects(ctx) -> list[dict]:
+    return call(ctx, "reader.source_objects", {"sourceId": "src_book"})["sourceObjects"]
+
+
+def test_while_cold_a_source_object_keeps_its_place_and_sends_no_quote_or_content(tmp_path, monkeypatch):
+    import json
+
+    vault = veil_vault(tmp_path, monkeypatch)
+    object_id = seed_source_object(vault.repository)
+    planted = (OBJECT_QUOTE, OBJECT_CONTENT, OBJECT_CITED)
+    assert all(word in texts_of(_objects(vault.ctx)) for word in planted)
+    token = vault.begin()
+    [held] = _objects(vault.ctx)
+    assert not [word for word in planted if word in texts_of(held)]
+    # Its id, type, status and the passage it cites are kept; its content is JSON text that still parses.
+    assert held["object"]["id"] == object_id and held["version"]["objectType"] == "definition"
+    assert held["version"]["checkHidden"] is True and json.loads(held["version"]["contentJson"]) == {}
+    assert [citation["spanId"] for citation in held["citations"]] == ["s_cov"]
+    # Another origin and a restarted desktop.
+    assert OBJECT_CONTENT in texts_of(_objects(_context(vault.paths, RequestOrigin(device_id="dev_phone"))))
+    assert OBJECT_CONTENT not in texts_of(_objects(_context(vault.paths)))
+    # The window's other parts opened: unmeasured, as before; everything returns.
+    status = vault.open_ref(token, {"kind": "surface", "surface": "window", "group": "this window's other parts",
+                                    "window_id": "w_book"})
+    assert status["coldNow"] is False and all(word in texts_of(_objects(vault.ctx)) for word in planted)

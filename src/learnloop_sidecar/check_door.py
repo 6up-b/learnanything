@@ -81,6 +81,7 @@ GRANTED: dict[str, str] = {
 #: window's other parts are unmeasured; a named exchange is measured, and its measured words are then sent).
 WITHHELD: dict[str, str] = {
     "reader.ask_history": "Reader exchanges: a thread window, a book's rail of questions",
+    "reader.source_objects": "what a model drew out of a book: quotes and synthesized content",
 }
 
 #: Keys that carry a passage's words, math or media in a reply (camelCase, as the replies are sent).
@@ -345,6 +346,8 @@ def withhold(name: str, view: Any, reply: Any, repository: Any = None, extractio
         granted = _granted_exchanges(view, repository)
         return _each(reply, lambda node: "eventId" in node and "answerMd" in node,
                      lambda node: _exchange(node, granted))
+    if name == "reader.source_objects":
+        return _each(reply, lambda node: "object" in node and "version" in node, _source_object)
     return reply
 
 
@@ -387,6 +390,20 @@ def _exchange(node: Mapping[str, Any], granted: set[str]) -> dict[str, Any]:
     for key in ("selectionQuoteMd", "selectionSourceQuoteMd"):
         if out.get(key):
             out[key] = ""
+    return out
+
+
+def _source_object(node: Mapping[str, Any]) -> dict[str, Any]:
+    """A source object: its id, type, status and the passages it cites; no quote, content or model record (its
+    content is JSON text, sent as an empty object so a reader of it still parses)."""
+
+    version = node.get("version")
+    out = dict(node)
+    if isinstance(version, Mapping):
+        out["version"] = {**dict(version), "exactText": "", "contentJson": "{}", "modelProvenanceJson": None,
+                          "checkHidden": True}
+    out["citations"] = [{**dict(citation), "exactQuote": ""} if isinstance(citation, Mapping) else citation
+                        for citation in node.get("citations") or ()]
     return out
 
 

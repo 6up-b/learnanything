@@ -26,8 +26,12 @@ PAD = "pad_veil"
 #: a video's covered caption, a pad's text block, a compare table's cell, a Reader exchange.
 COVERED, GIVE, PLAIN, CAPTION = "PLANTCOVERED", "PLANTGIVE", "PLANTPLAIN", "PLANTCAPTION"
 BLOCK, CELL, EXCHANGE = "PLANTBLOCK", "PLANTCELL", "PLANTEXCHANGE"
+#: Planted in a source object's quote, content and citation (``seed_source_object``).
+OBJECT_QUOTE, OBJECT_CONTENT, OBJECT_CITED = "PLANTOBJECTQUOTE", "PLANTOBJECTCONTENT", "PLANTOBJECTCITED"
 #: Strings no reply may carry while the check is cold.
 HIDDEN = (COVERED, GIVE, CAPTION, BLOCK, CELL, EXCHANGE)
+#: What the surfaces seeded on demand plant (``seed_source_object``).
+WITHHELD_PLANTS = (OBJECT_QUOTE, OBJECT_CONTENT, OBJECT_CITED)
 #: A passage text sharing no word with the key (an opening of it costs nothing).
 UNRELATED = "Meanwhile weather stayed mild all week."
 _IDS = itertools.count(1)
@@ -131,11 +135,24 @@ def veil_vault(tmp_path: Any, monkeypatch: Any, *, give_text: str | None = None,
     return VeilVault(paths, ctx, session, repository, commitment, pads)
 
 
+def seed_source_object(repository: Repository) -> str:
+    """A source object on the book (a model's definition citing the covered passage), its words planted."""
+
+    object_id = repository.create_source_object(source_id="src_book")
+    repository.append_source_object_version(
+        source_object_id=object_id,
+        version={"revision_id": "rev_book", "object_type": "definition", "exact_text": f"{OBJECT_QUOTE} the CDF",
+                 "content": {"content_md": f"{OBJECT_CONTENT} explained"}, "model_provenance": {"model": "fake"}},
+        citations=[{"span_id": "s_cov", "exact_quote": f"{OBJECT_CITED} quoted"}])
+    return object_id
+
+
 def texts_of(reply: Any) -> str:
     import json
 
     return json.dumps(reply, default=str)
 
 
-__all__ = ["BLOCK", "BOOK", "CAPTION", "CELL", "COVERED", "EXCHANGE", "EXPECTED", "GIVE", "HIDDEN", "ITEM", "LO", "PAD",
-           "PLAIN", "UNRELATED", "VIDEO", "VeilVault", "covered_sections", "texts_of", "veil_vault"]
+__all__ = ["BLOCK", "BOOK", "CAPTION", "CELL", "COVERED", "EXCHANGE", "EXPECTED", "GIVE", "HIDDEN", "ITEM", "LO",
+           "OBJECT_CITED", "OBJECT_CONTENT", "OBJECT_QUOTE", "PAD", "PLAIN", "UNRELATED", "VIDEO", "VeilVault",
+           "WITHHELD_PLANTS", "covered_sections", "seed_source_object", "texts_of", "veil_vault"]

@@ -154,6 +154,9 @@ export interface NotesRailProps {
 
 /** The palette groups that send the selection to a model (background
  *  requests, remember-later synthesis); "Mark" stays local. */
+/** A finished request's result while a check open on the desks holds it (its words come back after the answer). */
+export const SOURCE_OBJECT_CLOSED_WORDS = "closed while you answer · back when you answer";
+
 const MODEL_GROUPS: ReadonlySet<string> = new Set(["Request · answered in background", "Remember later"]);
 
 export function NotesRail(props: NotesRailProps) {
@@ -482,7 +485,9 @@ export function NotesRail(props: NotesRailProps) {
                   ) : null}
                   {expanded && result ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                      {result.contentMd ? (
+                      {result.held ? (
+                        <span data-check-closed="" style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>{SOURCE_OBJECT_CLOSED_WORDS}</span>
+                      ) : result.contentMd ? (
                         <ModelVoice first>
                           <MarkdownMath value={result.contentMd} />
                         </ModelVoice>

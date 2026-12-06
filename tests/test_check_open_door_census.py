@@ -23,7 +23,8 @@ from learnloop_sidecar import check_door as D
 from learnloop_sidecar import handlers  # noqa: F401 - populates the registry
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import METHOD_REGISTRY
-from tests.check_door_helpers import BOOK, HIDDEN, PAD, PLAIN, VIDEO, texts_of, veil_vault
+from tests.check_door_helpers import (BOOK, HIDDEN, PAD, PLAIN, VIDEO, WITHHELD_PLANTS, seed_source_object, texts_of,
+                                      veil_vault)
 
 COLD = CV.CheckView(state=CV.COLD, administration_token="cad_census")
 #: What must stay usable while a check is cold, on every device (the owner's rule: no extra strictness).
@@ -40,7 +41,7 @@ MUST_STAY_OPEN = (
     # every job poll.
     "companion.history", "get_tutor_transcript", "lesson.view", "lesson.list",
     "reader.source_annotations", "notes.marks", "passage.union_range", "chapters.list", "read_vault_file",
-    "reader.source_objects", "pad.list", "companion.ask_job", "ink.transcribe_job", "reader.figure_job",
+    "pad.list", "companion.ask_job", "ink.transcribe_job", "reader.figure_job",
     "reader.library_job",
 )
 
@@ -137,6 +138,7 @@ def _answer(vault, method, params):
 
 def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_path, monkeypatch):
     vault = veil_vault(tmp_path, monkeypatch)
+    seed_source_object(vault.repository)
     token = vault.begin()
     replies = {
         "reader.render_view book": vault.call("reader.render_view", {"extractionId": BOOK}),
@@ -151,6 +153,7 @@ def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_pat
                                                                 "toSpanId": "c_plain"}),
         "pad.get": vault.call("pad.get", {"padId": PAD}),
         "reader.ask_history": vault.call("reader.ask_history", {"extractionId": BOOK}),
+        "reader.source_objects": vault.call("reader.source_objects", {"sourceId": "src_book"}),
         "pad.apply": vault.call("pad.apply", {"clientId": "client_sweep", "seq": 1, "padId": PAD, "ops": [
             {"op": "insert_block", "blockId": "b_new", "kind": "text", "provenance": "learner", "positionKey": "a2",
              "bodyMd": "typed during the check", "payload": {}, "versionId": "v_new"}]}),
@@ -162,7 +165,8 @@ def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_pat
         "get_settings": vault.call("get_settings"),
         "get_review_counts": vault.call("get_review_counts"),
     }
-    leaks = {name: [planted for planted in HIDDEN if planted in texts_of(reply)] for name, reply in replies.items()}
+    leaks = {name: [planted for planted in (*HIDDEN, *WITHHELD_PLANTS) if planted in texts_of(reply)]
+             for name, reply in replies.items()}
     assert {name: found for name, found in leaks.items() if found} == {}
     # The other direction: what the check does not hold reads.
     assert PLAIN in texts_of(replies["reader.render_view book"]) and PLAIN in texts_of(replies["passage.content video"])
