@@ -300,7 +300,8 @@ def _bodies(reply: Any) -> list[str]:
 
 
 def _provenances(repository: Any, reply: Any) -> dict[str, str]:
-    """Who wrote each head version a ``pad.get`` reply sends (``pad_block_versions.provenance``, by version id)."""
+    """Who wrote each version whose words a ``pad.get`` reply sends (``pad_block_versions.provenance``, by version
+    id; a synced copy's is its canonical block's head)."""
 
     versions = sorted(set(_head_versions(reply)))
     if repository is None or not versions:
@@ -312,10 +313,18 @@ def _provenances(repository: Any, reply: Any) -> dict[str, str]:
     return {str(row[0]): str(row[1] or "") for row in rows}
 
 
+def _body_version(block: Mapping[str, Any]) -> str:
+    """The version whose words a ``pad.get`` block sends: a synced copy sends its canonical block's head (``pad_view``
+    substitutes them), so it is judged by that version's writer, as the canonical block itself is."""
+
+    payload = block.get("payload") if isinstance(block.get("payload"), Mapping) else {}
+    return str(payload.get("canonical_head_version_id") or block.get("headVersionId") or "")
+
+
 def _head_versions(reply: Any) -> list[str]:
     if isinstance(reply, Mapping):
         if "blockId" in reply and "bodyMd" in reply:
-            return [str(reply["headVersionId"])] if reply.get("headVersionId") else []
+            return [_body_version(reply)] if _body_version(reply) else []
         return [version for value in reply.values() for version in _head_versions(value)]
     if isinstance(reply, list):
         return [version for value in reply for version in _head_versions(value)]
@@ -325,7 +334,7 @@ def _head_versions(reply: Any) -> list[str]:
 def _veil_granted(view: Any, reply: Any, hidden: set[str], earlier: set[str], provenances: Mapping[str, str]) -> Any:
     if isinstance(reply, Mapping):
         if "blockId" in reply and "bodyMd" in reply:
-            provenance = provenances.get(str(reply.get("headVersionId") or "")) or None
+            provenance = provenances.get(_body_version(reply)) or None
             if view.block_shown(str(reply["blockId"]), reply.get("bodyMd"), earlier, provenance):
                 return dict(reply)
             hidden.add(str(reply["blockId"]))
@@ -483,7 +492,8 @@ SEGMENT_TEXT_KEYS = ("exactQuote", "prefix", "suffix")
 def _annotation(view: Any, node: Mapping[str, Any], extraction_id: str | None) -> dict[str, Any]:
     """A note or highlight on a book: its id, kind, anchor and placement kept (a highlight still lands); the note's
     words never sent (a note is closed while cold, as the owner ruled for notes); a segment's quote only when the
-    passage it quotes is not held (the book veil's own rule), and the raw selection, which quotes it too, likewise."""
+    passage it quotes is not held (the book veil's own rule); the raw selection judged on its own (``_quiet_selection``),
+    since a capture whose quote was not found keeps it with no resolved segment at all."""
 
     anchor = node.get("anchor") if isinstance(node.get("anchor"), Mapping) else {}
     readings = {str(anchor.get("extractionId") or ""), str(extraction_id or "")} - {""}
@@ -504,12 +514,53 @@ def _annotation(view: Any, node: Mapping[str, Any], extraction_id: str | None) -
                                               if version.get(key)}, "checkHidden": True}
     segments = list(node.get("segments") or ())
     out["segments"] = [quiet(segment) for segment in segments]
-    if anchor and any(held(segment) for segment in segments) and anchor.get("rawSelectionJson"):
-        out["anchor"] = {**dict(anchor), "rawSelectionJson": "{}"}
+    if anchor and anchor.get("rawSelectionJson"):
+        out["anchor"] = {**dict(anchor), "rawSelectionJson": _quiet_selection(view, anchor["rawSelectionJson"], readings)}
     placement = node.get("placement")
     if isinstance(placement, Mapping) and isinstance(placement.get("segments"), list):
         out["placement"] = {**dict(placement), "segments": [quiet(segment) for segment in placement["segments"]]}
     return out
+
+
+#: A raw selection node's keys that carry no words (where it is, never what it says).
+SELECTION_PLACE_KEYS = ("spanId", "span_id", "extractionId", "extraction_id", "kind")
+
+
+def _quiet_selection(view: Any, raw: Any, readings: set[str]) -> str:
+    """An annotation's raw selection (JSON text, as the learner's selection sent it) with words kept only where the
+    passage they come from is positively established as not held: a node naming its passage, in a known reading, that
+    the check's view does not hold. A node with no passage, no known reading or a held passage keeps its place and no
+    words; the selection's own words (outside its nodes) are kept only when every node's are. Unreadable: an empty
+    object (a reader of it still parses)."""
+
+    import json
+
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return "{}"
+    if not isinstance(data, Mapping):
+        return "{}"
+    top = str(data.get("extractionId") or data.get("extraction_id") or "")
+    nodes = [node for node in data.get("nodes") or () if isinstance(node, Mapping)] \
+        if isinstance(data.get("nodes"), list) else []
+
+    def shown(node: Mapping[str, Any]) -> bool:
+        span = str(node.get("spanId") or node.get("span_id") or "")
+        reading = str(node.get("extractionId") or node.get("extraction_id") or top or "")
+        places = {reading} if reading else set(readings)
+        return bool(span) and bool(places) and not any(view.passage_hidden(place, span) for place in places)
+
+    def quiet(node: Mapping[str, Any]) -> dict[str, Any]:
+        return {key: ("" if isinstance(value, str) and key not in SELECTION_PLACE_KEYS else value)
+                for key, value in node.items()}
+
+    every = bool(nodes) and all(shown(node) for node in nodes)
+    out = {key: (value if every or not isinstance(value, str) or key in SELECTION_PLACE_KEYS else "")
+           for key, value in data.items() if key != "nodes"}
+    if "nodes" in data:
+        out["nodes"] = [dict(node) if shown(node) else quiet(node) for node in nodes]
+    return json.dumps(out)
 
 
 def _anchors_of(reply: Any, hidden: set[str]) -> Any:

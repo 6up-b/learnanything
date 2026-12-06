@@ -227,3 +227,71 @@ def test_a_chapter_suggestions_poll_always_settles_and_sends_its_chapters_once_r
     held = withhold("chapters.job", view, done)
     assert (held["status"], held["done"], held["result"]["status"]) == ("done", True, "ready")
     assert held["result"]["chapters"][0]["checkHidden"] and CHAPTER not in texts_of(held)
+
+
+def _anchor_selection(row) -> dict:
+    import json
+
+    return json.loads(row["anchor"]["rawSelectionJson"]) if row["anchor"].get("rawSelectionJson") else {}
+
+
+def test_while_cold_a_capture_whose_quote_was_not_found_sends_no_words_of_its_raw_selection(tmp_path, monkeypatch):
+    """A capture whose quote cannot be located is kept as needs_reanchor with its raw selection and no resolved
+    segment: the selection is judged on its own, so its words go only where its passage is known not to be held."""
+
+    vault = veil_vault(tmp_path, monkeypatch)
+    lost = annotate(vault, "s_cov", "PLANTLOSTQUOTE not in the passage")
+    before = {row["annotation"]["id"]: row for row in _annotations(vault.ctx)}
+    assert before[lost]["segments"] == [] and "PLANTLOSTQUOTE" in texts_of(before[lost])
+    vault.begin()
+    row = {row["annotation"]["id"]: row for row in _annotations(vault.ctx)}[lost]
+    assert "PLANTLOSTQUOTE" not in texts_of(row)
+    # Its place and status are kept: the node still names its passage, the anchor still says it needs re-anchoring.
+    assert [node.get("spanId") or node.get("span_id") for node in _anchor_selection(row)["nodes"]] == ["s_cov"]
+    assert row["anchor"]["status"] == before[lost]["anchor"]["status"]
+    assert row["placement"] == before[lost]["placement"]
+
+
+def test_while_cold_a_partly_resolved_capture_keeps_only_its_unheld_passages_words(tmp_path, monkeypatch):
+    vault = veil_vault(tmp_path, monkeypatch)
+    reply = vault.call("reader.create_annotation", {
+        "sourceId": "src_book", "revisionId": "rev_book", "extractionId": BOOK, "annotationType": "highlight",
+        "rawSelection": {"nodes": [{"spanId": "s_plain", "quote": PLAIN},
+                                   {"spanId": "s_cov", "quote": "PLANTUNFOUNDPART nowhere"},
+                                   {"quote": "PLANTNOPLACE a node naming no passage"}]}})
+    partial = reply.get("annotationId") or reply["annotation_id"]
+    vault.begin()
+    row = {row["annotation"]["id"]: row for row in _annotations(vault.ctx)}[partial]
+    nodes = _anchor_selection(row)["nodes"]
+    # The unheld passage's words are kept; the held passage's unresolved words and the unplaced node's are not.
+    assert PLAIN in texts_of(nodes[0])
+    assert "PLANTUNFOUNDPART" not in texts_of(row) and "PLANTNOPLACE" not in texts_of(row)
+    assert [node.get("spanId") or node.get("span_id") for node in nodes] == ["s_plain", "s_cov", None]
+
+
+def test_every_field_a_withheld_reply_empties_is_empty_while_cold(tmp_path, monkeypatch):
+    """Each emptied field, named: an exchange's question, answer, citations, quotes and tutor view; a source object's
+    quote, content, model record and citation quotes; a note's words and a held segment's quote, prefix and suffix; a
+    chapter's title and its topics' titles."""
+
+    import json
+
+    vault = veil_vault(tmp_path, monkeypatch)
+    seed_source_object(vault.repository)
+    seed_chapter(vault.repository)
+    annotate(vault, "s_cov", COVERED, note=f"{NOTE} and why")
+    vault.begin()
+    [exchange] = _thread(vault.ctx)
+    assert (exchange["questionMd"], exchange["answerMd"], exchange["citations"]) == ("", "", [])
+    assert "tutor" not in exchange and exchange.get("selectionQuoteMd") in (None, "")
+    assert exchange.get("selectionSourceQuoteMd") in (None, "")
+    [held] = _objects(vault.ctx)
+    assert (held["version"]["exactText"], json.loads(held["version"]["contentJson"]), held["version"]["modelProvenanceJson"]) == (
+        "", {}, None)
+    assert [citation["exactQuote"] for citation in held["citations"]] == [""]
+    [note] = _annotations(vault.ctx)
+    assert note["version"]["learnerText"] == "" and note["version"]["checkHidden"] is True
+    assert all(segment.get(key, "") == "" for segment in note["segments"] for key in ("exactQuote", "prefix", "suffix"))
+    assert all(segment.get("exactQuote", "") == "" for segment in note["placement"]["segments"])
+    [chapter] = call(vault.ctx, "chapters.list", {"extractionId": VIDEO})["chapters"]
+    assert chapter["title"] == "" and all(topic["title"] == "" for topic in chapter.get("learningObjects") or ())

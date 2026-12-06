@@ -334,3 +334,22 @@ def test_while_cold_a_copied_reply_landing_after_the_begin_is_held_in_the_pad_an
     groups = vault.call("search.everything", {"query": "PLANTREPLY"})["groups"]
     [row] = [row for group in groups if group.get("group") == "pads" for row in group["rows"]]
     assert row["checkHidden"] and row["blockId"] == "b_reply" and "PLANTREPLY" not in texts_of(row)
+
+
+def test_while_cold_a_synced_copy_is_judged_by_its_canonical_blocks_writer(tmp_path, monkeypatch):
+    """A synced copy sends its canonical block's words; its own head version is LearnLoop's (the link). The learner
+    editing the canonical block from another surface during the check shows in both, the copy's routing payload
+    kept."""
+
+    vault = veil_vault(tmp_path, monkeypatch)
+    vault.pads.pad("pad_other", {"op": "create_pad", "kind": "running", "title": "elsewhere"})
+    synced = vault.call("pad.sync.create", {"canonicalBlockId": "b_text", "targetPadId": "pad_other"})
+    vault.begin()
+    head = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}["b_text"]["headVersionId"]
+    _apply(vault, 1, {"op": "edit_block", "blockId": "b_text", "expectedHead": head,
+                      "bodyMd": "PLANTSYNCED rewritten in the check", "versionId": "v_synced_edit"})
+    canonical = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}["b_text"]
+    [copy] = [block for block in vault.call("pad.get", {"padId": "pad_other"})["blocks"] if block["kind"] == "synced_ref"]
+    assert canonical["bodyMd"] == copy["bodyMd"] == "PLANTSYNCED rewritten in the check"
+    assert "checkHidden" not in copy and copy["payload"].get("canonical_block_id") == "b_text"
+    assert synced
