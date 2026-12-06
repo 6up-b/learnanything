@@ -35,18 +35,25 @@ MUST_STAY_OPEN = (
     "workbench.cancel_help", "chapters.cancel", "reader.library_job_cancel", "passage.promoted_cancel",
     "check.begin_inline", "check.expose", "check.submit_inline", "check.abandon_inline", "check.open_inline",
     "checks.due_for", "desk.state", "desk.apply", "pad.apply", "ink.save",
+    # Reads the client's own hold covers on screen, as before this door (the client rework moves them behind it), and
+    # every job poll.
+    "companion.history", "reader.ask_history", "get_tutor_transcript", "lesson.view", "lesson.list",
+    "reader.source_annotations", "notes.marks", "passage.union_range", "chapters.list", "read_vault_file",
+    "reader.source_objects", "pad.list", "companion.ask_job", "ink.transcribe_job", "reader.figure_job",
+    "reader.library_job",
 )
 
 
 def test_every_registered_method_is_in_exactly_one_explicit_class():
-    classes = [set(D.OPEN), set(D.BOOK), set(D.GRANTED), set(D.CLOSED)]
+    classes = [set(D.OPEN), set(D.BOOK), set(D.GRANTED), set(D.COMPARE), set(D.CLOSED)]
     for index, one in enumerate(classes):
         for other in classes[index + 1:]:
             assert one.isdisjoint(other), sorted(one & other)
     listed = set().union(*classes)
     assert sorted(set(METHOD_REGISTRY) - listed) == [], "classify each new method in check_door or check_door_open"
     assert sorted(listed - set(METHOD_REGISTRY)) == [], "a classified method is not registered"
-    assert all(reason.strip() for reason in [*D.BOOK.values(), *D.GRANTED.values(), *D.CLOSED.values()])
+    assert all(reason.strip() for reason in [*D.BOOK.values(), *D.GRANTED.values(), *D.COMPARE.values(),
+                                             *D.CLOSED.values()])
 
 
 def test_what_must_stay_usable_while_a_check_is_cold_is_open():
@@ -56,8 +63,8 @@ def test_what_must_stay_usable_while_a_check_is_cold_is_open():
 def test_each_content_read_is_behind_the_door_and_an_unclassified_method_answers_as_always():
     for name, spec in METHOD_REGISTRY.items():
         door = getattr(spec.handler, "check_door", None)
-        expected = ("book" if name in D.BOOK else "granted" if name in D.GRANTED else "closed" if name in D.CLOSED
-                    else "authoring" if name == "pad.apply" else None)
+        expected = ("book" if name in D.BOOK else "granted" if name in D.GRANTED else "compare" if name in D.COMPARE
+                    else "closed" if name in D.CLOSED else None)
         assert door == expected, name
 
     def handler(ctx, params):
@@ -82,7 +89,7 @@ def test_while_a_check_is_cold_a_closed_methods_handler_never_runs(monkeypatch):
     # Off the owning device the real view is no check at all: the same spy runs.
     monkeypatch.undo()
     spy_ran: list[str] = []
-    D.door("companion.history", lambda ctx, params: spy_ran.append("ran") or {})(
+    D.door("pad.export_markdown", lambda ctx, params: spy_ran.append("ran") or {})(
         SimpleNamespace(request_origin=SimpleNamespace(device_id="dev_phone"), vault=object(), repository=object()), None)
     assert spy_ran == ["ran"]
 
@@ -96,7 +103,7 @@ def test_with_no_check_open_or_once_released_the_door_does_nothing(monkeypatch):
 
     for view in (CV.NO_CHECK, CV.CheckView(state=CV.PRACTICE, administration_token="cad_census")):
         monkeypatch.setattr(D, "current_view", lambda ctx, view=view: view)
-        assert D.door("companion.history", handler)(None, "p")["markdown"] == "words"
+        assert D.door("pad.export_markdown", handler)(None, "p")["markdown"] == "words"
         assert D.door("reader.render_view", handler)(None, "p")["markdown"] == "words"
     assert calls == ["p"] * 4
 

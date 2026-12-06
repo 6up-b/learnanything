@@ -663,13 +663,19 @@ def test_rd7_5_an_opening_and_its_reveals_commit_together_and_a_retry_charges_no
         call(ctx, "check.expose", {"administrationToken": token, "ref": ref, "kind": "opened_veil", "exposureId": "op_1"})
     # Nothing recorded: no reveal, no exposure, no opened veil (the veil must stay).
     assert _rows(paths, "SELECT COUNT(*) FROM reveal_events") == [(0,)]
-    assert IA.find(repository, token)["exposure"] == []
+    # (The begin's own marker of which pad words were already there is not an opening.)
+    assert [event for event in IA.find(repository, token)["exposure"] if event["kind"] != "begun"] == []
     assert IA.veils(repository, token)["opened"] == []
     monkeypatch.setattr(Repository, "insert_reveal_event", real)
     first = call(ctx, "check.expose", {"administrationToken": token, "ref": ref, "kind": "opened_veil", "exposureId": "op_1"})
     again = call(ctx, "check.expose", {"administrationToken": token, "ref": ref, "kind": "opened_veil", "exposureId": "op_1"})
     assert _rows(paths, "SELECT COUNT(*) FROM reveal_events") == [(1,)]
-    assert len(first["protectionStatus"]["exposure"]) == len(again["protectionStatus"]["exposure"]) == 1
+    # One opening recorded once (beside the begin's marker and the release the opening wrote, which are not openings).
+    def openings(reply):
+        return [event for event in reply["protectionStatus"]["exposure"] if event["kind"] == "opened_veil"]
+
+    assert len(openings(first)) == len(openings(again)) == 1
+    assert first["protectionStatus"]["exposure"] == again["protectionStatus"]["exposure"]
 
 
 def test_rd7_6_protect_more_returns_the_standing_set_so_a_lost_reply_loses_no_veil(tmp_path):

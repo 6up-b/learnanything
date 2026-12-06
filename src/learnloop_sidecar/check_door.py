@@ -1,27 +1,26 @@
 """The desktop's door while an inline check is open on it and its answer can still be cold
 (``learnloop.intent.check_view``).
 
-An inline check is begun only on the desktop (its RPCs are desktop-only), and only the desktop's desks hid content
-before this door existed. So the door acts only on the device that owns the open administration: a request with no
-remote origin (the desktop sidecar). The phone host and any other remote origin answer exactly as they did: only
-the check's own conflict rules for its candidate items apply there. The CLI, the TUI and MCP do not dispatch through
-the sidecar's registry and are not covered.
+An inline check is begun only on the desktop (its RPCs are desktop-only), and only the desktop's desks held content
+before this door existed. So the door acts only on requests with no remote origin (the desktop sidecar). The phone
+host and any other remote origin answer exactly as before. The CLI, the TUI and MCP do not dispatch through the
+sidecar's registry and are not covered.
 
-On the owning device, ``registry.method`` runs :func:`door` around every registered method, inside the held-item door
-(a held item is refused in its own words first). Every method is classified explicitly, and only reads of desk content
-are acted on:
+On the desktop it acts on four surfaces only; the client's own hold keeps covering every other one on screen, as it
+did, until the client rework moves them behind this door:
 
-* :data:`BOOK`: a read that sends book or transcript passages; a passage in the check's give-away set is replaced by a
-  placeholder that keeps its place (``checkHidden``) and sends no words, assets or math, unless it was opened; search
-  rows that are not a book's passages keep every field and send no words unless an opening measured them;
-* :data:`GRANTED`: ``pad.get``: the pad's structure, and words only for a block an opening measured or one the
-  learner wrote through ``pad.apply`` during this check;
-* :data:`CLOSED`: every other read of desk content (threads, the companion's exchanges, notes, compare tables, lesson
-  content, figures' text, ink transcriptions, other books' passages): refused, ``check_open``;
-* :data:`OPEN` (``check_door_open``): everything else (Today, practice, drafts and submits, sessions, settings,
-  ingestion, jobs, polling, cancellation, the app's lifecycle) answers as always.
+* :data:`BOOK`: the reads that send book or transcript passages: a passage in the give-away set is a placeholder that
+  keeps its place (``checkHidden``) and sends no words, assets or math, unless opened; search rows of the learner's
+  own keep every field and send no words unless an opening measured them;
+* :data:`GRANTED`: ``pad.get``: words that were already in a pad when the check began are held (a move or a copy of
+  them too), unless an opening measured exactly them; words written since show;
+* :data:`COMPARE`: the comparison-table RPCs: a cell quoting a held passage is veiled by the check's give-away set,
+  whatever the desks reported;
+* :data:`CLOSED`: ``pad.export_markdown`` (a pad's words and its tables' cells at once; no client calls it):
+  refused, ``check_open``.
 
-A method in no class answers as always at runtime; ``tests/test_check_open_door_census.py`` fails until it is
+Every other method (:data:`OPEN`, ``check_door_open``) answers as always. Every method is classified explicitly: a
+method in no class answers as always at runtime, and ``tests/test_check_open_door_census.py`` fails until it is
 classified. Once the administration is released (``check_view``), the door does nothing.
 """
 from __future__ import annotations
@@ -37,49 +36,15 @@ from learnloop_sidecar.errors import SidecarError
 CHECK_OPEN = "check_open"
 CLOSED_MESSAGE = "This is closed while you answer your check."
 
-#: Reads of desk content the owning device refuses while the check is cold, each with what it would send.
-CLOSED: dict[str, str] = {
-    # Pads' words outside ``pad.get``: lists with first lines, gutter proposals, the drain, carried questions,
-    # comparison tables, exports, lenses and salience.
-    "pad.list": "each pad's first line", "pad.proposals": "proposals built from a pad's words",
-    "pad.drain": "what each pad holds", "carried.list": "carried questions",
+#: The one read refused while the check is cold: an export carries a pad's words and its tables' cells together.
+CLOSED: dict[str, str] = {"pad.export_markdown": "a pad's words and its comparison cells, exported"}
+
+#: The comparison-table RPCs: their replies carry the table's payload, whose source cells quote passages.
+COMPARE: dict[str, str] = {
     "pad.compare_table.create_from_compare": "a comparison table's cells",
-    "pad.compare_table.add_source": "a comparison table's cells", "pad.compare_table.add_row": "a comparison table's cells",
-    "pad.compare_table.refresh_cell": "a comparison table's cells", "pad.export_markdown": "a pad's words",
-    "pad.lens.list": "a pad's words through a lens", "pad.lens.detect_patterns": "a pad's words through a lens",
-    "pad.salience.list": "a pad's salient lines",
-    # Threads and the companion's exchanges.
-    "companion.history": "tutor exchanges", "companion.ask_job": "a tutor answer as it arrives",
-    "reader.ask_history": "tutor exchanges", "get_tutor_transcript": "tutor exchanges",
-    "list_question_queue": "questions and answers",
-    # Notes.
-    "reader.source_annotations": "margin notes", "reader.annotation_history": "margin notes",
-    "notes.path": "notes", "notes.marks": "notes beside passages", "notes.passages": "notes' passages",
-    "notes.search": "notes", "notes.hidden": "notes", "read_vault_file": "a vault file (notes included)",
-    "passage.union_range": "everything tied to a passage (notes, exchanges, pad lines)",
-    "passage.knows": "everything tied to a passage", "passage.promoted": "other books' passages",
-    "passage.promoted_job": "other books' passages",
-    # Book passages outside the veiled reads.
-    "get_span_view": "a passage and its neighbours", "reader.block_original_region": "a passage as printed",
-    "reader.side_by_side_section": "another section's passages", "reader.search_sources": "passage snippets",
-    "find_sources": "passage snippets", "compare_sources": "passages compared",
-    "reader.correspondents": "other books' treatment", "reader.correspondent_peek": "another book's passage",
-    "source.flow.get_symbols": "a reading's symbols", "source.flow.symbol_job": "a reading's symbols",
-    "source.flow.section_bridge": "a section's bridge", "source.flow.fluid_peek": "a passage peeked",
-    "source.flow.skim_facets": "a section skimmed", "chapters.list": "a video's chapters",
-    "chapters.job": "a video's chapters", "reader.recap": "what was read", "reader.wrap_up": "what was read",
-    # Answers built from the library's passages.
-    "reader.library_job": "a library answer", "reader.library_ask": "a library answer",
-    "reader.library_ask_notes": "a library answer", "reader.library_ask_tutor": "a library answer",
-    "reader.library_compare": "a library comparison", "reader.kept_comparisons": "kept comparisons",
-    "reader.library_compare_reopen": "a kept comparison",
-    # Lesson content and figures' text.
-    "lesson.view": "a lesson", "lesson.list": "lessons", "lesson.activity": "a lesson's activity",
-    "lesson.open_lessons": "open lessons", "reader.figures": "figures and their explanations",
-    "reader.figure_job": "a figure and its explanation", "reader.figure_explain": "a figure's explanation",
-    "figure.open": "a figure",
-    # Ink: the strokes' transcriptions.
-    "ink.list": "ink and its transcriptions", "ink.transcribe_job": "a transcription",
+    "pad.compare_table.add_source": "a comparison table's cells",
+    "pad.compare_table.add_row": "a comparison table's cells",
+    "pad.compare_table.refresh_cell": "a comparison table's cells",
 }
 
 #: Reads that send book passages: veiled per passage while the check is cold.
@@ -150,9 +115,13 @@ def current_view(ctx: Any) -> Any:
     admin = CV.open_administration(repository)
     if admin is None:
         return CV.NO_CHECK
-    from learnloop.intent.inline_administration import host_places
+    from learnloop.intent.inline_administration import host_places, mark_released
 
-    return CV.view(vault, repository, covered=covered_for(vault, repository), host_places=host_places, admin=admin)
+    view = CV.view(vault, repository, covered=covered_for(vault, repository), host_places=host_places, admin=admin)
+    if view.state == CV.PRACTICE:
+        # The first time it is found no longer cold, whatever the cause, the release is written: it never locks again.
+        mark_released(vault, repository, admin)
+    return view
 
 
 def closed(view: Any) -> SidecarError:
@@ -163,9 +132,9 @@ def closed(view: Any) -> SidecarError:
 def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
     """``handler`` behind the check's door (module docstring)."""
 
-    if name == "pad.apply":
-        return _authoring(handler)
-    if name not in BOOK and name not in GRANTED and name not in CLOSED:
+    kind = ("book" if name in BOOK else "granted" if name in GRANTED else "compare" if name in COMPARE
+            else "closed" if name in CLOSED else None)
+    if kind is None:
         return handler
 
     @functools.wraps(handler)
@@ -173,56 +142,18 @@ def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], 
         view = current_view(ctx)
         if not view.cold:
             return handler(ctx, params)
-        if name in BOOK:
-            if name.startswith("search."):
-                return veil_search(view, handler(ctx, params), getattr(ctx, "repository", None))
-            return veil_passages(view, handler(ctx, params))
-        if name in GRANTED:
-            return veil_granted(view, handler(ctx, params))
+        repository = getattr(ctx, "repository", None)
+        if kind == "book":
+            reply = handler(ctx, params)
+            return veil_search(view, reply, repository) if name.startswith("search.") else veil_passages(view, reply)
+        if kind == "granted":
+            return veil_granted(view, handler(ctx, params), repository)
+        if kind == "compare":
+            return veil_compare(view, handler(ctx, params))
         raise closed(view)
 
-    guarded.check_door = "book" if name in BOOK else "granted" if name in GRANTED else "closed"  # type: ignore[attr-defined]
+    guarded.check_door = kind  # type: ignore[attr-defined]
     return guarded
-
-
-def _authoring(handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
-    """``pad.apply`` answers as always; on the owning device while a check is cold, the versions it wrote with the
-    learner's own words (an inserted or edited text body) are recorded on the administration, so ``pad.get`` shows
-    them. Nothing else counts as the learner's words now: a move, an inherited payload, a transcription or any write
-    of LearnLoop's own."""
-
-    @functools.wraps(handler)
-    def authoring(ctx: Any, params: Any) -> Any:
-        reply = handler(ctx, params)
-        view = current_view(ctx)
-        if view.cold:
-            written = _written_versions(params, reply)
-            if written:
-                from learnloop.intent.inline_administration import note_authored
-
-                note_authored(ctx.repository, token=str(view.administration_token), versions=written)
-        return reply
-
-    authoring.check_door = "authoring"  # type: ignore[attr-defined]
-    return authoring
-
-
-def _written_versions(params: Any, reply: Any) -> list[list[str]]:
-    """The (block, version) pairs this batch wrote with words the learner typed: an accepted insert or edit of a
-    text body (``body_md`` given)."""
-
-    results = list((reply or {}).get("results") or ())
-    out: list[list[str]] = []
-    for index, op in enumerate(getattr(params, "ops", None) or ()):
-        if getattr(op, "op", None) not in ("insert_block", "edit_block") or getattr(op, "body_md", None) is None:
-            continue
-        result = results[index] if index < len(results) and isinstance(results[index], Mapping) else {}
-        if result.get("status") != "ok":
-            continue
-        version = result.get("headVersionId") or result.get("head_version_id") or getattr(op, "version_id", None)
-        if version:
-            out.append([str(op.block_id), str(version)])
-    return out
 
 
 # -- what a cold check's replies send ---------------------------------------------------------------------------
@@ -294,13 +225,16 @@ def _granted_row(view: Any, row: Mapping[str, Any], repository: Any) -> bool:
     if repository is None:
         return False
     from learnloop.db.stores import pad_reads
-    from learnloop.intent.check_view import digest, exchange_text
+    from learnloop.intent.check_view import digest, earlier_bodies, exchange_text
 
     with repository.connection() as connection:
         if row.get("blockId"):
             head = pad_reads.head(connection, str(row["blockId"]))
-            return head is not None and view.block_shown(str(row["blockId"]), str(head.get("version_id") or ""),
-                                                         head.get("body_md"))
+            if head is None:
+                return False
+            body = str(head.get("body_md") or "")
+            return view.block_shown(str(row["blockId"]), body,
+                                    earlier_bodies(repository, view.pad_versions_through, [body]))
         event_id = row.get("questionEventId")
         if event_id:
             found = connection.execute("SELECT question_md, answer_md FROM question_events WHERE id = ?",
@@ -310,29 +244,76 @@ def _granted_row(view: Any, row: Mapping[str, Any], repository: Any) -> bool:
     return False
 
 
-def veil_granted(view: Any, reply: Any) -> Any:
+def veil_granted(view: Any, reply: Any, repository: Any = None) -> Any:
     """``reply`` with every pad block the check's view does not show reduced to its place: it keeps its id, kind and
     position (no words, payload or provenance; an anchor drawn on it loses its stored JSON, which may quote what it
-    was drawn on)."""
+    was drawn on). A block's words are held when they were already in a pad when the check began."""
 
+    from learnloop.intent.check_view import earlier_bodies
+
+    bodies = _bodies(reply)
+    earlier = earlier_bodies(repository, view.pad_versions_through, bodies) if repository is not None else set(bodies)
     hidden: set[str] = set()
-    out = _veil_granted(view, reply, hidden)
+    out = _veil_granted(view, reply, hidden, earlier)
     return _anchors_of(out, hidden) if hidden else out
 
 
-def _veil_granted(view: Any, reply: Any, hidden: set[str]) -> Any:
+def _bodies(reply: Any) -> list[str]:
     if isinstance(reply, Mapping):
         if "blockId" in reply and "bodyMd" in reply:
-            if view.block_shown(str(reply["blockId"]), str(reply.get("headVersionId") or ""), reply.get("bodyMd")):
+            return [str(reply.get("bodyMd") or "")]
+        return [body for value in reply.values() for body in _bodies(value)]
+    if isinstance(reply, list):
+        return [body for value in reply for body in _bodies(value)]
+    return []
+
+
+def _veil_granted(view: Any, reply: Any, hidden: set[str], earlier: set[str]) -> Any:
+    if isinstance(reply, Mapping):
+        if "blockId" in reply and "bodyMd" in reply:
+            if view.block_shown(str(reply["blockId"]), reply.get("bodyMd"), earlier):
                 return dict(reply)
             hidden.add(str(reply["blockId"]))
             kept = {key: value for key, value in reply.items()
                     if key in ("blockId", "headVersionId", "kind", "positionKey", "day", "createdAt", "updatedAt")}
             return {**kept, "bodyMd": "", "payload": {}, "checkHidden": True}
-        return {key: _veil_granted(view, value, hidden) for key, value in reply.items()}
+        return {key: _veil_granted(view, value, hidden, earlier) for key, value in reply.items()}
     if isinstance(reply, list):
-        return [_veil_granted(view, value, hidden) for value in reply]
+        return [_veil_granted(view, value, hidden, earlier) for value in reply]
     return reply
+
+
+def veil_compare(view: Any, reply: Any) -> Any:
+    """``reply`` with every comparison table's payload veiled for the passages the check's view holds (the table's
+    own rule, ``compare_table.veil_compare_table_for_check``, given the held passages its cells name)."""
+
+    from learnloop.pads.compare_table import veil_compare_table_for_check
+
+    if isinstance(reply, Mapping):
+        if isinstance(reply.get("columns"), list):
+            held = [place for place in _places(reply) if view.passage_hidden(*place)]
+            return veil_compare_table_for_check(reply, held) if held else dict(reply)
+        return {key: veil_compare(view, value) for key, value in reply.items()}
+    if isinstance(reply, list):
+        return [veil_compare(view, value) for value in reply]
+    return reply
+
+
+def _places(payload: Mapping[str, Any]) -> set[tuple[str, str]]:
+    """Every (reading, passage) a table's source cells quote: a cell's own reading, else its column's (a table's
+    payload is sent as stored, with snake_case keys)."""
+
+    columns = {str(col.get("col_id") or ""): str(col.get("extraction_id") or "")
+               for col in payload.get("columns") or () if isinstance(col, Mapping)}
+    found: set[tuple[str, str]] = set()
+    for row in payload.get("rows") or ():
+        cells = row.get("cells") if isinstance(row, Mapping) else None
+        for col_id, cell in (cells.items() if isinstance(cells, Mapping) else ()):
+            if isinstance(cell, Mapping) and cell.get("span_id"):
+                extraction = str(cell.get("extraction_id") or columns.get(str(col_id), "") or "")
+                if extraction:
+                    found.add((extraction, str(cell["span_id"])))
+    return found
 
 
 def _anchors_of(reply: Any, hidden: set[str]) -> Any:
@@ -345,5 +326,5 @@ def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     return reply
 
 
-__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "GRANTED", "OPEN", "closed", "owning", "covered_for", "current_view", "door",
-           "veil_granted", "veil_passages"]
+__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "closed", "covered_for", "current_view", "door",
+           "owning", "veil_compare", "veil_granted", "veil_passages", "veil_search"]

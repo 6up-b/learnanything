@@ -72,7 +72,10 @@ def covered_sections(_vault: Any, _repository: Any):
     return lambda learning_object_ids: {LO: {(BOOK, "u_cov"), (VIDEO, "v_cov")}}
 
 
-def veil_vault(tmp_path: Any, monkeypatch: Any, *, give_text: str | None = None) -> VeilVault:
+def veil_vault(tmp_path: Any, monkeypatch: Any, *, give_text: str | None = None, plain_text: str | None = None,
+               sibling: bool = False, solution_span: str | None = None) -> VeilVault:
+    """``sibling``: a second item on the same LO (``pi_svd_define_002``) and a check over the whole LO, so both are
+    its candidates. ``solution_span``: an imported exercise's recorded book solution on that passage, for the item."""
     from learnloop_sidecar import check_door
 
     monkeypatch.setattr(check_door, "covered_for", covered_sections)
@@ -81,7 +84,7 @@ def veil_vault(tmp_path: Any, monkeypatch: Any, *, give_text: str | None = None)
     seed_reading(repository, source_id="src_book", revision_id="rev_book", extraction_id=BOOK,
                  spans=["s_cov", "s_plain", "s_give"],
                  texts={"s_cov": f"{COVERED} the distribution function is defined here.",
-                        "s_plain": f"{PLAIN} {UNRELATED}",
+                        "s_plain": plain_text if plain_text is not None else f"{PLAIN} {UNRELATED}",
                         "s_give": give_text if give_text is not None else f"{GIVE} {EXPECTED}"},
                  sections=[("u_cov", ["s_cov"]), ("u_plain", ["s_plain", "s_give"])])
     seed_reading(repository, source_id="src_video", revision_id="rev_video", extraction_id=VIDEO,
@@ -98,10 +101,25 @@ def veil_vault(tmp_path: Any, monkeypatch: Any, *, give_text: str | None = None)
              {"op": "insert_block", "block_id": "b_table", "kind": "compare_table", "provenance": "learner",
               "position_key": "a1", "body_md": "", "version_id": "v_table",
               "payload": {"rows": [{"cells": [{"text": f"{CELL} quoted", "extraction_id": BOOK, "span_id": "s_cov"}]}]}})
+    if sibling:
+        from tests.helpers import add_followup_item
+
+        add_followup_item(paths.root)
+    if solution_span is not None:
+        import json
+
+        with closing(connect(paths.sqlite_path)) as connection:
+            connection.execute(
+                "INSERT INTO source_exercise_imports (id, extraction_id, span_ids_json, practice_item_id, key_status, "
+                "verification_json, status, caller, created_at, updated_at) VALUES ('sei_veil', ?, '[]', ?, "
+                "'book_solution', ?, 'written', 'reader', '2026-05-19T09:00:00Z', '2026-05-19T09:00:00Z')",
+                (BOOK, ITEM, json.dumps({"book_solution": {"span_ids": [solution_span], "quote_found": True}})))
+            connection.commit()
     yesterday = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
     commitment = C.create_commitment(
         repository, action="test_me_later", intent_text="check the CDF later",
-        targets=[{"target_kind": "legacy_practice_item", "target_ref": ITEM, "role": "required"}],
+        targets=[{"target_kind": "learning_object", "target_ref": LO, "role": "required"}] if sibling
+        else [{"target_kind": "legacy_practice_item", "target_ref": ITEM, "role": "required"}],
         depth_preset="keep_in_touch", client_idempotency_key="veil", due_hint=yesterday,
         provenance={"extraction_id": BOOK, "anchor_span_ids": ["s_give"]},
         # Made the day before it falls due, as a real check is: an opening during it is after its creation.

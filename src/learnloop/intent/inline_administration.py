@@ -138,15 +138,13 @@ def protection(vault: Any, repository: Any, opened: Opened, visible: Mapping[str
     the ids it shows), ``companion_open`` with ``companion_exchange_ids``, ``preview_window_ids`` and ``search_rows``.
     """
 
-    from learnloop.intent.check_view import GiveAway, book_solution_spans, item_source_spans
+    from learnloop.intent.check_view import GiveAway
 
     anchors = {(str(opened.provenance.get("extraction_id") or ""), str(span))
                for span in opened.provenance.get("anchor_span_ids") or ()}
-    # The same give-away set the sidecar's door applies to every read (``check_view``): the candidates' recorded
-    # provenance and book solutions, the anchors, the LO's covered and host sections, and any unplaced passage.
-    give_away = GiveAway(repository, learning_object_ids=opened.learning_object_ids,
-                         exact=anchors | item_source_spans(vault, opened.candidates)
-                         | book_solution_spans(repository, list(opened.candidates)), covered=covered,
+    # The same give-away set the desktop's door applies to the book reads (``check_view``): the anchors, the LO's
+    # covered and host sections, and any unplaced passage.
+    give_away = GiveAway(repository, learning_object_ids=opened.learning_object_ids, exact=anchors, covered=covered,
                          host_places=host_places)
     method = METHOD_WHOLE_SOURCES if give_away.fell_back else METHOD
     protected_span = give_away.veiled
@@ -433,6 +431,12 @@ def begin(vault: Any, repository: Any, *, request_id: str, commitment_id: str, s
             "surface": SURFACE, "session_id": session_id, "practice_item_id": item_id, "contract_hash": contract,
             "cold": opened.cold, "protection_method": method, "opened_at": now,
             "candidates": _frozen_candidates(vault, opened.candidates), "presentation": cold_presentation(served)})
+        # In the same transaction: which pad words were already there when the check began (a row number, not a
+        # time), so the reads hold those and show words written since.
+        from learnloop.intent.check_view import BEGUN, pad_versions_now
+
+        store.set_exposure(connection, token, [{"kind": BEGUN, "at": now,
+                                                "pad_versions_through": pad_versions_now(connection)}])
         store.insert_veil_set(connection, veil_set_id="cvs_" + new_ulid(), token=token, commitment_id=commitment_id,
                               kind="begin", method=method, veiled=veiled, opened=[], now=now)
         admin = store.by_token(connection, token)
@@ -692,23 +696,36 @@ def expose(vault: Any, repository: Any, *, token: str, ref: Mapping[str, Any], k
                                   commitment_id=admin["commitment_id"], kind="more", method=admin["protection_method"],
                                   veiled=[], opened=[*opened_refs, dict(ref)], now=now)
         after = store.by_token(connection, token)
+    if charging:
+        # The first time this opening leaves no candidate cold, the release is written at once (a later lapse of the
+        # hold it caused must not make the administration cold again).
+        if mark_released(vault, repository, after, clock=clock):
+            after = find(repository, token)
     return _exposure_result(vault, repository, after, event, clock=clock)
 
 
-def note_authored(repository: Any, *, token: str, versions: Sequence[Sequence[str]], clock: Clock | None = None) -> bool:
-    """Record on the open administration the pad versions the learner just wrote with their own words (``pad.apply``
-    text inserts and edits), so the reads show them while the check is cold. Recorded as an exposure event that
-    charges nothing. False when the administration is closed or an answer is reserved (the words then stay held)."""
+def mark_released(vault: Any, repository: Any, admin: Mapping[str, Any], *, clock: Clock | None = None) -> bool:
+    """Write the release on an open administration the first time none of its check's candidates can be served cold
+    (the scope the Check once decision uses: a reveal on the item or its learning object, a hold, standing exposure,
+    the check settled or stopped), so the same administration is never cold again (``check_view.released``). Called
+    after every opening and by the desktop's door when it finds the view no longer cold. True when written now."""
 
-    from learnloop.intent.check_view import AUTHORED
+    from learnloop.intent.check_view import RELEASED, check_state
 
+    if admin.get("state") != "open" or any(event.get("kind") == RELEASED for event in admin.get("exposure") or ()):
+        return False
+    check = check_state(vault, repository, str(admin["commitment_id"]), clock=clock)
+    if check is not None and check.pending and check.eligible:
+        return False
     with repository.atomic():
         connection = repository.connection()
-        current = store.by_token(connection, token)
+        current = store.by_token(connection, str(admin["administration_token"]))
         if current is None or current["state"] != "open" or current.get("submission_id"):
             return False
-        event = {"kind": AUTHORED, "at": _now(clock), "versions": [[str(block), str(version)] for block, version in versions]}
-        return bool(store.set_exposure(connection, token, [*current["exposure"], event],
+        if any(event.get("kind") == RELEASED for event in current["exposure"]):
+            return False
+        event = {"kind": RELEASED, "at": _now(clock)}
+        return bool(store.set_exposure(connection, str(admin["administration_token"]), [*current["exposure"], event],
                                        list(current.get("exposure_ids") or ())))
 
 
@@ -977,7 +994,7 @@ __all__ = [
     "host_places",
     "BELOW_TAG", "Covered", "InlineCheckError", "METHOD", "METHOD_WHOLE_SOURCES", "OPENED_BASIS", "Opened", "PLACED_KINDS",
     "SURFACE", "UNMEASURED_BASIS", "abandon", "attempt_submission_key", "begin", "being_answered", "cold_now",
-    "cold_presentation", "eligibility_of", "expose", "find", "finish_submit", "measured", "narrow", "note_authored",
+    "cold_presentation", "eligibility_of", "expose", "find", "finish_submit", "mark_released", "measured", "narrow",
     "outcome",
     "preflight", "prepare_submit", "protect_more", "protection", "release", "reopen", "revealed", "union", "veils", "with_measured",
 ]

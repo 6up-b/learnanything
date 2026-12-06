@@ -1,36 +1,30 @@
 """What a read may return while an inline check is open and its answer can still be cold (the check's view).
 
-One predicate for every read the sidecar serves (its door, ``learnloop_sidecar.check_door``): :func:`view` says whether
-an inline administration is open, and if so whether its answer can still settle the check cold (``COLD``) or not
+One predicate for the reads the desktop's door acts on (``learnloop_sidecar.check_door``): :func:`view` says whether
+an inline administration is open and, if so, whether its answer can still settle the check cold (``COLD``) or not
 (``PRACTICE``). While it is cold:
 
-* a book passage in the check's give-away set (:class:`GiveAway`) is not sent: the read keeps its place and sends no
-  text, unless the learner opened it (a grant, below);
-* every surface that is not a book's own text (pads, notes, threads, the companion, lessons, search, comparisons,
-  figures, ink) is closed: the door refuses it, or sends its structure with no words, except what an opening granted.
+* a book passage in the give-away set (:class:`GiveAway`, the set the inline check held before this door existed)
+  is not sent: the read keeps its place and sends no text, unless the learner opened it (a grant, below);
+* a pad block's words are not sent if they were already in a pad when the check began (the ``BEGUN`` marker), unless
+  an opening measured exactly them.
 
-**Openings.** ``inline_administration.expose`` measures what the server itself stores and sends for the opened thing
-(a passage's text, a pad block's body as ``pad.get`` sends it, an exchange's question and answer) with the existing
-overlap rule and cutoff, and records exactly that as a grant: the passage, or the block or exchange with the digest of
-the words measured. A grant shows those words and nothing newer: a block whose body changed since is not sent. (No
-read sends an exchange while the check is cold: the threads' reads are closed, and the companion's own thread is the
-client's; its grants are kept for the read that will.) An opening that cannot be measured is charged at the priming threshold, which leaves
-no candidate cold, so the view is ``PRACTICE``.
+**Openings.** ``inline_administration.expose`` measures what the server stores and sends for the opened thing (a
+passage's text, a pad block's body, an exchange's question and answer) with the existing overlap rule and cutoff, and
+records exactly that as a grant: the passage, or the block or exchange with the digest of the words measured. An
+opening that cannot be measured is charged at the priming threshold, which leaves no candidate cold.
 
-**Practice.** The view is cold while the administration is not released (:func:`released`: an opening charged on its
-item, or its item opened as practice, recorded on the administration) and some current candidate of the check can be
-served cold now (the Check once decision over the reveal ledger: ``CheckState.eligible``). Once released, nothing is
-held for the rest of that administration, even after a hold lapses. Reading is not recorded as exposure once it returns (ordinary
-reading never makes a check practice), so an answer whose check comes back cold after a hold is decided as Today
-decides it.
+**Practice and release.** The view is cold while the administration is not released and some current candidate of the
+check can be served cold now (the Check once decision over the reveal ledger: ``CheckState.eligible``). The first time
+it is found otherwise a ``RELEASED`` event is written on the administration (``inline_administration.mark_released``),
+and :func:`released` reads it first: the same administration is never cold again, even after a hold lapses.
 
 Nothing here writes. It reads the administration, the serving view, coverage (injected: ``intent`` must not import
-``source_retrieval``) and the vault's items.
+``source_retrieval``) and the pads' version rows.
 """
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -41,8 +35,12 @@ from learnloop.db.stores import check_administrations as store
 
 #: No inline administration is open (or the vault is below the inline checks' tag).
 NONE = "none"
-#: The exposure event that names the versions the learner wrote during the check (``inline_administration``).
-AUTHORED = "authored"
+#: The exposure event begin writes first: the last pad block version that existed when the check began (a monotonic
+#: row number, never a time), so the reads can tell words written since from words that were already there.
+BEGUN = "begun"
+#: The exposure event written the first time the administration is found no longer cold (``inline_administration``):
+#: from then on it is never cold again.
+RELEASED = "released"
 #: An administration is open and some candidate of its check can still be answered cold now.
 COLD = "cold"
 #: An administration is open and no candidate can be answered cold now: nothing is held.
@@ -77,31 +75,27 @@ class Grants:
     blocks: frozenset[tuple[str, str]] = frozenset()
     #: (question event id, digest of its question and answer measured)
     exchanges: frozenset[tuple[str, str]] = frozenset()
-    #: (block_id, version_id) the learner wrote through ``pad.apply`` during this administration
-    authored: frozenset[tuple[str, str]] = frozenset()
 
     @classmethod
     def of(cls, exposure: Iterable[Mapping[str, Any]]) -> Grants:
         spans: set[tuple[str, str]] = set()
         blocks: set[tuple[str, str]] = set()
         exchanges: set[tuple[str, str]] = set()
-        authored: set[tuple[str, str]] = set()
         for event in exposure:
-            if event.get("kind") == AUTHORED:
-                authored.update((str(a), str(b)) for a, b in event.get("versions") or ())
             granted = event.get("granted") or {}
             spans.update((str(a), str(b)) for a, b in granted.get("spans") or ())
             blocks.update((str(a), str(b)) for a, b in granted.get("blocks") or ())
             exchanges.update((str(a), str(b)) for a, b in granted.get("exchanges") or ())
-        return cls(frozenset(spans), frozenset(blocks), frozenset(exchanges), frozenset(authored))
+        return cls(frozenset(spans), frozenset(blocks), frozenset(exchanges))
 
 
 class GiveAway:
-    """The book passages a cold check's answer may be read from, before any model judges passages: the candidates'
-    recorded provenance, the commitment's anchors, the book's recorded solution to an imported exercise, the sections
-    judged to treat the check's learning objects and their host sections, and any passage the section map cannot place
-    (it cannot be judged). An LO with no coverage judgment has its host readings held whole; with no host either, or
-    coverage unreadable, every reading is (fail closed)."""
+    """The book passages a cold check's answer may be read from, before any model judges passages: exactly what the
+    inline check held before this door existed: the commitment's anchors, the sections judged to treat the check's
+    learning objects and their host sections, and any passage the section map cannot place (it cannot be judged). An
+    item's recorded provenance and a book's recorded solution wait for the Decider's verdicts. An LO with no coverage
+    judgment has its host readings held whole; with no host either, or coverage unreadable, every reading is (fail
+    closed)."""
 
     def __init__(self, repository: Any, *, learning_object_ids: Sequence[str], exact: Iterable[tuple[str, str]],
                  covered: Covered, host_places: HostPlaces) -> None:
@@ -140,6 +134,9 @@ class CheckView:
     opened_at: str = ""
     give_away: GiveAway | None = None
     grants: Grants = field(default_factory=Grants)
+    #: The last pad block version row that existed when the check began (``BEGUN``); None for an administration begun
+    #: before it was recorded (every pad body is then treated as already there).
+    pad_versions_through: int | None = None
 
     @property
     def cold(self) -> bool:
@@ -154,16 +151,43 @@ class CheckView:
             return False
         return self.give_away.veiled(extraction_id, span_id)
 
-    def block_shown(self, block_id: str, version_id: str, body_md: Any) -> bool:
-        """A pad block's words may be sent: nothing is held, an opening measured exactly these words, or the learner
-        wrote this version through their own edit during this check (their words now, not something read before it).
-        A move, an inherited payload, a transcription or any other write makes a version that is neither."""
+    def block_shown(self, block_id: str, body_md: Any, earlier: set[str]) -> bool:
+        """A pad block's words may be sent: nothing is held, an opening measured exactly these words, or these words
+        were not in any pad when the check began (``earlier``: the bodies, among those asked about, that were). A move,
+        a duplicate or a kept copy of words that were already there is held; new words show, whichever write made
+        them."""
 
         if not self.cold:
             return True
-        if (str(block_id), str(version_id)) in self.grants.authored:
+        body = str(body_md or "")
+        if (str(block_id), digest(body)) in self.grants.blocks:
             return True
-        return (str(block_id), digest(str(body_md or ""))) in self.grants.blocks
+        return body not in earlier
+
+
+def earlier_bodies(repository: Any, through: int | None, bodies: Iterable[str]) -> set[str]:
+    """Which of ``bodies`` some pad block version up to row ``through`` already had (all of them when ``through`` is
+    unknown: an administration begun before the marker was recorded holds every pad's words)."""
+
+    wanted = sorted({str(body or "") for body in bodies})
+    if not wanted:
+        return set()
+    if through is None:
+        return set(wanted)
+    marks = ",".join("?" for _ in wanted)
+    with repository.connection() as connection:
+        rows = connection.execute(f"SELECT DISTINCT body_md FROM pad_block_versions WHERE rowid <= ? AND "
+                                  f"COALESCE(body_md, '') IN ({marks})", (int(through), *wanted)).fetchall()
+    return {str(row[0] or "") for row in rows}
+
+
+def pad_versions_now(connection: Any) -> int:
+    """The last pad block version row now (0 with none): what begin records as ``BEGUN``."""
+
+    present = connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pad_block_versions'"
+                                 ).fetchone()
+    row = connection.execute("SELECT COALESCE(MAX(rowid), 0) FROM pad_block_versions").fetchone() if present else None
+    return int(row[0]) if row else 0
 
 
 NO_CHECK = CheckView()
@@ -201,18 +225,23 @@ def view(vault: Any, repository: Any, *, covered: Covered, host_places: HostPlac
     if check is None or not check.pending or not check.eligible:
         return CheckView(state=PRACTICE, administration_token=token, opened_at=str(admin.get("opened_at") or ""))
     give_away = give_away_for(vault, repository, admin, check, covered=covered, host_places=host_places)
+    begun = next((event for event in admin.get("exposure") or () if event.get("kind") == BEGUN), None)
     return CheckView(state=COLD, administration_token=token, opened_at=str(admin.get("opened_at") or ""),
-                     give_away=give_away, grants=Grants.of(admin.get("exposure") or ()))
+                     give_away=give_away, grants=Grants.of(admin.get("exposure") or ()),
+                     pad_versions_through=int(begun["pad_versions_through"]) if begun else None)
 
 
 def released(admin: Mapping[str, Any]) -> bool:
-    """Whether this administration's answer stopped being cold for good: its item opened as practice, or an opening
+    """Whether this administration's answer stopped being cold for good: a ``RELEASED`` event was written on it (the
+    first time no candidate could be served cold, for whatever reason), its item opened as practice, or an opening
     was charged on it (an unmeasured one, leaving the desks, or a measured one with any amount on the administered
     item, which today's rule makes practice or puts on the check's hold). Read from the administration's own exposure
     record, so a hold that later lapses does not make the same administration cold again; a new begin is a new
     administration."""
 
     if not admin.get("cold", True):
+        return True
+    if any(event.get("kind") == RELEASED for event in admin.get("exposure") or ()):
         return True
     item = str(admin.get("practice_item_id") or "")
     for event in admin.get("exposure") or ():
@@ -238,8 +267,7 @@ def give_away_for(vault: Any, repository: Any, admin: Mapping[str, Any] | None, 
     provenance = dict(getattr(check, "provenance", None) or {})
     anchors = {(str(provenance.get("extraction_id") or ""), str(span))
                for span in provenance.get("anchor_span_ids") or ()}
-    exact = anchors | item_source_spans(vault, candidates) | book_solution_spans(repository, candidates)
-    return GiveAway(repository, learning_object_ids=tuple(sorted(los)), exact=exact, covered=covered,
+    return GiveAway(repository, learning_object_ids=tuple(sorted(los)), exact=anchors, covered=covered,
                     host_places=host_places)
 
 
@@ -251,46 +279,6 @@ def _commitment_learning_objects(repository: Any, commitment_id: str) -> set[str
                 for lo in snapshot.learning_object_targets}
 
 
-def item_source_spans(vault: Any, item_ids: Iterable[str]) -> set[tuple[str, str]]:
-    """The (extraction, span) pairs each item was written from (its recorded provenance); none for hand-authored ones."""
-
-    spans: set[tuple[str, str]] = set()
-    for item_id in item_ids:
-        item = vault.practice_items.get(item_id)
-        provenance = getattr(item, "provenance", None)
-        for ref in getattr(provenance, "source_refs", None) or ():
-            extraction_id = str(getattr(ref, "extraction_id", "") or "")
-            for span_id in (getattr(ref, "span_ids", None) or ()) if extraction_id else ():
-                if span_id:
-                    spans.add((extraction_id, str(span_id)))
-    return spans
-
-
-def book_solution_spans(repository: Any, item_ids: Sequence[str]) -> set[tuple[str, str]]:
-    """The book's own solution an imported exercise's key check recorded, for each item imported from a book."""
-
-    if not item_ids:
-        return set()
-    marks = ",".join("?" for _ in item_ids)
-    with repository.connection() as connection:
-        present = connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = "
-                                     "'source_exercise_imports'").fetchone()
-        rows = connection.execute(
-            f"SELECT extraction_id, verification_json FROM source_exercise_imports WHERE practice_item_id IN ({marks})",
-            tuple(item_ids)).fetchall() if present else []
-    spans: set[tuple[str, str]] = set()
-    for extraction_id, raw in rows:
-        try:
-            verification = json.loads(raw or "{}")
-        except ValueError:
-            continue
-        solution = verification.get("book_solution") if isinstance(verification, dict) else None
-        for span_id in (solution or {}).get("span_ids") or ():
-            if extraction_id and span_id:
-                spans.add((str(extraction_id), str(span_id)))
-    return spans
-
-
-__all__ = ["AUTHORED", "COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "NONE", "NO_CHECK", "PRACTICE", "book_solution_spans",
-           "check_state", "digest", "exchange_text", "give_away_for", "item_source_spans", "open_administration",
-           "released", "view"]
+__all__ = ["BEGUN", "COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "NONE", "NO_CHECK", "PRACTICE",
+           "RELEASED", "check_state", "digest", "earlier_bodies", "exchange_text", "give_away_for", "open_administration",
+           "pad_versions_now", "released", "view"]

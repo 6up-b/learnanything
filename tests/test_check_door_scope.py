@@ -40,7 +40,7 @@ def _phone(paths) -> SidecarContext:
 def test_another_origin_reads_as_before_while_a_desktop_check_is_cold_even_with_the_desktop_gone(tmp_path, monkeypatch):
     vault = veil_vault(tmp_path, monkeypatch)
     vault.begin()
-    assert _closed(vault.ctx, "pad.list")
+    assert _closed(vault.ctx, "pad.export_markdown", {"padId": PAD})
     # The desktop process is gone; its open administration stays. The phone's reads are untouched.
     del vault.ctx
     phone = _phone(vault.paths)
@@ -48,7 +48,7 @@ def test_another_origin_reads_as_before_while_a_desktop_check_is_cold_even_with_
                                                                "toSpanId": "s_give"}))
     assert BLOCK in texts_of(call(phone, "pad.get", {"padId": PAD}))
     assert EXCHANGE in texts_of(call(phone, "reader.ask_history", {"extractionId": BOOK}))
-    assert not _closed(phone, "pad.list") and not _closed(phone, "companion.history")
+    assert not _closed(phone, "pad.export_markdown", {"padId": PAD})
     assert D.current_view(phone) is CV.NO_CHECK
 
 
@@ -85,7 +85,7 @@ def test_an_abandoned_check_is_reachable_after_a_restart_and_resolves(tmp_path, 
                                      "ref": {"kind": "span", "extraction_id": BOOK, "span_id": "s_plain"}})
     call(restarted, "check.abandon_inline", {"administrationToken": token})
     assert call(restarted, "check.open_inline", {})["administration"] is None
-    assert not _closed(restarted, "pad.list")
+    assert not _closed(restarted, "pad.export_markdown", {"padId": PAD})
 
 
 def test_a_released_administration_stays_released_after_its_hold_lapses(tmp_path, monkeypatch):
@@ -102,4 +102,30 @@ def test_a_released_administration_stays_released_after_its_hold_lapses(tmp_path
     assert CV.check_state(loaded, vault.repository, vault.commitment, clock=later).eligible
     view = CV.view(loaded, vault.repository, covered=lambda los: {}, host_places=lambda repository, los: (set(), set()),
                    clock=later, admin=admin)
-    assert view.state == CV.PRACTICE and not _closed(vault.ctx, "pad.list")
+    assert view.state == CV.PRACTICE and not _closed(vault.ctx, "pad.export_markdown", {"padId": PAD})
+
+
+def test_a_release_caused_by_a_sibling_under_the_same_learning_object_survives_the_holds_lapse(tmp_path, monkeypatch):
+    """The administered item scores nothing, a sibling candidate under the same learning object is charged: the
+    reveal holds the learning object, so no candidate can be answered cold and the administration is released. The
+    release is written then, so when the hold lapses the same administration does not lock again."""
+
+    from learnloop.intent import inline_administration as IA
+    from tests.approach_map_fakes import EXPECTED as KEY
+
+    sibling_words = "A matrix factorization into U, Sigma, and V transpose."
+    assert IA.revealed(f"{GIVE} {sibling_words}", KEY) == 0.0
+    vault = veil_vault(tmp_path, monkeypatch, give_text=f"{GIVE} {sibling_words}", sibling=True)
+    token = vault.begin()
+    status = vault.open_ref(token, {"kind": "span", "extraction_id": BOOK, "span_id": "s_give"})
+    administered = CV.open_administration(vault.repository)["practice_item_id"]
+    charged = {row[0]: row[3] for row in vault.reveals()}
+    assert "pi_svd_define_002" in charged and administered not in charged and status["coldNow"] is False
+    admin = CV.open_administration(vault.repository)
+    loaded = load_vault(vault.paths.root)
+    later = FrozenClock(datetime.now(UTC) + timedelta(days=5))
+    assert CV.check_state(loaded, vault.repository, vault.commitment, clock=later).eligible
+    view = CV.view(loaded, vault.repository, covered=lambda los: {}, host_places=lambda repository, los: (set(), set()),
+                   clock=later, admin=admin)
+    assert view.state == CV.PRACTICE
+    assert any(event.get("kind") == "released" for event in admin["exposure"])
