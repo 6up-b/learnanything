@@ -106,6 +106,20 @@ function groupTranscriptCues(cues: TranscriptCue[]): TranscriptSection[] {
   return sections;
 }
 
+/** `cues` in the groups decided earlier (by span id), with their current words. */
+function regroup(cues: TranscriptCue[], groups: string[][]): TranscriptSection[] {
+  const byId = new Map(cues.map((cue) => [cue.block.spanId ?? "", cue]));
+  return groups.map((ids) => {
+    const members = ids.map((id) => byId.get(id)).filter((cue): cue is TranscriptCue => Boolean(cue));
+    return {
+      cues: members,
+      start: members[0].start,
+      end: Math.max(...members.map((cue) => cue.end)),
+      characters: members.reduce((sum, cue, index) => sum + cue.block.markdown.trim().length + (index ? 1 : 0), 0),
+    };
+  });
+}
+
 /** The desks' goal lens over a transcript (RD6): a group's classes and gutter mark by its cues, a head at the top of
  *  the transcript, and the path's ranges as segments on a track under the player. Absent, the panel is as before. */
 export interface WatchLens {
@@ -243,7 +257,19 @@ export const YouTubeWatchPanel = forwardRef<WatchPanelHandle, {
   }, [blocks]);
   cuesRef.current = transcriptCues;
 
-  const transcriptSections = useMemo(() => groupTranscriptCues(transcriptCues), [transcriptCues]);
+  // The grouping is decided once per transcript (its cues by id and time), from the words first seen, and kept while
+  // only the words change: an inline check's opening or close sends a held cue's words or takes them away, which would
+  // otherwise merge or split groups and move an inline editor under another parent, losing what was typed in it.
+  const grouping = useRef<{ key: string; groups: string[][] } | null>(null);
+  const transcriptSections = useMemo(() => {
+    const ids = transcriptCues.map((cue) => cue.block.spanId ?? "");
+    if (ids.some((id) => !id) || new Set(ids).size !== ids.length) return groupTranscriptCues(transcriptCues);
+    const key = transcriptCues.map((cue) => `${cue.block.spanId}@${cue.start}-${cue.end}`).join("|");
+    if (grouping.current?.key !== key) {
+      grouping.current = { key, groups: groupTranscriptCues(transcriptCues).map((section) => section.cues.map((cue) => cue.block.spanId ?? "")) };
+    }
+    return regroup(transcriptCues, grouping.current.groups);
+  }, [transcriptCues]);
   // The goal lens's times: a passage group's start and end, and the video's length as its cues reach.
   const duration = transcriptCues.length ? transcriptCues[transcriptCues.length - 1].end : 0;
   const timeOf = useCallback((spanIds: string[]) => {
