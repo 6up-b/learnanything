@@ -718,8 +718,7 @@ export function LessonView({
   ) : null;
 
   if (!windowed) {
-    // The lesson screen in the app's own look: one primary action at a time (Say it while a prediction is open, Submit
-    // answer while a check or a quick question is, Try again after an outage, Back to <place> once finished, else Send).
+    // The lesson screen in the app's own look: one primary action at a time (below), Back to <place> once finished.
     const plan = view?.plan ?? [];
     const step = stepOfPlan(plan);
     const current = step ? plan[step.at - 1] : null;
@@ -727,6 +726,10 @@ export function LessonView({
     const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen));
     const predicting = Boolean(view && !closed && view.openPrediction);
     const retrying = Boolean(unavailable && retry);
+    // One primary, by what the learner is in the middle of: Continue after a Cancel, Try again after an outage, then
+    // Submit answer, then Say it, else Send.
+    const answerIsPrimary = !stoppedAction && !retrying && answering;
+    const sayIsPrimary = !stoppedAction && !retrying && !answering && predicting;
     const sendIsPrimary = !answering && !predicting && !retrying && !stoppedAction;
     return (
       <LessonRoot windowed={false}>
@@ -784,7 +787,7 @@ export function LessonView({
                   {unavailable}
                   {retry ? (
                     <div style={{ marginTop: 10 }}>
-                      <button type="button" className="plain-action primary" data-testid="lesson-retry" disabled={busy}
+                      <button type="button" className={stoppedAction ? "plain-action" : "plain-action primary"} data-testid="lesson-retry" disabled={busy}
                               onClick={() => void run(retry)}>
                         Try again
                       </button>
@@ -819,7 +822,7 @@ export function LessonView({
                     </div>
                   ) : null}
                   <div className="ls-row">
-                    <button type="button" className="plain-action primary" disabled={busy || !answer.trim()}
+                    <button type="button" className={answerIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || !answer.trim()}
                             onClick={() => void submitCheck()}>
                       Submit answer
                     </button>
@@ -830,7 +833,7 @@ export function LessonView({
                 <section data-testid="lesson-prediction-answer" className="ls-row" style={{ marginTop: 0 }}>
                   <input aria-label="Your prediction" value={predictionAnswer} onChange={(e) => setPredictionAnswer(e.target.value)}
                          style={{ flex: 1, width: "auto" }} />
-                  <button type="button" className="plain-action primary" disabled={busy || !predictionAnswer.trim()}
+                  <button type="button" className={sayIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || !predictionAnswer.trim()}
                           onClick={() => void submitPrediction()}>
                     Say it
                   </button>
