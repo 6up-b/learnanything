@@ -17,10 +17,10 @@ read sends an exchange while the check is cold: the threads' reads are closed, a
 client's; its grants are kept for the read that will.) An opening that cannot be measured is charged at the priming threshold, which leaves
 no candidate cold, so the view is ``PRACTICE``.
 
-**Practice.** The view is cold while some current candidate of the check can be served cold now (the Check once
-decision over the reveal ledger: ``CheckState.eligible``). Once none can (an opening reached the cutoff, or showed
-part of an answer and put the check on its hold, or the item opened as practice), nothing is held: every read returns
-everything for the rest of that administration. Reading is not recorded as exposure once it returns (ordinary
+**Practice.** The view is cold while the administration is not released (:func:`released`: an opening charged on its
+item, or its item opened as practice, recorded on the administration) and some current candidate of the check can be
+served cold now (the Check once decision over the reveal ledger: ``CheckState.eligible``). Once released, nothing is
+held for the rest of that administration, even after a hold lapses. Reading is not recorded as exposure once it returns (ordinary
 reading never makes a check practice), so an answer whose check comes back cold after a hold is decided as Today
 decides it.
 
@@ -41,6 +41,8 @@ from learnloop.db.stores import check_administrations as store
 
 #: No inline administration is open (or the vault is below the inline checks' tag).
 NONE = "none"
+#: The exposure event that names the versions the learner wrote during the check (``inline_administration``).
+AUTHORED = "authored"
 #: An administration is open and some candidate of its check can still be answered cold now.
 COLD = "cold"
 #: An administration is open and no candidate can be answered cold now: nothing is held.
@@ -75,18 +77,23 @@ class Grants:
     blocks: frozenset[tuple[str, str]] = frozenset()
     #: (question event id, digest of its question and answer measured)
     exchanges: frozenset[tuple[str, str]] = frozenset()
+    #: (block_id, version_id) the learner wrote through ``pad.apply`` during this administration
+    authored: frozenset[tuple[str, str]] = frozenset()
 
     @classmethod
     def of(cls, exposure: Iterable[Mapping[str, Any]]) -> Grants:
         spans: set[tuple[str, str]] = set()
         blocks: set[tuple[str, str]] = set()
         exchanges: set[tuple[str, str]] = set()
+        authored: set[tuple[str, str]] = set()
         for event in exposure:
+            if event.get("kind") == AUTHORED:
+                authored.update((str(a), str(b)) for a, b in event.get("versions") or ())
             granted = event.get("granted") or {}
             spans.update((str(a), str(b)) for a, b in granted.get("spans") or ())
             blocks.update((str(a), str(b)) for a, b in granted.get("blocks") or ())
             exchanges.update((str(a), str(b)) for a, b in granted.get("exchanges") or ())
-        return cls(frozenset(spans), frozenset(blocks), frozenset(exchanges))
+        return cls(frozenset(spans), frozenset(blocks), frozenset(exchanges), frozenset(authored))
 
 
 class GiveAway:
@@ -147,16 +154,16 @@ class CheckView:
             return False
         return self.give_away.veiled(extraction_id, span_id)
 
-    def block_shown(self, block_id: str, body_md: Any, written_at: Any = None) -> bool:
+    def block_shown(self, block_id: str, version_id: str, body_md: Any) -> bool:
         """A pad block's words may be sent: nothing is held, an opening measured exactly these words, or the learner
-        wrote them during this check (their own words now, not something read before it)."""
+        wrote this version through their own edit during this check (their words now, not something read before it).
+        A move, an inherited payload, a transcription or any other write makes a version that is neither."""
 
         if not self.cold:
             return True
-        if (str(block_id), digest(str(body_md or ""))) in self.grants.blocks:
+        if (str(block_id), str(version_id)) in self.grants.authored:
             return True
-        # Compared to the second, and strictly later: a block written in the second the check opened may predate it.
-        return bool(written_at) and bool(self.opened_at) and str(written_at)[:19] > self.opened_at[:19]
+        return (str(block_id), digest(str(body_md or ""))) in self.grants.blocks
 
 
 NO_CHECK = CheckView()
@@ -188,12 +195,34 @@ def view(vault: Any, repository: Any, *, covered: Covered, host_places: HostPlac
     if admin is None or admin.get("state") != "open":
         return NO_CHECK
     token = str(admin["administration_token"])
+    if released(admin):
+        return CheckView(state=PRACTICE, administration_token=token, opened_at=str(admin.get("opened_at") or ""))
     check = check_state(vault, repository, str(admin["commitment_id"]), clock=clock)
     if check is None or not check.pending or not check.eligible:
         return CheckView(state=PRACTICE, administration_token=token, opened_at=str(admin.get("opened_at") or ""))
     give_away = give_away_for(vault, repository, admin, check, covered=covered, host_places=host_places)
     return CheckView(state=COLD, administration_token=token, opened_at=str(admin.get("opened_at") or ""),
                      give_away=give_away, grants=Grants.of(admin.get("exposure") or ()))
+
+
+def released(admin: Mapping[str, Any]) -> bool:
+    """Whether this administration's answer stopped being cold for good: its item opened as practice, or an opening
+    was charged on it (an unmeasured one, leaving the desks, or a measured one with any amount on the administered
+    item, which today's rule makes practice or puts on the check's hold). Read from the administration's own exposure
+    record, so a hold that later lapses does not make the same administration cold again; a new begin is a new
+    administration."""
+
+    if not admin.get("cold", True):
+        return True
+    item = str(admin.get("practice_item_id") or "")
+    for event in admin.get("exposure") or ():
+        kind = event.get("kind")
+        if kind == "left":
+            return True
+        if kind == "opened_veil" and (not event.get("measured", True) or event.get("unmeasured_notes")
+                                      or float((event.get("amounts") or {}).get(item) or 0.0) > 0.0):
+            return True
+    return False
 
 
 def give_away_for(vault: Any, repository: Any, admin: Mapping[str, Any] | None, check: Any, *,
@@ -262,6 +291,6 @@ def book_solution_spans(repository: Any, item_ids: Sequence[str]) -> set[tuple[s
     return spans
 
 
-__all__ = ["COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "NONE", "NO_CHECK", "PRACTICE", "book_solution_spans",
+__all__ = ["AUTHORED", "COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "NONE", "NO_CHECK", "PRACTICE", "book_solution_spans",
            "check_state", "digest", "exchange_text", "give_away_for", "item_source_spans", "open_administration",
-           "view"]
+           "released", "view"]

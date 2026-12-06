@@ -73,15 +73,20 @@ def test_while_cold_every_other_surface_is_closed_or_sends_no_words(tmp_path, mo
     for method, params in (("reader.ask_history", {"extractionId": BOOK}), ("companion.history", {}),("pad.export_markdown", {"padId": PAD}),
                            ("reader.source_annotations", {"sourceId": "src_book"}),
                            ("passage.union_range", {"extractionId": BOOK, "fromSpanId": "s_cov", "toSpanId": "s_give"}),
-                           ("get_daily_plan", {})):
+                           ("pad.list", {})):
         refused = _refused(vault, method, params)
         assert (refused.code, refused.details["closed"], refused.details["administration_token"]) == (
             "check_open", True, token), method
     # Search answers: a passage row as the book veil decides it, every other row where it opens and no words (so
     # opening a row is measured, as before).
     # (The reply echoes the query; only its rows are read here.)
-    found = texts_of([vault.call("search.everything", {"query": word})["groups"] for word in (COVERED, BLOCK, GIVE, PLAIN)])
+    replies = [vault.call("search.everything", {"query": word})["groups"] for word in (COVERED, BLOCK, GIVE, PLAIN)]
+    found = texts_of(replies)
     assert not [planted for planted in HIDDEN if planted in found] and PLAIN in found
+    # A held row keeps every field it had (the renderers read them), its words empty.
+    pad_rows = [row for groups in replies for group in groups if group.get("group") == "pads" for row in group["rows"]]
+    assert pad_rows and all(row["checkHidden"] and row["snippet"] == "" and "padTitle" in row and row["blockId"]
+                            for row in pad_rows)
 
 
 def test_a_measured_opening_that_shows_nothing_of_the_answer_costs_nothing_and_shows_only_what_was_measured(
@@ -142,18 +147,40 @@ def test_an_unmeasured_opening_makes_the_answer_practice_and_everything_returns(
     assert COVERED in texts_of(_render(vault, BOOK)) and BLOCK in texts_of(vault.call("pad.get", {"padId": PAD}))
 
 
-def test_words_the_learner_writes_during_the_check_are_theirs_and_show(tmp_path, monkeypatch):
-    import time
+def _apply(vault, seq, *ops):
+    return vault.call("pad.apply", {"clientId": "client_typed", "seq": seq, "padId": PAD, "ops": list(ops)})
+
+
+def test_words_shown_while_cold_are_only_the_learners_own_edits_made_during_the_check(tmp_path, monkeypatch):
+    """By authorship, not time: a block the learner inserts or edits through pad.apply during the check shows at once;
+    a moved block, a version written another way (a late transcription, any write of LearnLoop's own) and a granted
+    block edited since are held."""
 
     vault = veil_vault(tmp_path, monkeypatch)
-    vault.begin()
-    # Stamps are compared to the second: a block written in the second the check opened may predate it.
-    time.sleep(1.05)
-    vault.call("pad.apply", {"clientId": "client_typed", "seq": 1, "padId": PAD, "ops": [
-        {"op": "insert_block", "blockId": "b_new", "kind": "text", "provenance": "learner", "positionKey": "a2",
-         "bodyMd": "typed during the check", "payload": {}, "versionId": "v_new"}]})
+    token = vault.begin()
+    _apply(vault, 1, {"op": "insert_block", "blockId": "b_new", "kind": "text", "provenance": "learner",
+                      "positionKey": "a2", "bodyMd": "typed during the check", "payload": {}, "versionId": "v_new"})
+    vault.open_ref(token, {"kind": "window", "window_id": "w_pad", "window_kind": "pad", "pad_block_ids": ["b_text"]})
     pad = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}
-    assert pad["b_new"]["bodyMd"] == "typed during the check" and pad["b_text"]["checkHidden"]
+    assert pad["b_new"]["bodyMd"] == "typed during the check" and BLOCK in pad["b_text"]["bodyMd"]
+    # The granted block moved: a new version with the same body (its words stay what was measured, so they show).
+    head = pad["b_text"]["headVersionId"]
+    _apply(vault, 2, {"op": "move_block", "blockId": "b_text", "expectedHead": head, "positionKey": "a9",
+                      "versionId": "v_moved"})
+    assert BLOCK in texts_of(vault.call("pad.get", {"padId": PAD}))
+    # A version written outside the learner's own edit (a transcription landing, a write of LearnLoop's own): held,
+    # whatever its time.
+    moved = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}["b_text"]["headVersionId"]
+    vault.pads.pad(PAD, {"op": "edit_block", "block_id": "b_text", "expected_head": moved, "body_md": f"{BLOCK} rewritten",
+                         "version_id": "v_late"})
+    pad = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}
+    assert pad["b_text"]["checkHidden"] and BLOCK not in texts_of(pad)
+    # And a block the learner moved that was never opened: its new version is not theirs to show.
+    vault.pads.pad(PAD, {"op": "insert_block", "block_id": "b_old", "kind": "text", "provenance": "learner",
+                         "position_key": "a3", "body_md": "PLANTOLD", "payload": {}, "version_id": "v_old"})
+    _apply(vault, 3, {"op": "move_block", "blockId": "b_old", "expectedHead": "v_old", "positionKey": "a8",
+                      "versionId": "v_old_moved"})
+    assert "PLANTOLD" not in texts_of(vault.call("pad.get", {"padId": PAD}))
     assert vault.reveals() == []
 
 
@@ -232,3 +259,23 @@ def test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebui
     live = projection()
     rebuild_derived_state(load_vault(vault.paths.root), vault.repository)
     assert projection() == live
+
+
+def test_a_measured_opening_of_a_search_row_restores_exactly_its_words(tmp_path, monkeypatch):
+    vault = veil_vault(tmp_path, monkeypatch)
+    token = vault.begin()
+
+    def pad_rows():
+        groups = vault.call("search.everything", {"query": BLOCK})["groups"]
+        return [row for group in groups if group.get("group") == "pads" for row in group["rows"]]
+
+    assert pad_rows()[0]["checkHidden"] and BLOCK not in texts_of(pad_rows())
+    status = vault.open_ref(token, {"kind": "search_row", "row_kind": "pad", "ref_id": "b_text"})
+    assert status["measured"] is True and status["coldNow"] is True and vault.reveals() == []
+    [row] = pad_rows()
+    assert "checkHidden" not in row and BLOCK in row["snippet"]
+    # Its words change in a way the learner did not type during the check: held again.
+    head = vault.call("pad.get", {"padId": PAD})["blocks"][0]["headVersionId"]
+    vault.pads.pad(PAD, {"op": "edit_block", "block_id": "b_text", "expected_head": head,
+                         "body_md": f"{BLOCK} changed", "version_id": "v_changed"})
+    assert pad_rows()[0]["checkHidden"]

@@ -1,20 +1,18 @@
-"""Census of the sidecar's door while an inline check can still be answered cold (``learnloop_sidecar.check_door``).
+"""Census of the desktop's door while an inline check can still be answered cold (``learnloop_sidecar.check_door``).
 
-* Every registered method is in exactly one class: open (with its reason), book (passages veiled), granted (structure
-  and what an opening measured) or closed. A method added later is closed until someone classifies it.
-* While a check is cold every closed method is refused before its handler runs, on every host (the registry is the
-  only dispatch), and the door runs inside the held-item door.
-* An open method's handler reads no passage, pad, note, thread, transcript, search or comparison text: a later edit
-  that makes one read it fails here until the method is moved to a class that veils or closes it.
+* Every registered method is in exactly one explicit class: open, book (passages veiled), granted (a pad's
+  structure and what an opening measured) or closed (a read of desk content). The expected set is the registry
+  itself, never the classes' own default: a method added later fails here until someone classifies it (at runtime it
+  answers as always).
+* While a check is cold on the owning device, a closed method's handler never runs (a spy), and the door runs inside
+  the held-item door.
+* The methods that must stay usable while a check is cold (Today, practice on other items, drafts and submits,
+  sessions, cancellation, polling) are open.
 * The reply sweep: with a check cold, no read the desks make returns a planted string from a give-away passage, a
   covered caption, a pad block, a compare cell or a Reader exchange.
 """
 from __future__ import annotations
 
-import ast
-import inspect
-from functools import cache
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -26,79 +24,70 @@ from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.check_door_helpers import BOOK, HIDDEN, PAD, PLAIN, VIDEO, texts_of, veil_vault
 
-#: What an open method's handler must not read: the stores and readers of passage, pad, note, thread, transcript,
-#: search and comparison text.
-TEXT_READERS = ("document_blocks", "load_document_ir", "render_payload", "pad_view", "companion_history",
-                "ask_history", "union_range", "passage_content", "question_events", "annotations_for_source",
-                "learner_notes", "body_md", "compare_table", "search_everything")
 COLD = CV.CheckView(state=CV.COLD, administration_token="cad_census")
+#: What must stay usable while a check is cold, on every device (the owner's rule: no extra strictness).
+MUST_STAY_OPEN = (
+    "get_daily_plan", "next_plan_item", "get_today_queue", "get_practice_item", "open_queue_item", "submit_attempt",
+    "save_practice_draft", "recover_practice_submission", "submit_dont_know", "skip_practice_item",
+    "practice.defer_not_now", "start_session", "adopt_session", "get_session", "update_session_checkpoint",
+    "end_session", "load_vault", "get_settings", "cancel_ingest", "cancel_ingest_batch", "get_ingest_job",
+    "companion.ask_cancel", "ink.transcribe_cancel", "reader.figure_job_cancel", "practice.cancel_hint",
+    "workbench.cancel_help", "chapters.cancel", "reader.library_job_cancel", "passage.promoted_cancel",
+    "check.begin_inline", "check.expose", "check.submit_inline", "check.abandon_inline", "check.open_inline",
+    "checks.due_for", "desk.state", "desk.apply", "pad.apply", "ink.save",
+)
 
 
-def classes() -> dict[str, str]:
-    """Every registered method's class while a check is cold."""
-
-    return {name: ("open" if name in D.OPEN else "book" if name in D.BOOK else "granted" if name in D.GRANTED
-                   else "closed") for name in METHOD_REGISTRY}
-
-
-@cache
-def _functions(path: str) -> dict[str, ast.AST]:
-    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
-    return {node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+def test_every_registered_method_is_in_exactly_one_explicit_class():
+    classes = [set(D.OPEN), set(D.BOOK), set(D.GRANTED), set(D.CLOSED)]
+    for index, one in enumerate(classes):
+        for other in classes[index + 1:]:
+            assert one.isdisjoint(other), sorted(one & other)
+    listed = set().union(*classes)
+    assert sorted(set(METHOD_REGISTRY) - listed) == [], "classify each new method in check_door or check_door_open"
+    assert sorted(listed - set(METHOD_REGISTRY)) == [], "a classified method is not registered"
+    assert all(reason.strip() for reason in [*D.BOOK.values(), *D.GRANTED.values(), *D.CLOSED.values()])
 
 
-def _names_read(handler) -> set[str]:
-    """Every name and attribute the handler's own body mentions (its definition, read from its module's file)."""
-
-    function = inspect.unwrap(handler)
-    node = _functions(inspect.getsourcefile(function))[function.__name__]
-    names: set[str] = set()
-    for each in ast.walk(node):
-        if isinstance(each, ast.Name):
-            names.add(each.id)
-        elif isinstance(each, ast.Attribute):
-            names.add(each.attr)
-        elif isinstance(each, ast.alias):
-            names.add(each.name.rsplit(".", 1)[-1])
-        elif isinstance(each, ast.Constant) and isinstance(each.value, str):
-            names.update(each.value.replace(",", " ").split())
-    return names
+def test_what_must_stay_usable_while_a_check_is_cold_is_open():
+    assert [name for name in MUST_STAY_OPEN if name not in D.OPEN] == []
 
 
-def test_every_method_is_in_exactly_one_class_and_every_listed_name_is_registered():
-    listed = [*D.OPEN, *D.BOOK, *D.GRANTED]
-    assert len(listed) == len(set(listed)), "a method is in two classes"
-    assert sorted(set(listed) - set(METHOD_REGISTRY)) == [], "a listed method is not registered"
-    assert all(reason.strip() for reason in [*D.OPEN.values(), *D.BOOK.values(), *D.GRANTED.values()])
-    every = classes()
-    assert set(every) == set(METHOD_REGISTRY)
-    # The closed class is what is left: a method nobody classified is refused while a check is cold.
-    assert {name for name, kind in every.items() if kind == "closed"} == set(METHOD_REGISTRY) - set(listed)
-
-
-def test_every_method_but_the_open_ones_is_behind_the_door():
+def test_each_content_read_is_behind_the_door_and_an_unclassified_method_answers_as_always():
     for name, spec in METHOD_REGISTRY.items():
         door = getattr(spec.handler, "check_door", None)
-        if name in D.OPEN:
-            assert door is None, name
-        else:
-            assert door == classes()[name], name
+        expected = ("book" if name in D.BOOK else "granted" if name in D.GRANTED else "closed" if name in D.CLOSED
+                    else "authoring" if name == "pad.apply" else None)
+        assert door == expected, name
+
+    def handler(ctx, params):
+        return {"ok": True}
+
+    assert D.door("not.classified.anywhere", handler) is handler
 
 
-def test_while_a_check_is_cold_every_closed_method_is_refused_before_its_handler_runs(monkeypatch):
+def test_while_a_check_is_cold_a_closed_methods_handler_never_runs(monkeypatch):
     monkeypatch.setattr(D, "current_view", lambda ctx: COLD)
-    ctx = SimpleNamespace(repository=None, vault=None)
-    closed = [name for name, kind in classes().items() if kind == "closed"]
-    assert len(closed) > 400
-    for name in closed:
+    ran: list[str] = []
+    for name in D.CLOSED:
+        def spy(ctx, params, name=name):
+            ran.append(name)
+            return {}
+
         with pytest.raises(SidecarError) as refused:
-            # Parameters nobody could validate: the door refuses before the handler reads them.
-            METHOD_REGISTRY[name].handler(ctx, SimpleNamespace())
+            D.door(name, spy)(SimpleNamespace(request_origin=None), SimpleNamespace())
         assert (refused.value.code, refused.value.details) == (
             D.CHECK_OPEN, {"administration_token": "cad_census", "closed": True}), name
+    assert ran == []
+    # Off the owning device the real view is no check at all: the same spy runs.
+    monkeypatch.undo()
+    spy_ran: list[str] = []
+    D.door("companion.history", lambda ctx, params: spy_ran.append("ran") or {})(
+        SimpleNamespace(request_origin=SimpleNamespace(device_id="dev_phone"), vault=object(), repository=object()), None)
+    assert spy_ran == ["ran"]
 
 
-def test_with_no_check_open_or_once_the_answer_is_practice_the_door_does_nothing(monkeypatch):
+def test_with_no_check_open_or_once_released_the_door_does_nothing(monkeypatch):
     calls = []
 
     def handler(ctx, params):
@@ -107,19 +96,19 @@ def test_with_no_check_open_or_once_the_answer_is_practice_the_door_does_nothing
 
     for view in (CV.NO_CHECK, CV.CheckView(state=CV.PRACTICE, administration_token="cad_census")):
         monkeypatch.setattr(D, "current_view", lambda ctx, view=view: view)
-        assert D.door("search.everything", handler)(None, "p")["markdown"] == "words"
+        assert D.door("companion.history", handler)(None, "p")["markdown"] == "words"
         assert D.door("reader.render_view", handler)(None, "p")["markdown"] == "words"
     assert calls == ["p"] * 4
 
 
-def test_an_open_methods_handler_reads_no_text_a_check_holds():
-    found = {}
-    for name in D.OPEN:
-        mentioned = _names_read(METHOD_REGISTRY[name].handler)
-        readers = [reader for reader in TEXT_READERS if reader in mentioned]
-        if readers:
-            found[name] = readers
-    assert found == {}, f"open methods reading text a check holds (veil or close them): {found}"
+def _answer(vault, method, params):
+    """A content read's reply, or the error it raised for its own reasons (never the door's refusal)."""
+
+    try:
+        return vault.call(method, params)
+    except SidecarError as error:
+        assert error.code != D.CHECK_OPEN, method
+        return {"error": error.code}
 
 
 def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_path, monkeypatch):
@@ -127,6 +116,10 @@ def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_pat
     token = vault.begin()
     replies = {
         "reader.render_view book": vault.call("reader.render_view", {"extractionId": BOOK}),
+        "reader.follow_along": _answer(vault, "reader.follow_along", {"extractionId": VIDEO, "t": 1.0,
+                                                                     "bookExtractionId": BOOK}),
+        "reader.pdf_view": _answer(vault, "reader.pdf_view", {"extractionId": BOOK}),
+        "search.everything": [vault.call("search.everything", {"query": word})["groups"] for word in HIDDEN],
         "reader.render_view video": vault.call("reader.render_view", {"extractionId": VIDEO}),
         "passage.content": vault.call("passage.content", {"extractionId": BOOK, "fromSpanId": "s_cov",
                                                           "toSpanId": "s_give"}),

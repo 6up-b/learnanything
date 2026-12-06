@@ -695,6 +695,23 @@ def expose(vault: Any, repository: Any, *, token: str, ref: Mapping[str, Any], k
     return _exposure_result(vault, repository, after, event, clock=clock)
 
 
+def note_authored(repository: Any, *, token: str, versions: Sequence[Sequence[str]], clock: Clock | None = None) -> bool:
+    """Record on the open administration the pad versions the learner just wrote with their own words (``pad.apply``
+    text inserts and edits), so the reads show them while the check is cold. Recorded as an exposure event that
+    charges nothing. False when the administration is closed or an answer is reserved (the words then stay held)."""
+
+    from learnloop.intent.check_view import AUTHORED
+
+    with repository.atomic():
+        connection = repository.connection()
+        current = store.by_token(connection, token)
+        if current is None or current["state"] != "open" or current.get("submission_id"):
+            return False
+        event = {"kind": AUTHORED, "at": _now(clock), "versions": [[str(block), str(version)] for block, version in versions]}
+        return bool(store.set_exposure(connection, token, [*current["exposure"], event],
+                                       list(current.get("exposure_ids") or ())))
+
+
 def _replayed_exposure(vault: Any, repository: Any, admin: Mapping[str, Any], exposure_id: str, kind: str,
                        ref: Mapping[str, Any], *, clock: Clock | None) -> dict[str, Any]:
     """A retried opening returns the first result; the same id for another opening is refused (it would be recorded
@@ -960,6 +977,7 @@ __all__ = [
     "host_places",
     "BELOW_TAG", "Covered", "InlineCheckError", "METHOD", "METHOD_WHOLE_SOURCES", "OPENED_BASIS", "Opened", "PLACED_KINDS",
     "SURFACE", "UNMEASURED_BASIS", "abandon", "attempt_submission_key", "begin", "being_answered", "cold_now",
-    "cold_presentation", "eligibility_of", "expose", "find", "finish_submit", "measured", "narrow", "outcome",
+    "cold_presentation", "eligibility_of", "expose", "find", "finish_submit", "measured", "narrow", "note_authored",
+    "outcome",
     "preflight", "prepare_submit", "protect_more", "protection", "release", "reopen", "revealed", "union", "veils", "with_measured",
 ]
