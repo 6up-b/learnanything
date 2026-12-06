@@ -335,3 +335,111 @@ check screen; there is no stage 4.
   away was not traced.
 - The cost of stage 4's judgments: it depends on candidates per check and covered sections per LO in a real vault,
   which were not opened.
+
+## 8. Revised for the owner's answers (2026-12-05)
+
+**The answers.** Q1: the hybrid. Q2: **no**: "keep the overlap rule on the check path until the decider replaces it. i
+just feel like if we are too strict with this we will end up having very little cold check data". Q3: yes. Q4 to Q8:
+the defaults ((b), closed, no, yes, refused). The owner's lean, applied wherever there is a choice: protection is not
+made stricter than today in a way that turns cold checks into practice. §3's backstop paragraph and §6's stage 1
+(all-or-nothing openings, deleting the measuring) are therefore **not built**; the rest of §5 stands.
+
+**What an opening costs (unchanged).** A *measured* opening (a book passage, a text pad block, named companion
+exchanges, a search row naming one of them) is charged what `revealed()` measures against each candidate's key
+(`tutor_qa.span_answer_overlap` plus RD7-64's whole-word rule, `AUTO_PRIME_REVEAL_THRESHOLD`, no new number). Under
+today's Check once decision that has three outcomes, which the original §5 did not separate:
+
+- **zero**: no reveal row; the answer is still cold;
+- **positive, under the cutoff**: a reveal row after the check was made puts the check on its cold hold
+  (`_decide_check_once` → `cold_task_holds`): this answer settles nothing now, and the check comes back cold after one
+  cold delay;
+- **at or over the cutoff**: standing exposure; the answer is practice until the next attempt.
+
+An *unmeasured* opening (own notes, figures, ink, a lesson, a thread window or the history tab, a region, leaving the
+desks) is charged at the cutoff on every candidate: practice, as the owner confirmed on 2026-11-23.
+
+### 8.1 Measuring moves to the server
+
+Today the client says what is on screen (`visible`), the server names veils, the client holds the page, and an opening
+is measured on the server's stored text of the ref (`_text_of`) while what the client then *shows* is the client's own
+copy, kept open while its print is unchanged. The review's blockers 1 to 3 live in that gap.
+
+Revised: while a check is open and its answer can still be cold, **the server does not send** a book passage in the
+give-away set or the words of a closed surface (the door, §8.3). An opening is a **grant** written with the exposure
+event, naming exactly what was measured: a passage by reading and span (its text is fixed per reading), a pad block by
+id and the digest of the body `pad.get` sends. The reads then send those words and nothing newer; the cost is computed
+on the same stored text with the same function, so what is shown is what was measured.
+
+| Blocker (second review) | With the server door |
+|---|---|
+| 1 stale grant | **closed** for every read after begin (a grant names the measured passage or block digest); content the client loaded before begin stays in its memory under its hold until stage 2 re-reads at begin |
+| 2 measured vs shown | **closed** for what the server sends; same caveat |
+| 3 changed body keeps its grant | **closed** (a block changed since its grant is not sent; the learner's own words typed during the check are) |
+| 4 learner-authored names | accepted, unchanged |
+| 6 embedded media, figure blur | **closed** on veiled passages (a placeholder sends no assets or math); the original's page images and figure images come from the host's file protocols, outside the sidecar: **remains** (stage 2) |
+| 7 shell while pending | material **closed** by the door (Today, the library, every tool refuse while cold); the notice string already in memory: **remains**, client (stage 2) |
+| 11 short keys | fixed (RD7-64), kept: it is today's measure |
+| 13 revision races | **remains** on the client's second line until stage 2 removes revisions; the door does not use them |
+| 14 selector injection | **remains** while `hold.ts` is mounted (stage 2 deletes the DOM walker); no longer load-bearing for anything the door refuses |
+
+### 8.2 Stages, revised
+
+1. **The server door and the book veil** (built: `reader-selective-veil-stage1.md`). `check_view`, the door with its
+   census and reply sweep, the book veil computed per read, grants for measured openings, RD7-75 fixed. No tag
+   (nothing written or replayed changes; proved by a test), no migration. The client's hold stays as a second line.
+2. **The client simplified.** The desks read their windows again at begin; closed windows render their head and the
+   closed line; passages render the server's placeholders; `hold.ts`, the pills' print bookkeeping, `visibleNow`,
+   `veilSelector`, `check.protect_more` and the `visible` input go; the harness's paint checks become DOM-absence
+   checks. The measuring stays (server). The host's original-page and figure protocols ask the door. No tag, no
+   migration.
+3. **Decider verdicts replace the overlap measure** on the check path, once reveal adjudication's verdicts exist
+   (`reveal-adjudication-design.md`): a migration (the verdict store), a successor tag, an identity pin.
+4. **(Owner's option) Today's cold administrations** under the same predicate (as §6, stage 5).
+
+### 8.3 Each surface while a check is cold
+
+| Surface | While cold | Opening it costs | Comes back |
+|---|---|---|---|
+| A book passage in the give-away set (provenance, anchors, book solution, covered and host sections, unplaced) | placeholder, place kept (`render_view`, `passage.content`, `pdf_view`, `follow_along`) | measured (today's rule) | that passage at once (a grant); everything once practice |
+| Any other book passage | shown | nothing | n/a |
+| A video's transcript | as a book (its passages) | measured | as a book |
+| Pads (`pad.get`) | structure only: ids, kinds, order, no words | text blocks measured; any other kind (ink, sketch, compare table, notebook) unmeasured | the measured blocks; the learner's own words typed during the check; everything once practice |
+| Compare tables, pad export, lenses, salience | closed | unmeasured | once practice |
+| Notes, margin notes, the union read | closed | unmeasured | once practice |
+| Threads, the history tab, the companion's history | closed | unmeasured (they name no exchange today) | once practice |
+| The companion's own thread (client memory) | held by the client | named exchanges measured | as today |
+| Search | closed | unmeasured (today a row naming a passage, block or exchange was measured: **stricter**, below) | once practice |
+| Figures, lessons, ink transcription, Show me, the companion's ask | closed (and the jobs refused as before) | unmeasured | reads once practice; the four job refusals stay until the check closes, as today |
+| Goal band and lens | open: they mask the begun check themselves | n/a | n/a |
+| Today, the library, every other tool, other devices (Q8) | closed (`check_open`) | the gate's "leave" is `left`: unmeasured | once practice |
+| "Not right now" on an item, the check's own protocol, settings, session bookkeeping, the desks' layout | open | n/a | n/a |
+
+**Everything returns** means: the view is cold while some current candidate of the check can be served cold now
+(`CheckState.eligible`); once none can, every read returns everything for the rest of that administration. A measured
+opening that cost **nothing** leaves the answer cold, so only what it granted returns and the rest stays veiled or
+closed. A measured opening with a positive cost under the cutoff puts the check on its hold, so nothing more can make
+*this* answer settle and everything returns (the check comes back cold after the hold, decided as Today decides it).
+Reading after the return is ordinary reading, which never makes a check practice. Cold-check data this costs: none
+(no rule that writes evidence changed).
+
+### 8.4 What is stricter than today, and what it costs
+
+- **Search while cold.** Today a search during a check returned rows the client held, and opening a row naming a
+  passage, block or exchange was measured. Now search is closed, so opening it is unmeasured: practice. Cost: a cold
+  check whose learner searches mid-check is lost; realistic but rare. Sending rows without words (as `pad.get` does)
+  would restore the measured opening; left for stage 2 (owner question 1 below).
+- **Other devices and Today while cold** are refused (Q8's default). Refusal writes nothing, so no cold check is lost.
+- **A pad block written in the second the check opened** is held until opened (stamps compare to the second). Cost:
+  an opening (measured), at worst.
+
+### 8.5 The residual
+
+An unveiled give-away the learner reads while cold (a passage outside the set: another chapter's worked example, a
+parallel passage, a hand-authored item's source); content the desks loaded before begin, which stays in client memory
+under the hold until stage 2; the original's page images and figure images served by the host's protocols; a
+learner's own pad line typed during the check (their own words now); disconnected copies and another vault (accepted,
+as before). Each is no larger than what Today already accepts with no veil at all.
+
+**Owner question (new), with the less strict default taken.** Q9: search during a check: send rows with their words
+held (so opening a row stays measured, as today), or keep search closed? Recommended and built for now: closed in
+this stage, rows without words in stage 2 (costs a cold check only when the learner opens a search mid-check).
