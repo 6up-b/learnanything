@@ -1,10 +1,9 @@
 """Every registered method the check's door leaves as it is while an inline check is open (``check_door.OPEN``).
 
-Today, practice on any item, drafts and submits, sessions and their checkpoints, settings, ingestion, jobs and every
-poll and cancellation, the desks' layout, the goal band and lens, the check's own protocol and the app's lifecycle are
-here, and so are the reads of desk content the client's own hold still covers on screen (threads and the companion's
-exchanges, lessons, notes, chapters, library answers, source objects, vault files): those move behind the door in the
-client rework.
+Today, practice on any item, drafts and submits, sessions and their checkpoints, settings, ingestion, jobs and their
+polls and cancellation, the desks' layout, the goal band and lens, the check's own protocol and the app's lifecycle are
+here, and so are the reads of desk content the client's own hold still covers on screen (the companion and its
+history, lessons, the notes panel's own notes, Show me figures, ink, library answers, kept comparisons, vault files).
 
 Listed explicitly so that a method added later is in no class until someone decides
 (``tests/test_check_open_door_census.py`` fails until then; at runtime it answers as always). Generated once from the
