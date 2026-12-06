@@ -13,6 +13,7 @@ import { WAITING_COPY } from "@desktop/copy/waiting";
 import { Waiting } from "../components/Waiting";
 import { RouterLine, WhyLink } from "../practice/RouterLine";
 import { CalmRingsStrip } from "./CalmRingsStrip";
+import { OpenLessonsOnDesktop } from "./OpenLessons";
 import { WaitingRoom, type WaitingRoomCandidate, type WaitingRoomItemKind } from "./WaitingRoom";
 import { currentWhy, doneLine, planSentence, stepOf, waitingForDesktop } from "./planWords";
 import { NO_QUESTIONS_YET, causeSentence, causeUnderway, heldLine, readingItemIds, todayCause } from "@desktop/app/todayCause";
@@ -353,6 +354,7 @@ export function PlanToday({
         <h1>Today</h1>
         {finishedLine}
         {adherenceStrip}
+        <OpenLessonsOnDesktop />
         {offersQuestions ? null : <p data-testid="today-sentence">{causeLine ? nothingPlanned : doneLine(data)}</p>}
         {causeLine}
         {heldNote}
@@ -376,6 +378,7 @@ export function PlanToday({
       <h1>Today</h1>
       {finishedLine}
       {adherenceStrip}
+      <OpenLessonsOnDesktop />
       <p data-testid="today-sentence">
         {held && !sentence ? "Nothing here for the phone right now." : sentence ?? (offersQuestions ? "" : nothingPlanned)}{" "}
         <WhyLink why={why.why} details={why.details} explainId={why.decisionId} />

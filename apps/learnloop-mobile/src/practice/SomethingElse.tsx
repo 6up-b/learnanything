@@ -56,7 +56,8 @@ export function SomethingElse({
     key.current = null;
     setOptions(null);
     try {
-      const reply = await phone.planSomethingElseOptions(sessionId);
+      // On feedback the options name the answer: the lesson is then its topic, and the choice reads the same list.
+      const reply = await phone.planSomethingElseOptions(sessionId, attemptId);
       setOptions(reply.options ?? []);
     } catch (error) {
       setOpen(false);

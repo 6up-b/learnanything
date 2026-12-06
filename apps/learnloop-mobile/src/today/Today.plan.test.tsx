@@ -120,6 +120,37 @@ describe("a question in progress on the desktop (IH6)", () => {
   });
 });
 
+// Lessons you can find (the owner's Q5): the phone serves no lesson, and its Today says which is open and where.
+describe("a lesson left open on the desktop", () => {
+  const OPEN = { lessonId: "les_dot", title: "Dot product", goal: null, openedAt: "2026-11-05T09:00:00Z", learningObjectIds: ["lo_dot"],
+                 step: { at: 2, of: 3 }, lastActiveAt: "2026-11-05T10:00:00Z" };
+
+  it("is named on Today, read only: it continues on the desktop", async () => {
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [OPEN] };
+    render(<App />);
+    const line = await screen.findByTestId("open-lesson");
+    expect(line.textContent).toBe("Your lesson on Dot product is open · continue it on your desktop.");
+    expect(line.querySelector("button")).toBeNull();
+    expect(findJargon(line.textContent ?? "")).toEqual([]);
+    expect(called("lesson.open_lessons")[0].params).toEqual({});
+  });
+
+  it("shows nothing with no open lesson, or when the read fails", async () => {
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [] };
+    render(<App />);
+    await screen.findByTestId("today-sentence");
+    await waitFor(() => expect(called("lesson.open_lessons")).toHaveLength(1));
+    expect(screen.queryByTestId("open-lesson")).toBeNull();
+    cleanup();
+    delete answers["lesson.open_lessons"];
+    render(<App />);
+    await screen.findByTestId("today-sentence");
+    expect(screen.queryByTestId("open-lesson")).toBeNull();
+  });
+});
+
 describe("Today is the plan (J1)", () => {
   it("says the plan in one sentence, and Begin starts a session and serves the plan's step", async () => {
     answers.get_daily_plan = reply();

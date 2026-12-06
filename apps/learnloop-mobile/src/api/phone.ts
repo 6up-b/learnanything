@@ -12,6 +12,7 @@ import type {
   GradingClarificationResultDto,
   HypothesisMark,
   HypothesisMarksDto,
+  OpenLessonDto,
   PlanStepDto,
   PracticeItemDetail,
   ProbeContractDto,
@@ -446,8 +447,12 @@ export const phone = {
   planPrefetch: (sessionId: string) => call<{ started: boolean; reason: string }>("plan_prefetch", { sessionId }),
   /** Spec_instruct_handoff_v1 §6 (IH3): what the plan could do at this boundary, in plain words, for "Something else
    *  would help". Draws nothing. A lesson or a reading comes back `servable: false` (the phone logs it, the desktop serves it). */
-  planSomethingElseOptions: (sessionId: string | null) =>
-    call<SomethingElseOptionsDto>("plan_something_else_options", { sessionId }),
+  planSomethingElseOptions: (sessionId: string | null, attemptId?: string | null) =>
+    // On feedback, the answer it is on: the lesson option is then its topic ("Teach me this").
+    call<SomethingElseOptionsDto>("plan_something_else_options", { sessionId, ...(attemptId ? { attemptId } : {}) }),
+  /** The lessons left open (read only, no model call): the phone serves none, and its Today says they wait on the
+   *  desktop (the owner's Q5 of Dec 6). */
+  lessonOpenLessons: () => call<{ lessons: OpenLessonDto[] }>("lesson.open_lessons", {}),
   /** IH3: serve the action the learner chose and keep it with the options then. `preferenceId` is the act's own key: a
    *  retried send is answered as it was made and writes once. */
   planSomethingElse: (input: {
