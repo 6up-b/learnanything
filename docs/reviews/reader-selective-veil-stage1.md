@@ -173,3 +173,19 @@ Nothing is stricter on any other device, and nothing that is not desk content is
   (with no check open it does two SQL reads).
 - Two desktop apps on one vault (one sidecar each) would both count as the owning device; main's client hold had the
   same limit.
+
+## Gate (round 2)
+
+- Fail-first: the round-2 tests run against `29ffd7cd90`'s sources (exported, first on the path, with that commit's
+  migrations): 13 failed (the census's four, the scope tests' three, the authorship, search-row and closed-surface
+  tests, the two answer-elsewhere tests and the duplicate-registration test, both back to the branch point's text);
+  the restart test passed there too (that behaviour was already right on the desktop).
+- Affected tests (`scripts/affected_tests.py --base c3ad65eb33`, plus the named gate files and every `test_mobile*`
+  file: 726 files in eight chunks at `-n 4`, memory-capped, behind the suite lock, `-m "not arc_close"`): 13,620
+  passed, 42 skipped, 3 xfailed, 0 failed. Identity pins, structure ratchets (nothing rose), architecture, the
+  protection surface matrix (unmoved), reveal-read identity, the retired-config, layout, defaults-golden and CLI-help
+  tests are among them.
+- `ruff check`, `lint-imports` (56 kept), the gate partition, the four vault validators: pass. References regenerated
+  and committed; a second run changed nothing.
+- Client: `npm run typecheck` clean; vitest 182 passed in the twelve check, store, shell, gate, source-window and
+  search files.
