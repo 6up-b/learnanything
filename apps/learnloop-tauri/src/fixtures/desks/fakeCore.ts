@@ -29,6 +29,8 @@ const LESSON_PAGE = typeof window !== "undefined" && new URLSearchParams(window.
 // `?preparing=1`: a book still being prepared (a scanned chapter) is in the library, and its preparing window is the
 // softmax desk's last (the Reader's retirement, phase 2 step 2; the veil walk holds it whole).
 const PREPARING_PAGE = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("preparing") === "1";
+// `?notes=1`: the learner's note on the book's first passage (a margin note to edit while a check is open).
+const NOTES_PAGE = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("notes") === "1";
 export const FIXTURE_PREPARING_CARD = {
   ...FIXTURE_LIBRARY[0], sourceId: "fx_src_scan", title: "A scanned chapter on the softmax", currentRevisionId: "rev_fx_src_scan",
   readiness: "processing" as const, unitCount: 0, blockCount: 0, extractionStatus: "running",
@@ -207,7 +209,12 @@ function inkHelpReading(inkId: string): Record<string, unknown> | null {
     confidenceLabel: "may_be_wrong", model: "glm-ocr-0.9B", createdAt: "2026-11-23T09:00:30Z", applied: true, reason: null, headVersionId };
 }
 
-const pen: { annotations: Array<{ sourceId: string; annotation: { id: string }; version: { annotationType: string; learnerText: string }; [placed: string]: unknown }>; inks: Record<string, unknown>[] } = { annotations: [], inks: [] };
+const pen: { annotations: Array<{ sourceId: string; annotation: { id: string }; version: { annotationType: string; learnerText: string }; [placed: string]: unknown }>; inks: Record<string, unknown>[] } = { annotations: NOTES_PAGE ? [{
+  sourceId: FIXTURE_SOURCES.book.sourceId, annotation: { id: "fx_ann_note" }, version: { annotationType: "interpretation", learnerText: "scores are not trust" },
+  anchor: { status: "exact", extractionId: FIXTURE_SOURCES.book.extractionId },
+  segments: [{ spanId: `${FIXTURE_SOURCES.book.extractionId}_s1_1`, exactQuote: "A classifi", geometryJson: null }],
+  placement: { state: "here", flagSpanId: null, segments: [{ spanId: `${FIXTURE_SOURCES.book.extractionId}_s1_1`, codepointStart: 0, codepointEnd: 10, exactQuote: "A classifi" }] },
+}] : [], inks: [] };
 
 function answer(command: string, input: Record<string, unknown>): unknown {
   const fromWorkbench = workbench.answer(command, input);

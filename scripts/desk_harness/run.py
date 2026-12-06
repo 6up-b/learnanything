@@ -2134,6 +2134,45 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
     results.check("not now after a practice opening closes the check", len(await calls(page, "check_abandon_inline")) == 1,
                   len(await calls(page, "check_abandon_inline")))
 
+    # A note being written when the check begins (`?notes=1`), across an opening the server records and across the
+    # answer: the window is never remounted, so the learner's words stay in its editor and are saved as typed after.
+    await page.goto(f"{base}/desk-harness.html?checks=1&notes=1")
+    await page.wait_for_selector("[data-check-marker]", timeout=8000)
+    first = f"{BOOK} [data-span-id='fx_ext_softmax_s1_1']"
+    await page.wait_for_selector(f"{first} [data-window-note-mark]", timeout=8000)
+    await page.click(f"{first} [data-window-note-mark]")
+    await page.click(f"{BOOK} [role='group'][aria-label='your notes on this passage'] >> text=edit note")
+    await page.fill(f"{BOOK} textarea[placeholder='your note…']", "softmax weighs, it does not rank")
+    await page.evaluate(f"() => document.querySelector(\"{BOOK} [data-span-id='fx_ext_softmax_s5_1']\").scrollIntoView({{ block: 'center' }})")
+    await settle(page, 600)
+    await page.click("[data-check-marker] >> text=check now")
+    await page.wait_for_selector("[data-check-card]", timeout=8000)
+    await settle(page, 900)
+    editor = f"() => document.querySelector(\"{BOOK} textarea[placeholder='your note…']\")?.value ?? null"
+    span_pill = await page.evaluate("() => [...document.querySelectorAll('[data-check-veils] .ck-pill:not([disabled])')].map((p) => p.dataset.veilRef).find((ref) => ref.includes('span_id')) ?? null")
+    renders = len(await calls(page, "reader_render_view"))
+    if span_pill:
+        await page.evaluate("(ref) => [...document.querySelectorAll('[data-check-veils] .ck-pill')].find((p) => p.dataset.veilRef === ref)?.click()", span_pill)
+        await settle(page, 300)
+        await page.click(".ck-ask button.pri")
+    await settle(page, 1200)
+    across_opening = await page.evaluate(editor)
+    results.check("a note being written stays through an opening the server records (the window reads again in place)",
+                  bool(span_pill) and across_opening == "softmax weighs, it does not rank" and len(await calls(page, "reader_render_view")) > renders,
+                  [span_pill, across_opening])
+    await page.fill("[data-check-card] textarea", "p_k - [k = y]")
+    await page.press("[data-check-card] textarea", "Enter")
+    await page.wait_for_selector("[data-check-phase='answered']", timeout=8000)
+    await settle(page, 900)
+    await shot(page, shots, "checks-note-kept")
+    across_answer = await page.evaluate(editor)
+    await page.click(f"{BOOK} [role='group'][aria-label='your notes on this passage'] >> text=save ↵")
+    await settle(page, 600)
+    saved = [call["input"] for call in await calls(page, "reader_edit_annotation")]
+    results.check("and through the answer, then saves as typed",
+                  across_answer == "softmax weighs, it does not rank" and saved == [{"annotationId": "fx_ann_note", "learnerText": "softmax weighs, it does not rank"}],
+                  [across_answer, saved])
+
 
 # What a reader or a screen reader could find on the page outside what an open check holds: the visible text (text
 # nodes not under an inert or aria-hidden subtree, painted, not transparent), the titles and accessible labels, the
@@ -2398,10 +2437,7 @@ async def run_veilsweep(page: Page, base: str, results: Results, shots: Path | N
     await page.press(f"{BOOK} [data-check-card='inline'] textarea", "Enter")
     await page.wait_for_selector(f"{BOOK} [data-check-phase='answered']", timeout=8000)
     await settle(page, 900)
-    # The answer moves the read epoch: the book's window reads its view again (a remount), so what was planted in it
-    # went with the old one. Planted again, the same.
-    await page.evaluate(PLANT_JS, ANSWER_KEY)
-    await settle(page, 300)
+    # The answer moves the read epoch: the window reads its view again in place (no remount), so what was planted stays.
     await canvas.scroll_into_view_if_needed()
     await settle(page, 300)
     box = await canvas.bounding_box()
