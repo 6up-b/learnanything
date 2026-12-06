@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/search/model.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/search/model.ts) |
-| Source lines | 166 |
+| Source lines | 176 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/search/_area|TypeScript/screens/desks/search]] |
 | Refactor status | `ACTIVE` |
@@ -54,48 +54,49 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const ROWS_PER_GROUP = 3` — const, line 20
-- `export const GROUP_ORDER: readonly SearchScope[] = ["sources", "passages", "notes", "pads", "threads", "exchanges"]` — const, line 22
-- `export interface OpenWindow` — interface, line 25
-- `export type SearchRow = |` — type, line 30
-- `export interface ShownGroup` — interface, line 35
-- `export function describeRow(group: SearchScope, raw: SearchGroupDto["rows"][number], deskTitle: (deskId: string | null)` — function, line 60
-- `export function shownGroups(input:` — function, line 105
-- `export function selectableRows(groups: ShownGroup[]): SearchRow[]` — function, line 156
-- `export function meaningNote(words: SearchEverythingDto | null, fromJob: ReadonlyArray<` — function, line 162
+- `export const ROWS_PER_GROUP = 3` — const, line 21
+- `export const GROUP_ORDER: readonly SearchScope[] = ["sources", "passages", "notes", "pads", "threads", "exchanges"]` — const, line 27
+- `export interface OpenWindow` — interface, line 30
+- `export type SearchRow = |` — type, line 35
+- `export interface ShownGroup` — interface, line 40
+- `export function describeRow(group: SearchScope, raw: SearchGroupDto["rows"][number], deskTitle: (deskId: string | null)` — function, line 65
+- `export function shownGroups(input:` — function, line 115
+- `export function selectableRows(groups: ShownGroup[]): SearchRow[]` — function, line 166
+- `export function meaningNote(words: SearchEverythingDto | null, fromJob: ReadonlyArray<` — function, line 172
 
 ## Internal implementation anchors
 
-- `function shortDate(iso: string | null | undefined): string` — function, line 47
-- `const date = new Date(iso)` — const, line 49
-- `function clip(text: string, length = 140): string` — function, line 54
-- `const flat = text.replace(/\s+/g, " ").trim()` — const, line 55
-- `const row = raw as SearchSourceRowDto` — const, line 63
-- `const kind = row.ref?.kind === "video" ? "video" : "source"` — const, line 64
-- `const row = raw as SearchPassageRowDto` — const, line 68
-- `const at = row.ref?.kind === "video" && typeof row.target?.t === "number" ? ` ▶ $` — const, line 69
-- `const row = raw as SearchNoteRowDto` — const, line 73
-- `const row = raw as SearchPadRowDto` — const, line 78
-- `const row = raw as SearchThreadRowDto` — const, line 82
-- `const row = raw as SearchExchangeRowDto` — const, line 86
-- `function clock(seconds: number): string` — function, line 92
-- `const s = Math.max(0, Math.floor(seconds))` — const, line 93
-- `function rowKey(group: SearchScope, raw: SearchGroupDto["rows"][number], index: number): string` — function, line 97
-- `const r = raw as unknown as Record<string, unknown>` — const, line 98
-- `const id = r.spanId ?? r.blockId ?? r.noteKey ?? r.gapId ?? r.questionEventId ?? r.sourceId ?? index` — const, line 99
-- `const out: ShownGroup[] = []` — const, line 114
-- `const q = input.query.trim().toLowerCase()` — const, line 115
-- `const openRows: SearchRow[] = input.open .filter((window)` — const, line 116
-- `const pendingGroups = new Set(input.meaningPending ? input.words.meaning.groups ?? [] : [])` — const, line 121
-- `const words = input.words.groups.find((group)` — const, line 123
-- `const meaning = input.meaning.find((group)` — const, line 124
-- `const rows: SearchRow[] = []` — const, line 125
-- `const seen = new Set<string>()` — const, line 126
-- `const key = rowKey(id, raw, index)` — const, line 130
-- `const described = describeRow(id, raw, input.deskTitle)` — const, line 133
-- `const off = words && words.status !== "ok" ? words.reason ?? "Word search is unavailable. Edit your query to try again." : meaning && meaning.status !== "ok" ? meaning.reason ?? "Similar-passage search is unavailable. Try word matches." : null` — const, line 139
-- `function limit(group: ShownGroup, expanded: ReadonlySet<string>): ShownGroup` — function, line 150
-- `const reasons = [...new Set([...words.meaning.unavailable, ...fromJob].map((entry)` — const, line 164
+- `const HIDDEN_ROW_WHERE: Partial<Record<SearchScope, string>> =` — const, line 23
+- `function shortDate(iso: string | null | undefined): string` — function, line 52
+- `const date = new Date(iso)` — const, line 54
+- `function clip(text: string, length = 140): string` — function, line 59
+- `const flat = text.replace(/\s+/g, " ").trim()` — const, line 60
+- `const row = raw as SearchSourceRowDto` — const, line 73
+- `const kind = row.ref?.kind === "video" ? "video" : "source"` — const, line 74
+- `const row = raw as SearchPassageRowDto` — const, line 78
+- `const at = row.ref?.kind === "video" && typeof row.target?.t === "number" ? ` ▶ $` — const, line 79
+- `const row = raw as SearchNoteRowDto` — const, line 83
+- `const row = raw as SearchPadRowDto` — const, line 88
+- `const row = raw as SearchThreadRowDto` — const, line 92
+- `const row = raw as SearchExchangeRowDto` — const, line 96
+- `function clock(seconds: number): string` — function, line 102
+- `const s = Math.max(0, Math.floor(seconds))` — const, line 103
+- `function rowKey(group: SearchScope, raw: SearchGroupDto["rows"][number], index: number): string` — function, line 107
+- `const r = raw as unknown as Record<string, unknown>` — const, line 108
+- `const id = r.spanId ?? r.blockId ?? r.noteKey ?? r.gapId ?? r.questionEventId ?? r.sourceId ?? index` — const, line 109
+- `const out: ShownGroup[] = []` — const, line 124
+- `const q = input.query.trim().toLowerCase()` — const, line 125
+- `const openRows: SearchRow[] = input.open .filter((window)` — const, line 126
+- `const pendingGroups = new Set(input.meaningPending ? input.words.meaning.groups ?? [] : [])` — const, line 131
+- `const words = input.words.groups.find((group)` — const, line 133
+- `const meaning = input.meaning.find((group)` — const, line 134
+- `const rows: SearchRow[] = []` — const, line 135
+- `const seen = new Set<string>()` — const, line 136
+- `const key = rowKey(id, raw, index)` — const, line 140
+- `const described = describeRow(id, raw, input.deskTitle)` — const, line 143
+- `const off = words && words.status !== "ok" ? words.reason ?? "Word search is unavailable. Edit your query to try again." : meaning && meaning.status !== "ok" ? meaning.reason ?? "Similar-passage search is unavailable. Try word matches." : null` — const, line 149
+- `function limit(group: ShownGroup, expanded: ReadonlySet<string>): ShownGroup` — function, line 160
+- `const reasons = [...new Set([...words.meaning.unavailable, ...fromJob].map((entry)` — const, line 174
 
 ## Who imports or calls it
 
@@ -111,6 +112,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `ContentRefDto`, `SearchEverythingDto`, `SearchExchangeRowDto`, `SearchGroupDto`, `SearchNoteRowDto`, `SearchPadRowDto`, `SearchPassageRowDto`, `SearchRowBase`, `SearchScope`, `SearchSourceRowDto`, `SearchThreadRowDto`
+- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `CLOSED_LABEL`, `VEIL_LABEL`
 
 ### Assets, platform, and third-party dependencies
 

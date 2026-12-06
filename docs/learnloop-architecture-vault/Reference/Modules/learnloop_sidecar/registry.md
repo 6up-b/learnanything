@@ -247,10 +247,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_chatgpt_plan_sidecar.py](../../../../../tests/test_chatgpt_plan_sidecar.py) — direct import
   - `test_rpcs_are_registered`
 - [tests/test_check_open_door_census.py](../../../../../tests/test_check_open_door_census.py) — direct import
-  - `test_an_open_methods_handler_reads_no_text_a_check_holds`
-  - `test_every_method_but_the_open_ones_is_behind_the_door`
-  - `test_every_method_is_in_exactly_one_class_and_every_listed_name_is_registered`
-  - `test_while_a_check_is_cold_every_closed_method_is_refused_before_its_handler_runs`
+  - `test_each_content_read_is_behind_the_door_and_an_unclassified_method_answers_as_always`
+  - `test_every_registered_method_is_in_exactly_one_explicit_class`
 - [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
   - `test_the_door_runs_inside_the_held_item_door`
 - [tests/test_compare_sources_keep.py](../../../../../tests/test_compare_sources_keep.py) — direct import

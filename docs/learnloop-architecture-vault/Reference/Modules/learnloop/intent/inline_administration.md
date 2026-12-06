@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/intent/inline_administration.py](../../../../../../src/learnloop/intent/inline_administration.py) |
-| Source lines | 965 |
+| Source lines | 983 |
 | Owning package | [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -73,16 +73,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `measured(repository: Any, ref: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 512) — Whether what opening this ref shows can be measured against the answer keys: a source passage's text, text pad blocks, tutor exchanges and search rows naming one of those.
 - `with_measured(repository: Any, refs: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 540)
 - `expose(vault: Any, repository: Any, *, token: str, ref: Mapping[str, Any], kind: str, exposure_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 616) — Record what the learner did that is exposure, at once, with its reveals, in one transaction (all of it or none: a refusal or failure records nothing, and the veil must stay).
-- `revealed(text: str, key: str) -> float` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 729) — How much of an answer key an opened text shows: the tutor's overlap rule (inherited until the Decider judges reveals), and the whole key stated as whole words counts in full whatever its length (the overlap rule scores a short key such as "osmosis" zero when a passage states exa…
-- `cold_now(vault: Any, repository: Any, admin: Mapping[str, Any], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 743) — Whether the check's item could still be answered cold now: the Check once decision over the reveal ledger, where every opening (measured, or unmeasured at the priming threshold) is.
-- `prepare_submit(vault: Any, repository: Any, *, token: str, submission_id: str, veils_revision: int | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 753) — Before the attempt: reserve the submission on the administration (a crash after the attempt is found by it), with whether the check was pending then.
-- `notes_opened(admin: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 787) — Whether the learner opened a note's veil during this administration (an exposure event with unmeasured notes).
-- `attempt_submission_key(submission_id: str) -> str` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 795) — The attempt service's own idempotency key for an inline submission.
-- `finish_submit(vault: Any, repository: Any, *, token: str, attempt_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 801) — After the attempt: settle as for any qualifying attempt (the check is answered only if this attempt is its first on-your-own, cold one), then close the administration with the attempt and the outcome it promises, in one transaction.
-- `outcome(vault: Any, repository: Any, *, admin: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 826) — Whether the administration's attempt answered its check, and why not when it did not: the reason, and the Check once decision's own reason at the attempt (``eligibility``: a hold, the answer shown).
-- `release(repository: Any, *, token: str, submission_id: str, attempt_for: Callable[[str, str], str | None]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 873) — A reservation no attempt was accepted for is undone (the attempt service refused: grading unavailable, the item gone, the session elsewhere), so the card can be answered again or set aside.
-- `abandon(vault: Any, repository: Any, *, token: str, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 887) — "Not now": closed with no attempt; the duty stays pending and what was opened stays in the reveal ledger.
-- `reopen(vault: Any, repository: Any, *, attempt_for: Callable[[str, str], str | None], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 923) — The restart read: the open administration, or None.
+- `note_authored(repository: Any, *, token: str, versions: Sequence[Sequence[str]], clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 698) — Record on the open administration the pad versions the learner just wrote with their own words (``pad.apply`` text inserts and edits), so the reads show them while the check is cold.
+- `revealed(text: str, key: str) -> float` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 746) — How much of an answer key an opened text shows: the tutor's overlap rule (inherited until the Decider judges reveals), and the whole key stated as whole words counts in full whatever its length (the overlap rule scores a short key such as "osmosis" zero when a passage states exa…
+- `cold_now(vault: Any, repository: Any, admin: Mapping[str, Any], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 760) — Whether the check's item could still be answered cold now: the Check once decision over the reveal ledger, where every opening (measured, or unmeasured at the priming threshold) is.
+- `prepare_submit(vault: Any, repository: Any, *, token: str, submission_id: str, veils_revision: int | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 770) — Before the attempt: reserve the submission on the administration (a crash after the attempt is found by it), with whether the check was pending then.
+- `notes_opened(admin: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 804) — Whether the learner opened a note's veil during this administration (an exposure event with unmeasured notes).
+- `attempt_submission_key(submission_id: str) -> str` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 812) — The attempt service's own idempotency key for an inline submission.
+- `finish_submit(vault: Any, repository: Any, *, token: str, attempt_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 818) — After the attempt: settle as for any qualifying attempt (the check is answered only if this attempt is its first on-your-own, cold one), then close the administration with the attempt and the outcome it promises, in one transaction.
+- `outcome(vault: Any, repository: Any, *, admin: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 843) — Whether the administration's attempt answered its check, and why not when it did not: the reason, and the Check once decision's own reason at the attempt (``eligibility``: a hold, the answer shown).
+- `release(repository: Any, *, token: str, submission_id: str, attempt_for: Callable[[str, str], str | None]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 890) — A reservation no attempt was accepted for is undone (the attempt service refused: grading unavailable, the item gone, the session elsewhere), so the card can be answered again or set aside.
+- `abandon(vault: Any, repository: Any, *, token: str, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 904) — "Not now": closed with no attempt; the duty stays pending and what was opened stays in the reveal ledger.
+- `reopen(vault: Any, repository: Any, *, attempt_for: Callable[[str, str], str | None], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 940) — The restart read: the open administration, or None.
 
 ### Module constants
 
@@ -128,6 +129,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `finish_submit`
 - `measured`
 - `narrow`
+- `note_authored`
 - `outcome`
 - `preflight`
 - `prepare_submit`
@@ -160,17 +162,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_granted(texts: Sequence[tuple[str, str, str]]) -> dict[str, list[list[str]]]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 583) — What a measured opening lets the reads send while the check is cold: each passage, and each block and exchange with the digest of the words measured.
 - `_unmeasured(ref: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 598) — The notes an opened veil showed (their ids only; C2: a note is never evidence).
 - `_exposure_result(vault: Any, repository: Any, admin: Mapping[str, Any], event: Mapping[str, Any] | None, *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 609)
-- `_replayed_exposure(vault: Any, repository: Any, admin: Mapping[str, Any], exposure_id: str, kind: str, ref: Mapping[str, Any], *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 698) — A retried opening returns the first result; the same id for another opening is refused (it would be recorded as nothing).
-- `_charged_keys(vault: Any, repository: Any, admin: Mapping[str, Any], *, clock: Clock | None) -> dict[str, str]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 709) — Every item an opening is charged to, with the key it is measured against: the candidates begin froze (their keys as they were then), and any candidate the check has gained since (an item made for its LO after begin, with its key now), so an opening that states a newer item's ans…
-- `_close_veils(connection: Any, token: str, now: str) -> None` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 866)
-- `_attempted_elsewhere(repository: Any, admin: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 910) — An attempt on one of the check's candidates since the administration opened, made on another surface (an assisted Today answer moves the check's date; any answer there changes what this card would decide).
+- `_replayed_exposure(vault: Any, repository: Any, admin: Mapping[str, Any], exposure_id: str, kind: str, ref: Mapping[str, Any], *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 715) — A retried opening returns the first result; the same id for another opening is refused (it would be recorded as nothing).
+- `_charged_keys(vault: Any, repository: Any, admin: Mapping[str, Any], *, clock: Clock | None) -> dict[str, str]` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 726) — Every item an opening is charged to, with the key it is measured against: the candidates begin froze (their keys as they were then), and any candidate the check has gained since (an item made for its LO after begin, with its key now), so an opening that states a newer item's ans…
+- `_close_veils(connection: Any, token: str, now: str) -> None` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 883)
+- `_attempted_elsewhere(repository: Any, admin: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/inline_administration.py), line 927) — An attempt on one of the check's candidates since the administration opened, made on another surface (an assisted Today answer moves the check's date; any answer there changes what this card would decide).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]] — imports `host_places`
+- [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]] — imports `host_places`, `note_authored`; statically calls `note_authored`
 - [[Reference/Modules/learnloop_sidecar/handlers/inline_checks|learnloop_sidecar.handlers.inline_checks]] — imports `module`; statically calls `InlineCheckError`, `abandon`, `attempt_submission_key`, `begin`, `cold_now`, `eligibility_of`, `expose`, `find`, `finish_submit`, `notes_opened`, `preflight`, `prepare_submit`, `protect_more`, `release`, `reopen`, `veils`, `with_measured`
 
 ## Dependencies
@@ -184,7 +186,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/check_administrations|learnloop.db.stores.check_administrations]] — imports `module`; calls `by_request`, `by_token`, `close`, `insert_administration`, `insert_veil_set`, `open_administration`, `open_commitments`, `release_submission`, `set_exposure`, `set_submission`, `veil_sets`
 - [[Reference/Modules/learnloop/db/stores/pad_reads|learnloop.db.stores.pad_reads]] — imports `module`; calls `head`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
-- [[Reference/Modules/learnloop/intent/check_view|learnloop.intent.check_view]] — imports `GiveAway`, `book_solution_spans`, `digest`, `exchange_text`, `item_source_spans`; calls `GiveAway`, `book_solution_spans`, `digest`, `exchange_text`, `item_source_spans`
+- [[Reference/Modules/learnloop/intent/check_view|learnloop.intent.check_view]] — imports `AUTHORED`, `GiveAway`, `book_solution_spans`, `digest`, `exchange_text`, `item_source_spans`; calls `GiveAway`, `book_solution_spans`, `digest`, `exchange_text`, `item_source_spans`
 - [[Reference/Modules/learnloop/intent/checks|learnloop.intent.checks]] — imports `settle_answered_checks`; calls `settle_answered_checks`
 - [[Reference/Modules/learnloop/intent/inline_checks|learnloop.intent.inline_checks]] — imports `_Sections`, `_primary_passage`; calls `_Sections`, `_primary_passage`
 - [[Reference/Modules/learnloop/scheduling/intent/resolution|learnloop.scheduling.intent.resolution]] — imports `load_snapshots`; calls `load_snapshots`

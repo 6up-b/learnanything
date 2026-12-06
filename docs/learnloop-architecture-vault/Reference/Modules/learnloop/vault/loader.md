@@ -866,6 +866,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_chatgpt_plan_provider.py](../../../../../../tests/test_chatgpt_plan_provider.py) — direct import
   - `test_billing_class_is_subscription`
   - `test_t6_rewrite_runs_on_the_plan_with_receipts`
+- [tests/test_check_door_scope.py](../../../../../../tests/test_check_door_scope.py) — direct import
+  - `test_a_released_administration_stays_released_after_its_hold_lapses`
 - [tests/test_check_inputs.py](../../../../../../tests/test_check_inputs.py) — direct import
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`

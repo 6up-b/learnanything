@@ -221,8 +221,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_purge_during_tutor_answer_does_not_restore_capture`
   - `test_purge_erases_the_persisted_request`
   - `test_resume_finishes_an_unfinished_route_without_any_inputs`
+- [tests/test_check_door_scope.py](../../../../../tests/test_check_door_scope.py) — direct import
 - [tests/test_check_open_door_census.py](../../../../../tests/test_check_open_door_census.py) — direct import
-  - `test_while_a_check_is_cold_every_closed_method_is_refused_before_its_handler_runs`
+  - `test_while_a_check_is_cold_a_closed_methods_handler_never_runs`
 - [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
   - `test_the_door_runs_inside_the_held_item_door`
 - [tests/test_compare_keep_switch_off.py](../../../../../tests/test_compare_keep_switch_off.py) — direct import
@@ -594,7 +595,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_begin_resolves_the_handle_and_a_spent_stale_or_guessed_one_is_refused`
 - [tests/test_reader_rd7a_inline_checks.py](../../../../../tests/test_reader_rd7a_inline_checks.py) — direct import
   - `test_a_check_with_an_answer_being_written_in_today_is_not_opened_here`
-  - `test_an_answer_on_another_surface_while_the_reader_holds_the_check_answers_nothing`
   - `test_below_the_tag_every_check_rpc_refuses_and_today_ignores_the_lock`
   - `test_not_now_closes_with_no_attempt_and_the_duty_stays`
   - `test_one_administration_at_a_time_and_today_honours_it`

@@ -21,6 +21,7 @@ source_paths:
   - "src/learnloop/db/stores/reader.py"
   - "src/learnloop/pads/salience.py"
   - "src/learnloop/source_retrieval/vault_notes.py"
+  - "src/learnloop_sidecar/check_door.py"
   - "src/learnloop_sidecar/handlers/reader.py"
   - "src/learnloop/content/pipeline/reread.py"
   - "src/learnloop/content/sources/source_deletion.py"

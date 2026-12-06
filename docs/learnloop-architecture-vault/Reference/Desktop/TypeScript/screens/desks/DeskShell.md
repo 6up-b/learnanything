@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/DeskShell.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/DeskShell.tsx) |
-| Source lines | 5397 |
+| Source lines | 5398 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -72,8 +72,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface DeskShellProps` — interface, line 543
 - `export interface DeskOpenRequest` — interface, line 615
 - `export function DeskShell(` — function, line 629
-- `export function isVideoCard(card: SourceLibraryCard): boolean` — function, line 5237
-- `export function contentForCard(card: SourceLibraryCard, extractionId: string): ContentRefDto` — function, line 5241
+- `export function isVideoCard(card: SourceLibraryCard): boolean` — function, line 5238
+- `export function contentForCard(card: SourceLibraryCard, extractionId: string): ContentRefDto` — function, line 5242
 
 ## Internal implementation anchors
 
@@ -1087,23 +1087,23 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const content = ws.windows[id]?.content` — const, line 4950
 - `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 4956
 - `const held = checkDesk.heldReason()` — const, line 4994
-- `const target = appendTargetOf(deskId)` — const, line 5138
-- `const shown: MenuVerdict =` — const, line 5150
-- `const verdict = failed ? null : shown` — const, line 5151
-- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 5173
-- `const ids = captureNodes(exerciseSheet.object).map((node)` — const, line 5184
-- `const who = await menuTransport.readingIdentity(anchor.extractionId)` — const, line 5189
-- `const PreparingView = lazy(()` — const, line 5248
-- `function PreparingWindow(` — function, line 5253
-- `const ready = card?.readiness === "ready"` — const, line 5264
-- `function Sliver(` — function, line 5280
-- `function WhichKey()` — function, line 5290
-- `const groups: Array<` — const, line 5291
-- `const rows = DESK_BINDINGS.filter((binding)` — const, line 5302
-- `function OpenBeside(` — function, line 5320
-- `const words = filter.trim().toLowerCase()` — const, line 5338
-- `const sources = (library ?? []).filter((card)` — const, line 5339
-- `const book = focus?.content && (focus.content.kind === "source" || focus.content.kind === "video") ? focus.content : null` — const, line 5340
+- `const target = appendTargetOf(deskId)` — const, line 5139
+- `const shown: MenuVerdict =` — const, line 5151
+- `const verdict = failed ? null : shown` — const, line 5152
+- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 5174
+- `const ids = captureNodes(exerciseSheet.object).map((node)` — const, line 5185
+- `const who = await menuTransport.readingIdentity(anchor.extractionId)` — const, line 5190
+- `const PreparingView = lazy(()` — const, line 5249
+- `function PreparingWindow(` — function, line 5254
+- `const ready = card?.readiness === "ready"` — const, line 5265
+- `function Sliver(` — function, line 5281
+- `function WhichKey()` — function, line 5291
+- `const groups: Array<` — const, line 5292
+- `const rows = DESK_BINDINGS.filter((binding)` — const, line 5303
+- `function OpenBeside(` — function, line 5321
+- `const words = filter.trim().toLowerCase()` — const, line 5339
+- `const sources = (library ?? []).filter((card)` — const, line 5340
+- `const book = focus?.content && (focus.content.kind === "source" || focus.content.kind === "video") ? focus.content : null` — const, line 5341
 
 ## Who imports or calls it
 

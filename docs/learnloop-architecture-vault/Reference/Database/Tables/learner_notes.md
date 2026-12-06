@@ -115,7 +115,6 @@ None found by exact static reference scan.
 - `tests/learner_notes_vault_origin_migration_helpers.py`
 - `tests/notes_as_learner_text_helpers.py`
 - `tests/test_architecture.py`
-- `tests/test_check_open_door_census.py`
 - `tests/test_followups_batch5_recap_dependencies.py`
 - `tests/test_followups_batch7_note_titles.py`
 - `tests/test_help_assist_figures_migration.py`

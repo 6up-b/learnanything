@@ -168,6 +168,7 @@ Indexes and uniqueness:
 - `tests/session_ownership_migration_helpers.py`
 - `tests/test_ai_tool_isolation.py`
 - `tests/test_calibration_sessions.py`
+- `tests/test_check_open_door_census.py`
 - `tests/test_contrast_pairs.py`
 - `tests/test_daily_loop_reentry_break.py`
 - `tests/test_daily_loop_reentry_cap.py`
@@ -175,7 +176,6 @@ Indexes and uniqueness:
 - `tests/test_daily_plan_owner_decisions.py`
 - `tests/test_daily_plan_reentry.py`
 - `tests/test_daily_plan_review_regressions.py`
-- `tests/test_demonstrated_needs_certification_not_a_number.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

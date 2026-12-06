@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.check_door` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's door while an inline check is open and its answer can still be cold (``learnloop.intent.check_view``).
+`learnloop_sidecar.check_door` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The desktop's door while an inline check is open on it and its answer can still be cold (``learnloop.intent.check_view``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -50,31 +50,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py) |
-| Source lines | 249 |
+| Source lines | 349 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `covered_for(vault: Any, repository: Any) -> Callable[[Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 96) — The sections that treat the check's LOs (judged coverage, as the goal lens reads it), or None when coverage cannot be read (every reading is then held whole).
-- `current_view(ctx: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 117) — The check's view for this request (``check_view.NO_CHECK`` with no vault, no table or no open check).
-- `closed(view: Any) -> SidecarError` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 133)
-- `door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 138) — ``handler`` behind the check's door (module docstring).
-- `veil_passages(view: Any, reply: Any, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 174) — ``reply`` with every passage the check's view hides replaced by its placeholder: a mapping naming a ``spanId`` and carrying words keeps its place and its ids, and sends no words, math or media.
-- `veil_search(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 191) — A search reply while the check is cold: in every group's ``rows``, a passage row as :func:`veil_passages` decides it, every other row (anything that is not a book's own passage) reduced to where it opens.
-- `veil_granted(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 213) — ``reply`` with every pad block the check's view does not show reduced to its place: it keeps its id, kind and position (no words, payload or provenance; an anchor drawn on it loses its stored JSON, which may quote what it was drawn on).
+- `covered_for(vault: Any, repository: Any) -> Callable[[Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 113) — The sections that treat the check's LOs (judged coverage, as the goal lens reads it), or None when coverage cannot be read (every reading is then held whole).
+- `owning(ctx: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 134) — Whether this request comes from the device that owns an inline administration: the desktop sidecar, the only host the check's RPCs are open to (a remote origin is the phone host or another device).
+- `current_view(ctx: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 141) — The check's view for this request (``check_view.NO_CHECK`` off the owning device, with no vault, no table or no open check).
+- `closed(view: Any) -> SidecarError` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 158)
+- `door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 163) — ``handler`` behind the check's door (module docstring).
+- `veil_passages(view: Any, reply: Any, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 242) — ``reply`` with every passage the check's view hides replaced by its placeholder: a mapping naming a ``spanId`` and carrying words keeps its place and its ids, and sends no words, math or media.
+- `veil_search(view: Any, reply: Any, repository: Any=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 259) — A search reply while the check is cold: a book's row as sent, a passage row as :func:`veil_passages` decides it, and a row of the learner's own (a note, a gap, a pad block, a thread, an exchange, a lesson) with its words empty unless an opening measured exactly them.
+- `veil_granted(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 313) — ``reply`` with every pad block the check's view does not show reduced to its place: it keeps its id, kind and position (no words, payload or provenance; an anchor drawn on it loses its stored JSON, which may quote what it was drawn on).
 
 ### Module constants
 
-- `CHECK_OPEN` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 27)
-- `CLOSED_MESSAGE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 28)
-- `OPEN` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 31)
-- `BOOK` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 71)
-- `SEARCH_KEEP` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 83)
-- `GRANTED` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 88)
-- `PASSAGE_TEXT_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 93)
-- `PASSAGE_LIST_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 94)
+- `CHECK_OPEN` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 37)
+- `CLOSED_MESSAGE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 38)
+- `CLOSED` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 41)
+- `BOOK` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 86)
+- `BOOK_GROUPS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 99)
+- `ROW_STRUCTURE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 102)
+- `GRANTED` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 105)
+- `PASSAGE_TEXT_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 110)
+- `PASSAGE_LIST_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 111)
 
 ### Explicit exports
 
@@ -82,9 +84,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `BOOK`
 - `CHECK_OPEN`
+- `CLOSED`
 - `GRANTED`
 - `OPEN`
 - `closed`
+- `owning`
 - `covered_for`
 - `current_view`
 - `door`
@@ -93,10 +97,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_blank_passage(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 162)
-- `_search_row(view: Any, row: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 203)
-- `_veil_granted(view: Any, reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 223)
-- `_anchors_of(reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 238)
+- `_authoring(handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 188) — ``pad.apply`` answers as always; on the owning device while a check is cold, the versions it wrote with the learner's own words (an inserted or edited text body) are recorded on the administration, so ``pad.get`` shows them.
+- `_written_versions(params: Any, reply: Any) -> list[list[str]]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 210) — The (block, version) pairs this batch wrote with words the learner typed: an accepted insert or edit of a text body (``body_md`` given).
+- `_blank_passage(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 230)
+- `_search_row(view: Any, row: Any, repository: Any, group: str) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 275)
+- `_structural(key: str) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 286)
+- `_granted_row(view: Any, row: Mapping[str, Any], repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 290) — A learner's row whose words an opening measured: its pad block's current body or its exchange's question and answer, compared by digest with the grant.
+- `_veil_granted(view: Any, reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 323)
+- `_anchors_of(reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 338)
 
 ## Who imports or calls it
 
@@ -110,9 +118,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/intent/check_view|learnloop.intent.check_view]] — imports `module`; calls `open_administration`, `view`
-- [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `host_places`
+- [[Reference/Modules/learnloop/db/stores/pad_reads|learnloop.db.stores.pad_reads]] — imports `module`; calls `head`
+- [[Reference/Modules/learnloop/intent/check_view|learnloop.intent.check_view]] — imports `digest`, `exchange_text`, `module`; calls `digest`, `exchange_text`, `open_administration`, `view`
+- [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `host_places`, `note_authored`; calls `note_authored`
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `module`; calls `Library`, `standing`
+- [[Reference/Modules/learnloop_sidecar/check_door_open|learnloop_sidecar.check_door_open]] — imports `OPEN`
 - [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`
 
 ### Platform and third-party dependencies
@@ -137,12 +147,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/check_door_helpers.py](../../../../../tests/check_door_helpers.py) — direct import
+- [tests/test_check_door_scope.py](../../../../../tests/test_check_door_scope.py) — direct import
+  - `test_another_origin_reads_as_before_while_a_desktop_check_is_cold_even_with_the_desktop_gone`
 - [tests/test_check_open_door_census.py](../../../../../tests/test_check_open_door_census.py) — direct import
-  - `test_an_open_methods_handler_reads_no_text_a_check_holds`
-  - `test_every_method_but_the_open_ones_is_behind_the_door`
-  - `test_every_method_is_in_exactly_one_class_and_every_listed_name_is_registered`
-  - `test_while_a_check_is_cold_every_closed_method_is_refused_before_its_handler_runs`
-  - `test_with_no_check_open_or_once_the_answer_is_practice_the_door_does_nothing`
+  - `test_each_content_read_is_behind_the_door_and_an_unclassified_method_answers_as_always`
+  - `test_every_registered_method_is_in_exactly_one_explicit_class`
+  - `test_what_must_stay_usable_while_a_check_is_cold_is_open`
+  - `test_while_a_check_is_cold_a_closed_methods_handler_never_runs`
+  - `test_with_no_check_open_or_once_released_the_door_does_nothing`
 
 ## Modification guidance
 

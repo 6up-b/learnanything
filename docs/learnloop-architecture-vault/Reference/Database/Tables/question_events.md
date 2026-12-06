@@ -151,6 +151,7 @@ Indexes and uniqueness:
 - `src/learnloop/substrate/passage_spans.py`
 - `src/learnloop/teacher/actions.py`
 - `src/learnloop/teacher/brief.py`
+- `src/learnloop_sidecar/check_door.py`
 
 ### Direct SQL writers
 
