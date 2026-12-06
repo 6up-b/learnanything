@@ -403,16 +403,14 @@ on the same stored text with the same function, so what is shown is what was mea
 
 | Surface | While cold | Opening it costs | Comes back |
 |---|---|---|---|
-| A book passage in the give-away set (provenance, anchors, book solution, covered and host sections, unplaced) | placeholder, place kept (`render_view`, `passage.content`, `pdf_view`, `follow_along`) | measured (today's rule) | that passage at once (a grant); everything once practice |
-| Any other book passage | shown | nothing | n/a |
+| A book passage in the held set (anchors, covered and host sections, unplaced: main's set) | placeholder, place kept (`render_view`, `passage.content`, `pdf_view`, `follow_along`) | measured (today's rule) | that passage at once (a grant); everything once released |
+| Any other book passage (a recorded book solution or an item's source outside the held set included) | shown | nothing | n/a |
 | A video's transcript | as a book (its passages) | measured | as a book |
-| Pads (`pad.get`) | structure only: ids, kinds, order, no words | text blocks measured; any other kind (ink, sketch, compare table, notebook) unmeasured | the measured blocks; versions the learner wrote through `pad.apply` during the check; everything once released |
-| Compare tables, pad export, lenses, salience | closed | unmeasured | once practice |
-| Notes, margin notes, the union read | closed | unmeasured | once practice |
-| Threads, the history tab, the companion's history | closed | unmeasured (they name no exchange today) | once practice |
-| The companion's own thread (client memory) | held by the client | named exchanges measured | as today |
-| Search | a passage row veiled as its passage; every other row keeps where it opens and sends no words | as today: a row naming a passage, block or exchange measured, any other unmeasured | a granted passage's row; everything once practice |
-| Figures, lessons, ink transcription, Show me, the companion's ask | closed (and the jobs refused as before) | unmeasured | reads once practice; the four job refusals stay until the check closes, as today |
+| Pads (`pad.get`) | ids, kinds, order; words only if they were not in a pad when the check began | text blocks measured; any other kind unmeasured | the measured words; everything once released |
+| Comparison cells (the compare RPCs, a table in `pad.get`) | a cell quoting a held passage veiled by the held set | unmeasured | once released |
+| Pad export | refused | n/a | once released |
+| Search | a passage row as its passage; a learner's row with every field and no words | as today | a measured row's words; everything once released |
+| Threads, the companion, notes, lessons, figures, ink, chapters, library answers, source objects, every job poll | as on main: the client's hold covers them on screen (the client rework moves them behind the door) | as today | as today |
 | Goal band and lens | open: they mask the begun check themselves | n/a | n/a |
 | Today, practice, drafts and submits, sessions, settings, ingestion, jobs, polls, cancellation | open, as on main | the gate's "leave" is `left`: unmeasured | n/a |
 | Other devices (the phone host, any remote origin) | as on main (§8.6 overrides Q8) | n/a | n/a |
@@ -465,3 +463,18 @@ cancellations and unrelated submits were refused; a lapsed hold re-armed the loc
   that version through `pad.apply` during the check (recorded on the administration), never by timestamp.
 - **Session checkpoints** stay open and sent as on main (accepted: another session's own draft and transcript are not
   this check's desk content, and main returned them).
+
+### 8.7 Round 3: four surfaces, main's held set (the orchestrator's ruling on the second review, 2026-12-06)
+
+- **Main's held set.** The held book passages are exactly what main's inline check held (anchors, covered and host
+  sections, unplaced passages). Round 1 had added the candidates' recorded provenance and the book's recorded
+  solution, which made a reading main left open cost an opening (a cold check lost); they wait for the Decider.
+- **Four surfaces server-side:** the book reads, `pad.get`, search and comparison cells (with the pad export
+  refused). Every other content read answers as on main, under the client's hold, until the client rework.
+- **Pads by content.** A block's words are held while cold if they were already in a pad when the check began (a row
+  number recorded at begin, never a time); new words show whichever write made them. Authorship tracking is gone.
+- **Release written once,** in the scope eligibility uses, at the moment that causes it and by the door's read; read
+  first, so a lapsed hold (a sibling's included) never re-locks the administration.
+- **The stage list** (§8.2) becomes: the client rework (which now also moves threads, lessons, notes, the companion,
+  job polls and source objects behind the door), then the Decider's verdicts (which also widen the held set with
+  judged passages), then the owner's option for Today.
