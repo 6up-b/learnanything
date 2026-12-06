@@ -131,3 +131,31 @@ describe("the chapters while a check open on the desks holds their words", () =>
     expect(desk.chipFor("w_book")).toMatchObject({ chapter: "Chapter at 0:20" });
   });
 });
+
+describe("follow-along across a check's read generations", () => {
+  it("an answer still out when the generation moves is dropped and asked again under the current one", async () => {
+    const { advanceReadGeneration } = await import("../../../api/readGeneration");
+    let calls = 0;
+    let answerOld!: (value: FollowAlongDto) => void;
+    const transport = {
+      followAlong: vi.fn(() => {
+        calls += 1;
+        if (calls === 1) return new Promise<FollowAlongDto>((resolve) => { answerOld = resolve; });
+        return Promise.resolve(masked({ chapter: { chapterId: "c1", title: "", t0: 20, t1: 40, checkHidden: true } as FollowAlongDto["chapter"] }));
+      }),
+    } as unknown as VideoTransport;
+    const desk = new VideoDesk(transport, () => undefined);
+    desk.setLayout(LAYOUT);
+    desk.clock("w_vid", "ext_vid", { t: 25, playing: true, spanId: "c3", duration: 60 });
+    await flush();
+    expect(calls).toBe(1);
+    // The check begins (a new generation) while the first answer is out; the desks ask follow-along again.
+    advanceReadGeneration();
+    desk.reread();
+    answerOld(masked({ chapter: { chapterId: "c1", title: "the spectrum", t0: 20, t1: 40 } }));
+    await flush();
+    await flush();
+    expect(calls).toBe(2);
+    expect(desk.chipFor("w_book")).toMatchObject({ chapter: "Chapter at 0:20" });
+  });
+});
