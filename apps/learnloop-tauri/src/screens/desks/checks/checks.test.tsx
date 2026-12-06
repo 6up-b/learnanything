@@ -180,6 +180,32 @@ describe("the store", () => {
     desk.defer();
     expect(desk.deferred()).toBe(true);
   });
+
+  it("moves the read epoch at the begin, at a restart that finds the check open, at each opening and at the close", async () => {
+    const { desk } = fake();
+    const visible = { windows: [] };
+    const start = desk.readEpoch();
+    // A refused begin reads nothing again (nothing was veiled).
+    const refused = fake({ begin: vi.fn(async () => { throw { code: "not_due", message: "x" }; }) });
+    await refused.desk.begin("chk_1", null, visible);
+    expect(refused.desk.readEpoch()).toBe(0);
+    expect(await desk.begin("chk_1", null, visible)).toBe(true);
+    const begun = desk.readEpoch();
+    expect(begun).toBe(start + 1);
+    await desk.expose(SPAN);
+    expect(desk.readEpoch()).toBe(begun + 1);
+    await desk.abandon();
+    expect(desk.readEpoch()).toBe(begun + 2);
+    const restarted = fake({ openInline: vi.fn(async () => ({ administration: card({ administrationToken: "cad_9" }) })) });
+    restarted.desk.restart();
+    await flush();
+    expect(restarted.desk.readEpoch()).toBe(1);
+    // A restart with no check open reads nothing again.
+    const quiet = fake();
+    quiet.desk.restart();
+    await flush();
+    expect(quiet.desk.readEpoch()).toBe(0);
+  });
 });
 
 const WINDOWS: HoldInput["windows"] = new Map([["w_pad", { kind: "pad_stack", extractionId: null }], ["w_book", { kind: "source", extractionId: "ext_book" }]]);

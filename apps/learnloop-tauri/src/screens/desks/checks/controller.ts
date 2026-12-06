@@ -162,9 +162,11 @@ export class CheckDesk {
 
   getVersion = (): number => this.version;
 
-  /** Moves whenever the server's word on what its reads may send changes: an opening it recorded (a passage or block
-   *  it now sends, or an answer that is now practice, when everything is sent), and the check's close. While a check
-   *  is cold the server sends placeholders for what it holds, so a window read before then must be read again. */
+  /** Moves whenever the server's word on what its reads may send changes: the check's begin (or its recovery after a
+   *  restart), an opening it recorded (a passage or block it now sends, or an answer that is now practice, when
+   *  everything is sent), and the check's close. While a check is cold the server sends placeholders for what it holds,
+   *  so a window read before then must be read again: what the desks loaded before "check now" never stays in their
+   *  memory. */
   readEpoch = (): number => this.reads;
 
   private reads = 0;
@@ -338,6 +340,8 @@ export class CheckDesk {
     this.regions = new Map();
     this.openedPrints = new Map(card.protection.opened.map((ref) => [refKey(ref), ""]));
     this.exposureIds = new Map();
+    // Everything read before the check began was read whole: the windows read again, under the server's veil.
+    this.reads += 1;
   }
 
   /** A begin with no answer: the restart read decides. An open administration is adopted (veils judged anew); none

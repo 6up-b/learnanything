@@ -164,6 +164,7 @@ import { VeilLayer } from "./checks/VeilLayer";
 import { visibleNow, windowKind } from "./checks/model";
 import { SAFE_ATTR } from "./checks/hold";
 import { CheckHoldContext } from "./checks/holdContext";
+import { clearPdfDocuments } from "../../components/pdfDocumentCache";
 import { StackedSpines } from "./StackedSpines";
 import { ClipAccumulatorRail } from "./pads/ClipAccumulatorRail";
 import { EphemeralSandboxPopover } from "./pads/EphemeralSandboxPopover";
@@ -682,11 +683,19 @@ export function DeskShell({
   checkMint.current = mintId;
   const checkDesk = useMemo(() => checks ?? new CheckDesk(checkTransport, (prefix) => checkMint.current(prefix)), [checks, checkTransport]);
   useSyncExternalStore(checkDesk.subscribe, checkDesk.getVersion);
-  // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (an
-  // opening it recorded, the check's close) the windows read again: cached reads are dropped, every pad is read
-  // again, and each source and video window remounts (its key carries the epoch) so it reads its view again.
+  // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (the
+  // begin, an opening it recorded, the check's close) the windows read again: cached reads are dropped, every pad is
+  // read again, and each source and video window remounts (its key carries the epoch) so it reads its view again.
   const checkReads = checkDesk.readEpoch();
   const firstCheckReads = useRef(checkReads);
+  // The originals parsed before a check began go with it, here in render: the remounted windows' panes fetch in
+  // their effects, which run after this, and an effect here would abort those fetches.
+  const beganCheck = checkDesk.open()?.card.administrationToken ?? null;
+  const originalsClearedFor = useRef<string | null>(null);
+  if (beganCheck && originalsClearedFor.current !== beganCheck) {
+    originalsClearedFor.current = beganCheck;
+    clearPdfDocuments();
+  }
   useEffect(() => {
     if (checkReads === firstCheckReads.current) return;
     invalidateAll();

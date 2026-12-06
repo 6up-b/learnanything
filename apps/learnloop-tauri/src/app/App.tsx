@@ -678,6 +678,14 @@ export function App() {
   useEffect(() => {
     deskChecks?.recover();
   }, [deskChecks]);
+  // A notice or toast already in the shell when a check opens may quote what the check asks (a reply, a passage, a
+  // title): it goes, and only notices raised while the check is open can show.
+  const checkHolding = Boolean(deskChecks?.holding());
+  useEffect(() => {
+    if (!checkHolding) return;
+    setNotices((now) => (now.length ? [] : now));
+    setToast(null);
+  }, [checkHolding]);
   const onDesks = tab === "reader" && vaultRoot !== null;
   /** "back to the check": the Reader place on the desks, where the check's card is. */
   const backToCheck = useCallback(() => {
