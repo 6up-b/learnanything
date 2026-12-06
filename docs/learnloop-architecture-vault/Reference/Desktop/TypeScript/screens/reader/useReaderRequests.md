@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useReaderRequests.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useReaderRequests.ts) |
-| Source lines | 216 |
+| Source lines | 219 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -56,50 +56,50 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export interface BackgroundRequest` — interface, line 6
 - `export interface SynthesizedObject` — interface, line 15
-- `export function useReaderRequests(sourceId: string | null, enabled: boolean)` — function, line 65
-- `export function parseRequestResult( resultJson: string | null | undefined ):` — function, line 187
-- `export function parseRequestError(errorJson: string | null | undefined): string | null` — function, line 204
+- `export function useReaderRequests(sourceId: string | null, enabled: boolean)` — function, line 68
+- `export function parseRequestResult( resultJson: string | null | undefined ):` — function, line 190
+- `export function parseRequestError(errorJson: string | null | undefined): string | null` — function, line 207
 
 ## Internal implementation anchors
 
-- `const ACTIVE_REQUEST_STATUSES = new Set(["queued", "running", "pending"])` — const, line 24
-- `function hasActiveRequest(requests: BackgroundRequest[]): boolean` — function, line 26
-- `function flattenSourceObjects(heads: Array<Record<string, unknown>>): Map<string, SynthesizedObject>` — function, line 30
-- `const flattened = new Map<string, SynthesizedObject>()` — const, line 31
-- `const object = (head.object as Record<string, unknown>) ??` — const, line 33
-- `const version = (head.version as Record<string, unknown>) ??` — const, line 34
-- `const citations = (head.citations as Array<Record<string, unknown>>) ?? []` — const, line 35
-- `let contentMd = ""` — let, line 36
-- `const content = JSON.parse(String(version.contentJson ?? "")) as` — const, line 38
-- `const objectId = String(object.id ?? "")` — const, line 43
-- `const whenLive = useWhenLive()` — const, line 66
-- `const activeSourceId = enabled ? sourceId : null` — const, line 67
-- `const activeScope = useMemo(()` — const, line 68
-- `const activeScopeRef = useRef<typeof activeScope | null>(activeScope)` — const, line 71
-- `const observedRequests = useRef(new Map<string, string>())` — const, line 83
-- `const loadArtifacts = useCallback(async (targetScope:` — const, line 85
-- `const targetSourceId = targetScope.sourceId` — const, line 86
-- `const proposals = (inbox.proposals as Array<Record<string, unknown>>) ?? []` — const, line 93
-- `const refresh = useCallback(async ()` — const, line 101
-- `const targetScope = activeScope` — const, line 103
-- `const failures: string[] = []` — const, line 109
-- `const polling = useMemo(()` — const, line 131
-- `const targetScope = activeScope` — const, line 134
-- `const targetSourceId = activeSourceId` — const, line 135
-- `let cancelled = false` — let, line 136
-- `let timer: number | undefined` — let, line 137
-- `const poll = async ()` — const, line 139
-- `let pollAgain = true` — let, line 140
-- `const snapshot = await api.readerSourceRequests(targetSourceId)` — const, line 142
-- `const next = (snapshot.requests as BackgroundRequest[]) ?? []` — const, line 144
-- `const signatures = new Map(next.map((request)` — const, line 146
-- `const newlyTerminal = next.some((request)` — const, line 149
-- `const next = ()` — const, line 175
-- `const parsed = JSON.parse(resultJson ?? "") as` — const, line 192
-- `const objectRow = (parsed.proposals ?? []).find((proposal)` — const, line 193
-- `const mappingRow = (parsed.proposals ?? []).find((proposal)` — const, line 194
-- `const parsed = JSON.parse(errorJson ?? "") as` — const, line 206
-- `const message = typeof parsed.message === "string" ? parsed.message.trim() : ""` — const, line 207
+- `const ACTIVE_REQUEST_STATUSES = new Set(["queued", "running", "pending"])` — const, line 26
+- `function hasActiveRequest(requests: BackgroundRequest[]): boolean` — function, line 28
+- `function flattenSourceObjects(heads: Array<Record<string, unknown>>): Map<string, SynthesizedObject>` — function, line 32
+- `const flattened = new Map<string, SynthesizedObject>()` — const, line 33
+- `const object = (head.object as Record<string, unknown>) ??` — const, line 35
+- `const version = (head.version as Record<string, unknown>) ??` — const, line 36
+- `const citations = (head.citations as Array<Record<string, unknown>>) ?? []` — const, line 37
+- `let contentMd = ""` — let, line 38
+- `const content = JSON.parse(String(version.contentJson ?? "")) as` — const, line 40
+- `const objectId = String(object.id ?? "")` — const, line 45
+- `const whenLive = useWhenLive()` — const, line 69
+- `const activeSourceId = enabled ? sourceId : null` — const, line 70
+- `const activeScope = useMemo(()` — const, line 71
+- `const activeScopeRef = useRef<typeof activeScope | null>(activeScope)` — const, line 74
+- `const observedRequests = useRef(new Map<string, string>())` — const, line 86
+- `const loadArtifacts = useCallback(async (targetScope:` — const, line 88
+- `const targetSourceId = targetScope.sourceId` — const, line 89
+- `const proposals = (inbox.proposals as Array<Record<string, unknown>>) ?? []` — const, line 96
+- `const refresh = useCallback(async ()` — const, line 104
+- `const targetScope = activeScope` — const, line 106
+- `const failures: string[] = []` — const, line 112
+- `const polling = useMemo(()` — const, line 134
+- `const targetScope = activeScope` — const, line 137
+- `const targetSourceId = activeSourceId` — const, line 138
+- `let cancelled = false` — let, line 139
+- `let timer: number | undefined` — let, line 140
+- `const poll = async ()` — const, line 142
+- `let pollAgain = true` — let, line 143
+- `const snapshot = await api.readerSourceRequests(targetSourceId)` — const, line 145
+- `const next = (snapshot.requests as BackgroundRequest[]) ?? []` — const, line 147
+- `const signatures = new Map(next.map((request)` — const, line 149
+- `const newlyTerminal = next.some((request)` — const, line 152
+- `const next = ()` — const, line 178
+- `const parsed = JSON.parse(resultJson ?? "") as` — const, line 195
+- `const objectRow = (parsed.proposals ?? []).find((proposal)` — const, line 196
+- `const mappingRow = (parsed.proposals ?? []).find((proposal)` — const, line 197
+- `const parsed = JSON.parse(errorJson ?? "") as` — const, line 209
+- `const message = typeof parsed.message === "string" ? parsed.message.trim() : ""` — const, line 210
 
 ## Who imports or calls it
 
@@ -132,6 +132,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/reader/useReaderRequests.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/useReaderRequests.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/reader/NotesRail.checks.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/NotesRail.checks.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_reader.py](../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader_pdf_view.py](../../../../../../../tests/test_sidecar_reader_pdf_view.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_reader_render_views.py](../../../../../../../tests/test_reader_render_views.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

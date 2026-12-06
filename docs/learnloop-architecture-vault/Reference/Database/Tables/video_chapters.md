@@ -101,6 +101,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/check_door_helpers.py`
 - `tests/identity_pins_helpers.py`
 - `tests/reader_rd10_migration_helpers.py`
 - `tests/test_architecture.py`

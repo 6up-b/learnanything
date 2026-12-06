@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/checks/hold.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/hold.ts) |
-| Source lines | 349 |
+| Source lines | 340 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/checks/_area|TypeScript/screens/desks/checks]] |
 | Refactor status | `ACTIVE` |
@@ -66,7 +66,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface HeldRegion` — interface, line 66
 - `export interface HoldResult` — interface, line 76
 - `export function printOf(element: Element): string` — function, line 93
-- `export class Holder` — class, line 121
+- `export class Holder` — class, line 116
 
 ## Internal implementation anchors
 
@@ -81,52 +81,49 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function regionHere(element: Element, outer: string): string` — function, line 103
 - `const named = element.getAttribute(REGION_ATTR)` — const, line 104
 - `const windowId = element.getAttribute("data-desk-window")` — const, line 106
-- `function attr(value: string): string` — function, line 112
-- `function passageOf(element: Element): Element | null` — function, line 116
-- `const namedOf = new Map<Element, CheckVeilRefDto>()` — const, line 126
-- `const selector = veilSelector(ref)` — const, line 128
-- `const changed: string[] = []` — const, line 132
-- `const printed: HoldResult["printed"] = []` — const, line 133
-- `const allowed = new Set<Element>()` — const, line 136
-- `const selector = veilSelector(ref)` — const, line 140
-- `const elements = [...root.querySelectorAll(selector)]` — const, line 142
-- `const now = elements.map(printOf).join("#")` — const, line 143
-- `const key = refKey(ref)` — const, line 144
-- `const openRegions = new Map<string, Element>()` — const, line 154
-- `const host = region.startsWith("window:") ? root.querySelector(`[data-desk-window="$` — const, line 156
-- `const now = host ? printOf(host) : ""` — const, line 158
-- `const containers = new Set<Element>()` — const, line 163
-- `const markUp = (from: Element, into: Set<Element>)` — const, line 164
-- `const namedAbove = new Set<Element>()` — const, line 171
-- `const holdNow = new Map<Element,` — const, line 174
-- `const containerNow = new Set<Element>()` — const, line 175
-- `const walk = (element: Element, named: CheckVeilRefDto | null, outer: string)` — const, line 176
-- `const region = regionHere(element, outer)` — const, line 178
-- `const own = namedOf.get(element) ?? named` — const, line 179
-- `const next = holdNow.get(element)` — const, line 204
-- `const labels = this.containers.get(element) ?? new Map<string, string | null>()` — const, line 216
-- `const named: HeldNamed[] = []` — const, line 223
-- `const regions = new Map<string, HeldRegion>()` — const, line 224
-- `const entry = regions.get(at.region) ??` — const, line 230
-- `const host = entry.windowId ? root.querySelector(`[data-desk-window="$` — const, line 239
-- `const passage = passageOf(text)` — const, line 258
-- `const host = text.closest("[data-desk-window]")` — const, line 259
-- `const windowId = host.getAttribute("data-desk-window") ?? ""` — const, line 261
-- `const window = input.windows.get(windowId)` — const, line 262
-- `const spanId = passage.getAttribute("data-span-id") ?? passage.getAttribute("data-transcript-span") ?? ""` — const, line 264
-- `const passage = element.matches("[data-span-id], [data-transcript-span]") ? element : null` — const, line 271
-- `const host = passage.closest("[data-desk-window]")` — const, line 273
-- `const windowId = host?.getAttribute("data-desk-window") ?? ""` — const, line 274
-- `const window = input.windows.get(windowId)` — const, line 275
-- `const spanId = passage.getAttribute("data-span-id") ?? passage.getAttribute("data-transcript-span") ?? ""` — const, line 276
-- `let stash = this.held.get(element)` — let, line 281
-- `const look = named ? [NAMED, NAMED_LOOK] : [HELD]` — const, line 291
-- `const wasNamed = element.classList.contains(NAMED)` — const, line 302
-- `const active = root.ownerDocument.activeElement` — const, line 320
-- `const answer = root.querySelector<HTMLElement>("[data-check-card] textarea")` — const, line 324
-- `function stripLabels(element: Element, stash: Map<string, string | null>): void` — function, line 332
-- `const value = element.getAttribute(name)` — const, line 334
-- `function restoreLabels(element: Element, stash: Map<string, string | null>): void` — function, line 344
+- `function passageOf(element: Element): Element | null` — function, line 111
+- `const namedOf = new Map<Element, CheckVeilRefDto>()` — const, line 121
+- `const changed: string[] = []` — const, line 125
+- `const printed: HoldResult["printed"] = []` — const, line 126
+- `const allowed = new Set<Element>()` — const, line 129
+- `const elements = veilTargets(root, ref)` — const, line 133
+- `const now = elements.map(printOf).join("#")` — const, line 134
+- `const key = refKey(ref)` — const, line 135
+- `const openRegions = new Map<string, Element>()` — const, line 145
+- `const host = region.startsWith("window:") ? firstByAttr(root, "data-desk-window", region.slice(7)) : firstByAttr(root, REGION_ATTR, region) ?? (region === DESK_REGION ? root : null)` — const, line 147
+- `const now = host ? printOf(host) : ""` — const, line 149
+- `const containers = new Set<Element>()` — const, line 154
+- `const markUp = (from: Element, into: Set<Element>)` — const, line 155
+- `const namedAbove = new Set<Element>()` — const, line 162
+- `const holdNow = new Map<Element,` — const, line 165
+- `const containerNow = new Set<Element>()` — const, line 166
+- `const walk = (element: Element, named: CheckVeilRefDto | null, outer: string)` — const, line 167
+- `const region = regionHere(element, outer)` — const, line 169
+- `const own = namedOf.get(element) ?? named` — const, line 170
+- `const next = holdNow.get(element)` — const, line 195
+- `const labels = this.containers.get(element) ?? new Map<string, string | null>()` — const, line 207
+- `const named: HeldNamed[] = []` — const, line 214
+- `const regions = new Map<string, HeldRegion>()` — const, line 215
+- `const entry = regions.get(at.region) ??` — const, line 221
+- `const host = entry.windowId ? firstByAttr(root, "data-desk-window", entry.windowId) : firstByAttr(root, REGION_ATTR, entry.region) ?? (entry.region === DESK_REGION ? root : null)` — const, line 230
+- `const passage = passageOf(text)` — const, line 249
+- `const host = text.closest("[data-desk-window]")` — const, line 250
+- `const windowId = host.getAttribute("data-desk-window") ?? ""` — const, line 252
+- `const window = input.windows.get(windowId)` — const, line 253
+- `const spanId = passage.getAttribute("data-span-id") ?? passage.getAttribute("data-transcript-span") ?? ""` — const, line 255
+- `const passage = element.matches("[data-span-id], [data-transcript-span]") ? element : null` — const, line 262
+- `const host = passage.closest("[data-desk-window]")` — const, line 264
+- `const windowId = host?.getAttribute("data-desk-window") ?? ""` — const, line 265
+- `const window = input.windows.get(windowId)` — const, line 266
+- `const spanId = passage.getAttribute("data-span-id") ?? passage.getAttribute("data-transcript-span") ?? ""` — const, line 267
+- `let stash = this.held.get(element)` — let, line 272
+- `const look = named ? [NAMED, NAMED_LOOK] : [HELD]` — const, line 282
+- `const wasNamed = element.classList.contains(NAMED)` — const, line 293
+- `const active = root.ownerDocument.activeElement` — const, line 311
+- `const answer = root.querySelector<HTMLElement>("[data-check-card] textarea")` — const, line 315
+- `function stripLabels(element: Element, stash: Map<string, string | null>): void` — function, line 323
+- `const value = element.getAttribute(name)` — const, line 325
+- `function restoreLabels(element: Element, stash: Map<string, string | null>): void` — function, line 335
 
 ## Who imports or calls it
 
@@ -142,7 +139,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CheckVeilRefDto`
-- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `VEIL_LABEL`, `passagesCanShow`, `refKey`, `veilSelector`
+- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `VEIL_LABEL`, `firstByAttr`, `passagesCanShow`, `refKey`, `veilTargets`
 
 ### Assets, platform, and third-party dependencies
 

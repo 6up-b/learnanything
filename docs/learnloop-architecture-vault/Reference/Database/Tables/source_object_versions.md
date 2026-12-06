@@ -132,6 +132,7 @@ Indexes and uniqueness:
 - `tests/test_section_coverage.py`
 - `tests/test_section_coverage_review.py`
 - `tests/test_source_roles.py`
+- `tests/check_door_helpers.py`
 - `tests/test_ad1_reading_opportunities.py`
 - `tests/test_source_objects.py`
 

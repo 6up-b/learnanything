@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/video/ChaptersPanel.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/video/ChaptersPanel.tsx) |
-| Source lines | 158 |
+| Source lines | 159 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/video/_area|TypeScript/screens/desks/video]] |
 | Refactor status | `ACTIVE` |
@@ -75,7 +75,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const list = useMemo(()` — const, line 125
 - `const side = useMemo(()` — const, line 127
 - `const topic = chapter.learningObjects?.[0]` — const, line 132
-- `const lo = topic ? chapter.held || topic.held ? "a topic with a cold check due" : topic.title : null` — const, line 133
+- `const lo = !topic || chapter.checkHidden ? null : chapter.held || topic.held ? "a topic with a cold check due" : topic.title` — const, line 134
 
 ## Who imports or calls it
 

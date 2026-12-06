@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/check_door_open.py](../../../../../src/learnloop_sidecar/check_door_open.py) |
-| Source lines | 138 |
+| Source lines | 137 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -61,7 +61,7 @@ No public top-level function or class definition is declared in this file.
 
 ### Module constants
 
-- `OPEN` ([src/learnloop_sidecar/check_door_open.py](../../../../../src/learnloop_sidecar/check_door_open.py), line 15)
+- `OPEN` ([src/learnloop_sidecar/check_door_open.py](../../../../../src/learnloop_sidecar/check_door_open.py), line 14)
 
 ## Internal implementation anchors
 
@@ -105,6 +105,7 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/check_door_helpers.py](../../../../../tests/check_door_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]]
 - [tests/test_check_door_scope.py](../../../../../tests/test_check_door_scope.py) — imports consumer [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]]
+- [tests/test_check_door_withheld.py](../../../../../tests/test_check_door_withheld.py) — imports consumer [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]]
 - [tests/test_check_open_door_census.py](../../../../../tests/test_check_open_door_census.py) — imports consumer [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]]
 
 ## Modification guidance

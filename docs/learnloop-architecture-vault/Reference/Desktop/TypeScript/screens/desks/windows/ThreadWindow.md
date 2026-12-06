@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/windows/ThreadWindow.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/windows/ThreadWindow.tsx) |
-| Source lines | 78 |
+| Source lines | 93 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/windows/_area|TypeScript/screens/desks/windows]] |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export function threadExchanges(exchanges: ReaderAskHistoryExchangeDto[], rootExchangeId: string): ReaderAskHistoryExchangeDto[]` — function, line 12
-- `export function ThreadWindow(` — function, line 27
+- `export const THREAD_CLOSED_WORDS = "closed while you answer · back when you answer"` — const, line 28
+- `export function ThreadWindow(` — function, line 30
 
 ## Internal implementation anchors
 
@@ -64,8 +65,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let current = exchange` — let, line 15
 - `const named = byId.get(rootExchangeId)` — const, line 22
 - `const root = named ? rootOf(named) : rootExchangeId` — const, line 23
-- `const paused = useWindowPaused()` — const, line 32
-- `let live = true` — let, line 38
+- `const paused = useWindowPaused()` — const, line 37
+- `let live = true` — let, line 50
 
 ## Who imports or calls it
 
@@ -96,6 +97,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/desks/windows/ThreadWindow.checks.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/windows/ThreadWindow.checks.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/companion/Companion.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/Companion.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance

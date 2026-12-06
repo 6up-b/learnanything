@@ -120,6 +120,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_purge_shared_original_and_retry_never_resurrects`
 - [tests/test_capture_originals_race.py](../../../../../../tests/test_capture_originals_race.py) — direct import
   - `test_source_publication_and_capture_purge_share_writer_reservation`
+- [tests/test_check_door_withheld.py](../../../../../../tests/test_check_door_withheld.py) — direct import
+  - `test_the_original_read_through_the_handler_closes_while_cold_and_opens_after`
 - [tests/test_ingestion_checkpoints.py](../../../../../../tests/test_ingestion_checkpoints.py) — direct import
   - `test_concurrent_original_writers_use_independent_temporary_files`
 - [tests/test_mobile_v4_codex_review.py](../../../../../../tests/test_mobile_v4_codex_review.py) — direct import

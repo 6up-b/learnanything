@@ -274,6 +274,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
+- [tests/test_check_door_withheld.py](../../../../../tests/test_check_door_withheld.py) — direct import
+  - `test_opening_a_thread_window_is_unmeasured_as_before_and_everything_returns`
 - [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
   - `test_a_measured_opening_below_the_cutoff_puts_the_check_on_its_hold_and_everything_returns`
   - `test_an_unmeasured_opening_makes_the_answer_practice_and_everything_returns`

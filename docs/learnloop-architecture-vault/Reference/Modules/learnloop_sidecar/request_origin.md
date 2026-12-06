@@ -129,6 +129,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_certification_serving_reservation.py](../../../../../tests/test_certification_serving_reservation.py) — direct import
   - `test_the_phone_list_withholds_the_reserved_question`
 - [tests/test_check_door_scope.py](../../../../../tests/test_check_door_scope.py) — direct import
+- [tests/test_check_door_withheld.py](../../../../../tests/test_check_door_withheld.py) — direct import
+  - `test_the_original_read_through_the_handler_closes_while_cold_and_opens_after`
+  - `test_while_cold_a_note_sends_no_words_and_a_highlight_no_held_quote`
+  - `test_while_cold_a_source_object_keeps_its_place_and_sends_no_quote_or_content`
+  - `test_while_cold_a_thread_keeps_its_exchanges_places_and_sends_no_words`
+  - `test_while_cold_a_videos_chapters_keep_their_times_and_send_no_title`
 - [tests/test_followup_journey.py](../../../../../tests/test_followup_journey.py) — direct import
   - `test_a_reserved_probe_refuses_every_door_until_its_workflow_is_ready`
 - [tests/test_host_queue_revision.py](../../../../../tests/test_host_queue_revision.py) — direct import

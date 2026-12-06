@@ -214,6 +214,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_check_door_scope.py](../../../../../../tests/test_check_door_scope.py) — direct import
   - `test_a_release_caused_by_a_sibling_under_the_same_learning_object_survives_the_holds_lapse`
+- [tests/test_check_door_withheld.py](../../../../../../tests/test_check_door_withheld.py) — direct import
+  - `test_not_now_and_the_answer_send_everything`
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_a_measured_opening_below_the_cutoff_puts_the_check_on_its_hold_and_everything_returns`
   - `test_an_answer_closes_the_view`

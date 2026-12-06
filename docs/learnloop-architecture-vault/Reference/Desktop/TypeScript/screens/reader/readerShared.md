@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/readerShared.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/readerShared.ts) |
-| Source lines | 191 |
+| Source lines | 193 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -73,10 +73,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function selectionNodes(sel:` — function, line 116
 - `export interface AnnotationSegment` — interface, line 124
 - `export interface MarginAnnotation` — interface, line 134
-- `export function placedSpanIds(annotation: MarginAnnotation): string[]` — function, line 149
-- `export function groundingProtected(protection: ReaderProtectionDto | null | undefined, spanIds: readonly string[]): boolean` — function, line 162
-- `export function selectionProtected( protection: ReaderProtectionDto | null | undefined, selection:` — function, line 172
-- `export function askGroundingSpans( parent:` — function, line 183
+- `export function placedSpanIds(annotation: MarginAnnotation): string[]` — function, line 151
+- `export function groundingProtected(protection: ReaderProtectionDto | null | undefined, spanIds: readonly string[]): boolean` — function, line 164
+- `export function selectionProtected( protection: ReaderProtectionDto | null | undefined, selection:` — function, line 174
+- `export function askGroundingSpans( parent:` — function, line 185
 
 ## Internal implementation anchors
 
@@ -86,7 +86,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const at = label.lastIndexOf(" · ")` — const, line 67
 - `const title = label.slice(0, at)` — const, line 69
 - `const section = label.slice(at + 3).trim()` — const, line 70
-- `const held = new Set(protection.heldOutSpanIds)` — const, line 166
+- `const held = new Set(protection.heldOutSpanIds)` — const, line 168
 
 ## Who imports or calls it
 

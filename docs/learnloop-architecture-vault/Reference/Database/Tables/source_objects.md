@@ -105,6 +105,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/reread_safety_helpers.py`
+- `tests/test_check_door_withheld.py`
 - `tests/test_check_open_door_census.py`
 - `tests/test_compare_keep_switch_off.py`
 - `tests/test_compare_sources_keep.py`
@@ -123,7 +124,6 @@ Indexes and uniqueness:
 - `tests/test_source_objects.py`
 - `tests/test_source_roles.py`
 - `tests/test_whole_comparison_provenance_surfaces.py`
-- `tests/test_whole_comparison_reuse_provenance.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

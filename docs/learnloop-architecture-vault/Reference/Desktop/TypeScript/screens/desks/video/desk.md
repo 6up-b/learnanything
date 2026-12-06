@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/video/desk.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/video/desk.ts) |
-| Source lines | 243 |
+| Source lines | 252 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/video/_area|TypeScript/screens/desks/video]] |
 | Refactor status | `ACTIVE` |
@@ -82,14 +82,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const passage = choosePassage(result, bookExtractionId, this.primaryFor)` — const, line 166
 - `const driver = this.driver()` — const, line 168
 - `const playing = driver ? this.clocks.get(driver.windowId)?.playing ?? false : false` — const, line 169
-- `const passage = this.followed.get(bookWindowId)?.passage` — const, line 184
-- `const driver = this.driver()` — const, line 195
-- `const known = this.followed.get(bookWindowId)` — const, line 197
-- `const answered = known && known.videoExtractionId === driver.extractionId ? known.result : null` — const, line 198
-- `const result = answered && !pastCheck(answered) ? answered : null` — const, line 200
-- `const chapter = chapterWords(result)` — const, line 201
-- `const accepted = chapters.filter((chapter)` — const, line 217
-- `const before = this.accepted.get(extractionId) ?? []` — const, line 218
+- `const passage = this.followed.get(bookWindowId)?.passage` — const, line 193
+- `const driver = this.driver()` — const, line 204
+- `const known = this.followed.get(bookWindowId)` — const, line 206
+- `const answered = known && known.videoExtractionId === driver.extractionId ? known.result : null` — const, line 207
+- `const result = answered && !pastCheck(answered) ? answered : null` — const, line 209
+- `const chapter = chapterWords(result)` — const, line 210
+- `const accepted = chapters.filter((chapter)` — const, line 226
+- `const before = this.accepted.get(extractionId) ?? []` — const, line 227
 
 ## Who imports or calls it
 

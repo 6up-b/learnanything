@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/NotesRail.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/NotesRail.tsx) |
-| Source lines | 757 |
+| Source lines | 765 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -57,23 +57,24 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const PALETTE: Array<` — const, line 19
 - `export interface ExerciseImportState` — interface, line 46
 - `export interface NotesRailProps` — interface, line 60
-- `export function NotesRail(props: NotesRailProps)` — function, line 159
-- `export type AnnotationCardProps = Pick<NotesRailProps, "offline" | "busy" | "selection" | "jumpToAnnotation" | "reanchorAnnotation" | "manualAnchorToSelection" | "reanchorNotes" | "editingAnnotationId" | "setEditingAnnotationId" | "editingAnnotationText" | "s…` — type, line 567
-- `export function AnnotationCard(` — function, line 572
-- `export type AuthoringCardProps = Pick<NotesRailProps, "offline" | "authoringQuote" | "authoredQuestion" | "setAuthoredQuestion" | "authoredAnswer" | "setAuthoredAnswer" | "authoredCardId" | "setAuthoredCardId" | "authoredStatus" | "authoringBusy" | "saveOwnQu…` — type, line 673
-- `export function AuthoringCard(` — function, line 679
+- `export const HELD_WORDS = "closed while you answer · back when you answer"` — const, line 158
+- `export function NotesRail(props: NotesRailProps)` — function, line 162
+- `export type AnnotationCardProps = Pick<NotesRailProps, "offline" | "busy" | "selection" | "jumpToAnnotation" | "reanchorAnnotation" | "manualAnchorToSelection" | "reanchorNotes" | "editingAnnotationId" | "setEditingAnnotationId" | "editingAnnotationText" | "s…` — type, line 572
+- `export function AnnotationCard(` — function, line 577
+- `export type AuthoringCardProps = Pick<NotesRailProps, "offline" | "authoringQuote" | "authoredQuestion" | "setAuthoredQuestion" | "authoredAnswer" | "setAuthoredAnswer" | "authoredCardId" | "setAuthoredCardId" | "authoredStatus" | "authoringBusy" | "saveOwnQu…` — type, line 681
+- `export function AuthoringCard(` — function, line 687
 
 ## Internal implementation anchors
 
-- `const MODEL_GROUPS: ReadonlySet<string> = new Set(["Request · answered in background", "Remember later"])` — const, line 157
-- `const highlighted = highlightNote !== null` — const, line 176
-- `const unsaved = note.trim() !== ""` — const, line 178
-- `const spanId = selection?.spanId ?? activeSpan` — const, line 401
-- `const requestError = parseRequestError(request.errorJson)` — const, line 438
-- `const result = sourceObjectId ? synthesizedObjects.get(sourceObjectId) : undefined` — const, line 439
-- `const expanded = expandedRequests.has(request.id)` — const, line 440
-- `const proposalOpen = proposalId !== null && openProposalIds.has(proposalId)` — const, line 441
-- `const next = new Set(ids)` — const, line 460
+- `const MODEL_GROUPS: ReadonlySet<string> = new Set(["Request · answered in background", "Remember later"])` — const, line 160
+- `const highlighted = highlightNote !== null` — const, line 179
+- `const unsaved = note.trim() !== ""` — const, line 181
+- `const spanId = selection?.spanId ?? activeSpan` — const, line 404
+- `const requestError = parseRequestError(request.errorJson)` — const, line 441
+- `const result = sourceObjectId ? synthesizedObjects.get(sourceObjectId) : undefined` — const, line 442
+- `const expanded = expandedRequests.has(request.id)` — const, line 443
+- `const proposalOpen = proposalId !== null && openProposalIds.has(proposalId)` — const, line 444
+- `const next = new Set(ids)` — const, line 463
 
 ## Who imports or calls it
 
@@ -111,6 +112,8 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 - [apps/learnloop-tauri/src/screens/reader/splitRails.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/splitRails.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/reader/scopeFromPassage.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/scopeFromPassage.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/reader/NotesRail.checks.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/NotesRail.checks.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [tests/test_menu_protected_material.py](../../../../../../../tests/test_menu_protected_material.py) — cross-boundary name contract: references uniquely owned exported name `HELD_WORDS`; it does **not** directly execute this source module.
 - [tests/test_reader_intentions.py](../../../../../../../tests/test_reader_intentions.py) — cross-boundary name contract: references uniquely owned exported name `NotesRail`; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader.py](../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader_pdf_view.py](../../../../../../../tests/test_sidecar_reader_pdf_view.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

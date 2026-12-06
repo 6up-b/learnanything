@@ -110,6 +110,7 @@ None found by exact static reference scan.
 - `src/learnloop/daily_plan/adherence/rings.py`
 - `src/learnloop/db/stores/pad_reads.py`
 - `src/learnloop/intent/check_view.py`
+- `src/learnloop_sidecar/check_door.py`
 
 ### Direct SQL writers
 

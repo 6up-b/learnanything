@@ -112,7 +112,7 @@ Reusable learner-facing controls and composite interaction surfaces.
 | [[Reference/Desktop/TypeScript/components/askSuggestions|askSuggestions.ts]] | `ACTIVE` | Provides shared `askSuggestions` state or utility behavior for desktop components. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/components/frameFocus|frameFocus.ts]] | `ACTIVE` | Provides shared `frameFocus` state or utility behavior for desktop components. | 0 | 2 |
 | [[Reference/Desktop/TypeScript/components/highlight|highlight.tsx]] | `ACTIVE` | Provides the reusable `highlight` interaction surface used by one or more desktop workflows. | 1 | 1 |
-| [[Reference/Desktop/TypeScript/components/pdfDocumentCache|pdfDocumentCache.ts]] | `ACTIVE` | Provides shared `pdfDocumentCache` state or utility behavior for desktop components. | 0 | 2 |
+| [[Reference/Desktop/TypeScript/components/pdfDocumentCache|pdfDocumentCache.ts]] | `ACTIVE` | Provides shared `pdfDocumentCache` state or utility behavior for desktop components. | 0 | 3 |
 | [[Reference/Desktop/TypeScript/components/pdfPages|pdfPages.ts]] | `ACTIVE` | Provides shared `pdfPages` state or utility behavior for desktop components. | 0 | 1 |
 | [[Reference/Desktop/TypeScript/components/quickAddConsent|quickAddConsent.ts]] | `ACTIVE` | Provides shared `quickAddConsent` state or utility behavior for desktop components. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/components/scrollWithin|scrollWithin.ts]] | `ACTIVE` | Provides shared `scrollWithin` state or utility behavior for desktop components. | 0 | 8 |

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/checks/VeilLayer.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/VeilLayer.tsx) |
-| Source lines | 248 |
+| Source lines | 247 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/checks/_area|TypeScript/screens/desks/checks]] |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export function dialogPlace(at:` — function, line 91
-- `export type HoldWindows = ReadonlyMap<string, HoldWindow>` — type, line 115
-- `export function VeilLayer(` — function, line 119
+- `export type HoldWindows = ReadonlyMap<string, HoldWindow>` — type, line 114
+- `export function VeilLayer(` — function, line 118
 
 ## Internal implementation anchors
 
@@ -88,28 +88,27 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const top = below + size.height <= viewport.height - EDGE ? below : above >= EDGE ? above : Math.max(EDGE, viewport.height - EDGE - size.height)` — const, line 97
 - `function samePills(a: readonly Pill[], b: readonly Pill[]): boolean` — function, line 103
 - `function printsOf(root: Element | null, ref: CheckVeilRefDto): string` — function, line 109
-- `const selector = veilSelector(ref)` — const, line 110
-- `const holding = desk.holding()` — const, line 121
-- `const version = desk.getVersion()` — const, line 122
-- `const askRef = useRef<HTMLDivElement | null>(null)` — const, line 125
-- `const dialog = askRef.current` — const, line 128
-- `const place = ()` — const, line 130
-- `const box = dialog.getBoundingClientRect()` — const, line 131
-- `const at = dialogPlace(` — const, line 132
-- `const holder = useRef<Holder | null>(null)` — const, line 140
-- `const frame = useRef(0)` — const, line 142
-- `const changed = useRef(onChange)` — const, line 143
-- `const windowsRef = useRef(windows)` — const, line 145
-- `const hold = useRef<()` — const, line 148
-- `const result = holder.current!.apply(root,` — const, line 151
-- `const place = useRef<()` — const, line 159
-- `const result = hold.current()` — const, line 161
-- `const laidOut = root.ownerDocument.documentElement.getBoundingClientRect().width > 0` — const, line 163
-- `const next = pillsOf(result, root, laidOut, desk.judging())` — const, line 164
-- `const run = ()` — const, line 175
-- `const schedule = ()` — const, line 181
-- `const observer = new MutationObserver(()` — const, line 186
-- `const pill = asking` — const, line 238
+- `const holding = desk.holding()` — const, line 120
+- `const version = desk.getVersion()` — const, line 121
+- `const askRef = useRef<HTMLDivElement | null>(null)` — const, line 124
+- `const dialog = askRef.current` — const, line 127
+- `const place = ()` — const, line 129
+- `const box = dialog.getBoundingClientRect()` — const, line 130
+- `const at = dialogPlace(` — const, line 131
+- `const holder = useRef<Holder | null>(null)` — const, line 139
+- `const frame = useRef(0)` — const, line 141
+- `const changed = useRef(onChange)` — const, line 142
+- `const windowsRef = useRef(windows)` — const, line 144
+- `const hold = useRef<()` — const, line 147
+- `const result = holder.current!.apply(root,` — const, line 150
+- `const place = useRef<()` — const, line 158
+- `const result = hold.current()` — const, line 160
+- `const laidOut = root.ownerDocument.documentElement.getBoundingClientRect().width > 0` — const, line 162
+- `const next = pillsOf(result, root, laidOut, desk.judging())` — const, line 163
+- `const run = ()` — const, line 174
+- `const schedule = ()` — const, line 180
+- `const observer = new MutationObserver(()` — const, line 185
+- `const pill = asking` — const, line 237
 
 ## Who imports or calls it
 
@@ -125,7 +124,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CheckVeilRefDto`
 - [[Reference/Desktop/TypeScript/screens/desks/checks/controller|src/screens/desks/checks/controller.ts]] — import-or-re-export; imports `CheckDesk`
 - [[Reference/Desktop/TypeScript/screens/desks/checks/hold|src/screens/desks/checks/hold.ts]] — import-or-re-export; imports `HeldRegion`, `HoldResult`, `HoldWindow`, `Holder`, `SAFE_ATTR`, `printOf`
-- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `costOf`, `labelOf`, `refKey`, `veilSelector`
+- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `costOf`, `labelOf`, `refKey`, `veilTargets`
 
 ### Assets, platform, and third-party dependencies
 

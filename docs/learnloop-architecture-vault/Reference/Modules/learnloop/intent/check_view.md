@@ -47,41 +47,42 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py) |
-| Source lines | 284 |
+| Source lines | 290 |
 | Owning package | [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `digest(text: str) -> str` ([source](../../../../../../src/learnloop/intent/check_view.py), line 57) — The fingerprint a grant keeps of the words it measured (what was shown is exactly what was measured).
-- `exchange_text(question_md: Any, answer_md: Any) -> str` ([source](../../../../../../src/learnloop/intent/check_view.py), line 63) — An exchange's words as an opening measures them and a grant fingerprints them.
-- `class Grants` ([source](../../../../../../src/learnloop/intent/check_view.py), line 70) — What openings measured and so may be sent while the check is cold.
-  - `of(cls, exposure: Iterable[Mapping[str, Any]]) -> Grants` (line 80; public)
-- `class GiveAway` ([source](../../../../../../src/learnloop/intent/check_view.py), line 92) — The book passages a cold check's answer may be read from, before any model judges passages: exactly what the inline check held before this door existed: the commitment's anchors, the sections judged to treat the check's learning objects and their host sections, and any passage t…
-  - `__init__(self, repository: Any, *, learning_object_ids: Sequence[str], exact: Iterable[tuple[str, str]], covered: Covered, host_places: HostPlaces) -> None` (line 100; internal)
-  - `fell_back(self) -> bool` (line 115; public) — Whether some reading is held whole because coverage could not say which of its passages matter.
-  - `veiled(self, extraction_id: str, span_id: str) -> bool` (line 120; public)
-- `class CheckView` ([source](../../../../../../src/learnloop/intent/check_view.py), line 131)
-  - `cold(self) -> bool` (line 142; public)
-  - `passage_hidden(self, extraction_id: str, span_id: str) -> bool` (line 145; public) — A book passage this read must not send (in the give-away set, not opened).
-  - `block_shown(self, block_id: str, body_md: Any, earlier: set[str]) -> bool` (line 154; public) — A pad block's words may be sent: nothing is held, an opening measured exactly these words, or these words were not in any pad when the check began (``earlier``: the bodies, among those asked about, that were).
-- `earlier_bodies(repository: Any, through: int | None, bodies: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/intent/check_view.py), line 168) — Which of ``bodies`` some pad block version up to row ``through`` already had (all of them when ``through`` is unknown: an administration begun before the marker was recorded holds every pad's words).
-- `pad_versions_now(connection: Any) -> int` ([source](../../../../../../src/learnloop/intent/check_view.py), line 184) — The last pad block version row now (0 with none): what begin records as ``BEGUN``.
-- `open_administration(repository: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/check_view.py), line 196) — The open inline administration, or None (no table yet: none).
-- `check_state(vault: Any, repository: Any, commitment_id: str, *, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/intent/check_view.py), line 203) — The check's serving state now (``CheckState``), or None when it is no pending check.
-- `view(vault: Any, repository: Any, *, covered: Covered, host_places: HostPlaces, clock: Clock | None=None, admin: Mapping[str, Any] | None=None) -> CheckView` ([source](../../../../../../src/learnloop/intent/check_view.py), line 212) — The check's view now (module docstring).
-- `released(admin: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/check_view.py), line 234) — Whether this administration's answer stopped being cold for good: a ``RELEASED`` event was written on it (the first time no candidate could be served cold, for whatever reason), its item opened as practice, or an opening was charged on it (an unmeasured one, leaving the desks, o…
-- `give_away_for(vault: Any, repository: Any, admin: Mapping[str, Any] | None, check: Any, *, covered: Covered, host_places: HostPlaces) -> GiveAway` ([source](../../../../../../src/learnloop/intent/check_view.py), line 257) — The give-away set of a check, from its current candidates (and the ones its administration froze).
+- `digest(text: str) -> str` ([source](../../../../../../src/learnloop/intent/check_view.py), line 61) — The fingerprint a grant keeps of the words it measured (what was shown is exactly what was measured).
+- `exchange_text(question_md: Any, answer_md: Any) -> str` ([source](../../../../../../src/learnloop/intent/check_view.py), line 67) — An exchange's words as an opening measures them and a grant fingerprints them.
+- `class Grants` ([source](../../../../../../src/learnloop/intent/check_view.py), line 74) — What openings measured and so may be sent while the check is cold.
+  - `of(cls, exposure: Iterable[Mapping[str, Any]]) -> Grants` (line 84; public)
+- `class GiveAway` ([source](../../../../../../src/learnloop/intent/check_view.py), line 96) — The book passages a cold check's answer may be read from, before any model judges passages: exactly what the inline check held before this door existed: the commitment's anchors, the sections judged to treat the check's learning objects and their host sections, and any passage t…
+  - `__init__(self, repository: Any, *, learning_object_ids: Sequence[str], exact: Iterable[tuple[str, str]], covered: Covered, host_places: HostPlaces) -> None` (line 104; internal)
+  - `fell_back(self) -> bool` (line 119; public) — Whether some reading is held whole because coverage could not say which of its passages matter.
+  - `veiled(self, extraction_id: str, span_id: str) -> bool` (line 124; public)
+- `class CheckView` ([source](../../../../../../src/learnloop/intent/check_view.py), line 135)
+  - `cold(self) -> bool` (line 146; public)
+  - `passage_hidden(self, extraction_id: str, span_id: str) -> bool` (line 149; public) — A book passage this read must not send (in the give-away set, not opened).
+  - `block_shown(self, block_id: str, body_md: Any, earlier: set[str], provenance: str | None=None) -> bool` (line 158; public) — A pad block's words may be sent: nothing is held, an opening measured exactly these words, or these words were not in any pad when the check began (``earlier``: the bodies, among those asked about, that were) and the learner wrote them (``provenance``, the head version's; None w…
+- `earlier_bodies(repository: Any, through: int | None, bodies: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/intent/check_view.py), line 173) — Which of ``bodies`` some pad block version up to row ``through`` already had (all of them when ``through`` is unknown: an administration begun before the marker was recorded holds every pad's words).
+- `pad_versions_now(connection: Any) -> int` ([source](../../../../../../src/learnloop/intent/check_view.py), line 189) — The last pad block version row now (0 with none): what begin records as ``BEGUN``.
+- `open_administration(repository: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/check_view.py), line 201) — The open inline administration, or None (no table yet: none).
+- `check_state(vault: Any, repository: Any, commitment_id: str, *, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/intent/check_view.py), line 208) — The check's serving state now (``CheckState``), or None when it is no pending check.
+- `view(vault: Any, repository: Any, *, covered: Covered, host_places: HostPlaces, clock: Clock | None=None, admin: Mapping[str, Any] | None=None) -> CheckView` ([source](../../../../../../src/learnloop/intent/check_view.py), line 217) — The check's view now (module docstring).
+- `released(admin: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/intent/check_view.py), line 239) — Whether this administration's answer stopped being cold for good: a ``RELEASED`` event was written on it (the first time no candidate could be served cold, for whatever reason), its item opened as practice, or an opening was charged on it (an unmeasured one, leaving the desks, o…
+- `give_away_for(vault: Any, repository: Any, admin: Mapping[str, Any] | None, check: Any, *, covered: Covered, host_places: HostPlaces) -> GiveAway` ([source](../../../../../../src/learnloop/intent/check_view.py), line 262) — The give-away set of a check, from its current candidates (and the ones its administration froze).
 
 ### Module constants
 
-- `NONE` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 37)
-- `BEGUN` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 40)
-- `RELEASED` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 43)
-- `COLD` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 45)
-- `PRACTICE` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 47)
-- `NO_CHECK` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 193)
+- `NONE` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 38)
+- `BEGUN` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 41)
+- `RELEASED` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 44)
+- `LEARNER_WRITES` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 47)
+- `COLD` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 49)
+- `PRACTICE` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 51)
+- `NO_CHECK` ([src/learnloop/intent/check_view.py](../../../../../../src/learnloop/intent/check_view.py), line 198)
 
 ### Explicit exports
 
@@ -94,6 +95,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `GiveAway`
 - `Grants`
 - `HostPlaces`
+- `LEARNER_WRITES`
 - `NONE`
 - `NO_CHECK`
 - `PRACTICE`
@@ -110,7 +112,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_commitment_learning_objects(repository: Any, commitment_id: str) -> set[str]` ([source](../../../../../../src/learnloop/intent/check_view.py), line 274)
+- `_commitment_learning_objects(repository: Any, commitment_id: str) -> set[str]` ([source](../../../../../../src/learnloop/intent/check_view.py), line 279)
 
 ## Who imports or calls it
 
