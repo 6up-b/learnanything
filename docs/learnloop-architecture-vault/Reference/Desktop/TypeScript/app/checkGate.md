@@ -28,7 +28,7 @@ Area: [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] · Jump to [[#Pu
 
 ## Why this module exists
 
-Provides `CheckGateState`, `checkGateOf`, `CheckOpenGate` within the desktop's TypeScript/app ownership area.
+Provides `CheckGateState`, `checkGateOf`, `CheckOpenGate`, `useNoticesClearedWhenACheckHolds` within the desktop's TypeScript/app ownership area.
 
 The system-level behavior stays authoritative in the linked architecture, concept, and workflow notes; this note owns only source-level lookup facts.
 
@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/checkGate.tsx](../../../../../../apps/learnloop-tauri/src/app/checkGate.tsx) |
-| Source lines | 43 |
+| Source lines | 51 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -57,6 +57,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type CheckGateState = "pending" | "failed" | "open"` — type, line 8
 - `export function checkGateOf(checks: CheckDesk | null, onDesks: boolean): CheckGateState | null` — function, line 11
 - `export function CheckOpenGate(` — function, line 19
+- `export function useNoticesClearedWhenACheckHolds(holding: boolean, clear: ()` — function, line 47
 
 ## Internal implementation anchors
 
@@ -68,7 +69,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `CheckOpenGate`, `checkGateOf`; references `CheckOpenGate`, `checkGateOf`
+- [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `CheckOpenGate`, `checkGateOf`, `useNoticesClearedWhenACheckHolds`; references `CheckOpenGate`, `checkGateOf`, `useNoticesClearedWhenACheckHolds`
 
 ## Dependencies
 
@@ -88,7 +89,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
-- No repository test directly names this source path or a uniquely owned export. `npm run typecheck`, `npm test` and `npm run frontend:build` are the executable frontend gates; add a focused test when changing behavior.
+- [apps/learnloop-tauri/src/app/checkGate.test.tsx](../../../../../../apps/learnloop-tauri/src/app/checkGate.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

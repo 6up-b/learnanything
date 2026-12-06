@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/checks.ts](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/checks.ts) |
-| Source lines | 246 |
+| Source lines | 251 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -68,32 +68,32 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let hash = 0x811c9dc5` — let, line 46
 - `let second = hash` — let, line 48
 - `interface Open` — interface, line 53
-- `const rows = this.mode === "open" ? [BOOK_CHECK, PAPER_CHECK] : this.mode === "due-paper" ? [PAPER_CHECK] : [BOOK_CHECK]` — const, line 86
-- `const rows = this.dueRows().map((row)` — const, line 99
-- `const spent = (this.generations.get(row.commitmentId) ?? 0) - 1` — const, line 107
-- `const check = commitmentId === PAPER_CHECK.commitmentId ? PAPER_CHECK : BOOK_CHECK` — const, line 115
-- `const covered = this.covered(commitmentId)` — const, line 120
-- `const veiled: CheckVeilRefDto[] = []` — const, line 121
-- `const add = (ref: CheckVeilRefDto)` — const, line 122
-- `const protectedSpan = (spanId: string | null | undefined)` — const, line 125
-- `const opened = new Set(open.opened.map((ref)` — const, line 143
-- `const done = input.requestId ? this.closed.get(input.requestId) : undefined` — const, line 165
-- `const commitmentId = this.resolve(input.handle)` — const, line 167
-- `const open = this.open` — const, line 184
-- `const known = new Set(open.veiled.map((ref)` — const, line 186
-- `const additions = this.protection(open.commitmentId, input.visible).filter((ref)` — const, line 187
-- `const open = this.open` — const, line 194
-- `const again = input.exposureId ? open.exposures.get(input.exposureId) : undefined` — const, line 197
-- `const unmeasured = input.kind === "left" || input.ref.measured === false || input.ref.kind === "surface"` — const, line 199
-- `const coldNow = !open.unmeasured && !open.opened.some((ref)` — const, line 204
-- `const status = input.exposureId ? open.exposures.get(input.exposureId)! :` — const, line 207
-- `const saved = this.outcomes.get(input.submissionId)` — const, line 212
-- `const open = this.open` — const, line 214
-- `const primedBySpan = open.opened.some((ref)` — const, line 219
-- `const byNote = open.opened.some((ref)` — const, line 220
-- `const cold = !primedBySpan && !open.unmeasured` — const, line 221
-- `const commitmentId = open.commitmentId` — const, line 223
-- `const outcome =` — const, line 226
+- `const rows = this.mode === "open" ? [BOOK_CHECK, PAPER_CHECK] : this.mode === "due-paper" ? [PAPER_CHECK] : [BOOK_CHECK]` — const, line 91
+- `const rows = this.dueRows().map((row)` — const, line 104
+- `const spent = (this.generations.get(row.commitmentId) ?? 0) - 1` — const, line 112
+- `const check = commitmentId === PAPER_CHECK.commitmentId ? PAPER_CHECK : BOOK_CHECK` — const, line 120
+- `const covered = this.covered(commitmentId)` — const, line 125
+- `const veiled: CheckVeilRefDto[] = []` — const, line 126
+- `const add = (ref: CheckVeilRefDto)` — const, line 127
+- `const protectedSpan = (spanId: string | null | undefined)` — const, line 130
+- `const opened = new Set(open.opened.map((ref)` — const, line 148
+- `const done = input.requestId ? this.closed.get(input.requestId) : undefined` — const, line 170
+- `const commitmentId = this.resolve(input.handle)` — const, line 172
+- `const open = this.open` — const, line 189
+- `const known = new Set(open.veiled.map((ref)` — const, line 191
+- `const additions = this.protection(open.commitmentId, input.visible).filter((ref)` — const, line 192
+- `const open = this.open` — const, line 199
+- `const again = input.exposureId ? open.exposures.get(input.exposureId) : undefined` — const, line 202
+- `const unmeasured = input.kind === "left" || input.ref.measured === false || input.ref.kind === "surface"` — const, line 204
+- `const coldNow = !open.unmeasured && !open.opened.some((ref)` — const, line 209
+- `const status = input.exposureId ? open.exposures.get(input.exposureId)! :` — const, line 212
+- `const saved = this.outcomes.get(input.submissionId)` — const, line 217
+- `const open = this.open` — const, line 219
+- `const primedBySpan = open.opened.some((ref)` — const, line 224
+- `const byNote = open.opened.some((ref)` — const, line 225
+- `const cold = !primedBySpan && !open.unmeasured` — const, line 226
+- `const commitmentId = open.commitmentId` — const, line 228
+- `const outcome =` — const, line 231
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/PreparingView.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/PreparingView.tsx) |
-| Source lines | 176 |
+| Source lines | 187 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,29 +54,31 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function PreparingView(` — function, line 26
+- `export const PREPARING_ORIGINAL_CLOSED_WORDS = "the original's pages are closed while you answer · back when you answer"` — const, line 28
+- `export function PreparingView(` — function, line 30
 
 ## Internal implementation anchors
 
-- `const POLL_MS = 3000` — const, line 18
-- `const NO_SPANS = new Set<string>()` — const, line 19
-- `const BOOK_ACTIONS: ReadonlySet<SourceActionKind> = new Set<SourceActionKind>([ "retry", "text_recognition", "allow_upload", "build_now", "restore_reading", "mark_exam_material" ])` — const, line 22
-- `const readyRef = useRef(onReady)` — const, line 43
-- `const scrollRef = useRef<HTMLDivElement | null>(null)` — const, line 45
-- `let alive = true` — let, line 48
-- `const paused = useWindowPaused()` — const, line 66
-- `let alive = true` — let, line 69
-- `const check = ()` — const, line 70
-- `const next = library.sources.find((entry)` — const, line 75
-- `const timer = window.setInterval(check, POLL_MS)` — const, line 82
-- `const noun = current.kindNoun ?? card.kindNoun ?? "book"` — const, line 89
-- `const line = current.statusLine?.text ?? `Getting this $` — const, line 90
-- `const working = !current.statusLine || current.statusLine.tone === "working"` — const, line 93
-- `const statusLine = current.statusLine` — const, line 94
-- `const runAction = (kind: SourceActionKind)` — const, line 95
-- `const ask = (result: SourceActionResultDto): Promise<unknown> | undefined` — const, line 101
-- `const confirmation = result.needsConfirmation ? result.confirmation : undefined` — const, line 102
-- `const binding = confirmation.proposalHash ?` — const, line 104
+- `const POLL_MS = 3000` — const, line 19
+- `const NO_SPANS = new Set<string>()` — const, line 20
+- `const BOOK_ACTIONS: ReadonlySet<SourceActionKind> = new Set<SourceActionKind>([ "retry", "text_recognition", "allow_upload", "build_now", "restore_reading", "mark_exam_material" ])` — const, line 23
+- `const readyRef = useRef(onReady)` — const, line 47
+- `const scrollRef = useRef<HTMLDivElement | null>(null)` — const, line 49
+- `const checkReads = useCheckReads()` — const, line 53
+- `let alive = true` — let, line 55
+- `const paused = useWindowPaused()` — const, line 73
+- `let alive = true` — let, line 76
+- `const check = ()` — const, line 77
+- `const next = library.sources.find((entry)` — const, line 82
+- `const timer = window.setInterval(check, POLL_MS)` — const, line 89
+- `const noun = current.kindNoun ?? card.kindNoun ?? "book"` — const, line 96
+- `const line = current.statusLine?.text ?? `Getting this $` — const, line 97
+- `const working = !current.statusLine || current.statusLine.tone === "working"` — const, line 100
+- `const statusLine = current.statusLine` — const, line 101
+- `const runAction = (kind: SourceActionKind)` — const, line 102
+- `const ask = (result: SourceActionResultDto): Promise<unknown> | undefined` — const, line 108
+- `const confirmation = result.needsConfirmation ? result.confirmation : undefined` — const, line 109
+- `const binding = confirmation.proposalHash ?` — const, line 111
 
 ## Who imports or calls it
 
@@ -96,6 +98,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/PdfReaderPane|src/components/PdfReaderPane.tsx]] — import-or-re-export; imports `PdfReaderPane`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`
+- [[Reference/Desktop/TypeScript/screens/desks/checks/holdContext|src/screens/desks/checks/holdContext.ts]] — import-or-re-export; imports `useCheckReads`
 - [[Reference/Desktop/TypeScript/screens/desks/lifecycle|src/screens/desks/lifecycle.tsx]] — import-or-re-export; imports `useWindowPaused`
 - [[Reference/Desktop/TypeScript/screens/reader/readingPosition|src/screens/reader/readingPosition.ts]] — import-or-re-export; imports `ReadingPosition`, `readingPositionIn`
 
@@ -114,6 +117,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/reader/PreparingView.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/PreparingView.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/desks/windows/PreparingWindow.checks.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/windows/PreparingWindow.checks.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/copy/denyList.test.tsx](../../../../../../../apps/learnloop-tauri/src/copy/denyList.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_reader.py](../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader_pdf_view.py](../../../../../../../tests/test_sidecar_reader_pdf_view.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

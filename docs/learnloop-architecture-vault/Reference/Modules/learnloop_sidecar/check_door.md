@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py) |
-| Source lines | 527 |
+| Source lines | 578 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -66,9 +66,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `veil_passages(view: Any, reply: Any, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 203) — ``reply`` with every passage the check's view hides replaced by its placeholder: a mapping naming a ``spanId`` and carrying words keeps its place and its ids, and sends no words, math or media.
 - `veil_search(view: Any, reply: Any, repository: Any=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 220) — A search reply while the check is cold: a book's row as sent, a passage row as :func:`veil_passages` decides it, and a row of the learner's own (a note, a gap, a pad block, a thread, an exchange, a lesson) with its words empty unless an opening measured exactly them.
 - `veil_granted(view: Any, reply: Any, repository: Any=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 278) — ``reply`` with every pad block the check's view does not show reduced to its place: it keeps its id, kind and position (no words, payload or provenance; an anchor drawn on it loses its stored JSON, which may quote what it was drawn on).
-- `veil_compare(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 341) — ``reply`` with every comparison table's payload veiled for the passages the check's view holds (the table's own rule, ``compare_table.veil_compare_table_for_check``, given the held passages its cells name).
-- `close_original(view: Any, reply: Any, repository: Any=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 374) — ``reader.pdf_view`` while cold: the original's file name is the only way to its pages (the host serves an original by that content-addressed name alone), so a reading with a held passage anywhere (its pages show it, with page geometry or without), or one the server cannot place…
-- `withhold(name: str, view: Any, reply: Any, repository: Any=None, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 392) — A :data:`WITHHELD` read's reply while the check is cold (``extraction_id``: the reading it was asked about).
+- `veil_compare(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 350) — ``reply`` with every comparison table's payload veiled for the passages the check's view holds (the table's own rule, ``compare_table.veil_compare_table_for_check``, given the held passages its cells name).
+- `close_original(view: Any, reply: Any, repository: Any=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 383) — ``reader.pdf_view`` while cold: the original's file name is the only way to its pages (the host serves an original by that content-addressed name alone), so a reading with a held passage anywhere (its pages show it, with page geometry or without), or one the server cannot place…
+- `withhold(name: str, view: Any, reply: Any, repository: Any=None, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 401) — A :data:`WITHHELD` read's reply while the check is cold (``extraction_id``: the reading it was asked about).
 
 ### Module constants
 
@@ -83,7 +83,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `WITHHELD` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 83)
 - `PASSAGE_TEXT_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 92)
 - `PASSAGE_LIST_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 93)
-- `SEGMENT_TEXT_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 480)
+- `SEGMENT_TEXT_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 489)
+- `SELECTION_PLACE_KEYS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 526)
 
 ### Explicit exports
 
@@ -116,18 +117,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_structural(key: str) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 247)
 - `_granted_row(view: Any, row: Mapping[str, Any], repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 251) — A learner's row whose words an opening measured: its pad block's current body or its exchange's question and answer, compared by digest with the grant.
 - `_bodies(reply: Any) -> list[str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 292)
-- `_provenances(repository: Any, reply: Any) -> dict[str, str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 302) — Who wrote each head version a ``pad.get`` reply sends (``pad_block_versions.provenance``, by version id).
-- `_head_versions(reply: Any) -> list[str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 315)
-- `_veil_granted(view: Any, reply: Any, hidden: set[str], earlier: set[str], provenances: Mapping[str, str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 325)
-- `_places(payload: Mapping[str, Any]) -> set[tuple[str, str]]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 357) — Every (reading, passage) a table's source cells quote: a cell's own reading, else its column's (a table's payload is sent as stored, with snake_case keys).
-- `_each(reply: Any, match: Callable[[Mapping[str, Any]], bool], project: Callable[[Mapping[str, Any]], Any]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 409) — ``reply`` with every mapping ``match`` names replaced by ``project`` of it (no deeper look inside one).
-- `_granted_exchanges(view: Any, repository: Any) -> set[str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 422) — The exchanges (question event ids) whose stored words an opening measured exactly as they are now.
-- `_exchange(node: Mapping[str, Any], granted: set[str]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 437) — A Reader exchange: its words only when an opening measured exactly them (the companion's named exchanges); else its place in the thread and its ids, so the thread keeps its shape.
-- `_is_chapter(node: Mapping[str, Any]) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 451)
-- `_chapter(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 455) — A video's chapter: its id, times and state (the track's ticks and the minimap); no title, and its topics by id only (a model's words about what the video says).
-- `_source_object(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 465) — A source object: its id, type, status and the passages it cites; no quote, content or model record (its content is JSON text, sent as an empty object so a reader of it still parses).
-- `_annotation(view: Any, node: Mapping[str, Any], extraction_id: str | None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 483) — A note or highlight on a book: its id, kind, anchor and placement kept (a highlight still lands); the note's words never sent (a note is closed while cold, as the owner ruled for notes); a segment's quote only when the passage it quotes is not held (the book veil's own rule), an…
-- `_anchors_of(reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 515)
+- `_provenances(repository: Any, reply: Any) -> dict[str, str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 302) — Who wrote each version whose words a ``pad.get`` reply sends (``pad_block_versions.provenance``, by version id; a synced copy's is its canonical block's head).
+- `_body_version(block: Mapping[str, Any]) -> str` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 316) — The version whose words a ``pad.get`` block sends: a synced copy sends its canonical block's head (``pad_view`` substitutes them), so it is judged by that version's writer, as the canonical block itself is.
+- `_head_versions(reply: Any) -> list[str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 324)
+- `_veil_granted(view: Any, reply: Any, hidden: set[str], earlier: set[str], provenances: Mapping[str, str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 334)
+- `_places(payload: Mapping[str, Any]) -> set[tuple[str, str]]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 366) — Every (reading, passage) a table's source cells quote: a cell's own reading, else its column's (a table's payload is sent as stored, with snake_case keys).
+- `_each(reply: Any, match: Callable[[Mapping[str, Any]], bool], project: Callable[[Mapping[str, Any]], Any]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 418) — ``reply`` with every mapping ``match`` names replaced by ``project`` of it (no deeper look inside one).
+- `_granted_exchanges(view: Any, repository: Any) -> set[str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 431) — The exchanges (question event ids) whose stored words an opening measured exactly as they are now.
+- `_exchange(node: Mapping[str, Any], granted: set[str]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 446) — A Reader exchange: its words only when an opening measured exactly them (the companion's named exchanges); else its place in the thread and its ids, so the thread keeps its shape.
+- `_is_chapter(node: Mapping[str, Any]) -> bool` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 460)
+- `_chapter(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 464) — A video's chapter: its id, times and state (the track's ticks and the minimap); no title, and its topics by id only (a model's words about what the video says).
+- `_source_object(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 474) — A source object: its id, type, status and the passages it cites; no quote, content or model record (its content is JSON text, sent as an empty object so a reader of it still parses).
+- `_annotation(view: Any, node: Mapping[str, Any], extraction_id: str | None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 492) — A note or highlight on a book: its id, kind, anchor and placement kept (a highlight still lands); the note's words never sent (a note is closed while cold, as the owner ruled for notes); a segment's quote only when the passage it quotes is not held (the book veil's own rule); th…
+- `_quiet_selection(view: Any, raw: Any, readings: set[str]) -> str` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 529) — An annotation's raw selection (JSON text, as the learner's selection sent it) with words kept only where the passage they come from is positively established as not held: a node naming its passage, in a known reading, that the check's view does not hold.
+- `_anchors_of(reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 566)
 
 ## Who imports or calls it
 
@@ -151,7 +154,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `functools`, `typing`
+- Standard library: `__future__`, `collections`, `functools`, `json`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

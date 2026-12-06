@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pen/PenLayer.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pen/PenLayer.tsx) |
-| Source lines | 861 |
+| Source lines | 864 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pen/_area|TypeScript/screens/desks/pen]] |
 | Refactor status | `ACTIVE` |
@@ -54,196 +54,197 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const PEN_WIDTH = 2.2` — const, line 42
-- `export const STRIKE_WORDS = "I disagree / doesn't make sense"` — const, line 43
-- `export function PenLayer(` — function, line 247
+- `export const PEN_WIDTH = 2.2` — const, line 43
+- `export const STRIKE_WORDS = "I disagree / doesn't make sense"` — const, line 44
+- `export function PenLayer(` — function, line 248
 
 ## Internal implementation anchors
 
-- `type LocalRect, } from "./geometry"` — type, line 37
-- `const WHOLE_BLOCK = 1_000_000` — const, line 45
-- `type MarkKind = Exclude<StrokeKind, "ink">` — type, line 47
-- `interface InkStroke` — interface, line 49
-- `interface Mark` — interface, line 56
-- `interface NoteState` — interface, line 71
-- `function localStroke(host: HTMLElement, samples: Sample[], id: string): InkStroke` — function, line 82
-- `const at = toLocal(host, s.x, s.y)` — const, line 86
-- `function round(value: number): number` — function, line 94
-- `function pathOf(points: ReadonlyArray<readonly number[]>): string` — function, line 98
-- `const STROKE_CLASS: Record<Mark["kind"], string> =` — const, line 102
-- `function chipAt(kind: MarkKind | "ink", box: Box): Point` — function, line 107
-- `function chipOf(body: HTMLElement, kind: MarkKind | "ink", box: Box, text: string): NonNullable<Mark["chip"]>` — function, line 119
-- `const at = chipAt(kind, box)` — const, line 120
-- `const local = toLocal(body, at.x, at.y)` — const, line 121
-- `function boxFrom(x0: number, y0: number, x1: number, y1: number): Box` — function, line 125
-- `function grown(box: Box, by: number): Box` — function, line 129
-- `function overlaps(a: Box, b: Box): boolean` — function, line 133
-- `function union(a: Box, b: Box): Box` — function, line 137
-- `function lineHeightOf(passage: HTMLElement): number` — function, line 143
-- `const computed = parseFloat(passage.ownerDocument.defaultView?.getComputedStyle(passage).lineHeight ?? "")` — const, line 144
-- `const walker = passage.ownerDocument.createTreeWalker(passage, NodeFilter.SHOW_TEXT)` — const, line 146
-- `const range = passage.ownerDocument.createRange()` — const, line 149
-- `const height = range.getClientRects()[0]?.height ?? 0` — const, line 152
-- `const NOTE_BOX_WIDTH = 230` — const, line 159
-- `function notePlace(body: HTMLElement, box: Box): Point` — function, line 163
-- `const at = toLocal(body, box.x0, box.y1 + 4)` — const, line 164
-- `const room = body.clientWidth + body.scrollLeft - NOTE_BOX_WIDTH` — const, line 165
-- `interface ListedRow` — interface, line 169
-- `interface ListedAnnotation` — interface, line 177
-- `function anchorSegments(row: ListedRow): ListedAnnotation["segments"]` — function, line 186
-- `const placed = row.placement` — const, line 187
-- `const segments = (placed ? placed.segments : row.segments) ?? []` — const, line 190
-- `const found = segments.flatMap((segment)` — const, line 191
-- `function fold(text: string): string` — function, line 195
-- `function moved(strokes: InkStroke[], dx: number, dy: number): InkStroke[]` — function, line 199
-- `function restoreMark(body: HTMLElement, surface: PenSurface, annotationId: string, strokes: InkStroke[], annotation: ListedAnnotation): Omit<Mark, "inkId"> | null` — function, line 208
-- `const client = (list: InkStroke[])` — const, line 209
-- `const box = boxOf(client(strokes))` — const, line 210
-- `const base =` — const, line 211
-- `const segments = annotation.segments` — const, line 212
-- `const element = (spanId: string)` — const, line 213
-- `const place = (kind: Mark["kind"], dx: number, dy: number, rects: LocalRect[])` — const, line 214
-- `const shifted = moved(strokes, dx, dy)` — const, line 215
-- `const anchored = segments ? element(segments[0].spanId) : null` — const, line 219
-- `const tall = box.y1 - box.y0 >= RECOGNIZER.bracket.minHeight && box.x1 - box.x0 <= RECOGNIZER.bracket.maxWidth` — const, line 224
-- `const spanned = (segments ?? []).flatMap((segment)` — const, line 226
-- `const rects = localRects(body, spanned.map((each)` — const, line 227
-- `const today = passagesSpanned(body, box)` — const, line 228
-- `const same = spanned.length === today.length && spanned.every((each, index)` — const, line 229
-- `const kind = annotation.type === "disposition" ? "strike" : "underline"` — const, line 232
-- `const ranges = (segments ?? []).flatMap((segment)` — const, line 233
-- `const rects = ranges.flatMap((range)` — const, line 234
-- `const first = ranges[0]?.getClientRects()[0]` — const, line 235
-- `const middle = (box.y0 + box.y1) / 2` — const, line 238
-- `const lineY = kind === "strike" ? middle : middle - RECOGNIZER.underlineAbove` — const, line 239
-- `const today = rangeBetween(body,` — const, line 240
-- `const todayText = today ? fold(today.toString()) : ""` — const, line 241
-- `const target = first.top + first.height / 2 + (kind === "strike" ? 0 : RECOGNIZER.underlineAbove)` — const, line 243
-- `const host = usePenHost()` — const, line 248
-- `function PenLayerOn(` — function, line 253
-- `const body = surface.body` — const, line 254
-- `const lifecycle = useWindowLifecycle()` — const, line 255
-- `const paused = useWindowPaused()` — const, line 256
-- `const hostRef = useRef(host)` — const, line 260
-- `const pausedRef = useRef(paused)` — const, line 262
-- `const marksRef = useRef(marks)` — const, line 264
-- `const input = useMemo(()` — const, line 266
-- `const update = useCallback((id: string, change: (mark: Mark)` — const, line 268
-- `const next = change(mark)` — const, line 271
-- `const previous = body.style.isolation` — const, line 278
-- `const measure = ()` — const, line 281
-- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)` — const, line 283
-- `const penTypeRef = useRef<"pen" | "mouse">("pen")` — const, line 292
-- `const openNote = useRef<` — const, line 294
-- `const endNoteRef = useRef<(learnerText?: string)` — const, line 296
-- `const undone = useRef(new Set<string>())` — const, line 298
-- `const disposed = useRef(false)` — const, line 300
-- `const removeAnnotation = useCallback((mark: Mark, annotationId: string)` — const, line 309
-- `const text = "couldn't take this mark back · undo to try again"` — const, line 312
-- `const persist = useCallback(async (mark: Mark, nodes: ReaderRawSelectionNode[], action: "highlight" | "disposition" | "interpretation", learnerText: string)` — const, line 317
-- `const h = hostRef.current` — const, line 318
-- `const inkId = h.mintId("ink")` — const, line 319
-- `const receipt = await h.api.readerCapture(` — const, line 321
-- `const annotationId = receipt.annotationId` — const, line 328
-- `const finish = useCallback((samples: Sample[], pointerType: "pen" | "mouse")` — const, line 350
-- `const points = samples.map((s)` — const, line 352
-- `const recognition = recognize(points, pageOf(body))` — const, line 353
-- `const h = hostRef.current` — const, line 355
-- `const stroke = localStroke(body, samples, h.mintId("stroke"))` — const, line 356
-- `const box = recognition.box` — const, line 357
-- `const id = h.mintId("mark")` — const, line 358
-- `const chipFor = (kind: MarkKind | "ink", text: string)` — const, line 359
-- `const base: Mark =` — const, line 360
-- `const open = openNote.current` — const, line 365
-- `const beside = recognition.kind === "note" ? passageBeside(body, box) : null` — const, line 366
-- `const at = notePlace(body, open.box)` — const, line 370
-- `const grownBox = open.box` — const, line 371
-- `const plainInk = (why: string)` — const, line 376
-- `const inkId = h.mintId("ink")` — const, line 377
-- `const range = wordsInLoop(body, points)` — const, line 384
-- `const selection = body.ownerDocument.getSelection()` — const, line 389
-- `const y = recognition.lineY ?? (box.y0 + box.y1) / 2` — const, line 397
-- `const range = rangeBetween(body,` — const, line 398
-- `const kind = recognition.kind` — const, line 403
-- `const mark: Mark =` — const, line 404
-- `const spanned = passagesSpanned(body, box)` — const, line 410
-- `const mark: Mark =` — const, line 415
-- `const nodes: ReaderRawSelectionNode[] = spanned.flatMap((element)` — const, line 418
-- `const at = notePlace(body, box)` — const, line 428
-- `const mark: Mark =` — const, line 429
-- `const polls = useRef(new Map<string, ()` — const, line 446
-- `const jobs = useRef(new Map<string, string>())` — const, line 448
-- `const gone = (markId: string)` — const, line 449
-- `const readNote = useCallback(async (markId: string, inkId: string)` — const, line 450
-- `const h = hostRef.current` — const, line 451
-- `const apply = (job: InkTranscribeJobDto): boolean` — const, line 460
-- `const note = mark.note` — const, line 464
-- `const words = job.result.latexMd` — const, line 466
-- `const nothing = job.result.confidenceLabel === "nothing_read"` — const, line 467
-- `const code = job.error?.code ?? job.status` — const, line 471
-- `const refusal = inkRefusal(code)` — const, line 472
-- `const first = await h.api.inkTranscribe(` — const, line 481
-- `const jobId = first.jobId` — const, line 488
-- `const remove = h.poller.register<InkTranscribeJobDto>(` — const, line 490
-- `const done = apply(job)` — const, line 495
-- `const code = error && typeof error === "object" && "code" in error ? String((error as` — const, line 510
-- `const stopReading = useCallback((markId: string)` — const, line 517
-- `const jobId = jobs.current.get(markId)` — const, line 520
-- `const open = openNote.current` — const, line 530
-- `const mark = marksRef.current.find((each)` — const, line 533
-- `const kept: Mark =` — const, line 535
-- `const nodes: ReaderRawSelectionNode[] = [` — const, line 537
-- `const onKey = (event: KeyboardEvent)` — const, line 544
-- `const target = event.target as Element | null` — const, line 546
-- `const doc = body.ownerDocument` — const, line 550
-- `const eraseStrokes = useCallback((mark: Mark, strokeIds: string[])` — const, line 560
-- `const strokes = current.strokes.filter((stroke)` — const, line 563
-- `const dropFromOpenNote = useCallback((mark: Mark, strokeIds: string[])` — const, line 569
-- `const open = openNote.current` — const, line 570
-- `const strokes = open.strokes` — const, line 579
-- `const box = open.box` — const, line 580
-- `const undo = useCallback((mark: Mark)` — const, line 584
-- `const open = openNote.current` — const, line 589
-- `const keepNote = useCallback((mark: Mark, text: string)` — const, line 602
-- `const words = text.trim()` — const, line 603
-- `let live = true` — let, line 619
-- `const h = hostRef.current` — const, line 620
-- `const known = new Map<string, ListedAnnotation>()` — const, line 624
-- `const id = row?.annotation?.id` — const, line 626
-- `const restored: Mark[] = []` — const, line 629
-- `const strokes: InkStroke[] = owner.strokes.map((stroke)` — const, line 632
-- `const box = boxOf(strokes.flatMap((stroke)` — const, line 633
-- `const annotation = known.get(owner.ownerId)` — const, line 638
-- `const saved = restoreMark(body, surface, owner.ownerId, owner.strokes.map((stroke)` — const, line 640
-- `const mark: Mark =` — const, line 642
-- `const at = notePlace(body, mark.box)` — const, line 644
-- `const reading = owner.transcription` — const, line 645
-- `const asPointer = (event: PointerEvent): PointerLike` — const, line 659
-- `const erased = new Set<string>()` — const, line 660
-- `const onDown = (event: PointerEvent)` — const, line 661
-- `const target = event.target as Element | null` — const, line 664
-- `const outcome = input.down(asPointer(event), hostRef.current.on)` — const, line 666
-- `const onMove = (event: PointerEvent)` — const, line 677
-- `const samples = input.move(asPointer(event))` — const, line 683
-- `const onUp = (event: PointerEvent)` — const, line 691
-- `const stroke = input.up(asPointer(event))` — const, line 692
-- `const onCancel = ()` — const, line 697
-- `const erase = (samples: Sample[])` — const, line 701
-- `const at = toLocal(body, sample.x, sample.y)` — const, line 703
-- `const hit = mark.strokes.filter((stroke)` — const, line 706
-- `const lassoShown = marks.some((mark)` — const, line 739
-- `const layer: ReactNode = ( <> <div className="desk-pen-marks" aria-hidden="true" style=` — const, line 753
-- `function Chip(` — function, line 794
-- `const ref = useRef<HTMLDivElement | null>(null)` — const, line 795
-- `const width = ref.current?.offsetWidth ?? 0` — const, line 798
-- `const left = Math.max(body.scrollLeft, Math.min(x, body.clientWidth + body.scrollLeft - width))` — const, line 799
-- `const top = left < x ? Math.max(y, below) : y` — const, line 801
-- `function NoteBox(` — function, line 807
-- `const note = mark.note!` — const, line 808
-- `const dirtyRef = useRef(dirty)` — const, line 813
-- `const offered = dirty && note.source === "reading" && note.text && note.text !== text ? note.text : null` — const, line 818
-- `const keep = (words: string)` — const, line 819
-- `const label = note.readingLabel ?? (note.reading === "reading" ? "reading your handwriting…" : mark.state === "saving" ? "keeping your note…" : "handwritten")` — const, line 823
+- `type LocalRect, } from "./geometry"` — type, line 38
+- `const WHOLE_BLOCK = 1_000_000` — const, line 46
+- `type MarkKind = Exclude<StrokeKind, "ink">` — type, line 48
+- `interface InkStroke` — interface, line 50
+- `interface Mark` — interface, line 57
+- `interface NoteState` — interface, line 72
+- `function localStroke(host: HTMLElement, samples: Sample[], id: string): InkStroke` — function, line 83
+- `const at = toLocal(host, s.x, s.y)` — const, line 87
+- `function round(value: number): number` — function, line 95
+- `function pathOf(points: ReadonlyArray<readonly number[]>): string` — function, line 99
+- `const STROKE_CLASS: Record<Mark["kind"], string> =` — const, line 103
+- `function chipAt(kind: MarkKind | "ink", box: Box): Point` — function, line 108
+- `function chipOf(body: HTMLElement, kind: MarkKind | "ink", box: Box, text: string): NonNullable<Mark["chip"]>` — function, line 120
+- `const at = chipAt(kind, box)` — const, line 121
+- `const local = toLocal(body, at.x, at.y)` — const, line 122
+- `function boxFrom(x0: number, y0: number, x1: number, y1: number): Box` — function, line 126
+- `function grown(box: Box, by: number): Box` — function, line 130
+- `function overlaps(a: Box, b: Box): boolean` — function, line 134
+- `function union(a: Box, b: Box): Box` — function, line 138
+- `function lineHeightOf(passage: HTMLElement): number` — function, line 144
+- `const computed = parseFloat(passage.ownerDocument.defaultView?.getComputedStyle(passage).lineHeight ?? "")` — const, line 145
+- `const walker = passage.ownerDocument.createTreeWalker(passage, NodeFilter.SHOW_TEXT)` — const, line 147
+- `const range = passage.ownerDocument.createRange()` — const, line 150
+- `const height = range.getClientRects()[0]?.height ?? 0` — const, line 153
+- `const NOTE_BOX_WIDTH = 230` — const, line 160
+- `function notePlace(body: HTMLElement, box: Box): Point` — function, line 164
+- `const at = toLocal(body, box.x0, box.y1 + 4)` — const, line 165
+- `const room = body.clientWidth + body.scrollLeft - NOTE_BOX_WIDTH` — const, line 166
+- `interface ListedRow` — interface, line 170
+- `interface ListedAnnotation` — interface, line 178
+- `function anchorSegments(row: ListedRow): ListedAnnotation["segments"]` — function, line 187
+- `const placed = row.placement` — const, line 188
+- `const segments = (placed ? placed.segments : row.segments) ?? []` — const, line 191
+- `const found = segments.flatMap((segment)` — const, line 192
+- `function fold(text: string): string` — function, line 196
+- `function moved(strokes: InkStroke[], dx: number, dy: number): InkStroke[]` — function, line 200
+- `function restoreMark(body: HTMLElement, surface: PenSurface, annotationId: string, strokes: InkStroke[], annotation: ListedAnnotation): Omit<Mark, "inkId"> | null` — function, line 209
+- `const client = (list: InkStroke[])` — const, line 210
+- `const box = boxOf(client(strokes))` — const, line 211
+- `const base =` — const, line 212
+- `const segments = annotation.segments` — const, line 213
+- `const element = (spanId: string)` — const, line 214
+- `const place = (kind: Mark["kind"], dx: number, dy: number, rects: LocalRect[])` — const, line 215
+- `const shifted = moved(strokes, dx, dy)` — const, line 216
+- `const anchored = segments ? element(segments[0].spanId) : null` — const, line 220
+- `const tall = box.y1 - box.y0 >= RECOGNIZER.bracket.minHeight && box.x1 - box.x0 <= RECOGNIZER.bracket.maxWidth` — const, line 225
+- `const spanned = (segments ?? []).flatMap((segment)` — const, line 227
+- `const rects = localRects(body, spanned.map((each)` — const, line 228
+- `const today = passagesSpanned(body, box)` — const, line 229
+- `const same = spanned.length === today.length && spanned.every((each, index)` — const, line 230
+- `const kind = annotation.type === "disposition" ? "strike" : "underline"` — const, line 233
+- `const ranges = (segments ?? []).flatMap((segment)` — const, line 234
+- `const rects = ranges.flatMap((range)` — const, line 235
+- `const first = ranges[0]?.getClientRects()[0]` — const, line 236
+- `const middle = (box.y0 + box.y1) / 2` — const, line 239
+- `const lineY = kind === "strike" ? middle : middle - RECOGNIZER.underlineAbove` — const, line 240
+- `const today = rangeBetween(body,` — const, line 241
+- `const todayText = today ? fold(today.toString()) : ""` — const, line 242
+- `const target = first.top + first.height / 2 + (kind === "strike" ? 0 : RECOGNIZER.underlineAbove)` — const, line 244
+- `const host = usePenHost()` — const, line 249
+- `function PenLayerOn(` — function, line 254
+- `const checkReads = useCheckReads()` — const, line 255
+- `const body = surface.body` — const, line 256
+- `const lifecycle = useWindowLifecycle()` — const, line 257
+- `const paused = useWindowPaused()` — const, line 258
+- `const hostRef = useRef(host)` — const, line 262
+- `const pausedRef = useRef(paused)` — const, line 264
+- `const marksRef = useRef(marks)` — const, line 266
+- `const input = useMemo(()` — const, line 268
+- `const update = useCallback((id: string, change: (mark: Mark)` — const, line 270
+- `const next = change(mark)` — const, line 273
+- `const previous = body.style.isolation` — const, line 280
+- `const measure = ()` — const, line 283
+- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)` — const, line 285
+- `const penTypeRef = useRef<"pen" | "mouse">("pen")` — const, line 294
+- `const openNote = useRef<` — const, line 296
+- `const endNoteRef = useRef<(learnerText?: string)` — const, line 298
+- `const undone = useRef(new Set<string>())` — const, line 300
+- `const disposed = useRef(false)` — const, line 302
+- `const removeAnnotation = useCallback((mark: Mark, annotationId: string)` — const, line 311
+- `const text = "couldn't take this mark back · undo to try again"` — const, line 314
+- `const persist = useCallback(async (mark: Mark, nodes: ReaderRawSelectionNode[], action: "highlight" | "disposition" | "interpretation", learnerText: string)` — const, line 319
+- `const h = hostRef.current` — const, line 320
+- `const inkId = h.mintId("ink")` — const, line 321
+- `const receipt = await h.api.readerCapture(` — const, line 323
+- `const annotationId = receipt.annotationId` — const, line 330
+- `const finish = useCallback((samples: Sample[], pointerType: "pen" | "mouse")` — const, line 352
+- `const points = samples.map((s)` — const, line 354
+- `const recognition = recognize(points, pageOf(body))` — const, line 355
+- `const h = hostRef.current` — const, line 357
+- `const stroke = localStroke(body, samples, h.mintId("stroke"))` — const, line 358
+- `const box = recognition.box` — const, line 359
+- `const id = h.mintId("mark")` — const, line 360
+- `const chipFor = (kind: MarkKind | "ink", text: string)` — const, line 361
+- `const base: Mark =` — const, line 362
+- `const open = openNote.current` — const, line 367
+- `const beside = recognition.kind === "note" ? passageBeside(body, box) : null` — const, line 368
+- `const at = notePlace(body, open.box)` — const, line 372
+- `const grownBox = open.box` — const, line 373
+- `const plainInk = (why: string)` — const, line 378
+- `const inkId = h.mintId("ink")` — const, line 379
+- `const range = wordsInLoop(body, points)` — const, line 386
+- `const selection = body.ownerDocument.getSelection()` — const, line 391
+- `const y = recognition.lineY ?? (box.y0 + box.y1) / 2` — const, line 399
+- `const range = rangeBetween(body,` — const, line 400
+- `const kind = recognition.kind` — const, line 405
+- `const mark: Mark =` — const, line 406
+- `const spanned = passagesSpanned(body, box)` — const, line 412
+- `const mark: Mark =` — const, line 417
+- `const nodes: ReaderRawSelectionNode[] = spanned.flatMap((element)` — const, line 420
+- `const at = notePlace(body, box)` — const, line 430
+- `const mark: Mark =` — const, line 431
+- `const polls = useRef(new Map<string, ()` — const, line 448
+- `const jobs = useRef(new Map<string, string>())` — const, line 450
+- `const gone = (markId: string)` — const, line 451
+- `const readNote = useCallback(async (markId: string, inkId: string)` — const, line 452
+- `const h = hostRef.current` — const, line 453
+- `const apply = (job: InkTranscribeJobDto): boolean` — const, line 462
+- `const note = mark.note` — const, line 466
+- `const words = job.result.latexMd` — const, line 468
+- `const nothing = job.result.confidenceLabel === "nothing_read"` — const, line 469
+- `const code = job.error?.code ?? job.status` — const, line 473
+- `const refusal = inkRefusal(code)` — const, line 474
+- `const first = await h.api.inkTranscribe(` — const, line 483
+- `const jobId = first.jobId` — const, line 490
+- `const remove = h.poller.register<InkTranscribeJobDto>(` — const, line 492
+- `const done = apply(job)` — const, line 497
+- `const code = error && typeof error === "object" && "code" in error ? String((error as` — const, line 512
+- `const stopReading = useCallback((markId: string)` — const, line 519
+- `const jobId = jobs.current.get(markId)` — const, line 522
+- `const open = openNote.current` — const, line 532
+- `const mark = marksRef.current.find((each)` — const, line 535
+- `const kept: Mark =` — const, line 537
+- `const nodes: ReaderRawSelectionNode[] = [` — const, line 539
+- `const onKey = (event: KeyboardEvent)` — const, line 546
+- `const target = event.target as Element | null` — const, line 548
+- `const doc = body.ownerDocument` — const, line 552
+- `const eraseStrokes = useCallback((mark: Mark, strokeIds: string[])` — const, line 562
+- `const strokes = current.strokes.filter((stroke)` — const, line 565
+- `const dropFromOpenNote = useCallback((mark: Mark, strokeIds: string[])` — const, line 571
+- `const open = openNote.current` — const, line 572
+- `const strokes = open.strokes` — const, line 581
+- `const box = open.box` — const, line 582
+- `const undo = useCallback((mark: Mark)` — const, line 586
+- `const open = openNote.current` — const, line 591
+- `const keepNote = useCallback((mark: Mark, text: string)` — const, line 604
+- `const words = text.trim()` — const, line 605
+- `let live = true` — let, line 621
+- `const h = hostRef.current` — const, line 622
+- `const known = new Map<string, ListedAnnotation>()` — const, line 626
+- `const id = row?.annotation?.id` — const, line 628
+- `const restored: Mark[] = []` — const, line 631
+- `const strokes: InkStroke[] = owner.strokes.map((stroke)` — const, line 634
+- `const box = boxOf(strokes.flatMap((stroke)` — const, line 635
+- `const annotation = known.get(owner.ownerId)` — const, line 640
+- `const saved = restoreMark(body, surface, owner.ownerId, owner.strokes.map((stroke)` — const, line 642
+- `const mark: Mark =` — const, line 644
+- `const at = notePlace(body, mark.box)` — const, line 646
+- `const reading = owner.transcription` — const, line 647
+- `const asPointer = (event: PointerEvent): PointerLike` — const, line 662
+- `const erased = new Set<string>()` — const, line 663
+- `const onDown = (event: PointerEvent)` — const, line 664
+- `const target = event.target as Element | null` — const, line 667
+- `const outcome = input.down(asPointer(event), hostRef.current.on)` — const, line 669
+- `const onMove = (event: PointerEvent)` — const, line 680
+- `const samples = input.move(asPointer(event))` — const, line 686
+- `const onUp = (event: PointerEvent)` — const, line 694
+- `const stroke = input.up(asPointer(event))` — const, line 695
+- `const onCancel = ()` — const, line 700
+- `const erase = (samples: Sample[])` — const, line 704
+- `const at = toLocal(body, sample.x, sample.y)` — const, line 706
+- `const hit = mark.strokes.filter((stroke)` — const, line 709
+- `const lassoShown = marks.some((mark)` — const, line 742
+- `const layer: ReactNode = ( <> <div className="desk-pen-marks" aria-hidden="true" style=` — const, line 756
+- `function Chip(` — function, line 797
+- `const ref = useRef<HTMLDivElement | null>(null)` — const, line 798
+- `const width = ref.current?.offsetWidth ?? 0` — const, line 801
+- `const left = Math.max(body.scrollLeft, Math.min(x, body.clientWidth + body.scrollLeft - width))` — const, line 802
+- `const top = left < x ? Math.max(y, below) : y` — const, line 804
+- `function NoteBox(` — function, line 810
+- `const note = mark.note!` — const, line 811
+- `const dirtyRef = useRef(dirty)` — const, line 816
+- `const offered = dirty && note.source === "reading" && note.text && note.text !== text ? note.text : null` — const, line 821
+- `const keep = (words: string)` — const, line 822
+- `const label = note.readingLabel ?? (note.reading === "reading" ? "reading your handwriting…" : mark.state === "saving" ? "keeping your note…" : "handwritten")` — const, line 826
 
 ## Who imports or calls it
 
@@ -257,6 +258,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `InkTranscribeJobDto`, `ReaderRawSelectionNode`
+- [[Reference/Desktop/TypeScript/screens/desks/checks/holdContext|src/screens/desks/checks/holdContext.ts]] — import-or-re-export; imports `useCheckReads`
 - [[Reference/Desktop/TypeScript/screens/desks/lifecycle|src/screens/desks/lifecycle.tsx]] — import-or-re-export; imports `useWindowLifecycle`, `useWindowPaused`
 - [[Reference/Desktop/TypeScript/screens/desks/pen/geometry|src/screens/desks/pen/geometry.ts]] — import-or-re-export; imports `LocalRect`, `distanceToPolyline`, `localRects`, `pageOf`, `passageBeside`, `passages`, `passagesSpanned`, `rangeBetween`, `rangeOfQuote`, `toClient`, `toLocal`, `wordsInLoop`
 - [[Reference/Desktop/TypeScript/screens/desks/pen/host|src/screens/desks/pen/host.ts]] — import-or-re-export; imports `PenHost`, `usePenHost`
