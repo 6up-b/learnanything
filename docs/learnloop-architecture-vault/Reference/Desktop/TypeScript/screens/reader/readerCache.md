@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/readerCache.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/readerCache.ts) |
-| Source lines | 31 |
+| Source lines | 38 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,13 +54,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const READER_CACHE_MS = 10 * 60_000` — const, line 11
-- `export interface SourceReadOptions` — interface, line 13
-- `export function cachedSourceRead<T>( sourceId: string, key: QueryKey, fetcher: ()` — function, line 20
+- `export const READER_CACHE_MS = 10 * 60_000` — const, line 12
+- `export interface SourceReadOptions` — interface, line 14
+- `export function cachedSourceRead<T>( sourceId: string, key: QueryKey, fetcher: ()` — function, line 24
 
 ## Internal implementation anchors
 
-No non-exported declaration anchor was detected by the static extractor.
+- `const VEILED_READS: ReadonlySet<string> = new Set(["reader_render_view", "reader_pdf_view"])` — const, line 22
+- `const fetchOptions =` — const, line 30
+- `const generation = readGeneration()` — const, line 35
 
 ## Who imports or calls it
 
@@ -78,6 +80,7 @@ No non-exported declaration anchor was detected by the static extractor.
 
 - [[Reference/Desktop/TypeScript/api/queryCache|src/api/queryCache.ts]] — import-or-re-export; imports `QueryKey`, `QueryTag`, `getOrFetch`
 - [[Reference/Desktop/TypeScript/api/queryTags|src/api/queryTags.ts]] — import-or-re-export; imports `readerTag`
+- [[Reference/Desktop/TypeScript/api/readGeneration|src/api/readGeneration.ts]] — import-or-re-export; imports `generationKey`, `readGeneration`
 
 ### Assets, platform, and third-party dependencies
 

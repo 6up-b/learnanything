@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/video/desk.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/video/desk.ts) |
-| Source lines | 243 |
+| Source lines | 261 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/video/_area|TypeScript/screens/desks/video]] |
 | Refactor status | `ACTIVE` |
@@ -54,42 +54,43 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface VideoTransport` — interface, line 13
-- `export const LIVE_VIDEO_TRANSPORT: VideoTransport =` — const, line 24
-- `export interface VideoClock` — interface, line 34
-- `export interface DeskVideos` — interface, line 42
-- `export function pastCheck(result:` — function, line 58
-- `export class VideoDesk` — class, line 63
+- `export interface VideoTransport` — interface, line 14
+- `export const LIVE_VIDEO_TRANSPORT: VideoTransport =` — const, line 25
+- `export interface VideoClock` — interface, line 35
+- `export interface DeskVideos` — interface, line 43
+- `export function pastCheck(result:` — function, line 59
+- `export class VideoDesk` — class, line 64
 
 ## Internal implementation anchors
 
-- `interface Followed` — interface, line 47
-- `const NO_PRIMARY = ()` — const, line 55
-- `const due = result?.nextCheckDue ? Date.parse(result.nextCheckDue) : NaN` — const, line 59
-- `const before = JSON.stringify(this.layout)` — const, line 96
-- `const before = this.clocks.get(windowId)` — const, line 110
-- `let best:` — let, line 127
-- `let at = 0` — let, line 128
-- `const seq = this.played.get(video.windowId) ?? 0` — const, line 130
-- `const driver = this.driver()` — const, line 137
-- `const clock = this.clocks.get(driver.windowId)` — const, line 139
-- `const known = this.followed.get(book.windowId)` — const, line 143
-- `const section = known?.result.section` — const, line 144
-- `const inside = section ? clock.t >= section.t0 && (section.t1 === null || clock.t < section.t1) : known?.result.t !== -1` — const, line 145
-- `const fresh = known && known.videoExtractionId === driver.extractionId && !pastCheck(known.result) && (inside || Math.floor(known.askedT) === Math.floor(clock.t))` — const, line 146
-- `const book = this.layout.books.find((each)` — const, line 160
-- `const before = this.followed.get(bookWindowId)?.passage ?? null` — const, line 165
-- `const passage = choosePassage(result, bookExtractionId, this.primaryFor)` — const, line 166
-- `const driver = this.driver()` — const, line 168
-- `const playing = driver ? this.clocks.get(driver.windowId)?.playing ?? false : false` — const, line 169
-- `const passage = this.followed.get(bookWindowId)?.passage` — const, line 184
-- `const driver = this.driver()` — const, line 195
-- `const known = this.followed.get(bookWindowId)` — const, line 197
-- `const answered = known && known.videoExtractionId === driver.extractionId ? known.result : null` — const, line 198
-- `const result = answered && !pastCheck(answered) ? answered : null` — const, line 200
-- `const chapter = chapterWords(result)` — const, line 201
-- `const accepted = chapters.filter((chapter)` — const, line 217
-- `const before = this.accepted.get(extractionId) ?? []` — const, line 218
+- `interface Followed` — interface, line 48
+- `const NO_PRIMARY = ()` — const, line 56
+- `const due = result?.nextCheckDue ? Date.parse(result.nextCheckDue) : NaN` — const, line 60
+- `const before = JSON.stringify(this.layout)` — const, line 97
+- `const before = this.clocks.get(windowId)` — const, line 111
+- `let best:` — let, line 128
+- `let at = 0` — let, line 129
+- `const seq = this.played.get(video.windowId) ?? 0` — const, line 131
+- `const driver = this.driver()` — const, line 138
+- `const clock = this.clocks.get(driver.windowId)` — const, line 140
+- `const known = this.followed.get(book.windowId)` — const, line 144
+- `const section = known?.result.section` — const, line 145
+- `const inside = section ? clock.t >= section.t0 && (section.t1 === null || clock.t < section.t1) : known?.result.t !== -1` — const, line 146
+- `const fresh = known && known.videoExtractionId === driver.extractionId && !pastCheck(known.result) && (inside || Math.floor(known.askedT) === Math.floor(clock.t))` — const, line 147
+- `const generation = readGeneration()` — const, line 156
+- `const book = this.layout.books.find((each)` — const, line 168
+- `const before = this.followed.get(bookWindowId)?.passage ?? null` — const, line 173
+- `const passage = choosePassage(result, bookExtractionId, this.primaryFor)` — const, line 174
+- `const driver = this.driver()` — const, line 176
+- `const playing = driver ? this.clocks.get(driver.windowId)?.playing ?? false : false` — const, line 177
+- `const passage = this.followed.get(bookWindowId)?.passage` — const, line 202
+- `const driver = this.driver()` — const, line 213
+- `const known = this.followed.get(bookWindowId)` — const, line 215
+- `const answered = known && known.videoExtractionId === driver.extractionId ? known.result : null` — const, line 216
+- `const result = answered && !pastCheck(answered) ? answered : null` — const, line 218
+- `const chapter = chapterWords(result)` — const, line 219
+- `const accepted = chapters.filter((chapter)` — const, line 235
+- `const before = this.accepted.get(extractionId) ?? []` — const, line 236
 
 ## Who imports or calls it
 
@@ -107,6 +108,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `ChaptersJobDto`, `CorrespondentsDto`, `FollowAlongDto`, `VideoChapterDto`
+- [[Reference/Desktop/TypeScript/api/readGeneration|src/api/readGeneration.ts]] — import-or-re-export; imports `readGeneration`
 - [[Reference/Desktop/TypeScript/screens/desks/video/model|src/screens/desks/video/model.ts]] — import-or-re-export; imports `FollowChipState`, `FollowedPassage`, `chapterRanges`, `chapterWords`, `choosePassage`
 
 ### Assets, platform, and third-party dependencies

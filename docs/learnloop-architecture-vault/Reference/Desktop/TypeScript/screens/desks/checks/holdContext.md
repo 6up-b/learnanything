@@ -28,7 +28,7 @@ Area: [[Reference/Desktop/TypeScript/screens/desks/checks/_area|TypeScript/scree
 
 ## Why this module exists
 
-Provides `CheckHoldContext`, `useCheckHeld` within the desktop's TypeScript/screens/desks/checks ownership area.
+Provides `CheckHoldContext`, `useCheckHeld`, `CheckBookReadsContext`, `useCheckBookReads` within the desktop's TypeScript/screens/desks/checks ownership area.
 
 The system-level behavior stays authoritative in the linked architecture, concept, and workflow notes; this note owns only source-level lookup facts.
 
@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/checks/holdContext.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/holdContext.ts) |
-| Source lines | 9 |
+| Source lines | 18 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/checks/_area|TypeScript/screens/desks/checks]] |
 | Refactor status | `ACTIVE` |
@@ -56,6 +56,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export const CheckHoldContext = createContext(false)` — const, line 5
 - `export function useCheckHeld(): boolean` — function, line 7
+- `export const CheckBookReadsContext = createContext(0)` — const, line 14
+- `export function useCheckBookReads(): number` — function, line 16
 
 ## Internal implementation anchors
 
@@ -66,8 +68,8 @@ No non-exported declaration anchor was detected by the static extractor.
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] — import-or-re-export: `CheckHoldContext`; references `CheckHoldContext`
-- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `useCheckHeld`; references `useCheckHeld`
+- [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] — import-or-re-export: `CheckBookReadsContext`, `CheckHoldContext`; references `CheckBookReadsContext`, `CheckHoldContext`
+- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `useCheckBookReads`, `useCheckHeld`; references `useCheckBookReads`, `useCheckHeld`
 - [[Reference/Desktop/TypeScript/screens/reader/YouTubeWatchPanel|src/screens/reader/YouTubeWatchPanel.tsx]] — import-or-re-export: `useCheckHeld`; references `useCheckHeld`
 
 ## Dependencies

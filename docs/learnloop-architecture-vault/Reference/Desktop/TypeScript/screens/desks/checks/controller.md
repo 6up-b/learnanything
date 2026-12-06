@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/checks/controller.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/controller.ts) |
-| Source lines | 622 |
+| Source lines | 630 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/checks/_area|TypeScript/screens/desks/checks]] |
 | Refactor status | `ACTIVE` |
@@ -54,73 +54,73 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface CheckTransport` — interface, line 14
-- `export const LIVE_CHECK_TRANSPORT: CheckTransport =` — const, line 24
-- `export type DueCheck = ChecksDueDto["checks"][number]` — type, line 34
-- `export interface OpenCheck` — interface, line 36
-- `export type CheckRecovery = "pending" | "known" | "failed"` — type, line 58
-- `export function codeOf(error: unknown): string | null` — function, line 64
-- `export const CHECK_OPEN_WORDS = "finish or set aside the check first"` — const, line 69
-- `export function checkOpenRefusal(error: unknown): string | null` — function, line 72
-- `export function regionRef(region: string, windowId: string | null): CheckVeilRefDto` — function, line 90
-- `export interface DraftStore` — interface, line 97
-- `export const BROWSER_DRAFTS: DraftStore =` — const, line 104
-- `export class CheckDesk` — class, line 122
+- `export interface CheckTransport` — interface, line 15
+- `export const LIVE_CHECK_TRANSPORT: CheckTransport =` — const, line 25
+- `export type DueCheck = ChecksDueDto["checks"][number]` — type, line 35
+- `export interface OpenCheck` — interface, line 37
+- `export type CheckRecovery = "pending" | "known" | "failed"` — type, line 59
+- `export function codeOf(error: unknown): string | null` — function, line 65
+- `export const CHECK_OPEN_WORDS = "finish or set aside the check first"` — const, line 70
+- `export function checkOpenRefusal(error: unknown): string | null` — function, line 73
+- `export function regionRef(region: string, windowId: string | null): CheckVeilRefDto` — function, line 91
+- `export interface DraftStore` — interface, line 98
+- `export const BROWSER_DRAFTS: DraftStore =` — const, line 105
+- `export class CheckDesk` — class, line 123
 
 ## Internal implementation anchors
 
-- `function messageOf(error: unknown): string` — function, line 60
-- `const REFUSED: Record<string, string> =` — const, line 77
-- `const inWindow = region.startsWith("window:")` — const, line 91
-- `const DRAFT_PREFIX = "learnloop.checks.draft."` — const, line 102
-- `const open = this.current` — const, line 198
-- `const opened = new Set(open.opened)` — const, line 200
-- `const when = at ? Date.parse(at) : Number.NaN` — const, line 255
-- `const wait = Math.min(Math.max(when - Date.now(), 0) + 1000, 2_147_000_000)` — const, line 258
-- `const draft = this.drafts.get(card.administrationToken) ?? ""` — const, line 321
-- `const seen = new Set<string>()` — const, line 322
-- `const veiled = [...card.protection.veiled, ...card.protection.opened].filter((ref)` — const, line 324
-- `const key = refKey(ref)` — const, line 325
-- `const out = await this.transport.openInline()` — const, line 347
-- `const key = `$` — const, line 363
-- `const spans = this.judged.get(key) ?? new Set<string>()` — const, line 364
-- `let chosen = handle ?? this.dueChecks()[0]?.handle ?? null` — let, line 382
-- `const requestId = this.opening?.requestId ?? this.mintId("creq")` — const, line 384
-- `const open = (each: string)` — const, line 387
-- `let card: CheckCardDto` — let, line 390
-- `const code = codeOf(error)` — const, line 407
-- `const open = this.current` — const, line 429
-- `const key = visibleKey(visible)` — const, line 431
-- `const out = await this.transport.protectMore(` — const, line 437
-- `const now = this.current` — const, line 438
-- `const revision = typeof out.revision === "number" ? out.revision : this.revision` — const, line 440
-- `const opened = new Set(now.opened)` — const, line 442
-- `const openedRefs = now.veiled.filter((ref)` — const, line 443
-- `const standing = out.standing ?? [...now.veiled.filter((ref)` — const, line 444
-- `const seen = new Set<string>()` — const, line 445
-- `const veiled = [...openedRefs, ...standing].filter((ref)` — const, line 446
-- `const each = refKey(ref)` — const, line 447
-- `const reveiled = standing.map(refKey).filter((each)` — const, line 453
-- `const key = refKey(ref)` — const, line 472
-- `const ok = await this.record(key, ref, "opened_veil")` — const, line 473
-- `const now = this.current` — const, line 474
-- `const ref = regionRef(region, windowId)` — const, line 486
-- `const ok = await this.record(`region:$` — const, line 487
-- `const now = this.current` — const, line 488
-- `const open = this.current` — const, line 503
-- `const opened = new Set(open.opened)` — const, line 505
-- `let changed = this.regions.delete(key)` — let, line 511
-- `const open = this.current` — const, line 520
-- `const exposureId = this.exposureIds.get(key) ?? this.mintId("cexp")` — const, line 522
-- `const out = await this.transport.expose(` — const, line 525
-- `const now = this.current` — const, line 526
-- `const now = this.current` — const, line 533
-- `const open = this.current` — const, line 553
-- `const send = ()` — const, line 557
-- `let reply: CheckSubmitDto` — let, line 560
-- `const now = this.current ?? open` — const, line 574
-- `const visible = this.visibleSource?.()` — const, line 582
-- `const open = this.current` — const, line 593
+- `function messageOf(error: unknown): string` — function, line 61
+- `const REFUSED: Record<string, string> =` — const, line 78
+- `const inWindow = region.startsWith("window:")` — const, line 92
+- `const DRAFT_PREFIX = "learnloop.checks.draft."` — const, line 103
+- `const open = this.current` — const, line 206
+- `const opened = new Set(open.opened)` — const, line 208
+- `const when = at ? Date.parse(at) : Number.NaN` — const, line 263
+- `const wait = Math.min(Math.max(when - Date.now(), 0) + 1000, 2_147_000_000)` — const, line 266
+- `const draft = this.drafts.get(card.administrationToken) ?? ""` — const, line 329
+- `const seen = new Set<string>()` — const, line 330
+- `const veiled = [...card.protection.veiled, ...card.protection.opened].filter((ref)` — const, line 332
+- `const key = refKey(ref)` — const, line 333
+- `const out = await this.transport.openInline()` — const, line 355
+- `const key = `$` — const, line 371
+- `const spans = this.judged.get(key) ?? new Set<string>()` — const, line 372
+- `let chosen = handle ?? this.dueChecks()[0]?.handle ?? null` — let, line 390
+- `const requestId = this.opening?.requestId ?? this.mintId("creq")` — const, line 392
+- `const open = (each: string)` — const, line 395
+- `let card: CheckCardDto` — let, line 398
+- `const code = codeOf(error)` — const, line 415
+- `const open = this.current` — const, line 437
+- `const key = visibleKey(visible)` — const, line 439
+- `const out = await this.transport.protectMore(` — const, line 445
+- `const now = this.current` — const, line 446
+- `const revision = typeof out.revision === "number" ? out.revision : this.revision` — const, line 448
+- `const opened = new Set(now.opened)` — const, line 450
+- `const openedRefs = now.veiled.filter((ref)` — const, line 451
+- `const standing = out.standing ?? [...now.veiled.filter((ref)` — const, line 452
+- `const seen = new Set<string>()` — const, line 453
+- `const veiled = [...openedRefs, ...standing].filter((ref)` — const, line 454
+- `const each = refKey(ref)` — const, line 455
+- `const reveiled = standing.map(refKey).filter((each)` — const, line 461
+- `const key = refKey(ref)` — const, line 480
+- `const ok = await this.record(key, ref, "opened_veil")` — const, line 481
+- `const now = this.current` — const, line 482
+- `const ref = regionRef(region, windowId)` — const, line 494
+- `const ok = await this.record(`region:$` — const, line 495
+- `const now = this.current` — const, line 496
+- `const open = this.current` — const, line 511
+- `const opened = new Set(open.opened)` — const, line 513
+- `let changed = this.regions.delete(key)` — let, line 519
+- `const open = this.current` — const, line 528
+- `const exposureId = this.exposureIds.get(key) ?? this.mintId("cexp")` — const, line 530
+- `const out = await this.transport.expose(` — const, line 533
+- `const now = this.current` — const, line 534
+- `const now = this.current` — const, line 541
+- `const open = this.current` — const, line 561
+- `const send = ()` — const, line 565
+- `let reply: CheckSubmitDto` — let, line 568
+- `const now = this.current ?? open` — const, line 582
+- `const visible = this.visibleSource?.()` — const, line 590
+- `const open = this.current` — const, line 601
 
 ## Who imports or calls it
 
@@ -139,6 +139,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CheckCardDto`, `CheckExposeReplyDto`, `CheckExposureKind`, `CheckProtectReplyDto`, `CheckSubmitDto`, `CheckVeilRefDto`, `CheckVisibleDto`, `ChecksDueDto`
+- [[Reference/Desktop/TypeScript/api/readGeneration|src/api/readGeneration.ts]] — import-or-re-export; imports `advanceReadGeneration`
 - [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `CheckReason`, `refKey`, `visibleKey`
 
 ### Assets, platform, and third-party dependencies
@@ -153,6 +154,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.checkOpenings.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.checkOpenings.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/readingReport.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/readingReport.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/checks/holdSurfaces.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/holdSurfaces.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/checks/deskChecks.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/deskChecks.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).

@@ -40,6 +40,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/api/poller|poller.ts]] | `ACTIVE` | Provides `PollResult`, `PollRegistration`, `PollerOptions`, `Poller` and related exports within the desktop's TypeScript/api ownership area. | 0 | 11 |
 | [[Reference/Desktop/TypeScript/api/queryCache|queryCache.ts]] | `ACTIVE` | Provides `QueryKey`, `QueryTag`, `QueryState`, `FetchOptions` and related exports within the desktop's TypeScript/api ownership area. | 2 | 17 |
 | [[Reference/Desktop/TypeScript/api/queryTags|queryTags.ts]] | `ACTIVE` | Provides `TAG`, `KnownTag`, `READER_PREFIX`, `readerTag` within the desktop's TypeScript/api ownership area. | 0 | 28 |
+| [[Reference/Desktop/TypeScript/api/readGeneration|readGeneration.ts]] | `ACTIVE` | Provides `readGeneration`, `advanceReadGeneration`, `generationKey` within the desktop's TypeScript/api ownership area. | 0 | 3 |
 | [[Reference/Desktop/TypeScript/api/sourceKinds|sourceKinds.ts]] | `ACTIVE` | Provides `SOURCE_KINDS`, `SourceCategory`, `SourceKindRow`, `SOURCE_FILE_EXTENSIONS` and related exports within the desktop's TypeScript/api ownership area. | 0 | 4 |
 | [[Reference/Desktop/TypeScript/api/useCachedQuery|useCachedQuery.ts]] | `ACTIVE` | Provides `CachedQuery`, `CachedQueryOptions`, `useCachedQuery`, `useReportQueryError` within the desktop's TypeScript/api ownership area. | 3 | 23 |
 
