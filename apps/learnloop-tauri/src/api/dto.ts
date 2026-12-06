@@ -7784,6 +7784,9 @@ export interface ReaderPdfViewDto {
   /** The held-out partition on this reading (reader-pdf-selection); null
    *  while the book is still being prepared, absent from older sidecars. */
   protection?: ReaderProtectionDto | null;
+  /** A check open on the desks holds a passage of this reading: its pages are closed (no file name is sent, so the
+   *  original is not fetched) until the check releases them. */
+  originalClosed?: boolean;
 }
 
 /** A raw display-coordinate selection captured by TS (design §A.2). */

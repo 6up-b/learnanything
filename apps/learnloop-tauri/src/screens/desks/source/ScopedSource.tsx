@@ -135,6 +135,8 @@ const HEALTH_COLOR: Record<string, "green" | "amber" | "pink" | "slate"> = {
 };
 /** RW5c: "open the page" pressed on an equation whose book can't open here now. */
 const FIGURE_PAGE_NOT_OPENED = "That page couldn't be opened.";
+/** The original's pages while a check holds a passage of this reading (the server sends no file name for them). */
+export const ORIGINAL_CLOSED_WORDS = "the original's pages are closed while you answer · back when you answer";
 /** How opening a book ended (an offer's press waiting on it settles on this). */
 type OpenOutcome = "opened" | "preparing" | "not_opened";
 /** RW5b: "make this explorable" pressed on an offer, waiting for its passage's
@@ -4088,7 +4090,10 @@ export function ScopedSource({
           ) : watchLoading ? (
             <Card style={{ padding: 18 }}><Faint style={{ fontSize: 12 }}>◐ preparing video and synchronized transcript…</Faint></Card>
           ) : null}
-          {pdfView && surface === "pdf" && !offline ? (
+          {pdfView && surface === "pdf" && !offline && pdfView.originalClosed ? (
+            // A check holds a passage of this reading: its pages are not fetched (no file name came) until it ends.
+            <div data-check-closed="original"><Card style={{ padding: 18 }}><Faint style={{ fontSize: 12 }}>{ORIGINAL_CLOSED_WORDS}</Faint></Card></div>
+          ) : pdfView && surface === "pdf" && !offline ? (
             <PdfReaderPane
               ref={paneRef}
               fileUrl={convertFileSrc(pdfView.fileName ?? "", "llpdf")}

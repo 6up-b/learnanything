@@ -31,7 +31,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReaderProtectionDto, ReaderRenderViewDto, SourceLibraryCard } from "../../../api/dto";
 import { clear } from "../../../api/queryCache";
 import type { PdfHighlight } from "../../../components/pdfSelection/highlights";
-import { ScopedSource } from "./ScopedSource";
+import { ORIGINAL_CLOSED_WORDS, ScopedSource } from "./ScopedSource";
 
 type PaneProps = {
   highlights?: PdfHighlight[];
@@ -129,6 +129,8 @@ const backend = {
   restoreListed: true,
   // A delete that answers only when the test lets it.
   deleteGate: null as Promise<void> | null,
+  // A check open on the desks holds a passage of this reading: the door sends no file name (the original's pages).
+  originalClosed: false,
 };
 
 function head(id: string, placement: unknown, kind = "highlight", text = "") {
@@ -165,6 +167,12 @@ function sidecar(command: string, args?: { input?: Record<string, unknown> }): u
           blocks: Object.entries(TEXTS_B).map(([spanId, text], page) => ({ spanId, page, bbox: [72, 100, 540, 160], blockType: "Text", text })),
           pageSpans: [{ spanId: "s1", page: 0 }, { spanId: "s2", page: 1 }],
           protection: backend.protection,
+        };
+      }
+      if (backend.originalClosed) {
+        return {
+          version: 1, available: true, fileName: null, originalClosed: true, extractionId: EXTRACTION_ID, sourceId: SOURCE_ID,
+          revisionId: "rev_syn", blocks: [], pageSpans: [{ spanId: "s1", page: 0 }], protection: backend.protection,
         };
       }
       return {
@@ -235,6 +243,7 @@ beforeEach(() => {
   backend.annotations = [];
   backend.restoreListed = true;
   backend.deleteGate = null;
+  backend.originalClosed = false;
   vi.stubGlobal("localStorage", memoryStorage());
   Element.prototype.scrollIntoView = vi.fn();
   invoke.mockReset().mockImplementation(async (command: string, args?: { input?: Record<string, unknown> }) => sidecar(command, args));
@@ -492,5 +501,21 @@ describe("the Ask, held back by what it would send (Codex review F2)", () => {
     await settle();
     expect(screen.getByPlaceholderText("ask about this passage…")).toBeTruthy();
     expect(document.querySelector("[data-ask-protected]")).toBeNull();
+  });
+});
+
+describe("the original while a check holds a passage of its reading", () => {
+  it("says its pages are closed and fetches nothing (no pane, no error); a read after the release shows them", async () => {
+    backend.originalClosed = true;
+    render(<ScopedSource onError={() => undefined} initialSource={{ card: CARD, spanId: null }} />);
+    await settle(2_000);
+    expect(pane.props).toBeNull();
+    expect(screen.getByText(ORIGINAL_CLOSED_WORDS)).toBeTruthy();
+    // The desks remount the window when the read epoch moves: the next read sends the file name.
+    cleanup();
+    clear();
+    backend.originalClosed = false;
+    await openBook();
+    expect(screen.queryByText(ORIGINAL_CLOSED_WORDS)).toBeNull();
   });
 });

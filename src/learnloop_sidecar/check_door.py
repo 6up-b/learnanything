@@ -55,9 +55,9 @@ BOOK: dict[str, str] = {
     "reader.render_view": "a reading's passages (a source or video window)",
     "passage.content": "a range of a reading's passages",
     "reader.follow_along": "the book passage a video follows",
-    # Each block's geometry rides with its extraction text; the page images themselves come from the host's
-    # original-file protocol, not the sidecar.
-    "reader.pdf_view": "an original's blocks: geometry and extraction text",
+    # Each block's geometry rides with its extraction text. The pages themselves come from the host's original-file
+    # protocol, by the file name this read sends: a reading with a held passage is sent without it.
+    "reader.pdf_view": "an original's blocks (geometry and extraction text) and its file name",
     # A row naming a passage is veiled as the passage is; every other row (a pad, a note, an exchange, a lesson) keeps
     # where it opens and sends no words, so opening it is measured as before (the owner's lean: not stricter).
     "search.everything": "search rows", "search.job": "search rows",
@@ -167,7 +167,8 @@ def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], 
             reply = handler(ctx, params)
             if name.startswith("search."):
                 return veil_search(view, reply, repository)
-            return veil_passages(view, reply)
+            veiled = veil_passages(view, reply)
+            return close_original(view, veiled, repository) if name == "reader.pdf_view" else veiled
         if kind == "withheld":
             return withhold(name, view, handler(ctx, params), repository, getattr(params, "extraction_id", None))
         if kind == "granted":
@@ -340,6 +341,24 @@ def _places(payload: Mapping[str, Any]) -> set[tuple[str, str]]:
     return found
 
 
+def close_original(view: Any, reply: Any, repository: Any = None) -> Any:
+    """``reader.pdf_view`` while cold: the original's file name is the only way to its pages (the host serves an
+    original by that content-addressed name alone), so a reading with a held passage anywhere (its pages show it, with
+    page geometry or without), or one the server cannot place yet, is sent without it (``originalClosed``): its pages
+    are not served until the check releases them. A reading with nothing held keeps it."""
+
+    if not isinstance(reply, Mapping) or not reply.get("fileName"):
+        return reply
+    extraction = str(reply.get("extractionId") or "")
+    spans = {str(entry["spanId"]) for key in ("blocks", "pageSpans") for entry in reply.get(key) or ()
+             if isinstance(entry, Mapping) and entry.get("spanId")}
+    placeholder = any(isinstance(entry, Mapping) and entry.get("checkHidden") for entry in reply.get("blocks") or ())
+    if extraction and repository is not None:
+        spans.update(str(span) for span in repository.block_content_hashes(extraction))
+    held = not extraction or placeholder or any(view.passage_hidden(extraction, span) for span in sorted(spans))
+    return {**dict(reply), "fileName": None, "originalClosed": True} if held else reply
+
+
 def withhold(name: str, view: Any, reply: Any, repository: Any = None, extraction_id: str | None = None) -> Any:
     """A :data:`WITHHELD` read's reply while the check is cold (``extraction_id``: the reading it was asked about)."""
 
@@ -457,6 +476,6 @@ def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     return reply
 
 
-__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "WITHHELD", "closed",
+__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "WITHHELD", "close_original", "closed",
            "covered_for", "current_view", "door", "kind_of", "owning", "veil_compare", "veil_granted", "veil_passages",
            "veil_search", "withhold"]

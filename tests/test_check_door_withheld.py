@@ -145,3 +145,50 @@ def test_while_cold_a_note_sends_no_words_and_a_highlight_no_held_quote(tmp_path
     status = vault.open_ref(token, {"kind": "note", "window_id": "w_book", "note_id": noted})
     assert status["measured"] is False and status["coldNow"] is False
     assert NOTE in texts_of(_annotations(vault.ctx)) and COVERED in texts_of(_annotations(vault.ctx))
+
+
+def test_while_cold_an_original_with_a_held_passage_is_sent_without_its_file_name():
+    """The host serves an original's pages by the file name this read sends, and by nothing else: a reading with a
+    held passage (or none the server can place yet) is sent without it; a reading with nothing held keeps it."""
+
+    from types import SimpleNamespace
+
+    from learnloop_sidecar.check_door import close_original
+
+    view = SimpleNamespace(passage_hidden=lambda extraction, span: (extraction, span) == (BOOK, "s_cov"))
+    reply = {"available": True, "fileName": "sha256-ab", "extractionId": BOOK, "blocks": [],
+             "pageSpans": [{"spanId": "s_plain", "page": 0}, {"spanId": "s_cov", "page": 1}]}
+    assert close_original(view, reply) == {**reply, "fileName": None, "originalClosed": True}
+    plain = {**reply, "pageSpans": [{"spanId": "s_plain", "page": 0}]}
+    assert close_original(view, plain) == plain
+    # A placeholder block the book veil made says the same; a book still being prepared names no reading.
+    assert close_original(view, {**plain, "blocks": [{"spanId": "s_x", "checkHidden": True}]})["originalClosed"]
+    assert close_original(view, {**plain, "extractionId": None})["fileName"] is None
+
+
+def test_the_original_read_through_the_handler_closes_while_cold_and_opens_after(tmp_path, monkeypatch):
+    from contextlib import closing
+
+    from learnloop.db.connection import connect
+    from learnloop.ingest.originals import canonical_source_raw_path
+
+    vault = veil_vault(tmp_path, monkeypatch)
+    digest = "sha256-" + "ab" * 32
+    path = canonical_source_raw_path(vault.paths.root, digest)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"%PDF-1.4\n%fixture\n")
+    with closing(connect(vault.paths.sqlite_path)) as connection:
+        connection.execute("UPDATE source_revisions SET asset_hash = ? WHERE id = 'rev_book'", (digest,))
+        connection.commit()
+
+    def original(ctx):
+        return call(ctx, "reader.pdf_view", {"extractionId": BOOK})
+
+    assert original(vault.ctx)["fileName"] == path.name
+    token = vault.begin()
+    closed = original(vault.ctx)
+    assert (closed["fileName"], closed["originalClosed"], closed["available"]) == (None, True, True)
+    assert original(_context(vault.paths, RequestOrigin(device_id="dev_phone")))["fileName"] == path.name
+    assert original(_context(vault.paths))["fileName"] is None
+    vault.call("check.abandon_inline", {"administrationToken": token})
+    assert original(vault.ctx)["fileName"] == path.name and vault.reveals() == []
