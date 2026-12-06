@@ -157,3 +157,18 @@ cost what they did).
 - The desk harness (real webview) was not run; client changes are checked in vitest only.
 - No owner copy was opened; the door's cost per covered read while cold was not measured on a large vault (with no
   check open it does two SQL reads; the pad rule adds one query per `pad.get`).
+
+## Gate (round 3)
+
+- Fail-first against the round-2 tip `cc733db71e` (its `src`, `migrations` and head fixture exported and first on the
+  path): the book-solution test (the passage was a placeholder), the pads-by-content test (a late transcription's new
+  words were held), the sibling-release test (`cold` after the hold's lapse, expected `practice`) and the
+  reopened-reads test (`check_open`) failed, 4 of 4.
+- Affected tests (`scripts/affected_tests.py --base c3ad65eb33`, the named gate files and every `test_mobile*` file:
+  726 files in eight chunks at `-n 4`, memory-capped, behind the suite lock, `-m "not arc_close"`): 13,622 passed, 42
+  skipped, 3 xfailed, 0 failed (identity pins, ratchets with nothing risen, architecture, the protection surface
+  matrix unmoved, reveal-read identity and the mobile tests among them).
+- `ruff check`, `lint-imports` (56 kept), the gate partition, the four vault validators: pass. References regenerated
+  and committed; a second run changed nothing.
+- Client: `npm run typecheck` clean; vitest 181 passed in the twelve check, store, shell, gate, source-window and
+  search files.
