@@ -6,8 +6,9 @@ an inline administration is open and, if so, whether its answer can still settle
 
 * a book passage in the give-away set (:class:`GiveAway`, the set the inline check held before this door existed)
   is not sent: the read keeps its place and sends no text, unless the learner opened it (a grant, below);
-* a pad block's words are not sent if they were already in a pad when the check began (the ``BEGUN`` marker), unless
-  an opening measured exactly them.
+* a pad block's words are not sent if they were already in a pad when the check began (the ``BEGUN`` marker), or if
+  they are new but the learner did not write them (a transcription or a copied reply landing after the begin: the
+  version's recorded provenance), unless an opening measured exactly them.
 
 **Openings.** ``inline_administration.expose`` measures what the server stores and sends for the opened thing (a
 passage's text, a pad block's body, an exchange's question and answer) with the existing overlap rule and cutoff, and
@@ -41,6 +42,9 @@ BEGUN = "begun"
 #: The exposure event written the first time the administration is found no longer cold (``inline_administration``):
 #: from then on it is never cold again.
 RELEASED = "released"
+#: The pad versions the learner wrote (``pad_block_versions.provenance``): only their new words show while cold. Words a
+#: transcription, a copied reply, a quote or LearnLoop wrote after the begin are held as words already there are.
+LEARNER_WRITES = frozenset({"learner", "learner_correction"})
 #: An administration is open and some candidate of its check can still be answered cold now.
 COLD = "cold"
 #: An administration is open and no candidate can be answered cold now: nothing is held.
@@ -151,18 +155,19 @@ class CheckView:
             return False
         return self.give_away.veiled(extraction_id, span_id)
 
-    def block_shown(self, block_id: str, body_md: Any, earlier: set[str]) -> bool:
+    def block_shown(self, block_id: str, body_md: Any, earlier: set[str], provenance: str | None = None) -> bool:
         """A pad block's words may be sent: nothing is held, an opening measured exactly these words, or these words
-        were not in any pad when the check began (``earlier``: the bodies, among those asked about, that were). A move,
-        a duplicate or a kept copy of words that were already there is held; new words show, whichever write made
-        them."""
+        were not in any pad when the check began (``earlier``: the bodies, among those asked about, that were) and the
+        learner wrote them (``provenance``, the head version's; None when unknown, taken as the learner's). A move, a
+        duplicate or a kept copy of words that were already there is held, and so are new words a transcription, a
+        copied reply or a quote wrote."""
 
         if not self.cold:
             return True
         body = str(body_md or "")
         if (str(block_id), digest(body)) in self.grants.blocks:
             return True
-        return body not in earlier
+        return body not in earlier and (provenance is None or provenance in LEARNER_WRITES)
 
 
 def earlier_bodies(repository: Any, through: int | None, bodies: Iterable[str]) -> set[str]:
@@ -279,6 +284,7 @@ def _commitment_learning_objects(repository: Any, commitment_id: str) -> set[str
                 for lo in snapshot.learning_object_targets}
 
 
-__all__ = ["BEGUN", "COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "NONE", "NO_CHECK", "PRACTICE",
+__all__ = ["BEGUN", "COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "LEARNER_WRITES", "NONE",
+           "NO_CHECK", "PRACTICE",
            "RELEASED", "check_state", "digest", "earlier_bodies", "exchange_text", "give_away_for", "open_administration",
            "pad_versions_now", "released", "view"]

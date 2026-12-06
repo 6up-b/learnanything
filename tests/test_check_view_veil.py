@@ -168,9 +168,10 @@ def _apply(vault, seq, *ops):
 
 def test_while_cold_a_pad_shows_words_written_since_the_check_began_and_holds_words_that_were_already_there(
         tmp_path, monkeypatch):
-    """By content against a row number recorded when the check began, never a time: new words show whichever write
-    made them; a move, a kept copy or a duplicate of words that were already there is held; a granted block shows
-    what was measured, and an edit after the grant is new words."""
+    """By content against a row number recorded when the check began, never a time, and by who wrote the version: new
+    words the learner wrote show; new words a transcription (or a copied reply) wrote are held until opened, as words
+    already there are; a move, a kept copy or a duplicate of words that were already there is held; a granted block
+    shows what was measured, and an edit after the grant is new words."""
 
     vault = veil_vault(tmp_path, monkeypatch)
     token = vault.begin()
@@ -188,7 +189,7 @@ def test_while_cold_a_pad_shows_words_written_since_the_check_began_and_holds_wo
                       "positionKey": "a5", "bodyMd": f"{BLOCK} my words", "payload": {}, "versionId": "v_copy"})
     pad = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}
     assert pad["b_new"]["bodyMd"] == "typed during the check"
-    assert pad["b_late"]["bodyMd"] == "a transcription that landed late"
+    assert pad["b_late"]["checkHidden"] and "landed late" not in texts_of(pad)
     assert pad["b_text"]["checkHidden"] and pad["b_copy"]["checkHidden"] and BLOCK not in texts_of(pad)
     # Opened (measured): exactly those words show, the copy too (same words); then edited: new words, shown.
     vault.open_ref(token, {"kind": "window", "window_id": "w_pad", "window_kind": "pad", "pad_block_ids": ["b_text"]})
@@ -198,6 +199,13 @@ def test_while_cold_a_pad_shows_words_written_since_the_check_began_and_holds_wo
                       "bodyMd": "rewritten in the check", "versionId": "v_rewritten"})
     pad = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}
     assert pad["b_text"]["bodyMd"] == "rewritten in the check"
+    # The late transcription opened by name: measured as any text block is (these words say nothing of the answer),
+    # so it shows and the answer stays cold.
+    status = vault.open_ref(token, {"kind": "window", "window_id": "w_pad", "window_kind": "pad",
+                                    "pad_block_ids": ["b_late"]})
+    assert status["measured"] is True and status["coldNow"] is True
+    pad = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}
+    assert pad["b_late"]["bodyMd"] == "a transcription that landed late"
     assert vault.reveals() == []
 
 
@@ -307,3 +315,22 @@ def test_a_measured_opening_of_a_search_row_restores_exactly_its_words(tmp_path,
     vault.pads.pad(PAD, {"op": "edit_block", "block_id": "b_text", "expected_head": head,
                          "body_md": f"{BLOCK} changed", "version_id": "v_changed"})
     assert f"{BLOCK} changed" in pad_rows()[0]["snippet"]
+
+
+def test_while_cold_a_copied_reply_landing_after_the_begin_is_held_in_the_pad_and_in_search(tmp_path, monkeypatch):
+    """A queued "copy the reply" insertion carries the tutor's provenance: new words, but not the learner's, so they
+    are held as words already there are (the pad's own text typed meanwhile shows)."""
+
+    vault = veil_vault(tmp_path, monkeypatch)
+    vault.begin()
+    _apply(vault, 1, {"op": "insert_block", "blockId": "b_reply", "kind": "tutor_quote", "provenance": "tutor",
+                      "positionKey": "a3", "bodyMd": "PLANTREPLY the tutor's answer", "payload": {},
+                      "versionId": "v_reply"},
+           {"op": "insert_block", "blockId": "b_mine", "kind": "text", "provenance": "learner", "positionKey": "a4",
+            "bodyMd": "PLANTMINE my own line", "payload": {}, "versionId": "v_mine"})
+    pad = {block["blockId"]: block for block in vault.call("pad.get", {"padId": PAD})["blocks"]}
+    assert pad["b_reply"]["checkHidden"] and "PLANTREPLY" not in texts_of(pad)
+    assert pad["b_mine"]["bodyMd"] == "PLANTMINE my own line"
+    groups = vault.call("search.everything", {"query": "PLANTREPLY"})["groups"]
+    [row] = [row for group in groups if group.get("group") == "pads" for row in group["rows"]]
+    assert row["checkHidden"] and row["blockId"] == "b_reply" and "PLANTREPLY" not in texts_of(row)

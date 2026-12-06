@@ -13,7 +13,8 @@ did:
   keeps its place (``checkHidden``) and sends no words, assets or math, unless opened; search rows of the learner's
   own keep every field and send no words unless an opening measured them;
 * :data:`GRANTED`: ``pad.get``: words that were already in a pad when the check began are held (a move or a copy of
-  them too), unless an opening measured exactly them; words written since show;
+  them too), and so are new words the learner did not write (a transcription or a copied reply landing after the
+  begin), unless an opening measured exactly them; words the learner wrote since show;
 * :data:`COMPARE`: the comparison-table RPCs: a cell quoting a held passage is veiled by the check's give-away set,
   whatever the desks reported;
 * :data:`WITHHELD`: reads of what is not a book's own text (threads, notes, what a model drew out of a book, a
@@ -263,7 +264,8 @@ def _granted_row(view: Any, row: Mapping[str, Any], repository: Any) -> bool:
                 return False
             body = str(head.get("body_md") or "")
             return view.block_shown(str(row["blockId"]), body,
-                                    earlier_bodies(repository, view.pad_versions_through, [body]))
+                                    earlier_bodies(repository, view.pad_versions_through, [body]),
+                                    str(head.get("provenance") or "") or None)
         event_id = row.get("questionEventId")
         if event_id:
             found = connection.execute("SELECT question_md, answer_md FROM question_events WHERE id = ?",
@@ -283,7 +285,7 @@ def veil_granted(view: Any, reply: Any, repository: Any = None) -> Any:
     bodies = _bodies(reply)
     earlier = earlier_bodies(repository, view.pad_versions_through, bodies) if repository is not None else set(bodies)
     hidden: set[str] = set()
-    out = _veil_granted(view, reply, hidden, earlier)
+    out = _veil_granted(view, reply, hidden, earlier, _provenances(repository, reply))
     return _anchors_of(out, hidden) if hidden else out
 
 
@@ -297,18 +299,42 @@ def _bodies(reply: Any) -> list[str]:
     return []
 
 
-def _veil_granted(view: Any, reply: Any, hidden: set[str], earlier: set[str]) -> Any:
+def _provenances(repository: Any, reply: Any) -> dict[str, str]:
+    """Who wrote each head version a ``pad.get`` reply sends (``pad_block_versions.provenance``, by version id)."""
+
+    versions = sorted(set(_head_versions(reply)))
+    if repository is None or not versions:
+        return {}
+    marks = ",".join("?" for _ in versions)
+    with repository.connection() as connection:
+        rows = connection.execute(f"SELECT version_id, provenance FROM pad_block_versions WHERE version_id IN ({marks})",
+                                  versions).fetchall()
+    return {str(row[0]): str(row[1] or "") for row in rows}
+
+
+def _head_versions(reply: Any) -> list[str]:
     if isinstance(reply, Mapping):
         if "blockId" in reply and "bodyMd" in reply:
-            if view.block_shown(str(reply["blockId"]), reply.get("bodyMd"), earlier):
+            return [str(reply["headVersionId"])] if reply.get("headVersionId") else []
+        return [version for value in reply.values() for version in _head_versions(value)]
+    if isinstance(reply, list):
+        return [version for value in reply for version in _head_versions(value)]
+    return []
+
+
+def _veil_granted(view: Any, reply: Any, hidden: set[str], earlier: set[str], provenances: Mapping[str, str]) -> Any:
+    if isinstance(reply, Mapping):
+        if "blockId" in reply and "bodyMd" in reply:
+            provenance = provenances.get(str(reply.get("headVersionId") or "")) or None
+            if view.block_shown(str(reply["blockId"]), reply.get("bodyMd"), earlier, provenance):
                 return dict(reply)
             hidden.add(str(reply["blockId"]))
             kept = {key: value for key, value in reply.items()
                     if key in ("blockId", "headVersionId", "kind", "positionKey", "day", "createdAt", "updatedAt")}
             return {**kept, "bodyMd": "", "payload": {}, "checkHidden": True}
-        return {key: _veil_granted(view, value, hidden, earlier) for key, value in reply.items()}
+        return {key: _veil_granted(view, value, hidden, earlier, provenances) for key, value in reply.items()}
     if isinstance(reply, list):
-        return [_veil_granted(view, value, hidden, earlier) for value in reply]
+        return [_veil_granted(view, value, hidden, earlier, provenances) for value in reply]
     return reply
 
 
