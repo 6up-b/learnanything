@@ -4,9 +4,8 @@ Branch `reader/selective-veil`, from `origin/main` `27164f16ad` (latest tag `mvp
 note only: nothing here is built.
 
 **Status (2026-12-06):** revised for the owner's answers (§8); its stage 1, the server door and the book veil, is built
-(`reader-selective-veil-stage1.md`); stage 2, the client rework, is built in part (`reader-selective-veil-stage2.md`:
-the re-read at begin, threads, source objects, notes on a book, chapters and the original's pages behind the door,
-late pad words by provenance; the client's hold stays for the surfaces still open on the server, RD7-79 and RD7-93).
+(`reader-selective-veil-stage1.md`). Stage 2 landed only its independent parts (`reader-selective-veil-stage2.md`:
+late pad text by provenance, the hold's selectors, the shell's notices); the client rework itself is deferred (§8.8).
 
 **The owner's decision (2026-12-03), verbatim:** "For check mode, I would add a veil only over passages that give it
 away, but if thats too difficult I'm fine also with a check mode."
@@ -480,3 +479,18 @@ cancellations and unrelated submits were refused; a lapsed hold re-armed the loc
 - **The stage list** (§8.2) becomes: the client rework (which now also moves threads, lessons, notes, the companion,
   job polls and source objects behind the door), then the Decider's verdicts (which also widen the held set with
   judged passages), then the owner's option for Today.
+
+### 8.8 Stage 2 shrunk (the orchestrator's ruling, 2026-12-06)
+
+The client rework was built and withdrawn after two adversarial reviews: withholding the learner's surfaces on the
+server and re-reading windows kept losing or overwriting what they were writing (a stored note overwritten from an
+editor opened on a withheld row; the PDF pane's remount; consumers left stale after the release), while those
+surfaces were already covered on screen by the client's hold. The stage list (§8.2, §8.7) becomes:
+
+1. **The client rework (deferred).** Before any surface's read withholds words or any window is re-read at the begin,
+   a per-surface draft-preservation design: where each editor's text lives (an annotation edit, a new note, authored
+   questions, the ask composer, the intent box, inline quick checks, reconnect lines), how a held row can never seed an
+   editor, and how a reader keeps its position across a reload. Then the surfaces move one at a time.
+2. **Decider verdicts** replace the overlap measure on the check path (as §8.2, step 3).
+3. **(Owner's option) Today's cold administrations** (as §8.2, step 4).
+

@@ -1651,21 +1651,20 @@ unclassified method answers as always and fails the census test):
 
 | Class | Reads | While cold |
 |---|---|---|
-| book | `reader.render_view`, `passage.content`, `reader.follow_along`, `reader.pdf_view`, `search.everything`, `search.job` | a held passage is a `checkHidden` placeholder that keeps its place and ids (no words, math or assets) unless opened; the original's file name (the only way to its pages, which the host's `llpdf` protocol serves by that name) is not sent for a reading with a held passage (`originalClosed`); follow-along's chapter has no title; a search row of the learner's own keeps every field and no words unless an opening measured exactly them |
+| book | `reader.render_view`, `passage.content`, `reader.follow_along`, `reader.pdf_view`, `search.everything`, `search.job` | a held passage is a `checkHidden` placeholder that keeps its place and ids (no words, math or assets) unless opened; a search row of the learner's own keeps every field and no words unless an opening measured exactly them |
 | granted | `pad.get` | a block's words are held if they were in a pad when the check began (a row number recorded at begin, never a time; a move or a copy of them too), or if they are new but the learner did not write them (the version's provenance: a transcription, a copied reply, a quote); the learner's own new words show |
 | compare | the comparison-table RPCs | a cell quoting a held passage is veiled by the held set |
-| withheld | `reader.ask_history`, `reader.source_objects`, `reader.source_annotations`, `chapters.list`, `chapters.job` | always answered, never refused: every id, place and status kept, no words (an exchange's only when an opening measured exactly its stored words; a highlight's quote when its passage is not held); a poll's status is always sent |
 | closed | `pad.export_markdown` (no client calls it) | refused, `check_open` |
 
 **The client's hold** (`checks/hold.ts`, `VeilLayer.tsx`) still covers everything on the page that is not on its safe
-list, as before: the surfaces whose reads are open on the server (the companion and its history, lessons, own notes
-from the notes panel, Show me figures, ink, library answers and kept comparisons, panels, notebooks, every other job
-poll) and, as a second line, the ones above. The server names its veils for the hold (`check.begin_inline`,
+list, as before: every surface whose reads are open on the server (threads and the companion, notes, source objects,
+lessons, chapters, Show me figures, ink, library answers and kept comparisons, panels, notebooks, the original's
+pages, every job poll) and, as a second line, the ones above. The server names its veils for the hold (`check.begin_inline`,
 `check.protect_more` with what is visible), and a pill opens each. The hold finds a veil's elements by matching ids in
 code, never through a selector built from an id.
 
-**Notes are closed** (owner decision 2026-11-23): a note's words are never sent while cold, and opening one is
-unmeasured.
+**Notes are closed** (owner decision 2026-11-23): every note-bearing surface is held by the client while cold, and
+opening one is unmeasured.
 
 **Decider judgment** (once reveal adjudication ships): stored verdicts per candidate, criterion and passage replace
 the overlap measure on the check path and narrow or widen the held set. Not built.
@@ -1674,19 +1673,14 @@ the overlap measure on the check path and narrow or widen the held set. Not buil
 as for Check once). A placeholder or a refusal writes nothing.
 
 **What the learner sees:** a held passage keeps its place under "hidden while you answer · show it"; anything else
-under "closed while you answer · open it"; a window whose reads the door withholds says so in its own place ("closed
-while you answer · back when you answer": a thread's exchanges, a held result or note in the Notes rail, the original's
-pages); a held chapter is named by its time. Nothing moves; held material is excluded from every model context.
+under "closed while you answer · open it". Nothing moves; held material is excluded from every model context.
 
 #### 12.6.4 During the administration
-**The read epoch.** The desks read their windows again whenever the server's word on what may be sent changes: at
-the begin (and at a restart that finds the check open), after each recorded opening, and at the close. The check's
-store starts a new read generation in that same step, before any window fetches: a book's cached reads are kept per
-generation, and a read that answers after the generation moved is replaced by one at the current generation (pads,
-source objects and follow-along likewise). Each window re-reads what the check veils in place (never remounted, so
-text the learner is typing stays), thread windows and follow-along ask again, and the originals parsed before the
-begin are dropped. A notice or toast already in the shell when a check opens goes. So nothing loaded before "check
-now" stays in the desks' memory, and a window recovers its words once they may be sent.
+**The read epoch.** The desks read again whenever the server's word on what may be sent changes after the begin:
+after each recorded opening and at the close. Cached reads are marked stale, pads read again, and source and video
+windows remount, so a window shows what the server now sends. A notice or toast already in the shell when a check opens
+goes. What the desks loaded before "check now" stays in their memory under the client's hold (RD7-76, open: a
+re-read at the begin needs a per-surface way to keep what the learner is typing first).
 
 **New content.** Navigating, opening a window, switching desks or searching calls `check.protect_more` with what is
 visible, so the hold can name what came into view.
@@ -1723,8 +1717,7 @@ idempotent by `submission_id`, and a duplicate returns the first result.
 **"Not now"** (`check.abandon_inline`) closes the administration with no attempt. The duty stays pending, and anything the learner saw is in the exposure record. Every read sends everything again.
 
 **Crash or restart.** An open administration persists. On restart the desks read whether one is open before they
-show anything, read their windows again under the door, and the card reopens with its veils, or the learner abandons
-it. Drafts, sessions, cancellation and every poll stay usable throughout.
+show anything, and the card reopens with its veils, or the learner abandons it. Drafts, sessions, cancellation and every poll stay usable throughout.
 
 #### 12.6.6 After answering
 - The veils lift (unveil .6 s).
