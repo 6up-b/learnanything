@@ -140,6 +140,8 @@ const HEALTH_COLOR: Record<string, "green" | "amber" | "pink" | "slate"> = {
   unknown: "slate",
 };
 /** RW5c: "open the page" pressed on an equation whose book can't open here now. */
+/** A book window whose re-read after a check's opening or close failed (what it shows may be out of date). */
+export const CHECK_REFRESH_FAILED_WORDS = "couldn't read this book again after your check";
 const FIGURE_PAGE_NOT_OPENED = "That page couldn't be opened.";
 /** How opening a book ended (an offer's press waiting on it settles on this). */
 type OpenOutcome = "opened" | "preparing" | "not_opened";
@@ -553,8 +555,14 @@ export function ScopedSource({
   // Adaptive difficulty AD2+AD3: the dose offer's visit (a stable reader of the live visit).
   const doseVisitId = useCallback(() => visit.visitRef.current?.id ?? null, [visit.visitRef]);
 
+  // Keyed by the reading, not the render object: a check's in-place re-read of the view (same reading, new words)
+  // must not read the notes again (their reads are not the check's to refresh).
+  const [annotationOpens, setAnnotationOpens] = useState(0);
+  const annotationSourceId = render?.sourceId ?? null;
+  const annotationExtractionId = render?.extractionId ?? null;
   const refreshAnnotations = useCallback(async () => {
-    if (!render || offline) return;
+    if (!annotationSourceId || !annotationExtractionId || offline) return;
+    const render = { sourceId: annotationSourceId, extractionId: annotationExtractionId };
     const epoch = sourceEpochRef.current;
     try {
       // With the open reading, each annotation also says where it lands on it
@@ -600,7 +608,9 @@ export function ScopedSource({
     } catch {
       /* keep local receipts */
     }
-  }, [render, offline]);
+    // annotationOpens: read again when the source is opened again (a reset emptied the list).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [annotationSourceId, annotationExtractionId, offline, annotationOpens]);
 
   // RW1a's inquiry: the Ask and its branches, the return stack, the reconnect
   // line, inquiry status and the passage quick check (screens/reader/useReaderInquiry).
@@ -934,6 +944,8 @@ export function ScopedSource({
     setSelectionActions([]);
     setRailTab(hostedRailTab.current ?? "guide");
     setAnnotations([]);
+    // The same reading opened again reads its notes again (refreshAnnotations is keyed by the reading, not the view).
+    setAnnotationOpens((value) => value + 1);
     setNote("");
     setDisposition(null);
     setBoundarySkipped(false);
@@ -1080,36 +1092,42 @@ export function ScopedSource({
   // the window's state alone.
   const checkReads = useCheckBookReads();
   const checkReadsSeen = useRef(checkReads);
+  // A re-read that failed says so in the window, with a way to try again (never silently left veiled or unveiled).
+  const [checkRefreshFailed, setCheckRefreshFailed] = useState(false);
+  const checkRefreshRun = useRef(0);
+  const refreshVeiledReads = useCallback(() => {
+    const shown = render;
+    if (!shown || offline) return;
+    const run = ++checkRefreshRun.current;
+    const live = () => checkRefreshRun.current === run;
+    const reads: Array<Promise<unknown>> = [
+      cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], () =>
+        api.readerRenderView({ extractionId: shown.extractionId })
+      ).then((view) => {
+        // Another rendering of the reading (it was extracted again meanwhile) is the next open's, not this window's.
+        if (live() && view.renderViewId === shown.renderViewId && !sameBlocks(view, shown)) setRender(view);
+      }),
+    ];
+    const original = pdfView;
+    if (original?.available && original.fileName) {
+      reads.push(cachedSourceRead(shown.sourceId, ["reader_pdf_view", shown.extractionId], () =>
+        api.readerPdfView({ extractionId: shown.extractionId })
+      ).then((manifest) => {
+        // The same original, its blocks read again: the pane keeps its document, page, zoom and find.
+        if (live() && manifest.available && manifest.fileName === original.fileName && JSON.stringify(manifest.blocks) !== JSON.stringify(original.blocks)) {
+          setPdfView((now) => (now && now.fileName === manifest.fileName ? { ...now, blocks: manifest.blocks } : now));
+        }
+      }));
+    }
+    void Promise.all(reads).then(
+      () => { if (live()) setCheckRefreshFailed(false); },
+      () => { if (live()) setCheckRefreshFailed(true); },
+    );
+  }, [render, offline, pdfView]);
   useEffect(() => {
     if (checkReadsSeen.current === checkReads) return;
     checkReadsSeen.current = checkReads;
-    const shown = render;
-    if (!shown || offline) return;
-    let live = true;
-    cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], () =>
-      api.readerRenderView({ extractionId: shown.extractionId })
-    )
-      .then((view) => {
-        // Another rendering of the reading (it was extracted again meanwhile) is the next open's, not this window's.
-        if (live && view.renderViewId === shown.renderViewId && !sameBlocks(view, shown)) setRender(view);
-      })
-      .catch(() => undefined);
-    const original = pdfView;
-    if (original?.available && original.fileName) {
-      cachedSourceRead(shown.sourceId, ["reader_pdf_view", shown.extractionId], () =>
-        api.readerPdfView({ extractionId: shown.extractionId })
-      )
-        .then((manifest) => {
-          // The same original, its blocks read again: the pane keeps its document, page, zoom and find.
-          if (live && manifest.available && manifest.fileName === original.fileName && JSON.stringify(manifest.blocks) !== JSON.stringify(original.blocks)) {
-            setPdfView((now) => (now && now.fileName === manifest.fileName ? { ...now, blocks: manifest.blocks } : now));
-          }
-        })
-        .catch(() => undefined);
-    }
-    return () => {
-      live = false;
-    };
+    refreshVeiledReads();
     // Read again only when the epoch moves; the window's current view is what is read again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkReads]);
@@ -1378,6 +1396,10 @@ export function ScopedSource({
   // cross a block boundary — the old single-anchor capture silently failed on
   // any multi-block selection (every transcript selection, in practice).
   // One range's per-block nodes: the selection's, and a pen mark's (RD8a).
+  // Read through a ref, so the function (handed to the pen as part of its surface) keeps its identity when a check's
+  // in-place re-read changes the passages' words: a new one would mount the pen layer again.
+  const renderBlocksBySpanRef = useRef(renderBlocksBySpan);
+  renderBlocksBySpanRef.current = renderBlocksBySpan;
   const nodesForRange = useCallback((range: Range): Array<{ spanId: string; quote: string; start?: number; end?: number }> => {
     const container = bodyRef.current;
     if (!container) return [];
@@ -1406,12 +1428,12 @@ export function ScopedSource({
         seen.add(spanId);
         // The same node the original PDF sends when the quote is found once
         // in the block's own text (one selection model on both views).
-        const block = renderBlocksBySpan.get(spanId);
+        const block = renderBlocksBySpanRef.current.get(spanId);
         nodes.push(block && !block.sanitized ? exactNode(block.markdown, { spanId, quote }) : { spanId, quote });
       }
     }
     return nodes;
-  }, [renderBlocksBySpan]);
+  }, []);
   const collectSelectionNodes = useCallback((): Array<{ spanId: string; quote: string; start?: number; end?: number }> => {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return [];
@@ -2232,20 +2254,27 @@ export function ScopedSource({
   }, [onWindowInquiryReady, render, peekPassage, noteCompanionAnswer, refreshAnnotations, readingPathsOn, checkHeld, working, blocks, jumpToSpan]);
   const onWindowPenSurface = windowed?.onPenSurface;
   const penTextShown = Boolean(render) && !(pdfView && surface === "pdf");
+  // Keyed by the reading's identity, not the render object: a check's in-place re-read of the view (same reading, new
+  // words) must not hand the pen a new surface (the pen layer would mount again, losing a handwritten note being
+  // written, and read its notes again).
+  const penSourceId = render?.sourceId ?? null;
+  const penRevisionId = render?.revisionId ?? null;
+  const penExtractionId = render?.extractionId ?? null;
+  const penRenderViewId = render?.renderViewId ?? null;
   useEffect(() => {
     const body = bodyRef.current;
     if (!onWindowPenSurface) return;
-    if (!render || !body || !penTextShown) {
+    if (!penSourceId || !penExtractionId || !body || !penTextShown) {
       onWindowPenSurface(null);
       return;
     }
     onWindowPenSurface({
       body,
-      identity: { sourceId: render.sourceId, revisionId: render.revisionId, extractionId: render.extractionId, renderViewId: render.renderViewId ?? null },
+      identity: { sourceId: penSourceId, revisionId: penRevisionId ?? "", extractionId: penExtractionId, renderViewId: penRenderViewId },
       nodesFor: nodesForRange,
     });
     return () => onWindowPenSurface(null);
-  }, [onWindowPenSurface, render, penTextShown, nodesForRange]);
+  }, [onWindowPenSurface, penSourceId, penRevisionId, penExtractionId, penRenderViewId, penTextShown, nodesForRange]);
 
   // Rail card click → jump to the annotation on the current surface: the PDF
   // pane scrolls to its page/block; the text surface scrolls to its block.
@@ -4108,6 +4137,11 @@ export function ScopedSource({
                   }}
                 />
               ) : null}
+            </div>
+          ) : null}
+          {checkRefreshFailed ? (
+            <div data-check-refresh-failed="" role="status" style={{ padding: "4px 0" }}>
+              <Faint style={{ fontSize: 11 }}>{CHECK_REFRESH_FAILED_WORDS} · <button type="button" className="lnk" onClick={refreshVeiledReads}>try again</button></Faint>
             </div>
           ) : null}
           {watch ? (

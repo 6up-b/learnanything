@@ -301,6 +301,10 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   // RW1a branches: the exchange a follow-up continues (null starts a new root).
   const [parentExchange, setParentExchange] = useState<ReaderExchange | null>(null);
   const askEpoch = useRef(0);
+  // The Ask history's hydration: the exchanges already hydrated (only new ones are folded), and a count a source reset
+  // moves so the same reading opened again hydrates again.
+  const hydratedAskIds = useRef(new Set<string>());
+  const [historyOpens, setHistoryOpens] = useState(0);
   const askPending = useRef(false);
   useEffect(() => () => { askEpoch.current += 1; }, []);
   const [history, setHistory] = useState<ReaderExchange[]>([]);
@@ -377,6 +381,8 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     setAskComposerVersion(0);
     setHistory([]);
     setCollapsedAskIds(new Set());
+    hydratedAskIds.current = new Set();
+    setHistoryOpens((value) => value + 1);
     setAskFindOpen(false);
     setAskFindQuery("");
     // RW1a per-source state. The return stack itself survives a detour into
@@ -431,11 +437,16 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   // Reader Ask answers already live durably in interaction_events. Rehydrate
   // them whenever a source opens so changing tabs, reopening the source, or
   // restarting the app cannot erase the conversation.
+  // Keyed by the reading, not the render object: a check's in-place re-read of the view (same reading, new words) does
+  // not hydrate the history again, so an expanded answer and what is typed under it stay. Only exchanges not seen
+  // before are folded.
+  const historySourceId = render?.sourceId ?? null;
+  const historyExtractionId = render?.extractionId ?? null;
   useEffect(() => {
-    if (!render || offline) return;
+    if (!historySourceId || !historyExtractionId || offline) return;
     let cancelled = false;
-    void cachedSourceRead(render.sourceId, ["reader_ask_history", render.extractionId], () =>
-      api.readerAskHistory(render.extractionId)
+    void cachedSourceRead(historySourceId, ["reader_ask_history", historyExtractionId], () =>
+      api.readerAskHistory(historyExtractionId)
     )
       .then((result) => {
         if (cancelled) return;
@@ -462,7 +473,9 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
           for (const exchange of restored) if (!live.has(exchange.id)) live.set(exchange.id, exchange);
           return [...live.values()].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
         });
-        setCollapsedAskIds((ids) => new Set([...ids, ...restored.map((exchange) => exchange.id)]));
+        const fresh = restored.map((exchange) => exchange.id).filter((id) => !hydratedAskIds.current.has(id));
+        for (const id of fresh) hydratedAskIds.current.add(id);
+        if (fresh.length) setCollapsedAskIds((ids) => new Set([...ids, ...fresh]));
       })
       .catch(() => {
         /* Ask remains usable when history hydration is temporarily unavailable. */
@@ -470,7 +483,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     return () => {
       cancelled = true;
     };
-  }, [render, offline]);
+  }, [historySourceId, historyExtractionId, offline, historyOpens]);
 
   useEffect(() => {
     if (!render || offline || !readingSpan) return;

@@ -14,6 +14,7 @@ import type { CheckCardDto, ReaderRenderViewDto } from "../../../api/dto";
 import { answers, inputsOf, memoryStorage, mountRealDesk, oneDesk, resetSidecar, settleDesk } from "../../../fixtures/desks/realDesk";
 import { FIXTURE_SOURCES, FIXTURE_VIEWS } from "../../../fixtures/desks/sources";
 import { CheckDesk, type CheckTransport } from "../checks/controller";
+import { CHECK_REFRESH_FAILED_WORDS } from "../source/ScopedSource";
 
 const pane = vi.hoisted(() => ({ mounts: 0, props: null as null | Record<string, unknown> }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -39,7 +40,7 @@ const WORDS = "PLANTOPENEDWORDS the passage the learner opened";
 const BOOK_WINDOW = { windowId: "w_book", pane: 0, kind: "source", active: true, view: {}, content: { kind: "source", sourceId: book.sourceId, extractionId: book.extractionId, view: "render" } };
 
 /** What the door sends: while the passage is held, its placeholder; once opened (or the check closed), its words. */
-const backend = { opened: false, hold: null as null | Promise<void>, pdf: false };
+const backend = { opened: false, hold: null as null | Promise<void>, pdf: false, fail: 0 };
 
 function view(opened: boolean): ReaderRenderViewDto {
   return { ...VIEW, blocks: VIEW.blocks.map((block) => (block.spanId !== FIRST ? block
@@ -81,6 +82,7 @@ beforeEach(() => {
   backend.opened = false;
   backend.hold = null;
   backend.pdf = false;
+  backend.fail = 0;
   pane.mounts = 0;
   pane.props = null;
   vi.stubGlobal("localStorage", memoryStorage());
@@ -88,6 +90,10 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   // A read sent while `hold` is set waits for it, and answers with what was true when it was sent.
   answers.set("reader_render_view", async () => {
+    if (backend.fail > 0) {
+      backend.fail -= 1;
+      throw { code: "sidecar_unavailable", message: "restarting", retryable: true };
+    }
     const opened = backend.opened;
     const hold = backend.hold;
     if (hold) await hold;
@@ -167,7 +173,7 @@ it("a note being edited stays through the check's close (the answer), and saves 
   await savesAsTyped("weights, not votes");
 });
 
-it("the window is the same through an opening and the close: anything typed in it stays (every draft kind)", async () => {
+it("the window's element is the same through an opening and the close (a field placed in it and the scroll offset stay)", async () => {
   const desk = checks();
   await act(async () => { await desk.begin("chk_1", null, { windows: [] }); });
   await openBook(desk);
@@ -203,7 +209,7 @@ it("a read still out when the opening is recorded is replaced by one under the c
   await waitFor(() => expect(shows()).toBe(true));
 });
 
-it("the original's pane is not remounted by an opening; it receives the blocks read again", async () => {
+it("the original's pane (a stand-in here) is not remounted by an opening and receives the blocks read again", async () => {
   backend.pdf = true;
   const desk = checks();
   await act(async () => { await desk.begin("chk_1", null, { windows: [] }); });
@@ -216,4 +222,38 @@ it("the original's pane is not remounted by an opening; it receives the blocks r
   await waitFor(() => expect((pane.props!.blocks as Array<{ text: string }>)[0].text).toBe(WORDS));
   expect(pane.mounts).toBe(mounts);
   expect(pane.props!.fileUrl).toBe("sha256-fx");
+});
+
+it("an opening's in-place re-read reads the view and nothing else: no history hydration, no notes read, no reopening", async () => {
+  // What the learner is typing in the window lives in state only an opening of the source resets (the new note, the
+  // authored question, the ask composer, the history's expanded answers and their drafts): the window must not be
+  // reopened, and the history and notes, which the door does not veil, are not read again (an in-place re-read of
+  // either would fold the history's expanded answers or replace the notes under an editor).
+  answers.set("reader_ask_history", () => ({ version: 1, exchanges: [] }));
+  const desk = checks();
+  await act(async () => { await desk.begin("chk_1", null, { windows: [] }); });
+  await openBook(desk);
+  await settleDesk(0, 8);
+  const before = ["reader_ask_history", "reader_source_annotations", "reader_guide_plan", "reader_get_progress"].map((c) => inputsOf(c).length);
+  await act(async () => { await desk.expose(OPENING); });
+  await settleDesk(0, 12);
+  await waitFor(() => expect(shows()).toBe(true));
+  await act(async () => { await desk.abandon(); });
+  await settleDesk(0, 12);
+  expect(["reader_ask_history", "reader_source_annotations", "reader_guide_plan", "reader_get_progress"].map((c) => inputsOf(c).length)).toEqual(before);
+});
+
+it("a re-read that fails says so in the window, and try again reads it", async () => {
+  const desk = checks();
+  await act(async () => { await desk.begin("chk_1", null, { windows: [] }); });
+  await openBook(desk);
+  backend.fail = 1;
+  await act(async () => { await desk.abandon(); });
+  await settleDesk(0, 12);
+  await waitFor(() => expect(winEl().textContent).toContain(CHECK_REFRESH_FAILED_WORDS));
+  expect(shows()).toBe(false);
+  fireEvent.click(within(winEl()).getByRole("button", { name: "try again" }));
+  await settleDesk(0, 12);
+  await waitFor(() => expect(shows()).toBe(true));
+  expect(winEl().textContent).not.toContain(CHECK_REFRESH_FAILED_WORDS);
 });
