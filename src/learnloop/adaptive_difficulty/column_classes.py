@@ -650,6 +650,12 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "id practice_item_id learning_object_id remediation_episode_id source_kind amount "
         "question_event_id attempt_id created_at",
         "basis"),
+    # The criteria hold the quotes of what the learner was shown.
+    "reveal_verdicts": (
+        "id display_kind display_id practice_item_id learning_object_id contract_version_id attempt_id shown_hash "
+        "input_hash displayed_at status gave_away_answer shows_any judgment_ids_json model question_set_version "
+        "latency_ms known_at",
+        "basis criteria_json"),
     "rung_variant_requests": (
         "id source_practice_item_id learning_object_id status attempt_id learner_claim_id batch_id "
         "patch_id created_practice_item_id created_at updated_at variant_kind",

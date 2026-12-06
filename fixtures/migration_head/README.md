@@ -1,11 +1,25 @@
 # Migration-head fixture
 
-**Holds migration 280 (`280_diagnosis_input_captures.sql`), the head.** The directory's name carries no number (since
+**Holds migration 281 (`281_reveal_verdicts.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
+
+## Reveal adjudication (migration 281), `decider/reveal-adjudication-stage1`, 2026-12-06
+
+Upgraded in place (base: origin/main's tracked 280 file at `cf8a42b4a1`, blob `cc66e457dd`, D8's, below) by the B1
+procedure below: `281_reveal_verdicts.sql` (the append-only `reveal_verdicts` table with its two autoindexes, its item
+and learning-object indexes, its update, delete and replacing-insert guards, and its `writer_fence_reveal_verdicts_insert`
+trigger) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy outside the checkout under
+`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[281]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+`journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok and `foreign_key_check` empty; the tracked file removed
+and the copy written into its place with `backup_database`, no companion files. Compared with the 280 file: nine
+objects added (the table, its two autoindexes, the two indexes, the four triggers), none removed, none redefined, and
+the only table whose rows changed is `schema_migrations` (gains 281). The new table is empty: verdicts are written by
+the judgment job, never by the migration or an activation. The file stays 8,097,792 bytes (1,977 pages of 4,096, 6 of
+them on the freelist).
 
 ## D8 input provenance (migration 280), `refactor/d8-provenance`, 2026-12-04
 

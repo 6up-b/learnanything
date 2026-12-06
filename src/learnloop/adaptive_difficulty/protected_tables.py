@@ -219,6 +219,7 @@ _ROLES: tuple[tuple[str, str], ...] = (
     # Router objective RO2 (§6.3, rung H2 "digests"): a Reader session's digest names its reading.
     ("reader_session_digests", PROTECTED),
     ("reveal_events", PROTECTED),
+    ("reveal_verdicts", PROTECTED),
     ("rung_variant_requests", DENIED),
     ("scheduler_slate_candidates", DENIED),
     # The incumbent scheduler's published offer (migration 161): which of a slate's candidates the
@@ -568,6 +569,13 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         "practice_item_id": "item", "attempt_id": "attempt", "question_event_id": "question_event",
     },
         values="id learning_object_id remediation_episode_id source_kind amount basis created_at"),
+    # Reveal adjudication: a display's verdict names its item, its question event and that question's attempt.
+    "reveal_verdicts": _table({
+        "practice_item_id": "item", "attempt_id": "attempt", "display_id": "question_event",
+    },
+        values="id display_kind learning_object_id contract_version_id basis shown_hash input_hash displayed_at status "
+               "gave_away_answer shows_any criteria_json judgment_ids_json model question_set_version latency_ms "
+               "known_at"),
     "source_document_assets": _table({
         "extraction_id": "extraction", "neighboring_span_ids_json": "spans@extraction_id",
     },

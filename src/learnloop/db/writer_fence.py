@@ -93,7 +93,8 @@ REFUSAL = (
 #: an interpretation's head even when it adds no evidence), and the first completion of a Reader section (the first
 #: ``completed_at`` and its cause are kept for good) (276); a lesson's delayed-check event (the vault-or-generated draw
 #: and its propensity are taken only under the tag that draws, and a check made ready by a stale writer would skip the
-#: current screen), and a sealed delayed question (written once under the tag that screens and serves it) (279).
+#: current screen), and a sealed delayed question (written once under the tag that screens and serves it) (279); a
+#: reveal verdict (judged only under a tag whose readers apply it, and never written again once written) (281).
 GUARDED: tuple[tuple[str, str], ...] = (
     ("diagnosis_input_captures", "INSERT"),
     ("text_write_provenance", "INSERT"),
@@ -119,6 +120,7 @@ GUARDED: tuple[tuple[str, str], ...] = (
     ("reader_section_progress", "UPDATE"),
     ("lesson_delayed_checks", "INSERT"),
     ("lesson_delayed_sealed", "INSERT"),
+    ("reveal_verdicts", "INSERT"),
 )
 
 #: The writes of a fenced pair that the fence looks at, when not all of them: a Reader section's progress is fenced

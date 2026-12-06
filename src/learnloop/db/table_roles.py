@@ -663,6 +663,10 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("retrieval_intervention_outcomes", TableRole.DERIVED),
     ("retrieval_interventions", TableRole.RAW_LEDGER),
     ("reveal_events", TableRole.RAW_LEDGER),
+    # Reveal adjudication (migration 281): the Decider's verdict on one display of help, written once by the job that
+    # asked, append-only by trigger. Raw, not derived: it is a model's answer that nothing stored can recompute, so a
+    # rebuild never clears it and replay reads it (what was known at each instant) and never asks again.
+    ("reveal_verdicts", TableRole.RAW_LEDGER),
     # Router R1: append-only decision facts (candidate sets, chosen candidate,
     # true propensity). Replay reads them and never re-decides.
     ("router_decisions", TableRole.RAW_LEDGER),
