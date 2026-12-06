@@ -119,7 +119,9 @@ cost what they did).
 - Pills say "hidden while you answer · show it" (a book's passage, a figure on one, a search row naming one) or
   "closed while you answer · open it"; the cost lines are unchanged.
 - A read epoch moves on every recorded opening and on the check's close: cached reads are dropped, pads read again,
-  source and video windows remount, and the mounted search panel searches again.
+  source and video windows remount, and the mounted search panel searches again. (Known: the remount dropped typed text
+  and the PDF pane's state, and could read a render cached before the change, RD7-96 and RD7-97; fixed after stage 2:
+  the windows now read their veiled views again in place, `reader-selective-veil-stage2.md` "After stage 2".)
 - Search rows the server holds render the check's words before any formatter.
 - Round 2's closed line for a refused pad read is removed (`pad.get` is never refused).
 - Still the client's, unchanged: `hold.ts`, the pills' dialogs, `visibleNow`, `veilSelector`, revisions,

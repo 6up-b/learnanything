@@ -1677,8 +1677,11 @@ under "closed while you answer · open it". Nothing moves; held material is excl
 
 #### 12.6.4 During the administration
 **The read epoch.** The desks read again whenever the server's word on what may be sent changes after the begin:
-after each recorded opening and at the close. Cached reads are marked stale, pads read again, and source and video
-windows remount, so a window shows what the server now sends. A notice or toast already in the shell when a check opens
+after each recorded opening and at the close. The check's store starts a new read generation in that same step: a
+book's render view and its original's blocks (the reads the door veils per passage) are cached per generation, and a
+reply from an older one is replaced by one current read. Each book window reads those two again in place (never
+remounted, so what the learner is typing in it, its place in the book and the original's zoom and find stay), pads and
+follow-along read again, and the mounted search panel searches again. A notice or toast already in the shell when a check opens
 goes. What the desks loaded before "check now" stays in their memory under the client's hold (RD7-76, open: a
 re-read at the begin needs a per-surface way to keep what the learner is typing first).
 

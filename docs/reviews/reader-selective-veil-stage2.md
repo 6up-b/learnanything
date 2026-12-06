@@ -30,7 +30,7 @@ check is open show.
 
 **The desk harness** (RD7-95). Stage 1 changed the pills' words and the remount after the answer without running the
 harness: the checks run's expected words are the current ones, and the veil walk plants its surfaces again after the
-answer's remount. The checks run also drives a covered passage's pill (the cost said first, a `span` exposure, the
+answer's remount (since removed: the window no longer remounts, below). The checks run also drives a covered passage's pill (the cost said first, a `span` exposure, the
 card's practice line, the book read again).
 
 ## Tried and withdrawn
@@ -99,6 +99,36 @@ equality tests pass unchanged.
   2,869 passed, 0 failed.
 - Desk harness (headless Chromium on 127.0.0.1, memory-capped, private HOME and profile): every runner 246 passed,
   0 failed.
+
+## After stage 2: the remount on an opening and the close (RD7-96, RD7-97)
+
+Live on main since stage 1: a source or video window's key carried the check's read epoch, so each recorded opening
+and the check's close remounted it. Text typed and not saved in it was destroyed (a note being edited, a new note,
+authored-question fields, the ask composer, the PDF pane's inline quick-check answer and "still unclear" line), the
+PDF pane lost its zoom, find state and place, and the remounted window could read a render cached before the change.
+
+Fixed narrowly (nothing new is withheld, no re-read at the begin, the door unchanged): the window keeps its identity.
+The check's store starts a new read generation (`api/readGeneration.ts`) in the same step as the opening or the close.
+Only the two book reads the door veils per passage are touched: the render view and the original's blocks are cached
+per generation (`cachedSourceRead`, for those two commands only), and a reply from an older generation is replaced by
+one current read. The window reads them again in place (`CheckBookReadsContext`, read by nothing else): the render
+view with the same render view id (no new visit, no placement change; a read whose passages did not change changes
+nothing), the original's blocks handed to the same PDF pane (its document, page, zoom and find stay; its covered pages
+are kept by value, so a rebuilt block list does not reset the find to its first match). Follow-along is asked again
+with the same generation stamp (an answer from before is dropped). Pads and the search panel already read again.
+Deliberately untouched: annotations, source objects, Ask history, chapters, figures, lessons, the companion and every
+other read (the door does not veil them; the client's hold covers them as before). Ranged windows render from the
+render view; `passage.content` is read on demand by pad overlays and the exercise sheet, never cached across an epoch.
+
+Tests (`SourceWindow.checkOpenings.test.tsx`, the real desks over the fixture sidecar, the cache never cleared; fail-
+first: all five fail at `095cc0ab1f`): a note being edited when the check began stays through an opening and through
+the answer and saves as typed, the opened passage's words showing in place (the placeholder render cached before the
+opening not served); the window is the same element through an opening and the close, with anything typed in it and
+its scroll offset kept (this covers the drafts not driven one by one: a new note, authored questions, the ask
+composer, the PDF pane's inline drafts); a render read still out when the opening is recorded is replaced; the PDF pane
+is not remounted and receives the blocks read again. Follow-along's pending answer (`video/protection.test.tsx`,
+fail-first at `095cc0ab1f`: no re-ask existed). Harness: a note being written across an opening and the answer, saved as
+typed; the veil walk no longer replants its surfaces after the answer (they stay).
 
 ## Not verified
 
