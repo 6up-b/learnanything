@@ -1431,6 +1431,10 @@ sidecar_passthrough!(lesson_goal, "lesson.goal");
 sidecar_passthrough!(lesson_open_lessons, "lesson.open_lessons");
 // Reader workbench RD9a: the lessons a lesson window's tab and the path view name (no model call; desktop only).
 sidecar_passthrough!(lesson_list, "lesson.list");
+// A lesson step as a polled job: it answers at once, is polled, and can be cancelled (desktop only).
+sidecar_passthrough!(lesson_step, "lesson.step");
+sidecar_passthrough!(lesson_step_job, "lesson.step_job");
+sidecar_passthrough!(lesson_step_cancel, "lesson.step_cancel");
 // Reader workbench v2 RD10: follow-along and suggested video chapters (the chapters judge as a polled job; desktop
 // only).
 sidecar_passthrough!(reader_follow_along, "reader.follow_along");

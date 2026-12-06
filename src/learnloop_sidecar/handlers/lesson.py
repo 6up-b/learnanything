@@ -12,6 +12,14 @@ Desktop only (pinned in tests/test_mobile_allowlist.py).
   no offer is made until ``teacher.metered_price_per_million`` is set).
 * ``lesson.view``: the lesson as the screen shows it (no model call; it first runs
   what an interrupted action left of its last accepted teacher turn).
+* ``lesson.step``, ``lesson.step_job``, ``lesson.step_cancel``: ``lesson.turn``'s work as a polled job keyed by
+  the client's ``request_id`` (:mod:`learnloop_sidecar.polled_jobs`). The check-open, lessons-off and one-step-per-
+  lesson (``lesson_busy``) refusals come back on the request; the step's model calls run on a thread the context
+  owns, so the sidecar answers other requests while the teacher writes. A cancel refuses the step's next model
+  request before it is sent (the lesson's own gate consults it: ``teacher.service.StepControl``); the learner's
+  step was journalled before any call, so the lesson waits as an outage leaves it and ``resume`` answers it. A
+  request already sent finishes, its turn is recorded and paid in the lesson's envelope, and the poll says the
+  work was kept. Nothing is written for the cancel itself. ``lesson.turn`` stays for its callers.
 
 Kill switch ``teacher.enabled`` (and the vault below the teacher's successor):
 both RPCs refuse, no lesson opens, nothing is written.
@@ -54,6 +62,7 @@ from pydantic import Field
 from learnloop.teacher import probes as PR
 from learnloop.teacher.brief import PROTECTED_SELECTION
 from learnloop.teacher import service as S
+from learnloop_sidecar import polled_jobs as PJ
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
@@ -77,6 +86,15 @@ LESSON_TE2_RPCS: tuple[str, ...] = ("lesson.goal", "lesson.open_lessons")
 #: Reader workbench RD9a's RPC (desktop only; pinned in tests/test_mobile_allowlist.py): the lessons a lesson window's
 #: tab and the path view's Teacher lesson row name.
 LESSON_WINDOW_RPCS: tuple[str, ...] = ("lesson.list",)
+#: A lesson step as a polled job (desktop only; the blanket denial of tests/test_mobile_allowlist.py covers them).
+LESSON_STEP_RPCS: tuple[str, ...] = ("lesson.step", "lesson.step_job", "lesson.step_cancel")
+STEP_KIND = "lesson.step"
+_STEP_REGISTRY = "lesson_step_jobs"
+#: Steps running at once across lessons (one per lesson; each holds a thread and a model request).
+MAX_RUNNING_STEPS = 4
+LESSON_BUSY_MESSAGE = "The teacher is still finishing this lesson's last step. Try again in a moment."
+STEP_NOT_FOUND_MESSAGE = ("This step isn't running any more (LearnLoop restarted since). Your lesson is saved: open it "
+                          "to continue.")
 
 
 class LessonSelection(ParamsModel):
@@ -113,6 +131,16 @@ class LessonTurnInput(ParamsModel):
     check_ref: str | None = None
     tap: int | None = None
     thinking: str | None = None
+
+
+class LessonStepInput(LessonTurnInput):
+    """``lesson.turn``'s input and the client's own id for the step: the same id again answers the same step."""
+
+    request_id: str = Field(min_length=1, max_length=100)
+
+
+class LessonStepJobInput(ParamsModel):
+    request_id: str = Field(min_length=1, max_length=100)
 
 
 class LessonViewInput(ParamsModel):
@@ -237,12 +265,25 @@ def lesson_turn(ctx: SidecarContext, params: LessonTurnInput) -> dict[str, Any]:
     """One step of a lesson; see the module docstring."""
 
     vault, repository = ctx.require_vault()
+    _refuse_while_check_open(repository, params)
+    result = _turn(ctx, vault, repository, params)
+    _after_turn(ctx, params, result)
+    return versioned(result)
+
+
+def _refuse_while_check_open(repository: Any, params: LessonTurnInput) -> None:
     if params.action not in ("stop", "close"):
         # While an inline check is open a lesson waits (a new one, or another turn of one already open): it would teach
         # what the veils hold. Stopping or closing one still works.
         from learnloop_sidecar.check_hold import refuse_while_check_open
 
         refuse_while_check_open(repository)
+
+
+def _turn(ctx: SidecarContext, vault: Any, repository: Any, params: LessonTurnInput) -> dict[str, Any]:
+    """The step's work (the teacher's and the grader's calls): on the request for ``lesson.turn``, on a thread the
+    context owns for ``lesson.step``. It changes nothing of the context; ``_after_turn`` does that on the request loop."""
+
     try:
         if params.action != "close":
             # Close (no model call) works with lessons switched off, so no open lesson is stranded.
@@ -294,6 +335,12 @@ def lesson_turn(ctx: SidecarContext, params: LessonTurnInput) -> dict[str, Any]:
             details.setdefault("retry", S.retry_kind(repository, params.lesson_id))
         raise SidecarError(exc.code, route_unavailable_message(exc.label, saved=saved), retryable=True,
                            details=details) from exc
+    return result
+
+
+def _after_turn(ctx: SidecarContext, params: LessonTurnInput, result: dict[str, Any]) -> None:
+    """What a finished step asks of the context (a reload, the worker, figure prefetch): on the request loop only."""
+
     if result.get("vault_changed") or (params.action == "open" and params.entry == "typed_goal"):
         ctx.reload(maintenance=False)
     if result.get("te2"):
@@ -310,7 +357,118 @@ def lesson_turn(ctx: SidecarContext, params: LessonTurnInput) -> dict[str, Any]:
 
         notify(ctx, "lesson", str(lesson_id), learner_activity=True)
         notify(ctx, "gap", f"lesson:{lesson_id}", learner_activity=True)
-    return versioned(result)
+
+
+# -- a lesson step as a polled job ---------------------------------------------------------------------------------
+
+
+def _steps(ctx: SidecarContext) -> PJ.PolledJobs:
+    return PJ.registry(ctx, _STEP_REGISTRY, running=MAX_RUNNING_STEPS, remember_ids=True)
+
+
+def _step_payload(ctx: SidecarContext, known: PJ.PolledJob | PJ.Receipt) -> dict[str, Any]:
+    if isinstance(known, PJ.Receipt):
+        state = {"status": PJ.CANCELLED if known.status == PJ.CANCELLED else PJ.EXPIRED, "finished": True,
+                 "result": None, "error": None, "notes": known.notes, "requests_sent": known.requests_sent}
+    else:
+        state = known.state()
+        if state["status"] == PJ.DONE and known.live() and not known.attachments.get("after_turn_done"):
+            # What the finished step asks of the context runs here, on the request loop, once.
+            known.attachments["after_turn_done"] = True
+            _after_turn(ctx, known.attachments["params"], state["result"])
+    status, notes, result = state["status"], state["notes"], state["result"]
+    error = state["error"] if status == PJ.FAILED else None
+    lesson_id = (notes.get("lesson_id") or (result or {}).get("lesson_id")
+                 or (error.details.get("lesson_id") if error is not None else None)
+                 or (known.attachments.get("lesson_id") if isinstance(known, PJ.PolledJob) else None))
+    return versioned({
+        "request_id": known.job_id,
+        "status": status,
+        "done": bool(state["finished"]) or status == PJ.EXPIRED,
+        # A model request of this step went out: a cancel after that cannot unsend it, and what it returns is kept.
+        "sent": int(state.get("requests_sent") or 0) > 0,
+        "lesson_id": lesson_id,
+        # The step's view once it is done; a cancelled step delivers none (its recorded turn shows on Continue).
+        "view": result if status == PJ.DONE else None,
+        "kept": status == PJ.CANCELLED and bool(notes.get("finished")),
+        "error": None if error is None else {"code": error.code, "message": error.message,
+                                             "retryable": error.retryable, "details": error.details},
+    })
+
+
+@method("lesson.step", LessonStepInput)
+def lesson_step(ctx: SidecarContext, params: LessonStepInput) -> dict[str, Any]:
+    """``lesson.turn``'s work as a polled job (see the module docstring): refusals that need no model come back at
+    once; the step's model calls run on a thread the context owns, so the sidecar answers other requests meanwhile."""
+
+    vault, repository = ctx.require_vault()
+    jobs = _steps(ctx)
+    key = params.model_dump(mode="json")
+    vault_key = PJ.vault_key(ctx)
+    known = jobs.known(vault_key, params.request_id)
+    if known is not None:
+        if known.request_key != key:
+            raise SidecarError("request_reused", "That request id was already used for another step.",
+                               details={"request_id": params.request_id})
+        return _step_payload(ctx, known)
+    _refuse_while_check_open(repository, params)
+    if params.action != "close":
+        try:
+            S.require_active(vault)
+        except S.LessonError as exc:
+            raise _error(exc) from exc
+    if params.lesson_id and any(job.attachments.get("lesson_id") == params.lesson_id for job in jobs.running(vault_key)):
+        # One step of a lesson at a time: a second would write into the lesson beside the first.
+        raise SidecarError("lesson_busy", LESSON_BUSY_MESSAGE, retryable=True, details={"lesson_id": params.lesson_id})
+    turn = LessonTurnInput.model_validate(params.model_dump(exclude={"request_id"}))
+
+    def work(job: PJ.PolledJob) -> dict[str, Any]:
+        def sent() -> None:
+            with job.lock:
+                job.requests_sent += 1
+
+        control = S.StepControl(cancelled=lambda: job.cancelled or job.interrupted, sent=sent)
+        try:
+            with S.step_control(control):
+                result = _turn(ctx, vault, repository, turn)
+        except SidecarError as exc:
+            if job.interrupted and not job.cancelled:
+                # Its vault was switched away from: the teacher's "unavailable" is the refusal of that, said as it was.
+                raise SidecarError("interrupted", PJ.INTERRUPTED_MESSAGE, retryable=True,
+                                   details={key: value for key, value in exc.details.items() if key == "lesson_id"}) from exc
+            raise
+        job.note(finished=True, lesson_id=result.get("lesson_id") or params.lesson_id)
+        return result
+
+    job = jobs.start(ctx, kind=STEP_KIND, job_id=params.request_id, work=work, request_key=key, foreground_kind="lesson",
+                     attachments={"params": turn, "lesson_id": params.lesson_id})
+    return _step_payload(ctx, job)
+
+
+def _known_step(ctx: SidecarContext, request_id: str) -> PJ.PolledJob | PJ.Receipt:
+    ctx.require_vault()
+    known = _steps(ctx).known(PJ.vault_key(ctx), request_id)
+    if known is None:
+        raise SidecarError("job_not_found", STEP_NOT_FOUND_MESSAGE, details={"request_id": request_id})
+    return known
+
+
+@method("lesson.step_job", LessonStepJobInput)
+def lesson_step_job(ctx: SidecarContext, params: LessonStepJobInput) -> dict[str, Any]:
+    """A step's state, at once (never waits)."""
+
+    return _step_payload(ctx, _known_step(ctx, params.request_id))
+
+
+@method("lesson.step_cancel", LessonStepJobInput)
+def lesson_step_cancel(ctx: SidecarContext, params: LessonStepJobInput) -> dict[str, Any]:
+    """Stop waiting for a step: its next model request is refused before it is sent; one already sent finishes and
+    its turn is recorded. The lesson stays open, and nothing is written for the cancel."""
+
+    known = _known_step(ctx, params.request_id)
+    if isinstance(known, PJ.PolledJob):
+        _steps(ctx).cancel(PJ.vault_key(ctx), params.request_id)
+    return _step_payload(ctx, known)
 
 
 @method("lesson.view", LessonViewInput)

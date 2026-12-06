@@ -55,6 +55,7 @@ import json
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -589,6 +590,30 @@ def _lesson_tokens(state: LessonState, outcome: "_Outcome") -> dict[str, int]:
     return totals
 
 
+@dataclass(frozen=True)
+class StepControl:
+    """A lesson step run off the sidecar's request loop (``lesson.step``): whether the learner stopped waiting for it,
+    and a count of the model requests it sent. Its lesson gate refuses every later request once ``cancelled`` says so;
+    the base gate's own cancel check holds on its owner thread only, and this one must hold wherever the step runs."""
+
+    cancelled: Callable[[], bool]
+    sent: Callable[[], None] = lambda: None
+
+
+_STEP_CONTROL: ContextVar[StepControl | None] = ContextVar("lesson_step_control", default=None)
+
+
+@contextmanager
+def step_control(control: StepControl) -> Iterator[None]:
+    """Run a lesson step under ``control``: its lesson gates consult it before every model request."""
+
+    token = _STEP_CONTROL.set(control)
+    try:
+        yield
+    finally:
+        _STEP_CONTROL.reset(token)
+
+
 def _spend_gate_class() -> type:
     from learnloop.ai.spend import MeteredRequestGate
 
@@ -601,17 +626,23 @@ def _spend_gate_class() -> type:
         total, in which a reservation no settlement replaced stands at its whole estimate."""
 
         def __init__(self, repository: Any, state: LessonState, clock: Clock | None, *,
-                     metered_ready: Callable[[Any], bool], **kwargs: Any) -> None:
+                     metered_ready: Callable[[Any], bool], control: "StepControl | None" = None,
+                     **kwargs: Any) -> None:
             super().__init__(**kwargs)
             self._repository = repository
             self._state = state
             self._clock = clock
             self._metered_ready = metered_ready
+            self._control = control
             self._reservations: dict[int, tuple[str, str]] = {}
 
         def admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> Any:
-            from learnloop.ai.spend import SpendLimitExceeded
+            from learnloop.ai.spend import SpendCancelled, SpendLimitExceeded
 
+            if self._control is not None and self._control.cancelled():
+                # A step the learner stopped waiting for sends nothing more; what it recorded so far stays, and the
+                # lesson waits as an outage leaves it (its Continue answers the recorded step).
+                raise SpendCancelled(f"{purpose} not sent: the learner stopped waiting")
             # Every physical request of the lesson, on the route it actually takes (the grader's own, a
             # resolver's), meets the lesson's settings: a metered one with no price or no per-lesson cap is never
             # sent (the base gate would admit an unpriced request with no limit unmetered). A subscription route is
@@ -621,6 +652,8 @@ def _spend_gate_class() -> type:
                                 "provider": getattr(client, "provider_name", None)}
                 raise SpendLimitExceeded(METERED_SETTINGS_LINE, rule="metered_settings_missing", scope="request_gate")
             admission = super().admit(client, purpose=purpose, prompt=prompt, budget=budget)
+            if self._control is not None:
+                self._control.sent()
             if admission is None:
                 return None
             reservation = f"rsv_{new_ulid().lower()}"
@@ -666,7 +699,7 @@ def _lesson_spend(vault: Any, repository: Any, state: LessonState, *, clock: Clo
         price_per_token=lambda _provider: None if price is None else float(price) / 1_000_000.0,
         is_subscription=lambda client: _subscription(vault.config, client),
         default_output_tokens=int(output_budget(vault.config, "teacher")),
-        spent_before_usd=_spent_usd(state))
+        spent_before_usd=_spent_usd(state), control=_STEP_CONTROL.get())
     state.gate = gate
     try:
         with gate_model_requests(gate):
@@ -3432,7 +3465,10 @@ __all__ = [
     "load_state",
     "open_lesson",
     "require_active",
+    "StepControl",
+    "step_control",
     "transcript",
     "take_turn",
     "view",
+    "whereabouts",
 ]
