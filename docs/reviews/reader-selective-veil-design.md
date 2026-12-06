@@ -406,7 +406,7 @@ on the same stored text with the same function, so what is shown is what was mea
 | A book passage in the give-away set (provenance, anchors, book solution, covered and host sections, unplaced) | placeholder, place kept (`render_view`, `passage.content`, `pdf_view`, `follow_along`) | measured (today's rule) | that passage at once (a grant); everything once practice |
 | Any other book passage | shown | nothing | n/a |
 | A video's transcript | as a book (its passages) | measured | as a book |
-| Pads (`pad.get`) | structure only: ids, kinds, order, no words | text blocks measured; any other kind (ink, sketch, compare table, notebook) unmeasured | the measured blocks; the learner's own words typed during the check; everything once practice |
+| Pads (`pad.get`) | structure only: ids, kinds, order, no words | text blocks measured; any other kind (ink, sketch, compare table, notebook) unmeasured | the measured blocks; versions the learner wrote through `pad.apply` during the check; everything once released |
 | Compare tables, pad export, lenses, salience | closed | unmeasured | once practice |
 | Notes, margin notes, the union read | closed | unmeasured | once practice |
 | Threads, the history tab, the companion's history | closed | unmeasured (they name no exchange today) | once practice |
@@ -414,7 +414,8 @@ on the same stored text with the same function, so what is shown is what was mea
 | Search | a passage row veiled as its passage; every other row keeps where it opens and sends no words | as today: a row naming a passage, block or exchange measured, any other unmeasured | a granted passage's row; everything once practice |
 | Figures, lessons, ink transcription, Show me, the companion's ask | closed (and the jobs refused as before) | unmeasured | reads once practice; the four job refusals stay until the check closes, as today |
 | Goal band and lens | open: they mask the begun check themselves | n/a | n/a |
-| Today, the library, every other tool, other devices (Q8) | closed (`check_open`) | the gate's "leave" is `left`: unmeasured | once practice |
+| Today, practice, drafts and submits, sessions, settings, ingestion, jobs, polls, cancellation | open, as on main | the gate's "leave" is `left`: unmeasured | n/a |
+| Other devices (the phone host, any remote origin) | as on main (§8.6 overrides Q8) | n/a | n/a |
 | "Not right now" on an item, the check's own protocol, settings, session bookkeeping, the desks' layout | open | n/a | n/a |
 
 **Everything returns** means: the view is cold while some current candidate of the check can be served cold now
@@ -425,11 +426,12 @@ closed. A measured opening with a positive cost under the cutoff puts the check 
 Reading after the return is ordinary reading, which never makes a check practice. Cold-check data this costs: none
 (no rule that writes evidence changed).
 
-### 8.4 What is stricter than today, and what it costs
+### 8.4 What is stricter than main, and what it costs
 
-- **Other devices and Today while cold** are refused (Q8's default). Refusal writes nothing, so no cold check is lost.
-- **A pad block written in the second the check opened** is held until opened (stamps compare to the second). Cost:
-  an opening (measured), at worst.
+Only on the device that owns the check, only while it is cold and not released, and only for desk content: the
+content reads are refused or sent as placeholders (book passages, pad blocks, search rows of the learner's own) where
+main's client hold painted over the same content. No cold check is lost (a refusal or a placeholder writes nothing;
+openings cost what they did). Nothing else is refused anywhere (§8.6).
 
 ### 8.5 The residual
 
@@ -444,3 +446,22 @@ as before). Each is no larger than what Today already accepts with no veil at al
 whenever a learner searches mid-check)? Built: rows without words, the less strict choice. Its cost: a row's existence
 still says that the query occurs somewhere, as today's veiled rows do (the client's pills show one per row); closing
 search would remove that signal and cost the cold checks above.
+
+### 8.6 Round 2: the door's scope (the orchestrator's ruling on the stage's adversarial review, 2026-12-05)
+
+Round 1's door refused every unlisted method on every device while a check was cold: far stricter than main, where
+only the desks hid content, and it locked people out (an abandoned desktop check blocked the phone; draft saves,
+cancellations and unrelated submits were refused; a lapsed hold re-armed the lock). Revised, overriding Q8's default:
+
+- **By device.** The door acts only on the device that owns the administration (the desktop sidecar: inline checks
+  are begun only there). Every other origin answers exactly as on main.
+- **Default open; content reads listed.** On the owning device the door acts only on reads of desk content (book and
+  transcript passages, pad words, threads and exchanges, notes, search rows, comparison tables, lesson content,
+  figures' text, ink transcriptions). Everything else is open. Every method is classified explicitly; an
+  unclassified one fails the census, never a request.
+- **A durable release.** An administration whose item opened as practice, or on which an opening was charged on its
+  item, is released for good (read from its exposure record), so a lapsed hold does not lock again.
+- **Authorship.** A pad block's words show while cold only if an opening measured exactly them or the learner wrote
+  that version through `pad.apply` during the check (recorded on the administration), never by timestamp.
+- **Session checkpoints** stay open and sent as on main (accepted: another session's own draft and transcript are not
+  this check's desk content, and main returned them).
