@@ -10618,7 +10618,19 @@ export interface OpenLessonDto {
   goal: string | null;
   openedAt: string | null;
   learningObjectIds: string[];
+  /** Its newest turn's time (absent from an older sidecar). */
+  lastActiveAt?: string | null;
+  /** "Step k of n": where the lesson is, never what is finished; null before a plan (absent from an older sidecar). */
+  step?: LessonStepDto | null;
 }
+
+export interface LessonStepDto {
+  at: number;
+  of: number;
+}
+
+/** A finished lesson's later cold check as its close card reads it now (no topic named). */
+export type LessonLaterCheckDto = Omit<LessonDelayedCheckDto, "title" | "learningObjectId">;
 
 /** Reader workbench RD9a (spec §11.1, §12.5): a lesson as its window's tab and the path view's row name it. */
 export interface LessonSummaryDto {
@@ -10637,6 +10649,11 @@ export interface LessonSummaryDto {
   additionsPadIds?: string[];
   /** A check is due on what it teaches: its title is neutral and its goal withheld. */
   held?: boolean;
+  /** Where it is (absent from an older sidecar): its newest turn's time, its step, and a finished lesson's later
+   *  cold checks (null while open). */
+  lastActiveAt?: string | null;
+  step?: LessonStepDto | null;
+  laterChecks?: LessonLaterCheckDto[] | null;
 }
 
 /** Reader workbench RD10 (spec §7.5): what a book window follows at a video's time (reader.follow_along). */

@@ -113,8 +113,10 @@ const EXPOSED_WORDS: Record<string, string> = {
   retaught_since: "this topic was taught again after the lesson, so it couldn’t test your memory",
 };
 
-/** What the lesson's close says about one later cold check: every state, never a promise of a check that won't come. */
-export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Date.now()): string {
+/** What the lesson's close says about one later cold check: every state, never a promise of a check that won't come.
+ *  The Lessons place shows the same sentence on the lesson's row. */
+export function delayedCheckWords(check: Pick<LessonDelayedCheckDto, "purpose" | "due" | "state" | "reason">,
+                                  now: number = Date.now()): string {
   const when = dueWords(check.due, now);
   const newSituation = check.purpose === "transfer" ? ", in a new situation" : "";
   switch (check.state) {
@@ -134,6 +136,9 @@ export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Da
         : `A cold check is set. Answer it on your own${newSituation}.`;
   }
 }
+
+/** The close card's line when its lesson set no later cold check. */
+export const NO_LATER_CHECK = "No later cold check could be set this time.";
 
 /** Where the lesson is shown: the full screen (its own place), or a desk's window or stack tab. */
 export type LessonFrame = "screen" | "window";
@@ -892,7 +897,7 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed }: {
               ))}
             </ul>
           ) : (
-            <Faint>No later cold check could be set this time.</Faint>
+            <Faint>{NO_LATER_CHECK}</Faint>
           )}
         </div>
       );

@@ -118,6 +118,7 @@ type OpenSourceTarget = {
 const DeskShell = lazy(() => import("../screens/desks/DeskShell").then((module) => ({ default: module.DeskShell })));
 const LessonScreen = lazy(() => import("../screens/LessonScreen").then((module) => ({ default: module.LessonScreen })));
 const GraphScreen = lazy(() => import("../screens/GraphScreen").then((module) => ({ default: module.GraphScreen })));
+const LessonsPage = lazy(() => import("../screens/lessons/LessonsPage").then((module) => ({ default: module.LessonsPage })));
 const IngestScreen = lazy(() => import("../screens/IngestScreen").then((module) => ({ default: module.IngestScreen })));
 const ExamScreen = lazy(() => import("../screens/ExamScreen").then((module) => ({ default: module.ExamScreen })));
 const ProposalsScreen = lazy(() => import("../screens/ProposalsScreen").then((module) => ({ default: module.ProposalsScreen })));
@@ -2043,6 +2044,7 @@ export function App() {
       { id: "place:library", label: "Go to Library", keys: "Alt+2", run: () => gotoPlace("library") },
       { id: "place:reader", label: "Go to Reader", keys: "Alt+3", run: () => gotoPlace("reader") },
       { id: "place:progress", label: "Go to Progress", keys: "Alt+4", keywords: ["graph", "well"], run: () => gotoPlace("progress") },
+      { id: "place:lessons", label: "Go to Lessons", keys: "Alt+5", keywords: ["lesson", "teacher", "continue"], run: () => gotoPlace("lessons") },
       {
         id: "ask",
         label: "Ask the tutor about this",
@@ -2368,6 +2370,9 @@ export function App() {
     }
     if (tab === "graph") {
       return <GraphScreen onInspect={setInspectorId} onError={onError} simple={simple} />;
+    }
+    if (tab === "lessons") {
+      return <LessonsPage lessonsOn={Boolean(algoConfig().lessons)} lessonShown={lessonEntry !== null} onOpenLesson={openLessonEntry} />;
     }
     // UX Phase 2 (§5.2): the demoted tabs, and the tools that had none, under
     // the hood. Each tool's screen mounts exactly as before.
