@@ -6,8 +6,8 @@ before this door existed. So the door acts only on requests with no remote origi
 host and any other remote origin answer exactly as before. The CLI, the TUI and MCP do not dispatch through the
 sidecar's registry and are not covered.
 
-On the desktop it acts on four surfaces only; the client's own hold keeps covering every other one on screen, as it
-did, until the client rework moves them behind this door:
+On the desktop it acts on the surfaces below; the client's own hold keeps covering every other one on screen, as it
+did:
 
 * :data:`BOOK`: the reads that send book or transcript passages: a passage in the give-away set is a placeholder that
   keeps its place (``checkHidden``) and sends no words, assets or math, unless opened; search rows of the learner's
@@ -16,6 +16,9 @@ did, until the client rework moves them behind this door:
   them too), unless an opening measured exactly them; words written since show;
 * :data:`COMPARE`: the comparison-table RPCs: a cell quoting a held passage is veiled by the check's give-away set,
   whatever the desks reported;
+* :data:`WITHHELD`: reads of what is not a book's own text (threads, notes, what a model drew out of a book, a
+  video's chapters): always answered, ids, places and statuses kept, no words unless an opening measured exactly
+  them; the desks read them again when the read epoch moves;
 * :data:`CLOSED`: ``pad.export_markdown`` (a pad's words and its tables' cells at once; no client calls it):
   refused, ``check_open``.
 
@@ -71,6 +74,15 @@ GRANTED: dict[str, str] = {
     "pad.get": "a pad's blocks (text blocks are measured openings)",
 }
 
+#: Reads of what is not a book's own text: the learner's exchanges and notes, what a model drew out of a book, a
+#: video's chapters. While the check is cold they always answer, every id, kind, place and status kept, and send no
+#: words: never refused, so a window keeps its place and a poll keeps settling. The desks read them again when an
+#: opening or the answer moves the read epoch. Opening one costs what it cost before this door (a thread, a note or a
+#: window's other parts are unmeasured; a named exchange is measured, and its measured words are then sent).
+WITHHELD: dict[str, str] = {
+    "reader.ask_history": "Reader exchanges: a thread window, a book's rail of questions",
+}
+
 #: Keys that carry a passage's words, math or media in a reply (camelCase, as the replies are sent).
 PASSAGE_TEXT_KEYS = ("markdown", "text", "html", "snippet", "caption", "plainText", "quote", "bodyMd")
 PASSAGE_LIST_KEYS = ("katexNodes", "assets", "figures")
@@ -124,6 +136,13 @@ def current_view(ctx: Any) -> Any:
     return view
 
 
+def kind_of(name: str) -> str | None:
+    """The door's class of a method (None: answers as always)."""
+
+    return ("book" if name in BOOK else "granted" if name in GRANTED else "compare" if name in COMPARE
+            else "withheld" if name in WITHHELD else "closed" if name in CLOSED else None)
+
+
 def closed(view: Any) -> SidecarError:
     return SidecarError(CHECK_OPEN, CLOSED_MESSAGE, retryable=False,
                         details={"administration_token": view.administration_token, "closed": True})
@@ -132,8 +151,7 @@ def closed(view: Any) -> SidecarError:
 def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
     """``handler`` behind the check's door (module docstring)."""
 
-    kind = ("book" if name in BOOK else "granted" if name in GRANTED else "compare" if name in COMPARE
-            else "closed" if name in CLOSED else None)
+    kind = kind_of(name)
     if kind is None:
         return handler
 
@@ -145,7 +163,11 @@ def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], 
         repository = getattr(ctx, "repository", None)
         if kind == "book":
             reply = handler(ctx, params)
-            return veil_search(view, reply, repository) if name.startswith("search.") else veil_passages(view, reply)
+            if name.startswith("search."):
+                return veil_search(view, reply, repository)
+            return veil_passages(view, reply)
+        if kind == "withheld":
+            return withhold(name, view, handler(ctx, params), repository, getattr(params, "extraction_id", None))
         if kind == "granted":
             return veil_granted(view, handler(ctx, params), repository)
         if kind == "compare":
@@ -316,6 +338,58 @@ def _places(payload: Mapping[str, Any]) -> set[tuple[str, str]]:
     return found
 
 
+def withhold(name: str, view: Any, reply: Any, repository: Any = None, extraction_id: str | None = None) -> Any:
+    """A :data:`WITHHELD` read's reply while the check is cold (``extraction_id``: the reading it was asked about)."""
+
+    if name == "reader.ask_history":
+        granted = _granted_exchanges(view, repository)
+        return _each(reply, lambda node: "eventId" in node and "answerMd" in node,
+                     lambda node: _exchange(node, granted))
+    return reply
+
+
+def _each(reply: Any, match: Callable[[Mapping[str, Any]], bool],
+          project: Callable[[Mapping[str, Any]], Any]) -> Any:
+    """``reply`` with every mapping ``match`` names replaced by ``project`` of it (no deeper look inside one)."""
+
+    if isinstance(reply, Mapping):
+        if match(reply):
+            return project(reply)
+        return {key: _each(value, match, project) for key, value in reply.items()}
+    if isinstance(reply, list):
+        return [_each(value, match, project) for value in reply]
+    return reply
+
+
+def _granted_exchanges(view: Any, repository: Any) -> set[str]:
+    """The exchanges (question event ids) whose stored words an opening measured exactly as they are now."""
+
+    if repository is None or not view.grants.exchanges:
+        return set()
+    from learnloop.intent.check_view import digest, exchange_text
+
+    ids = sorted({event_id for event_id, _digest in view.grants.exchanges})
+    marks = ",".join("?" for _ in ids)
+    with repository.connection() as connection:
+        rows = connection.execute(f"SELECT id, question_md, answer_md FROM question_events WHERE id IN ({marks})",
+                                  ids).fetchall()
+    return {str(row[0]) for row in rows if (str(row[0]), digest(exchange_text(row[1], row[2]))) in view.grants.exchanges}
+
+
+def _exchange(node: Mapping[str, Any], granted: set[str]) -> dict[str, Any]:
+    """A Reader exchange: its words only when an opening measured exactly them (the companion's named exchanges);
+    else its place in the thread and its ids, so the thread keeps its shape."""
+
+    if str(node.get("questionEventId") or "") in granted or str(node.get("eventId") or "") in granted:
+        return dict(node)
+    out = {key: value for key, value in node.items() if key != "tutor"}
+    out.update(questionMd="", answerMd="", citations=[], checkHidden=True)
+    for key in ("selectionQuoteMd", "selectionSourceQuoteMd"):
+        if out.get(key):
+            out[key] = ""
+    return out
+
+
 def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     if isinstance(reply, Mapping):
         if "anchor" in reply and str(reply.get("blockId") or "") in hidden:
@@ -326,5 +400,6 @@ def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     return reply
 
 
-__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "closed", "covered_for", "current_view", "door",
-           "owning", "veil_compare", "veil_granted", "veil_passages", "veil_search"]
+__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "WITHHELD", "closed",
+           "covered_for", "current_view", "door", "kind_of", "owning", "veil_compare", "veil_granted", "veil_passages",
+           "veil_search", "withhold"]

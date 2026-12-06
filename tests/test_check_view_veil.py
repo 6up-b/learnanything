@@ -84,9 +84,10 @@ def test_while_cold_pads_send_structure_the_export_is_refused_and_every_other_re
     refused = _refused(vault, "pad.export_markdown", {"padId": PAD})
     assert (refused.code, refused.details["closed"], refused.details["administration_token"]) == (
         "check_open", True, token)
-    # Threads, the companion's history, notes, the union read, pad lists, lessons and chapters answer as before this
-    # door (the client's own hold keeps covering them on screen).
-    assert EXCHANGE in texts_of(vault.call("reader.ask_history", {"extractionId": BOOK}))
+    # Threads answer with their places and no words (test_check_door_withheld.py); the companion's history, notes, the
+    # union read, pad lists, lessons and chapters answer (the client's own hold keeps covering them on screen).
+    [exchange] = vault.call("reader.ask_history", {"extractionId": BOOK})["exchanges"]
+    assert exchange["checkHidden"] and exchange["eventId"] and EXCHANGE not in texts_of(exchange)
     for method, params in (("companion.history", {}), ("reader.source_annotations", {"sourceId": "src_book"}),
                            ("passage.union_range", {"extractionId": BOOK, "fromSpanId": "s_cov", "toSpanId": "s_give"}),
                            ("pad.list", {}), ("lesson.list", {}), ("chapters.list", {"extractionId": VIDEO})):

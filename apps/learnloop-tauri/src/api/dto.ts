@@ -7142,6 +7142,8 @@ export interface ReaderAskHistoryExchangeDto {
   createdAt: string | null;
   /** RW1c: the answer's modes (absent on exchanges before RW1c). */
   tutor?: ReaderTutorViewDto;
+  /** A check open on the desks holds this exchange: its ids and place are sent, its words empty (check_door). */
+  checkHidden?: boolean;
 }
 export type InquiryResolution = "open" | "resolved" | "dismissed";
 

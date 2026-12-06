@@ -75,7 +75,7 @@ OPEN: frozenset[str] = frozenset({
     "proposal.label", "propose_facet_merge", "propose_graph_edits", "purge_capture", "purge_claims",
     "queue_restructure_request", "rate_followup", "rate_tutor_answer", "read_vault_file", "reader.accept_proposal",
     "reader.active_question", "reader.active_question_action", "reader.active_question_status",
-    "reader.annotation_history", "reader.arc", "reader.ask", "reader.ask_history", "reader.author_qa",
+    "reader.annotation_history", "reader.arc", "reader.ask", "reader.author_qa",
     "reader.author_section_question", "reader.authored_question_action", "reader.block_health",
     "reader.block_original_region", "reader.cancel_request", "reader.capture", "reader.choose_disposition",
     "reader.coach_lint", "reader.compare_scope", "reader.compare_scope_correction", "reader.correspondence_preferences",

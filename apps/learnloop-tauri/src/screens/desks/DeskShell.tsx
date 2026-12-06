@@ -4520,6 +4520,7 @@ export function DeskShell({
             rootExchangeId={content.rootExchangeId}
             extractionId={typeof window.view?.extractionId === "string" ? (window.view.extractionId as string) : null}
             onOpenClaim={openClaim}
+            readEpoch={checkReads}
           />
         );
       default: {
