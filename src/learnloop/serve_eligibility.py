@@ -63,6 +63,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from learnloop.attempts import reveal_verdict_read as verdicts
 from learnloop.reveal_coverage import (
     ROUTINE_DISPLAY_COVERAGE,
     is_routine_display,
@@ -339,6 +340,10 @@ class RevealRow:
     amount: float
     created_at: str
     attempt_id: str | None = None
+    #: The display the row was written for (a tutor reply's question event), which a verdict on it replaces.
+    question_event_id: str | None = None
+    #: Set on a verdict's stand-in row (``attempts.reveal_verdict_read``), never on a ledger row.
+    verdict: verdicts.Verdict | None = None
 
     @property
     def routine(self) -> bool:
@@ -355,6 +360,8 @@ class RevealRow:
             amount=float(row.get("amount") or 0.0),
             created_at=str(row.get("created_at") or ""),
             attempt_id=(str(row["attempt_id"]) if row.get("attempt_id") else None),
+            question_event_id=(str(row["question_event_id"]) if row.get("question_event_id") else None),
+            verdict=verdicts.verdict_of(row),
         )
 
 
@@ -380,17 +387,24 @@ class AnswerShown:
 
     ``rows`` are the rows that count, in the order they were read (every read here is oldest first); ``total`` is
     their correctly rounded sum (``math.fsum``: the order rows are read in never moves a total across a cutoff, and
-    it equals SQLite's compensated ``SUM``)."""
+    it equals SQLite's compensated ``SUM``).
+
+    Where a verdict on a display is known (``attempts.reveal_verdict_read``), it answers for that display: ``rows``
+    then hold its stand-in instead of the display's own rows when it shows anything, ``given`` says whether the
+    window's verdicts gave the answer, and ``verdict_ids`` name every verdict applied in scope and window, whether it
+    showed anything or not (what decided, for the records)."""
 
     rows: tuple[Any, ...] = ()
     total: float = 0.0
+    given: bool = False
+    verdict_ids: tuple[str, ...] = ()
 
     @property
     def any_shown(self) -> bool:
         return bool(self.rows)
 
     def reaches(self, cutoff: float) -> bool:
-        return self.total >= cutoff
+        return self.given or self.total >= cutoff
 
 
 def answer_shown(
@@ -408,7 +422,11 @@ def answer_shown(
     every row), stamped inside ``(since, until]`` (each bound optional, the ledger's window convention: ``since`` is
     exclusive, ``until`` inclusive), and admitted by the reader's own ``rule`` (its exemptions, a routine display's
     coverage, a display linked to an attempt), which a reader whose window is not a plain interval passes in place of
-    the bounds. The cutoff is the reader's, passed to :meth:`AnswerShown.reaches` from where it is defined."""
+    the bounds. The cutoff is the reader's, passed to :meth:`AnswerShown.reaches` from where it is defined.
+
+    Verdict rows in ``reveals`` (``attempts.reveal_verdict_read.stream_row``) are applied when known by ``until``
+    (with no ``until``, every one given: a live read is at its own instant), so a read bounded at an instant in the
+    past answers with what was known then, as a replay must."""
 
     def in_scope(row: Any) -> bool:
         # Compared as stored, as SQL's ``=`` compares: a row read without a learning object matches no target.
@@ -422,8 +440,22 @@ def answer_shown(
         stamped = str(_column(row, "created_at") or "")
         return (since is None or stamped > since) and (until is None or stamped <= until)
 
-    rows = tuple(row for row in reveals if in_scope(row) and in_window(row) and (rule is None or rule(row)))
-    return AnswerShown(rows=rows, total=max(math.fsum(float(_column(row, "amount") or 0.0) for row in rows), 0.0))
+    resolved, applied = verdicts.resolve(reveals, known_by=until)
+    rows = tuple(row for row in resolved if in_scope(row) and in_window(row) and (rule is None or rule(row)))
+    return AnswerShown(rows=rows, total=max(math.fsum(float(_column(row, "amount") or 0.0) for row in rows), 0.0),
+                       given=verdicts.given(rows),
+                       verdict_ids=tuple(str(_column(row, "id")) for row in applied
+                                         if in_scope(row) and in_window(row)))
+
+
+def verdict_rows(repository: Any, *, practice_item_id: str | None, learning_object_id: str | None = None) -> list[Any]:
+    """The stored ``ok`` verdicts on the item or its learning object, as rows of the ledger's stream (oldest first;
+    none from a repository that keeps no verdicts)."""
+
+    read = getattr(repository, "reveal_verdict_rows_for_target", None)
+    if read is None or (practice_item_id is None and learning_object_id is None):
+        return []
+    return list(read(practice_item_id=practice_item_id, learning_object_id=learning_object_id))
 
 
 def read_answer_shown(
@@ -441,7 +473,7 @@ def read_answer_shown(
 
     rows = repository.reveal_events_for_target(
         practice_item_id=practice_item_id, learning_object_id=learning_object_id, since=since, until=until,
-    )
+    ) + verdict_rows(repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id)
     return answer_shown(rows, practice_item_id=practice_item_id, learning_object_id=learning_object_id, since=since,
                         until=until, rule=rule)
 
@@ -532,18 +564,33 @@ def _where(clause: str) -> str:
     return f" WHERE {clause}" if clause else ""
 
 
+def _source(connection: Any, window: Mapping[str, Any]) -> tuple[str, list[Any]]:
+    """What the twin reads ``FROM``: ``reveal_events`` itself while the database holds no ``ok`` verdict (the same
+    statement as ever), else the ledger with the verdicts known by the window's upper bound applied
+    (``attempts.reveal_verdict_read.ledger_source``; no bound: every verdict, a live read at its own instant)."""
+
+    if not verdicts.any_judged(connection):
+        return "reveal_events", []
+    until = window.get("until")
+    return verdicts.ledger_source(until if until is not None else window.get("bound"))
+
+
 def items_shown(connection: Any, *, cutoff: float | None = None, **window: Any) -> set[str]:
     """The items whose answer was shown in the window (:func:`answer_shown_where`): any row (``cutoff`` None), or
-    rows summing to ``cutoff`` or more (SQLite's compensated ``SUM``, as :class:`AnswerShown` sums)."""
+    rows summing to ``cutoff`` or more (SQLite's compensated ``SUM``, as :class:`AnswerShown` sums), or, by the
+    verdicts in the window, the answer given (:attr:`AnswerShown.given`)."""
 
     clause, parameters = answer_shown_where(**window)
+    source, source_parameters = _source(connection, window)
     if cutoff is None:
-        sql = "SELECT DISTINCT practice_item_id FROM reveal_events" + _where(clause)
-    else:
-        sql = ("SELECT practice_item_id FROM reveal_events" + _where(clause)
-               + " GROUP BY practice_item_id HAVING SUM(amount) >= ?")
-        parameters = [*parameters, cutoff]
-    return {str(row[0]) for row in connection.execute(sql, parameters)}
+        sql = f"SELECT DISTINCT practice_item_id FROM {source}" + _where(clause)
+        return {str(row[0]) for row in connection.execute(sql, [*source_parameters, *parameters])}
+    sql = (f"SELECT practice_item_id FROM {source}" + _where(clause)
+           + " GROUP BY practice_item_id HAVING SUM(amount) >= ?")
+    items = {str(row[0]) for row in connection.execute(sql, [*source_parameters, *parameters, cutoff])}
+    if source != "reveal_events":
+        items |= verdicts.given_items(connection, source, source_parameters, _where(clause), parameters)
+    return items
 
 
 def shown_exists(connection: Any, **window: Any) -> bool:
@@ -551,36 +598,43 @@ def shown_exists(connection: Any, **window: Any) -> bool:
     not grow with an item's history."""
 
     clause, parameters = answer_shown_where(**window)
+    source, source_parameters = _source(connection, window)
     return connection.execute(
-        "SELECT 1 FROM reveal_events" + _where(clause) + " LIMIT 1", parameters).fetchone() is not None
+        f"SELECT 1 FROM {source}" + _where(clause) + " LIMIT 1", [*source_parameters, *parameters],
+    ).fetchone() is not None
 
 
 def rows_shown(connection: Any, columns: Sequence[str], *, distinct: bool = False, order: str | None = None,
                **window: Any) -> list[Any]:
     """The rows that count in the window (:func:`answer_shown_where`), as ``columns``: in ``order`` when it names
-    columns, else in the order SQLite reads them (a reader that records the row ids keeps the order it always had)."""
+    columns, else in the order SQLite reads them (a reader that records the row ids keeps the order it always had).
+    A verdict's stand-in row comes back under the verdict's id."""
 
     clause, parameters = answer_shown_where(**window)
-    sql = (f"SELECT {'DISTINCT ' if distinct else ''}{', '.join(columns)} FROM reveal_events" + _where(clause)
+    source, source_parameters = _source(connection, window)
+    sql = (f"SELECT {'DISTINCT ' if distinct else ''}{', '.join(columns)} FROM {source}" + _where(clause)
            + (f" ORDER BY {order}" if order else ""))
-    return connection.execute(sql, parameters).fetchall()
+    return connection.execute(sql, [*source_parameters, *parameters]).fetchall()
 
 
 def total_shown(connection: Any, **window: Any) -> float:
-    """The rows' summed amount in the window (:func:`answer_shown_where`); 0.0 for none."""
+    """The rows' summed amount in the window (:func:`answer_shown_where`); 0.0 for none. A verdict's stand-in adds
+    nothing: what it gave is :func:`items_shown`'s with a cutoff."""
 
     clause, parameters = answer_shown_where(**window)
+    source, source_parameters = _source(connection, window)
     row = connection.execute(
-        "SELECT COALESCE(SUM(amount), 0.0) AS total FROM reveal_events" + _where(clause), parameters).fetchone()
+        f"SELECT COALESCE(SUM(amount), 0.0) AS total FROM {source}" + _where(clause),
+        [*source_parameters, *parameters]).fetchone()
     return float(row[0]) if row is not None else 0.0
 
 
 def shown_before_sql(*, alias: str, item: str, before: str) -> str:
     """``EXISTS`` a row on the outer query's item stamped strictly before its instant (``item`` and ``before`` are the
-    outer query's column expressions), for a reader that filters its own rows in SQL."""
+    outer query's column expressions), for a reader that filters its own rows in SQL; a display's verdict known by
+    then answers for it (``attempts.reveal_verdict_read.shown_before_sql``)."""
 
-    return (f"EXISTS (SELECT 1 FROM reveal_events {alias} WHERE {alias}.practice_item_id = {item} "
-            f"AND {alias}.created_at < {before})")
+    return verdicts.shown_before_sql(alias=alias, item=item, before=before)
 
 
 @dataclass(frozen=True)
@@ -762,6 +816,9 @@ class SubmitExposure:
     #: When the ledger stops priming by time alone (routine rows lapse), or
     #: None when it does not prime, or never lapses (standing exposure).
     lapses_at: str | None
+    #: Whether the window's verdicts gave the answer (they never lapse), and every verdict applied in the window.
+    given: bool = False
+    verdict_ids: tuple[str, ...] = ()
 
 
 def submit_exposure(inputs: EligibilityInputs) -> SubmitExposure:
@@ -807,7 +864,7 @@ def submit_exposure(inputs: EligibilityInputs) -> SubmitExposure:
     standing_total = math.fsum(row.amount for row in standing)
     primed = shown.reaches(AUTO_PRIME_REVEAL_THRESHOLD)
     lapses_at: str | None = None
-    if primed and standing_total < AUTO_PRIME_REVEAL_THRESHOLD:
+    if primed and not shown.given and standing_total < AUTO_PRIME_REVEAL_THRESHOLD:
         # Only routine rows keep it primed; they lapse one by one at their
         # release. The first release after which the total is under the
         # threshold is when submit stops priming (an unreadable stamp never
@@ -829,6 +886,8 @@ def submit_exposure(inputs: EligibilityInputs) -> SubmitExposure:
         counted=tuple(counted),
         standing_total=standing_total,
         lapses_at=lapses_at,
+        given=shown.given,
+        verdict_ids=shown.verdict_ids,
     )
 
 
@@ -1144,7 +1203,8 @@ def gather(
             practice_item_id=practice_item_id, learning_object_id=learning_object_id,
         )
     )
-    reveals = tuple(RevealRow.from_row(row) for row in rows)
+    reveals = tuple(RevealRow.from_row(row) for row in [
+        *rows, *verdict_rows(repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id)])
     exempt = attributable_disclosure_ids(
         rows, practice_item_id=practice_item_id, submission_id=submission_id, learner_answer_md=learner_answer_md,
     )
@@ -1222,9 +1282,9 @@ def check_once_at_attempt(
 
     rows = [
         row
-        for row in repository.reveal_events_for_target(
+        for row in [*repository.reveal_events_for_target(
             practice_item_id=practice_item_id, learning_object_id=learning_object_id,
-        )
+        ), *verdict_rows(repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id)]
         if str(row.get("attempt_id") or "") != attempt_id
     ]
     submission_id, learner_answer_md = attempt_submission(repository, attempt_id, practice_item_id)
@@ -1345,5 +1405,6 @@ __all__ = [
     "submit_exposure",
     "total_shown",
     "trace_hash",
+    "verdict_rows",
     "with_pending_writes",
 ]

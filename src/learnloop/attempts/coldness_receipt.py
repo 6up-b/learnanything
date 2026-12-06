@@ -128,6 +128,7 @@ from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.db.repositories import Repository
 from learnloop.algorithm_versions import own_disclosure_exempt
 from learnloop.serve_eligibility import ServingDraft, attempt_submission, draft_on, is_attributable, read_answer_shown
+from learnloop.db.stores.reveal_verdicts import gave_away_by_verdict
 from learnloop.vault.models import LoadedVault
 
 logger = logging.getLogger(__name__)
@@ -527,11 +528,15 @@ def _scan_exposures(
             continue
         item_id = str(event.get("practice_item_id") or "")
         if cold_item_id and item_id == cold_item_id:
-            kind = "hard" if event.get("leak_suspected") else "soft"
+            # The reply's reveal verdict known by the interval's end decides, by whether it gave the answer away; with
+            # none (pending, or no answer from the Decider), the stored 0.8 flag, as before.
+            gave_away = gave_away_by_verdict(repository, display_id=str(event.get("id") or ""),
+                                             practice_item_id=cold_item_id, known_by=interval_end)
+            kind = "hard" if (event.get("leak_suspected") if gave_away is None else gave_away) else "soft"
             why = (
-                "tutor_answer_leak_suspected_on_cold_item"
-                if kind == "hard"
-                else "tutor_question_on_cold_item"
+                "tutor_question_on_cold_item" if kind == "soft"
+                else "tutor_answer_leak_suspected_on_cold_item" if gave_away is None
+                else "tutor_answer_gave_away_on_cold_item"
             )
         else:
             item = vault.practice_items.get(item_id) if item_id else None
@@ -1066,6 +1071,8 @@ def _selection_basis(task: Mapping[str, Any]) -> dict[str, Any]:
 COLD_ITEM_REVEAL_REASONS = (
     "cold_item_answer_reveal",
     "tutor_answer_leak_suspected_on_cold_item",
+    # A tutor reply on the cold item whose reveal verdict says it gave the answer away.
+    "tutor_answer_gave_away_on_cold_item",
     # v2: the feedback screen for a prior attempt on the cold item was reopened
     # inside the interval — the same reveal as the attempt row, at a later time.
     "cold_item_feedback_reopened",

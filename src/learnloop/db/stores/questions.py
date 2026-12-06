@@ -419,6 +419,18 @@ class QuestionStoreMixin:
             rows = connection.execute(query, parameters).fetchall()
         return [dict(row) for row in rows]
 
+    def reveal_verdict_rows_for_target(
+        self, *, practice_item_id: str | None = None, learning_object_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """The ``ok`` reveal verdicts on this item OR anywhere in this learning object, as rows of the ledger's stream
+        (``db.stores.reveal_verdicts.stream_rows_for_target``), for the one read beside :meth:`reveal_events_for_target`."""
+
+        from learnloop.db.stores.reveal_verdicts import stream_rows_for_target
+
+        with self.connection() as connection:
+            return stream_rows_for_target(connection, practice_item_id=practice_item_id,
+                                          learning_object_id=learning_object_id)
+
     def reveal_events_for_target(
         self,
         *,

@@ -269,6 +269,11 @@ def derive_interaction_signals(
         }
         before = help_requested and no_work_yet
         leak = bool(event.get("leak_suspected") or event.get("answer_revealed"))
+        verdict = event.get("_reveal_verdict")
+        if verdict is not None and (attempt is None or instant(verdict[1]) <= instant(attempt.observed_at)):
+            # The reply's reveal verdict, known before the attempt it is linked to, says whether it gave the answer
+            # away; with none, the stored 0.8 flag.
+            leak = bool(verdict[0] or event.get("answer_revealed"))
         if attempt is not None and event.get("context") == "practice" and (
             leak or logged_before or event.get("hint_equivalent")
         ):
@@ -428,6 +433,13 @@ def load_interaction_signals(
         return [dict(zip(names, row, strict=True)) for row in cursor]
 
     questions = _link_practice_questions(connection, rows("question_events"))
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reveal_verdicts'").fetchone():
+        verdicts = {str(row[0]): (bool(row[1]), str(row[2])) for row in connection.execute(
+            "SELECT display_id, gave_away_answer, known_at FROM reveal_verdicts WHERE status = 'ok' "
+            "AND display_kind = 'tutor_answer'")}
+        if verdicts:
+            questions = [{**question, "_reveal_verdict": verdicts.get(str(question.get("id")))}
+                         if str(question.get("id")) in verdicts else question for question in questions]
     readers = [r for r in rows("interaction_events") if r["kind"] == "learner_question_asked"]
     # Read-only reports also open pre-classifier vaults; never migrate them just
     # to discover that no paid classifications are available.
