@@ -1,0 +1,155 @@
+---
+title: "learnloop.attempts.reveal_verdict_job"
+type: "module-reference"
+status: "current"
+refactor_status: "ACTIVE"
+version: "1.0.0"
+source_path: "src/learnloop/attempts/reveal_verdict_job.py"
+source_paths:
+  - "src/learnloop/attempts/reveal_verdict_job.py"
+generated: true
+generated_at: "2026-11-02"
+package: "learnloop.attempts"
+layer: "domain"
+concepts:
+  - "Learning System"
+workflows:
+  - "Process Model Output"
+  - "Inspect Persistent State"
+aliases:
+  - "learnloop.attempts.reveal_verdict_job module"
+  - "src/learnloop/attempts/reveal_verdict_job.py"
+tags:
+  - "docs/module"
+  - "architecture/reference"
+  - "refactor/active"
+  - "layer/domain"
+  - "package/learnloop-attempts"
+---
+
+# `learnloop.attempts.reveal_verdict_job`
+
+> [!info] Generated source reference
+> Facts in this note are generated from the Python AST and repository tests, at the commit in [[Reference/_generated|Generated Reference Provenance]]. Purpose and change guidance are conservative inferences from those facts. Regenerate with `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_generate.py`; do not hand-edit generated sections.
+
+Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root: [[Module Catalog]] · Jump to [[#Public API|API]], [[#Who imports or calls it|callers]], [[#Tests that define behavior|tests]], or [[#Modification guidance|change guidance]].
+
+## Why this module exists
+
+`learnloop.attempts.reveal_verdict_job` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The reveal verdict of a shown tutor reply bound to a practice item: what is judged, the job, and its sweep.
+
+The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
+
+^module-purpose
+
+## Source facts
+
+| Fact | Value |
+|---|---|
+| Source | [src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py) |
+| Source lines | 271 |
+| Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
+| Architecture layer | `domain` |
+| Refactor status | `ACTIVE` |
+
+## Public API
+
+- `judged_here(vault: Any) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 44)
+- `judgment_input(vault: Any, repository: Any, event: dict[str, Any], *, draft_md: str | None=None) -> tuple[RJ.JudgmentInput, str | None] | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 62) — The judgment's input for a stored tutor reply, and the contract it was pinned to; None when the reply is not a judged display (no item, not answered, or a withheld worked answer, which showed nothing).
+- `judge_display(vault: Any, repository: Any, event_id: str, *, client_factory: Callable[[], Any] | None=None, draft_md: str | None=None, owner: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 128) — Judge one stored tutor reply once, and store its verdict; the stored row (an earlier one when it was judged already), or None when nothing was stored: not a judged display, below the tag, another worker's live claim, or a cancellation (which leaves it unjudged for the sweep).
+- `open_displays(vault: Any, repository: Any) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 196) — The sweep's displays: answered tutor replies on a practice item with no verdict, whose window is still open (no attempt on the item since), oldest first.
+- `sweep(vault: Any, repository: Any, *, client_factory: Callable[[], Any] | None=None, owner: str, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 216) — Judge every open display (:func:`open_displays`) in turn; how many verdicts were stored.
+- `help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 234) — The verdicts on the tutor replies shown in an attempt's window (after the item's previous attempt, up to the attempt), for its feedback: each display's status, whether it gave the answer away, and per criterion its judgment with the quote that proves it.
+
+### Module constants
+
+- `LOG` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 35)
+- `DISPLAY_KIND` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 37)
+- `CLAIM_TASK` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 39)
+- `LEASE_SECONDS` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 41)
+
+### Explicit exports
+
+`__all__` declares:
+
+- `CLAIM_TASK`
+- `DISPLAY_KIND`
+- `LEASE_SECONDS`
+- `help_reveals`
+- `judge_display`
+- `judged_here`
+- `judgment_input`
+- `open_displays`
+- `sweep`
+
+## Internal implementation anchors
+
+- `_contract(vault: Any, repository: Any, event: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 48) — The question as the reply's display was pinned to it, or the item as it is when the reply pinned nothing.
+- `_displayed_at(repository: Any, event: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 90) — When the reply was shown, as the ledger placed it: its ``tutor_answer`` row's instant when it wrote one, else when the answer completed.
+- `_ledger_rows(repository: Any, event_id: str, judged: RJ.JudgmentInput, outcome: RJ.Judgment, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 101) — One ``judgment_ledger`` row per question answered (every distribution kept), or one naming the status when the Decider was asked and gave no answer.
+
+## Who imports or calls it
+
+> [!note] Static evidence boundary
+> “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
+
+- [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `help_reveals`, `judged_here`; statically calls `help_reveals`, `judged_here`
+- [[Reference/Modules/learnloop_sidecar/reveal_judgments|learnloop_sidecar.reveal_judgments]] — imports `judge_display`, `judged_here`, `open_displays`, `sweep`; statically calls `judge_display`, `judged_here`, `open_displays`, `sweep`
+
+## Dependencies
+
+### LearnLoop dependencies
+
+- [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInterrupted`
+- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `content_key`; calls `content_key`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `reveal_verdicts_judged`; calls `reveal_verdicts_judged`
+- [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]] — imports `module`; calls `Judgment`, `JudgmentInput`, `criteria_of`, `input_hash`, `judge`, `shown_text`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
+- [[Reference/Modules/learnloop/db/stores/judgment_claims|learnloop.db.stores.judgment_claims]] — imports `CLAIMED`, `claim_work`, `complete_claim`, `holds_claim`, `release_claim`; calls `claim_work`, `complete_claim`, `holds_claim`, `release_claim`
+- [[Reference/Modules/learnloop/db/stores/judgments|learnloop.db.stores.judgments]] — imports `append_judgment`; calls `append_judgment`
+- [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `module`; calls `decoded_criteria`, `insert_verdict`, `verdict_for_display`, `verdicts_between`
+- [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]] — imports `ROUTE`, `client_for`; calls `client_for`
+- [[Reference/Modules/learnloop/learner/assessment_contracts|learnloop.learner.assessment_contracts]] — imports `compile_assessment_contract`; calls `compile_assessment_contract`
+- [[Reference/Modules/learnloop/tutor/reader_modes|learnloop.tutor.reader_modes]] — imports `displayed_text`; calls `displayed_text`
+- [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `answer_withheld`; calls `answer_withheld`
+
+### Platform and third-party dependencies
+
+- Standard library: `__future__`, `collections`, `contextlib`, `json`, `logging`, `typing`
+- Third party: none imported directly
+
+## Larger workflow participation
+
+Use this module in context through:
+
+- [[Process Model Output]]
+- [[Inspect Persistent State]]
+
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]], [[Reference/Modules/learnloop_sidecar/reveal_judgments|learnloop_sidecar.reveal_judgments]].
+
+The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
+
+## Tests that define behavior
+
+- [tests/reveal_verdict_fakes.py](../../../../../../tests/reveal_verdict_fakes.py) — direct import
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_a_cancellation_stores_nothing_and_the_sweep_takes_the_display_up`
+  - `test_a_shown_reply_is_judged_off_the_reply_and_an_open_one_at_the_next_open`
+  - `test_below_the_tag_nothing_is_judged`
+  - `test_no_routed_decider_is_no_answer`
+  - `test_the_learners_own_work_before_the_help_is_in_the_request`
+  - `test_the_sweep_judges_only_displays_whose_window_is_open`
+
+## Modification guidance
+
+- Change reveal verdict job policy here when attempts owns the invariant; expose cross-domain use through public names and avoid new private or function-local dependency edges.
+- Run the directly importing tests below, then the architecture/import-linter checks when imports or public ownership change.
+- Treat `__all__` as an intentional compatibility surface and update consumers and documentation when it changes.
+
+### Regeneration and review checklist
+
+1. Modify [src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py) and its owning tests.
+2. Regenerate [[Module Catalog]] so imports, symbols, source provenance, and test anchors remain current.
+3. Run `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_validate.py`.
+4. If ownership or workflow behavior changed, update the linked canonical concept or workflow note—not a duplicate explanation here.

@@ -47,39 +47,39 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py) |
-| Source lines | 431 |
+| Source lines | 433 |
 | Owning package | [[Reference/Modules/learnloop/db/_package|learnloop.db]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class WriterFenceRefusal(BaseException)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 150) — The fence refused a write: the vault was upgraded after the work's vault was loaded, so nothing of the write was saved.
-- `class FenceMismatch(RuntimeError)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 156) — An activation found the database at another tag than its predecessor: it would move the tag sideways or back.
-- `class FencedCursor(sqlite3.Cursor)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 164) — A cursor of a writable connection this code opened: the trigger's refusal comes out as :class:`WriterFenceRefusal`; every other error is untouched.
-  - `execute(self, sql, parameters=(), /)` (line 168; public)
-  - `executemany(self, sql, parameters, /)` (line 175; public)
-  - `executescript(self, script, /)` (line 182; public)
-- `class FencedConnection(sqlite3.Connection)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 190) — A writable connection this code opened: its statements run on :class:`FencedCursor`s.
-  - `cursor(self, factory=None)` (line 195; public)
-  - `execute(self, sql, parameters=(), /)` (line 198; public)
-  - `executemany(self, sql, parameters, /)` (line 201; public)
-  - `executescript(self, script, /)` (line 204; public)
-- `raise_refusal(cursor: sqlite3.Cursor, error: sqlite3.IntegrityError) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 208) — Raise ``error`` as :class:`WriterFenceRefusal` when it is the trigger's refusal (and count it for the host); return for any other integrity error.
-- `refusals(sqlite_path: Path | str) -> int` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 221) — How many writes to the database at ``sqlite_path`` the fence refused in this process so far.
-- `observe(sqlite_path: Path | str, tag: str | None) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 242) — This process loaded the vault whose database is ``sqlite_path`` at ``tag``: its connections write under it.
-- `writing_under(sqlite_path: Path | str, *tags: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 252) — Connections to ``sqlite_path`` opened in this context write under ``tags`` (the tag of the vault the work was computed from; the activation's predecessor and successor together), whatever this process loaded last.
-- `bound(sqlite_path: Path | str, tags: frozenset[str] | None)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 264) — :func:`writing_under` ``tags`` when there are any, else nothing: a repository's connection under the binding it was made with (:class:`~learnloop.db.repositories.Repository`).
-- `bind_scope(sqlite_path: Path | str, *tags: str) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 271) — From here to the end of the enclosing :func:`writing_under` (or the context), connections to ``sqlite_path`` write under ``tags``: what a host does when it publishes a newly loaded vault in the middle of a request.
-- `current_scope() -> tuple[tuple[str, frozenset[str]], ...]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 283) — This context's scopes, to hand to a thread it starts (:func:`restored_scope`).
-- `restored_scope(scope: tuple[tuple[str, frozenset[str]], ...]) -> Iterator[None]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 290) — Run under the scopes :func:`current_scope` read where the work was started.
-- `scoped(sqlite_path: Path | str) -> frozenset[str] | None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 300) — The tags a scope of this context binds for ``sqlite_path``, or None outside every scope for it.
-- `binding(sqlite_path: Path | str) -> frozenset[str]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 310) — The tags a connection to ``sqlite_path`` opened now writes under (empty: unbound).
-- `register(connection: sqlite3.Connection, sqlite_path: Path | str, tags: frozenset[str]) -> frozenset[str]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 325) — Register the marker and ``tags`` (the checkout's one read of :func:`binding`) on a writable connection.
-- `recorded_tag(connection: sqlite3.Connection) -> str | None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 338) — The database's tag, or None while no fence-aware activation has set it (or before migration 275).
-- `advance(connection: sqlite3.Connection, *, predecessor: str, target: str, recorded_at: str) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 348) — Move the database's tag from ``predecessor`` to ``target`` inside the activation's transaction (it commits with the activation's state and never before it), or raise :class:`FenceMismatch` when the database is at any other tag: a vault no fence-aware activation touched has no ro…
-- `require_current(connection: sqlite3.Connection) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 378) — Refuse with :class:`WriterFenceRefusal` when the fence would refuse a write on this connection now: the triggers' own rule, asked as a statement.
-- `is_refusal(error: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 397) — Whether ``error`` is the fence's refusal of a write (nothing of the write was saved; a retry after the process reloads the vault runs under the vault's tag).
+- `class WriterFenceRefusal(BaseException)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 152) — The fence refused a write: the vault was upgraded after the work's vault was loaded, so nothing of the write was saved.
+- `class FenceMismatch(RuntimeError)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 158) — An activation found the database at another tag than its predecessor: it would move the tag sideways or back.
+- `class FencedCursor(sqlite3.Cursor)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 166) — A cursor of a writable connection this code opened: the trigger's refusal comes out as :class:`WriterFenceRefusal`; every other error is untouched.
+  - `execute(self, sql, parameters=(), /)` (line 170; public)
+  - `executemany(self, sql, parameters, /)` (line 177; public)
+  - `executescript(self, script, /)` (line 184; public)
+- `class FencedConnection(sqlite3.Connection)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 192) — A writable connection this code opened: its statements run on :class:`FencedCursor`s.
+  - `cursor(self, factory=None)` (line 197; public)
+  - `execute(self, sql, parameters=(), /)` (line 200; public)
+  - `executemany(self, sql, parameters, /)` (line 203; public)
+  - `executescript(self, script, /)` (line 206; public)
+- `raise_refusal(cursor: sqlite3.Cursor, error: sqlite3.IntegrityError) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 210) — Raise ``error`` as :class:`WriterFenceRefusal` when it is the trigger's refusal (and count it for the host); return for any other integrity error.
+- `refusals(sqlite_path: Path | str) -> int` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 223) — How many writes to the database at ``sqlite_path`` the fence refused in this process so far.
+- `observe(sqlite_path: Path | str, tag: str | None) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 244) — This process loaded the vault whose database is ``sqlite_path`` at ``tag``: its connections write under it.
+- `writing_under(sqlite_path: Path | str, *tags: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 254) — Connections to ``sqlite_path`` opened in this context write under ``tags`` (the tag of the vault the work was computed from; the activation's predecessor and successor together), whatever this process loaded last.
+- `bound(sqlite_path: Path | str, tags: frozenset[str] | None)` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 266) — :func:`writing_under` ``tags`` when there are any, else nothing: a repository's connection under the binding it was made with (:class:`~learnloop.db.repositories.Repository`).
+- `bind_scope(sqlite_path: Path | str, *tags: str) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 273) — From here to the end of the enclosing :func:`writing_under` (or the context), connections to ``sqlite_path`` write under ``tags``: what a host does when it publishes a newly loaded vault in the middle of a request.
+- `current_scope() -> tuple[tuple[str, frozenset[str]], ...]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 285) — This context's scopes, to hand to a thread it starts (:func:`restored_scope`).
+- `restored_scope(scope: tuple[tuple[str, frozenset[str]], ...]) -> Iterator[None]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 292) — Run under the scopes :func:`current_scope` read where the work was started.
+- `scoped(sqlite_path: Path | str) -> frozenset[str] | None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 302) — The tags a scope of this context binds for ``sqlite_path``, or None outside every scope for it.
+- `binding(sqlite_path: Path | str) -> frozenset[str]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 312) — The tags a connection to ``sqlite_path`` opened now writes under (empty: unbound).
+- `register(connection: sqlite3.Connection, sqlite_path: Path | str, tags: frozenset[str]) -> frozenset[str]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 327) — Register the marker and ``tags`` (the checkout's one read of :func:`binding`) on a writable connection.
+- `recorded_tag(connection: sqlite3.Connection) -> str | None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 340) — The database's tag, or None while no fence-aware activation has set it (or before migration 275).
+- `advance(connection: sqlite3.Connection, *, predecessor: str, target: str, recorded_at: str) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 350) — Move the database's tag from ``predecessor`` to ``target`` inside the activation's transaction (it commits with the activation's state and never before it), or raise :class:`FenceMismatch` when the database is at any other tag: a vault no fence-aware activation touched has no ro…
+- `require_current(connection: sqlite3.Connection) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 380) — Refuse with :class:`WriterFenceRefusal` when the fence would refuse a write on this connection now: the triggers' own rule, asked as a statement.
+- `is_refusal(error: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 399) — Whether ``error`` is the fence's refusal of a write (nothing of the write was saved; a retry after the process reloads the vault runs under the vault's tag).
 
 ### Module constants
 
@@ -87,14 +87,14 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `TAG_FUNCTION_PREFIX` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 74)
 - `MARKER_FUNCTION` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 77)
 - `REFUSAL` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 80)
-- `GUARDED` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 97)
-- `GUARD_CONDITIONS` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 126)
-- `REFUSAL_BOUNDARIES` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 135)
-- `_REFUSALS` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 161)
-- `_WRITING_UNDER` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 229)
-- `_OBSERVED` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 234)
-- `_OBSERVED_LOCK` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 235)
-- `_REFUSES` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 369)
+- `GUARDED` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 98)
+- `GUARD_CONDITIONS` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 128)
+- `REFUSAL_BOUNDARIES` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 137)
+- `_REFUSALS` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 163)
+- `_WRITING_UNDER` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 231)
+- `_OBSERVED` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 236)
+- `_OBSERVED_LOCK` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 237)
+- `_REFUSES` ([src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py), line 371)
 
 ### Explicit exports
 
@@ -129,9 +129,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_key(sqlite_path: Path | str) -> str` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 238)
-- `_with_binding(key: str, tags) -> tuple[tuple[str, frozenset[str]], ...]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 278)
-- `_present() -> int` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 321)
+- `_key(sqlite_path: Path | str) -> str` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 240)
+- `_with_binding(key: str, tags) -> tuple[tuple[str, frozenset[str]], ...]` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 280)
+- `_present() -> int` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 323)
 
 ## Who imports or calls it
 

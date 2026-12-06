@@ -191,6 +191,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/required_method_authority_helpers.py](../../../../../../tests/required_method_authority_helpers.py) — direct import
 - [tests/required_method_rereview_helpers.py](../../../../../../tests/required_method_rereview_helpers.py) — direct import
 - [tests/required_method_round3_review_helpers.py](../../../../../../tests/required_method_round3_review_helpers.py) — direct import
+- [tests/reveal_verdict_fakes.py](../../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/ro2_history_protection_helpers.py](../../../../../../tests/ro2_history_protection_helpers.py) — direct import
 - [tests/rw5c_fixtures.py](../../../../../../tests/rw5c_fixtures.py) — direct import
 - [tests/section_coverage_fixtures.py](../../../../../../tests/section_coverage_fixtures.py) — direct import

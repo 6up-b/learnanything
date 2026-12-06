@@ -137,6 +137,8 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `declared_budgets`; statically calls `declared_budgets`
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `ModelCheckpoint`, `annotate_calls`, `content_key`; statically calls `annotate_calls`, `content_key`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; statically calls `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
+- [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]] — imports `content_key`; statically calls `content_key`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]] — imports `generation_limit`, `single_request`; statically calls `generation_limit`, `single_request`
 - [[Reference/Modules/learnloop/cli/ai_compare|learnloop.cli.ai_compare]] — imports `annotate_calls`, `content_key`, `generation_limit`, `tee_model_calls`; statically calls `annotate_calls`, `content_key`, `generation_limit`, `tee_model_calls`
 - [[Reference/Modules/learnloop/cli/field_classification|learnloop.cli.field_classification]] — imports `generation_limit`; statically calls `generation_limit`
@@ -288,7 +290,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/sending|learnloop.adaptive_difficulty.sending]] and 137 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/sending|learnloop.adaptive_difficulty.sending]] and 139 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -330,6 +332,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/reader_tutor_fakes.py](../../../../../../tests/reader_tutor_fakes.py) — direct import
 - [tests/reading_path_fixtures.py](../../../../../../tests/reading_path_fixtures.py) — direct import
 - [tests/required_method_authority_helpers.py](../../../../../../tests/required_method_authority_helpers.py) — direct import
+- [tests/reveal_verdict_fakes.py](../../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/router_model_fakes.py](../../../../../../tests/router_model_fakes.py) — direct import
 - [tests/section_coverage_fixtures.py](../../../../../../tests/section_coverage_fixtures.py) — direct import
 - [tests/source_retrieval_fakes.py](../../../../../../tests/source_retrieval_fakes.py) — direct import

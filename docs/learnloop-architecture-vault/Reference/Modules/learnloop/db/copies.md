@@ -243,6 +243,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reading_step_switch.py](../../../../../../tests/test_reading_step_switch.py) — direct import
   - `test_replay_never_reads_the_switch`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
+- [tests/test_reveal_verdict_agreement.py](../../../../../../tests/test_reveal_verdict_agreement.py) — direct import
+  - `test_the_report_counts_both_tiers_and_late_verdicts_without_writing`
+  - `test_the_report_refuses_a_live_location_and_a_new_file_inside_the_copy`
 - [tests/test_ro1_projection.py](../../../../../../tests/test_ro1_projection.py) — direct import
 - [tests/test_ro1_self_report.py](../../../../../../tests/test_ro1_self_report.py) — direct import
 - [tests/test_route_rules_in_grader.py](../../../../../../tests/test_route_rules_in_grader.py) — direct import

@@ -343,6 +343,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_epp_repeat_receipts.py](../../../../../../tests/test_epp_repeat_receipts.py) — direct import
   - `test_a_protected_item_gets_no_repeat_receipt`
   - `test_the_subject_receipt_is_the_predecessors_own_prediction_at_the_serve`
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_adaptive_difficultys_serve_inputs_read_the_verdicts_known_at_the_serve`
 - [tests/test_ro2_ad_raw_document_reads.py](../../../../../../tests/test_ro2_ad_raw_document_reads.py) — direct import
   - `test_at_run_time_ad_loads_a_reading_only_through_its_chokepoint`
   - `test_ro4s_reading_action_maps_its_section_through_the_chokepoint`

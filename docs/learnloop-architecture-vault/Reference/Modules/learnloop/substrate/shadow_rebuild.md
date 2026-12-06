@@ -191,6 +191,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_held_unrecorded_grade_is_no_evidence`
 - [tests/test_replay_keeps_diagnosis_ids.py](../../../../../../tests/test_replay_keeps_diagnosis_ids.py) — direct import
   - `test_the_shadow_rebuild_reports_no_difference`
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_a_verdict_after_the_submit_changes_nothing_about_that_attempt_and_shows_marked`
 - [tests/test_ro1_upgrade_report.py](../../../../../../tests/test_ro1_upgrade_report.py) — direct import
   - `test_an_observer_failure_is_a_shadow_failure`
   - `test_the_observer_reads_the_live_database_read_only_with_commitments`

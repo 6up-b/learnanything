@@ -24,10 +24,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/replay.py"
   - "src/learnloop/adaptive_difficulty/report.py"
   - "src/learnloop/attempts/coldness_receipt.py"
+  - "src/learnloop/attempts/reveal_verdict_job.py"
   - "src/learnloop/cli/field_classification.py"
   - "src/learnloop/db/stores/questions.py"
   - "src/learnloop/diagnosis/text_gaps/sources.py"
-  - "src/learnloop/experiments/contextual_embeddings/bank.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -131,6 +131,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/adaptive_difficulty/material_view.py`
 - `src/learnloop/attempts/reactions.py`
+- `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/companion/history.py`
 - `src/learnloop/companion/hunch.py`
 - `src/learnloop/companion/search.py`
@@ -160,6 +161,7 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/attempts/coldness_receipt.py`
+- `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/cli/field_classification.py`
 - `src/learnloop/db/stores/questions.py`
 - `src/learnloop/diagnosis/text_gaps/sources.py`
@@ -178,7 +180,6 @@ Indexes and uniqueness:
 - `src/learnloop/source_retrieval/timing.py`
 - `src/learnloop/tutor/promotions.py`
 - `src/learnloop/tutor/question_queue.py`
-- `src/learnloop/tutor/question_signal.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

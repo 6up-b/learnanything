@@ -72,7 +72,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/field/probability_arms|learnloop.field.probability_arms]] | [[Reference/Modules/learnloop/field/probability_arms#^module-purpose|purpose]] | `ACTIVE` | 5 | 3 |
 | [[Reference/Modules/learnloop/field/probability_prep|learnloop.field.probability_prep]] | [[Reference/Modules/learnloop/field/probability_prep#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/field/probability_states|learnloop.field.probability_states]] | [[Reference/Modules/learnloop/field/probability_states#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
-| [[Reference/Modules/learnloop/field/signals|learnloop.field.signals]] | [[Reference/Modules/learnloop/field/signals#^module-purpose|purpose]] | `ACTIVE` | 6 | 12 |
+| [[Reference/Modules/learnloop/field/signals|learnloop.field.signals]] | [[Reference/Modules/learnloop/field/signals#^module-purpose|purpose]] | `ACTIVE` | 6 | 13 |
 | [[Reference/Modules/learnloop/field/success_head|learnloop.field.success_head]] | [[Reference/Modules/learnloop/field/success_head#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
 | [[Reference/Modules/learnloop/field/success_head_analysis|learnloop.field.success_head_analysis]] | [[Reference/Modules/learnloop/field/success_head_analysis#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/field/types|learnloop.field.types]] | [[Reference/Modules/learnloop/field/types#^module-purpose|purpose]] | `ACTIVE` | 18 | 16 |

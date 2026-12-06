@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/serve_inputs.py](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py) |
-| Source lines | 332 |
+| Source lines | 338 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,10 +56,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `never_attempted(connection: Any, practice_item_id: str, served_at: str, *, view: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 62) — No attempt of any kind on the item before (or at) the serve (read through the operation's material view: the served item is visible, or nothing reaches here).
 - `pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connection: Any=None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 72) — §5.3: the item's reveal sum before ``served_at`` already reaches the auto-prime threshold.
-- `z_v1_recalibration(connection: Any, served_at: str, *, view: Any, exclude_hash: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 198) — The logit intercept fitted on past items only: item-scoped ``llm_v1:item`` receipts received before the serve whose revision's first presentation was answered before it.
-- `signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *, view: Any, label_signal: bool) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 257) — ``label_signal``: the vault reads the label as ``z_llm`` (``successor.label_signal_read``).
-- `feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 279)
-- `build_row(repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, created_at: str, view: Any, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 296)
+- `z_v1_recalibration(connection: Any, served_at: str, *, view: Any, exclude_hash: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 204) — The logit intercept fitted on past items only: item-scoped ``llm_v1:item`` receipts received before the serve whose revision's first presentation was answered before it.
+- `signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *, view: Any, label_signal: bool) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 263) — ``label_signal``: the vault reads the label as ``z_llm`` (``successor.label_signal_read``).
+- `feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 285)
+- `build_row(repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, created_at: str, view: Any, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 302)
 
 ### Module constants
 
@@ -88,13 +88,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_logit(p: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 47)
 - `_sigmoid(x: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 52)
 - `_before(value: Any, served_at: str) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 56)
-- `_z_llm(item: Any, *, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 116)
-- `_smoothed(rate: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 127)
-- `_z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 137)
-- `_outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *, attempts: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 173) — §5.3's binary event on a revision's first bound plan presentation, if it completed before ``served_at``; None when there is none or it was pre-exposed.
-- `_z_v1(connection: Any, content_hash: str, served_at: str, recalibration: Mapping[str, Any], *, view: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 231)
-- `_z_origin(item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 251)
-- `_audited_value(dimension: str, value: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 275)
+- `_z_llm(item: Any, *, label_signal: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 122)
+- `_smoothed(rate: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 133)
+- `_z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 143)
+- `_outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *, attempts: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 179) — §5.3's binary event on a revision's first bound plan presentation, if it completed before ``served_at``; None when there is none or it was pre-exposed.
+- `_z_v1(connection: Any, content_hash: str, served_at: str, recalibration: Mapping[str, Any], *, view: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 237)
+- `_z_origin(item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 257)
+- `_audited_value(dimension: str, value: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 281)
 
 ## Who imports or calls it
 
@@ -117,7 +117,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/stores/ad_receipts|learnloop.db.stores.ad_receipts]] — imports `module`; calls `insert_item_snapshot`
 - [[Reference/Modules/learnloop/field/probability_arms|learnloop.field.probability_arms]] — imports `fit_intercept`; calls `fit_intercept`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `EligibilityInputs`, `RevealRow`, `submit_exposure`; calls `EligibilityInputs`, `submit_exposure`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `EligibilityInputs`, `RevealRow`, `submit_exposure`, `verdict_stream_row`; calls `EligibilityInputs`, `submit_exposure`, `verdict_stream_row`
 
 ### Platform and third-party dependencies
 
@@ -140,6 +140,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad23_fix_r7.py](../../../../../../tests/test_ad23_fix_r7.py) — direct import
 - [tests/test_ad_z_panel_rates.py](../../../../../../tests/test_ad_z_panel_rates.py) — direct import
   - `test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item`
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_adaptive_difficultys_serve_inputs_read_the_verdicts_known_at_the_serve`
 
 ## Modification guidance
 

@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/claims.py"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/attempts/reveal_verdict_job.py"
   - "src/learnloop/content/authoring/source_exercise_import.py"
   - "src/learnloop/db/stores/judgment_claims.py"
-  - "src/learnloop/hints/map_builder.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
