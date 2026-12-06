@@ -5030,6 +5030,7 @@ export function DeskShell({
               insert={search.insert ?? null}
               reducedMotion={reduced}
               onOpenRow={openSearchRow}
+              readEpoch={checkReads}
               onClose={() => setSearch(null)}
             />
           ) : null}

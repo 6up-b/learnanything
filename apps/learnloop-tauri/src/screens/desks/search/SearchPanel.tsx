@@ -35,9 +35,12 @@ export interface SearchPanelProps {
   reducedMotion: boolean;
   onOpenRow: (row: SearchRow) => void;
   onClose: () => void;
+  /** Moves when an open check's server word changes (an opening, its close): the results are read again, so a row
+   *  the server sent without its words while the check was cold shows what it sends now. */
+  readEpoch?: number;
 }
 
-export function SearchPanel({ api, poller, timers, deskId, open, deskTitle, initialQuery = "", selection, blockIds, insert = null, reducedMotion, onOpenRow, onClose }: SearchPanelProps) {
+export function SearchPanel({ api, poller, timers, deskId, open, deskTitle, initialQuery = "", selection, blockIds, insert = null, reducedMotion, onOpenRow, onClose, readEpoch = 0 }: SearchPanelProps) {
   const [query, setQuery] = useState(initialQuery);
   const [words, setWords] = useState<SearchEverythingDto | null>(null);
   const [meaning, setMeaning] = useState<SearchGroupDto[]>([]);
@@ -117,7 +120,7 @@ export function SearchPanel({ api, poller, timers, deskId, open, deskTitle, init
       timers.clear(handle);
       searchSeq.current += 1;
     };
-  }, [query, deskId, api, poller, timers, selection, blockIds]);
+  }, [query, deskId, api, poller, timers, selection, blockIds, readEpoch]);
   useEffect(() => () => stopMeaning.current?.(), []);
 
   const groups = useMemo(

@@ -7,6 +7,7 @@ import type { SearchEverythingDto, SearchJobDto } from "../../../api/dto";
 import { Poller } from "../../../api/poller";
 import type { Timers } from "../keys/router";
 import { SearchPanel, type SearchApi } from "./SearchPanel";
+import { CLOSED_LABEL, VEIL_LABEL } from "../checks/model";
 
 class ManualTimers implements Timers {
   queue: Array<{ fn: () => void; id: number }> = [];
@@ -119,5 +120,41 @@ describe("the meaning pass says why, per group", () => {
     expect(screen.getByText(/the query could not be embedded/)).toBeTruthy();
     expect(screen.getByText(/no notes are indexed by meaning/)).toBeTruthy();
     expect(screen.getByText(/no meaning index of pad text/)).toBeTruthy();
+  });
+});
+
+describe("rows an open check holds", () => {
+  // As the server sends them while a check can be answered cold: every field kept, the learner's words empty.
+  const HELD_PAD = { padId: "p1", blockId: "b1", padTitle: "", kind: "text", provenance: "learner", handwriting: false, snippet: "", onThisDesk: false, createdAt: "2026-12-05T10:00:00Z", ref: { kind: "pad", padId: "p1" }, target: { blockId: "b1" }, checkHidden: true };
+  const HELD_THREAD = { questionEventId: "q1", exchangeId: "e1", rootExchangeId: "e1", questionMd: "", snippet: "", createdAt: "2026-12-05T10:00:00Z", passage: null, ref: { kind: "thread", rootExchangeId: "e1" }, target: null, checkHidden: true };
+  const HELD_PASSAGE = { ...PASSAGE, snippet: "", checkHidden: true };
+  const reply = (query: string): SearchEverythingDto => ({ version: 1, query, meaning: { status: "unavailable", jobId: null, unavailable: [] }, groups: [
+    { group: "passages", label: "passages and moments", basis: "words", status: "ok", rows: [HELD_PASSAGE as never], more: false },
+    { group: "pads", label: "your pads", basis: "words", status: "ok", rows: [HELD_PAD as never], more: false },
+    { group: "threads", label: "threads", basis: "words", status: "ok", rows: [HELD_THREAD as never], more: false },
+  ] });
+
+  it("renders them with the check's words before any formatter reads their empty fields", async () => {
+    const api: SearchApi = { searchEverything: vi.fn(async ({ query }) => reply(query)), searchJob: vi.fn() };
+    const timers = new ManualTimers();
+    render(<SearchPanel api={api} poller={new Poller({ setInterval: () => 1, clearInterval: () => undefined })} timers={timers} deskId="d1" open={[]} deskTitle={() => "a desk"} reducedMotion onOpenRow={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Search your library, pads, and replies"), { target: { value: "plant" } });
+    act(() => timers.fire());
+    await act(async () => { for (let i = 0; i < 4; i += 1) await Promise.resolve(); });
+    expect(screen.getAllByText(CLOSED_LABEL)).toHaveLength(2);
+    expect(screen.getByText(VEIL_LABEL)).toBeTruthy();
+  });
+
+  it("reads the results again when the check's word changes", async () => {
+    const api: SearchApi = { searchEverything: vi.fn(async ({ query }) => reply(query)), searchJob: vi.fn() };
+    const timers = new ManualTimers();
+    const props = { api, poller: new Poller({ setInterval: () => 1, clearInterval: () => undefined }), timers, deskId: "d1", open: [], deskTitle: () => "a desk", reducedMotion: true, onOpenRow: vi.fn(), onClose: vi.fn() };
+    const view = render(<SearchPanel {...props} readEpoch={1} />);
+    fireEvent.change(screen.getByLabelText("Search your library, pads, and replies"), { target: { value: "plant" } });
+    act(() => timers.fire());
+    expect(api.searchEverything).toHaveBeenCalledTimes(1);
+    view.rerender(<SearchPanel {...props} readEpoch={2} />);
+    act(() => timers.fire());
+    expect(api.searchEverything).toHaveBeenCalledTimes(2);
   });
 });

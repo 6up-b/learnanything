@@ -2,6 +2,7 @@
 // desk" first, the meaning job's rows merged into their groups with a quiet "by meaning" tag, at most three
 // rows a group until it is expanded (an attention limit), each row's line and its "where", and the rows the
 // keys move through.
+import { CLOSED_LABEL, VEIL_LABEL } from "../checks/model";
 import type {
   ContentRefDto,
   SearchEverythingDto,
@@ -18,6 +19,10 @@ import type {
 
 /** Rows shown per group before `tab` expands it (spec §9.3: an attention limit). */
 export const ROWS_PER_GROUP = 3;
+/** Where a row the check holds sits (its kind only). */
+const HIDDEN_ROW_WHERE: Partial<Record<SearchScope, string>> = {
+  sources: "source", passages: "passage", notes: "› your note", pads: "yours", threads: "thread", exchanges: "exchange",
+};
 
 export const GROUP_ORDER: readonly SearchScope[] = ["sources", "passages", "notes", "pads", "threads", "exchanges"];
 
@@ -58,6 +63,11 @@ function clip(text: string, length = 140): string {
 
 /** One result's line and its "where", as the mockup's rows read. */
 export function describeRow(group: SearchScope, raw: SearchGroupDto["rows"][number], deskTitle: (deskId: string | null) => string): { text: string; where: string; byMeaning: boolean } {
+  // A row an open check holds comes without its words (the server's placeholder): it says so, before any formatter
+  // reads a field the placeholder left empty.
+  if ((raw as { checkHidden?: boolean }).checkHidden) {
+    return { text: group === "passages" ? VEIL_LABEL : CLOSED_LABEL, where: HIDDEN_ROW_WHERE[group] ?? "", byMeaning: false };
+  }
   switch (group) {
     case "sources": {
       const row = raw as SearchSourceRowDto;
