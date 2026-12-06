@@ -49,6 +49,9 @@ PRACTICE = "practice"
 #: ``covered(learning_object_ids) -> {lo_id: {(extraction_id, section_id)}} | None``, as ``inline_administration``
 #: takes it: per LO, the sections judged to treat it; None when coverage cannot be read at all.
 Covered = Callable[[Sequence[str]], "dict[str, set[tuple[str, str]]] | None"]
+#: ``host_places(repository, learning_object_ids) -> (sections, readings)``: where each LO is taught as the desks place
+#: it (``inline_administration.host_places``, passed in: that module builds on this one).
+HostPlaces = Callable[[Any, Iterable[str]], "tuple[set[tuple[str, str]], set[str]]"]
 
 
 def digest(text: str) -> str:
@@ -94,8 +97,7 @@ class GiveAway:
     coverage unreadable, every reading is (fail closed)."""
 
     def __init__(self, repository: Any, *, learning_object_ids: Sequence[str], exact: Iterable[tuple[str, str]],
-                 covered: Covered) -> None:
-        from learnloop.intent.inline_administration import host_places
+                 covered: Covered, host_places: HostPlaces) -> None:
         from learnloop.intent.inline_checks import _Sections
 
         by_lo = covered(list(learning_object_ids))
@@ -176,7 +178,7 @@ def check_state(vault: Any, repository: Any, commitment_id: str, *, clock: Clock
     return None if serving is None else serving.checks.get(commitment_id)
 
 
-def view(vault: Any, repository: Any, *, covered: Covered, clock: Clock | None = None,
+def view(vault: Any, repository: Any, *, covered: Covered, host_places: HostPlaces, clock: Clock | None = None,
          admin: Mapping[str, Any] | None = None) -> CheckView:
     """The check's view now (module docstring). ``admin``: the open administration when the caller read it."""
 
@@ -189,13 +191,13 @@ def view(vault: Any, repository: Any, *, covered: Covered, clock: Clock | None =
     check = check_state(vault, repository, str(admin["commitment_id"]), clock=clock)
     if check is None or not check.pending or not check.eligible:
         return CheckView(state=PRACTICE, administration_token=token, opened_at=str(admin.get("opened_at") or ""))
-    give_away = give_away_for(vault, repository, admin, check, covered=covered)
+    give_away = give_away_for(vault, repository, admin, check, covered=covered, host_places=host_places)
     return CheckView(state=COLD, administration_token=token, opened_at=str(admin.get("opened_at") or ""),
                      give_away=give_away, grants=Grants.of(admin.get("exposure") or ()))
 
 
 def give_away_for(vault: Any, repository: Any, admin: Mapping[str, Any] | None, check: Any, *,
-                  covered: Covered) -> GiveAway:
+                  covered: Covered, host_places: HostPlaces) -> GiveAway:
     """The give-away set of a check, from its current candidates (and the ones its administration froze)."""
 
     candidates = [str(item) for item in getattr(check, "candidates", ()) or ()]
@@ -208,7 +210,8 @@ def give_away_for(vault: Any, repository: Any, admin: Mapping[str, Any] | None, 
     anchors = {(str(provenance.get("extraction_id") or ""), str(span))
                for span in provenance.get("anchor_span_ids") or ()}
     exact = anchors | item_source_spans(vault, candidates) | book_solution_spans(repository, candidates)
-    return GiveAway(repository, learning_object_ids=tuple(sorted(los)), exact=exact, covered=covered)
+    return GiveAway(repository, learning_object_ids=tuple(sorted(los)), exact=exact, covered=covered,
+                    host_places=host_places)
 
 
 def _commitment_learning_objects(repository: Any, commitment_id: str) -> set[str]:
@@ -259,6 +262,6 @@ def book_solution_spans(repository: Any, item_ids: Sequence[str]) -> set[tuple[s
     return spans
 
 
-__all__ = ["COLD", "CheckView", "Covered", "GiveAway", "Grants", "NONE", "NO_CHECK", "PRACTICE", "book_solution_spans",
+__all__ = ["COLD", "CheckView", "Covered", "GiveAway", "Grants", "HostPlaces", "NONE", "NO_CHECK", "PRACTICE", "book_solution_spans",
            "check_state", "digest", "exchange_text", "give_away_for", "item_source_spans", "open_administration",
            "view"]

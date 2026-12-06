@@ -11,7 +11,10 @@
 """
 from __future__ import annotations
 
+import ast
 import inspect
+from functools import cache
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -31,10 +34,35 @@ TEXT_READERS = ("document_blocks", "load_document_ir", "render_payload", "pad_vi
 COLD = CV.CheckView(state=CV.COLD, administration_token="cad_census")
 
 
-def _innermost(handler):
-    while hasattr(handler, "__wrapped__"):
-        handler = handler.__wrapped__
-    return handler
+def classes() -> dict[str, str]:
+    """Every registered method's class while a check is cold."""
+
+    return {name: ("open" if name in D.OPEN else "book" if name in D.BOOK else "granted" if name in D.GRANTED
+                   else "closed") for name in METHOD_REGISTRY}
+
+
+@cache
+def _functions(path: str) -> dict[str, ast.AST]:
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+    return {node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+
+
+def _names_read(handler) -> set[str]:
+    """Every name and attribute the handler's own body mentions (its definition, read from its module's file)."""
+
+    function = inspect.unwrap(handler)
+    node = _functions(inspect.getsourcefile(function))[function.__name__]
+    names: set[str] = set()
+    for each in ast.walk(node):
+        if isinstance(each, ast.Name):
+            names.add(each.id)
+        elif isinstance(each, ast.Attribute):
+            names.add(each.attr)
+        elif isinstance(each, ast.alias):
+            names.add(each.name.rsplit(".", 1)[-1])
+        elif isinstance(each, ast.Constant) and isinstance(each.value, str):
+            names.update(each.value.replace(",", " ").split())
+    return names
 
 
 def test_every_method_is_in_exactly_one_class_and_every_listed_name_is_registered():
@@ -42,10 +70,10 @@ def test_every_method_is_in_exactly_one_class_and_every_listed_name_is_registere
     assert len(listed) == len(set(listed)), "a method is in two classes"
     assert sorted(set(listed) - set(METHOD_REGISTRY)) == [], "a listed method is not registered"
     assert all(reason.strip() for reason in [*D.OPEN.values(), *D.BOOK.values(), *D.GRANTED.values()])
-    classes = D.classes()
-    assert set(classes) == set(METHOD_REGISTRY)
+    every = classes()
+    assert set(every) == set(METHOD_REGISTRY)
     # The closed class is what is left: a method nobody classified is refused while a check is cold.
-    assert {name for name, kind in classes.items() if kind == "closed"} == set(METHOD_REGISTRY) - set(listed)
+    assert {name for name, kind in every.items() if kind == "closed"} == set(METHOD_REGISTRY) - set(listed)
 
 
 def test_every_method_but_the_open_ones_is_behind_the_door():
@@ -54,13 +82,13 @@ def test_every_method_but_the_open_ones_is_behind_the_door():
         if name in D.OPEN:
             assert door is None, name
         else:
-            assert door == D.classes()[name], name
+            assert door == classes()[name], name
 
 
 def test_while_a_check_is_cold_every_closed_method_is_refused_before_its_handler_runs(monkeypatch):
     monkeypatch.setattr(D, "current_view", lambda ctx: COLD)
     ctx = SimpleNamespace(repository=None, vault=None)
-    closed = [name for name, kind in D.classes().items() if kind == "closed"]
+    closed = [name for name, kind in classes().items() if kind == "closed"]
     assert len(closed) > 400
     for name in closed:
         with pytest.raises(SidecarError) as refused:
@@ -87,8 +115,8 @@ def test_with_no_check_open_or_once_the_answer_is_practice_the_door_does_nothing
 def test_an_open_methods_handler_reads_no_text_a_check_holds():
     found = {}
     for name in D.OPEN:
-        source = inspect.getsource(_innermost(METHOD_REGISTRY[name].handler))
-        readers = [reader for reader in TEXT_READERS if reader in source]
+        mentioned = _names_read(METHOD_REGISTRY[name].handler)
+        readers = [reader for reader in TEXT_READERS if reader in mentioned]
         if readers:
             found[name] = readers
     assert found == {}, f"open methods reading text a check holds (veil or close them): {found}"

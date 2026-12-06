@@ -125,7 +125,9 @@ def current_view(ctx: Any) -> Any:
     admin = CV.open_administration(repository)
     if admin is None:
         return CV.NO_CHECK
-    return CV.view(vault, repository, covered=covered_for(vault, repository), admin=admin)
+    from learnloop.intent.inline_administration import host_places
+
+    return CV.view(vault, repository, covered=covered_for(vault, repository), host_places=host_places, admin=admin)
 
 
 def closed(view: Any) -> SidecarError:
@@ -243,14 +245,5 @@ def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     return reply
 
 
-def classes() -> dict[str, str]:
-    """Every registered method's class while a check is cold: ``open``, ``book``, ``granted`` or ``closed``."""
-
-    from learnloop_sidecar.registry import METHOD_REGISTRY
-
-    return {name: ("open" if name in OPEN else "book" if name in BOOK else "granted" if name in GRANTED else "closed")
-            for name in METHOD_REGISTRY}
-
-
-__all__ = ["BOOK", "CHECK_OPEN", "GRANTED", "OPEN", "classes", "closed", "covered_for", "current_view", "door",
+__all__ = ["BOOK", "CHECK_OPEN", "GRANTED", "OPEN", "closed", "covered_for", "current_view", "door",
            "veil_granted", "veil_passages"]

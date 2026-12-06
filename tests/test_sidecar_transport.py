@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import inspect
+
 import io
 import json
 from typing import Any
@@ -102,6 +104,7 @@ def test_duplicate_method_registration_fails_loudly() -> None:
     try:
         with pytest.raises(RuntimeError, match="Duplicate sidecar method"):
             method(name)(replacement)
-        assert METHOD_REGISTRY[name].handler is first
+        # The registry wraps a handler in its doors; the one kept is still the first.
+        assert inspect.unwrap(METHOD_REGISTRY[name].handler) is first
     finally:
         METHOD_REGISTRY.pop(name, None)

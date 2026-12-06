@@ -146,7 +146,8 @@ def protection(vault: Any, repository: Any, opened: Opened, visible: Mapping[str
     # provenance and book solutions, the anchors, the LO's covered and host sections, and any unplaced passage.
     give_away = GiveAway(repository, learning_object_ids=opened.learning_object_ids,
                          exact=anchors | item_source_spans(vault, opened.candidates)
-                         | book_solution_spans(repository, list(opened.candidates)), covered=covered)
+                         | book_solution_spans(repository, list(opened.candidates)), covered=covered,
+                         host_places=host_places)
     method = METHOD_WHOLE_SOURCES if give_away.fell_back else METHOD
     protected_span = give_away.veiled
     veiled: list[dict[str, Any]] = []
