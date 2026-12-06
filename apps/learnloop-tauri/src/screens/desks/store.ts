@@ -15,7 +15,6 @@ import { EMPTY_WORKSPACE, OpRefusal, fromDeskState, restampOp, type Step, type W
 import { DeskOutbox, MemoryOutboxStore, type BatchBody, type InkEraseBody, type InkSaveBody, type OutboxTransport, type FlushOutcome } from "./outbox";
 import { PadOpRefusal, applyPadOp, fromPadView, restampPadOp, type KeptBothRedirects, type Pads } from "./pads/model";
 import type { Timers } from "./keys/router";
-import { CLOSED_LABEL } from "./checks/model";
 
 export interface DeskStoreTransport extends OutboxTransport {
   state(): Promise<DeskStateDto>;
@@ -62,8 +61,6 @@ function keptLabel(now: string): string {
 }
 
 function errorText(error: unknown): string {
-  // A read the server closes while a check can be answered cold: the window's line says so, plainly.
-  if (error && typeof error === "object" && (error as { code?: unknown }).code === "check_open") return CLOSED_LABEL;
   if (error instanceof Error) return error.message;
   if (error && typeof error === "object" && "message" in error) return String((error as { message: unknown }).message);
   return String(error);
