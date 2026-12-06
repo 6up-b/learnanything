@@ -1,0 +1,123 @@
+"""A vault with one inline check that can open cold, a book whose passages the check's view veils selectively, a pad,
+a compare table and a Reader exchange, each carrying a planted string: for the sidecar's door while a check is open
+(``learnloop_sidecar.check_door``, ``learnloop.intent.check_view``)."""
+from __future__ import annotations
+
+import itertools
+from contextlib import closing
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from learnloop.clock import FrozenClock
+from learnloop.curriculum import commitments as C
+from learnloop.db.connection import connect
+from learnloop.db.repositories import Repository
+from learnloop_sidecar.context import SidecarContext
+from tests.approach_map_fakes import EXPECTED, ITEM, LO
+from tests.desk_helpers import Batches, seed_reader_exchange, seed_reading
+from tests.hint_fakes import hint_vault
+from tests.workbench_help_fakes import call
+
+BOOK = "ext_book"
+VIDEO = "ext_video"
+PAD = "pad_veil"
+#: Planted in a passage of the LO's covered section, the commitment's anchored passage, an ordinary passage (shown),
+#: a video's covered caption, a pad's text block, a compare table's cell, a Reader exchange.
+COVERED, GIVE, PLAIN, CAPTION = "PLANTCOVERED", "PLANTGIVE", "PLANTPLAIN", "PLANTCAPTION"
+BLOCK, CELL, EXCHANGE = "PLANTBLOCK", "PLANTCELL", "PLANTEXCHANGE"
+#: Strings no reply may carry while the check is cold.
+HIDDEN = (COVERED, GIVE, CAPTION, BLOCK, CELL, EXCHANGE)
+#: A passage text sharing no word with the key (an opening of it costs nothing).
+UNRELATED = "Meanwhile weather stayed mild all week."
+_IDS = itertools.count(1)
+
+
+@dataclass
+class VeilVault:
+    paths: Any
+    ctx: SidecarContext
+    session: str
+    repository: Repository
+    commitment: str
+    pads: Batches
+
+    def call(self, method: str, params: dict[str, Any] | None = None) -> Any:
+        return call(self.ctx, method, params or {})
+
+    def begin(self) -> str:
+        from learnloop.db.stores import check_administrations as store
+        from learnloop.intent.inline_checks import handle_of
+
+        with self.repository.connection() as connection:
+            count = store.administration_counts(connection).get(self.commitment, 0)
+        card = self.call("check.begin_inline", {"requestId": f"req_{next(_IDS)}", "handle": handle_of(self.commitment, count),
+                                                "sessionId": self.session})
+        return card["administrationToken"]
+
+    def open_ref(self, token: str, ref: dict[str, Any]) -> dict[str, Any]:
+        return self.call("check.expose", {"administrationToken": token, "ref": ref, "kind": "opened_veil",
+                                          "exposureId": f"open_{next(_IDS)}"})["protectionStatus"]
+
+    def reveals(self) -> list[tuple]:
+        with closing(connect(self.paths.sqlite_path)) as connection:
+            return [tuple(row) for row in connection.execute(
+                "SELECT practice_item_id, learning_object_id, source_kind, amount, basis FROM reveal_events "
+                "ORDER BY id")]
+
+
+def covered_sections(_vault: Any, _repository: Any):
+    """The check's LO is judged treated by the book's first section only (``check_door.covered_for``'s shape)."""
+
+    return lambda learning_object_ids: {LO: {(BOOK, "u_cov"), (VIDEO, "v_cov")}}
+
+
+def veil_vault(tmp_path: Any, monkeypatch: Any, *, give_text: str | None = None) -> VeilVault:
+    from learnloop_sidecar import check_door
+
+    monkeypatch.setattr(check_door, "covered_for", covered_sections)
+    paths = hint_vault(tmp_path)
+    repository = Repository.attach(paths.sqlite_path)
+    seed_reading(repository, source_id="src_book", revision_id="rev_book", extraction_id=BOOK,
+                 spans=["s_cov", "s_plain", "s_give"],
+                 texts={"s_cov": f"{COVERED} the distribution function is defined here.",
+                        "s_plain": f"{PLAIN} {UNRELATED}",
+                        "s_give": give_text if give_text is not None else f"{GIVE} {EXPECTED}"},
+                 sections=[("u_cov", ["s_cov"]), ("u_plain", ["s_plain", "s_give"])])
+    seed_reading(repository, source_id="src_video", revision_id="rev_video", extraction_id=VIDEO,
+                 spans=["c_cov", "c_plain"], texts={"c_cov": f"{CAPTION} {EXPECTED}", "c_plain": f"{PLAIN} later on"},
+                 sections=[("v_cov", ["c_cov"]), ("v_plain", ["c_plain"])], timed=True)
+    with closing(connect(paths.sqlite_path)) as connection:
+        seed_reader_exchange(connection, question_event_id="qe_veil", extraction_id=BOOK, anchor="s_plain",
+                             question_md="Why?", answer_md=f"{EXCHANGE} {UNRELATED}")
+        connection.commit()
+    pads = Batches(repository)
+    pads.pad(PAD, {"op": "create_pad", "kind": "running", "title": "notes"})
+    pads.pad(PAD, {"op": "insert_block", "block_id": "b_text", "kind": "text", "provenance": "learner",
+                   "position_key": "a0", "body_md": f"{BLOCK} my words", "payload": {}, "version_id": "v_text"},
+             {"op": "insert_block", "block_id": "b_table", "kind": "compare_table", "provenance": "learner",
+              "position_key": "a1", "body_md": "", "version_id": "v_table",
+              "payload": {"rows": [{"cells": [{"text": f"{CELL} quoted", "extraction_id": BOOK, "span_id": "s_cov"}]}]}})
+    yesterday = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
+    commitment = C.create_commitment(
+        repository, action="test_me_later", intent_text="check the CDF later",
+        targets=[{"target_kind": "legacy_practice_item", "target_ref": ITEM, "role": "required"}],
+        depth_preset="keep_in_touch", client_idempotency_key="veil", due_hint=yesterday,
+        provenance={"extraction_id": BOOK, "anchor_span_ids": ["s_give"]},
+        # Made the day before it falls due, as a real check is: an opening during it is after its creation.
+        clock=FrozenClock(datetime.now(UTC) - timedelta(days=2))).id
+    ctx = SidecarContext()
+    ctx.load(paths.root)
+    ctx.post_attempt_worker.autostart = False
+    session = call(ctx, "start_session", {"energy": "medium"})["sessionId"]
+    return VeilVault(paths, ctx, session, repository, commitment, pads)
+
+
+def texts_of(reply: Any) -> str:
+    import json
+
+    return json.dumps(reply, default=str)
+
+
+__all__ = ["BLOCK", "BOOK", "CAPTION", "CELL", "COVERED", "EXCHANGE", "EXPECTED", "GIVE", "HIDDEN", "ITEM", "LO", "PAD",
+           "PLAIN", "UNRELATED", "VIDEO", "VeilVault", "covered_sections", "texts_of", "veil_vault"]

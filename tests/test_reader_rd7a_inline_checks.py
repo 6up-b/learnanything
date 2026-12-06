@@ -405,8 +405,14 @@ def test_an_answer_on_another_surface_while_the_reader_holds_the_check_answers_n
     paths, ctx, session, repository = _sidecar(tmp_path)
     commitment = _due_check(repository)
     token = _begin(ctx, session, commitment)["administrationToken"]
-    today = call(ctx, "submit_attempt", {"sessionId": session, "practiceItemId": ITEM, "answerMd": ANSWER,
-                                         "attemptType": "independent_attempt", "submissionId": "today_1"})
+    # While the answer can still be cold the sidecar's door refuses another surface's answer outright (nothing is
+    # recorded); the rule below it still holds for an answer that reaches the attempt service.
+    attempts = _rows(paths, "SELECT COUNT(*) FROM practice_attempts")
+    with pytest.raises(SidecarError) as refused:
+        _today_attempt(ctx, session, "today_0")
+    assert refused.value.code == "check_open"
+    assert _rows(paths, "SELECT COUNT(*) FROM practice_attempts") == attempts
+    today = _behind_the_door_attempt(ctx, session, "today_1")
     from learnloop.intent.checks import settle_answered_checks
     from learnloop.vault.loader import load_vault
 
@@ -585,6 +591,17 @@ NOTE_REF = {"group": "notes", "kind": "note", "window_id": "w_book", "note_id": 
 def _today_attempt(ctx, session, submission_id="today_x", item=ITEM):
     return call(ctx, "submit_attempt", {"sessionId": session, "practiceItemId": item, "answerMd": ANSWER,
                                         "attemptType": "independent_attempt", "submissionId": submission_id})
+
+
+def _behind_the_door_attempt(ctx, session, submission_id="today_x", item=ITEM):
+    """An answer on another surface that reaches the attempt service (the handler itself, not the sidecar's door,
+    which refuses it while the Reader's check can still be answered cold)."""
+
+    from learnloop_sidecar.handlers.practice import SubmitAttemptInput, submit_attempt
+
+    return submit_attempt(ctx, SubmitAttemptInput.model_validate(
+        {"sessionId": session, "practiceItemId": item, "answerMd": ANSWER, "attemptType": "independent_attempt",
+         "submissionId": submission_id}))
 
 
 def test_rd7_3_an_opened_note_outlives_not_now_the_next_attempt_anywhere_is_not_cold(tmp_path):
@@ -802,7 +819,7 @@ def test_rd7_14_today_claims_its_current_presentation_not_an_old_session_nobody_
 def test_rd7_15_a_card_moved_by_an_answer_elsewhere_is_superseded_on_recovery(tmp_path):
     paths, ctx, session, repository = _sidecar(tmp_path)
     token = _begin(ctx, session, _due_check(repository))["administrationToken"]
-    _today_attempt(ctx, session)
+    _behind_the_door_attempt(ctx, session)
     assert call(ctx, "check.open_inline", {})["administration"] is None
     assert IA.find(repository, token)["state"] == "superseded"
 

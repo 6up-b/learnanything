@@ -124,24 +124,11 @@ class SubmitInlineInput(TokenInput):
 
 
 def _covered(vault: Any, repository: Any) -> IA.Covered:
-    """The sections that treat the check's LOs (judged coverage about them, as the goal lens reads it), or None when
-    coverage cannot be read (every visible source passage is then veiled)."""
+    """The sections that treat the check's LOs, read as the sidecar's door reads them (one rule for both)."""
 
-    from learnloop.source_retrieval import section_coverage as SC
+    from learnloop_sidecar import check_door
 
-    def covered(learning_object_ids: Any) -> dict[str, set[tuple[str, str]]] | None:
-        try:
-            library = SC.Library(vault, repository)
-            out: dict[str, set[tuple[str, str]]] = {}
-            for lo_id, entries in SC.standing(vault, repository, library, list(learning_object_ids)).items():
-                for (extraction_id, section_id), entry in entries.items():
-                    if entry.treatment is None or entry.treatment in SC.ABOUT:
-                        out.setdefault(str(lo_id), set()).add((str(extraction_id), str(section_id)))
-            return out
-        except SC.CoverageError:
-            return None
-
-    return covered
+    return check_door.covered_for(vault, repository)
 
 
 def _error(exc: IA.InlineCheckError) -> SidecarError:

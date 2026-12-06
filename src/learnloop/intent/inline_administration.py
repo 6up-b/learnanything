@@ -138,31 +138,19 @@ def protection(vault: Any, repository: Any, opened: Opened, visible: Mapping[str
     the ids it shows), ``companion_open`` with ``companion_exchange_ids``, ``preview_window_ids`` and ``search_rows``.
     """
 
-    from learnloop.intent.inline_checks import _Sections
+    from learnloop.intent.check_view import GiveAway, book_solution_spans, item_source_spans
 
-    by_lo = covered(opened.learning_object_ids)
-    hosts, _host_readings = host_places(repository, opened.learning_object_ids)
-    # An LO with no current coverage judgment: the readings that host it are protected whole; with no host either, every
-    # source is (fail closed). Coverage unreadable: every source is.
-    uncovered = [lo for lo in opened.learning_object_ids if by_lo is not None and not by_lo.get(lo)]
-    uncovered_hosts = {lo: host_places(repository, [lo]) for lo in uncovered}
-    whole_everywhere = by_lo is None or any(not places for places, _readings in uncovered_hosts.values())
-    whole_readings = {reading for _places, readings in uncovered_hosts.values() for reading in readings}
-    sections_covered: set[tuple[str, str]] = set().union(*(by_lo or {}).values()) | hosts
-    method = METHOD_WHOLE_SOURCES if whole_everywhere or whole_readings else METHOD
     anchors = {(str(opened.provenance.get("extraction_id") or ""), str(span))
                for span in opened.provenance.get("anchor_span_ids") or ()}
-    sections = _Sections(repository)
+    # The same give-away set the sidecar's door applies to every read (``check_view``): the candidates' recorded
+    # provenance and book solutions, the anchors, the LO's covered and host sections, and any unplaced passage.
+    give_away = GiveAway(repository, learning_object_ids=opened.learning_object_ids,
+                         exact=anchors | item_source_spans(vault, opened.candidates)
+                         | book_solution_spans(repository, list(opened.candidates)), covered=covered)
+    method = METHOD_WHOLE_SOURCES if give_away.fell_back else METHOD
+    protected_span = give_away.veiled
     veiled: list[dict[str, Any]] = []
     held_windows: set[str] = set()
-
-    def protected_span(extraction_id: str, span_id: str) -> bool:
-        if whole_everywhere or extraction_id in whole_readings or (extraction_id, span_id) in anchors:
-            return True
-        section_id = sections.section_of(extraction_id, span_id)
-        # A passage the section map does not place (a span it lacks, or a reading whose structure cannot be loaded)
-        # cannot be judged: held (the client reads every listed passage the reply does not veil as judged).
-        return section_id is None or (extraction_id, section_id) in sections_covered
 
     for window in visible.get("windows") or ():
         window_id = str(window.get("window_id") or "")
@@ -552,18 +540,24 @@ def with_measured(repository: Any, refs: Iterable[Mapping[str, Any]]) -> list[di
     return [{**dict(ref), "measured": measured(repository, ref)} for ref in refs]
 
 
-def _text_of(repository: Any, ref: Mapping[str, Any]) -> list[str]:
-    """What an opened (measured) veil shows, as the texts measured against the answer keys. A note's words are never
-    read here: a note is never evidence (curriculum C2), so an opened note is unmeasured."""
+def _text_of(repository: Any, ref: Mapping[str, Any]) -> list[tuple[str, str, str]]:
+    """What an opened (measured) veil shows, as the server stores and sends it: ``(kind, id, text)`` per passage
+    (``span``, id ``extraction_id|span_id``), pad block (``block``) or exchange (``exchange``). The texts are measured
+    against the answer keys, and what was measured is granted (``check_view``): the reads send exactly those words,
+    and nothing that changed since. A note's words are never read here: a note is never evidence (curriculum C2), so
+    an opened note is unmeasured."""
 
     from learnloop.db.stores import pad_reads
+    from learnloop.intent.check_view import exchange_text
 
     kind = ref.get("kind")
-    texts: list[str] = []
+    texts: list[tuple[str, str, str]] = []
     span = ref.get("span_id")
     if kind == "span" or (kind == "search_row" and ref.get("row_kind") == "span" and span):
-        blocks = repository.document_blocks(str(ref.get("extraction_id") or ""), [str(span or "")])
-        texts.extend(str(getattr(block, "text", "") or getattr(block, "markdown", "") or "") for block in blocks)
+        extraction_id = str(ref.get("extraction_id") or "")
+        blocks = repository.document_blocks(extraction_id, [str(span or "")])
+        texts.extend(("span", f"{extraction_id}|{span}", str(getattr(block, "text", "") or getattr(block, "markdown", "")
+                                                                 or "")) for block in blocks)
         return texts
     block_ids = [str(value) for value in ref.get("pad_block_ids") or ()]
     exchange_ids = [str(value) for value in ref.get("exchange_ids") or ()]
@@ -576,13 +570,28 @@ def _text_of(repository: Any, ref: Mapping[str, Any]) -> list[str]:
         for block_id in block_ids:
             head = pad_reads.head(connection, block_id)
             if head and not head.get("tombstone"):
-                texts.append(str(head.get("body_md") or ""))
+                texts.append(("block", block_id, str(head.get("body_md") or "")))
         for event_id in exchange_ids:
             row = connection.execute("SELECT question_md, answer_md FROM question_events WHERE id = ?",
                                      (event_id,)).fetchone()
             if row:
-                texts.append(f"{row[0] or ''}\n{row[1] or ''}")
+                texts.append(("exchange", event_id, exchange_text(row[0], row[1])))
     return texts
+
+
+def _granted(texts: Sequence[tuple[str, str, str]]) -> dict[str, list[list[str]]]:
+    """What a measured opening lets the reads send while the check is cold: each passage, and each block and exchange
+    with the digest of the words measured."""
+
+    from learnloop.intent.check_view import digest
+
+    granted: dict[str, list[list[str]]] = {"spans": [], "blocks": [], "exchanges": []}
+    for kind, key, text in texts:
+        if kind == "span":
+            granted["spans"].append(key.split("|", 1))
+        else:
+            granted[f"{kind}s"].append([key, digest(text)])
+    return granted
 
 
 def _unmeasured(ref: Mapping[str, Any]) -> list[str]:
@@ -634,13 +643,15 @@ def expose(vault: Any, repository: Any, *, token: str, ref: Mapping[str, Any], k
     charging = kind in ("opened_veil", "left")
     is_measured = kind == "opened_veil" and measured(repository, ref)
     amounts: dict[str, float] = {}
+    texts = _text_of(repository, ref) if charging and is_measured else []
     if charging:
-        texts = _text_of(repository, ref) if is_measured else []
         for item_id, key in _charged_keys(vault, repository, admin, clock=clock).items():
-            amounts[item_id] = (max((revealed(text, key) for text in texts if text), default=0.0)
+            amounts[item_id] = (max((revealed(text, key) for _kind, _id, text in texts if text), default=0.0)
                                 if is_measured else float(AUTO_PRIME_REVEAL_THRESHOLD))
     now = _now(clock)
     event: dict[str, Any] = {"kind": kind, "ref": dict(ref), "at": now, "amounts": amounts, "measured": is_measured}
+    if texts:
+        event["granted"] = _granted(texts)
     if exposure_id is not None:
         event["exposure_id"] = exposure_id
     notes = _unmeasured(ref) if kind == "opened_veil" else []

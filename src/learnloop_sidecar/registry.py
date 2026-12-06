@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from learnloop_sidecar.assessment_doors import ATTEMPT_ID_FIELDS, ITEM_ID_FIELDS, refuse_held_attempt, refuse_held_item
+from learnloop_sidecar.check_door import door as check_door
 from learnloop_sidecar.dto import EmptyParams, ParamsModel
 
 
@@ -55,8 +56,10 @@ def method(name: str, params_model: type[ParamsModel] = EmptyParams) -> Callable
         fields = getattr(params_model, "model_fields", {})
         takes_item = any(field in fields for field in ITEM_ID_FIELDS)
         takes_attempt = any(field in fields for field in ATTEMPT_ID_FIELDS)
-        guarded = (_held_door(name, handler, items=takes_item, attempts=takes_attempt)
-                   if takes_item or takes_attempt else handler)
+        # The check's door runs inside the held-item door: a held item is refused in its own words first.
+        checked = check_door(name, handler)
+        guarded = (_held_door(name, checked, items=takes_item, attempts=takes_attempt)
+                   if takes_item or takes_attempt else checked)
         METHOD_REGISTRY[name] = MethodSpec(name=name, params_model=params_model, handler=guarded)
         return handler
 
