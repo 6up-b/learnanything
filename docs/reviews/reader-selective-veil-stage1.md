@@ -130,6 +130,8 @@ unchanged and passing. The door refuses or substitutes replies; it writes nothin
   submits that answer through the attempt service's handler directly (behind the door) and keeps every assertion.
 - `test_reader_rd7a_inline_checks.py::test_rd7_15_a_card_moved_by_an_answer_elsewhere_is_superseded_on_recovery`:
   the answer elsewhere is submitted behind the door (same reason); assertions unchanged.
+- `test_sidecar_transport.py::test_duplicate_method_registration_fails_loudly`: the registry now wraps every handler
+  in its doors, so the kept handler is compared through `inspect.unwrap` (still the first, never the replacement).
 - `checks.test.tsx` "says before it opens that a note always makes the answer practice": the note's pill now reads the
   closed words, so it is found by its ref; the cost assertions are unchanged.
 
@@ -140,3 +142,18 @@ unchanged and passing. The door refuses or substitutes replies; it writes nothin
 - No owner copy was opened: whether a real vault's coverage makes the veil as selective as the fixture's.
 - The door's cost per read while a check is open (it builds the serving view and the give-away set on every non-open
   call) was not measured on a large vault.
+
+## Gate
+
+- Affected tests (`scripts/affected_tests.py --base c3ad65eb33`, 705 files, plus the named gate files, 712 in eight
+  chunks at `-n 4`, memory-capped, behind the suite lock, `-m "not arc_close"`): 13,471 passed, 42 skipped, 3 xfailed,
+  2 failed. The two failures were fixed in `77ac16dc9e`: the duplicate-registration test (above), and the structure
+  ratchet (the import-cycle count had risen by 4, `check_view` and `inline_administration`, `check_door` and the
+  registry; both cycles cut; and one `inspect.getsource` assertion, replaced by a syntax-tree read). After the fix:
+  the inline-check, identity and census files again, 1,276 passed; the ratchet, architecture and transport files,
+  103 passed.
+- Identity pins, `test_reveal_read_identity.py`, the protection surface matrix (unmoved: the door adds a refusal layer
+  and no surface row changed), the retired-config, layout, defaults-golden and CLI-help tests: pass.
+- `ruff check`, `lint-imports` (56 kept), the gate partition, the four vault validators: pass. References regenerated
+  and committed; a second run changes nothing.
+- Client: `npm run typecheck` clean; vitest 171 passed in the ten check, store, shell, gate and source-window files.

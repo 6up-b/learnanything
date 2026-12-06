@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py) |
-| Source lines | 256 |
+| Source lines | 249 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -59,12 +59,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `covered_for(vault: Any, repository: Any) -> Callable[[Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 96) — The sections that treat the check's LOs (judged coverage, as the goal lens reads it), or None when coverage cannot be read (every reading is then held whole).
 - `current_view(ctx: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 117) — The check's view for this request (``check_view.NO_CHECK`` with no vault, no table or no open check).
-- `closed(view: Any) -> SidecarError` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 131)
-- `door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 136) — ``handler`` behind the check's door (module docstring).
-- `veil_passages(view: Any, reply: Any, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 172) — ``reply`` with every passage the check's view hides replaced by its placeholder: a mapping naming a ``spanId`` and carrying words keeps its place and its ids, and sends no words, math or media.
-- `veil_search(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 189) — A search reply while the check is cold: in every group's ``rows``, a passage row as :func:`veil_passages` decides it, every other row (anything that is not a book's own passage) reduced to where it opens.
-- `veil_granted(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 211) — ``reply`` with every pad block the check's view does not show reduced to its place: it keeps its id, kind and position (no words, payload or provenance; an anchor drawn on it loses its stored JSON, which may quote what it was drawn on).
-- `classes() -> dict[str, str]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 246) — Every registered method's class while a check is cold: ``open``, ``book``, ``granted`` or ``closed``.
+- `closed(view: Any) -> SidecarError` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 133)
+- `door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 138) — ``handler`` behind the check's door (module docstring).
+- `veil_passages(view: Any, reply: Any, extraction_id: str | None=None) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 174) — ``reply`` with every passage the check's view hides replaced by its placeholder: a mapping naming a ``spanId`` and carrying words keeps its place and its ids, and sends no words, math or media.
+- `veil_search(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 191) — A search reply while the check is cold: in every group's ``rows``, a passage row as :func:`veil_passages` decides it, every other row (anything that is not a book's own passage) reduced to where it opens.
+- `veil_granted(view: Any, reply: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 213) — ``reply`` with every pad block the check's view does not show reduced to its place: it keeps its id, kind and position (no words, payload or provenance; an anchor drawn on it loses its stored JSON, which may quote what it was drawn on).
 
 ### Module constants
 
@@ -85,7 +84,6 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `CHECK_OPEN`
 - `GRANTED`
 - `OPEN`
-- `classes`
 - `closed`
 - `covered_for`
 - `current_view`
@@ -95,10 +93,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_blank_passage(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 160)
-- `_search_row(view: Any, row: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 201)
-- `_veil_granted(view: Any, reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 221)
-- `_anchors_of(reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 236)
+- `_blank_passage(node: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 162)
+- `_search_row(view: Any, row: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 203)
+- `_veil_granted(view: Any, reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 223)
+- `_anchors_of(reply: Any, hidden: set[str]) -> Any` ([source](../../../../../src/learnloop_sidecar/check_door.py), line 238)
 
 ## Who imports or calls it
 
@@ -113,9 +111,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/intent/check_view|learnloop.intent.check_view]] — imports `module`; calls `open_administration`, `view`
+- [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] — imports `host_places`
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `module`; calls `Library`, `standing`
 - [[Reference/Modules/learnloop_sidecar/errors|learnloop_sidecar.errors]] — imports `SidecarError`; calls `SidecarError`
-- [[Reference/Modules/learnloop_sidecar/registry|learnloop_sidecar.registry]] — imports `METHOD_REGISTRY`
 
 ### Platform and third-party dependencies
 

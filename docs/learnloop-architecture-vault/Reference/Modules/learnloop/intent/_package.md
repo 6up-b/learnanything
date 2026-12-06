@@ -76,7 +76,7 @@ For system intent, use [[Architecture Overview]].
 ### Packages that import this package
 
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 11 static module edges
-- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 2 static module edges
+- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 3 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 1 static module edge
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 1 static module edge
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 1 static module edge
@@ -104,7 +104,7 @@ flowchart LR
     center -->|4| n_learnloop_curriculum
     center -->|4| n_learnloop_db_stores
     center -->|3| n_learnloop_vault
-    n_learnloop_sidecar -->|2| center
+    n_learnloop_sidecar -->|3| center
     center -->|1| n_learnloop_attempts
     n_learnloop_cli -->|1| center
     n_learnloop_daily_plan -->|1| center
