@@ -1985,10 +1985,14 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
     # The passage above the host, relative to the book's first passage (the begun card is scrolled into view).
     head_before = await page.evaluate(f"""() => {{ const a = document.querySelector("{BOOK} [data-span-id='fx_ext_softmax_s4_1']").getBoundingClientRect();
       const b = document.querySelector("{BOOK} [data-span-id='fx_ext_softmax_s1_1']").getBoundingClientRect(); return [a.x - b.x, a.y - b.y, a.width, a.height]; }}""")
+    read_before = [len(await calls(page, command)) for command in ("reader_render_view", "pad_get")]
     await page.click("[data-check-marker] >> text=check now")
     await page.wait_for_selector(f"{BOOK} [data-check-card='inline']", timeout=8000)
     await settle(page, 900)
     await shot(page, shots, "checks-open")
+    read_after = [len(await calls(page, command)) for command in ("reader_render_view", "pad_get")]
+    results.check("at the begin the desks read their windows again (the book's view, every pad): nothing read before stays",
+                  read_after[0] > read_before[0] and read_after[1] > read_before[1], [read_before, read_after])
     [begun] = [call["input"] for call in await calls(page, "check_begin_inline")]
     windows = {w["windowId"]: w for w in begun["visible"]["windows"]}
     results.check("check now calls check.begin_inline with the handle and what is visible (every window; a book's passages; no session named when the app has none)",
@@ -1997,7 +2001,7 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
     pad = await page.evaluate(VEILED_STYLE_JS, f"{PADS} [data-desk-pane-body]")
     results.check("the pad stack's body is veiled whole: transparent text behind an 11 px blur, no input, the pill's words",
                   bool(pad) and pad["veiled"] and pad["color"] == "rgba(0, 0, 0, 0)" and "11px" in pad["shadow"] and pad["events"] == "none"
-                  and pad["label"] == "hidden during this check · back when you answer", pad)
+                  and pad["label"] == "hidden while you answer · show it", pad)
     head = await page.evaluate(VEILED_STYLE_JS, f"{PADS} .desk-pane-head")
     results.check("the window's head still says what it is", bool(head) and not head["veiled"], head)
     spans = await page.evaluate(f"() => [...document.querySelectorAll(\"{BOOK} [data-span-id]\")].filter((p) => p.classList.contains('veiled')).map((p) => p.dataset.spanId)")
@@ -2009,8 +2013,9 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
       const b = document.querySelector("{BOOK} [data-span-id='fx_ext_softmax_s1_1']").getBoundingClientRect(); return [a.x - b.x, a.y - b.y, a.width, a.height]; }}""")
     results.check("nothing above the card moves in the book", head_before == head_after, [head_before, head_after])
     pills = await page.evaluate("() => [...document.querySelectorAll('[data-check-veils] .ck-pill')].map((p) => { const s = getComputedStyle(p); return [p.textContent, s.fontSize, s.backgroundColor, s.borderTopColor, s.borderTopLeftRadius]; })")
+    # A book's passage is hidden; anything else is closed (the pill's words since the selective veil).
     results.check("each veil has its pill (10.5 px, the reference's paper and border, 10 px radius)",
-                  len(pills) >= 2 and all(p[0] == "hidden during this check · back when you answer" and p[1:] == ["10.5px", "rgba(247, 245, 240, 0.92)", "rgb(216, 210, 196)", "10px"] for p in pills), pills)
+                  len(pills) >= 2 and all(p[0] in ("hidden while you answer · show it", "closed while you answer · open it") and p[1:] == ["10.5px", "rgba(247, 245, 240, 0.92)", "rgb(216, 210, 196)", "10px"] for p in pills), pills)
     card = await page.evaluate(f"() => {{ const c = document.querySelector(\"{BOOK} [data-check-card='inline']\"); return {{ text: c.textContent, focus: document.activeElement?.className ?? '' }}; }}")
     results.check("the card shows the question, the veiled groups and the rule, with the answer box focused",
                   "true class" in card["text"] and "veiled while you answer · " in card["text"]
@@ -2101,6 +2106,37 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
     closed = await calls(page, "check_abandon_inline")
     left = await page.evaluate("() => [document.querySelectorAll('[data-check-card]').length, document.querySelectorAll('.veiled').length]")
     results.check("not now closes the administration with no answer, and lifts the veils", len(closed) == 1 and left == [0, 0], [len(closed), left])
+
+    # A measured opening of a covered passage (the fixture's covered passages state the answer: practice), on a fresh
+    # page: the cost said first, the exposure recorded with the passage's ref, the book read again on the read epoch.
+    await page.goto(f"{base}/desk-harness.html?checks=1")
+    await page.wait_for_selector("[data-check-marker]", timeout=8000)
+    await page.evaluate(f"() => document.querySelector(\"{BOOK} [data-span-id='fx_ext_softmax_s5_1']\").scrollIntoView({{ block: 'center' }})")
+    await settle(page, 600)
+    await page.click("[data-check-marker] >> text=check now")
+    await page.wait_for_selector(f"{BOOK} [data-check-card='inline']", timeout=8000)
+    await settle(page, 900)
+    span_pill = await page.evaluate("() => [...document.querySelectorAll('[data-check-veils] .ck-pill:not([disabled])')].map((p) => p.dataset.veilRef).find((ref) => ref.includes('span_id')) ?? null")
+    renders = len(await calls(page, "reader_render_view"))
+    if span_pill:
+        await page.evaluate("(ref) => [...document.querySelectorAll('[data-check-veils] .ck-pill')].find((p) => p.dataset.veilRef === ref)?.click()", span_pill)
+        await settle(page, 300)
+    ask = await page.evaluate("() => document.querySelector('.ck-ask')?.textContent ?? null")
+    results.check("a covered passage's pill says first that opening it may make the answer practice (a measured opening)",
+                  bool(span_pill) and bool(ask) and "If it shows what the answer says" in ask, [span_pill, ask])
+    if await page.locator(".ck-ask").count():
+        await page.click(".ck-ask button.pri")
+    await settle(page, 1200)
+    await shot(page, shots, "checks-measured-practice")
+    exposed = [call["input"] for call in await calls(page, "check_expose")]
+    looked = await page.evaluate(f"() => document.querySelector(\"{BOOK} [data-check-card='inline']\")?.textContent ?? ''")
+    results.check("the passage's opening is recorded with its ref, the card says it counts as practice, and the book reads its view again",
+                  len(exposed) == 1 and exposed[0]["ref"].get("kind") == "span" and "this answer counts as practice" in looked
+                  and len(await calls(page, "reader_render_view")) > renders, [exposed, looked[:200]])
+    await page.click(f"{BOOK} [data-check-card='inline'] >> text=not now")
+    await settle(page, 700)
+    results.check("not now after a practice opening closes the check", len(await calls(page, "check_abandon_inline")) == 1,
+                  len(await calls(page, "check_abandon_inline")))
 
 
 # What a reader or a screen reader could find on the page outside what an open check holds: the visible text (text
@@ -2366,6 +2402,10 @@ async def run_veilsweep(page: Page, base: str, results: Results, shots: Path | N
     await page.press(f"{BOOK} [data-check-card='inline'] textarea", "Enter")
     await page.wait_for_selector(f"{BOOK} [data-check-phase='answered']", timeout=8000)
     await settle(page, 900)
+    # The answer moves the read epoch: the book's window reads its view again (a remount), so what was planted in it
+    # went with the old one. Planted again, the same.
+    await page.evaluate(PLANT_JS, ANSWER_KEY)
+    await settle(page, 300)
     await canvas.scroll_into_view_if_needed()
     await settle(page, 300)
     box = await canvas.bounding_box()
