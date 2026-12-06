@@ -2548,7 +2548,7 @@ def auto_primed_draft(
         return draft, 0.0
     if exposure.verdict_ids:
         draft = replace(draft, reveal_verdict_ids=exposure.verdict_ids, reveal_given=exposure.given)
-    if not exposure.primed_by_ledger:
+    if not exposure.given and total < AUTO_PRIME_REVEAL_THRESHOLD:
         return draft, total
     return replace(draft, primed=True, auto_primed_reveal_total=total), total
 
