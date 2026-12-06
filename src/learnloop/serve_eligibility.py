@@ -401,13 +401,15 @@ def verdict_from_stored(row: Mapping[str, Any]) -> RevealVerdict:
         id=str(row["id"]), display_id=str(row["display_id"]), practice_item_id=str(row["practice_item_id"]),
         known_at=str(row["known_at"]), gave_away=bool(row.get("gave_away_answer")),
         criteria=tuple(str(entry.get("criterion_id")) for entry in criteria),
-        revealed=tuple(str(entry.get("criterion_id")) for entry in criteria if entry.get("revealed") == CRITERION_REVEALED),
+        revealed=tuple(str(entry.get("criterion_id")) for entry in criteria
+                       if entry.get("revealed") == CRITERION_REVEALED),
     )
 
 
 def verdict_stream_row(row: Mapping[str, Any]) -> dict[str, Any]:
     """A stored ``ok`` verdict as a row of the ledger's stream: the ledger's columns at the display's instant, amount
-    0.0, carrying the verdict (:data:`REVEAL_VERDICT_KEY`). :func:`resolve_verdicts` decides whether it stands in for its display."""
+    0.0, carrying the verdict (:data:`REVEAL_VERDICT_KEY`). :func:`resolve_verdicts` decides whether it stands in for
+    its display."""
 
     return {
         "id": str(row["id"]), "practice_item_id": str(row["practice_item_id"]),
@@ -433,7 +435,8 @@ def resolve_verdicts(rows: Iterable[Any], *, known_by: str | None) -> tuple[list
     applied = [(row, verdict) for row, verdict in marked if known_by is None or verdict.known_at <= known_by]
     judged = {(verdict.display_id, verdict.practice_item_id) for _row, verdict in applied}
     kept = [row for row in rows if verdict_of(row) is None and (
-        str(_column_or_none(row, "question_event_id") or ""), str(_column_or_none(row, "practice_item_id") or "")) not in judged]
+        str(_column_or_none(row, "question_event_id") or ""),
+        str(_column_or_none(row, "practice_item_id") or "")) not in judged]
     kept.extend(row for row, verdict in applied if verdict.shows)
     kept.sort(key=lambda row: str(_column_or_none(row, "created_at") or ""))
     return kept, tuple(row for row, _verdict in applied)
@@ -491,18 +494,19 @@ def verdict_ledger_source(known_by: str | None) -> tuple[str, list[Any]]:
 
 
 def verdict_given_items(connection: Any, source: str, source_parameters: list[Any], where: str,
-                parameters: list[Any]) -> set[str]:
-    """The items whose answer the verdicts in the window gave (:func:`verdicts_given`, per item), ``where`` being the reader's
-    window over ``source`` (:func:`verdict_ledger_source`)."""
+                        parameters: list[Any]) -> set[str]:
+    """The items whose answer the verdicts in the window gave (:func:`verdicts_given`, per item), ``where`` being the
+    reader's window over ``source`` (:func:`verdict_ledger_source`)."""
 
     rows = connection.execute(
         "SELECT id, display_id, practice_item_id, known_at, gave_away_answer, criteria_json FROM reveal_verdicts "
         f"WHERE status = 'ok' AND id IN (SELECT id FROM {source}{where})", [*source_parameters, *parameters],
     ).fetchall()
-    verdicts = [verdict_from_stored(dict(zip(("id", "display_id", "practice_item_id", "known_at", "gave_away_answer",
-                                      "criteria_json"), row, strict=True))) for row in rows]
+    names = ("id", "display_id", "practice_item_id", "known_at", "gave_away_answer", "criteria_json")
+    verdicts = [verdict_from_stored(dict(zip(names, row, strict=True))) for row in rows]
     return {verdict.practice_item_id for verdict in verdicts
-            if verdicts_given({REVEAL_VERDICT_KEY: other} for other in verdicts if other.practice_item_id == verdict.practice_item_id)}
+            if verdicts_given({REVEAL_VERDICT_KEY: other} for other in verdicts
+                              if other.practice_item_id == verdict.practice_item_id)}
 
 
 # -- inputs -------------------------------------------------------------------------------------
