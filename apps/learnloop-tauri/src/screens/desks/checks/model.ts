@@ -79,38 +79,59 @@ export function refKey(ref: Record<string, unknown>): string {
   return JSON.stringify(keys.map((key) => [key, ref[key]]));
 }
 
-function quoted(value: string): string {
-  return value.replace(/["\\]/g, "\\$&");
+/** The elements carrying attribute `name` with exactly `value`, in `scope`. Matched in code, never through a selector
+ *  built from the value: an id from anywhere (a learner's included) cannot change what a selector means or make it
+ *  throw. */
+export function byAttr(scope: ParentNode, name: string, value: string): Element[] {
+  return [...scope.querySelectorAll(`[${name}]`)].filter((element) => element.getAttribute(name) === value);
 }
 
-/** Where a veil lands: a CSS selector for the elements it covers, in the stage. Null for refs with nothing on screen
+/** The first element carrying attribute `name` with exactly `value` (``byAttr``), or null. */
+export function firstByAttr(scope: ParentNode, name: string, value: string): Element | null {
+  for (const element of scope.querySelectorAll(`[${name}]`)) if (element.getAttribute(name) === value) return element;
+  return null;
+}
+
+function inOrder(elements: Iterable<Element>): Element[] {
+  return [...new Set(elements)].sort((a, b) => (a === b ? 0 : a.compareDocumentPosition(b) & 4 ? -1 : 1));
+}
+
+/** Where a veil lands: the elements it covers in the stage, in document order. None for refs with nothing on screen
  *  (a preview while the overview is closed, a search row while no search is open). */
-export function veilSelector(ref: CheckVeilRefDto): string | null {
-  const window = typeof ref.window_id === "string" ? `[data-desk-window="${quoted(ref.window_id)}"]` : "";
+export function veilTargets(root: ParentNode, ref: CheckVeilRefDto): Element[] {
+  const windows: ParentNode[] = typeof ref.window_id === "string" ? byAttr(root, "data-desk-window", ref.window_id) : [root];
+  const within = (pick: (scope: ParentNode) => Element[]) => inOrder(windows.flatMap(pick));
   switch (ref.kind) {
     case "window":
       // The body, not the head: the window still says what it is.
-      return window ? `${window} [data-desk-pane-body]` : null;
-    case "span":
-      return typeof ref.span_id === "string"
-        ? `${window} [data-span-id="${quoted(ref.span_id)}"], ${window} [data-transcript-span="${quoted(ref.span_id)}"]`
-        : null;
-    case "figure":
-      return typeof ref.figure_id === "string" ? `${window} [data-figure="${quoted(ref.figure_id)}"]` : null;
-    case "note":
+      return typeof ref.window_id === "string" ? within((scope) => [...scope.querySelectorAll("[data-desk-pane-body]")]) : [];
+    case "span": {
+      const spanId = ref.span_id;
+      return typeof spanId === "string"
+        ? within((scope) => [...byAttr(scope, "data-span-id", spanId), ...byAttr(scope, "data-transcript-span", spanId)]) : [];
+    }
+    case "figure": {
+      const figureId = ref.figure_id;
+      return typeof figureId === "string" ? within((scope) => byAttr(scope, "data-figure", figureId)) : [];
+    }
+    case "note": {
       // The surface that shows the note's words, never the passage it is anchored to: a paragraph carries its
       // first annotation's id as an anchor, and veiling it as a note would make reading the book cost practice.
-      return typeof ref.note_id === "string" ? `${window} [data-annotation-id="${quoted(ref.note_id)}"]:not([data-span-id]):not([data-transcript-span])` : null;
+      const noteId = ref.note_id;
+      return typeof noteId === "string"
+        ? within((scope) => byAttr(scope, "data-annotation-id", noteId).filter((element) => !element.hasAttribute("data-span-id") && !element.hasAttribute("data-transcript-span")))
+        : [];
+    }
     case "companion":
-      return "[data-companion-dock] [data-companion-body]";
+      return [...root.querySelectorAll("[data-companion-dock] [data-companion-body]")];
     case "preview":
-      return typeof ref.window_id === "string" ? `[data-desk-card="${quoted(ref.window_id)}"]` : null;
+      return typeof ref.window_id === "string" ? byAttr(root, "data-desk-card", ref.window_id) : [];
     case "search_row":
       // The desks close search before a check opens and keep it closed until the answer, so a row is never on screen
-      // with a check open; the selector still covers every row if one ever is.
-      return "[data-search-row]";
+      // with a check open; this still covers every row if one ever is.
+      return [...root.querySelectorAll("[data-search-row]")];
     default:
-      return null;
+      return [];
   }
 }
 
@@ -179,7 +200,7 @@ export function visibleNow(stage: ParentNode | null, windows: ReadonlyArray<{ wi
   const out: CheckVisibleDto["windows"] = [];
   for (const window of windows) {
     const kind = windowKind(window);
-    const host = stage?.querySelector(`[data-desk-window="${quoted(window.windowId)}"]`) ?? null;
+    const host = stage ? firstByAttr(stage, "data-desk-window", window.windowId) : null;
     const entry: CheckVisibleDto["windows"][number] = { windowId: window.windowId, kind };
     if (kind === "source" || kind === "video") {
       const extractionId = window.content?.extractionId;

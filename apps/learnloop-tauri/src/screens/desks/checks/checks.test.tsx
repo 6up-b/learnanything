@@ -9,7 +9,7 @@ import { useState } from "react";
 import type { CheckCardDto, CheckVeilRefDto } from "../../../api/dto";
 import { CheckDesk, type CheckTransport } from "./controller";
 import { CheckCardInline, CheckCardOverlay, DeskCheckMarker, markerWords } from "./CheckCard";
-import { CLOSED_LABEL, PRIMED_BY_NOTE_WORDS, REASON_WORDS, SHOW_ANYWAY_COST, SHOW_NOTE_COST, VEIL_LABEL, labelOf, answeredHead, groupsLine, lookedLine, refKey, veilIsNote, veilSelector, visibleNow } from "./model";
+import { CLOSED_LABEL, PRIMED_BY_NOTE_WORDS, REASON_WORDS, SHOW_ANYWAY_COST, SHOW_NOTE_COST, VEIL_LABEL, labelOf, answeredHead, groupsLine, lookedLine, refKey, veilIsNote, veilTargets, visibleNow } from "./model";
 import { VeilLayer, dialogPlace } from "./VeilLayer";
 import { Holder, type HoldInput } from "./hold";
 
@@ -51,12 +51,19 @@ function fake(over: Partial<CheckTransport> = {}) {
 
 describe("the pure rules", () => {
   it("land each veil where the server named it, keep the window's head, and say the groups once", () => {
-    expect(veilSelector(PAD)).toBe('[data-desk-window="w_pad"] [data-desk-pane-body]');
-    expect(veilSelector(SPAN)).toContain('[data-desk-window="w_book"] [data-span-id="s2"]');
-    expect(veilSelector({ group: "notes", kind: "note", window_id: "w_book", note_id: "ann_1" })).toBe('[data-desk-window="w_book"] [data-annotation-id="ann_1"]:not([data-span-id]):not([data-transcript-span])');
-    expect(veilSelector({ group: "figures", kind: "figure", window_id: "w_book", figure_id: "f1" })).toBe('[data-desk-window="w_book"] [data-figure="f1"]');
-    expect(veilSelector(COMPANION)).toBe("[data-companion-dock] [data-companion-body]");
-    expect(veilSelector({ group: "previews", kind: "preview", window_id: "w_pad" })).toBe('[data-desk-card="w_pad"]');
+    const stage = document.createElement("div");
+    stage.innerHTML = `<div data-desk-window="w_pad"><div class="head">pads</div><div data-desk-pane-body="" id="pad_body"></div></div>
+      <div data-desk-window="w_book"><p data-span-id="s1" id="s1"></p><p data-span-id="s2" id="s2"></p><div data-figure="f1" id="f1"></div>
+        <div data-annotation-id="ann_1" id="note"></div></div>
+      <div data-span-id="s2" id="elsewhere"></div><div data-desk-card="w_pad" id="card"></div>
+      <div data-companion-dock=""><div data-companion-body="" id="companion"></div></div>`;
+    const ids = (ref: CheckVeilRefDto) => veilTargets(stage, ref).map((element) => element.id);
+    expect(ids(PAD)).toEqual(["pad_body"]);
+    expect(ids(SPAN)).toEqual(["s2"]);
+    expect(ids({ group: "notes", kind: "note", window_id: "w_book", note_id: "ann_1" })).toEqual(["note"]);
+    expect(ids({ group: "figures", kind: "figure", window_id: "w_book", figure_id: "f1" })).toEqual(["f1"]);
+    expect(ids(COMPANION)).toEqual(["companion"]);
+    expect(ids({ group: "previews", kind: "preview", window_id: "w_pad" })).toEqual(["card"]);
     expect(groupsLine([PAD, SPAN, { ...SPAN, span_id: "s3" }])).toBe("pads · source passages (2)");
     expect(refKey({ ...SPAN, group: "other" })).toBe(refKey(SPAN));
   });
@@ -99,7 +106,31 @@ describe("the pure rules", () => {
     const visible = visibleNow(root, [{ windowId: "w_book", kind: "source", content: { kind: "source", extractionId: "ext_book" } }],
       { companionOpen: false, companionExchangeIds: [], previewWindowIds: [] });
     expect(visible.windows[0].noteIds).toEqual([]);
-    expect(root.querySelector(veilSelector({ group: "notes", kind: "note", window_id: "w_book", note_id: "ann_1" })!)).toBeNull();
+    expect(veilTargets(root, { group: "notes", kind: "note", window_id: "w_book", note_id: "ann_1" })).toEqual([]);
+  });
+});
+
+describe("where a veil lands", () => {
+  it("is matched by the id's value in code: an id holding quotes, brackets, backslashes or newlines names exactly its own element", () => {
+    const odd = ['n"] , [data-desk-window', "n\\x", "line\nbreak", "tab\there", "nul\u0000"];
+    const stage = document.createElement("div");
+    for (const windowId of ["w", 'w"]']) {
+      const host = document.createElement("div");
+      host.setAttribute("data-desk-window", windowId);
+      host.innerHTML = '<div data-annotation-id="other">x</div>';
+      for (const id of odd) {
+        const note = document.createElement("div");
+        note.setAttribute("data-annotation-id", id);
+        host.appendChild(note);
+      }
+      stage.appendChild(host);
+    }
+    for (const windowId of ["w", 'w"]']) {
+      for (const id of odd) {
+        const found = veilTargets(stage, { group: "notes", kind: "note", window_id: windowId, note_id: id });
+        expect(found.map((element) => [element.parentElement?.getAttribute("data-desk-window"), element.getAttribute("data-annotation-id")])).toEqual([[windowId, id]]);
+      }
+    }
   });
 });
 

@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import type { CheckVeilRefDto } from "../../../api/dto";
 import type { CheckDesk } from "./controller";
 import { Holder, SAFE_ATTR, printOf, type HeldRegion, type HoldResult, type HoldWindow } from "./hold";
-import { costOf, labelOf, refKey, veilSelector } from "./model";
+import { costOf, labelOf, refKey, veilTargets } from "./model";
 
 interface Pill {
   key: string;
@@ -107,8 +107,7 @@ function samePills(a: readonly Pill[], b: readonly Pill[]): boolean {
 
 /** What a named veil's elements show now (the print an opening is kept against). */
 function printsOf(root: Element | null, ref: CheckVeilRefDto): string {
-  const selector = veilSelector(ref);
-  return root && selector ? [...root.querySelectorAll(selector)].map(printOf).join("#") : "";
+  return root ? veilTargets(root, ref).map(printOf).join("#") : "";
 }
 
 /** The desks' windows, as the hold reads them (only a passages window's text can show). */

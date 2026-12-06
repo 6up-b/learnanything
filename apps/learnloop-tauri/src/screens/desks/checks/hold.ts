@@ -18,7 +18,7 @@
 // (`aria-hidden`); its title and accessible labels are taken off while held and put back after. A container of
 // something safe is not held itself (its other children are), but loses its title and labels the same way.
 import type { CheckVeilRefDto } from "../../../api/dto";
-import { VEIL_LABEL, passagesCanShow, refKey, veilSelector } from "./model";
+import { VEIL_LABEL, firstByAttr, passagesCanShow, refKey, veilTargets } from "./model";
 
 export const SAFE_ATTR = "data-check-safe";
 export const PASSAGE_TEXT_ATTR = "data-passage-text";
@@ -108,11 +108,6 @@ function regionHere(element: Element, outer: string): string {
   return outer;
 }
 
-/** A value inside a quoted attribute selector. */
-function attr(value: string): string {
-  return value.replace(/["\\]/g, "\\$&");
-}
-
 function passageOf(element: Element): Element | null {
   return element.closest("[data-span-id], [data-transcript-span]");
 }
@@ -125,9 +120,7 @@ export class Holder {
   apply(root: Element, input: HoldInput): HoldResult {
     const namedOf = new Map<Element, CheckVeilRefDto>();
     for (const ref of input.named) {
-      const selector = veilSelector(ref);
-      if (!selector) continue;
-      for (const element of root.querySelectorAll(selector)) if (!namedOf.has(element)) namedOf.set(element, ref);
+      for (const element of veilTargets(root, ref)) if (!namedOf.has(element)) namedOf.set(element, ref);
     }
     const changed: string[] = [];
     const printed: HoldResult["printed"] = [];
@@ -137,9 +130,7 @@ export class Holder {
     for (const { ref, print } of input.opened) {
       if (ref.kind === "span") continue;
       if (ref.kind === "window" && typeof ref.window_id === "string" && passagesCanShow(input.windows.get(ref.window_id)?.kind ?? "")) continue;
-      const selector = veilSelector(ref);
-      if (!selector) continue;
-      const elements = [...root.querySelectorAll(selector)];
+      const elements = veilTargets(root, ref);
       const now = elements.map(printOf).join("#");
       const key = refKey(ref);
       if (print === "" && now !== "") printed.push({ key, print: now });
@@ -153,8 +144,8 @@ export class Holder {
     for (const element of root.querySelectorAll(`[${PASSAGE_TEXT_ATTR}]`)) if (this.passageSafe(element, namedOf, input)) allowed.add(element);
     const openRegions = new Map<string, Element>();
     for (const [region] of input.openedRegions) {
-      const host = region.startsWith("window:") ? root.querySelector(`[data-desk-window="${attr(region.slice(7))}"]`)
-        : root.querySelector(`[${REGION_ATTR}="${attr(region)}"]`) ?? (region === DESK_REGION ? root : null);
+      const host = region.startsWith("window:") ? firstByAttr(root, "data-desk-window", region.slice(7))
+        : firstByAttr(root, REGION_ATTR, region) ?? (region === DESK_REGION ? root : null);
       const now = host ? printOf(host) : "";
       if (now !== input.openedRegions.get(region)) changed.push(region);
       else openRegions.set(region, host ?? root);
@@ -236,8 +227,8 @@ export class Holder {
       regions.set(at.region, entry);
     }
     for (const entry of regions.values()) {
-      const host = entry.windowId ? root.querySelector(`[data-desk-window="${attr(entry.windowId)}"]`)
-        : root.querySelector(`[${REGION_ATTR}="${attr(entry.region)}"]`) ?? (entry.region === DESK_REGION ? root : null);
+      const host = entry.windowId ? firstByAttr(root, "data-desk-window", entry.windowId)
+        : firstByAttr(root, REGION_ATTR, entry.region) ?? (entry.region === DESK_REGION ? root : null);
       entry.print = host ? printOf(host) : "";
     }
     return { named, regions: [...regions.values()], changed, printed };
