@@ -26,6 +26,7 @@ source_paths:
   - "src/learnloop/content/authoring/exercise_authoring.py"
   - "tests/ad23_contract_helpers.py"
   - "tests/attempt_predicate_helpers.py"
+  - "tests/check_door_helpers.py"
   - "tests/compare_contract_helpers.py"
   - "tests/curriculum_c1_plan_follows_path_helpers.py"
   - "tests/diagnosis_identity_helpers.py"
@@ -35,7 +36,6 @@ source_paths:
   - "tests/figures_fix_round2_helpers.py"
   - "tests/figures_switch_off_helpers.py"
   - "tests/followup_serve_helpers.py"
-  - "tests/helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/source-service"
@@ -85,6 +85,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 
 - `tests/ad23_contract_helpers.py`
 - `tests/attempt_predicate_helpers.py`
+- `tests/check_door_helpers.py`
 - `tests/compare_contract_helpers.py`
 - `tests/curriculum_c1_plan_follows_path_helpers.py`
 - `tests/diagnosis_identity_helpers.py`
@@ -94,7 +95,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/figures_fix_round2_helpers.py`
 - `tests/figures_switch_off_helpers.py`
 - `tests/followup_serve_helpers.py`
-- `tests/helpers.py`
 
 ## Extension and modification guidance
 

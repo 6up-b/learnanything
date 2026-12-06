@@ -125,7 +125,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CheckVeilRefDto`
 - [[Reference/Desktop/TypeScript/screens/desks/checks/controller|src/screens/desks/checks/controller.ts]] — import-or-re-export; imports `CheckDesk`
 - [[Reference/Desktop/TypeScript/screens/desks/checks/hold|src/screens/desks/checks/hold.ts]] — import-or-re-export; imports `HeldRegion`, `HoldResult`, `HoldWindow`, `Holder`, `SAFE_ATTR`, `printOf`
-- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `VEIL_LABEL`, `costOf`, `refKey`, `veilSelector`
+- [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `costOf`, `labelOf`, `refKey`, `veilSelector`
 
 ### Assets, platform, and third-party dependencies
 

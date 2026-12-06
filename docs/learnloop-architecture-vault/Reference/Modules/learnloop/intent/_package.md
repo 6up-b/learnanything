@@ -6,6 +6,7 @@ refactor_status: "ACTIVE"
 version: "1.0.0"
 source_paths:
   - "src/learnloop/intent/__init__.py"
+  - "src/learnloop/intent/check_view.py"
   - "src/learnloop/intent/checks.py"
   - "src/learnloop/intent/control.py"
   - "src/learnloop/intent/deadline.py"
@@ -49,21 +50,22 @@ For system intent, use [[Architecture Overview]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/intent/__init__|learnloop.intent]] | [[Reference/Modules/learnloop/intent/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
+| [[Reference/Modules/learnloop/intent/check_view|learnloop.intent.check_view]] | [[Reference/Modules/learnloop/intent/check_view#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/intent/checks|learnloop.intent.checks]] | [[Reference/Modules/learnloop/intent/checks#^module-purpose|purpose]] | `ACTIVE` | 8 | 16 |
 | [[Reference/Modules/learnloop/intent/control|learnloop.intent.control]] | [[Reference/Modules/learnloop/intent/control#^module-purpose|purpose]] | `ACTIVE` | 4 | 15 |
 | [[Reference/Modules/learnloop/intent/deadline|learnloop.intent.deadline]] | [[Reference/Modules/learnloop/intent/deadline#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
-| [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] | [[Reference/Modules/learnloop/intent/inline_administration#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
-| [[Reference/Modules/learnloop/intent/inline_checks|learnloop.intent.inline_checks]] | [[Reference/Modules/learnloop/intent/inline_checks#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
+| [[Reference/Modules/learnloop/intent/inline_administration|learnloop.intent.inline_administration]] | [[Reference/Modules/learnloop/intent/inline_administration#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
+| [[Reference/Modules/learnloop/intent/inline_checks|learnloop.intent.inline_checks]] | [[Reference/Modules/learnloop/intent/inline_checks#^module-purpose|purpose]] | `ACTIVE` | 4 | 4 |
 | [[Reference/Modules/learnloop/intent/report|learnloop.intent.report]] | [[Reference/Modules/learnloop/intent/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 
 ## Cross-package dependencies
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 11 static module edges
-- [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] — 11 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 13 static module edges
+- [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] — 13 static module edges
 - [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 4 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 3 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 4 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 3 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 1 static module edge
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 1 static module edge
@@ -74,10 +76,10 @@ For system intent, use [[Architecture Overview]].
 ### Packages that import this package
 
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 11 static module edges
+- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 2 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 1 static module edge
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 1 static module edge
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 1 static module edge
-- [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 1 static module edge
 
 ### Dependency neighborhood
 
@@ -92,20 +94,20 @@ flowchart LR
     n_learnloop_curriculum["learnloop.curriculum"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_vault["learnloop.vault"]
+    n_learnloop_sidecar["learnloop_sidecar"]
     n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_daily_plan["learnloop.daily_plan"]
-    n_learnloop_learner["learnloop.learner"]
-    center -->|11| n_learnloop
-    center -->|11| n_learnloop_scheduling_intent
+    center -->|13| n_learnloop
+    center -->|13| n_learnloop_scheduling_intent
     n_learnloop_sidecar_handlers -->|11| center
     center -->|4| n_learnloop_curriculum
-    center -->|3| n_learnloop_db_stores
+    center -->|4| n_learnloop_db_stores
     center -->|3| n_learnloop_vault
+    n_learnloop_sidecar -->|2| center
     center -->|1| n_learnloop_attempts
     n_learnloop_cli -->|1| center
     n_learnloop_daily_plan -->|1| center
-    center -->|1| n_learnloop_learner
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

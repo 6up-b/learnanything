@@ -111,6 +111,7 @@ None found by exact static reference scan.
 - `tests/desk_helpers.py`
 - `tests/reader_rd0_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_check_open_door_census.py`
 - `tests/test_desk_state_damaged_rows.py`
 - `tests/test_ignition_step_is_the_plans_own_next_step.py`
 - `tests/test_menu_protected_material.py`
@@ -127,7 +128,6 @@ None found by exact static reference scan.
 - `tests/test_reader_rd6_fix_protection.py`
 - `tests/test_reader_rd7_unlocated_marker.py`
 - `tests/test_reader_rd7a_inline_checks.py`
-- `tests/test_reader_rd7b_check_session.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

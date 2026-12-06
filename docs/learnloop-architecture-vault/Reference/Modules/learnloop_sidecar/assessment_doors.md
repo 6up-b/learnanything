@@ -119,6 +119,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assessment_hold_census.py](../../../../../tests/test_assessment_hold_census.py) — direct import
   - `test_every_method_that_takes_an_attempt_refuses_one_on_a_held_item_unless_it_shows_only_the_submission`
   - `test_every_method_that_takes_an_item_refuses_a_held_one_unless_it_administers_it`
+- [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
+  - `test_the_door_runs_inside_the_held_item_door`
 
 ## Modification guidance
 

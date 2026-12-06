@@ -137,6 +137,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_replay_preserves_immutable_receipt_chain`
 - [tests/test_causal_p2_acceptance.py](../../../../../../tests/test_causal_p2_acceptance.py) — direct import
   - `test_projection_version_names_the_open_cause_union`
+- [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
+  - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`
 - [tests/test_cold_retry_reschedule.py](../../../../../../tests/test_cold_retry_reschedule.py) — direct import
   - `test_replay_schedules_nothing_and_leaves_the_lane_as_live_left_it`
 - [tests/test_coverage_denominator_boundary.py](../../../../../../tests/test_coverage_denominator_boundary.py) — direct import

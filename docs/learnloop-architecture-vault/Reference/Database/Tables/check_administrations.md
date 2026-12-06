@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/daily_plan/check_delivery.py"
   - "src/learnloop/db/stores/check_administrations.py"
+  - "src/learnloop/intent/check_view.py"
   - "src/learnloop/intent/inline_administration.py"
   - "src/learnloop/intent/inline_checks.py"
-  - "src/learnloop/pads/compare_table.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -119,6 +119,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/check_door_helpers.py`
 - `tests/inline_hold_helpers.py`
 - `tests/reader_rd7a_migration_helpers.py`
 - `tests/test_architecture.py`

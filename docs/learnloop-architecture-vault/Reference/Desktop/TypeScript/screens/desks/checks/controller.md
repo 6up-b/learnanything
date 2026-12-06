@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/checks/controller.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/checks/controller.ts) |
-| Source lines | 612 |
+| Source lines | 622 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/checks/_area|TypeScript/screens/desks/checks]] |
 | Refactor status | `ACTIVE` |
@@ -73,54 +73,54 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const REFUSED: Record<string, string> =` — const, line 77
 - `const inWindow = region.startsWith("window:")` — const, line 91
 - `const DRAFT_PREFIX = "learnloop.checks.draft."` — const, line 102
-- `const open = this.current` — const, line 191
-- `const opened = new Set(open.opened)` — const, line 193
-- `const when = at ? Date.parse(at) : Number.NaN` — const, line 248
-- `const wait = Math.min(Math.max(when - Date.now(), 0) + 1000, 2_147_000_000)` — const, line 251
-- `const draft = this.drafts.get(card.administrationToken) ?? ""` — const, line 314
-- `const seen = new Set<string>()` — const, line 315
-- `const veiled = [...card.protection.veiled, ...card.protection.opened].filter((ref)` — const, line 317
-- `const key = refKey(ref)` — const, line 318
-- `const out = await this.transport.openInline()` — const, line 340
-- `const key = `$` — const, line 356
-- `const spans = this.judged.get(key) ?? new Set<string>()` — const, line 357
-- `let chosen = handle ?? this.dueChecks()[0]?.handle ?? null` — let, line 375
-- `const requestId = this.opening?.requestId ?? this.mintId("creq")` — const, line 377
-- `const open = (each: string)` — const, line 380
-- `let card: CheckCardDto` — let, line 383
-- `const code = codeOf(error)` — const, line 400
-- `const open = this.current` — const, line 422
-- `const key = visibleKey(visible)` — const, line 424
-- `const out = await this.transport.protectMore(` — const, line 430
-- `const now = this.current` — const, line 431
-- `const revision = typeof out.revision === "number" ? out.revision : this.revision` — const, line 433
-- `const opened = new Set(now.opened)` — const, line 435
-- `const openedRefs = now.veiled.filter((ref)` — const, line 436
-- `const standing = out.standing ?? [...now.veiled.filter((ref)` — const, line 437
-- `const seen = new Set<string>()` — const, line 438
-- `const veiled = [...openedRefs, ...standing].filter((ref)` — const, line 439
-- `const each = refKey(ref)` — const, line 440
-- `const reveiled = standing.map(refKey).filter((each)` — const, line 446
-- `const key = refKey(ref)` — const, line 465
-- `const ok = await this.record(key, ref, "opened_veil")` — const, line 466
-- `const now = this.current` — const, line 467
-- `const ref = regionRef(region, windowId)` — const, line 479
-- `const ok = await this.record(`region:$` — const, line 480
-- `const now = this.current` — const, line 481
-- `const open = this.current` — const, line 496
-- `const opened = new Set(open.opened)` — const, line 498
-- `let changed = this.regions.delete(key)` — let, line 504
-- `const open = this.current` — const, line 513
-- `const exposureId = this.exposureIds.get(key) ?? this.mintId("cexp")` — const, line 515
-- `const out = await this.transport.expose(` — const, line 518
-- `const now = this.current` — const, line 519
-- `const now = this.current` — const, line 525
-- `const open = this.current` — const, line 545
-- `const send = ()` — const, line 549
-- `let reply: CheckSubmitDto` — let, line 552
-- `const now = this.current ?? open` — const, line 565
-- `const visible = this.visibleSource?.()` — const, line 573
-- `const open = this.current` — const, line 584
+- `const open = this.current` — const, line 198
+- `const opened = new Set(open.opened)` — const, line 200
+- `const when = at ? Date.parse(at) : Number.NaN` — const, line 255
+- `const wait = Math.min(Math.max(when - Date.now(), 0) + 1000, 2_147_000_000)` — const, line 258
+- `const draft = this.drafts.get(card.administrationToken) ?? ""` — const, line 321
+- `const seen = new Set<string>()` — const, line 322
+- `const veiled = [...card.protection.veiled, ...card.protection.opened].filter((ref)` — const, line 324
+- `const key = refKey(ref)` — const, line 325
+- `const out = await this.transport.openInline()` — const, line 347
+- `const key = `$` — const, line 363
+- `const spans = this.judged.get(key) ?? new Set<string>()` — const, line 364
+- `let chosen = handle ?? this.dueChecks()[0]?.handle ?? null` — let, line 382
+- `const requestId = this.opening?.requestId ?? this.mintId("creq")` — const, line 384
+- `const open = (each: string)` — const, line 387
+- `let card: CheckCardDto` — let, line 390
+- `const code = codeOf(error)` — const, line 407
+- `const open = this.current` — const, line 429
+- `const key = visibleKey(visible)` — const, line 431
+- `const out = await this.transport.protectMore(` — const, line 437
+- `const now = this.current` — const, line 438
+- `const revision = typeof out.revision === "number" ? out.revision : this.revision` — const, line 440
+- `const opened = new Set(now.opened)` — const, line 442
+- `const openedRefs = now.veiled.filter((ref)` — const, line 443
+- `const standing = out.standing ?? [...now.veiled.filter((ref)` — const, line 444
+- `const seen = new Set<string>()` — const, line 445
+- `const veiled = [...openedRefs, ...standing].filter((ref)` — const, line 446
+- `const each = refKey(ref)` — const, line 447
+- `const reveiled = standing.map(refKey).filter((each)` — const, line 453
+- `const key = refKey(ref)` — const, line 472
+- `const ok = await this.record(key, ref, "opened_veil")` — const, line 473
+- `const now = this.current` — const, line 474
+- `const ref = regionRef(region, windowId)` — const, line 486
+- `const ok = await this.record(`region:$` — const, line 487
+- `const now = this.current` — const, line 488
+- `const open = this.current` — const, line 503
+- `const opened = new Set(open.opened)` — const, line 505
+- `let changed = this.regions.delete(key)` — let, line 511
+- `const open = this.current` — const, line 520
+- `const exposureId = this.exposureIds.get(key) ?? this.mintId("cexp")` — const, line 522
+- `const out = await this.transport.expose(` — const, line 525
+- `const now = this.current` — const, line 526
+- `const now = this.current` — const, line 533
+- `const open = this.current` — const, line 553
+- `const send = ()` — const, line 557
+- `let reply: CheckSubmitDto` — let, line 560
+- `const now = this.current ?? open` — const, line 574
+- `const visible = this.visibleSource?.()` — const, line 582
+- `const open = this.current` — const, line 593
 
 ## Who imports or calls it
 

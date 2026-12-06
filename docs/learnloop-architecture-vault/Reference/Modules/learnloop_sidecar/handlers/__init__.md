@@ -225,6 +225,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assessment_hold_census.py](../../../../../../tests/test_assessment_hold_census.py) — direct import
 - [tests/test_certification_serving_reservation.py](../../../../../../tests/test_certification_serving_reservation.py) — direct import
 - [tests/test_chatgpt_plan_sidecar.py](../../../../../../tests/test_chatgpt_plan_sidecar.py) — direct import
+- [tests/test_check_open_door_census.py](../../../../../../tests/test_check_open_door_census.py) — direct import
 - [tests/test_compare_table_quotes_and_provenance.py](../../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
 - [tests/test_daily_loop_lo_lifecycle_serving.py](../../../../../../tests/test_daily_loop_lo_lifecycle_serving.py) — direct import
 - [tests/test_daily_loop_reader_retire.py](../../../../../../tests/test_daily_loop_reader_retire.py) — direct import

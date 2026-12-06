@@ -159,11 +159,11 @@ Indexes and uniqueness:
 - `tests/test_blind_grading_contract.py`
 - `tests/test_card_lineage.py`
 - `tests/test_causal_factor_deferral.py`
+- `tests/test_check_view_veil.py`
 - `tests/test_codex_attempt_flow.py`
 - `tests/test_daily_loop_reader_authored_practice.py`
 - `tests/test_daily_loop_reader_retire.py`
 - `tests/test_debug_advance.py`
-- `tests/test_deferred_regrade.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -50,29 +50,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py) |
-| Source lines | 63 |
+| Source lines | 66 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 16)
-- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 45)
+- `class MethodSpec` ([source](../../../../../src/learnloop_sidecar/registry.py), line 17)
+- `method(name: str, params_model: type[ParamsModel]=EmptyParams) -> Callable[[Handler], Handler]` ([source](../../../../../src/learnloop_sidecar/registry.py), line 46)
 
 ### Module constants
 
-- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 22)
+- `METHOD_REGISTRY` ([src/learnloop_sidecar/registry.py](../../../../../src/learnloop_sidecar/registry.py), line 23)
 
 ## Internal implementation anchors
 
-- `_held_door(name: str, handler: Handler, *, items: bool, attempts: bool) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 25) — ``handler`` behind the held-item door (``assessment_doors``): a method that takes an item id is refused an item an assessment holds (an exam item, a lesson's delayed check until it is answered) unless it administers it, and one that takes an attempt id is refused an attempt on s…
+- `_held_door(name: str, handler: Handler, *, items: bool, attempts: bool) -> Handler` ([source](../../../../../src/learnloop_sidecar/registry.py), line 26) — ``handler`` behind the held-item door (``assessment_doors``): a method that takes an item id is refused an item an assessment holds (an exam item, a lesson's delayed check until it is answered) unless it administers it, and one that takes an attempt id is refused an attempt on s…
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]] — imports `METHOD_REGISTRY`
 - [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]] — imports `method`; statically calls `method`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `method`; statically calls `method`
 - [[Reference/Modules/learnloop_sidecar/handlers/adjudication|learnloop_sidecar.handlers.adjudication]] — imports `method`; statically calls `method`
@@ -166,6 +167,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop_sidecar/assessment_doors|learnloop_sidecar.assessment_doors]] — imports `ATTEMPT_ID_FIELDS`, `ITEM_ID_FIELDS`, `refuse_held_attempt`, `refuse_held_item`; calls `refuse_held_attempt`, `refuse_held_item`
+- [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]] — imports `door`; calls `door`
 - [[Reference/Modules/learnloop_sidecar/dto|learnloop_sidecar.dto]] — imports `EmptyParams`, `ParamsModel`
 
 ### Platform and third-party dependencies
@@ -183,7 +185,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]], [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]], [[Reference/Modules/learnloop_sidecar/handlers/adjudication|learnloop_sidecar.handlers.adjudication]], [[Reference/Modules/learnloop_sidecar/handlers/ai_providers|learnloop_sidecar.handlers.ai_providers]], [[Reference/Modules/learnloop_sidecar/handlers/animation|learnloop_sidecar.handlers.animation]] and 82 more.
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/check_door|learnloop_sidecar.check_door]], [[Reference/Modules/learnloop_sidecar/handlers/adaptive_difficulty|learnloop_sidecar.handlers.adaptive_difficulty]], [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]], [[Reference/Modules/learnloop_sidecar/handlers/adjudication|learnloop_sidecar.handlers.adjudication]], [[Reference/Modules/learnloop_sidecar/handlers/ai_providers|learnloop_sidecar.handlers.ai_providers]] and 83 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -245,6 +247,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_causal_repair_methods_are_registered_and_accept_the_client_payloads`
 - [tests/test_chatgpt_plan_sidecar.py](../../../../../tests/test_chatgpt_plan_sidecar.py) — direct import
   - `test_rpcs_are_registered`
+- [tests/test_check_open_door_census.py](../../../../../tests/test_check_open_door_census.py) — direct import
+  - `test_an_open_methods_handler_reads_no_text_a_check_holds`
+  - `test_every_method_but_the_open_ones_is_behind_the_door`
+  - `test_every_method_is_in_exactly_one_class_and_every_listed_name_is_registered`
+  - `test_while_a_check_is_cold_every_closed_method_is_refused_before_its_handler_runs`
+- [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
+  - `test_the_door_runs_inside_the_held_item_door`
 - [tests/test_compare_sources_keep.py](../../../../../tests/test_compare_sources_keep.py) — direct import
   - `test_every_registered_handler_reading_source_objects_is_pinned`
 - [tests/test_compare_table_quotes_and_provenance.py](../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import

@@ -20,6 +20,7 @@ source_paths:
   - "src/learnloop/content/authoring/source_exercise_import.py"
   - "src/learnloop/db/stores/source_service.py"
   - "src/learnloop/instructional/exposure.py"
+  - "src/learnloop/intent/check_view.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -97,6 +98,7 @@ None found by exact static reference scan.
 - `src/learnloop/content/authoring/source_exercise_import.py`
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/instructional/exposure.py`
+- `src/learnloop/intent/check_view.py`
 
 ### Direct SQL writers
 

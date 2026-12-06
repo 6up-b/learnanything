@@ -122,6 +122,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/test_check_view_veil.py`
 - `tests/test_reader_followups.py`
 - `tests/test_reader_rd7a_inline_checks.py`
 - `tests/intent_fakes.py`

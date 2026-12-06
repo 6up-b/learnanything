@@ -118,6 +118,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/desk_helpers.py`
+- `tests/test_check_view_veil.py`
 - `tests/test_menu_protected_material.py`
 - `tests/test_mobile_allowlist.py`
 - `tests/test_reader_ca6_side_by_side.py`

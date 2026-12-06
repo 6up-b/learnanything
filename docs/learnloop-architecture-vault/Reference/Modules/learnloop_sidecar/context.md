@@ -309,6 +309,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ad1_attempt_columns_helpers.py](../../../../../tests/ad1_attempt_columns_helpers.py) — direct import
 - [tests/assessment_hold_helpers.py](../../../../../tests/assessment_hold_helpers.py) — direct import
 - [tests/capture_desktop_helpers.py](../../../../../tests/capture_desktop_helpers.py) — direct import
+- [tests/check_door_helpers.py](../../../../../tests/check_door_helpers.py) — direct import
 - [tests/daily_plan_kill_switch_helpers.py](../../../../../tests/daily_plan_kill_switch_helpers.py) — direct import
 - [tests/device_eligibility_helpers.py](../../../../../tests/device_eligibility_helpers.py) — direct import
 - [tests/facet_reword_paths_helpers.py](../../../../../tests/facet_reword_paths_helpers.py) — direct import

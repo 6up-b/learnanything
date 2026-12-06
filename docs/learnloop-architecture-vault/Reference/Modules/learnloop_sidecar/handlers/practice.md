@@ -247,6 +247,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_sidecar_records_a_rejected_probe_value`
 - [tests/test_causal_repair_sidecar_rpcs.py](../../../../../../tests/test_causal_repair_sidecar_rpcs.py) — direct import
   - `test_serving_the_pinned_probe_reuses_its_presentation`
+- [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
 - [tests/test_device_eligibility.py](../../../../../../tests/test_device_eligibility.py) — direct import
 - [tests/test_followups_nov2_help_fold.py](../../../../../../tests/test_followups_nov2_help_fold.py) — direct import
   - `test_a_counted_row_is_attached_in_the_attempts_own_transaction`

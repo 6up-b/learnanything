@@ -329,6 +329,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ad_ingest_fakes.py](../../../../../../tests/ad_ingest_fakes.py) — direct import
 - [tests/ad_projection_helpers.py](../../../../../../tests/ad_projection_helpers.py) — direct import
 - [tests/approach_map_fakes.py](../../../../../../tests/approach_map_fakes.py) — direct import
+- [tests/check_door_helpers.py](../../../../../../tests/check_door_helpers.py) — direct import
 - [tests/companion_rd3a_helpers.py](../../../../../../tests/companion_rd3a_helpers.py) — direct import
 - [tests/compare_methods_helpers.py](../../../../../../tests/compare_methods_helpers.py) — direct import
 - [tests/compare_sources_keep_helpers.py](../../../../../../tests/compare_sources_keep_helpers.py) — direct import
@@ -502,6 +503,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts`
 - [tests/test_chatgpt_plan_runaway.py](../../../../../../tests/test_chatgpt_plan_runaway.py) — direct import
   - `test_every_try_runs_away_then_job_stays_failed`
+- [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
+  - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`
 - [tests/test_codex_transport_retired.py](../../../../../../tests/test_codex_transport_retired.py) — direct import
 - [tests/test_collection_dataset.py](../../../../../../tests/test_collection_dataset.py) — direct import
   - `test_export_gives_up_on_a_source_locked_after_its_probe_and_removes_the_export`

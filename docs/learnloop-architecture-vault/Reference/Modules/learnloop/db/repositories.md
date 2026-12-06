@@ -654,6 +654,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/causal_shadow_selection_helpers.py](../../../../../../tests/causal_shadow_selection_helpers.py) — direct import
 - [tests/certification_cold_probe_helpers.py](../../../../../../tests/certification_cold_probe_helpers.py) — direct import
 - [tests/check_credit_report_helpers.py](../../../../../../tests/check_credit_report_helpers.py) — direct import
+- [tests/check_door_helpers.py](../../../../../../tests/check_door_helpers.py) — direct import
 - [tests/cli_generate_practice_helpers.py](../../../../../../tests/cli_generate_practice_helpers.py) — direct import
 - [tests/compare_contract_helpers.py](../../../../../../tests/compare_contract_helpers.py) — direct import
 - [tests/conftest.py](../../../../../../tests/conftest.py) — direct import

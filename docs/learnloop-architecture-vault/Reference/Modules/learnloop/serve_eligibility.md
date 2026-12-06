@@ -274,6 +274,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
+- [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
+  - `test_a_measured_opening_below_the_cutoff_puts_the_check_on_its_hold_and_everything_returns`
+  - `test_an_unmeasured_opening_makes_the_answer_practice_and_everything_returns`
 - [tests/test_cold_retry_reschedule.py](../../../../../tests/test_cold_retry_reschedule.py) — direct import
   - `test_help_on_a_due_cold_retry_schedules_one_fresh_retry_on_another_surface`
 - [tests/test_compare_methods.py](../../../../../tests/test_compare_methods.py) — direct import
