@@ -1680,10 +1680,13 @@ pages); a held chapter is named by its time. Nothing moves; held material is exc
 
 #### 12.6.4 During the administration
 **The read epoch.** The desks read their windows again whenever the server's word on what may be sent changes: at
-the begin (and at a restart that finds the check open), after each recorded opening, and at the close. Cached reads
-are dropped, pads read again, source and video windows remount, thread windows and follow-along ask again, and the
-originals parsed before the begin are dropped. A notice or toast already in the shell when a check opens goes. So
-nothing loaded before "check now" stays in the desks' memory, and a window recovers its words once they may be sent.
+the begin (and at a restart that finds the check open), after each recorded opening, and at the close. The check's
+store starts a new read generation in that same step, before any window fetches: a book's cached reads are kept per
+generation, and a read that answers after the generation moved is replaced by one at the current generation (pads,
+source objects and follow-along likewise). Each window re-reads what the check veils in place (never remounted, so
+text the learner is typing stays), thread windows and follow-along ask again, and the originals parsed before the
+begin are dropped. A notice or toast already in the shell when a check opens goes. So nothing loaded before "check
+now" stays in the desks' memory, and a window recovers its words once they may be sent.
 
 **New content.** Navigating, opening a window, switching desks or searching calls `check.protect_more` with what is
 visible, so the hold can name what came into view.

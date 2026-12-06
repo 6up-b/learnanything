@@ -10,8 +10,8 @@ default stays open (every method classified explicitly; an unclassified one answ
 
 **A. The read epoch at the begin** (RD7-76). The check's store moves its read epoch when it adopts an administration
 (the begin, or a restart that finds one open), not only after an opening and at the close. On every move the desks
-drop cached reads, read every pad again, remount source and video windows, and now also re-ask thread windows and
-follow-along (`VideoDesk.reread`). The originals parsed before the begin are dropped in render, before the remounted
+read every pad again, re-read each window's veiled reads in place (the fix round replaced the remount: see below), and
+re-ask thread windows and follow-along (`VideoDesk.reread`). The originals parsed before the begin are dropped in render, before the remounted
 panes fetch (an effect would abort their fetches). A notice or toast already in the shell when a check starts holding
 goes (RD7-78).
 
@@ -53,6 +53,36 @@ as the brief allows. With the hold mounted, its paint checks in the harness stay
 is held as words already there are, in `pad.get` and in a pad's search row. Opening such a block is measured, as any
 text block's opening, and its measured words then show.
 
+## Fix round (the adversarial review: one blocker, five majors; the orchestrator's ruling)
+
+**One read generation** (RD7-96, RD7-98). The check store starts a new read generation (`api/readGeneration.ts`) in the
+same synchronous step as the state change that begins, recovers, opens or closes, before any window fetches. A book's
+cached reads carry it in their key and are stamped with it: a completion from an older generation is replaced by one
+read at the current generation (`cachedSourceRead`), and the pad store, the source objects' read and follow-along drop
+such completions and read again. This covers a warm cache, a shared in-flight promise and a pending follow-along ask.
+
+**No remount** (RD7-97). Source and video windows are no longer keyed by the epoch. Each part that reads what a check
+veils reads again in place when `CheckReadsContext` moves: the source view (`setRender` with the same render view id,
+so no new visit and no new placement), its notes, source objects and the original's manifest, the pen layer's and side
+by side's notes, a video's chapters, a preparing book's manifest. Text the learner is typing (a note being edited, a
+new note, authored-question fields, the ask composer, anything else in the window) survives the begin, every opening
+and the close; a note that becomes held keeps the learner's own words in its editor and saves them as typed. Only the
+PDF pane, which holds no typed text, reloads its document at each epoch (the begin drops parsed originals).
+
+**Preparing originals** (RD7-99, the blocker). The preparing view reads its manifest again on the epoch, shows a closed
+line on `originalClosed` or a missing file name (no `llpdf` request with an empty name), and fetches the original again
+after the release.
+
+**Raw selections** (RD7-100). Judged node by node, independently of resolved segments: a node keeps its words only
+when it names a passage, in a known reading, that the check does not hold; the selection's own words only when every
+node's are; placement and status kept.
+
+**Synced copies** (RD7-101). Judged by the provenance of the version that supplies their words
+(`canonical_head_version_id`), as the canonical block is.
+
+**Coverage.** A pytest names every field the withheld replies empty; the shell's notice clearing is a hook with its
+own test (`app/checkGate.test.tsx`).
+
 ## Every case stricter than today
 
 Only on the desktop, only while the check is cold and not released, and only where the client's hold already kept the
@@ -86,6 +116,10 @@ existing rebuild equality tests pass unchanged.
   chapter, and reads `reader.ask_history`, `reader.source_objects`, `reader.source_annotations` and `chapters.list`.
 - `tests/test_check_view_veil.py`: pads by provenance (a late transcription held, then opened and shown; a copied
   reply held in the pad and in search; the learner's own line shown).
+- Fix round: `SourceWindow.checkReads.test.tsx` (the real shell, warm cache and a read still out, at the begin and at the
+  close, the cache never cleared by the test; the note being edited; the window's identity), `PreparingWindow.checks.test.tsx`
+  (pending, stopped, loaded while cold), follow-along's pending answer (`video/protection.test.tsx`), raw selections and
+  synced copies (pytest), every emptied field (pytest), `app/checkGate.test.tsx`.
 - Vitest with server-shaped replies: the thread window (closed line, re-read on the epoch, after a failure, no retry on
   its own), the Notes rail (a held result and a held note), the requests hook (a held source object parses), the PDF
   surface (closed, no pane, no error; shown after a re-read), the chapters panel and follow-along re-ask, the store's
@@ -100,7 +134,8 @@ existing rebuild equality tests pass unchanged.
 - `test_check_open_door_census.py`: `reader.ask_history`, `reader.source_annotations`, `reader.source_objects` and
   `chapters.list` left the must-stay-open list (they must always answer instead, which the new withheld test proves).
 - `checks.test.tsx`: the selector-string assertions became where-it-lands assertions (the selectors are deleted).
-- The desk harness: the pills' words since stage 1, and the veil walk plants again after the answer's remount (RD7-95).
+- The desk harness: the pills' words since stage 1 (RD7-95); the veil walk's replant after the answer, added in stage 2,
+  removed in the fix round (no remount, so the planted surfaces stay).
 
 ## The desk harness (headless Chromium on 127.0.0.1, memory-capped, private HOME and profile)
 
@@ -134,6 +169,23 @@ kept there (`checks-marker`, `checks-open`, `checks-companion`, `checks-measured
   four vault validators: pass. References regenerated and committed; a second run changed nothing.
 - Client: `npm run typecheck` clean; `npm run frontend:build` built; vitest over every file under `screens/desks`,
   `screens/reader` and `app` (279 files with tests): 2,877 passed, 0 failed. No Rust changed (no `cargo check`).
+
+## Fix round gate
+
+- Fail-first against the stage-2 tip `2394311cdd`: the raw-selection (2) and synced-copy (1) pytests failed (3 of the
+  29 in the two files); with the tip's client source restored, 3 of the 4 shell tests failed (the read still out at
+  the begin, the note being edited, the window's identity; the warm-cache test passed there too, so it is coverage, not
+  fail-first) and the follow-along pending-answer test failed; the preparing tests do not compile against the tip (no
+  closed line existed).
+- Targeted gate (`affected_tests.py --base 7ad42d8871`, the named gate files, the door files and every `test_mobile*`
+  file: 543 files in six chunks at `-n 4`, memory-capped, behind the suite lock, `-m "not arc_close"`): 10,341 passed,
+  39 skipped, 1 xfailed, 0 failed.
+- `ruff check`, `lint-imports` (56 kept), the gate partition (37,000 collected: landing 36,934 + arc_close 66): pass.
+- Client: typecheck clean; frontend build built; vitest over `screens/desks`, `screens/reader`, `app` (282 files) 2,886
+  passed and over `api` and `fixtures` (7 files) 63 passed, 0 failed.
+- Desk harness: checks and veil walk 62 runs before the replant was removed (one failure: the replant duplicated the
+  surfaces that now stay), then every runner 251 passed, 0 failed, including the note being edited at the begin and
+  the preparing original (screenshot `checks-note-kept`).
 
 ## Not verified
 
