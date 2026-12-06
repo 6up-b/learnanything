@@ -35,6 +35,7 @@ from learnloop.algorithm_versions import (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
+    REVEAL_VERDICT_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
@@ -399,6 +400,9 @@ UPGRADES: tuple[Link, ...] = (
     # past answers, and the whole-vault rebuild is the one existing activation that re-derives them (the projection
     # activation does not run their replayer). Coldness receipts are raw receipts: those written before keep v4.
     Link(OWN_DISCLOSURE_ALGORITHM_VERSION, whole_vault_rebuild),
+    # A shown tutor reply is judged by the Decider and read by its verdict: only displays judged after the upgrade
+    # have one (the job, never the activation, judges a window still open), so nothing derived from history moves.
+    Link(REVEAL_VERDICT_ALGORITHM_VERSION, idempotent_projection),
 )
 
 
