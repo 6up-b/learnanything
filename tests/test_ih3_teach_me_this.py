@@ -67,7 +67,8 @@ def test_on_feedback_the_lesson_option_is_the_answers_own_topic_with_its_reason(
     assert lesson.ref == f"lesson_offer:{UNSCORED}"
     assert lesson.label == f"Learn {env.vault.learning_objects[UNSCORED].title}"
     # Nothing on record says why beyond the learner asking: no reason line.
-    assert lesson.why is None and not lesson.plans_pick and lesson.minutes == router_lesson.minutes
+    assert lesson.why is None and lesson.reason is None and not lesson.plans_pick
+    assert lesson.minutes == router_lesson.minutes
     # One option per kind; every other option is the plan's own, as without the answer.
     kinds = [option.kind for option in unscored.options]
     assert len(kinds) == len(set(kinds))
@@ -75,9 +76,10 @@ def test_on_feedback_the_lesson_option_is_the_answers_own_topic_with_its_reason(
         [(o.kind, o.ref) for o in plain.options if o.kind != LA.LESSON]
     scored = _lesson(LA.options(env, attempt_id=_missed(env, SCORED, "pi_m2a")))
     assert scored.ref == f"lesson_offer:{SCORED}"
-    assert scored.why == "Your last two checks on it didn't come out right."
+    assert scored.why == "Your last two checks on it didn't come out right." and scored.reason == "cold_failing"
     # The router's own lesson carries its reason too, and an answer that names nothing in the vault changes nothing.
-    assert router_lesson.why
+    assert router_lesson.why and router_lesson.reason in ("new_goal", "cold_failing", "below_band", "cold_missed")
+    assert unscored.view()["options"][[o.kind for o in unscored.options].index(LA.LESSON)]["why"] is None
     assert _lesson(LA.options(env, attempt_id="att_nowhere")).ref == router_lesson.ref
 
 

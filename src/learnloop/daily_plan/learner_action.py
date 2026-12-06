@@ -78,14 +78,20 @@ class Option:
     #: False on a phone for what only the desktop serves (a lesson, a reading, an item the phone leaves there).
     servable: bool = True
     candidate: BlockCandidate | None = field(default=None, repr=False, compare=False)
-    #: A lesson's reason in plain words (its candidate's stored reason), shown beside it; None where there is none.
-    #: Display only: ``offered_json`` never keeps it, as it keeps no label.
+    #: A lesson's reason in plain words (its candidate's stored reason), shown beside it, and that reason's code (the
+    #: screens pick their own words by it, as for an offer); None where there is none. Display only: ``offered_json``
+    #: never keeps them, as it keeps no label.
     why: str | None = None
+    reason: str | None = None
 
     def view(self) -> dict[str, Any]:
         return {"kind": self.kind, "ref": self.ref, "label": self.label, "minutes": self.minutes,
                 "propensity": self.propensity, "plans_pick": self.plans_pick, "servable": self.servable,
-                "why": self.why}
+                "why": self.why, "reason": self.reason}
+
+
+#: An option's words, kept out of ``offered_json`` (what the learner was shown is the refs and their numbers).
+_DISPLAY_ONLY = frozenset({"label", "why", "reason"})
 
 
 @dataclass(frozen=True)
@@ -117,7 +123,7 @@ class Options:
             "device": self.device,
             "router_pick": next(({"kind": o.kind, "ref": o.ref, "propensity": o.propensity}
                                  for o in self.options if o.plans_pick), None),
-            "options": [{key: value for key, value in o.view().items() if key not in ("label", "why")}
+            "options": [{key: value for key, value in o.view().items() if key not in _DISPLAY_ONLY}
                         for o in self.options],
             **dict(self.frozen),
         }
@@ -321,7 +327,8 @@ def _asked_lesson(env: Any, asked: str, lesson: BlockCandidate | None, drawn: An
         candidate_id=LO.offer_ref(asked), lane="new", action="instruct", subtype=LESSON_OFFER_SUBTYPE,
         learning_object_ids=(asked,), item_ids=(), reading=None, est_minutes=minutes, planner_value=0.0,
         reason=reason_words(entry, as_of=env.now_iso()) if entry is not None else "",
-        annotations={"reversible": True, "reason_code": "learner_asked", "topic": title})
+        annotations={"reversible": True, "reason_code": "learner_asked", "topic": title,
+                     **({"stored_reason": entry["reason"]} if entry is not None and entry.get("reason") else {})})
 
 
 def options(env: Any, *, attempt_id: str | None = None) -> Options:
@@ -374,14 +381,14 @@ def options(env: Any, *, attempt_id: str | None = None) -> Options:
         if parent is not None and parent_kind == kind and not replaced:
             # The plan's own drawn pick stands for its kind: its ref, its logged probability, nothing to place.
             ref = str(parent["chosen_ref"])
+            why, code = _drawn_reason(waiting) if kind == LESSON else (None, None)
             out.append(Option(kind, ref, _plans_pick_label(kind, waiting), None, probabilities.get(ref), plans_pick=True,
-                              servable=_phone_serves(env, kind, None, block=waiting),
-                              why=_drawn_why(waiting) if kind == LESSON else None))
+                              servable=_phone_serves(env, kind, None, block=waiting), why=why, reason=code))
         elif candidate is not None:
+            why, code = _candidate_reason(candidate) if kind == LESSON else (None, None)
             out.append(Option(kind, candidate.candidate_id, _label(kind, candidate), round(candidate.est_minutes, 2),
                               probabilities.get(candidate.candidate_id),
-                              servable=_phone_serves(env, kind, candidate), candidate=candidate,
-                              why=(candidate.reason or None) if kind == LESSON else None))
+                              servable=_phone_serves(env, kind, candidate), candidate=candidate, why=why, reason=code))
     reason = None if parent is not None else ("mid_block" if record.current_block() is not None else "none_waiting")
     return Options(True, tuple(out), decision_id=str(parent["id"]) if parent is not None else None,
                    parent_kind=parent_kind, parent_block_id=getattr(waiting, "id", None) if parent else None,
@@ -399,16 +406,25 @@ def _lessons_offered(env: Any) -> bool:
     return LO.offers_on(env.vault)
 
 
-def _drawn_why(block: Any) -> str | None:
-    """A drawn lesson offer's reason in plain words, from its own card."""
+def _drawn_reason(block: Any) -> tuple[str | None, str | None]:
+    """A drawn lesson offer's reason, in plain words and as its code, from its own card."""
 
     try:
         from learnloop.daily_plan.lesson_suggestion import offer_card_view
 
-        return str(((offer_card_view(block) or {}).get("suggestion") or {}).get("why") or "") or None
+        shown = (offer_card_view(block) or {}).get("suggestion") or {}
+        return str(shown.get("why") or "") or None, str(shown.get("reason") or "") or None
     except Exception:  # noqa: BLE001 - a missing reason line never hides the option
         LOG.warning("learner preference: the drawn offer's reason was not read", exc_info=True)
-        return None
+        return None, None
+
+
+def _candidate_reason(candidate: BlockCandidate) -> tuple[str | None, str | None]:
+    """A lesson candidate's reason, in plain words (its ``reason``) and as the stored code it was worded from."""
+
+    annotations = candidate.annotations or {}
+    code = annotations.get("stored_reason") or (annotations.get("lesson_offer") or {}).get("reason")
+    return candidate.reason or None, (str(code) if code else None)
 
 
 # -- the choice ----------------------------------------------------------------------------------------------------
