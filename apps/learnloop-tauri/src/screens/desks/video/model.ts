@@ -34,8 +34,8 @@ export function choosePassage(result: FollowAlongDto | null, bookExtractionId: s
   return primary ?? candidates[0] ?? null;
 }
 
-export function chapterLabel(chapter: { title: string; t0: number; held?: boolean; checkHidden?: boolean }): string {
-  return chapter.held || chapter.checkHidden ? `Chapter at ${clockWords(chapter.t0)}` : chapter.title;
+export function chapterLabel(chapter: { title: string; t0: number; held?: boolean }): string {
+  return chapter.held ? `Chapter at ${clockWords(chapter.t0)}` : chapter.title;
 }
 
 /** The chapter a chip names: the accepted chapter the time falls in, else the transcript section's label. */

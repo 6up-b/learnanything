@@ -7,7 +7,6 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { useWindowPaused } from "../desks/lifecycle";
-import { useCheckReads } from "../desks/checks/holdContext";
 import { api } from "../../api/client";
 import type { ReaderPdfViewDto, SourceActionKind, SourceActionResultDto, SourceLibraryCard } from "../../api/dto";
 import { readableTitle, StatusLine } from "../../components/BookCard";
@@ -23,9 +22,6 @@ const NO_SPANS = new Set<string>();
 const BOOK_ACTIONS: ReadonlySet<SourceActionKind> = new Set<SourceActionKind>([
   "retry", "text_recognition", "allow_upload", "build_now", "restore_reading", "mark_exam_material"
 ]);
-
-/** The original's pages while an inline check holds them (the server sends no file name for them then). */
-export const PREPARING_ORIGINAL_CLOSED_WORDS = "the original's pages are closed while you answer · back when you answer";
 
 export function PreparingView({
   card,
@@ -48,9 +44,6 @@ export function PreparingView({
   readyRef.current = onReady;
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // An inline check's read epoch: when it moves (a begin, an opening, the close) the manifest is read again, so the
-  // original's pages close while a check holds them (no file name is sent then) and come back after.
-  const checkReads = useCheckReads();
   useEffect(() => {
     let alive = true;
     api
@@ -67,7 +60,7 @@ export function PreparingView({
     return () => {
       alive = false;
     };
-  }, [card.sourceId, checkReads]);
+  }, [card.sourceId]);
 
   // A paused window (offscreen, hidden, a preview) checks nothing; back on screen the checks go on.
   const paused = useWindowPaused();
@@ -162,12 +155,8 @@ export function PreparingView({
         className="ll-scroll"
         style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", padding: manifest ? "18px 32px" : "40px 32px" }}
       >
-        {manifest && (manifest.originalClosed || !manifest.fileName) ? (
-          // A check holds this book's pages (the server sent no file name): nothing is fetched until it ends.
-          <div data-check-closed="original" style={{ fontFamily: FONT_MONO, fontSize: 13, color: COLOR.textDim }}>{PREPARING_ORIGINAL_CLOSED_WORDS}</div>
-        ) : manifest ? (
+        {manifest ? (
           <PdfReaderPane
-            key={checkReads}
             fileUrl={convertFileSrc(manifest.fileName ?? "", "llpdf")}
             blocks={manifest.blocks}
             guidanceSpans={NO_SPANS}

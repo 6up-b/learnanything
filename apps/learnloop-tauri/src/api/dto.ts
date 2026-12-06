@@ -7142,8 +7142,6 @@ export interface ReaderAskHistoryExchangeDto {
   createdAt: string | null;
   /** RW1c: the answer's modes (absent on exchanges before RW1c). */
   tutor?: ReaderTutorViewDto;
-  /** A check open on the desks holds this exchange: its ids and place are sent, its words empty (check_door). */
-  checkHidden?: boolean;
 }
 export type InquiryResolution = "open" | "resolved" | "dismissed";
 
@@ -7784,9 +7782,6 @@ export interface ReaderPdfViewDto {
   /** The held-out partition on this reading (reader-pdf-selection); null
    *  while the book is still being prepared, absent from older sidecars. */
   protection?: ReaderProtectionDto | null;
-  /** A check open on the desks holds a passage of this reading: its pages are closed (no file name is sent, so the
-   *  original is not fetched) until the check releases them. */
-  originalClosed?: boolean;
 }
 
 /** A raw display-coordinate selection captured by TS (design §A.2). */
@@ -10674,8 +10669,6 @@ export interface VideoChapterDto {
   learningObjects?: Array<{ learningObjectId: string; title: string; held?: boolean }>;
   /** Its title is neutral while a check is due on what it covers. */
   held?: boolean;
-  /** A check open on the desks holds every chapter's words: no title, its topics by id only (check_door). */
-  checkHidden?: boolean;
   state: "suggested" | "accepted" | "dismissed";
   suggestedAt: string;
   decidedAt: string | null;

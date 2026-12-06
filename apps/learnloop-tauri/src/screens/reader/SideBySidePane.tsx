@@ -22,7 +22,6 @@
 // (static, out of the text column), figures under their passages, the
 // next-step fold and the active-reading card.
 import { forwardRef, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { useCheckReads } from "../desks/checks/holdContext";
 import { api } from "../../api/client";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { errorMessage } from "../../errors";
@@ -89,8 +88,6 @@ export const SIDE_PANE_COPY = {
 function useOwnMarks(sourceId: string | null, extractionId: string | null, enabled: boolean, version = 0): [Map<string, string>, () => void] {
   const [marks, setMarks] = useState<Map<string, string>>(new Map());
   const [tick, setTick] = useState(0);
-  // An inline check's read epoch: the marks are read again under its current word when it moves.
-  const checkReads = useCheckReads();
   useEffect(() => {
     if (!enabled || !sourceId || !extractionId) {
       setMarks(new Map());
@@ -113,7 +110,7 @@ function useOwnMarks(sourceId: string | null, extractionId: string | null, enabl
       })
       .catch(() => undefined);
     return () => { live = false; };
-  }, [sourceId, extractionId, enabled, tick, version, checkReads]);
+  }, [sourceId, extractionId, enabled, tick, version]);
   return [marks, () => setTick((value) => value + 1)];
 }
 

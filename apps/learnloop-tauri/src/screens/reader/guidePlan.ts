@@ -14,7 +14,6 @@ import type { ReaderGuidePlanDto } from "../../api/dto";
 import { peek, type QueryKey } from "../../api/queryCache";
 import { TAG } from "../../api/queryTags";
 import { cachedSourceRead } from "./readerCache";
-import { generationKey } from "../../api/readGeneration";
 import { useWhenLive } from "../desks/lifecycle";
 
 /** First re-read after the plan is seen waiting; later ones back off. */
@@ -50,7 +49,7 @@ export function readGuidePlan(
   options: { force?: boolean } = {}
 ): Promise<ReaderGuidePlanDto> {
   const key = guidePlanKey(extractionId);
-  const waiting = pendingDiagnoses(peek<ReaderGuidePlanDto>(generationKey(key)).data).length > 0;
+  const waiting = pendingDiagnoses(peek<ReaderGuidePlanDto>(key).data).length > 0;
   return cachedSourceRead(sourceId, key, () => api.readerGuidePlan({ extractionId }), {
     tags: GUIDE_PLAN_STATE_TAGS,
     force: options.force || waiting

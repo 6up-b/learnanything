@@ -163,8 +163,7 @@ import { CheckCardOverlay, CheckLenses, DeskCheckMarker } from "./checks/CheckCa
 import { VeilLayer } from "./checks/VeilLayer";
 import { visibleNow, windowKind } from "./checks/model";
 import { SAFE_ATTR } from "./checks/hold";
-import { CheckHoldContext, CheckReadsContext } from "./checks/holdContext";
-import { clearPdfDocuments } from "../../components/pdfDocumentCache";
+import { CheckHoldContext } from "./checks/holdContext";
 import { StackedSpines } from "./StackedSpines";
 import { ClipAccumulatorRail } from "./pads/ClipAccumulatorRail";
 import { EphemeralSandboxPopover } from "./pads/EphemeralSandboxPopover";
@@ -683,26 +682,16 @@ export function DeskShell({
   checkMint.current = mintId;
   const checkDesk = useMemo(() => checks ?? new CheckDesk(checkTransport, (prefix) => checkMint.current(prefix)), [checks, checkTransport]);
   useSyncExternalStore(checkDesk.subscribe, checkDesk.getVersion);
-  // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (the
-  // begin, an opening it recorded, the check's close) the windows read again: the read generation moved with the
-  // check's state (a cached or in-flight read of an earlier one is never served), every pad is read again, and each
-  // window's veiled reads read again in place (CheckReadsContext), without a remount that would drop typed text.
+  // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (an
+  // opening it recorded, the check's close) the windows read again: cached reads are dropped, every pad is read
+  // again, and each source and video window remounts (its key carries the epoch) so it reads its view again.
   const checkReads = checkDesk.readEpoch();
   const firstCheckReads = useRef(checkReads);
-  // The originals parsed before a check began go with it, here in render: the remounted windows' panes fetch in
-  // their effects, which run after this, and an effect here would abort those fetches.
-  const beganCheck = checkDesk.open()?.card.administrationToken ?? null;
-  const originalsClearedFor = useRef<string | null>(null);
-  if (beganCheck && originalsClearedFor.current !== beganCheck) {
-    originalsClearedFor.current = beganCheck;
-    clearPdfDocuments();
-  }
   useEffect(() => {
     if (checkReads === firstCheckReads.current) return;
     invalidateAll();
     for (const padId of Object.keys(store.pads)) void store.refreshPad(padId);
-    videoDesk.reread();
-  }, [checkReads, store, videoDesk]);
+  }, [checkReads, store]);
   const checkLenses = useMemo(() => new CheckLenses(), []);
   // `u` and `alt+;` reach the latest render's handlers (set below).
   const videoKeys = useRef<{ follow: () => boolean; timestamp: () => boolean }>({ follow: () => false, timestamp: () => false });
@@ -4522,7 +4511,6 @@ export function DeskShell({
             rootExchangeId={content.rootExchangeId}
             extractionId={typeof window.view?.extractionId === "string" ? (window.view.extractionId as string) : null}
             onOpenClaim={openClaim}
-            readEpoch={checkReads}
           />
         );
       default: {
@@ -4616,7 +4604,6 @@ export function DeskShell({
 
   return (
     <CheckHoldContext.Provider value={checkHolding}>
-    <CheckReadsContext.Provider value={checkReads}>
     <PadsHostContext.Provider value={padsHost}>
     <PenHostContext.Provider value={penHost}>
       <NotebookBridgeContext.Provider value={notebookBridge}>
@@ -4769,7 +4756,7 @@ export function DeskShell({
               const measure = FOCUS_MEASURE[window.kind] ?? FOCUS_MEASURE.source;
               return (
                 <div
-                  key={id}
+                  key={window.kind === "source" || window.kind === "video" ? `${id}:${checkReads}` : id}
                   ref={(node) => {
                     if (node) boxEls.current.set(id, node);
                     else boxEls.current.delete(id);
@@ -5244,7 +5231,6 @@ export function DeskShell({
       </NotebookBridgeContext.Provider>
     </PenHostContext.Provider>
     </PadsHostContext.Provider>
-    </CheckReadsContext.Provider>
     </CheckHoldContext.Provider>
   );
 }

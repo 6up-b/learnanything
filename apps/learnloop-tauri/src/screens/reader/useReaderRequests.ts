@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWhenLive } from "../desks/lifecycle";
 import { api } from "../../api/client";
-import { readGeneration } from "../../api/readGeneration";
 import { errorMessage } from "../../errors";
 
 export interface BackgroundRequest {
@@ -20,8 +19,6 @@ export interface SynthesizedObject {
   contentMd: string;
   exactText: string;
   spanId: string | null;
-  /** A check open on the desks holds its words (the server sends the object's place and no quote or content). */
-  held?: boolean;
 }
 
 const ACTIVE_REQUEST_STATUSES = new Set(["queued", "running", "pending"]);
@@ -50,8 +47,7 @@ function flattenSourceObjects(heads: Array<Record<string, unknown>>): Map<string
       status: String(version.status ?? "proposed"),
       contentMd,
       exactText: String(version.exactText ?? ""),
-      spanId: citations.length ? String(citations[0].spanId ?? "") || null : null,
-      ...(version.checkHidden ? { held: true } : {})
+      spanId: citations.length ? String(citations[0].spanId ?? "") || null : null
     });
   }
   return flattened;
@@ -86,18 +82,14 @@ export function useReaderRequests(sourceId: string | null, enabled: boolean) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const observedRequests = useRef(new Map<string, string>());
 
-  const loadArtifacts = useCallback(async function loadArtifacts(targetScope: { sourceId: string | null }): Promise<void> {
+  const loadArtifacts = useCallback(async (targetScope: { sourceId: string | null }) => {
     const targetSourceId = targetScope.sourceId;
     if (!targetSourceId) return;
-    const generation = readGeneration();
     const [inbox, objects] = await Promise.all([
       api.readerProposalInbox({ status: "proposed" }),
       api.readerSourceObjects(targetSourceId)
     ]);
     if (activeScopeRef.current !== targetScope) return;
-    // Read under an earlier word of an inline check (a begin, an opening or its close came since): dropped, and
-    // read again under the current one.
-    if (readGeneration() !== generation) return loadArtifacts(targetScope);
     const proposals = (inbox.proposals as Array<Record<string, unknown>>) ?? [];
     setProposalCount(proposals.length);
     setOpenProposalIds(new Set(proposals.map((proposal) => String(proposal.id))));

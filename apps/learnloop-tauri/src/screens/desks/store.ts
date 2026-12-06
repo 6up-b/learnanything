@@ -10,7 +10,6 @@
 //
 // Pads live here too (spec §10.5): a pad is read once (`pad.get`) and then changed locally op by op through the
 // pad model, its batches queued in the same outbox (one numbering a client), reconciled the same way.
-import { readGeneration } from "../../api/readGeneration";
 import type { DeskOpDto, DeskStateDto, PadBlockSubmissionDto, PadOpDto, PadViewDto, WriteOpResultDto } from "../../api/dto";
 import { EMPTY_WORKSPACE, OpRefusal, fromDeskState, restampOp, type Step, type Workspace } from "./model/workspace";
 import { DeskOutbox, MemoryOutboxStore, type BatchBody, type InkEraseBody, type InkSaveBody, type OutboxTransport, type FlushOutcome } from "./outbox";
@@ -152,14 +151,8 @@ export class DeskStore {
     const known = this.padReads.get(padId);
     if (known) return known;
     if (!this.transport.padGet) return Promise.resolve();
-    const generation = readGeneration();
     const read = this.transport.padGet({ padId }).then(
       (view) => {
-        // Read under an earlier word of an inline check: dropped, and read again under the current one.
-        if (readGeneration() !== generation) {
-          void this.refreshPad(padId);
-          return;
-        }
         // Ops queued before the read landed (on a pad created here) stay applied on top.
         if (!this.pads[padId]) {
           this.pads = { ...this.pads, [padId]: fromPadView(view) };
@@ -228,15 +221,8 @@ export class DeskStore {
     // A change made here while the read was out (even one acknowledged before it answered) is newer than what
     // the read saw: the read is then dropped, not laid over it.
     const before = this.padChanges.get(padId) ?? 0;
-    const generation = readGeneration();
     try {
       const view = await this.transport.padGet({ padId });
-      // Read under an earlier word of an inline check (whole before its begin, veiled before its release): dropped,
-      // and read again under the current one.
-      if (readGeneration() !== generation) {
-        void this.refreshPad(padId);
-        return;
-      }
       if (this.outbox.queued().some((batch) => batch.pad?.padId === padId) || (this.padChanges.get(padId) ?? 0) !== before) return;
       this.pads = { ...this.pads, [padId]: fromPadView(view) };
       this.emitPads();

@@ -154,9 +154,6 @@ export interface NotesRailProps {
 
 /** The palette groups that send the selection to a model (background
  *  requests, remember-later synthesis); "Mark" stays local. */
-/** What a held result or note says while a check open on the desks holds its words (they come back after the answer). */
-export const HELD_WORDS = "closed while you answer · back when you answer";
-
 const MODEL_GROUPS: ReadonlySet<string> = new Set(["Request · answered in background", "Remember later"]);
 
 export function NotesRail(props: NotesRailProps) {
@@ -485,9 +482,7 @@ export function NotesRail(props: NotesRailProps) {
                   ) : null}
                   {expanded && result ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                      {result.held ? (
-                        <span data-check-closed="" style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>{HELD_WORDS}</span>
-                      ) : result.contentMd ? (
+                      {result.contentMd ? (
                         <ModelVoice first>
                           <MarkdownMath value={result.contentMd} />
                         </ModelVoice>
@@ -642,11 +637,8 @@ export function AnnotationCard({ a, offline, busy, selection, jumpToAnnotation, 
         </div>
       ) : (
         <>
-          {a.held ? (
-            // Its words come back after the answer; until then there is nothing to edit (an edit would start blank).
-            <span data-check-closed="" style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>{HELD_WORDS}</span>
-          ) : a.learnerText ? <span style={{ fontFamily: FONT_MONO, fontSize: 12, color: COLOR.text }}>{a.learnerText}</span> : null}
-          {a.annotationId && !offline && !a.held ? (
+          {a.learnerText ? <span style={{ fontFamily: FONT_MONO, fontSize: 12, color: COLOR.text }}>{a.learnerText}</span> : null}
+          {a.annotationId && !offline ? (
             <div style={{ display: "flex", gap: 10 }} onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"

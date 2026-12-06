@@ -6,8 +6,8 @@ before this door existed. So the door acts only on requests with no remote origi
 host and any other remote origin answer exactly as before. The CLI, the TUI and MCP do not dispatch through the
 sidecar's registry and are not covered.
 
-On the desktop it acts on the surfaces below; the client's own hold keeps covering every other one on screen, as it
-did:
+On the desktop it acts on four surfaces only; the client's own hold keeps covering every other one on screen, as it
+did, until the client rework moves them behind this door:
 
 * :data:`BOOK`: the reads that send book or transcript passages: a passage in the give-away set is a placeholder that
   keeps its place (``checkHidden``) and sends no words, assets or math, unless opened; search rows of the learner's
@@ -17,9 +17,6 @@ did:
   begin), unless an opening measured exactly them; words the learner wrote since show;
 * :data:`COMPARE`: the comparison-table RPCs: a cell quoting a held passage is veiled by the check's give-away set,
   whatever the desks reported;
-* :data:`WITHHELD`: reads of what is not a book's own text (threads, notes, what a model drew out of a book, a
-  video's chapters): always answered, ids, places and statuses kept, no words unless an opening measured exactly
-  them; the desks read them again when the read epoch moves;
 * :data:`CLOSED`: ``pad.export_markdown`` (a pad's words and its tables' cells at once; no client calls it):
   refused, ``check_open``.
 
@@ -56,9 +53,9 @@ BOOK: dict[str, str] = {
     "reader.render_view": "a reading's passages (a source or video window)",
     "passage.content": "a range of a reading's passages",
     "reader.follow_along": "the book passage a video follows",
-    # Each block's geometry rides with its extraction text. The pages themselves come from the host's original-file
-    # protocol, by the file name this read sends: a reading with a held passage is sent without it.
-    "reader.pdf_view": "an original's blocks (geometry and extraction text) and its file name",
+    # Each block's geometry rides with its extraction text; the page images themselves come from the host's
+    # original-file protocol, not the sidecar.
+    "reader.pdf_view": "an original's blocks: geometry and extraction text",
     # A row naming a passage is veiled as the passage is; every other row (a pad, a note, an exchange, a lesson) keeps
     # where it opens and sends no words, so opening it is measured as before (the owner's lean: not stricter).
     "search.everything": "search rows", "search.job": "search rows",
@@ -73,19 +70,6 @@ ROW_STRUCTURE = ("noteKey", "surface", "where", "origin", "createdAt", "captured
 #: Reads of a closed surface whose openings are measured: structure only, plus what an opening measured.
 GRANTED: dict[str, str] = {
     "pad.get": "a pad's blocks (text blocks are measured openings)",
-}
-
-#: Reads of what is not a book's own text: the learner's exchanges and notes, what a model drew out of a book, a
-#: video's chapters. While the check is cold they always answer, every id, kind, place and status kept, and send no
-#: words: never refused, so a window keeps its place and a poll keeps settling. The desks read them again when an
-#: opening or the answer moves the read epoch. Opening one costs what it cost before this door (a thread, a note or a
-#: window's other parts are unmeasured; a named exchange is measured, and its measured words are then sent).
-WITHHELD: dict[str, str] = {
-    "reader.ask_history": "Reader exchanges: a thread window, a book's rail of questions",
-    "reader.source_objects": "what a model drew out of a book: quotes and synthesized content",
-    "reader.source_annotations": "notes on a book (their words) and highlights (a held passage's quote)",
-    "chapters.list": "a video's chapters (their titles and topics)",
-    "chapters.job": "a chapter suggestion's chapters (its status is always sent)",
 }
 
 #: Keys that carry a passage's words, math or media in a reply (camelCase, as the replies are sent).
@@ -141,13 +125,6 @@ def current_view(ctx: Any) -> Any:
     return view
 
 
-def kind_of(name: str) -> str | None:
-    """The door's class of a method (None: answers as always)."""
-
-    return ("book" if name in BOOK else "granted" if name in GRANTED else "compare" if name in COMPARE
-            else "withheld" if name in WITHHELD else "closed" if name in CLOSED else None)
-
-
 def closed(view: Any) -> SidecarError:
     return SidecarError(CHECK_OPEN, CLOSED_MESSAGE, retryable=False,
                         details={"administration_token": view.administration_token, "closed": True})
@@ -156,7 +133,8 @@ def closed(view: Any) -> SidecarError:
 def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
     """``handler`` behind the check's door (module docstring)."""
 
-    kind = kind_of(name)
+    kind = ("book" if name in BOOK else "granted" if name in GRANTED else "compare" if name in COMPARE
+            else "closed" if name in CLOSED else None)
     if kind is None:
         return handler
 
@@ -168,14 +146,7 @@ def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], 
         repository = getattr(ctx, "repository", None)
         if kind == "book":
             reply = handler(ctx, params)
-            if name.startswith("search."):
-                return veil_search(view, reply, repository)
-            veiled = veil_passages(view, reply)
-            if name == "reader.follow_along":
-                return _each(veiled, _is_chapter, _chapter)
-            return close_original(view, veiled, repository) if name == "reader.pdf_view" else veiled
-        if kind == "withheld":
-            return withhold(name, view, handler(ctx, params), repository, getattr(params, "extraction_id", None))
+            return veil_search(view, reply, repository) if name.startswith("search.") else veil_passages(view, reply)
         if kind == "granted":
             return veil_granted(view, handler(ctx, params), repository)
         if kind == "compare":
@@ -380,189 +351,6 @@ def _places(payload: Mapping[str, Any]) -> set[tuple[str, str]]:
     return found
 
 
-def close_original(view: Any, reply: Any, repository: Any = None) -> Any:
-    """``reader.pdf_view`` while cold: the original's file name is the only way to its pages (the host serves an
-    original by that content-addressed name alone), so a reading with a held passage anywhere (its pages show it, with
-    page geometry or without), or one the server cannot place yet, is sent without it (``originalClosed``): its pages
-    are not served until the check releases them. A reading with nothing held keeps it."""
-
-    if not isinstance(reply, Mapping) or not reply.get("fileName"):
-        return reply
-    extraction = str(reply.get("extractionId") or "")
-    spans = {str(entry["spanId"]) for key in ("blocks", "pageSpans") for entry in reply.get(key) or ()
-             if isinstance(entry, Mapping) and entry.get("spanId")}
-    placeholder = any(isinstance(entry, Mapping) and entry.get("checkHidden") for entry in reply.get("blocks") or ())
-    if extraction and repository is not None:
-        spans.update(str(span) for span in repository.block_content_hashes(extraction))
-    held = not extraction or placeholder or any(view.passage_hidden(extraction, span) for span in sorted(spans))
-    return {**dict(reply), "fileName": None, "originalClosed": True} if held else reply
-
-
-def withhold(name: str, view: Any, reply: Any, repository: Any = None, extraction_id: str | None = None) -> Any:
-    """A :data:`WITHHELD` read's reply while the check is cold (``extraction_id``: the reading it was asked about)."""
-
-    if name == "reader.ask_history":
-        granted = _granted_exchanges(view, repository)
-        return _each(reply, lambda node: "eventId" in node and "answerMd" in node,
-                     lambda node: _exchange(node, granted))
-    if name == "reader.source_objects":
-        return _each(reply, lambda node: "object" in node and "version" in node, _source_object)
-    if name in ("chapters.list", "chapters.job"):
-        return _each(reply, _is_chapter, _chapter)
-    if name == "reader.source_annotations":
-        return _each(reply, lambda node: "annotation" in node and "segments" in node,
-                     lambda node: _annotation(view, node, extraction_id))
-    return reply
-
-
-def _each(reply: Any, match: Callable[[Mapping[str, Any]], bool],
-          project: Callable[[Mapping[str, Any]], Any]) -> Any:
-    """``reply`` with every mapping ``match`` names replaced by ``project`` of it (no deeper look inside one)."""
-
-    if isinstance(reply, Mapping):
-        if match(reply):
-            return project(reply)
-        return {key: _each(value, match, project) for key, value in reply.items()}
-    if isinstance(reply, list):
-        return [_each(value, match, project) for value in reply]
-    return reply
-
-
-def _granted_exchanges(view: Any, repository: Any) -> set[str]:
-    """The exchanges (question event ids) whose stored words an opening measured exactly as they are now."""
-
-    if repository is None or not view.grants.exchanges:
-        return set()
-    from learnloop.intent.check_view import digest, exchange_text
-
-    ids = sorted({event_id for event_id, _digest in view.grants.exchanges})
-    marks = ",".join("?" for _ in ids)
-    with repository.connection() as connection:
-        rows = connection.execute(f"SELECT id, question_md, answer_md FROM question_events WHERE id IN ({marks})",
-                                  ids).fetchall()
-    return {str(row[0]) for row in rows if (str(row[0]), digest(exchange_text(row[1], row[2]))) in view.grants.exchanges}
-
-
-def _exchange(node: Mapping[str, Any], granted: set[str]) -> dict[str, Any]:
-    """A Reader exchange: its words only when an opening measured exactly them (the companion's named exchanges);
-    else its place in the thread and its ids, so the thread keeps its shape."""
-
-    if str(node.get("questionEventId") or "") in granted or str(node.get("eventId") or "") in granted:
-        return dict(node)
-    out = {key: value for key, value in node.items() if key != "tutor"}
-    out.update(questionMd="", answerMd="", citations=[], checkHidden=True)
-    for key in ("selectionQuoteMd", "selectionSourceQuoteMd"):
-        if out.get(key):
-            out[key] = ""
-    return out
-
-
-def _is_chapter(node: Mapping[str, Any]) -> bool:
-    return "chapterId" in node and "title" in node
-
-
-def _chapter(node: Mapping[str, Any]) -> dict[str, Any]:
-    """A video's chapter: its id, times and state (the track's ticks and the minimap); no title, and its topics by id
-    only (a model's words about what the video says)."""
-
-    topics = [{**dict(topic), "title": ""} if isinstance(topic, Mapping) else topic
-              for topic in node.get("learningObjects") or ()]
-    return {**dict(node), "title": "", **({"learningObjects": topics} if "learningObjects" in node else {}),
-            "checkHidden": True}
-
-
-def _source_object(node: Mapping[str, Any]) -> dict[str, Any]:
-    """A source object: its id, type, status and the passages it cites; no quote, content or model record (its
-    content is JSON text, sent as an empty object so a reader of it still parses)."""
-
-    version = node.get("version")
-    out = dict(node)
-    if isinstance(version, Mapping):
-        out["version"] = {**dict(version), "exactText": "", "contentJson": "{}", "modelProvenanceJson": None,
-                          "checkHidden": True}
-    out["citations"] = [{**dict(citation), "exactQuote": ""} if isinstance(citation, Mapping) else citation
-                        for citation in node.get("citations") or ()]
-    return out
-
-
-#: An annotation segment's words: the passage it quotes and the words around it.
-SEGMENT_TEXT_KEYS = ("exactQuote", "prefix", "suffix")
-
-
-def _annotation(view: Any, node: Mapping[str, Any], extraction_id: str | None) -> dict[str, Any]:
-    """A note or highlight on a book: its id, kind, anchor and placement kept (a highlight still lands); the note's
-    words never sent (a note is closed while cold, as the owner ruled for notes); a segment's quote only when the
-    passage it quotes is not held (the book veil's own rule); the raw selection judged on its own (``_quiet_selection``),
-    since a capture whose quote was not found keeps it with no resolved segment at all."""
-
-    anchor = node.get("anchor") if isinstance(node.get("anchor"), Mapping) else {}
-    readings = {str(anchor.get("extractionId") or ""), str(extraction_id or "")} - {""}
-
-    def held(segment: Any) -> bool:
-        span = str(segment.get("spanId") or "") if isinstance(segment, Mapping) else ""
-        return bool(span) and any(view.passage_hidden(reading, span) for reading in readings)
-
-    def quiet(segment: Any) -> Any:
-        if not held(segment):
-            return segment
-        return {**dict(segment), **{key: "" for key in SEGMENT_TEXT_KEYS if key in segment}}
-
-    out = dict(node)
-    version = node.get("version")
-    if isinstance(version, Mapping):
-        out["version"] = {**dict(version), **{key: "" for key in ("learnerText", "whatIThinkIsGoingOn")
-                                              if version.get(key)}, "checkHidden": True}
-    segments = list(node.get("segments") or ())
-    out["segments"] = [quiet(segment) for segment in segments]
-    if anchor and anchor.get("rawSelectionJson"):
-        out["anchor"] = {**dict(anchor), "rawSelectionJson": _quiet_selection(view, anchor["rawSelectionJson"], readings)}
-    placement = node.get("placement")
-    if isinstance(placement, Mapping) and isinstance(placement.get("segments"), list):
-        out["placement"] = {**dict(placement), "segments": [quiet(segment) for segment in placement["segments"]]}
-    return out
-
-
-#: A raw selection node's keys that carry no words (where it is, never what it says).
-SELECTION_PLACE_KEYS = ("spanId", "span_id", "extractionId", "extraction_id", "kind")
-
-
-def _quiet_selection(view: Any, raw: Any, readings: set[str]) -> str:
-    """An annotation's raw selection (JSON text, as the learner's selection sent it) with words kept only where the
-    passage they come from is positively established as not held: a node naming its passage, in a known reading, that
-    the check's view does not hold. A node with no passage, no known reading or a held passage keeps its place and no
-    words; the selection's own words (outside its nodes) are kept only when every node's are. Unreadable: an empty
-    object (a reader of it still parses)."""
-
-    import json
-
-    try:
-        data = json.loads(raw) if isinstance(raw, str) else raw
-    except ValueError:
-        return "{}"
-    if not isinstance(data, Mapping):
-        return "{}"
-    top = str(data.get("extractionId") or data.get("extraction_id") or "")
-    nodes = [node for node in data.get("nodes") or () if isinstance(node, Mapping)] \
-        if isinstance(data.get("nodes"), list) else []
-
-    def shown(node: Mapping[str, Any]) -> bool:
-        span = str(node.get("spanId") or node.get("span_id") or "")
-        reading = str(node.get("extractionId") or node.get("extraction_id") or top or "")
-        places = {reading} if reading else set(readings)
-        return bool(span) and bool(places) and not any(view.passage_hidden(place, span) for place in places)
-
-    def quiet(node: Mapping[str, Any]) -> dict[str, Any]:
-        return {key: ("" if isinstance(value, str) and key not in SELECTION_PLACE_KEYS else value)
-                for key, value in node.items()}
-
-    every = bool(nodes) and all(shown(node) for node in nodes)
-    out = {key: (value if every or not isinstance(value, str) or key in SELECTION_PLACE_KEYS else "")
-           for key, value in data.items() if key != "nodes"}
-    if "nodes" in data:
-        out["nodes"] = [dict(node) if shown(node) else quiet(node) for node in nodes]
-    return json.dumps(out)
-
-
 def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     if isinstance(reply, Mapping):
         if "anchor" in reply and str(reply.get("blockId") or "") in hidden:
@@ -573,6 +361,5 @@ def _anchors_of(reply: Any, hidden: set[str]) -> Any:
     return reply
 
 
-__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "WITHHELD", "close_original", "closed",
-           "covered_for", "current_view", "door", "kind_of", "owning", "veil_compare", "veil_granted", "veil_passages",
-           "veil_search", "withhold"]
+__all__ = ["BOOK", "CHECK_OPEN", "CLOSED", "COMPARE", "GRANTED", "OPEN", "closed", "covered_for", "current_view", "door",
+           "owning", "veil_compare", "veil_granted", "veil_passages", "veil_search"]

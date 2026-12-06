@@ -141,8 +141,6 @@ export interface MarginAnnotation {
   /** Where it lands on the open reading (span_aliases decides); absent for a
    *  capture made just now (then its segments are on the open reading). */
   placement?: ReaderAnnotationPlacementDto;
-  /** A check open on the desks holds its words: the server sends its place and no note (and no held quote). */
-  held?: boolean;
 }
 
 /** The blocks an annotation marks on the open reading: its placed segments

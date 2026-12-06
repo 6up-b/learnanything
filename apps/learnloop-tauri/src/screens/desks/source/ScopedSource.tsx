@@ -35,7 +35,6 @@ import { DoseOffer } from "../../reader/DoseOffer";
 import type { AuthoredQuestionStatus } from "../../reader/authoredQuestion";
 import { readGuidePlan } from "../../reader/guidePlan";
 import { cachedSourceRead } from "../../reader/readerCache";
-import { useCheckReads } from "../checks/holdContext";
 import { PreparingView } from "../../reader/PreparingView";
 import type { ReadingPosition } from "../../reader/readingPosition";
 import { useBareAltClear } from "../../reader/bareAlt";
@@ -136,8 +135,6 @@ const HEALTH_COLOR: Record<string, "green" | "amber" | "pink" | "slate"> = {
 };
 /** RW5c: "open the page" pressed on an equation whose book can't open here now. */
 const FIGURE_PAGE_NOT_OPENED = "That page couldn't be opened.";
-/** The original's pages while a check holds a passage of this reading (the server sends no file name for them). */
-export const ORIGINAL_CLOSED_WORDS = "the original's pages are closed while you answer · back when you answer";
 /** How opening a book ended (an offer's press waiting on it settles on this). */
 type OpenOutcome = "opened" | "preparing" | "not_opened";
 /** RW5b: "make this explorable" pressed on an offer, waiting for its passage's
@@ -578,7 +575,6 @@ export function ScopedSource({
             learnerText: (version.learnerText as string) ?? "",
             kind: (version.annotationType as string) ?? "highlight",
             ...(placement ? { placement } : {}),
-            ...(version.checkHidden ? { held: true } : {}),
             segments: segments.map((s) => {
               // geometry_json rides as a JSON string: {"page": n, "bbox": [x0,y0,x1,y1]}.
               let page: number | null = null;
@@ -1070,44 +1066,6 @@ export function ScopedSource({
     [onError, resetSourceState, settleOpening, noteSourceOpened, placeAtOpen, hydrateProgress],
   );
   openSourceRef.current = openSource;
-
-  // An inline check's read epoch moved (its begin, an opening, its close): what this window read of the book (its
-  // passages, notes, source objects, the original's manifest; the inquiry's exchanges follow the new view) is read
-  // again in place, under the current read generation. Nothing remounts, so a note being edited, a question being
-  // written or any other text the learner is typing stays as it is.
-  const checkReads = useCheckReads();
-  const checkReadsSeen = useRef(checkReads);
-  useEffect(() => {
-    if (checkReadsSeen.current === checkReads) return;
-    checkReadsSeen.current = checkReads;
-    const shown = render;
-    if (!shown || offline) return;
-    let live = true;
-    cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], () =>
-      api.readerRenderView({ extractionId: shown.extractionId })
-    )
-      .then((view) => {
-        if (live && view.extractionId === shown.extractionId) setRender(view);
-      })
-      .catch(() => undefined);
-    if (pdfView) {
-      const pdfRequest = ++pdfViewRequestRef.current;
-      const current = () => live && pdfViewRequestRef.current === pdfRequest;
-      cachedSourceRead(shown.sourceId, ["reader_pdf_view", shown.extractionId], () =>
-        api.readerPdfView({ extractionId: shown.extractionId })
-      )
-        .then((manifest) => {
-          if (current()) setPdfView(manifest.available ? manifest : null);
-        })
-        .catch(() => undefined);
-    }
-    void refreshRequests();
-    return () => {
-      live = false;
-    };
-    // Read again only when the epoch moves; the rest is read as it stands then.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkReads]);
 
 
   // Resume the source that was open when this tab was last left: the shell
@@ -4129,14 +4087,8 @@ export function ScopedSource({
           ) : watchLoading ? (
             <Card style={{ padding: 18 }}><Faint style={{ fontSize: 12 }}>◐ preparing video and synchronized transcript…</Faint></Card>
           ) : null}
-          {pdfView && surface === "pdf" && !offline && pdfView.originalClosed ? (
-            // A check holds a passage of this reading: its pages are not fetched (no file name came) until it ends.
-            <div data-check-closed="original"><Card style={{ padding: 18 }}><Faint style={{ fontSize: 12 }}>{ORIGINAL_CLOSED_WORDS}</Faint></Card></div>
-          ) : pdfView && surface === "pdf" && !offline ? (
+          {pdfView && surface === "pdf" && !offline ? (
             <PdfReaderPane
-              // The originals parsed before a check began are dropped then (DeskShell): the pane loads its document
-              // again at each read epoch (it holds no text the learner typed).
-              key={checkReads}
               ref={paneRef}
               fileUrl={convertFileSrc(pdfView.fileName ?? "", "llpdf")}
               blocks={pdfView.blocks}

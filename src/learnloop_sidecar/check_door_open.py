@@ -1,9 +1,10 @@
 """Every registered method the check's door leaves as it is while an inline check is open (``check_door.OPEN``).
 
-Today, practice on any item, drafts and submits, sessions and their checkpoints, settings, ingestion, jobs and their
-polls and cancellation, the desks' layout, the goal band and lens, the check's own protocol and the app's lifecycle are
-here, and so are the reads of desk content the client's own hold still covers on screen (the companion and its
-history, lessons, the notes panel's own notes, Show me figures, ink, library answers, kept comparisons, vault files).
+Today, practice on any item, drafts and submits, sessions and their checkpoints, settings, ingestion, jobs and every
+poll and cancellation, the desks' layout, the goal band and lens, the check's own protocol and the app's lifecycle are
+here, and so are the reads of desk content the client's own hold still covers on screen (threads and the companion's
+exchanges, lessons, notes, chapters, library answers, source objects, vault files): those move behind the door in the
+client rework.
 
 Listed explicitly so that a method added later is in no class until someone decides
 (``tests/test_check_open_door_census.py`` fails until then; at runtime it answers as always). Generated once from the
@@ -19,8 +20,8 @@ OPEN: frozenset[str] = frozenset({
     "answer_grading_clarification", "append_source", "apply_integration_backfill", "ask_tutor_question",
     "author_practice_item", "begin_probe_dialogue", "build_study_map", "cancel_ingest", "cancel_ingest_batch",
     "carried.carry", "carried.list", "carried.mark", "causal_probe_defer", "causal_probe_offer_action",
-    "causal_repair_status", "causal_teach_me_now", "chapters.cancel", "chapters.decide",
-    "chapters.suggest", "chatgpt_plan_acknowledge_welcome", "chatgpt_plan_resume",
+    "causal_repair_status", "causal_teach_me_now", "chapters.cancel", "chapters.decide", "chapters.job",
+    "chapters.list", "chapters.suggest", "chatgpt_plan_acknowledge_welcome", "chatgpt_plan_resume",
     "chatgpt_plan_signin_cancel", "chatgpt_plan_signin_start", "chatgpt_plan_signout", "chatgpt_plan_status",
     "check.abandon_inline", "check.begin_inline", "check.expose", "check.open_inline", "check.protect_more",
     "check.submit_inline", "checks.due_for", "classify_ingest_source", "clear_session_checkpoint", "companion.ask",
@@ -74,7 +75,7 @@ OPEN: frozenset[str] = frozenset({
     "proposal.label", "propose_facet_merge", "propose_graph_edits", "purge_capture", "purge_claims",
     "queue_restructure_request", "rate_followup", "rate_tutor_answer", "read_vault_file", "reader.accept_proposal",
     "reader.active_question", "reader.active_question_action", "reader.active_question_status",
-    "reader.annotation_history", "reader.arc", "reader.ask", "reader.author_qa",
+    "reader.annotation_history", "reader.arc", "reader.ask", "reader.ask_history", "reader.author_qa",
     "reader.author_section_question", "reader.authored_question_action", "reader.block_health",
     "reader.block_original_region", "reader.cancel_request", "reader.capture", "reader.choose_disposition",
     "reader.coach_lint", "reader.compare_scope", "reader.compare_scope_correction", "reader.correspondence_preferences",
@@ -100,8 +101,8 @@ OPEN: frozenset[str] = frozenset({
     "reader.retry_request", "reader.review_source_object", "reader.route_intent", "reader.routing_prior",
     "reader.saved_place", "reader.search_sources", "reader.set_answer_mode", "reader.set_correspondence_preferences",
     "reader.set_cue_preferences", "reader.set_depth_policy", "reader.set_inquiry_status", "reader.set_mode",
-    "reader.shrink_envelope", "reader.side_by_side_section", "reader.skip_question",
-    "reader.source_requests", "reader.span_learning_objects", "reader.submit_question",
+    "reader.shrink_envelope", "reader.side_by_side_section", "reader.skip_question", "reader.source_annotations",
+    "reader.source_objects", "reader.source_requests", "reader.span_learning_objects", "reader.submit_question",
     "reader.translate_selection", "reader.watch_plan", "reader.wrap_up", "reader.wrap_up_offer",
     "record_answer_display", "record_ask_availability", "record_diagnosis_feedback", "record_hypothesis_exposure",
     "record_hypothesis_mark", "record_offer_shown", "record_practice_usage", "record_probe_dialogue_turn",

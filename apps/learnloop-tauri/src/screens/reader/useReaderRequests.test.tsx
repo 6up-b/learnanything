@@ -66,16 +66,3 @@ it("ignores an old A response after switching A to B to A", async () => {
   await act(async () => finish({ sourceObjects: [{ object: { id: "stale" } }] }));
   expect(hook.result.current.synthesizedObjects.has("stale")).toBe(false);
 });
-
-it("a source object a check holds (the door's reply: its place, an empty content object, no quote) is held, not broken", async () => {
-  api.readerSourceRequests.mockResolvedValue(snapshot("completed", "completed"));
-  api.readerSourceObjects.mockResolvedValue({ sourceObjects: [{
-    object: { id: "artifact-a" }, version: { objectType: "definition", status: "proposed", exactText: "", contentJson: "{}", checkHidden: true },
-    citations: [{ spanId: "s_cov", exactQuote: "" }],
-  }] });
-  const { result } = renderHook(() => useReaderRequests("source", true));
-  await act(async () => {});
-  const held = result.current.synthesizedObjects.get("artifact-a");
-  expect(held).toEqual({ objectId: "artifact-a", objectType: "definition", status: "proposed", contentMd: "", exactText: "", spanId: "s_cov", held: true });
-  expect(result.current.loadError).toBeNull();
-});

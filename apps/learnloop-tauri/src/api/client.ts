@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { invalidate, invalidateAll, setQueryData, type QueryTag } from "./queryCache";
-import { generationKey } from "./readGeneration";
 import { READER_PREFIX, TAG } from "./queryTags";
 import { noteFallbackOffer } from "../app/planFallback";
 import { noteSessionMovedError } from "../app/sessionMoved";
@@ -1492,8 +1491,7 @@ export const api = {
     seenSpanIds?: string[]; reachedEnd?: boolean;
   }) =>
     settled(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input }), () =>
-      // The Reader caches its progress per read generation (cachedSourceRead): the current entry is the one to mark.
-      invalidate({ key: generationKey(["reader_get_progress", input.extractionId]) })
+      invalidate({ key: ["reader_get_progress", input.extractionId] })
     ),
   /** Reader CA1: the multi-block form, a problem's own blocks (one crop per
    *  page in reading order, never a neighbouring block). A read. */
