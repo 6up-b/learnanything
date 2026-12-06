@@ -1338,8 +1338,11 @@ export const api = {
       })
     ),
   /** IH3: what the plan could do at this boundary, in plain words, for "Something else would help" (draws nothing). */
-  planSomethingElseOptions: (sessionId?: string | null) =>
-    call<SomethingElseOptionsDto>("plan_something_else_options", { input: { sessionId: sessionId ?? null } }),
+  planSomethingElseOptions: (sessionId?: string | null, attemptId?: string | null) =>
+    call<SomethingElseOptionsDto>("plan_something_else_options", {
+      // On feedback, the answer it is on: its topic is then the lesson option.
+      input: { sessionId: sessionId ?? null, ...(attemptId ? { attemptId } : {}) }
+    }),
   /** IH3: serve the action the learner chose and log it with the options then (idempotent on `preferenceId`). */
   planSomethingElse: (input: {
     kind: SomethingElseKind;

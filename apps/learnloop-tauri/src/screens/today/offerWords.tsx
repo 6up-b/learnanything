@@ -17,8 +17,8 @@ export const OFFER_REASON_DISPLAY: Readonly<Partial<Record<LessonSuggestionEntry
 });
 
 /** The offer's one reason line, from its stored reason (empty when the record carries none). */
-export function offerReasonLine(entry: Pick<LessonSuggestionEntryDto, "reason" | "why">): string {
-  return OFFER_REASON_DISPLAY[entry.reason] ?? entry.why ?? "";
+export function offerReasonLine(entry: { reason?: LessonSuggestionEntryDto["reason"] | null; why?: string | null }): string {
+  return (entry.reason ? OFFER_REASON_DISPLAY[entry.reason] : undefined) ?? entry.why ?? "";
 }
 
 /** "Learn X now? · about 15 min". */

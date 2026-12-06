@@ -14,6 +14,7 @@ import { COLOR, FONT_MONO } from "../../components/term";
 import { Waiting } from "../../components/Waiting";
 import { WAITING_COPY } from "../../copy/waiting";
 import type { LessonEntry } from "../LessonScreen";
+import { offerReasonLine } from "./offerWords";
 
 export type SomethingElseSurface = "feedback" | "offer_page" | "today";
 
@@ -37,7 +38,8 @@ export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | nu
     : null;
 }
 
-function newKey(): string {
+/** A choice's own key (a retry of the same act sends it again and writes once). */
+export function newKey(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   return c?.randomUUID ? c.randomUUID() : `pref_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -87,7 +89,8 @@ export function SomethingElse({
     key.current = null;
     setLoading(true);
     try {
-      setOptions(await api.planSomethingElseOptions(sessionId));
+      // On feedback the options name the answer: the lesson is then its topic, and the choice reads the same list.
+      setOptions(await api.planSomethingElseOptions(sessionId, attemptId));
     } catch (error) {
       setOptions(null);
       onError(getCommandError(error)?.message ?? String(error));
@@ -119,6 +122,9 @@ export function SomethingElse({
   const shown = (options?.options ?? []).filter(
     (option) => (canStartLesson || option.kind !== "lesson") && !(hidePlansPick && option.plansPick)
   );
+  const lesson = shown.find((option) => option.kind === "lesson");
+  // The lesson's stored reason, in the words an offer uses for it (one line, nothing the record does not hold).
+  const lessonWhy = lesson && lesson.why ? offerReasonLine(lesson) : "";
   return (
     <div data-testid="something-else" style={{ fontFamily: FONT_MONO, color: COLOR.text }}>
       {!open ? (
@@ -144,6 +150,11 @@ export function SomethingElse({
               </button>
             ))}
           </div>
+          {lesson && lessonWhy ? (
+            <div data-testid="something-else-lesson-why" style={{ color: COLOR.textDim, fontSize: 12 }}>
+              {lesson.label} · {lessonWhy}
+            </div>
+          ) : null}
           <label style={{ display: "flex", flexDirection: "column", gap: 4, color: COLOR.textDim, fontSize: 12 }}>
             Anything you'd like us to know? (optional)
             <textarea data-testid="something-else-note" rows={2} value={note} maxLength={4000}

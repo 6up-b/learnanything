@@ -8655,6 +8655,9 @@ export interface SomethingElseOptionDto {
   plansPick: boolean;
   /** False on a phone for what only the desktop serves. */
   servable: boolean;
+  /** A lesson's stored reason in plain words and its code (absent from an older sidecar; null where none). */
+  why?: string | null;
+  reason?: LessonSuggestionEntryDto["reason"] | null;
 }
 
 export interface SomethingElseOptionsDto {
