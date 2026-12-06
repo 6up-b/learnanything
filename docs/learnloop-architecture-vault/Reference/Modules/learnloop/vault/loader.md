@@ -867,6 +867,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_billing_class_is_subscription`
   - `test_t6_rewrite_runs_on_the_plan_with_receipts`
 - [tests/test_check_door_scope.py](../../../../../../tests/test_check_door_scope.py) — direct import
+  - `test_a_release_caused_by_a_sibling_under_the_same_learning_object_survives_the_holds_lapse`
   - `test_a_released_administration_stays_released_after_its_hold_lapses`
 - [tests/test_check_inputs.py](../../../../../../tests/test_check_inputs.py) — direct import
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import

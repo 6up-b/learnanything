@@ -926,6 +926,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts`
 - [tests/test_check_delivery.py](../../../../../tests/test_check_delivery.py) — direct import
 - [tests/test_check_door_scope.py](../../../../../tests/test_check_door_scope.py) — direct import
+  - `test_a_release_caused_by_a_sibling_under_the_same_learning_object_survives_the_holds_lapse`
   - `test_a_released_administration_stays_released_after_its_hold_lapses`
 - [tests/test_choose.py](../../../../../tests/test_choose.py) — direct import
   - `test_it_reads_no_database_clock_or_id_stream_and_leaves_its_inputs_alone`

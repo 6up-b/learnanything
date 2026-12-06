@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.check_door_open` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Every registered method the check's door leaves as it is while an inline check is open (``check_door.OPEN``): nothing in its reply is desk content a cold check holds.
+`learnloop_sidecar.check_door_open` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Every registered method the check's door leaves as it is while an inline check is open (``check_door.OPEN``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/check_door_open.py](../../../../../src/learnloop_sidecar/check_door_open.py) |
-| Source lines | 123 |
+| Source lines | 138 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -61,7 +61,7 @@ No public top-level function or class definition is declared in this file.
 
 ### Module constants
 
-- `OPEN` ([src/learnloop_sidecar/check_door_open.py](../../../../../src/learnloop_sidecar/check_door_open.py), line 12)
+- `OPEN` ([src/learnloop_sidecar/check_door_open.py](../../../../../src/learnloop_sidecar/check_door_open.py), line 15)
 
 ## Internal implementation anchors
 
