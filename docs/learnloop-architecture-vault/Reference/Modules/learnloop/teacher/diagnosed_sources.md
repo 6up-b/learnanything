@@ -157,6 +157,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
+  - `test_the_ih7_brief_reads_the_miss_the_learner_asked_from`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_the_miss_a_lesson_reads_is_what_was_known_at_the_decision`
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import

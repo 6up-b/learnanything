@@ -242,7 +242,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/source_retrieval/student_data|learnloop.source_retrieval.student_data]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`; statically calls `SpendBudget`, `SpendCaps`
 - [[Reference/Modules/learnloop/source_retrieval/verify|learnloop.source_retrieval.verify]] — imports `SpendBudget`, `SpendCaps`, `SpendEstimate`
 - [[Reference/Modules/learnloop/source_retrieval/video_chapters|learnloop.source_retrieval.video_chapters]] — imports `SpendBudget`, `spend_envelopes`; statically calls `spend_envelopes`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `MeteredRequestGate`, `SpendLimitExceeded`, `is_subscription_transport`; statically calls `SpendLimitExceeded`, `is_subscription_transport`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `MeteredRequestGate`, `SpendCancelled`, `SpendLimitExceeded`, `is_subscription_transport`; statically calls `SpendCancelled`, `SpendLimitExceeded`, `is_subscription_transport`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `is_subscription_transport`; statically calls `is_subscription_transport`
 - [[Reference/Modules/learnloop/workbench/bridge|learnloop.workbench.bridge]] — imports `SpendLimitExceeded`, `spend_envelopes`; statically calls `spend_envelopes`
 - [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `SpendBudget`, `SpendCaps`, `SpendLimitExceeded`, `spend_envelopes`; statically calls `SpendBudget`, `SpendCaps`, `spend_envelopes`

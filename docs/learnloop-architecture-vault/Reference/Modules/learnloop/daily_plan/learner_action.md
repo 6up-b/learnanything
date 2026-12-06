@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/learner_action.py](../../../../../../src/learnloop/daily_plan/learner_action.py) |
-| Source lines | 638 |
+| Source lines | 761 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,14 +57,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class PreferenceError(ValueError)` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 62)
   - `__init__(self, code: str, message: str) -> None` (line 63; internal)
 - `class Option` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 69)
-  - `view(self) -> dict[str, Any]` (line 82; public)
-- `class Options` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 88)
-  - `offered(self) -> dict[str, Any]` (line 106; public) — What ``offered_json`` keeps: the options as refs with the router's probabilities where known.
-  - `view(self) -> dict[str, Any]` (line 120; public)
-- `enabled(env: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 125) — IH3's gate (``router_objective.learner_preferences`` at the tag), and the ledger exists.
-- `options(env: Any) -> Options` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 268) — The boundary's options without drawing (module docstring).
-- `class Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 327) — What :func:`choose` did: the preference's id, how it was served, and the step (None when nothing is served).
-- `choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: str | None, note_md: str | None, preference_id: str | None=None) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 390) — Serve the learner's choice and log it, in one transaction (module docstring).
+  - `view(self) -> dict[str, Any]` (line 87; public)
+- `class Options` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 98)
+  - `offered(self) -> dict[str, Any]` (line 116; public) — What ``offered_json`` keeps: the options as refs with the router's probabilities where known.
+  - `view(self) -> dict[str, Any]` (line 131; public)
+- `enabled(env: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 136) — IH3's gate (``router_objective.learner_preferences`` at the tag), and the ledger exists.
+- `options(env: Any, *, attempt_id: str | None=None) -> Options` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 334) — The boundary's options without drawing (module docstring).
+- `class Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 434) — What :func:`choose` did: the preference's id, how it was served, and the step (None when nothing is served).
+- `choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: str | None, note_md: str | None, preference_id: str | None=None) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 497) — Serve the learner's choice and log it, in one transaction (module docstring).
 
 ### Module constants
 
@@ -76,6 +76,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `DESKTOP_OPENS_LESSON` ([src/learnloop/daily_plan/learner_action.py](../../../../../../src/learnloop/daily_plan/learner_action.py), line 57)
 - `SERVING_STOP` ([src/learnloop/daily_plan/learner_action.py](../../../../../../src/learnloop/daily_plan/learner_action.py), line 58)
 - `SERVING_BLOCK` ([src/learnloop/daily_plan/learner_action.py](../../../../../../src/learnloop/daily_plan/learner_action.py), line 59)
+- `_DISPLAY_ONLY` ([src/learnloop/daily_plan/learner_action.py](../../../../../../src/learnloop/daily_plan/learner_action.py), line 94)
 
 ### Explicit exports
 
@@ -98,25 +99,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_waiting_block(record: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 139) — The drawn block the next step would serve and nothing of which has been served, or None.
-- `_logged(connection: Any, decision_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 153)
-- `_logged_probabilities(row: Mapping[str, Any] | None) -> dict[str, float]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 162) — The probability each ref was given by the decision (only where it logged a number).
-- `_lesson_candidate(env: Any, record: Any) -> BlockCandidate | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 176) — The router's own best lesson candidate, read without a draw.
-- `_label(kind: str, candidate: BlockCandidate | None) -> str` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 196)
-- `_plans_pick_label(kind: str, block: Any) -> str` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 207) — The plan's own drawn pick in plain words: a lesson offer by its topic, a reading by its section, else the kind's.
-- `_frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, drawn: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 223) — IH4 (spec_instruct_handoff_v1 §7): what this preference's replay reads, as it stood here: the choice model's features and, with a lesson on offer, the acceptance model's context and candidate.
-- `_phone_serves(env: Any, kind: str, candidate: BlockCandidate | None, *, block: Any=None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 249) — A phone serves a practice block whose first item it can show, and a reading its own Reader shows (V4).
-- `_decision_row(env: Any, *, decision_id: str, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any], block_id: str | None, serving: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 343)
-- `_state_receipt(env: Any, live: Options, chosen: Option) -> Any` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 449) — RO0 rows 9 and 13, as for any learner pick (:func:`~learnloop.daily_plan.engine._pick_new_block`): the state and the VOI verdict in force, read before the choice's transaction opens.
-- `_write_decision(env: Any, connection: Any, *, live: Options, state: Any, **row_args: Any) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 462) — The learner_pick decision and its receipts, or None when the router's log is off (``router.log_decisions``).
-- `_log_only(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any], serving: str) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 481)
-- `_stop(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any]) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 491)
-- `_end_offer(env: Any, connection: Any, live: Options, decision_id: str | None) -> None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 505) — An unanswered lesson offer the choice replaces ends ``superseded`` (the plan's act, as IH2's), in the same transaction.
-- `_place(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any]) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 518)
-- `_serve_step(env: Any, record: Any, block: Any, context: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 553) — Serve the placed block's first step, as :func:`~learnloop.daily_plan.engine.learner_pick` serves its block.
-- `_lesson_view(env: Any, ref: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 569) — The lesson a chosen "learn this" opens.
-- `_serving_of(env: Any, decision_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 577) — How an override's decision says it was served, or None (no such decision: an agreement, or the log off).
-- `_replayed(env: Any, row: Mapping[str, Any]) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 588) — A retry of a preference already written: answered as it was made, so a lost reply loses nothing.
+- `_waiting_block(record: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 150) — The drawn block the next step would serve and nothing of which has been served, or None.
+- `_logged(connection: Any, decision_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 164)
+- `_logged_probabilities(row: Mapping[str, Any] | None) -> dict[str, float]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 173) — The probability each ref was given by the decision (only where it logged a number).
+- `_lesson_candidate(env: Any, record: Any) -> BlockCandidate | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 187) — The router's own best lesson candidate, read without a draw.
+- `_label(kind: str, candidate: BlockCandidate | None) -> str` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 207)
+- `_plans_pick_label(kind: str, block: Any) -> str` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 218) — The plan's own drawn pick in plain words: a lesson offer by its topic, a reading by its section, else the kind's.
+- `_card_entries(lesson: BlockCandidate | None, drawn: Any=None) -> tuple[dict[str, Any], list[Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 234) — The lesson card in force here (a drawn offer's own, else the router's best candidate's) and its scored entries.
+- `_entry_for(entries: list[Mapping[str, Any]], learning_object_id: str) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 242) — The card's scored entry for one topic, or None when the router did not score it here.
+- `_frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, drawn: Any=None, asked: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 249) — IH4 (spec_instruct_handoff_v1 §7): what this preference's replay reads, as it stood here: the choice model's features and, with a lesson on offer, the acceptance model's context and candidate.
+- `_phone_serves(env: Any, kind: str, candidate: BlockCandidate | None, *, block: Any=None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 280) — A phone serves a practice block whose first item it can show, and a reading its own Reader shows (V4).
+- `_attempt_topic(env: Any, attempt_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 299) — The topic of the answer whose feedback the learner is on, when that answer and its topic are in the vault.
+- `_asked_lesson(env: Any, asked: str, lesson: BlockCandidate | None, drawn: Any) -> BlockCandidate` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 310) — The lesson on the topic of the answer the learner is on, as an option's candidate: its reason in words where the router scored it here (else none: nothing on record says why beyond the learner asking), the lessons' one duration estimate, and no planner value of its own (the rout…
+- `_lessons_offered(env: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 401) — A lesson is an option at all only where the router could offer one (lesson offers on).
+- `_drawn_reason(block: Any) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 409) — A drawn lesson offer's reason, in plain words and as its code, from its own card.
+- `_candidate_reason(candidate: BlockCandidate) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 422) — A lesson candidate's reason, in plain words (its ``reason``) and as the stored code it was worded from.
+- `_decision_row(env: Any, *, decision_id: str, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any], block_id: str | None, serving: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 450)
+- `_state_receipt(env: Any, live: Options, chosen: Option) -> Any` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 567) — RO0 rows 9 and 13, as for any learner pick (:func:`~learnloop.daily_plan.engine._pick_new_block`): the state and the VOI verdict in force, read before the choice's transaction opens.
+- `_write_decision(env: Any, connection: Any, *, live: Options, state: Any, **row_args: Any) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 580) — The learner_pick decision and its receipts, or None when the router's log is off (``router.log_decisions``).
+- `_log_only(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any], serving: str, *, ends_offer: bool=False) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 599)
+- `_stop(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any]) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 614)
+- `_end_offer(env: Any, connection: Any, live: Options, decision_id: str | None) -> None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 628) — An unanswered lesson offer the choice replaces ends ``superseded`` (the plan's act, as IH2's), in the same transaction.
+- `_place(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None, offered: Mapping[str, Any]) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 641)
+- `_serve_step(env: Any, record: Any, block: Any, context: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 676) — Serve the placed block's first step, as :func:`~learnloop.daily_plan.engine.learner_pick` serves its block.
+- `_lesson_view(env: Any, ref: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 692) — The lesson a chosen "learn this" opens.
+- `_serving_of(env: Any, decision_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 700) — How an override's decision says it was served, or None (no such decision: an agreement, or the log off).
+- `_replayed(env: Any, row: Mapping[str, Any]) -> Chosen` ([source](../../../../../../src/learnloop/daily_plan/learner_action.py), line 711) — A retry of a preference already written: answered as it was made, so a lost reply loses nothing.
 
 ## Who imports or calls it
 
@@ -130,10 +138,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `module`; calls `_close`, `_decision_state`, `_device_detail`, `_done_step`, `_event`, `_feasibility`, `_item_step`, `_live_context`, `_persist_block`, `_reading_step`, `_reload`, `_serve`, `_standing_presentation`, `get_or_create_today`, `plan_active`, `reconcile`
-- [[Reference/Modules/learnloop/daily_plan/lesson_offer|learnloop.daily_plan.lesson_offer]] — imports `module`; calls `build`, `offers_on`, `supersede`
-- [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `offer_card_view`; calls `offer_card_view`
+- [[Reference/Modules/learnloop/daily_plan/lesson_offer|learnloop.daily_plan.lesson_offer]] — imports `module`; calls `build`, `duration_model`, `offer_ref`, `offers_on`, `supersede`
+- [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `offer_card_view`, `reason_words`; calls `offer_card_view`, `reason_words`
 - [[Reference/Modules/learnloop/daily_plan/records|learnloop.daily_plan.records]] — imports `ORIGIN_LEARNER_PICK`
-- [[Reference/Modules/learnloop/daily_plan/types|learnloop.daily_plan.types]] — imports `BlockCandidate`, `LESSON_OFFER_PREFIX`, `STOP_FOR_TODAY`
+- [[Reference/Modules/learnloop/daily_plan/types|learnloop.daily_plan.types]] — imports `BlockCandidate`, `LESSON_OFFER_PREFIX`, `LESSON_OFFER_SUBTYPE`, `STOP_FOR_TODAY`; calls `BlockCandidate`
 - [[Reference/Modules/learnloop/db/stores/router|learnloop.db.stores.router]] — imports `module`; calls `insert_learner_preference`, `insert_router_decision`, `learner_preference`, `preferences_present`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/router/lesson_suggestions|learnloop.router.lesson_suggestions]] — imports `module`
@@ -188,6 +196,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_override_keeps_the_state_a_pick_keeps`
   - `test_the_desktop_choosing_the_drawn_lesson_still_agrees`
   - `test_with_no_reader_a_reading_waits`
+- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
+  - `test_a_client_that_showed_the_routers_topic_gets_that_topic_and_a_stale_lesson_is_never_another`
+  - `test_acceptance_inputs_are_frozen_only_for_a_topic_the_router_scored`
+  - `test_nothing_stored_is_read_differently`
+  - `test_on_feedback_the_lesson_option_is_the_answers_own_topic_with_its_reason`
+  - `test_the_choice_reads_the_same_list_and_writes_the_request_naming_the_answer`
+  - `test_the_ih7_brief_reads_the_miss_the_learner_asked_from`
+  - `test_with_an_offer_waiting_on_another_topic_the_asked_lesson_replaces_it`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_a_failed_sensor_leaves_the_numeric_policy_as_it_was`
   - `test_a_learner_asked_lesson_reaches_p_accept_flagged_unprompted`

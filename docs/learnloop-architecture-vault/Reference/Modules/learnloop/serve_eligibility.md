@@ -284,6 +284,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_forced_withdrawal_records.py](../../../../../tests/test_forced_withdrawal_records.py) — direct import
   - `test_a_cold_check_served_as_practice_or_displaced_leaves_a_record`
   - `test_the_builders_keep_ids_numbers_and_codes_only`
+- [tests/test_ih3_teach_me_this.py](../../../../../tests/test_ih3_teach_me_this.py) — direct import
+  - `test_gap_a_question_written_for_the_topic_before_a_lesson_on_it_is_still_admitted_on_your_own`
 - [tests/test_intent_orchestrator_rulings.py](../../../../../tests/test_intent_orchestrator_rulings.py) — direct import
   - `test_r2_one_attributable_disclosure_function`
 - [tests/test_k1_remediation_cold_reservation.py](../../../../../tests/test_k1_remediation_cold_reservation.py) — direct import

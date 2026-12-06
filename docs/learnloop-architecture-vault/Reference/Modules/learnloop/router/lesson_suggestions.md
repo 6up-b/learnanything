@@ -226,6 +226,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_journey_on_a_real_miss_lesson_then_not_now_then_the_question`
 - [tests/test_ih2_offer_ceiling_and_unseen.py](../../../../../../tests/test_ih2_offer_ceiling_and_unseen.py) — direct import
 - [tests/test_ih2_one_open_offer.py](../../../../../../tests/test_ih2_one_open_offer.py) — direct import
+- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
+  - `test_acceptance_inputs_are_frozen_only_for_a_topic_the_router_scored`
+  - `test_nothing_stored_is_read_differently`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_a_learner_asked_lesson_reaches_p_accept_flagged_unprompted`
   - `test_a_request_is_flagged_and_moves_the_offer_only_through_its_posterior`

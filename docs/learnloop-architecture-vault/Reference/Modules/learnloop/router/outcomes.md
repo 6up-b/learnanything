@@ -220,6 +220,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_override_serves_the_action_logs_both_rows_and_the_parent_reads_overridden`
 - [tests/test_ih3_phone_host.py](../../../../../../tests/test_ih3_phone_host.py) — direct import
   - `test_a_phone_choosing_the_drawn_lesson_is_told_it_waits_and_it_stays_an_agreement`
+- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
+  - `test_with_an_offer_waiting_on_another_topic_the_asked_lesson_replaces_it`
 - [tests/test_probe_router_decision_integrity.py](../../../../../../tests/test_probe_router_decision_integrity.py) — direct import
   - `test_r17_a_declined_offer_and_no_offer_are_measured_on_the_same_target`
 - [tests/test_reader_rw3a_landing.py](../../../../../../tests/test_reader_rw3a_landing.py) — direct import

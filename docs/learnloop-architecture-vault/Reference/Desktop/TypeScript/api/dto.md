@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/api/dto.ts](../../../../../../apps/learnloop-tauri/src/api/dto.ts) |
-| Source lines | 11872 |
+| Source lines | 11908 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/api/_area|TypeScript/api]] |
 | Refactor status | `ACTIVE` |
@@ -742,300 +742,303 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface DailyPlanBodyDto` — interface, line 8593
 - `export type SomethingElseKind = "question" | "review" | "new" | "read" | "lesson" | "stop"` — type, line 8644
 - `export interface SomethingElseOptionDto` — interface, line 8646
-- `export interface SomethingElseOptionsDto` — interface, line 8660
-- `export interface SomethingElseChosenDto extends DailyPlanDto` — interface, line 8669
-- `export interface DailyPlanDto` — interface, line 8682
-- `export interface TodayHeadlineDto` — interface, line 8711
-- `export type WorkbenchOrigin = "reader" | "practice" | "plan"` — type, line 8725
-- `export type WorkbenchEntry = | "work_through" | "resume" | "check_me" | "practice_this" | "path_exercise" | "discriminating_problem" | "practice_screen" | "plan"` — type, line 8726
-- `export type WorkbenchStatus = "open" | "submitted" | "abandoned"` — type, line 8735
-- `export type WorkbenchImportStatus = "none" | "pending" | "bound" | "failed"` — type, line 8736
-- `export type WorkbenchStepKind = "step" | "stuck"` — type, line 8737
-- `export interface WorkbenchStepVersionDto` — interface, line 8739
-- `export interface WorkbenchStepDto` — interface, line 8745
-- `export interface WorkbenchRecordDto` — interface, line 8761
-- `export interface WorkbenchPartDto` — interface, line 8778
-- `export interface WorkbenchSessionDto` — interface, line 8784
-- `export interface WorkbenchSourceExerciseDto` — interface, line 8837
-- `export interface WorkbenchSummaryDto` — interface, line 8850
-- `export interface WorkbenchOpenProblemDto extends WorkbenchSummaryDto` — interface, line 8871
-- `export interface WorkbenchOpenInput` — interface, line 8875
-- `export interface WorkbenchAdmitDto` — interface, line 8917
-- `export interface ExercisePickDto` — interface, line 8928
-- `export interface WorkbenchExercisePickDto` — interface, line 8934
-- `export interface ExerciseExposureDto` — interface, line 8947
-- `export interface ExerciseCandidateViewDto` — interface, line 8960
-- `export interface ExerciseCandidatesDto` — interface, line 8969
-- `export interface FoundExerciseDto` — interface, line 8978
-- `export interface FindExercisesDto` — interface, line 8995
-- `export interface WorkbenchSaveStepInput` — interface, line 9003
-- `export interface WorkbenchSaveStepDto` — interface, line 9013
-- `export interface WorkbenchSubmitInput` — interface, line 9020
-- `export interface WorkbenchSubmitDto` — interface, line 9033
-- `export interface ReaderRecapSessionDto` — interface, line 9043
-- `export interface ReaderRecapOpenDto` — interface, line 9053
-- `export interface ReaderRecapUnfinishedDto` — interface, line 9064
-- `export type ReaderObservationKind = | "still_unclear" | "next_step_missed" | "why_step_missed" | "assumption_missed" | "prediction_missed" | "check_questionable" | "hint_taken" | "doesnt_connect" | "discriminate_answer"` — type, line 9077
-- `export interface ReaderRecapSecondLookDto` — interface, line 9082
-- `export interface ReaderRecapDemonstratedDto` — interface, line 9093
-- `export type ReaderFollowupPurpose = "discriminating" | "retention"` — type, line 9105
-- `export interface ReaderFollowupLineDto` — interface, line 9107
-- `export interface ReaderComingUpDto` — interface, line 9127
-- `export interface ReaderFollowupsDto extends ReaderComingUpDto` — interface, line 9134
-- `export type ReaderDigestNarrativeState = "pending" | "landed" | "failed" | "unreachable" | "capped"` — type, line 9144
-- `export interface ReaderDigestNarrativeDto` — interface, line 9146
-- `export interface ReaderRecapCardDto` — interface, line 9165
-- `export interface ReaderRecapDto` — interface, line 9191
-- `export type ReaderRecapEvent = "recap_shown" | "recap_dismissed" | "wrap_up_opened"` — type, line 9197
-- `export interface ReaderWrapUpActionDto` — interface, line 9200
-- `export interface ReaderWrapUpInquiryLineDto` — interface, line 9208
-- `export interface ReaderWrapUpReinforceLineDto` — interface, line 9215
-- `export interface ReaderWrapUpDto` — interface, line 9229
-- `export interface ReaderWrapUpOfferDto` — interface, line 9244
-- `export type LibraryAskEntry = | "library_search" | "reader" | "where_else_explained" | "where_is_this_used" | "what_do_i_need_first"` — type, line 9252
-- `export type LibraryExpansion = "prerequisites" | "applications" | "confusables"` — type, line 9258
-- `export interface LibraryHitDto` — interface, line 9260
-- `export interface ProposedRoleDto` — interface, line 9282
-- `export interface LibraryExpansionDto` — interface, line 9289
-- `export interface LibraryAskDto` — interface, line 9295
-- `export interface LibraryNoteDto` — interface, line 9320
-- `export interface LibraryNotesDto` — interface, line 9332
-- `export interface CompareCellDto` — interface, line 9344
-- `export interface ComparePointCellDto` — interface, line 9354
-- `export interface ComparePointRelationDto` — interface, line 9367
-- `export interface ComparePointDto` — interface, line 9378
-- `export interface CompareTableDto` — interface, line 9388
-- `export type CompareDoor = "selection" | "ask_box" | "tutor_offer" | "library_answer" | "refine" | "pins"` — type, line 9438
-- `export interface LibraryBookDto` — interface, line 9440
-- `export interface CompareRequestDto` — interface, line 9446
-- `export interface CompareScopeReadingDto` — interface, line 9466
-- `export interface KeptComparisonDto` — interface, line 9486
-- `export interface KeepComparisonResultDto` — interface, line 9501
-- `export interface KeptMarkDto` — interface, line 9510
-- `export interface KeptMarksDto` — interface, line 9520
-- `export type ReadingPathDepth = "get_the_idea" | "learn_to_use_it" | "fluency"` — type, line 9528
-- `export type ReadingPathLabel = "core" | "prerequisite" | "enrichment" | "already_shown" | "assumed"` — type, line 9530
-- `export type ReadingPathChoice = "read_anyway" | "skip" | "none"` — type, line 9532
-- `export interface ReadingPathExerciseDto` — interface, line 9535
-- `export interface ReadingPathSectionDto` — interface, line 9549
-- `export interface ReadingPathDto` — interface, line 9570
-- `export type DeliverablePathChoice = "use_instead" | "read_anyway" | "skip" | "check_later" | "none"` — type, line 9599
-- `export type DeliverablePathLabel = "core" | "prerequisite" | "alternate" | "already_shown" | "assumed"` — type, line 9601
-- `export interface DeliverableSectionDto` — interface, line 9604
-- `export interface DeliverableLineDto` — interface, line 9621
-- `export interface DeliverableSliceDto` — interface, line 9644
-- `export interface DeliverableReadyDto` — interface, line 9664
-- `export interface DeliverableScopeDto` — interface, line 9682
-- `export interface KeepTakeDto` — interface, line 9707
-- `export type FigureVerification = "verified" | "illustrative" | "failed" | "unsupported"` — type, line 9719
-- `export interface FigurePredictionResultDto` — interface, line 9722
-- `export interface FigurePredictionDto` — interface, line 9737
-- `export type FigureLabelCode = | "illustrative" | "not_from_books" | "sketch" | "sketch_unchecked" | "sketch_not_from_books" | "manim" | "manim_unchecked" | "manim_not_from_books" | "rich_off" | "engine_changed" | "unsupported" | "failed"` — type, line 9749
-- `export interface FigureViewDto` — interface, line 9753
-- `export interface FigureElementDto` — interface, line 9809
-- `export interface FigureSourceCheckDto` — interface, line 9826
-- `export interface FigureManimCheckDto` — interface, line 9838
-- `export interface FigureManimDto` — interface, line 9851
-- `export type FigureRichState = "pending" | "ready" | "failed" | "waiting_for_plan" | "cancelled"` — type, line 9865
-- `export interface FigureFullerDto` — interface, line 9867
-- `export interface FigureRichPendingDto` — interface, line 9883
-- `export interface FigureSketchCheckDto` — interface, line 9896
-- `export interface FigureSketchDto` — interface, line 9910
-- `export type FigureGrounding = "anchor" | "retrieved" | "none"` — type, line 9926
-- `export interface FigurePassageDto` — interface, line 9928
-- `export interface FigureHostRef` — interface, line 9940
-- `export interface FigureRequestV1Input` — interface, line 9952
-- `export interface FigureHelpDto` — interface, line 9967
-- `export interface FigureTakeStepDto` — interface, line 9980
-- `export interface FigureBuildResultDto` — interface, line 9987
-- `export interface FiguresDto` — interface, line 9998
-- `export interface LibraryJobDto<T>` — interface, line 10010
-- `export interface LibraryTutorDto` — interface, line 10020
-- `export type HintStatus = "ready" | "withheld" | "unavailable" | "disabled" | "refused" | "cancelled"` — type, line 10042
-- `export type HintRequestKind = "more" | "feedback" | "book_way" | "smaller_step"` — type, line 10043
-- `export type HintShortcut = "not_where_stuck" | "too_big" | "learner_route" | "notation"` — type, line 10044
-- `export type HelpStyle = "let_me_struggle" | "balanced" | "guide_me"` — type, line 10045
-- `export interface HintLabelsDto` — interface, line 10047
-- `export interface HintPickDto` — interface, line 10054
-- `export interface HintDiscriminatingDto` — interface, line 10061
-- `export interface HintResultDto` — interface, line 10069
-- `export interface HintJobDto` — interface, line 10094
-- `export interface HintCancelDto` — interface, line 10101
-- `export interface HintDiscriminateAnswerDto` — interface, line 10109
-- `export interface HintRequestInput` — interface, line 10119
-- `export interface ReaderDoseOfferDto` — interface, line 10136
-- `export type ReaderDoseOfferEvent = "delivered" | "not_delivered" | "taken" | "dismissed"` — type, line 10160
-- `export interface AdaptiveReadinessDto` — interface, line 10163
-- `export interface AdaptiveWhyItemDto` — interface, line 10178
-- `export type CheckVerdict = "valid" | "questionable" | "unchecked"` — type, line 10190
-- `export type CheckMethod = "checked" | "checked_numerically" | "model"` — type, line 10191
-- `export interface CheckStepVerdictDto` — interface, line 10193
-- `export interface CheckViewDto` — interface, line 10216
-- `export interface WorkbenchStepLabelsDto` — interface, line 10230
-- `export interface LadderRungDto` — interface, line 10238
-- `export interface HelpSuggestionDto` — interface, line 10246
-- `export interface WorkbenchHelpResultDto` — interface, line 10261
-- `export interface WorkbenchHelpJobDto` — interface, line 10304
-- `export interface WorkbenchHintViewDto` — interface, line 10312
-- `export interface HintClaimDto` — interface, line 10336
-- `export interface WorkbenchHelpStateDto` — interface, line 10346
-- `export interface PassageTarget` — interface, line 10362
-- `export interface WorkbenchPassageDrawDto` — interface, line 10368
-- `export interface WorkbenchExampleViewDto extends WorkbenchPassageDrawDto` — interface, line 10376
-- `export interface WorkbenchAnotherPassageDto` — interface, line 10391
-- `export interface WorkbenchCompareOfferDto` — interface, line 10397
-- `export interface WorkbenchCompareLinesDto` — interface, line 10405
-- `export interface WorkbenchComparisonDto` — interface, line 10414
-- `export interface WorkbenchCompareMethodsDto` — interface, line 10422
-- `export interface WorkbenchCompareJobResultDto` — interface, line 10429
-- `export interface WorkbenchRequestHelpInput` — interface, line 10437
-- `export interface LessonTurnInput` — interface, line 10454
-- `export interface LessonSuggestionEntryDto` — interface, line 10490
-- `export interface LessonSuggestionDto` — interface, line 10500
-- `export interface LessonSuggestionResponseDto` — interface, line 10514
-- `export type LessonFigureStatus = "shown" | "failed" | "withheld" | "unavailable"` — type, line 10524
-- `export type LessonFeedEntryDto = |` — type, line 10526
-- `export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed"` — type, line 10545
-- `export interface LessonDelayedCheckDto` — interface, line 10549
-- `export interface LessonViewDto` — interface, line 10559
-- `export interface LessonProbeDto` — interface, line 10594
-- `export interface LessonGoalDto` — interface, line 10604
-- `export interface OpenLessonDto` — interface, line 10615
-- `export interface LessonSummaryDto` — interface, line 10624
-- `export interface FollowAlongDto` — interface, line 10643
-- `export interface VideoChapterDto` — interface, line 10662
-- `export interface ChaptersJobDto` — interface, line 10678
-- `export interface LessonActivityIntervalDto` — interface, line 10689
-- `export interface RouterDecisionDto` — interface, line 10701
-- `export interface FollowupDto` — interface, line 10715
-- `export type HypothesisMark = "my_gap" | "partly" | "not_it"` — type, line 10729
-- `export interface HypothesisMarksDto` — interface, line 10731
-- `export interface FollowupNextDto` — interface, line 10743
-- `export type ContentRefDto = |` — type, line 10755
-- `export type PadStackEntryDto = Extract<ContentRefDto,` — type, line 10769
-- `export type CompanionDock = "br" | "bl" | "right" | "cb"` — type, line 10770
-- `export type DeskWindowKind = ContentRefDto["kind"] | "pad_stack"` — type, line 10771
-- `export interface DeskWindowDto` — interface, line 10773
-- `export interface DeskDto` — interface, line 10788
-- `export interface DeskStateDto` — interface, line 10801
-- `export type DeskOpDto = DeskCoreOpDto | DeskMembershipOpDto` — type, line 10811
-- `export type DeskCoreOpDto = DeskOpBase & ( |` — type, line 10812
-- `export type DeskMembershipOpDto = DeskOpBase & ( |` — type, line 10840
-- `export type WriteOpResultDto = |` — type, line 10846
-- `export interface DeskApplyInput` — interface, line 10859
-- `export interface DeskApplyDto` — interface, line 10860
-- `export type PadKind = "running" | "named" | "problem" | "ink" | "lesson_additions"` — type, line 10867
-- `export type PadBlockKind = "text" | "note" | "source_quote" | "source_piece" | "tutor_quote" | "figure" | "sketch" | "cell" | "ink" | "lifted" | "check_cell" | "compare_table"` — type, line 10868
-- `export type PadProvenance = "learner" | "source" | "tutor" | "learnloop" | "ink_transcription" | "learner_correction"` — type, line 10870
-- `export interface PadDto` — interface, line 10872
-- `export interface PadBlockDto` — interface, line 10885
-- `export interface PadBlockSubmissionDto` — interface, line 10900
-- `export interface PadAnchorDto` — interface, line 10911
-- `export interface PadViewDto` — interface, line 10927
-- `export interface PadListDto` — interface, line 10928
-- `export type PadOpDto = |` — type, line 10930
-- `export interface PadApplyInput` — interface, line 10964
-- `export interface PadApplyDto` — interface, line 10965
-- `export type PadSubmitAs = "attempt" | "teach_back"` — type, line 10974
-- `export interface PadSubmitBlockInput` — interface, line 10976
-- `export interface PadSubmitBlockDto` — interface, line 10993
-- `export interface MenuObjectInput` — interface, line 11013
-- `export interface PassagePromotedInput extends MenuObjectInput` — interface, line 11030
-- `export interface PromotedRowDto` — interface, line 11036
-- `export interface PassagePromotedDto` — interface, line 11057
-- `export interface PromotedJobDto` — interface, line 11075
-- `export interface PassageKnowsDto` — interface, line 11089
-- `export interface PassageContentDto` — interface, line 11097
-- `export type ProposalLabel = "opened" | "not_this" | "dismiss" | "ignored"` — type, line 11108
-- `export interface PadProposalDto` — interface, line 11110
-- `export interface PadProposalsDto` — interface, line 11127
-- `export interface ProposalLabelInput` — interface, line 11129
-- `export interface PadDrainDto` — interface, line 11136
-- `export type CarriedState = "carried" | "fruitful" | "not_now" | "let_go"` — type, line 11144
-- `export interface CarriedQuestionDto` — interface, line 11146
-- `export interface CarryInput` — interface, line 11162
-- `export interface CarriedMarkInput` — interface, line 11172
-- `export interface CarriedListDto` — interface, line 11181
-- `export type AnchorQuality = "exact_selection" | "citation" | "source_context" | "unanchored"` — type, line 11189
-- `export type SpanAlias = "exact" | "needs_reanchor"` — type, line 11191
-- `export interface PassageUnionSpanDto` — interface, line 11193
-- `export interface PassageUnionDto` — interface, line 11217
-- `export type PassageUnionInput = ( |` — type, line 11225
-- `export interface CompanionExchangeDto` — interface, line 11234
-- `export interface CompanionHistoryDto` — interface, line 11250
-- `export interface ChecksDueDto` — interface, line 11259
-- `export interface CheckVisibleDto` — interface, line 11272
-- `export type CheckVeilRefDto = Record<string, unknown> &` — type, line 11282
-- `export interface CheckPromptDto` — interface, line 11286
-- `export interface CheckCardDto` — interface, line 11297
-- `export interface CheckProtectReplyDto` — interface, line 11325
-- `export interface CheckExposeReplyDto` — interface, line 11332
-- `export type CheckExposureKind = "opened_veil" | "navigated" | "help" | "left"` — type, line 11336
-- `export type CheckSubmitDto = Record<string, unknown> &` — type, line 11339
-- `export type CompanionAskSurface = "desk" | "reader" | "lesson" | "notebook"` — type, line 11349
-- `export interface CompanionAskInput extends ReaderAskInput` — interface, line 11353
-- `export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired"` — type, line 11372
-- `export interface PolledJobErrorDto` — interface, line 11374
-- `export interface CompanionAskJobDto` — interface, line 11382
-- `export type SearchScope = "sources" | "passages" | "notes" | "pads" | "threads" | "exchanges"` — type, line 11411
-- `export interface SearchEverythingInput` — interface, line 11413
-- `export interface SearchRowBase` — interface, line 11423
-- `export interface SearchSourceRowDto extends SearchRowBase` — interface, line 11429
-- `export interface SearchPassageRowDto extends SearchRowBase` — interface, line 11433
-- `export type SearchNoteRowDto = SearchRowBase & ( |` — type, line 11437
-- `export interface SearchPadRowDto extends SearchRowBase` — interface, line 11444
-- `export interface SearchThreadRowDto extends SearchRowBase` — interface, line 11449
-- `export interface SearchExchangeRowDto extends SearchRowBase` — interface, line 11453
-- `export interface SearchGroupDto` — interface, line 11458
-- `export interface SearchEverythingDto` — interface, line 11475
-- `export interface SearchJobDto` — interface, line 11488
-- `export type NotebookOwner = `pad:$` — type, line 11503
-- `export interface NotebookOpenInput` — interface, line 11505
-- `export type NotebookSessionState = "starting" | "ready" | "restarting" | "stopping" | "stopped" | "failed"` — type, line 11513
-- `export interface NotebookSessionDto` — interface, line 11515
-- `export interface NotebookLessonDto` — interface, line 11542
-- `export interface NotebookCellRunDto` — interface, line 11548
-- `export interface NotebookCellInput` — interface, line 11554
-- `export interface NotebookReleaseDto` — interface, line 11559
-- `export interface NotebookRunCellsDto` — interface, line 11565
-- `export interface DeliverablePathViewDto` — interface, line 11576
-- `export type GoalLensStatus = DeliverablePathViewDto["status"] | "not_a_deliverable"` — type, line 11599
-- `export interface GoalLensGoalDto` — interface, line 11601
-- `export type GoalLensDepth = ReadingPathDepth` — type, line 11613
-- `export interface GoalSectionRefDto` — interface, line 11616
-- `export interface GoalBandLoDto` — interface, line 11625
-- `export interface GoalChoicesDto` — interface, line 11643
-- `export interface GoalBandDto` — interface, line 11649
-- `export type GoalLensInput = |` — type, line 11685
-- `export type GoalLensLevel = "core" | "supporting" | "later" | "already_shown" | "skippable" | "partial" | "unmapped"` — type, line 11690
-- `export type GoalLensReasonKey = | "primary" | "prerequisite" | "alternate" | "another_treatment" | "applies" | "mentions" | "learner_about" | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "n…` — type, line 11692
-- `export interface GoalLensSectionDto` — interface, line 11698
-- `export interface GoalLensDto` — interface, line 11728
-- `export interface GoalSectionChoiceInput` — interface, line 11742
-- `export interface GoalSectionChoiceDto` — interface, line 11751
-- `export interface InkStrokeDto` — interface, line 11761
-- `export type InkOwnerDto = |` — type, line 11768
-- `export interface InkEraseInput` — interface, line 11774
-- `export interface InkEraseDto` — interface, line 11783
-- `export interface InkSaveInput` — interface, line 11790
-- `export interface InkSaveDto` — interface, line 11802
-- `export type InkConfidenceLabel = "may_be_wrong" | "nothing_read"` — type, line 11811
-- `export interface InkOwnerViewDto` — interface, line 11813
-- `export interface InkListDto` — interface, line 11836
-- `export interface InkReadingDto` — interface, line 11843
-- `export interface InkTranscribeJobDto` — interface, line 11862
+- `export interface SomethingElseOptionsDto` — interface, line 8663
+- `export interface SomethingElseChosenDto extends DailyPlanDto` — interface, line 8672
+- `export interface DailyPlanDto` — interface, line 8685
+- `export interface TodayHeadlineDto` — interface, line 8714
+- `export type WorkbenchOrigin = "reader" | "practice" | "plan"` — type, line 8728
+- `export type WorkbenchEntry = | "work_through" | "resume" | "check_me" | "practice_this" | "path_exercise" | "discriminating_problem" | "practice_screen" | "plan"` — type, line 8729
+- `export type WorkbenchStatus = "open" | "submitted" | "abandoned"` — type, line 8738
+- `export type WorkbenchImportStatus = "none" | "pending" | "bound" | "failed"` — type, line 8739
+- `export type WorkbenchStepKind = "step" | "stuck"` — type, line 8740
+- `export interface WorkbenchStepVersionDto` — interface, line 8742
+- `export interface WorkbenchStepDto` — interface, line 8748
+- `export interface WorkbenchRecordDto` — interface, line 8764
+- `export interface WorkbenchPartDto` — interface, line 8781
+- `export interface WorkbenchSessionDto` — interface, line 8787
+- `export interface WorkbenchSourceExerciseDto` — interface, line 8840
+- `export interface WorkbenchSummaryDto` — interface, line 8853
+- `export interface WorkbenchOpenProblemDto extends WorkbenchSummaryDto` — interface, line 8874
+- `export interface WorkbenchOpenInput` — interface, line 8878
+- `export interface WorkbenchAdmitDto` — interface, line 8920
+- `export interface ExercisePickDto` — interface, line 8931
+- `export interface WorkbenchExercisePickDto` — interface, line 8937
+- `export interface ExerciseExposureDto` — interface, line 8950
+- `export interface ExerciseCandidateViewDto` — interface, line 8963
+- `export interface ExerciseCandidatesDto` — interface, line 8972
+- `export interface FoundExerciseDto` — interface, line 8981
+- `export interface FindExercisesDto` — interface, line 8998
+- `export interface WorkbenchSaveStepInput` — interface, line 9006
+- `export interface WorkbenchSaveStepDto` — interface, line 9016
+- `export interface WorkbenchSubmitInput` — interface, line 9023
+- `export interface WorkbenchSubmitDto` — interface, line 9036
+- `export interface ReaderRecapSessionDto` — interface, line 9046
+- `export interface ReaderRecapOpenDto` — interface, line 9056
+- `export interface ReaderRecapUnfinishedDto` — interface, line 9067
+- `export type ReaderObservationKind = | "still_unclear" | "next_step_missed" | "why_step_missed" | "assumption_missed" | "prediction_missed" | "check_questionable" | "hint_taken" | "doesnt_connect" | "discriminate_answer"` — type, line 9080
+- `export interface ReaderRecapSecondLookDto` — interface, line 9085
+- `export interface ReaderRecapDemonstratedDto` — interface, line 9096
+- `export type ReaderFollowupPurpose = "discriminating" | "retention"` — type, line 9108
+- `export interface ReaderFollowupLineDto` — interface, line 9110
+- `export interface ReaderComingUpDto` — interface, line 9130
+- `export interface ReaderFollowupsDto extends ReaderComingUpDto` — interface, line 9137
+- `export type ReaderDigestNarrativeState = "pending" | "landed" | "failed" | "unreachable" | "capped"` — type, line 9147
+- `export interface ReaderDigestNarrativeDto` — interface, line 9149
+- `export interface ReaderRecapCardDto` — interface, line 9168
+- `export interface ReaderRecapDto` — interface, line 9194
+- `export type ReaderRecapEvent = "recap_shown" | "recap_dismissed" | "wrap_up_opened"` — type, line 9200
+- `export interface ReaderWrapUpActionDto` — interface, line 9203
+- `export interface ReaderWrapUpInquiryLineDto` — interface, line 9211
+- `export interface ReaderWrapUpReinforceLineDto` — interface, line 9218
+- `export interface ReaderWrapUpDto` — interface, line 9232
+- `export interface ReaderWrapUpOfferDto` — interface, line 9247
+- `export type LibraryAskEntry = | "library_search" | "reader" | "where_else_explained" | "where_is_this_used" | "what_do_i_need_first"` — type, line 9255
+- `export type LibraryExpansion = "prerequisites" | "applications" | "confusables"` — type, line 9261
+- `export interface LibraryHitDto` — interface, line 9263
+- `export interface ProposedRoleDto` — interface, line 9285
+- `export interface LibraryExpansionDto` — interface, line 9292
+- `export interface LibraryAskDto` — interface, line 9298
+- `export interface LibraryNoteDto` — interface, line 9323
+- `export interface LibraryNotesDto` — interface, line 9335
+- `export interface CompareCellDto` — interface, line 9347
+- `export interface ComparePointCellDto` — interface, line 9357
+- `export interface ComparePointRelationDto` — interface, line 9370
+- `export interface ComparePointDto` — interface, line 9381
+- `export interface CompareTableDto` — interface, line 9391
+- `export type CompareDoor = "selection" | "ask_box" | "tutor_offer" | "library_answer" | "refine" | "pins"` — type, line 9441
+- `export interface LibraryBookDto` — interface, line 9443
+- `export interface CompareRequestDto` — interface, line 9449
+- `export interface CompareScopeReadingDto` — interface, line 9469
+- `export interface KeptComparisonDto` — interface, line 9489
+- `export interface KeepComparisonResultDto` — interface, line 9504
+- `export interface KeptMarkDto` — interface, line 9513
+- `export interface KeptMarksDto` — interface, line 9523
+- `export type ReadingPathDepth = "get_the_idea" | "learn_to_use_it" | "fluency"` — type, line 9531
+- `export type ReadingPathLabel = "core" | "prerequisite" | "enrichment" | "already_shown" | "assumed"` — type, line 9533
+- `export type ReadingPathChoice = "read_anyway" | "skip" | "none"` — type, line 9535
+- `export interface ReadingPathExerciseDto` — interface, line 9538
+- `export interface ReadingPathSectionDto` — interface, line 9552
+- `export interface ReadingPathDto` — interface, line 9573
+- `export type DeliverablePathChoice = "use_instead" | "read_anyway" | "skip" | "check_later" | "none"` — type, line 9602
+- `export type DeliverablePathLabel = "core" | "prerequisite" | "alternate" | "already_shown" | "assumed"` — type, line 9604
+- `export interface DeliverableSectionDto` — interface, line 9607
+- `export interface DeliverableLineDto` — interface, line 9624
+- `export interface DeliverableSliceDto` — interface, line 9647
+- `export interface DeliverableReadyDto` — interface, line 9667
+- `export interface DeliverableScopeDto` — interface, line 9685
+- `export interface KeepTakeDto` — interface, line 9710
+- `export type FigureVerification = "verified" | "illustrative" | "failed" | "unsupported"` — type, line 9722
+- `export interface FigurePredictionResultDto` — interface, line 9725
+- `export interface FigurePredictionDto` — interface, line 9740
+- `export type FigureLabelCode = | "illustrative" | "not_from_books" | "sketch" | "sketch_unchecked" | "sketch_not_from_books" | "manim" | "manim_unchecked" | "manim_not_from_books" | "rich_off" | "engine_changed" | "unsupported" | "failed"` — type, line 9752
+- `export interface FigureViewDto` — interface, line 9756
+- `export interface FigureElementDto` — interface, line 9812
+- `export interface FigureSourceCheckDto` — interface, line 9829
+- `export interface FigureManimCheckDto` — interface, line 9841
+- `export interface FigureManimDto` — interface, line 9854
+- `export type FigureRichState = "pending" | "ready" | "failed" | "waiting_for_plan" | "cancelled"` — type, line 9868
+- `export interface FigureFullerDto` — interface, line 9870
+- `export interface FigureRichPendingDto` — interface, line 9886
+- `export interface FigureSketchCheckDto` — interface, line 9899
+- `export interface FigureSketchDto` — interface, line 9913
+- `export type FigureGrounding = "anchor" | "retrieved" | "none"` — type, line 9929
+- `export interface FigurePassageDto` — interface, line 9931
+- `export interface FigureHostRef` — interface, line 9943
+- `export interface FigureRequestV1Input` — interface, line 9955
+- `export interface FigureHelpDto` — interface, line 9970
+- `export interface FigureTakeStepDto` — interface, line 9983
+- `export interface FigureBuildResultDto` — interface, line 9990
+- `export interface FiguresDto` — interface, line 10001
+- `export interface LibraryJobDto<T>` — interface, line 10013
+- `export interface LibraryTutorDto` — interface, line 10023
+- `export type HintStatus = "ready" | "withheld" | "unavailable" | "disabled" | "refused" | "cancelled"` — type, line 10045
+- `export type HintRequestKind = "more" | "feedback" | "book_way" | "smaller_step"` — type, line 10046
+- `export type HintShortcut = "not_where_stuck" | "too_big" | "learner_route" | "notation"` — type, line 10047
+- `export type HelpStyle = "let_me_struggle" | "balanced" | "guide_me"` — type, line 10048
+- `export interface HintLabelsDto` — interface, line 10050
+- `export interface HintPickDto` — interface, line 10057
+- `export interface HintDiscriminatingDto` — interface, line 10064
+- `export interface HintResultDto` — interface, line 10072
+- `export interface HintJobDto` — interface, line 10097
+- `export interface HintCancelDto` — interface, line 10104
+- `export interface HintDiscriminateAnswerDto` — interface, line 10112
+- `export interface HintRequestInput` — interface, line 10122
+- `export interface ReaderDoseOfferDto` — interface, line 10139
+- `export type ReaderDoseOfferEvent = "delivered" | "not_delivered" | "taken" | "dismissed"` — type, line 10163
+- `export interface AdaptiveReadinessDto` — interface, line 10166
+- `export interface AdaptiveWhyItemDto` — interface, line 10181
+- `export type CheckVerdict = "valid" | "questionable" | "unchecked"` — type, line 10193
+- `export type CheckMethod = "checked" | "checked_numerically" | "model"` — type, line 10194
+- `export interface CheckStepVerdictDto` — interface, line 10196
+- `export interface CheckViewDto` — interface, line 10219
+- `export interface WorkbenchStepLabelsDto` — interface, line 10233
+- `export interface LadderRungDto` — interface, line 10241
+- `export interface HelpSuggestionDto` — interface, line 10249
+- `export interface WorkbenchHelpResultDto` — interface, line 10264
+- `export interface WorkbenchHelpJobDto` — interface, line 10307
+- `export interface WorkbenchHintViewDto` — interface, line 10315
+- `export interface HintClaimDto` — interface, line 10339
+- `export interface WorkbenchHelpStateDto` — interface, line 10349
+- `export interface PassageTarget` — interface, line 10365
+- `export interface WorkbenchPassageDrawDto` — interface, line 10371
+- `export interface WorkbenchExampleViewDto extends WorkbenchPassageDrawDto` — interface, line 10379
+- `export interface WorkbenchAnotherPassageDto` — interface, line 10394
+- `export interface WorkbenchCompareOfferDto` — interface, line 10400
+- `export interface WorkbenchCompareLinesDto` — interface, line 10408
+- `export interface WorkbenchComparisonDto` — interface, line 10417
+- `export interface WorkbenchCompareMethodsDto` — interface, line 10425
+- `export interface WorkbenchCompareJobResultDto` — interface, line 10432
+- `export interface WorkbenchRequestHelpInput` — interface, line 10440
+- `export interface LessonStepJobDto` — interface, line 10457
+- `export interface LessonTurnInput` — interface, line 10473
+- `export interface LessonSuggestionEntryDto` — interface, line 10509
+- `export interface LessonSuggestionDto` — interface, line 10519
+- `export interface LessonSuggestionResponseDto` — interface, line 10533
+- `export type LessonFigureStatus = "shown" | "failed" | "withheld" | "unavailable"` — type, line 10543
+- `export type LessonFeedEntryDto = |` — type, line 10545
+- `export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed"` — type, line 10564
+- `export interface LessonDelayedCheckDto` — interface, line 10568
+- `export interface LessonViewDto` — interface, line 10578
+- `export interface LessonProbeDto` — interface, line 10613
+- `export interface LessonGoalDto` — interface, line 10623
+- `export interface OpenLessonDto` — interface, line 10634
+- `export interface LessonStepDto` — interface, line 10646
+- `export type LessonLaterCheckDto = Omit<LessonDelayedCheckDto, "title" | "learningObjectId">` — type, line 10652
+- `export interface LessonSummaryDto` — interface, line 10655
+- `export interface FollowAlongDto` — interface, line 10679
+- `export interface VideoChapterDto` — interface, line 10698
+- `export interface ChaptersJobDto` — interface, line 10714
+- `export interface LessonActivityIntervalDto` — interface, line 10725
+- `export interface RouterDecisionDto` — interface, line 10737
+- `export interface FollowupDto` — interface, line 10751
+- `export type HypothesisMark = "my_gap" | "partly" | "not_it"` — type, line 10765
+- `export interface HypothesisMarksDto` — interface, line 10767
+- `export interface FollowupNextDto` — interface, line 10779
+- `export type ContentRefDto = |` — type, line 10791
+- `export type PadStackEntryDto = Extract<ContentRefDto,` — type, line 10805
+- `export type CompanionDock = "br" | "bl" | "right" | "cb"` — type, line 10806
+- `export type DeskWindowKind = ContentRefDto["kind"] | "pad_stack"` — type, line 10807
+- `export interface DeskWindowDto` — interface, line 10809
+- `export interface DeskDto` — interface, line 10824
+- `export interface DeskStateDto` — interface, line 10837
+- `export type DeskOpDto = DeskCoreOpDto | DeskMembershipOpDto` — type, line 10847
+- `export type DeskCoreOpDto = DeskOpBase & ( |` — type, line 10848
+- `export type DeskMembershipOpDto = DeskOpBase & ( |` — type, line 10876
+- `export type WriteOpResultDto = |` — type, line 10882
+- `export interface DeskApplyInput` — interface, line 10895
+- `export interface DeskApplyDto` — interface, line 10896
+- `export type PadKind = "running" | "named" | "problem" | "ink" | "lesson_additions"` — type, line 10903
+- `export type PadBlockKind = "text" | "note" | "source_quote" | "source_piece" | "tutor_quote" | "figure" | "sketch" | "cell" | "ink" | "lifted" | "check_cell" | "compare_table"` — type, line 10904
+- `export type PadProvenance = "learner" | "source" | "tutor" | "learnloop" | "ink_transcription" | "learner_correction"` — type, line 10906
+- `export interface PadDto` — interface, line 10908
+- `export interface PadBlockDto` — interface, line 10921
+- `export interface PadBlockSubmissionDto` — interface, line 10936
+- `export interface PadAnchorDto` — interface, line 10947
+- `export interface PadViewDto` — interface, line 10963
+- `export interface PadListDto` — interface, line 10964
+- `export type PadOpDto = |` — type, line 10966
+- `export interface PadApplyInput` — interface, line 11000
+- `export interface PadApplyDto` — interface, line 11001
+- `export type PadSubmitAs = "attempt" | "teach_back"` — type, line 11010
+- `export interface PadSubmitBlockInput` — interface, line 11012
+- `export interface PadSubmitBlockDto` — interface, line 11029
+- `export interface MenuObjectInput` — interface, line 11049
+- `export interface PassagePromotedInput extends MenuObjectInput` — interface, line 11066
+- `export interface PromotedRowDto` — interface, line 11072
+- `export interface PassagePromotedDto` — interface, line 11093
+- `export interface PromotedJobDto` — interface, line 11111
+- `export interface PassageKnowsDto` — interface, line 11125
+- `export interface PassageContentDto` — interface, line 11133
+- `export type ProposalLabel = "opened" | "not_this" | "dismiss" | "ignored"` — type, line 11144
+- `export interface PadProposalDto` — interface, line 11146
+- `export interface PadProposalsDto` — interface, line 11163
+- `export interface ProposalLabelInput` — interface, line 11165
+- `export interface PadDrainDto` — interface, line 11172
+- `export type CarriedState = "carried" | "fruitful" | "not_now" | "let_go"` — type, line 11180
+- `export interface CarriedQuestionDto` — interface, line 11182
+- `export interface CarryInput` — interface, line 11198
+- `export interface CarriedMarkInput` — interface, line 11208
+- `export interface CarriedListDto` — interface, line 11217
+- `export type AnchorQuality = "exact_selection" | "citation" | "source_context" | "unanchored"` — type, line 11225
+- `export type SpanAlias = "exact" | "needs_reanchor"` — type, line 11227
+- `export interface PassageUnionSpanDto` — interface, line 11229
+- `export interface PassageUnionDto` — interface, line 11253
+- `export type PassageUnionInput = ( |` — type, line 11261
+- `export interface CompanionExchangeDto` — interface, line 11270
+- `export interface CompanionHistoryDto` — interface, line 11286
+- `export interface ChecksDueDto` — interface, line 11295
+- `export interface CheckVisibleDto` — interface, line 11308
+- `export type CheckVeilRefDto = Record<string, unknown> &` — type, line 11318
+- `export interface CheckPromptDto` — interface, line 11322
+- `export interface CheckCardDto` — interface, line 11333
+- `export interface CheckProtectReplyDto` — interface, line 11361
+- `export interface CheckExposeReplyDto` — interface, line 11368
+- `export type CheckExposureKind = "opened_veil" | "navigated" | "help" | "left"` — type, line 11372
+- `export type CheckSubmitDto = Record<string, unknown> &` — type, line 11375
+- `export type CompanionAskSurface = "desk" | "reader" | "lesson" | "notebook"` — type, line 11385
+- `export interface CompanionAskInput extends ReaderAskInput` — interface, line 11389
+- `export type CompanionAskStatus = "queued" | "running" | "done" | "failed" | "cancelled" | "expired"` — type, line 11408
+- `export interface PolledJobErrorDto` — interface, line 11410
+- `export interface CompanionAskJobDto` — interface, line 11418
+- `export type SearchScope = "sources" | "passages" | "notes" | "pads" | "threads" | "exchanges"` — type, line 11447
+- `export interface SearchEverythingInput` — interface, line 11449
+- `export interface SearchRowBase` — interface, line 11459
+- `export interface SearchSourceRowDto extends SearchRowBase` — interface, line 11465
+- `export interface SearchPassageRowDto extends SearchRowBase` — interface, line 11469
+- `export type SearchNoteRowDto = SearchRowBase & ( |` — type, line 11473
+- `export interface SearchPadRowDto extends SearchRowBase` — interface, line 11480
+- `export interface SearchThreadRowDto extends SearchRowBase` — interface, line 11485
+- `export interface SearchExchangeRowDto extends SearchRowBase` — interface, line 11489
+- `export interface SearchGroupDto` — interface, line 11494
+- `export interface SearchEverythingDto` — interface, line 11511
+- `export interface SearchJobDto` — interface, line 11524
+- `export type NotebookOwner = `pad:$` — type, line 11539
+- `export interface NotebookOpenInput` — interface, line 11541
+- `export type NotebookSessionState = "starting" | "ready" | "restarting" | "stopping" | "stopped" | "failed"` — type, line 11549
+- `export interface NotebookSessionDto` — interface, line 11551
+- `export interface NotebookLessonDto` — interface, line 11578
+- `export interface NotebookCellRunDto` — interface, line 11584
+- `export interface NotebookCellInput` — interface, line 11590
+- `export interface NotebookReleaseDto` — interface, line 11595
+- `export interface NotebookRunCellsDto` — interface, line 11601
+- `export interface DeliverablePathViewDto` — interface, line 11612
+- `export type GoalLensStatus = DeliverablePathViewDto["status"] | "not_a_deliverable"` — type, line 11635
+- `export interface GoalLensGoalDto` — interface, line 11637
+- `export type GoalLensDepth = ReadingPathDepth` — type, line 11649
+- `export interface GoalSectionRefDto` — interface, line 11652
+- `export interface GoalBandLoDto` — interface, line 11661
+- `export interface GoalChoicesDto` — interface, line 11679
+- `export interface GoalBandDto` — interface, line 11685
+- `export type GoalLensInput = |` — type, line 11721
+- `export type GoalLensLevel = "core" | "supporting" | "later" | "already_shown" | "skippable" | "partial" | "unmapped"` — type, line 11726
+- `export type GoalLensReasonKey = | "primary" | "prerequisite" | "alternate" | "another_treatment" | "applies" | "mentions" | "learner_about" | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "n…` — type, line 11728
+- `export interface GoalLensSectionDto` — interface, line 11734
+- `export interface GoalLensDto` — interface, line 11764
+- `export interface GoalSectionChoiceInput` — interface, line 11778
+- `export interface GoalSectionChoiceDto` — interface, line 11787
+- `export interface InkStrokeDto` — interface, line 11797
+- `export type InkOwnerDto = |` — type, line 11804
+- `export interface InkEraseInput` — interface, line 11810
+- `export interface InkEraseDto` — interface, line 11819
+- `export interface InkSaveInput` — interface, line 11826
+- `export interface InkSaveDto` — interface, line 11838
+- `export type InkConfidenceLabel = "may_be_wrong" | "nothing_read"` — type, line 11847
+- `export interface InkOwnerViewDto` — interface, line 11849
+- `export interface InkListDto` — interface, line 11872
+- `export interface InkReadingDto` — interface, line 11879
+- `export interface InkTranscribeJobDto` — interface, line 11898
 
 ## Internal implementation anchors
 
 - `interface KnowledgeFacetPointBase` — interface, line 547
-- `type DeskOpBase =` — type, line 10809
+- `type DeskOpBase =` — type, line 10845
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — dynamic import: `AcquisitionPreview`, `AddSourceInput`, `AddSourceResultDto`, `AdjudicationQueueDto`, `AdjudicationRecordInput`, `AdjudicationRecordResultDto`, `AdjudicationScoreboardDto`, `AiConnectionDto`, `AiUseFallbackDto`, `AnimationRuntimeDto`, `AnswerCalibrationReportDto`, `AnswerGradingClarificationResultDto`, `AppSnapshot`, `AppendResultDto`, `AppendSourceInput`, `AsPrintedViewDto`, `AskTutorQuestionInput`, `AttemptResultDto`, `AttemptTraceDto`, `AttemptTraceEvidenceDto`, `BeginProbeDialogueResult`, `BlueprintReadinessPreviewDto`, `BuildPlan`, `BuildPlanSelectionInput`, `BuildStudyMapInput`, `CalibrationSessionProgressDto`, `CapabilityGridResult`, `CarriedListDto`, `CarriedMarkInput`, `CarriedQuestionDto`, `CarryInput`, `CausalProbeDeferResultDto`, `CausalProbeOfferResultDto`, `CausalRepairStatusResultDto`, `ChaptersJobDto`, `ChatGPTPlanDto`, `CheckCardDto`, `CheckExposeReplyDto`, `CheckExposureKind`, `CheckProtectReplyDto`, `CheckSubmitDto`, `CheckVeilRefDto`, `CheckVisibleDto`, `ChecksDueDto`, `ClaimCandidateDto`, `CliCommandResult`, `CommandError`, `CompanionAskInput`, `CompanionAskJobDto`, `CompanionHistoryDto`, `CompareRequestDto`, `CompareScopeReadingDto`, `CompareTableDto`, `ConceptAnimationDto`, `ConceptGraphSnapshot`, `ConfirmQuickAddInput`, `CorrespondencePreferencesDto`, `CorrespondentOperationDto`, `CorrespondentPeekDto`, `CorrespondentsDto`, `CreateGoalInput`, `CreateGoalResult`, `CreateStudyMapInput`, `CreateVaultInput`, `CreateVaultResult`, `CueDensity`, `DailyPlanDto`, `DecayPressureSnapshot`, `DeliverablePathChoice`, `DeliverablePathViewDto`, `DeliverableReadyDto`, `DeliverableScopeDto`, `DeliverableSliceDto`, `DeskApplyDto`, `DeskApplyInput`, `DeskStateDto`, `DetectProviderCapabilitiesInput`, `DiagnosisCardDto`, `DiagnosisCardResponse`, `DiagnosisFeedbackResultDto`, `DifficultyRating`, `EffectiveOutlineDto`, `ElicitingResponseResultDto`, `EndProbeDialogueResult`, `EntityProvenance`, `EscalationResponse`, `ExamAnswerResult`, `ExamReadinessReportDto`, `ExamReportSnapshot`, `ExamSessionSnapshot`, `ExamStatusSnapshot`, `ExerciseCandidatesDto`, `FacetDetailDto`, `FacetEvidenceTimelineDto`, `FacetIdentityActionDto`, `FacetListDto`, `FacetMasterySnapshot`, `FacetMergeResultDto`, `FacetRewordDecisionDto`, `FeedbackBundle`, `FigureBuildResultDto`, `FigurePredictionResultDto`, `FiguresDto`, `FindExercisesDto`, `FindPracticeResultDto`, `FirstHintProgress`, `FollowAlongDto`, `FollowupDto`, `FollowupNextDto`, `ForecastTrackRecordDto`, `GenerateCommissioningPracticeResult`, `GenerateStarterPracticeResult`, `GetNextProbeItemDto`, `GoalBandDto`, `GoalChoicesDto`, `GoalDto`, `GoalFeasibilityInput`, `GoalFeasibilityResult`, `GoalLensDto`, `GoalLensInput`, `GoalReportSnapshot`, `GoalSectionChoiceDto`, `GoalSectionChoiceInput`, `GoalSeriesSnapshot`, `GoalsListSnapshot`, `GradingClarificationResultDto`, `GradingProviderResult`, `GuidedRedoDto`, `HelpStyle`, `HiddenNoteDto`, `HintCancelDto`, `HintDiscriminateAnswerDto`, `HintJobDto`, `HintRequestInput`, `HypothesisEventDto`, `HypothesisMark`, `HypothesisMarksDto`, `IngestBatchDto`, `IngestBatchesSnapshot`, `IngestBudgetsDto`, `IngestJobDto`, `IngestJobsSnapshot`, `IngestSourceClassification`, `InkEraseDto`, `InkEraseInput`, `InkListDto`, `InkSaveDto`, `InkSaveInput`, `InkTranscribeJobDto`, `InquirySelfCheck`, `InspectorEntity`, `IntentChoice`, `IntentScopeKind`, `IntentViewDto`, `KeepComparisonResultDto`, `KeepTakeDto`, `KeptMarksDto`, `KnowledgeMapHistory`, `KnowledgeMapPreviewDto`, `KnowledgeMapSnapshot`, `LearnerProfileDto`, `LearnerTextGapReversal`, `LearnerTextGapReversalDto`, `LearnerTextGapStatusDto`, `LessonActivityIntervalDto`, `LessonGoalDto`, `LessonSuggestionDto`, `LessonSuggestionResponseDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `LibraryAskDto`, `LibraryAskEntry`, `LibraryExpansion`, `LibraryJobDto`, `LibraryNotesDto`, `LibraryTutorDto`, `MaintenanceFeedSnapshot`, `MaintenanceNoticeDto`, `MeasurementHealthDto`, `MenuObjectInput`, `NextProbeDialogueTurnResult`, `NoteLinkDto`, `NoteMarksDto`, `NoteSearchDto`, `NotebookCellInput`, `NotebookOpenInput`, `NotebookReleaseDto`, `NotebookRunCellsDto`, `NotebookSessionDto`, `NotesPathDto`, `OpenLessonDto`, `OpenrouterKeyResult`, `OverconfidenceSnapshot`, `PadApplyDto`, `PadApplyInput`, `PadDrainDto`, `PadListDto`, `PadProposalsDto`, `PadSubmitBlockDto`, `PadSubmitBlockInput`, `PadViewDto`, `PassageContentDto`, `PassageKnowsDto`, `PassagePromotedDto`, `PassagePromotedInput`, `PassageUnionDto`, `PassageUnionInput`, `PlacementSelfReportInput`, `PlacementSelfReportResult`, `PlanQuickAddInput`, `PracticeCallerDto`, `PracticeItemDetail`, `PracticeRequestDto`, `PracticeSubmissionAcknowledgementDto`, `PracticeSubmissionRecoveryDto`, `PresentedClaimDto`, `PreviewBlueprintReadinessInput`, `PreviewKnowledgeMapInput`, `PrimedRetryResultDto`, `PrintRegionDto`, `PrintedCropsDto`, `ProbeContractDto`, `ProbeRemintResultDto`, `PromoteTutorQuestionResult`, `PromotedJobDto`, `PromotionIntent`, `ProposalLabelInput`, `ProposalsSnapshot`, `ProposeFacetMergeInput`, `ProposeGraphEditsInput`, `ProposeGraphEditsResult`, `ProviderCapabilitiesDto`, `QuestionQueueSnapshot`, `QuestionResolution`, `QueueInput`, `QueueRestructureRequestInput`, `QueueRestructureRequestResult`, `QueueRevisionDto`, `QueueRevisionInput`, `QueueSnapshot`, `QuickAddConfirmationDto`, `QuickAddPlanDto`, `QuickAddResultDto`, `ReaderActiveQuestionDto`, `ReaderActiveQuestionRequestDto`, `ReaderActiveQuestionStatusDto`, `ReaderActiveStyle`, `ReaderActivityEvent`, `ReaderAnnotationResultDto`, `ReaderAnswerDto`, `ReaderAnswerMode`, `ReaderArcDto`, `ReaderAskHistoryDto`, `ReaderAskInput`, `ReaderAuthorQAInput`, `ReaderAuthorSectionQuestionDto`, `ReaderAuthoredCardDto`, `ReaderAuthoredQuestionDto`, `ReaderCaptureInput`, `ReaderCaptureReceiptDto`, `ReaderCoachLintDto`, `ReaderCueAction`, `ReaderCueActionDto`, `ReaderCueDiscoveryJobDto`, `ReaderCueImpressionInput`, `ReaderCuePreferencesDto`, `ReaderCueTapAction`, `ReaderCueTapDto`, `ReaderDisposition`, `ReaderDispositionResultDto`, `ReaderExerciseImportReceiptDto`, `ReaderExerciseImportStatusDto`, `ReaderGuidePlanDto`, `ReaderImportExerciseInput`, `ReaderInquiryQuestionActionInput`, `ReaderInquiryQuestionDto`, `ReaderInquiryQuestionReadDto`, `ReaderInquiryStatusDto`, `ReaderIntentRoutingDto`, `ReaderInvokePresetInput`, `ReaderMarkProgressResultDto`, `ReaderPdfViewDto`, `ReaderPresetReceiptDto`, `ReaderProgressListDto`, `ReaderPromptContractDto`, `ReaderQuestionControlResultDto`, `ReaderRecapDto`, `ReaderRecapEvent`, `ReaderReconnectAnswerDto`, `ReaderReconnectAnswerInput`, `ReaderRenderViewDto`, `ReaderRequestRow`, `ReaderSavedPlaceDto`, `ReaderSetInquiryStatusInput`, `ReaderSetModeResultDto`, `ReaderSourceSearchDto`, `ReaderWatchPlanDto`, `ReaderWrapUpDto`, `ReaderWrapUpOfferDto`, `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `RecordProbeDialogueTurnResult`, `ReentrySummarySnapshot`, `RemediationDto`, `RequestConceptAnimationResult`, `ResolveConflictInput`, `ResolveEdgeDirectionInput`, `ResolveEdgeDirectionResult`, `ResolveQuestionEventResult`, `RetirementReason`, `RetrySynthesisInput`, `ReviewCountsDto`, `ReviewLogDto`, `RungVariantRequestDto`, `RungVariantRequestResultDto`, `RuntimeHealth`, `SaveUnitSelectionInput`, `SchedulerExplanationDto`, `SearchEverythingDto`, `SearchEverythingInput`, `SearchJobDto`, `SelectionPreviewDto`, `SessionEndSummary`, `SessionSnapshot`, `SessionStartInput`, `SettingsDto`, `SideBySideSectionDto`, `SomethingElseChosenDto`, `SomethingElseKind`, `SomethingElseOptionsDto`, `SourceActionKind`, `SourceActionResultDto`, `SourceConflictDto`, `SourceCoverageDto`, `SourceDeletionPlanDto`, `SourceDeletionResultDto`, `SourceExerciseImportDto`, `SourceLibrarySnapshot`, `SourceOutline`, `SourceRolesDto`, `SourceSetDto`, `SourceSetsSnapshot`, `SourceToolRunDto`, `SpanViewDto`, `SpanViewInput`, `SqliteExecResult`, `SqliteTableSnapshot`, `SqliteTablesSnapshot`, `StartCalibrationSessionInput`, `StartExtractionRepairInput`, `StartImportBatchInput`, `StartIngestInput`, `StartOverconfidenceProbeResult`, `StartQuickCheckInput`, `StartRemediationDto`, `StartSummaryDto`, `StartTeachBackInput`, `StartTeachBackResult`, `StartingLevel`, `StopProbeResultDto`, `StudyMapDto`, `SubjectRegistryDto`, `SubmitAttemptInput`, `SubmitTeachBackTurnInput`, `SynthesisCandidateSummary`, `TeachBackTurnResult`, `TextRecognitionKeyResult`, `TodayHeadlineDto`, `TranscriptionKeyResult`, `TranscriptionReportDto`, `TutorAnswerDto`, `TutorOpeningDto`, `TutorSaveNoteResult`, `TutorTranscriptInput`, `TutorTranscriptSnapshot`, `UnitSelectionState`, `UnresolvedCauseSelfReportResponse`, `UnresolvedCauseSelfReportResultDto`, `UpdateAiSettingsInput`, `UpdateAnimationSettingsInput`, `UpdateIngestSettingsInput`, `UpdateProviderModalitiesInput`, `VaultFileContent`, `VaultSummary`, `VaultTreeSnapshot`, `VideoChapterDto`, `WorkbenchAdmitDto`, `WorkbenchAnotherPassageDto`, `WorkbenchCompareMethodsDto`, `WorkbenchCompareOfferDto`, `WorkbenchHelpJobDto`, `WorkbenchHelpStateDto`, `WorkbenchOpenInput`, `WorkbenchOpenProblemDto`, `WorkbenchRequestHelpInput`, `WorkbenchSaveStepDto`, `WorkbenchSaveStepInput`, `WorkbenchSessionDto`, `WorkbenchSubmitDto`, `WorkbenchSubmitInput`, `WorkbenchSummaryDto`; references `AcquisitionPreview`, `AddSourceInput`, `AddSourceResultDto`, `AdjudicationQueueDto`, `AdjudicationRecordInput`, `AdjudicationRecordResultDto`, `AdjudicationScoreboardDto`, `AiConnectionDto`, `AiUseFallbackDto`, `AnimationRuntimeDto`, `AnswerCalibrationReportDto`, `AnswerGradingClarificationResultDto`, `AppSnapshot`, `AppendResultDto`, `AppendSourceInput`, `AsPrintedViewDto`, `AskTutorQuestionInput`, `AttemptResultDto`, `AttemptTraceDto`, `AttemptTraceEvidenceDto`, `BeginProbeDialogueResult`, `BlueprintReadinessPreviewDto`, `BuildPlan`, `BuildPlanSelectionInput`, `BuildStudyMapInput`, `CalibrationSessionProgressDto`, `CapabilityGridResult`, `CarriedListDto`, `CarriedMarkInput`, `CarriedQuestionDto`, `CarryInput`, `CausalProbeDeferResultDto`, `CausalProbeOfferResultDto`, `CausalRepairStatusResultDto`, `ChaptersJobDto`, `ChatGPTPlanDto`, `CheckCardDto`, `CheckExposeReplyDto`, `CheckExposureKind`, `CheckProtectReplyDto`, `CheckSubmitDto`, `CheckVeilRefDto`, `CheckVisibleDto`, `ChecksDueDto`, `ClaimCandidateDto`, `CliCommandResult`, `CommandError`, `CompanionAskInput`, `CompanionAskJobDto`, `CompanionHistoryDto`, `CompareRequestDto`, `CompareScopeReadingDto`, `CompareTableDto`, `ConceptAnimationDto`, `ConceptGraphSnapshot`, `ConfirmQuickAddInput`, `CorrespondencePreferencesDto`, `CorrespondentOperationDto`, `CorrespondentPeekDto`, `CorrespondentsDto`, `CreateGoalInput`, `CreateGoalResult`, `CreateStudyMapInput`, `CreateVaultInput`, `CreateVaultResult`, `CueDensity`, `DailyPlanDto`, `DecayPressureSnapshot`, `DeliverablePathChoice`, `DeliverablePathViewDto`, `DeliverableReadyDto`, `DeliverableScopeDto`, `DeliverableSliceDto`, `DeskApplyDto`, `DeskApplyInput`, `DeskStateDto`, `DetectProviderCapabilitiesInput`, `DiagnosisCardDto`, `DiagnosisCardResponse`, `DiagnosisFeedbackResultDto`, `EffectiveOutlineDto`, `ElicitingResponseResultDto`, `EndProbeDialogueResult`, `EntityProvenance`, `EscalationResponse`, `ExamAnswerResult`, `ExamReadinessReportDto`, `ExamReportSnapshot`, `ExamSessionSnapshot`, `ExamStatusSnapshot`, `ExerciseCandidatesDto`, `FacetDetailDto`, `FacetEvidenceTimelineDto`, `FacetIdentityActionDto`, `FacetListDto`, `FacetMasterySnapshot`, `FacetMergeResultDto`, `FacetRewordDecisionDto`, `FeedbackBundle`, `FigureBuildResultDto`, `FigurePredictionResultDto`, `FiguresDto`, `FindExercisesDto`, `FindPracticeResultDto`, `FirstHintProgress`, `FollowAlongDto`, `FollowupDto`, `FollowupNextDto`, `ForecastTrackRecordDto`, `GenerateCommissioningPracticeResult`, `GenerateStarterPracticeResult`, `GetNextProbeItemDto`, `GoalBandDto`, `GoalChoicesDto`, `GoalDto`, `GoalFeasibilityInput`, `GoalFeasibilityResult`, `GoalLensDto`, `GoalLensInput`, `GoalReportSnapshot`, `GoalSectionChoiceDto`, `GoalSectionChoiceInput`, `GoalSeriesSnapshot`, `GoalsListSnapshot`, `GradingClarificationResultDto`, `GradingProviderResult`, `GuidedRedoDto`, `HelpStyle`, `HiddenNoteDto`, `HintCancelDto`, `HintDiscriminateAnswerDto`, `HintJobDto`, `HintRequestInput`, `HypothesisEventDto`, `HypothesisMark`, `HypothesisMarksDto`, `IngestBatchDto`, `IngestBatchesSnapshot`, `IngestBudgetsDto`, `IngestJobDto`, `IngestJobsSnapshot`, `IngestSourceClassification`, `InkEraseDto`, `InkEraseInput`, `InkListDto`, `InkSaveDto`, `InkSaveInput`, `InkTranscribeJobDto`, `InquirySelfCheck`, `InspectorEntity`, `IntentChoice`, `IntentScopeKind`, `IntentViewDto`, `KeepComparisonResultDto`, `KeepTakeDto`, `KeptMarksDto`, `KnowledgeMapHistory`, `KnowledgeMapPreviewDto`, `KnowledgeMapSnapshot`, `LearnerProfileDto`, `LearnerTextGapReversal`, `LearnerTextGapReversalDto`, `LearnerTextGapStatusDto`, `LessonActivityIntervalDto`, `LessonGoalDto`, `LessonSuggestionDto`, `LessonSuggestionResponseDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `LibraryAskDto`, `LibraryAskEntry`, `LibraryExpansion`, `LibraryJobDto`, `LibraryNotesDto`, `LibraryTutorDto`, `MaintenanceFeedSnapshot`, `MaintenanceNoticeDto`, `MeasurementHealthDto`, `MenuObjectInput`, `NextProbeDialogueTurnResult`, `NoteLinkDto`, `NoteMarksDto`, `NoteSearchDto`, `NotebookCellInput`, `NotebookOpenInput`, `NotebookReleaseDto`, `NotebookRunCellsDto`, `NotebookSessionDto`, `NotesPathDto`, `OpenLessonDto`, `OpenrouterKeyResult`, `OverconfidenceSnapshot`, `PadApplyDto`, `PadApplyInput`, `PadDrainDto`, `PadListDto`, `PadProposalsDto`, `PadSubmitBlockDto`, `PadSubmitBlockInput`, `PadViewDto`, `PassageContentDto`, `PassageKnowsDto`, `PassagePromotedDto`, `PassagePromotedInput`, `PassageUnionDto`, `PassageUnionInput`, `PlacementSelfReportInput`, `PlacementSelfReportResult`, `PlanQuickAddInput`, `PracticeCallerDto`, `PracticeItemDetail`, `PracticeRequestDto`, `PracticeSubmissionAcknowledgementDto`, `PracticeSubmissionRecoveryDto`, `PresentedClaimDto`, `PreviewBlueprintReadinessInput`, `PreviewKnowledgeMapInput`, `PrimedRetryResultDto`, `PrintRegionDto`, `PrintedCropsDto`, `ProbeContractDto`, `ProbeRemintResultDto`, `PromoteTutorQuestionResult`, `PromotedJobDto`, `PromotionIntent`, `ProposalLabelInput`, `ProposalsSnapshot`, `ProposeFacetMergeInput`, `ProposeGraphEditsInput`, `ProposeGraphEditsResult`, `ProviderCapabilitiesDto`, `QuestionQueueSnapshot`, `QuestionResolution`, `QueueInput`, `QueueRestructureRequestInput`, `QueueRestructureRequestResult`, `QueueRevisionDto`, `QueueRevisionInput`, `QueueSnapshot`, `QuickAddConfirmationDto`, `QuickAddPlanDto`, `QuickAddResultDto`, `ReaderActiveQuestionDto`, `ReaderActiveQuestionRequestDto`, `ReaderActiveQuestionStatusDto`, `ReaderActiveStyle`, `ReaderActivityEvent`, `ReaderAnnotationResultDto`, `ReaderAnswerDto`, `ReaderAnswerMode`, `ReaderArcDto`, `ReaderAskHistoryDto`, `ReaderAskInput`, `ReaderAuthorQAInput`, `ReaderAuthorSectionQuestionDto`, `ReaderAuthoredCardDto`, `ReaderAuthoredQuestionDto`, `ReaderCaptureInput`, `ReaderCaptureReceiptDto`, `ReaderCoachLintDto`, `ReaderCueAction`, `ReaderCueActionDto`, `ReaderCueDiscoveryJobDto`, `ReaderCueImpressionInput`, `ReaderCuePreferencesDto`, `ReaderCueTapAction`, `ReaderCueTapDto`, `ReaderDisposition`, `ReaderDispositionResultDto`, `ReaderExerciseImportReceiptDto`, `ReaderExerciseImportStatusDto`, `ReaderGuidePlanDto`, `ReaderImportExerciseInput`, `ReaderInquiryQuestionActionInput`, `ReaderInquiryQuestionDto`, `ReaderInquiryQuestionReadDto`, `ReaderInquiryStatusDto`, `ReaderIntentRoutingDto`, `ReaderInvokePresetInput`, `ReaderMarkProgressResultDto`, `ReaderPdfViewDto`, `ReaderPresetReceiptDto`, `ReaderProgressListDto`, `ReaderPromptContractDto`, `ReaderQuestionControlResultDto`, `ReaderRecapDto`, `ReaderRecapEvent`, `ReaderReconnectAnswerDto`, `ReaderReconnectAnswerInput`, `ReaderRenderViewDto`, `ReaderRequestRow`, `ReaderSavedPlaceDto`, `ReaderSetInquiryStatusInput`, `ReaderSetModeResultDto`, `ReaderSourceSearchDto`, `ReaderWatchPlanDto`, `ReaderWrapUpDto`, `ReaderWrapUpOfferDto`, `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `RecordProbeDialogueTurnResult`, `ReentrySummarySnapshot`, `RemediationDto`, `RequestConceptAnimationResult`, `ResolveConflictInput`, `ResolveEdgeDirectionInput`, `ResolveEdgeDirectionResult`, `ResolveQuestionEventResult`, `RetirementReason`, `RetrySynthesisInput`, `ReviewCountsDto`, `ReviewLogDto`, `RungVariantRequestDto`, `RungVariantRequestResultDto`, `RuntimeHealth`, `SaveUnitSelectionInput`, `SchedulerExplanationDto`, `SearchEverythingDto`, `SearchEverythingInput`, `SearchJobDto`, `SelectionPreviewDto`, `SessionEndSummary`, `SessionSnapshot`, `SessionStartInput`, `SettingsDto`, `SideBySideSectionDto`, `SomethingElseChosenDto`, `SomethingElseKind`, `SomethingElseOptionsDto`, `SourceActionKind`, `SourceActionResultDto`, `SourceConflictDto`, `SourceCoverageDto`, `SourceDeletionPlanDto`, `SourceDeletionResultDto`, `SourceExerciseImportDto`, `SourceLibrarySnapshot`, `SourceOutline`, `SourceRolesDto`, `SourceSetDto`, `SourceSetsSnapshot`, `SourceToolRunDto`, `SpanViewDto`, `SpanViewInput`, `SqliteExecResult`, `SqliteTableSnapshot`, `SqliteTablesSnapshot`, `StartCalibrationSessionInput`, `StartExtractionRepairInput`, `StartImportBatchInput`, `StartIngestInput`, `StartOverconfidenceProbeResult`, `StartQuickCheckInput`, `StartRemediationDto`, `StartSummaryDto`, `StartTeachBackInput`, `StartTeachBackResult`, `StartingLevel`, `StopProbeResultDto`, `StudyMapDto`, `SubjectRegistryDto`, `SubmitAttemptInput`, `SubmitTeachBackTurnInput`, `SynthesisCandidateSummary`, `TeachBackTurnResult`, `TextRecognitionKeyResult`, `TodayHeadlineDto`, `TranscriptionKeyResult`, `TranscriptionReportDto`, `TutorAnswerDto`, `TutorOpeningDto`, `TutorSaveNoteResult`, `TutorTranscriptInput`, `TutorTranscriptSnapshot`, `UnitSelectionState`, `UnresolvedCauseSelfReportResponse`, `UnresolvedCauseSelfReportResultDto`, `UpdateAiSettingsInput`, `UpdateAnimationSettingsInput`, `UpdateIngestSettingsInput`, `UpdateProviderModalitiesInput`, `VaultFileContent`, `VaultSummary`, `VaultTreeSnapshot`, `VideoChapterDto`, `WorkbenchAdmitDto`, `WorkbenchAnotherPassageDto`, `WorkbenchCompareMethodsDto`, `WorkbenchCompareOfferDto`, `WorkbenchHelpJobDto`, `WorkbenchHelpStateDto`, `WorkbenchOpenInput`, `WorkbenchOpenProblemDto`, `WorkbenchRequestHelpInput`, `WorkbenchSaveStepDto`, `WorkbenchSaveStepInput`, `WorkbenchSessionDto`, `WorkbenchSubmitDto`, `WorkbenchSubmitInput`, `WorkbenchSummaryDto`
+- [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — dynamic import: `AcquisitionPreview`, `AddSourceInput`, `AddSourceResultDto`, `AdjudicationQueueDto`, `AdjudicationRecordInput`, `AdjudicationRecordResultDto`, `AdjudicationScoreboardDto`, `AiConnectionDto`, `AiUseFallbackDto`, `AnimationRuntimeDto`, `AnswerCalibrationReportDto`, `AnswerGradingClarificationResultDto`, `AppSnapshot`, `AppendResultDto`, `AppendSourceInput`, `AsPrintedViewDto`, `AskTutorQuestionInput`, `AttemptResultDto`, `AttemptTraceDto`, `AttemptTraceEvidenceDto`, `BeginProbeDialogueResult`, `BlueprintReadinessPreviewDto`, `BuildPlan`, `BuildPlanSelectionInput`, `BuildStudyMapInput`, `CalibrationSessionProgressDto`, `CapabilityGridResult`, `CarriedListDto`, `CarriedMarkInput`, `CarriedQuestionDto`, `CarryInput`, `CausalProbeDeferResultDto`, `CausalProbeOfferResultDto`, `CausalRepairStatusResultDto`, `ChaptersJobDto`, `ChatGPTPlanDto`, `CheckCardDto`, `CheckExposeReplyDto`, `CheckExposureKind`, `CheckProtectReplyDto`, `CheckSubmitDto`, `CheckVeilRefDto`, `CheckVisibleDto`, `ChecksDueDto`, `ClaimCandidateDto`, `CliCommandResult`, `CommandError`, `CompanionAskInput`, `CompanionAskJobDto`, `CompanionHistoryDto`, `CompareRequestDto`, `CompareScopeReadingDto`, `CompareTableDto`, `ConceptAnimationDto`, `ConceptGraphSnapshot`, `ConfirmQuickAddInput`, `CorrespondencePreferencesDto`, `CorrespondentOperationDto`, `CorrespondentPeekDto`, `CorrespondentsDto`, `CreateGoalInput`, `CreateGoalResult`, `CreateStudyMapInput`, `CreateVaultInput`, `CreateVaultResult`, `CueDensity`, `DailyPlanDto`, `DecayPressureSnapshot`, `DeliverablePathChoice`, `DeliverablePathViewDto`, `DeliverableReadyDto`, `DeliverableScopeDto`, `DeliverableSliceDto`, `DeskApplyDto`, `DeskApplyInput`, `DeskStateDto`, `DetectProviderCapabilitiesInput`, `DiagnosisCardDto`, `DiagnosisCardResponse`, `DiagnosisFeedbackResultDto`, `DifficultyRating`, `EffectiveOutlineDto`, `ElicitingResponseResultDto`, `EndProbeDialogueResult`, `EntityProvenance`, `EscalationResponse`, `ExamAnswerResult`, `ExamReadinessReportDto`, `ExamReportSnapshot`, `ExamSessionSnapshot`, `ExamStatusSnapshot`, `ExerciseCandidatesDto`, `FacetDetailDto`, `FacetEvidenceTimelineDto`, `FacetIdentityActionDto`, `FacetListDto`, `FacetMasterySnapshot`, `FacetMergeResultDto`, `FacetRewordDecisionDto`, `FeedbackBundle`, `FigureBuildResultDto`, `FigurePredictionResultDto`, `FiguresDto`, `FindExercisesDto`, `FindPracticeResultDto`, `FirstHintProgress`, `FollowAlongDto`, `FollowupDto`, `FollowupNextDto`, `ForecastTrackRecordDto`, `GenerateCommissioningPracticeResult`, `GenerateStarterPracticeResult`, `GetNextProbeItemDto`, `GoalBandDto`, `GoalChoicesDto`, `GoalDto`, `GoalFeasibilityInput`, `GoalFeasibilityResult`, `GoalLensDto`, `GoalLensInput`, `GoalReportSnapshot`, `GoalSectionChoiceDto`, `GoalSectionChoiceInput`, `GoalSeriesSnapshot`, `GoalsListSnapshot`, `GradingClarificationResultDto`, `GradingProviderResult`, `GuidedRedoDto`, `HelpStyle`, `HiddenNoteDto`, `HintCancelDto`, `HintDiscriminateAnswerDto`, `HintJobDto`, `HintRequestInput`, `HypothesisEventDto`, `HypothesisMark`, `HypothesisMarksDto`, `IngestBatchDto`, `IngestBatchesSnapshot`, `IngestBudgetsDto`, `IngestJobDto`, `IngestJobsSnapshot`, `IngestSourceClassification`, `InkEraseDto`, `InkEraseInput`, `InkListDto`, `InkSaveDto`, `InkSaveInput`, `InkTranscribeJobDto`, `InquirySelfCheck`, `InspectorEntity`, `IntentChoice`, `IntentScopeKind`, `IntentViewDto`, `KeepComparisonResultDto`, `KeepTakeDto`, `KeptMarksDto`, `KnowledgeMapHistory`, `KnowledgeMapPreviewDto`, `KnowledgeMapSnapshot`, `LearnerProfileDto`, `LearnerTextGapReversal`, `LearnerTextGapReversalDto`, `LearnerTextGapStatusDto`, `LessonActivityIntervalDto`, `LessonGoalDto`, `LessonStepJobDto`, `LessonSuggestionDto`, `LessonSuggestionResponseDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `LibraryAskDto`, `LibraryAskEntry`, `LibraryExpansion`, `LibraryJobDto`, `LibraryNotesDto`, `LibraryTutorDto`, `MaintenanceFeedSnapshot`, `MaintenanceNoticeDto`, `MeasurementHealthDto`, `MenuObjectInput`, `NextProbeDialogueTurnResult`, `NoteLinkDto`, `NoteMarksDto`, `NoteSearchDto`, `NotebookCellInput`, `NotebookOpenInput`, `NotebookReleaseDto`, `NotebookRunCellsDto`, `NotebookSessionDto`, `NotesPathDto`, `OpenLessonDto`, `OpenrouterKeyResult`, `OverconfidenceSnapshot`, `PadApplyDto`, `PadApplyInput`, `PadDrainDto`, `PadListDto`, `PadProposalsDto`, `PadSubmitBlockDto`, `PadSubmitBlockInput`, `PadViewDto`, `PassageContentDto`, `PassageKnowsDto`, `PassagePromotedDto`, `PassagePromotedInput`, `PassageUnionDto`, `PassageUnionInput`, `PlacementSelfReportInput`, `PlacementSelfReportResult`, `PlanQuickAddInput`, `PracticeCallerDto`, `PracticeItemDetail`, `PracticeRequestDto`, `PracticeSubmissionAcknowledgementDto`, `PracticeSubmissionRecoveryDto`, `PresentedClaimDto`, `PreviewBlueprintReadinessInput`, `PreviewKnowledgeMapInput`, `PrimedRetryResultDto`, `PrintRegionDto`, `PrintedCropsDto`, `ProbeContractDto`, `ProbeRemintResultDto`, `PromoteTutorQuestionResult`, `PromotedJobDto`, `PromotionIntent`, `ProposalLabelInput`, `ProposalsSnapshot`, `ProposeFacetMergeInput`, `ProposeGraphEditsInput`, `ProposeGraphEditsResult`, `ProviderCapabilitiesDto`, `QuestionQueueSnapshot`, `QuestionResolution`, `QueueInput`, `QueueRestructureRequestInput`, `QueueRestructureRequestResult`, `QueueRevisionDto`, `QueueRevisionInput`, `QueueSnapshot`, `QuickAddConfirmationDto`, `QuickAddPlanDto`, `QuickAddResultDto`, `ReaderActiveQuestionDto`, `ReaderActiveQuestionRequestDto`, `ReaderActiveQuestionStatusDto`, `ReaderActiveStyle`, `ReaderActivityEvent`, `ReaderAnnotationResultDto`, `ReaderAnswerDto`, `ReaderAnswerMode`, `ReaderArcDto`, `ReaderAskHistoryDto`, `ReaderAskInput`, `ReaderAuthorQAInput`, `ReaderAuthorSectionQuestionDto`, `ReaderAuthoredCardDto`, `ReaderAuthoredQuestionDto`, `ReaderCaptureInput`, `ReaderCaptureReceiptDto`, `ReaderCoachLintDto`, `ReaderCueAction`, `ReaderCueActionDto`, `ReaderCueDiscoveryJobDto`, `ReaderCueImpressionInput`, `ReaderCuePreferencesDto`, `ReaderCueTapAction`, `ReaderCueTapDto`, `ReaderDisposition`, `ReaderDispositionResultDto`, `ReaderExerciseImportReceiptDto`, `ReaderExerciseImportStatusDto`, `ReaderGuidePlanDto`, `ReaderImportExerciseInput`, `ReaderInquiryQuestionActionInput`, `ReaderInquiryQuestionDto`, `ReaderInquiryQuestionReadDto`, `ReaderInquiryStatusDto`, `ReaderIntentRoutingDto`, `ReaderInvokePresetInput`, `ReaderMarkProgressResultDto`, `ReaderPdfViewDto`, `ReaderPresetReceiptDto`, `ReaderProgressListDto`, `ReaderPromptContractDto`, `ReaderQuestionControlResultDto`, `ReaderRecapDto`, `ReaderRecapEvent`, `ReaderReconnectAnswerDto`, `ReaderReconnectAnswerInput`, `ReaderRenderViewDto`, `ReaderRequestRow`, `ReaderSavedPlaceDto`, `ReaderSetInquiryStatusInput`, `ReaderSetModeResultDto`, `ReaderSourceSearchDto`, `ReaderWatchPlanDto`, `ReaderWrapUpDto`, `ReaderWrapUpOfferDto`, `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `RecordProbeDialogueTurnResult`, `ReentrySummarySnapshot`, `RemediationDto`, `RequestConceptAnimationResult`, `ResolveConflictInput`, `ResolveEdgeDirectionInput`, `ResolveEdgeDirectionResult`, `ResolveQuestionEventResult`, `RetirementReason`, `RetrySynthesisInput`, `ReviewCountsDto`, `ReviewLogDto`, `RungVariantRequestDto`, `RungVariantRequestResultDto`, `RuntimeHealth`, `SaveUnitSelectionInput`, `SchedulerExplanationDto`, `SearchEverythingDto`, `SearchEverythingInput`, `SearchJobDto`, `SelectionPreviewDto`, `SessionEndSummary`, `SessionSnapshot`, `SessionStartInput`, `SettingsDto`, `SideBySideSectionDto`, `SomethingElseChosenDto`, `SomethingElseKind`, `SomethingElseOptionsDto`, `SourceActionKind`, `SourceActionResultDto`, `SourceConflictDto`, `SourceCoverageDto`, `SourceDeletionPlanDto`, `SourceDeletionResultDto`, `SourceExerciseImportDto`, `SourceLibrarySnapshot`, `SourceOutline`, `SourceRolesDto`, `SourceSetDto`, `SourceSetsSnapshot`, `SourceToolRunDto`, `SpanViewDto`, `SpanViewInput`, `SqliteExecResult`, `SqliteTableSnapshot`, `SqliteTablesSnapshot`, `StartCalibrationSessionInput`, `StartExtractionRepairInput`, `StartImportBatchInput`, `StartIngestInput`, `StartOverconfidenceProbeResult`, `StartQuickCheckInput`, `StartRemediationDto`, `StartSummaryDto`, `StartTeachBackInput`, `StartTeachBackResult`, `StartingLevel`, `StopProbeResultDto`, `StudyMapDto`, `SubjectRegistryDto`, `SubmitAttemptInput`, `SubmitTeachBackTurnInput`, `SynthesisCandidateSummary`, `TeachBackTurnResult`, `TextRecognitionKeyResult`, `TodayHeadlineDto`, `TranscriptionKeyResult`, `TranscriptionReportDto`, `TutorAnswerDto`, `TutorOpeningDto`, `TutorSaveNoteResult`, `TutorTranscriptInput`, `TutorTranscriptSnapshot`, `UnitSelectionState`, `UnresolvedCauseSelfReportResponse`, `UnresolvedCauseSelfReportResultDto`, `UpdateAiSettingsInput`, `UpdateAnimationSettingsInput`, `UpdateIngestSettingsInput`, `UpdateProviderModalitiesInput`, `VaultFileContent`, `VaultSummary`, `VaultTreeSnapshot`, `VideoChapterDto`, `WorkbenchAdmitDto`, `WorkbenchAnotherPassageDto`, `WorkbenchCompareMethodsDto`, `WorkbenchCompareOfferDto`, `WorkbenchHelpJobDto`, `WorkbenchHelpStateDto`, `WorkbenchOpenInput`, `WorkbenchOpenProblemDto`, `WorkbenchRequestHelpInput`, `WorkbenchSaveStepDto`, `WorkbenchSaveStepInput`, `WorkbenchSessionDto`, `WorkbenchSubmitDto`, `WorkbenchSubmitInput`, `WorkbenchSummaryDto`; references `AcquisitionPreview`, `AddSourceInput`, `AddSourceResultDto`, `AdjudicationQueueDto`, `AdjudicationRecordInput`, `AdjudicationRecordResultDto`, `AdjudicationScoreboardDto`, `AiConnectionDto`, `AiUseFallbackDto`, `AnimationRuntimeDto`, `AnswerCalibrationReportDto`, `AnswerGradingClarificationResultDto`, `AppSnapshot`, `AppendResultDto`, `AppendSourceInput`, `AsPrintedViewDto`, `AskTutorQuestionInput`, `AttemptResultDto`, `AttemptTraceDto`, `AttemptTraceEvidenceDto`, `BeginProbeDialogueResult`, `BlueprintReadinessPreviewDto`, `BuildPlan`, `BuildPlanSelectionInput`, `BuildStudyMapInput`, `CalibrationSessionProgressDto`, `CapabilityGridResult`, `CarriedListDto`, `CarriedMarkInput`, `CarriedQuestionDto`, `CarryInput`, `CausalProbeDeferResultDto`, `CausalProbeOfferResultDto`, `CausalRepairStatusResultDto`, `ChaptersJobDto`, `ChatGPTPlanDto`, `CheckCardDto`, `CheckExposeReplyDto`, `CheckExposureKind`, `CheckProtectReplyDto`, `CheckSubmitDto`, `CheckVeilRefDto`, `CheckVisibleDto`, `ChecksDueDto`, `ClaimCandidateDto`, `CliCommandResult`, `CommandError`, `CompanionAskInput`, `CompanionAskJobDto`, `CompanionHistoryDto`, `CompareRequestDto`, `CompareScopeReadingDto`, `CompareTableDto`, `ConceptAnimationDto`, `ConceptGraphSnapshot`, `ConfirmQuickAddInput`, `CorrespondencePreferencesDto`, `CorrespondentOperationDto`, `CorrespondentPeekDto`, `CorrespondentsDto`, `CreateGoalInput`, `CreateGoalResult`, `CreateStudyMapInput`, `CreateVaultInput`, `CreateVaultResult`, `CueDensity`, `DailyPlanDto`, `DecayPressureSnapshot`, `DeliverablePathChoice`, `DeliverablePathViewDto`, `DeliverableReadyDto`, `DeliverableScopeDto`, `DeliverableSliceDto`, `DeskApplyDto`, `DeskApplyInput`, `DeskStateDto`, `DetectProviderCapabilitiesInput`, `DiagnosisCardDto`, `DiagnosisCardResponse`, `DiagnosisFeedbackResultDto`, `EffectiveOutlineDto`, `ElicitingResponseResultDto`, `EndProbeDialogueResult`, `EntityProvenance`, `EscalationResponse`, `ExamAnswerResult`, `ExamReadinessReportDto`, `ExamReportSnapshot`, `ExamSessionSnapshot`, `ExamStatusSnapshot`, `ExerciseCandidatesDto`, `FacetDetailDto`, `FacetEvidenceTimelineDto`, `FacetIdentityActionDto`, `FacetListDto`, `FacetMasterySnapshot`, `FacetMergeResultDto`, `FacetRewordDecisionDto`, `FeedbackBundle`, `FigureBuildResultDto`, `FigurePredictionResultDto`, `FiguresDto`, `FindExercisesDto`, `FindPracticeResultDto`, `FirstHintProgress`, `FollowAlongDto`, `FollowupDto`, `FollowupNextDto`, `ForecastTrackRecordDto`, `GenerateCommissioningPracticeResult`, `GenerateStarterPracticeResult`, `GetNextProbeItemDto`, `GoalBandDto`, `GoalChoicesDto`, `GoalDto`, `GoalFeasibilityInput`, `GoalFeasibilityResult`, `GoalLensDto`, `GoalLensInput`, `GoalReportSnapshot`, `GoalSectionChoiceDto`, `GoalSectionChoiceInput`, `GoalSeriesSnapshot`, `GoalsListSnapshot`, `GradingClarificationResultDto`, `GradingProviderResult`, `GuidedRedoDto`, `HelpStyle`, `HiddenNoteDto`, `HintCancelDto`, `HintDiscriminateAnswerDto`, `HintJobDto`, `HintRequestInput`, `HypothesisEventDto`, `HypothesisMark`, `HypothesisMarksDto`, `IngestBatchDto`, `IngestBatchesSnapshot`, `IngestBudgetsDto`, `IngestJobDto`, `IngestJobsSnapshot`, `IngestSourceClassification`, `InkEraseDto`, `InkEraseInput`, `InkListDto`, `InkSaveDto`, `InkSaveInput`, `InkTranscribeJobDto`, `InquirySelfCheck`, `InspectorEntity`, `IntentChoice`, `IntentScopeKind`, `IntentViewDto`, `KeepComparisonResultDto`, `KeepTakeDto`, `KeptMarksDto`, `KnowledgeMapHistory`, `KnowledgeMapPreviewDto`, `KnowledgeMapSnapshot`, `LearnerProfileDto`, `LearnerTextGapReversal`, `LearnerTextGapReversalDto`, `LearnerTextGapStatusDto`, `LessonActivityIntervalDto`, `LessonGoalDto`, `LessonStepJobDto`, `LessonSuggestionDto`, `LessonSuggestionResponseDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `LibraryAskDto`, `LibraryAskEntry`, `LibraryExpansion`, `LibraryJobDto`, `LibraryNotesDto`, `LibraryTutorDto`, `MaintenanceFeedSnapshot`, `MaintenanceNoticeDto`, `MeasurementHealthDto`, `MenuObjectInput`, `NextProbeDialogueTurnResult`, `NoteLinkDto`, `NoteMarksDto`, `NoteSearchDto`, `NotebookCellInput`, `NotebookOpenInput`, `NotebookReleaseDto`, `NotebookRunCellsDto`, `NotebookSessionDto`, `NotesPathDto`, `OpenLessonDto`, `OpenrouterKeyResult`, `OverconfidenceSnapshot`, `PadApplyDto`, `PadApplyInput`, `PadDrainDto`, `PadListDto`, `PadProposalsDto`, `PadSubmitBlockDto`, `PadSubmitBlockInput`, `PadViewDto`, `PassageContentDto`, `PassageKnowsDto`, `PassagePromotedDto`, `PassagePromotedInput`, `PassageUnionDto`, `PassageUnionInput`, `PlacementSelfReportInput`, `PlacementSelfReportResult`, `PlanQuickAddInput`, `PracticeCallerDto`, `PracticeItemDetail`, `PracticeRequestDto`, `PracticeSubmissionAcknowledgementDto`, `PracticeSubmissionRecoveryDto`, `PresentedClaimDto`, `PreviewBlueprintReadinessInput`, `PreviewKnowledgeMapInput`, `PrimedRetryResultDto`, `PrintRegionDto`, `PrintedCropsDto`, `ProbeContractDto`, `ProbeRemintResultDto`, `PromoteTutorQuestionResult`, `PromotedJobDto`, `PromotionIntent`, `ProposalLabelInput`, `ProposalsSnapshot`, `ProposeFacetMergeInput`, `ProposeGraphEditsInput`, `ProposeGraphEditsResult`, `ProviderCapabilitiesDto`, `QuestionQueueSnapshot`, `QuestionResolution`, `QueueInput`, `QueueRestructureRequestInput`, `QueueRestructureRequestResult`, `QueueRevisionDto`, `QueueRevisionInput`, `QueueSnapshot`, `QuickAddConfirmationDto`, `QuickAddPlanDto`, `QuickAddResultDto`, `ReaderActiveQuestionDto`, `ReaderActiveQuestionRequestDto`, `ReaderActiveQuestionStatusDto`, `ReaderActiveStyle`, `ReaderActivityEvent`, `ReaderAnnotationResultDto`, `ReaderAnswerDto`, `ReaderAnswerMode`, `ReaderArcDto`, `ReaderAskHistoryDto`, `ReaderAskInput`, `ReaderAuthorQAInput`, `ReaderAuthorSectionQuestionDto`, `ReaderAuthoredCardDto`, `ReaderAuthoredQuestionDto`, `ReaderCaptureInput`, `ReaderCaptureReceiptDto`, `ReaderCoachLintDto`, `ReaderCueAction`, `ReaderCueActionDto`, `ReaderCueDiscoveryJobDto`, `ReaderCueImpressionInput`, `ReaderCuePreferencesDto`, `ReaderCueTapAction`, `ReaderCueTapDto`, `ReaderDisposition`, `ReaderDispositionResultDto`, `ReaderExerciseImportReceiptDto`, `ReaderExerciseImportStatusDto`, `ReaderGuidePlanDto`, `ReaderImportExerciseInput`, `ReaderInquiryQuestionActionInput`, `ReaderInquiryQuestionDto`, `ReaderInquiryQuestionReadDto`, `ReaderInquiryStatusDto`, `ReaderIntentRoutingDto`, `ReaderInvokePresetInput`, `ReaderMarkProgressResultDto`, `ReaderPdfViewDto`, `ReaderPresetReceiptDto`, `ReaderProgressListDto`, `ReaderPromptContractDto`, `ReaderQuestionControlResultDto`, `ReaderRecapDto`, `ReaderRecapEvent`, `ReaderReconnectAnswerDto`, `ReaderReconnectAnswerInput`, `ReaderRenderViewDto`, `ReaderRequestRow`, `ReaderSavedPlaceDto`, `ReaderSetInquiryStatusInput`, `ReaderSetModeResultDto`, `ReaderSourceSearchDto`, `ReaderWatchPlanDto`, `ReaderWrapUpDto`, `ReaderWrapUpOfferDto`, `ReadingPathChoice`, `ReadingPathDepth`, `ReadingPathDto`, `RecordProbeDialogueTurnResult`, `ReentrySummarySnapshot`, `RemediationDto`, `RequestConceptAnimationResult`, `ResolveConflictInput`, `ResolveEdgeDirectionInput`, `ResolveEdgeDirectionResult`, `ResolveQuestionEventResult`, `RetirementReason`, `RetrySynthesisInput`, `ReviewCountsDto`, `ReviewLogDto`, `RungVariantRequestDto`, `RungVariantRequestResultDto`, `RuntimeHealth`, `SaveUnitSelectionInput`, `SchedulerExplanationDto`, `SearchEverythingDto`, `SearchEverythingInput`, `SearchJobDto`, `SelectionPreviewDto`, `SessionEndSummary`, `SessionSnapshot`, `SessionStartInput`, `SettingsDto`, `SideBySideSectionDto`, `SomethingElseChosenDto`, `SomethingElseKind`, `SomethingElseOptionsDto`, `SourceActionKind`, `SourceActionResultDto`, `SourceConflictDto`, `SourceCoverageDto`, `SourceDeletionPlanDto`, `SourceDeletionResultDto`, `SourceExerciseImportDto`, `SourceLibrarySnapshot`, `SourceOutline`, `SourceRolesDto`, `SourceSetDto`, `SourceSetsSnapshot`, `SourceToolRunDto`, `SpanViewDto`, `SpanViewInput`, `SqliteExecResult`, `SqliteTableSnapshot`, `SqliteTablesSnapshot`, `StartCalibrationSessionInput`, `StartExtractionRepairInput`, `StartImportBatchInput`, `StartIngestInput`, `StartOverconfidenceProbeResult`, `StartQuickCheckInput`, `StartRemediationDto`, `StartSummaryDto`, `StartTeachBackInput`, `StartTeachBackResult`, `StartingLevel`, `StopProbeResultDto`, `StudyMapDto`, `SubjectRegistryDto`, `SubmitAttemptInput`, `SubmitTeachBackTurnInput`, `SynthesisCandidateSummary`, `TeachBackTurnResult`, `TextRecognitionKeyResult`, `TodayHeadlineDto`, `TranscriptionKeyResult`, `TranscriptionReportDto`, `TutorAnswerDto`, `TutorOpeningDto`, `TutorSaveNoteResult`, `TutorTranscriptInput`, `TutorTranscriptSnapshot`, `UnitSelectionState`, `UnresolvedCauseSelfReportResponse`, `UnresolvedCauseSelfReportResultDto`, `UpdateAiSettingsInput`, `UpdateAnimationSettingsInput`, `UpdateIngestSettingsInput`, `UpdateProviderModalitiesInput`, `VaultFileContent`, `VaultSummary`, `VaultTreeSnapshot`, `VideoChapterDto`, `WorkbenchAdmitDto`, `WorkbenchAnotherPassageDto`, `WorkbenchCompareMethodsDto`, `WorkbenchCompareOfferDto`, `WorkbenchHelpJobDto`, `WorkbenchHelpStateDto`, `WorkbenchOpenInput`, `WorkbenchOpenProblemDto`, `WorkbenchRequestHelpInput`, `WorkbenchSaveStepDto`, `WorkbenchSaveStepInput`, `WorkbenchSessionDto`, `WorkbenchSubmitDto`, `WorkbenchSubmitInput`, `WorkbenchSummaryDto`
 - [[Reference/Desktop/TypeScript/api/queryCache|src/api/queryCache.ts]] — import-or-re-export: `CommandError`; references `CommandError`
 - [[Reference/Desktop/TypeScript/api/useCachedQuery|src/api/useCachedQuery.ts]] — import-or-re-export: `CommandError`; references `CommandError`
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `AddSourceItemDto`, `AiConnectionDto`, `AppSnapshot`, `AttemptProgress`, `CommandError`, `DailyPlanDto`, `IntentRestorationDto`, `PlanLessonOfferStepDto`, `PlanReadingDto`, `PlanStepDto`, `ProbeBlockEndDto`, `ReviewCountsDto`, `RuntimeHealth`, `SessionEndSummary`, `SessionSnapshot`, `SomethingElseChosenDto`, `SourceLibraryCard`, `WorkbenchOpenProblemDto`; references `AddSourceItemDto`, `AiConnectionDto`, `AppSnapshot`, `AttemptProgress`, `CommandError`, `DailyPlanDto`, `IntentRestorationDto`, `PlanLessonOfferStepDto`, `PlanReadingDto`, `PlanStepDto`, `ProbeBlockEndDto`, `ReviewCountsDto`, `RuntimeHealth`, `SessionEndSummary`, `SessionSnapshot`, `SomethingElseChosenDto`, `SourceLibraryCard`, `WorkbenchOpenProblemDto`
@@ -1128,7 +1131,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/fixtures/desks/fakeCore|src/fixtures/desks/fakeCore.ts]] — import-or-re-export: `DeskApplyInput`, `DeskStateDto`, `LessonViewDto`, `PadViewDto`, `SourceLibraryCard`; references `DeskApplyInput`, `DeskStateDto`, `LessonViewDto`, `PadViewDto`, `SourceLibraryCard`
 - [[Reference/Desktop/TypeScript/fixtures/desks/figures|src/fixtures/desks/figures.ts]] — import-or-re-export: `FigureViewDto`; references `FigureViewDto`
 - [[Reference/Desktop/TypeScript/fixtures/desks/goal|src/fixtures/desks/goal.ts]] — import-or-re-export: `GoalBandDto`, `GoalBandLoDto`, `GoalChoicesDto`, `GoalLensDto`, `GoalLensSectionDto`, `GoalsListSnapshot`, `ReadingPathDepth`; references `GoalBandDto`, `GoalBandLoDto`, `GoalChoicesDto`, `GoalLensDto`, `GoalLensSectionDto`, `GoalsListSnapshot`, `ReadingPathDepth`
-- [[Reference/Desktop/TypeScript/fixtures/desks/lessons|src/fixtures/desks/lessons.ts]] — import-or-re-export: `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `PadBlockDto`, `PadViewDto`; references `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `PadBlockDto`, `PadViewDto`
+- [[Reference/Desktop/TypeScript/fixtures/desks/lessons|src/fixtures/desks/lessons.ts]] — import-or-re-export: `LessonStepJobDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `PadBlockDto`, `PadViewDto`; references `LessonStepJobDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `PadBlockDto`, `PadViewDto`
 - [[Reference/Desktop/TypeScript/fixtures/desks/pads|src/fixtures/desks/pads.ts]] — dynamic import: `PadAnchorDto`, `PadBlockDto`, `PadViewDto`; references `PadAnchorDto`, `PadBlockDto`, `PadViewDto`
 - [[Reference/Desktop/TypeScript/fixtures/desks/realApp|src/fixtures/desks/realApp.tsx]] — import-or-re-export: `DeskStateDto`, `PadViewDto`; references `DeskStateDto`, `PadViewDto`
 - [[Reference/Desktop/TypeScript/fixtures/desks/realDesk|src/fixtures/desks/realDesk.tsx]] — import-or-re-export: `DeskStateDto`, `PadViewDto`; references `DeskStateDto`, `PadViewDto`
@@ -1226,8 +1229,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/feedback/FeedbackSurface|src/screens/feedback/FeedbackSurface.tsx]] — import-or-re-export: `CriterionEvidenceRowDto`, `FeedbackBundle`, `GuidedRedoDto`, `PracticeItemDetail`, `criterionAssessed`; references `CriterionEvidenceRowDto`, `FeedbackBundle`, `GuidedRedoDto`, `PracticeItemDetail`, `criterionAssessed`
 - [[Reference/Desktop/TypeScript/screens/feedback/FollowupPanel|src/screens/feedback/FollowupPanel.tsx]] — import-or-re-export: `FollowupDto`, `RouterDecisionDto`; references `FollowupDto`, `RouterDecisionDto`
 - [[Reference/Desktop/TypeScript/screens/feedback/HypothesisMarks|src/screens/feedback/HypothesisMarks.tsx]] — import-or-re-export: `HypothesisMark`, `HypothesisMarksDto`; references `HypothesisMark`, `HypothesisMarksDto`
+- [[Reference/Desktop/TypeScript/screens/feedback/teachMe|src/screens/feedback/teachMe.ts]] — import-or-re-export: `SomethingElseChosenDto`; references `SomethingElseChosenDto`
 - [[Reference/Desktop/TypeScript/screens/knowledgeNeighbors|src/screens/knowledgeNeighbors.ts]] — import-or-re-export: `KnowledgeItemTextNeighbors`, `KnowledgeMapPoint`; references `KnowledgeItemTextNeighbors`, `KnowledgeMapPoint`
 - [[Reference/Desktop/TypeScript/screens/lessonActivity|src/screens/lessonActivity.ts]] — import-or-re-export: `LessonActivityIntervalDto`; references `LessonActivityIntervalDto`
+- [[Reference/Desktop/TypeScript/screens/lessonStep|src/screens/lessonStep.ts]] — import-or-re-export: `LessonStepJobDto`, `LessonTurnInput`, `LessonViewDto`; references `LessonStepJobDto`, `LessonTurnInput`, `LessonViewDto`
+- [[Reference/Desktop/TypeScript/screens/lessons/LessonsPage|src/screens/lessons/LessonsPage.tsx]] — import-or-re-export: `LessonLaterCheckDto`, `LessonSummaryDto`, `OpenLessonDto`; references `LessonLaterCheckDto`, `LessonSummaryDto`, `OpenLessonDto`
+- [[Reference/Desktop/TypeScript/screens/lessons/lessonWords|src/screens/lessons/lessonWords.ts]] — import-or-re-export: `LessonStepDto`; references `LessonStepDto`
 - [[Reference/Desktop/TypeScript/screens/practice/DifficultyRatingTap|src/screens/practice/DifficultyRatingTap.tsx]] — import-or-re-export: `DifficultyRating`; references `DifficultyRating`
 - [[Reference/Desktop/TypeScript/screens/practice/HelpStyleSettings|src/screens/practice/HelpStyleSettings.tsx]] — import-or-re-export: `HelpStyle`; references `HelpStyle`
 - [[Reference/Desktop/TypeScript/screens/practice/HintPanel|src/screens/practice/HintPanel.tsx]] — import-or-re-export: `HelpStyle`, `HintShortcut`; references `HelpStyle`, `HintShortcut`
@@ -1320,6 +1327,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/today/QuestionInProgress|src/screens/today/QuestionInProgress.tsx]] — import-or-re-export: `PlanQuestionInProgressDto`; references `PlanQuestionInProgressDto`
 - [[Reference/Desktop/TypeScript/screens/today/SomethingElse|src/screens/today/SomethingElse.tsx]] — import-or-re-export: `SomethingElseChosenDto`, `SomethingElseOptionDto`, `SomethingElseOptionsDto`; references `SomethingElseChosenDto`, `SomethingElseOptionDto`, `SomethingElseOptionsDto`
 - [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `AiConnectionDto`, `DailyPlanDto`, `GoalDto`, `NextPracticeDto`, `OpenLessonDto`, `PlanLessonOfferStepDto`, `PlanReadingDto`, `PlanStepDto`, `QueueSnapshot`, `ScheduledItemDto`, `SessionEndSummary`, `SessionSnapshot`, `SomethingElseChosenDto`, `SourceLibraryCard`, `StreakSummary`, `WorkbenchOpenProblemDto`; references `AiConnectionDto`, `DailyPlanDto`, `GoalDto`, `NextPracticeDto`, `OpenLessonDto`, `PlanLessonOfferStepDto`, `PlanReadingDto`, `PlanStepDto`, `QueueSnapshot`, `ScheduledItemDto`, `SessionEndSummary`, `SessionSnapshot`, `SomethingElseChosenDto`, `SourceLibraryCard`, `StreakSummary`, `WorkbenchOpenProblemDto`
+- [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export: `LessonSuggestionEntryDto`; references `LessonSuggestionEntryDto`
 - [[Reference/Desktop/TypeScript/screens/today/reentry|src/screens/today/reentry.ts]] — import-or-re-export: `QueueSnapshot`, `ReentrySummaryDto`; references `QueueSnapshot`, `ReentrySummaryDto`
 - [[Reference/Desktop/TypeScript/screens/underhood/tools|src/screens/underhood/tools.tsx]] — import-or-re-export: `SessionSnapshot`, `VaultTreeNode`; references `SessionSnapshot`, `VaultTreeNode`
 - [[Reference/Desktop/TypeScript/screens/workbench/BookPassage|src/screens/workbench/BookPassage.tsx]] — import-or-re-export: `SpanViewDto`; references `SpanViewDto`

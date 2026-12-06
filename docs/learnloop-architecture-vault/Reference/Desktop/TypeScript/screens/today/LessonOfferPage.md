@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/LessonOfferPage.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/LessonOfferPage.tsx) |
-| Source lines | 78 |
+| Source lines | 82 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,13 +54,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function offerSentence(minutes: number, topic: string): string` — function, line 17
-- `export function LessonOfferPage(` — function, line 21
+- `export function offerSentence(minutes: number, topic: string): string` — function, line 18
+- `export function LessonOfferPage(` — function, line 22
 
 ## Internal implementation anchors
 
-- `const offer = step.offer` — const, line 42
-- `const rationale = step.whyKind === "model_written" && step.why ? step.why : null` — const, line 47
+- `const offer = step.offer` — const, line 43
+- `const rationale = step.whyKind === "model_written" && step.why ? step.why : null` — const, line 48
+- `const stored = offerReasonLine(suggestion)` — const, line 49
 
 ## Who imports or calls it
 
@@ -78,6 +79,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
 - [[Reference/Desktop/TypeScript/screens/today/LessonOfferBlock|src/screens/today/LessonOfferBlock.tsx]] — import-or-re-export; imports `OfferResponse`, `useLessonOfferActions`, `useOfferShown`
 - [[Reference/Desktop/TypeScript/screens/today/SomethingElse|src/screens/today/SomethingElse.tsx]] — import-or-re-export; imports `SomethingElse`
+- [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export; imports `OfferWhy`, `offerReasonLine`
 
 ### Assets, platform, and third-party dependencies
 

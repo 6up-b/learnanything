@@ -39,8 +39,8 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/fixtures/desks/fakeCore|fakeCore.ts]] | `ACTIVE` | Exposes deterministic `fakeCore` fixture data for a reproducible desktop scenario. | 11 | 1 |
 | [[Reference/Desktop/TypeScript/fixtures/desks/figures|figures.ts]] | `ACTIVE` | Exposes deterministic `figures` fixture data for a reproducible desktop scenario. | 2 | 1 |
 | [[Reference/Desktop/TypeScript/fixtures/desks/goal|goal.ts]] | `ACTIVE` | Exposes deterministic `goal` fixture data for a reproducible desktop scenario. | 2 | 1 |
-| [[Reference/Desktop/TypeScript/fixtures/desks/harness|harness.tsx]] | `ACTIVE` | Exposes deterministic `harness` fixture data for a reproducible desktop scenario. | 14 | 0 |
-| [[Reference/Desktop/TypeScript/fixtures/desks/lessons|lessons.ts]] | `ACTIVE` | Exposes deterministic `lessons` fixture data for a reproducible desktop scenario. | 1 | 1 |
+| [[Reference/Desktop/TypeScript/fixtures/desks/harness|harness.tsx]] | `ACTIVE` | Exposes deterministic `harness` fixture data for a reproducible desktop scenario. | 16 | 0 |
+| [[Reference/Desktop/TypeScript/fixtures/desks/lessons|lessons.ts]] | `ACTIVE` | Exposes deterministic `lessons` fixture data for a reproducible desktop scenario. | 1 | 2 |
 | [[Reference/Desktop/TypeScript/fixtures/desks/pads|pads.ts]] | `ACTIVE` | Exposes deterministic `pads` fixture data for a reproducible desktop scenario. | 2 | 6 |
 | [[Reference/Desktop/TypeScript/fixtures/desks/realApp|realApp.tsx]] | `ACTIVE` | Exposes deterministic `realApp` fixture data for a reproducible desktop scenario. | 4 | 0 |
 | [[Reference/Desktop/TypeScript/fixtures/desks/realDesk|realDesk.tsx]] | `ACTIVE` | Exposes deterministic `realDesk` fixture data for a reproducible desktop scenario. | 8 | 2 |

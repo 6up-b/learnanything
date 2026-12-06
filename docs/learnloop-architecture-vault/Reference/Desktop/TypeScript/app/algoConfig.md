@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/algoConfig.ts](../../../../../../apps/learnloop-tauri/src/app/algoConfig.ts) |
-| Source lines | 256 |
+| Source lines | 259 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -64,13 +64,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function setAdaptiveHelpStyle(style: HelpStyleValue): void` — function, line 195
 - `export function storedHelpStyle(): HelpStyleValue` — function, line 204
 - `export const STUCK_PROMPT_TEXT = "Write what you can, or what's confusing you"` — const, line 210
-- `export function algoConfig(): AlgoDisplayConfig` — function, line 212
-- `export type MasteryBand = "strong" | "developing" | "weak"` — type, line 216
-- `export function masteryBand(mastery: number): MasteryBand` — function, line 218
-- `export function masteryTone<T>(mastery: number, palette:` — function, line 225
-- `export function useSymbolicChecksLive(): boolean` — function, line 237
-- `export function setRenderedShell(shell: "simple" | "classic" | null): void` — function, line 249
-- `export function activeShell(): "simple" | "classic"` — function, line 254
+- `export const STUCK_TO_TEACH_LINE = "An empty answer is fine: Submit takes you to the feedback, where you can ask to be taught."` — const, line 213
+- `export function algoConfig(): AlgoDisplayConfig` — function, line 215
+- `export type MasteryBand = "strong" | "developing" | "weak"` — type, line 219
+- `export function masteryBand(mastery: number): MasteryBand` — function, line 221
+- `export function masteryTone<T>(mastery: number, palette:` — function, line 228
+- `export function useSymbolicChecksLive(): boolean` — function, line 240
+- `export function setRenderedShell(shell: "simple" | "classic" | null): void` — function, line 252
+- `export function activeShell(): "simple" | "classic"` — function, line 257
 
 ## Internal implementation anchors
 
@@ -80,8 +81,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const root = (config ??` — const, line 124
 - `const listeners = new Set<()` — const, line 179
 - `function asHelpStyle(value: unknown): HelpStyleValue` — function, line 190
-- `const band = masteryBand(mastery)` — const, line 226
-- `function asNumber(value: unknown, fallback: number): number` — function, line 230
+- `const band = masteryBand(mastery)` — const, line 229
+- `function asNumber(value: unknown, fallback: number): number` — function, line 233
 
 ## Who imports or calls it
 
@@ -106,7 +107,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/GraphScreen|src/screens/GraphScreen.tsx]] — import-or-re-export: `masteryTone`; references `masteryTone`
 - [[Reference/Desktop/TypeScript/screens/KnowledgeMapScreen|src/screens/KnowledgeMapScreen.tsx]] — import-or-re-export: `masteryTone`; references `masteryTone`
 - [[Reference/Desktop/TypeScript/screens/KnowledgeStrataView|src/screens/KnowledgeStrataView.tsx]] — import-or-re-export: `masteryTone`; references `masteryTone`
-- [[Reference/Desktop/TypeScript/screens/PracticeScreen|src/screens/PracticeScreen.tsx]] — import-or-re-export: `STUCK_PROMPT_TEXT`, `algoConfig`, `masteryTone`, `setAdaptiveHelpStyle`; references `STUCK_PROMPT_TEXT`, `algoConfig`, `masteryTone`, `setAdaptiveHelpStyle`
+- [[Reference/Desktop/TypeScript/screens/PracticeScreen|src/screens/PracticeScreen.tsx]] — import-or-re-export: `STUCK_PROMPT_TEXT`, `STUCK_TO_TEACH_LINE`, `algoConfig`, `masteryTone`, `setAdaptiveHelpStyle`; references `STUCK_PROMPT_TEXT`, `STUCK_TO_TEACH_LINE`, `algoConfig`, `masteryTone`, `setAdaptiveHelpStyle`
 - [[Reference/Desktop/TypeScript/screens/SettingsScreen|src/screens/SettingsScreen.tsx]] — import-or-re-export: `activeShell`; references `activeShell`
 - [[Reference/Desktop/TypeScript/screens/TodayScreen|src/screens/TodayScreen.tsx]] — import-or-re-export: `algoConfig`, `masteryTone`; references `algoConfig`, `masteryTone`
 - [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `algoConfig`; references `algoConfig`

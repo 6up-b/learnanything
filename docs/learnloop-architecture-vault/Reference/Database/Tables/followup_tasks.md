@@ -175,13 +175,13 @@ Indexes and uniqueness:
 - `tests/test_coldness_receipt.py`
 - `tests/test_curriculum_c0b_landing.py`
 - `tests/test_forecast_receipts.py`
+- `tests/test_ih3_teach_me_this.py`
 - `tests/test_instruct_handoff_ih0.py`
 - `tests/test_intent_fix_round4.py`
 - `tests/test_mcp_c1a_landing.py`
 - `tests/test_mcp_c1a_review.py`
 - `tests/test_reader_ca1_codex_review.py`
 - `tests/test_reader_followups.py`
-- `tests/test_reader_followups_review.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

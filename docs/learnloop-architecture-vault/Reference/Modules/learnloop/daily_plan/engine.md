@@ -810,6 +810,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_retry_owes_no_serve_once_the_plan_has_closed`
   - `test_an_override_keeps_the_state_a_pick_keeps`
   - `test_last_miss_reads_the_latest_graded_answer`
+- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
+  - `test_with_an_offer_waiting_on_another_topic_the_asked_lesson_replaces_it`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_a_learner_asked_lesson_reaches_p_accept_flagged_unprompted`
   - `test_a_real_choice_freezes_its_inputs_and_the_next_decision_reads_it`

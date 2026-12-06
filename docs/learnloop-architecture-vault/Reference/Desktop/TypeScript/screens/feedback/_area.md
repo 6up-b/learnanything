@@ -40,6 +40,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/screens/feedback/HypothesisMarks|HypothesisMarks.tsx]] | `ACTIVE` | Implements the `HypothesisMarks` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/screens/feedback/answerExposure|answerExposure.ts]] | `ACTIVE` | Provides `useAnswerExposure` within the desktop's TypeScript/screens/feedback ownership area. | 1 | 2 |
 | [[Reference/Desktop/TypeScript/screens/feedback/answerExposureGate|answerExposureGate.ts]] | `ACTIVE` | Provides `EXPOSURE`, `DisplayReceipt`, `RecordDisplay`, `ExposureStatus` and related exports within the desktop's TypeScript/screens/feedback ownership area. | 0 | 1 |
+| [[Reference/Desktop/TypeScript/screens/feedback/teachMe|teachMe.ts]] | `ACTIVE` | Provides `TeachMeRoute`, `teachMeRoute` within the desktop's TypeScript/screens/feedback ownership area. | 4 | 1 |
 
 ## Modification guidance
 

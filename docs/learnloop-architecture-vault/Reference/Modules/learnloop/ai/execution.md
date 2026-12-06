@@ -460,6 +460,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_knowledge_map_text_neighbors.py](../../../../../../tests/test_knowledge_map_text_neighbors.py) — direct import
   - `test_render_never_calls_a_model_or_writes`
 - [tests/test_label_roles_cli.py](../../../../../../tests/test_label_roles_cli.py) — direct import
+- [tests/test_lesson_step_jobs.py](../../../../../../tests/test_lesson_step_jobs.py) — direct import
 - [tests/test_model_call_receipt_owners.py](../../../../../../tests/test_model_call_receipt_owners.py) — direct import
   - `test_a_database_below_the_receipt_schema_lets_the_model_call_run_unrecorded`
 - [tests/test_model_usage_report.py](../../../../../../tests/test_model_usage_report.py) — direct import

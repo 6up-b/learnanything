@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/polled_jobs.py](../../../../../src/learnloop_sidecar/polled_jobs.py) |
-| Source lines | 428 |
+| Source lines | 436 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -70,15 +70,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `receipt(self, vault: str, job_id: str) -> Receipt | None` (line 264; public) — The record of an id this registry admitted in ``vault`` whose result is no longer kept.
   - `known(self, vault: str, job_id: str) -> PolledJob | Receipt | None` (line 272; public)
   - `kept_count(self) -> int` (line 275; public)
-  - `cancel(self, vault: str, job_id: str) -> PolledJob | None` (line 279; public) — Cancel a job that has not finished (a finished job keeps its outcome).
-  - `interrupt(self, vault: str) -> None` (line 289; public) — Interrupt every unfinished job of ``vault`` (its vault was switched away from).
-  - `supersede(self, vault: str, key: str) -> None` (line 299; public) — Cancel every unfinished job of ``vault`` with this supersede key (a newer request replaces them).
-  - `_running_now(self) -> int` (line 310; internal) — Under ``self._lock``: jobs whose thread has not ended (a cancelled one still holds its thread).
-  - `_drop_finished(self) -> None` (line 316; internal) — Under ``self._lock``: drop the oldest finished results beyond the bound; their records stay.
-  - `_finished(self) -> None` (line 335; internal)
-  - `start(self, ctx: Any, *, kind: str, job_id: str, work: Callable[[PolledJob], Any], request_key: Any=None, foreground_kind: str | None=None, supersede_key: str | None=None, attachments: dict[str, Any] | None=None) -> PolledJob` (line 339; public) — Start ``work(job)`` on a thread the context owns; its return value is the job's result.
-- `registry(ctx: Any, name: str, **kwargs: Any) -> PolledJobs` ([source](../../../../../src/learnloop_sidecar/polled_jobs.py), line 399) — ``ctx``'s registry of one kind of polled job (made on first use with ``kwargs``).
-- `interrupt_vault(ctx: Any, vault_root: Any) -> None` ([source](../../../../../src/learnloop_sidecar/polled_jobs.py), line 414) — A vault switch: every unfinished polled job of ``vault_root`` sends no further request, ends ``interrupted`` and wakes nothing of the context.
+  - `running(self, vault: str) -> list[PolledJob]` (line 279; public) — ``vault``'s jobs whose work has not ended: unfinished, or cancelled with a request still in flight (its thread still writes what that request returns).
+  - `cancel(self, vault: str, job_id: str) -> PolledJob | None` (line 287; public) — Cancel a job that has not finished (a finished job keeps its outcome).
+  - `interrupt(self, vault: str) -> None` (line 297; public) — Interrupt every unfinished job of ``vault`` (its vault was switched away from).
+  - `supersede(self, vault: str, key: str) -> None` (line 307; public) — Cancel every unfinished job of ``vault`` with this supersede key (a newer request replaces them).
+  - `_running_now(self) -> int` (line 318; internal) — Under ``self._lock``: jobs whose thread has not ended (a cancelled one still holds its thread).
+  - `_drop_finished(self) -> None` (line 324; internal) — Under ``self._lock``: drop the oldest finished results beyond the bound; their records stay.
+  - `_finished(self) -> None` (line 343; internal)
+  - `start(self, ctx: Any, *, kind: str, job_id: str, work: Callable[[PolledJob], Any], request_key: Any=None, foreground_kind: str | None=None, supersede_key: str | None=None, attachments: dict[str, Any] | None=None) -> PolledJob` (line 347; public) — Start ``work(job)`` on a thread the context owns; its return value is the job's result.
+- `registry(ctx: Any, name: str, **kwargs: Any) -> PolledJobs` ([source](../../../../../src/learnloop_sidecar/polled_jobs.py), line 407) — ``ctx``'s registry of one kind of polled job (made on first use with ``kwargs``).
+- `interrupt_vault(ctx: Any, vault_root: Any) -> None` ([source](../../../../../src/learnloop_sidecar/polled_jobs.py), line 422) — A vault switch: every unfinished polled job of ``vault_root`` sends no further request, ends ``interrupted`` and wakes nothing of the context.
 
 ### Module constants
 
@@ -133,6 +134,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `interrupt_vault`; statically calls `interrupt_vault`
 - [[Reference/Modules/learnloop_sidecar/handlers/companion_ask|learnloop_sidecar.handlers.companion_ask]] — imports `module`; statically calls `registry`, `vault_key`
 - [[Reference/Modules/learnloop_sidecar/handlers/ink|learnloop_sidecar.handlers.ink]] — imports `module`; statically calls `registry`, `vault_key`
+- [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`; statically calls `registry`, `vault_key`
 - [[Reference/Modules/learnloop_sidecar/handlers/passage_union|learnloop_sidecar.handlers.passage_union]] — imports `module`; statically calls `registry`, `vault_key`
 - [[Reference/Modules/learnloop_sidecar/handlers/search|learnloop_sidecar.handlers.search]] — imports `module`; statically calls `as_job_error`, `registry`, `vault_key`
 - [[Reference/Modules/learnloop_sidecar/handlers/source_flow|learnloop_sidecar.handlers.source_flow]] — imports `module`; statically calls `registry`, `vault_key`
@@ -166,13 +168,16 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]], [[Reference/Modules/learnloop_sidecar/handlers/companion_ask|learnloop_sidecar.handlers.companion_ask]], [[Reference/Modules/learnloop_sidecar/handlers/ink|learnloop_sidecar.handlers.ink]], [[Reference/Modules/learnloop_sidecar/handlers/passage_union|learnloop_sidecar.handlers.passage_union]], [[Reference/Modules/learnloop_sidecar/handlers/search|learnloop_sidecar.handlers.search]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]], [[Reference/Modules/learnloop_sidecar/handlers/companion_ask|learnloop_sidecar.handlers.companion_ask]], [[Reference/Modules/learnloop_sidecar/handlers/ink|learnloop_sidecar.handlers.ink]], [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]], [[Reference/Modules/learnloop_sidecar/handlers/passage_union|learnloop_sidecar.handlers.passage_union]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/companion_rd3a_helpers.py](../../../../../tests/companion_rd3a_helpers.py) — direct import
+- [tests/test_lesson_step_jobs.py](../../../../../tests/test_lesson_step_jobs.py) — direct import
+  - `test_a_vault_switch_interrupts_a_step_before_its_request`
+  - `test_refusals_come_back_on_the_request_and_start_no_step`
 - [tests/test_menu_promoted_rows.py](../../../../../tests/test_menu_promoted_rows.py) — direct import
   - `test_a_menu_whose_vault_was_switched_away_from_delivers_nothing`
 - [tests/test_reader_rd3_fix_backend.py](../../../../../tests/test_reader_rd3_fix_backend.py) — direct import

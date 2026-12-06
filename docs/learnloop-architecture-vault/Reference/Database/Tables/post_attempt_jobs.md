@@ -155,6 +155,7 @@ Indexes and uniqueness:
 - `tests/test_diagnosis_reports.py`
 - `tests/test_field_split_outcomes.py`
 - `tests/test_held_grade_composition.py`
+- `tests/test_ih3_teach_me_this.py`
 - `tests/test_ih7_lesson_sources_follow_diagnosis.py`
 - `tests/test_mobile_v2_plan.py`
 - `tests/test_paid_result_recovery.py`
@@ -164,7 +165,6 @@ Indexes and uniqueness:
 - `tests/test_sg_slip_vs_gap.py`
 - `tests/test_split_diagnosis_capture.py`
 - `tests/test_teach_handoff_stop_settles.py`
-- `tests/held_grade_evidence_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

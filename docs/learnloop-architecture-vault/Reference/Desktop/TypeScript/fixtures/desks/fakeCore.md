@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/fakeCore.ts](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/fakeCore.ts) |
-| Source lines | 570 |
+| Source lines | 576 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -57,8 +57,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type InvokeArgs = Record<string, unknown>` — type, line 16
 - `export interface HarnessCall` — interface, line 18
 - `export const FIXTURE_PREPARING_CARD =` — const, line 34
-- `export async function invoke<T>(command: string, args: InvokeArgs =` — function, line 562
-- `export function convertFileSrc(filePath: string, protocol = "asset"): string` — function, line 568
+- `export async function invoke<T>(command: string, args: InvokeArgs =` — function, line 568
+- `export function convertFileSrc(filePath: string, protocol = "asset"): string` — function, line 574
 
 ## Internal implementation anchors
 
@@ -147,19 +147,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const extractionId = typeof input.extractionId === "string" ? input.extractionId : null` — const, line 398
 - `const question =` — const, line 404
 - `const question = carried.find((each)` — const, line 411
-- `function recapAnswer(command: string, input: Record<string, unknown>): unknown` — function, line 508
-- `const extractionId = String(input.extractionId ?? "")` — const, line 509
-- `const ours = extractionId === FIXTURE_SOURCES.book.extractionId` — const, line 511
-- `const session =` — const, line 512
-- `const open = [` — const, line 513
-- `interface Window` — interface, line 532
-- `function notebookLesson(view: LessonViewDto): LessonViewDto` — function, line 540
-- `const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("nblesson")` — const, line 541
-- `function notebookSession(command: string, input: Record<string, unknown>)` — function, line 547
-- `const forced = new URLSearchParams(window.location.search).get("nbstate")` — const, line 548
-- `const real = window.__notebookHarness` — const, line 549
-- `const state = forced && forced !== "ready" ? forced : "ready"` — const, line 553
-- `const input = (args.input as Record<string, unknown> | undefined) ?? args` — const, line 563
+- `function recapAnswer(command: string, input: Record<string, unknown>): unknown` — function, line 514
+- `const extractionId = String(input.extractionId ?? "")` — const, line 515
+- `const ours = extractionId === FIXTURE_SOURCES.book.extractionId` — const, line 517
+- `const session =` — const, line 518
+- `const open = [` — const, line 519
+- `interface Window` — interface, line 538
+- `function notebookLesson(view: LessonViewDto): LessonViewDto` — function, line 546
+- `const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("nblesson")` — const, line 547
+- `function notebookSession(command: string, input: Record<string, unknown>)` — function, line 553
+- `const forced = new URLSearchParams(window.location.search).get("nbstate")` — const, line 554
+- `const real = window.__notebookHarness` — const, line 555
+- `const state = forced && forced !== "ready" ? forced : "ready"` — const, line 559
+- `const input = (args.input as Record<string, unknown> | undefined) ?? args` — const, line 569
 
 ## Who imports or calls it
 
