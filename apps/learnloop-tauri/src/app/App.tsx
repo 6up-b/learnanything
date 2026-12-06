@@ -42,6 +42,7 @@ import { NEEDS_SESSION, addNotice, dismissNotice, noticeAfterSessionBegins, plac
 import { matchShellKey, type KeyAction } from "./keymap";
 import { ShellChromeRoot } from "./ShellChromeRoot";
 import {
+  PLACES,
   isTabTool,
   placeOfTab,
   rememberBook,
@@ -2643,6 +2644,8 @@ export function App() {
         <Suspense fallback={<div role="status">Loading…</div>}>
           <LessonScreen
             entry={lessonEntry}
+            // Its way back names the place it was opened over ("← Lessons" from the Lessons tab, else that place).
+            backTo={PLACES.find((place) => place.id === placeOfTab(tab))?.label ?? "Today"}
             onClose={(kept) => {
               setLessonEntry(null);
               const back = probeReturn.current;
