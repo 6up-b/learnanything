@@ -575,6 +575,7 @@ export function ScopedSource({
             learnerText: (version.learnerText as string) ?? "",
             kind: (version.annotationType as string) ?? "highlight",
             ...(placement ? { placement } : {}),
+            ...(version.checkHidden ? { held: true } : {}),
             segments: segments.map((s) => {
               // geometry_json rides as a JSON string: {"page": n, "bbox": [x0,y0,x1,y1]}.
               let page: number | null = null;

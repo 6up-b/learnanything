@@ -101,7 +101,7 @@ OPEN: frozenset[str] = frozenset({
     "reader.retry_request", "reader.review_source_object", "reader.route_intent", "reader.routing_prior",
     "reader.saved_place", "reader.search_sources", "reader.set_answer_mode", "reader.set_correspondence_preferences",
     "reader.set_cue_preferences", "reader.set_depth_policy", "reader.set_inquiry_status", "reader.set_mode",
-    "reader.shrink_envelope", "reader.side_by_side_section", "reader.skip_question", "reader.source_annotations",
+    "reader.shrink_envelope", "reader.side_by_side_section", "reader.skip_question",
     "reader.source_requests", "reader.span_learning_objects", "reader.submit_question",
     "reader.translate_selection", "reader.watch_plan", "reader.wrap_up", "reader.wrap_up_offer",
     "record_answer_display", "record_ask_availability", "record_diagnosis_feedback", "record_hypothesis_exposure",

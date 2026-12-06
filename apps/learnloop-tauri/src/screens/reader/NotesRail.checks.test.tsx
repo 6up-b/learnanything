@@ -2,7 +2,7 @@
 // source object's place and no quote or content, and the rail says it is closed (no empty quote, no error).
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { NotesRail, SOURCE_OBJECT_CLOSED_WORDS, type NotesRailProps } from "./NotesRail";
+import { NotesRail, HELD_WORDS, type NotesRailProps } from "./NotesRail";
 import type { SynthesizedObject } from "./useReaderRequests";
 
 vi.mock("../../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <div>{value}</div> }));
@@ -33,9 +33,20 @@ function rail(object: SynthesizedObject): NotesRailProps {
 it("a held result says it is closed while you answer, and its words show once the server sends them", () => {
   const held: SynthesizedObject = { objectId: "so_1", objectType: "definition", status: "proposed", contentMd: "", exactText: "", spanId: "s1", held: true };
   const view = render(<NotesRail {...rail(held)} />);
-  expect(screen.getByText(SOURCE_OBJECT_CLOSED_WORDS)).toBeTruthy();
+  expect(screen.getByText(HELD_WORDS)).toBeTruthy();
   expect(screen.queryByText("“”")).toBeNull();
   view.rerender(<NotesRail {...rail({ ...held, held: undefined, contentMd: "The mean of a sum is the sum of the means." })} />);
-  expect(screen.queryByText(SOURCE_OBJECT_CLOSED_WORDS)).toBeNull();
+  expect(screen.queryByText(HELD_WORDS)).toBeNull();
   expect(screen.getByText("The mean of a sum is the sum of the means.")).toBeTruthy();
+});
+
+it("a held note says it is closed and offers no edit (an edit would start blank); its words and edit return after", () => {
+  const note = { annotationId: "ann_1", quote: "", status: "exact", learnerText: "", kind: "interpretation", segments: [{ spanId: "s1", page: null, bbox: null }], held: true };
+  const base = { ...rail({ objectId: "so_1", objectType: "definition", status: "proposed", contentMd: "", exactText: "", spanId: null }), requests: [] };
+  const view = render(<NotesRail {...base} annotations={[note]} />);
+  expect(screen.getByText(HELD_WORDS)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /note/ })).toBeNull();
+  view.rerender(<NotesRail {...base} annotations={[{ ...note, held: undefined, learnerText: "my thought" }]} />);
+  expect(screen.getByText("my thought")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "edit note" })).toBeTruthy();
 });

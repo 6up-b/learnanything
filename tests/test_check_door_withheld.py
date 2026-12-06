@@ -10,8 +10,8 @@ import pytest
 from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.request_origin import RequestOrigin
-from tests.check_door_helpers import (BOOK, EXCHANGE, OBJECT_CITED, OBJECT_CONTENT, OBJECT_QUOTE, seed_source_object,
-                                      texts_of, veil_vault)
+from tests.check_door_helpers import (BOOK, COVERED, EXCHANGE, NOTE, OBJECT_CITED, OBJECT_CONTENT, OBJECT_QUOTE, PLAIN,
+                                      annotate, seed_source_object, texts_of, veil_vault)
 from tests.workbench_help_fakes import call
 
 
@@ -112,3 +112,36 @@ def test_while_cold_a_source_object_keeps_its_place_and_sends_no_quote_or_conten
     status = vault.open_ref(token, {"kind": "surface", "surface": "window", "group": "this window's other parts",
                                     "window_id": "w_book"})
     assert status["coldNow"] is False and all(word in texts_of(_objects(vault.ctx)) for word in planted)
+
+
+
+def _annotations(ctx) -> list[dict]:
+    return call(ctx, "reader.source_annotations", {"sourceId": "src_book", "extractionId": BOOK})["annotations"]
+
+
+def test_while_cold_a_note_sends_no_words_and_a_highlight_no_held_quote(tmp_path, monkeypatch):
+    vault = veil_vault(tmp_path, monkeypatch)
+    noted = annotate(vault, "s_plain", PLAIN, note=f"{NOTE} my thought")
+    covered = annotate(vault, "s_cov", COVERED)
+    plain = annotate(vault, "s_plain", PLAIN)
+    before = {row["annotation"]["id"]: row for row in _annotations(vault.ctx)}
+    assert NOTE in texts_of(before[noted]) and COVERED in texts_of(before[covered])
+    token = vault.begin()
+    rows = {row["annotation"]["id"]: row for row in _annotations(vault.ctx)}
+    # Ids, kinds, anchors and placements are kept: a highlight still lands.
+    assert set(rows) == set(before)
+    for annotation_id, row in rows.items():
+        assert row["version"]["annotationType"] == before[annotation_id]["version"]["annotationType"]
+        assert [s["spanId"] for s in row["segments"]] == [s["spanId"] for s in before[annotation_id]["segments"]]
+        assert row["placement"]["state"] == before[annotation_id]["placement"]["state"]
+    # A note's words never; a held passage's quote never; a shown passage's quote as it was.
+    assert NOTE not in texts_of(rows) and COVERED not in texts_of(rows)
+    assert PLAIN in texts_of(rows[plain]["segments"])
+    # Another origin and a restarted desktop.
+    assert NOTE in texts_of(call(_context(vault.paths, RequestOrigin(device_id="dev_phone")), "reader.source_annotations",
+                                 {"sourceId": "src_book", "extractionId": BOOK}))
+    assert NOTE not in texts_of(_annotations(_context(vault.paths)))
+    # Opening a note is unmeasured, as before: practice, and everything returns.
+    status = vault.open_ref(token, {"kind": "note", "window_id": "w_book", "note_id": noted})
+    assert status["measured"] is False and status["coldNow"] is False
+    assert NOTE in texts_of(_annotations(vault.ctx)) and COVERED in texts_of(_annotations(vault.ctx))

@@ -28,10 +28,12 @@ COVERED, GIVE, PLAIN, CAPTION = "PLANTCOVERED", "PLANTGIVE", "PLANTPLAIN", "PLAN
 BLOCK, CELL, EXCHANGE = "PLANTBLOCK", "PLANTCELL", "PLANTEXCHANGE"
 #: Planted in a source object's quote, content and citation (``seed_source_object``).
 OBJECT_QUOTE, OBJECT_CONTENT, OBJECT_CITED = "PLANTOBJECTQUOTE", "PLANTOBJECTCONTENT", "PLANTOBJECTCITED"
+#: Planted in a margin note's words (``annotate``).
+NOTE = "PLANTNOTEWORDS"
 #: Strings no reply may carry while the check is cold.
 HIDDEN = (COVERED, GIVE, CAPTION, BLOCK, CELL, EXCHANGE)
 #: What the surfaces seeded on demand plant (``seed_source_object``).
-WITHHELD_PLANTS = (OBJECT_QUOTE, OBJECT_CONTENT, OBJECT_CITED)
+WITHHELD_PLANTS = (OBJECT_QUOTE, OBJECT_CONTENT, OBJECT_CITED, NOTE)
 #: A passage text sharing no word with the key (an opening of it costs nothing).
 UNRELATED = "Meanwhile weather stayed mild all week."
 _IDS = itertools.count(1)
@@ -147,6 +149,16 @@ def seed_source_object(repository: Repository) -> str:
     return object_id
 
 
+def annotate(vault: VeilVault, span: str, quote: str, note: str | None = None) -> str:
+    """A highlight on the book's passage, or with ``note`` a note (an interpretation) on it."""
+
+    reply = vault.call("reader.create_annotation", {
+        "sourceId": "src_book", "revisionId": "rev_book", "extractionId": BOOK,
+        "annotationType": "interpretation" if note else "highlight", **({"learnerText": note} if note else {}),
+        "rawSelection": {"nodes": [{"spanId": span, "quote": quote}]}})
+    return reply.get("annotationId") or reply["annotation_id"]
+
+
 def texts_of(reply: Any) -> str:
     import json
 
@@ -154,5 +166,5 @@ def texts_of(reply: Any) -> str:
 
 
 __all__ = ["BLOCK", "BOOK", "CAPTION", "CELL", "COVERED", "EXCHANGE", "EXPECTED", "GIVE", "HIDDEN", "ITEM", "LO",
-           "OBJECT_CITED", "OBJECT_CONTENT", "OBJECT_QUOTE", "PAD", "PLAIN", "UNRELATED", "VIDEO", "VeilVault",
-           "WITHHELD_PLANTS", "covered_sections", "seed_source_object", "texts_of", "veil_vault"]
+           "NOTE", "OBJECT_CITED", "OBJECT_CONTENT", "OBJECT_QUOTE", "PAD", "PLAIN", "UNRELATED", "VIDEO", "VeilVault",
+           "WITHHELD_PLANTS", "annotate", "covered_sections", "seed_source_object", "texts_of", "veil_vault"]

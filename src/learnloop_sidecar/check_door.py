@@ -82,6 +82,7 @@ GRANTED: dict[str, str] = {
 WITHHELD: dict[str, str] = {
     "reader.ask_history": "Reader exchanges: a thread window, a book's rail of questions",
     "reader.source_objects": "what a model drew out of a book: quotes and synthesized content",
+    "reader.source_annotations": "notes on a book (their words) and highlights (a held passage's quote)",
 }
 
 #: Keys that carry a passage's words, math or media in a reply (camelCase, as the replies are sent).
@@ -348,6 +349,9 @@ def withhold(name: str, view: Any, reply: Any, repository: Any = None, extractio
                      lambda node: _exchange(node, granted))
     if name == "reader.source_objects":
         return _each(reply, lambda node: "object" in node and "version" in node, _source_object)
+    if name == "reader.source_annotations":
+        return _each(reply, lambda node: "annotation" in node and "segments" in node,
+                     lambda node: _annotation(view, node, extraction_id))
     return reply
 
 
@@ -404,6 +408,42 @@ def _source_object(node: Mapping[str, Any]) -> dict[str, Any]:
                           "checkHidden": True}
     out["citations"] = [{**dict(citation), "exactQuote": ""} if isinstance(citation, Mapping) else citation
                         for citation in node.get("citations") or ()]
+    return out
+
+
+#: An annotation segment's words: the passage it quotes and the words around it.
+SEGMENT_TEXT_KEYS = ("exactQuote", "prefix", "suffix")
+
+
+def _annotation(view: Any, node: Mapping[str, Any], extraction_id: str | None) -> dict[str, Any]:
+    """A note or highlight on a book: its id, kind, anchor and placement kept (a highlight still lands); the note's
+    words never sent (a note is closed while cold, as the owner ruled for notes); a segment's quote only when the
+    passage it quotes is not held (the book veil's own rule), and the raw selection, which quotes it too, likewise."""
+
+    anchor = node.get("anchor") if isinstance(node.get("anchor"), Mapping) else {}
+    readings = {str(anchor.get("extractionId") or ""), str(extraction_id or "")} - {""}
+
+    def held(segment: Any) -> bool:
+        span = str(segment.get("spanId") or "") if isinstance(segment, Mapping) else ""
+        return bool(span) and any(view.passage_hidden(reading, span) for reading in readings)
+
+    def quiet(segment: Any) -> Any:
+        if not held(segment):
+            return segment
+        return {**dict(segment), **{key: "" for key in SEGMENT_TEXT_KEYS if key in segment}}
+
+    out = dict(node)
+    version = node.get("version")
+    if isinstance(version, Mapping):
+        out["version"] = {**dict(version), **{key: "" for key in ("learnerText", "whatIThinkIsGoingOn")
+                                              if version.get(key)}, "checkHidden": True}
+    segments = list(node.get("segments") or ())
+    out["segments"] = [quiet(segment) for segment in segments]
+    if anchor and any(held(segment) for segment in segments) and anchor.get("rawSelectionJson"):
+        out["anchor"] = {**dict(anchor), "rawSelectionJson": "{}"}
+    placement = node.get("placement")
+    if isinstance(placement, Mapping) and isinstance(placement.get("segments"), list):
+        out["placement"] = {**dict(placement), "segments": [quiet(segment) for segment in placement["segments"]]}
     return out
 
 
