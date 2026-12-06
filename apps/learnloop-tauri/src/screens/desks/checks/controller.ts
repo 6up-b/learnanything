@@ -7,6 +7,7 @@
 // The store belongs to the app, one per vault, not to the desks: an open administration outlives the desks' screen,
 // and nothing of the desks (nor any other study screen) is shown before `recover` has said whether one is open.
 import { api } from "../../../api/client";
+import { advanceReadGeneration } from "../../../api/readGeneration";
 import type { CheckCardDto, CheckExposeReplyDto, CheckExposureKind, CheckProtectReplyDto, CheckSubmitDto, CheckVeilRefDto,
   CheckVisibleDto, ChecksDueDto } from "../../../api/dto";
 import { refKey, visibleKey, type CheckReason } from "./model";
@@ -168,6 +169,13 @@ export class CheckDesk {
   readEpoch = (): number => this.reads;
 
   private reads = 0;
+
+  /** A new read epoch and read generation, in the same step as the state change that causes it (an opening the
+   *  server recorded, the close), before any window reads again. */
+  private nextRead(): void {
+    this.reads += 1;
+    advanceReadGeneration();
+  }
 
   private emit(): void {
     this.version += 1;
@@ -527,7 +535,7 @@ export class CheckDesk {
       if (!now || now.card.administrationToken !== open.card.administrationToken) return false;
       this.exposureIds.delete(key);
       this.current = { ...now, coldNow: out.protectionStatus.coldNow, error: null };
-      this.reads += 1;
+      this.nextRead();
       return true;
     } catch (error) {
       const now = this.current;
@@ -566,7 +574,7 @@ export class CheckDesk {
         reply = await send();
       }
       this.current = { ...(this.current ?? open), phase: "answered", reply };
-      this.reads += 1;
+      this.nextRead();
       this.drafts.set(open.card.administrationToken, null);
       // The due checks are read again (an answered check is not due; a begun one's handle is spent).
       this.readDue();
@@ -596,7 +604,7 @@ export class CheckDesk {
       await this.transport.abandon({ administrationToken: open.card.administrationToken });
       this.drafts.set(open.card.administrationToken, null);
       this.current = null;
-      this.reads += 1;
+      this.nextRead();
       this.regions = new Map();
       this.openedPrints = new Map();
       // Still due, under a new handle (the begin spent the old one).

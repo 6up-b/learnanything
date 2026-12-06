@@ -7,3 +7,12 @@ export const CheckHoldContext = createContext(false);
 export function useCheckHeld(): boolean {
   return useContext(CheckHoldContext);
 }
+
+/** The check's read epoch, for a book window's veiled reads only (its render view and its original's blocks): when it
+ *  moves (an opening the server recorded, the check's close) the window reads them again in place. Nothing else in the
+ *  window listens to it, and nothing remounts. 0 outside the desks. */
+export const CheckBookReadsContext = createContext(0);
+
+export function useCheckBookReads(): number {
+  return useContext(CheckBookReadsContext);
+}

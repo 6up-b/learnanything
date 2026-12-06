@@ -163,7 +163,7 @@ import { CheckCardOverlay, CheckLenses, DeskCheckMarker } from "./checks/CheckCa
 import { VeilLayer } from "./checks/VeilLayer";
 import { visibleNow, windowKind } from "./checks/model";
 import { SAFE_ATTR } from "./checks/hold";
-import { CheckHoldContext } from "./checks/holdContext";
+import { CheckBookReadsContext, CheckHoldContext } from "./checks/holdContext";
 import { StackedSpines } from "./StackedSpines";
 import { ClipAccumulatorRail } from "./pads/ClipAccumulatorRail";
 import { EphemeralSandboxPopover } from "./pads/EphemeralSandboxPopover";
@@ -683,15 +683,17 @@ export function DeskShell({
   const checkDesk = useMemo(() => checks ?? new CheckDesk(checkTransport, (prefix) => checkMint.current(prefix)), [checks, checkTransport]);
   useSyncExternalStore(checkDesk.subscribe, checkDesk.getVersion);
   // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (an
-  // opening it recorded, the check's close) the windows read again: cached reads are dropped, every pad is read
-  // again, and each source and video window remounts (its key carries the epoch) so it reads its view again.
+  // opening it recorded, the check's close) the reads it veils are read again: every pad, follow-along, the search
+  // panel, and each book window's own view and original's blocks, in place (CheckBookReadsContext). Windows are never
+  // remounted for it: a remount drops what the learner is typing and where they are in the book.
   const checkReads = checkDesk.readEpoch();
   const firstCheckReads = useRef(checkReads);
   useEffect(() => {
     if (checkReads === firstCheckReads.current) return;
     invalidateAll();
     for (const padId of Object.keys(store.pads)) void store.refreshPad(padId);
-  }, [checkReads, store]);
+    videoDesk.reread();
+  }, [checkReads, store, videoDesk]);
   const checkLenses = useMemo(() => new CheckLenses(), []);
   // `u` and `alt+;` reach the latest render's handlers (set below).
   const videoKeys = useRef<{ follow: () => boolean; timestamp: () => boolean }>({ follow: () => false, timestamp: () => false });
@@ -4604,6 +4606,7 @@ export function DeskShell({
 
   return (
     <CheckHoldContext.Provider value={checkHolding}>
+    <CheckBookReadsContext.Provider value={checkReads}>
     <PadsHostContext.Provider value={padsHost}>
     <PenHostContext.Provider value={penHost}>
       <NotebookBridgeContext.Provider value={notebookBridge}>
@@ -4756,7 +4759,7 @@ export function DeskShell({
               const measure = FOCUS_MEASURE[window.kind] ?? FOCUS_MEASURE.source;
               return (
                 <div
-                  key={window.kind === "source" || window.kind === "video" ? `${id}:${checkReads}` : id}
+                  key={id}
                   ref={(node) => {
                     if (node) boxEls.current.set(id, node);
                     else boxEls.current.delete(id);
@@ -5231,6 +5234,7 @@ export function DeskShell({
       </NotebookBridgeContext.Provider>
     </PenHostContext.Provider>
     </PadsHostContext.Provider>
+    </CheckBookReadsContext.Provider>
     </CheckHoldContext.Provider>
   );
 }

@@ -35,6 +35,7 @@ import { DoseOffer } from "../../reader/DoseOffer";
 import type { AuthoredQuestionStatus } from "../../reader/authoredQuestion";
 import { readGuidePlan } from "../../reader/guidePlan";
 import { cachedSourceRead } from "../../reader/readerCache";
+import { useCheckBookReads } from "../checks/holdContext";
 import { PreparingView } from "../../reader/PreparingView";
 import type { ReadingPosition } from "../../reader/readingPosition";
 import { useBareAltClear } from "../../reader/bareAlt";
@@ -108,6 +109,11 @@ import { type AnnotationSegment, type MarginAnnotation, type ReaderSelection, as
 import type { ReaderCheckMeRequest, ReaderExerciseRequest, ReaderOpenSource, ReaderWindowing } from "./types";
 
 /** A stable empty list for the dose offer before the guide plan loads. */
+/** Whether two reads of a book's view carry the same passages (a check's re-read changed nothing here). */
+function sameBlocks(a: ReaderRenderViewDto, b: ReaderRenderViewDto): boolean {
+  return JSON.stringify(a.blocks) === JSON.stringify(b.blocks);
+}
+
 const NO_SECTIONS: never[] = [];
 export const READER_MODE_OPTIONS = [
   { value: "skim", label: "skim quickly" },
@@ -1066,6 +1072,47 @@ export function ScopedSource({
     [onError, resetSourceState, settleOpening, noteSourceOpened, placeAtOpen, hydrateProgress],
   );
   openSourceRef.current = openSource;
+
+  // An inline check's read epoch moved (an opening the server recorded, the check's close): the two reads its door
+  // veils per passage, this book's render view and its original's blocks, are read again in place, under the current
+  // read generation. Nothing remounts and nothing else is read again, so a note being written, a quick check's answer,
+  // the place in the book and the original's zoom and find stay as they are. A read whose words did not change leaves
+  // the window's state alone.
+  const checkReads = useCheckBookReads();
+  const checkReadsSeen = useRef(checkReads);
+  useEffect(() => {
+    if (checkReadsSeen.current === checkReads) return;
+    checkReadsSeen.current = checkReads;
+    const shown = render;
+    if (!shown || offline) return;
+    let live = true;
+    cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], () =>
+      api.readerRenderView({ extractionId: shown.extractionId })
+    )
+      .then((view) => {
+        // Another rendering of the reading (it was extracted again meanwhile) is the next open's, not this window's.
+        if (live && view.renderViewId === shown.renderViewId && !sameBlocks(view, shown)) setRender(view);
+      })
+      .catch(() => undefined);
+    const original = pdfView;
+    if (original?.available && original.fileName) {
+      cachedSourceRead(shown.sourceId, ["reader_pdf_view", shown.extractionId], () =>
+        api.readerPdfView({ extractionId: shown.extractionId })
+      )
+        .then((manifest) => {
+          // The same original, its blocks read again: the pane keeps its document, page, zoom and find.
+          if (live && manifest.available && manifest.fileName === original.fileName && JSON.stringify(manifest.blocks) !== JSON.stringify(original.blocks)) {
+            setPdfView((now) => (now && now.fileName === manifest.fileName ? { ...now, blocks: manifest.blocks } : now));
+          }
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      live = false;
+    };
+    // Read again only when the epoch moves; the window's current view is what is read again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkReads]);
 
 
   // Resume the source that was open when this tab was last left: the shell

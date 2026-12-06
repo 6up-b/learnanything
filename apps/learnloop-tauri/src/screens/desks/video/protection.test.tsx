@@ -98,3 +98,30 @@ describe("a masked LO on the video desks", () => {
     expect(desk.chipFor("w_book")).toMatchObject({ chapter: "Chapter at 0:20" });
   });
 });
+
+describe("follow-along across a check's read generations", () => {
+  it("an answer still out when an opening is recorded is dropped and asked again under the current word", async () => {
+    const { advanceReadGeneration } = await import("../../../api/readGeneration");
+    let calls = 0;
+    let answerOld!: (value: FollowAlongDto) => void;
+    const transport = {
+      followAlong: vi.fn(() => {
+        calls += 1;
+        if (calls === 1) return new Promise<FollowAlongDto>((resolve) => { answerOld = resolve; });
+        return Promise.resolve(masked({ chapter: { chapterId: "c1", title: "the spectrum, opened", t0: 20, t1: 40 } }));
+      }),
+    } as unknown as VideoTransport;
+    const desk = new VideoDesk(transport, () => undefined);
+    desk.setLayout(LAYOUT);
+    desk.clock("w_vid", "ext_vid", { t: 25, playing: true, spanId: "c3", duration: 60 });
+    await flush();
+    expect(calls).toBe(1);
+    advanceReadGeneration();
+    desk.reread();
+    answerOld(masked({ chapter: { chapterId: "c1", title: "the spectrum, from before", t0: 20, t1: 40 } }));
+    await flush();
+    await flush();
+    expect(calls).toBe(2);
+    expect(desk.chipFor("w_book")).toMatchObject({ chapter: "the spectrum, opened" });
+  });
+});

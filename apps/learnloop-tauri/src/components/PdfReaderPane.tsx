@@ -213,7 +213,11 @@ export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>
 
   // Pages the extraction covers, ascending (block.page is the 0-based index
   // into the full original PDF; pdf.js pages are 1-based).
-  const coveredPages = useMemo(() => pagesToShow(blocks, doc ? doc.numPages : null), [blocks, doc]);
+  // Kept by its pages, not by the blocks' identity: blocks read again with new words (an inline check's opening) cover
+  // the same pages, and the page sizes and find matches built on this must not be rebuilt (a rebuild resets the find
+  // to its first match and scrolls there).
+  const pagesKey = pagesToShow(blocks, doc ? doc.numPages : null).join(",");
+  const coveredPages = useMemo(() => (pagesKey ? pagesKey.split(",").map(Number) : []), [pagesKey]);
   const blocksByPage = useMemo(() => {
     const map = new Map<number, ReaderPdfBlockDto[]>();
     for (const block of blocks) {

@@ -1,4 +1,5 @@
 import { getOrFetch, type QueryKey, type QueryTag } from "../../api/queryCache";
+import { generationKey, readGeneration } from "../../api/readGeneration";
 import { readerTag } from "../../api/queryTags";
 
 // Per-source reads the Reader opens imperatively (render view, guide plan,
@@ -17,15 +18,21 @@ export interface SourceReadOptions {
   readonly force?: boolean;
 }
 
+/** The reads an inline check's door veils per passage (a book's render view, its original's blocks). */
+const VEILED_READS: ReadonlySet<string> = new Set(["reader_render_view", "reader_pdf_view"]);
+
 export function cachedSourceRead<T>(
   sourceId: string,
   key: QueryKey,
   fetcher: () => Promise<T>,
   options: SourceReadOptions = {}
 ): Promise<T> {
-  return getOrFetch(key, fetcher, {
-    tags: [readerTag(sourceId), ...(options.tags ?? [])],
-    staleAfterMs: READER_CACHE_MS,
-    force: options.force
-  });
+  const fetchOptions = { tags: [readerTag(sourceId), ...(options.tags ?? [])], staleAfterMs: READER_CACHE_MS, force: options.force };
+  if (!VEILED_READS.has(key[0])) return getOrFetch(key, fetcher, fetchOptions);
+  // A veiled read is kept per read generation (an opening or a check's close starts a new one): one read under an
+  // earlier word is never served under a later one, cached or still in flight; one that lands after the generation
+  // moved is replaced by a read at the current generation.
+  const generation = readGeneration();
+  return getOrFetch(generationKey(key), fetcher, fetchOptions)
+    .then((result) => (readGeneration() === generation ? result : cachedSourceRead(sourceId, key, fetcher, options)));
 }
