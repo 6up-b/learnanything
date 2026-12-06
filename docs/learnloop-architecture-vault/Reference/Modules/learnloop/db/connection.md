@@ -503,8 +503,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_snapshot_diagnosis_on_the_plan_records_what_it_served_with_its_row_and_forecasts`
 - [tests/test_chatgpt_plan_runaway.py](../../../../../../tests/test_chatgpt_plan_runaway.py) — direct import
   - `test_every_try_runs_away_then_job_stays_failed`
-- [tests/test_check_door_withheld.py](../../../../../../tests/test_check_door_withheld.py) — direct import
-  - `test_the_original_read_through_the_handler_closes_while_cold_and_opens_after`
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`
 - [tests/test_codex_transport_retired.py](../../../../../../tests/test_codex_transport_retired.py) — direct import

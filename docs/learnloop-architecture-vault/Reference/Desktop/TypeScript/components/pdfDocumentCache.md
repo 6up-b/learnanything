@@ -93,7 +93,6 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `clearPdfDocuments`; references `clearPdfDocuments`
 - [[Reference/Desktop/TypeScript/components/PdfReaderPane|src/components/PdfReaderPane.tsx]] — import-or-re-export: `acquirePdfDocument`; references `acquirePdfDocument`
-- [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] — import-or-re-export: `clearPdfDocuments`; references `clearPdfDocuments`
 
 ## Dependencies
 

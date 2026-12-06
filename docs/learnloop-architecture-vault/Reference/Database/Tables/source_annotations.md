@@ -21,7 +21,7 @@ source_paths:
   - "src/learnloop/db/stores/reader.py"
   - "src/learnloop/pads/salience.py"
   - "src/learnloop/source_retrieval/vault_notes.py"
-  - "src/learnloop_sidecar/check_door.py"
+  - "src/learnloop_sidecar/check_door_open.py"
   - "src/learnloop_sidecar/handlers/reader.py"
   - "src/learnloop/content/pipeline/reread.py"
   - "src/learnloop/content/sources/source_deletion.py"
@@ -119,7 +119,6 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/desk_helpers.py`
-- `tests/test_check_door_withheld.py`
 - `tests/test_check_open_door_census.py`
 - `tests/test_check_view_veil.py`
 - `tests/test_menu_protected_material.py`

@@ -396,7 +396,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_sign_in_from_the_desktop_without_a_vault`
 - [tests/test_check_door_scope.py](../../../../../tests/test_check_door_scope.py) — direct import
   - `test_an_abandoned_check_is_reachable_after_a_restart_and_resolves`
-- [tests/test_check_door_withheld.py](../../../../../tests/test_check_door_withheld.py) — direct import
 - [tests/test_compare_table_quotes_and_provenance.py](../../../../../tests/test_compare_table_quotes_and_provenance.py) — direct import
 - [tests/test_config_refactor.py](../../../../../tests/test_config_refactor.py) — direct import
   - `test_legacy_codex_is_input_only_and_sidecar_does_not_reexport_it`

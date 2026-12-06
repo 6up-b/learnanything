@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/store.ts](../../../../../../../apps/learnloop-tauri/src/screens/desks/store.ts) |
-| Source lines | 512 |
+| Source lines | 498 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -54,64 +54,62 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface DeskStoreTransport extends OutboxTransport` — interface, line 20
-- `export type DeskNotice = |` — type, line 26
-- `export interface CellDraft` — interface, line 36
-- `export const FLUSH_IDLE_MS = 250` — const, line 43
-- `export class DeskStore` — class, line 70
-- `export function deskStoreFor(vaultKey: string, transport: DeskStoreTransport, timers: Timers, clientId: ()` — function, line 500
+- `export interface DeskStoreTransport extends OutboxTransport` — interface, line 19
+- `export type DeskNotice = |` — type, line 25
+- `export interface CellDraft` — interface, line 35
+- `export const FLUSH_IDLE_MS = 250` — const, line 42
+- `export class DeskStore` — class, line 69
+- `export function deskStoreFor(vaultKey: string, transport: DeskStoreTransport, timers: Timers, clientId: ()` — function, line 486
 
 ## Internal implementation anchors
 
-- `function keptBothRedirects(batch:` — function, line 46
-- `const redirects: KeptBothRedirects = new Map()` — const, line 47
-- `const result = results[index]` — const, line 49
-- `function keptLabel(now: string): string` — function, line 58
-- `const at = new Date(now)` — const, line 59
-- `const time = Number.isNaN(at.getTime()) ? "" : ` · $` — const, line 60
-- `function errorText(error: unknown): string` — function, line 64
-- `const receipt = this.cellReceipts.get(versionId)` — const, line 105
-- `const key = `$` — const, line 120
-- `const known = this.padReads.get(padId)` — const, line 152
-- `const generation = readGeneration()` — const, line 155
-- `const read = this.transport.padGet(` — const, line 156
-- `const state = this.pads[padId]` — const, line 192
-- `const blocks = state.blocks.map((block)` — const, line 194
-- `let pads = this.pads` — let, line 207
-- `const before = this.padChanges.get(padId) ?? 0` — const, line 230
-- `const generation = readGeneration()` — const, line 231
-- `const view = await this.transport.padGet(` — const, line 233
-- `const run = this.flushChain.then(()` — const, line 334
-- `const kind = await this.flushReporting()` — const, line 355
-- `const outcome = await this.outbox.flush()` — const, line 364
-- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 369
-- `const kept = redirects.size` — const, line 370
-- `const dropped = outcome.reply.results.filter((result)` — const, line 371
-- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 376
-- `const kept = redirects.size` — const, line 378
-- `let state: DeskStateDto` — let, line 399
-- `const snapshot = this.outbox.queued()` — const, line 407
-- `const taken = new Set(snapshot.map((batch)` — const, line 408
-- `const queued: BatchBody[] = [...(first ? [first] : []), ...snapshot]` — const, line 409
-- `const head = state.serverSeq.find((entry)` — const, line 410
-- `let ws: Workspace =` — let, line 411
-- `const still = entries.filter((entry)` — const, line 413
-- `let pads: Pads =` — let, line 417
-- `const padIds = [...new Set([...Object.keys(this.pads), ...queued.flatMap((batch)` — const, line 418
-- `const read = async (ids: string[])` — const, line 419
-- `const reads = await Promise.all(ids.map((padId)` — const, line 420
-- `const tail = this.outbox.queued().filter((batch)` — const, line 429
-- `const unread = [...new Set(tail.flatMap((batch)` — const, line 433
-- `const now = new Date().toISOString()` — const, line 438
-- `let lost = 0` — let, line 439
-- `const rebased: BatchBody[] = []` — const, line 440
-- `const padOps: PadOpDto[] = []` — const, line 452
-- `const next = restampPadOp(pads, batch.pad.padId, op, now, redirects)` — const, line 455
-- `const ops: DeskOpDto[] = []` — const, line 466
-- `const next = restampOp(ws, op)` — const, line 469
-- `const STORES = new WeakMap<object, Map<string, DeskStore>>()` — const, line 497
-- `let byVault = STORES.get(transport)` — let, line 501
-- `let store = byVault.get(vaultKey)` — let, line 506
+- `function keptBothRedirects(batch:` — function, line 45
+- `const redirects: KeptBothRedirects = new Map()` — const, line 46
+- `const result = results[index]` — const, line 48
+- `function keptLabel(now: string): string` — function, line 57
+- `const at = new Date(now)` — const, line 58
+- `const time = Number.isNaN(at.getTime()) ? "" : ` · $` — const, line 59
+- `function errorText(error: unknown): string` — function, line 63
+- `const receipt = this.cellReceipts.get(versionId)` — const, line 104
+- `const key = `$` — const, line 119
+- `const known = this.padReads.get(padId)` — const, line 151
+- `const read = this.transport.padGet(` — const, line 154
+- `const state = this.pads[padId]` — const, line 185
+- `const blocks = state.blocks.map((block)` — const, line 187
+- `let pads = this.pads` — let, line 200
+- `const before = this.padChanges.get(padId) ?? 0` — const, line 223
+- `const view = await this.transport.padGet(` — const, line 225
+- `const run = this.flushChain.then(()` — const, line 320
+- `const kind = await this.flushReporting()` — const, line 341
+- `const outcome = await this.outbox.flush()` — const, line 350
+- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 355
+- `const kept = redirects.size` — const, line 356
+- `const dropped = outcome.reply.results.filter((result)` — const, line 357
+- `const redirects = keptBothRedirects(outcome.batch, outcome.reply.results)` — const, line 362
+- `const kept = redirects.size` — const, line 364
+- `let state: DeskStateDto` — let, line 385
+- `const snapshot = this.outbox.queued()` — const, line 393
+- `const taken = new Set(snapshot.map((batch)` — const, line 394
+- `const queued: BatchBody[] = [...(first ? [first] : []), ...snapshot]` — const, line 395
+- `const head = state.serverSeq.find((entry)` — const, line 396
+- `let ws: Workspace =` — let, line 397
+- `const still = entries.filter((entry)` — const, line 399
+- `let pads: Pads =` — let, line 403
+- `const padIds = [...new Set([...Object.keys(this.pads), ...queued.flatMap((batch)` — const, line 404
+- `const read = async (ids: string[])` — const, line 405
+- `const reads = await Promise.all(ids.map((padId)` — const, line 406
+- `const tail = this.outbox.queued().filter((batch)` — const, line 415
+- `const unread = [...new Set(tail.flatMap((batch)` — const, line 419
+- `const now = new Date().toISOString()` — const, line 424
+- `let lost = 0` — let, line 425
+- `const rebased: BatchBody[] = []` — const, line 426
+- `const padOps: PadOpDto[] = []` — const, line 438
+- `const next = restampPadOp(pads, batch.pad.padId, op, now, redirects)` — const, line 441
+- `const ops: DeskOpDto[] = []` — const, line 452
+- `const next = restampOp(ws, op)` — const, line 455
+- `const STORES = new WeakMap<object, Map<string, DeskStore>>()` — const, line 483
+- `let byVault = STORES.get(transport)` — let, line 487
+- `let store = byVault.get(vaultKey)` — let, line 492
 
 ## Who imports or calls it
 
@@ -128,7 +126,6 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `DeskOpDto`, `DeskStateDto`, `PadBlockSubmissionDto`, `PadOpDto`, `PadViewDto`, `WriteOpResultDto`
-- [[Reference/Desktop/TypeScript/api/readGeneration|src/api/readGeneration.ts]] — import-or-re-export; imports `readGeneration`
 - [[Reference/Desktop/TypeScript/screens/desks/keys/router|src/screens/desks/keys/router.ts]] — import-or-re-export; imports `Timers`
 - [[Reference/Desktop/TypeScript/screens/desks/model/workspace|src/screens/desks/model/workspace.ts]] — import-or-re-export; imports `EMPTY_WORKSPACE`, `OpRefusal`, `Step`, `Workspace`, `fromDeskState`, `restampOp`
 - [[Reference/Desktop/TypeScript/screens/desks/outbox|src/screens/desks/outbox.ts]] — import-or-re-export; imports `BatchBody`, `DeskOutbox`, `FlushOutcome`, `InkEraseBody`, `InkSaveBody`, `MemoryOutboxStore`, `OutboxTransport`

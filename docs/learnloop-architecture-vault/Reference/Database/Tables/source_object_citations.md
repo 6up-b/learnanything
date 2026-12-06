@@ -120,7 +120,6 @@ Indexes and uniqueness:
 - `tests/test_reread_safety.py`
 - `tests/test_roles_switch_off.py`
 - `tests/test_source_roles.py`
-- `tests/check_door_helpers.py`
 - `tests/test_ad1_reading_opportunities.py`
 - `tests/test_roles_concurrency.py`
 - `tests/test_source_objects.py`
