@@ -308,3 +308,18 @@ def test_lesson_turn_still_answers_its_callers_in_one_request(world):
     assert view["lessonId"] == lesson_id and view["awaitingTeacher"] is False
     # No job: the old call is its own request, as before.
     assert getattr(world.ctx, "lesson_step_jobs", None) is None
+
+
+def test_closing_the_context_interrupts_a_step_before_its_request(world):
+    """Inside a lesson its spend gate stands in for the job's gates, so the step's own control carries the close."""
+
+    lesson_id = opened(world)
+    world.route.hold_before = "teacher"
+    before = teacher_calls(world.fake)
+    call(world.ctx, "lesson.step", {"requestId": "s_close", "action": "reply", "lessonId": lesson_id, "text": "x"})
+    assert world.route.reached.wait(WAIT)
+    world.ctx.background_jobs.cancel()  # a close ends the epoch the step started in
+    world.route.release.set()
+    final = wait_step(world, "s_close")
+    assert final["status"] == "failed" and final["error"]["code"] == "interrupted" and final["error"]["retryable"]
+    assert teacher_calls(world.fake) == before and receipts(world, "s_close") == 0

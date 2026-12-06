@@ -427,12 +427,14 @@ def lesson_step(ctx: SidecarContext, params: LessonStepInput) -> dict[str, Any]:
             with job.lock:
                 job.requests_sent += 1
 
-        control = S.StepControl(cancelled=lambda: job.cancelled or job.interrupted, sent=sent)
+        # Inside the lesson its own spend gate stands in for the job's gates (the cancel and the context's closing gate),
+        # so the step's control carries both: the learner's cancel, and a vault switch or close (``live``).
+        control = S.StepControl(cancelled=lambda: job.cancelled or not job.live(), sent=sent)
         try:
             with S.step_control(control):
                 result = _turn(ctx, vault, repository, turn)
         except SidecarError as exc:
-            if job.interrupted and not job.cancelled:
+            if not job.live() and not job.cancelled:
                 # Its vault was switched away from: the teacher's "unavailable" is the refusal of that, said as it was.
                 raise SidecarError("interrupted", PJ.INTERRUPTED_MESSAGE, retryable=True,
                                    details={key: value for key, value in exc.details.items() if key == "lesson_id"}) from exc
