@@ -164,12 +164,23 @@ def test_no_frame_of_the_page_can_start_webrtc_and_nothing_reaches_a_loopback_li
 
     from learnloop.cli.notebook_browser import browser_context
 
-    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    udp.bind(('127.0.0.1', 0))
+    # One port number free for both UDP and TCP: the kernel hands out a free UDP port, and another process (a
+    # parallel test worker) may hold that number for TCP, so take another until both bind.
+    for _ in range(50):
+        udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp.bind(('127.0.0.1', 0))
+        port = udp.getsockname()[1]
+        tcp = socket.socket()
+        try:
+            tcp.bind(('127.0.0.1', port))
+        except OSError:
+            udp.close()
+            tcp.close()
+            continue
+        break
+    else:
+        raise AssertionError('no port free for both UDP and TCP')
     udp.setblocking(False)
-    port = udp.getsockname()[1]
-    tcp = socket.socket()
-    tcp.bind(('127.0.0.1', port))
     tcp.listen()
     tcp.setblocking(False)
 
