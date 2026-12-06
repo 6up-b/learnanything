@@ -20,7 +20,7 @@ from learnloop.ai.spend import SpendLimitExceeded
 from learnloop.attempts import reveal_judgment as RJ
 from learnloop.clock import utc_now_iso
 from learnloop.db.connection import connect
-from learnloop.tutor import reveal_verdicts as RV
+from learnloop.attempts import reveal_verdict_job as RV
 
 from tests.reveal_verdict_fakes import (
     CRITERIA,

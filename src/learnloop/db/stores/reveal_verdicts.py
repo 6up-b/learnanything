@@ -1,7 +1,7 @@
 """The reveal verdicts' store (migration 281): one append-only row per judged display and item.
 
 The functions run inside the caller's connection or transaction; none commits. What a verdict does to "was this answer
-shown" is :mod:`learnloop.attempts.reveal_verdict_read`'s; the judgment that writes one is
+shown" is :mod:`learnloop.serve_eligibility`'s (its reveal verdicts section); the judgment that writes one is
 :mod:`learnloop.attempts.reveal_judgment`'s.
 """
 
@@ -12,7 +12,7 @@ import sqlite3
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from learnloop.attempts.reveal_verdict_read import OK, stream_row
+from learnloop.serve_eligibility import VERDICT_OK as OK, verdict_stream_row as stream_row
 from learnloop.ids import new_ulid
 
 TABLE = "reveal_verdicts"
@@ -59,7 +59,7 @@ def verdict_for_display(connection: Any, *, display_kind: str, display_id: str,
 def stream_rows_for_target(connection: Any, *, practice_item_id: str | None,
                            learning_object_id: str | None) -> list[dict[str, Any]]:
     """The ``ok`` verdicts on the item OR anywhere in its learning object, as rows of the ledger's stream
-    (``reveal_verdict_read.stream_row``), oldest first."""
+    (``serve_eligibility.verdict_stream_row``), oldest first."""
 
     targets, parameters = [], []
     if practice_item_id is not None:

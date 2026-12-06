@@ -1090,7 +1090,7 @@ def feedback_bundle(
             "regrade": regrade,
             **_diagnosis_status_field(repository, attempt_id),
         }
-    from learnloop.tutor.reveal_verdicts import help_reveals, judged_here
+    from learnloop.attempts.reveal_verdict_job import help_reveals, judged_here
 
     if judged_here(vault):
         # What each tutor reply in this attempt's window was judged to show, per criterion with its quote; one that

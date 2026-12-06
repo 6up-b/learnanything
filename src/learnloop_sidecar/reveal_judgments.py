@@ -1,4 +1,4 @@
-"""The reveal judgment of a shown tutor reply, started off the request path (``learnloop.tutor.reveal_verdicts``).
+"""The reveal judgment of a shown tutor reply, started off the request path (``learnloop.attempts.reveal_verdict_job``).
 
 The reply is already stored and returned when the job starts; nothing the job does reaches the reply. It runs on the
 context's background jobs (a close cancels its request and joins it, bounded), and a failure is logged and dropped:
@@ -46,7 +46,7 @@ def start(ctx: Any, vault: Any, repository: Any, event_id: str, *, draft_md: str
     """Judge one shown reply in the background (at the tag, on a practice item; else nothing). Never raises."""
 
     try:
-        from learnloop.tutor.reveal_verdicts import judge_display, judged_here
+        from learnloop.attempts.reveal_verdict_job import judge_display, judged_here
 
         if not judged_here(vault):
             return
@@ -73,7 +73,7 @@ def sweep_at_open(ctx: Any) -> None:
     if vault is None or repository is None:
         return
     try:
-        from learnloop.tutor.reveal_verdicts import judged_here, open_displays, sweep
+        from learnloop.attempts.reveal_verdict_job import judged_here, open_displays, sweep
 
         if not judged_here(vault) or not open_displays(vault, repository):
             return

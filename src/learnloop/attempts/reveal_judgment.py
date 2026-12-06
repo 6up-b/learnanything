@@ -11,8 +11,8 @@ Inputs are what the learner saw (never the undisplayed rest of a passage), the q
 rubric criteria with their ids) and the learner's own work before the help, so a restatement of it is not read as a
 reveal. Nothing else: no word count, no priming, no history. The grader never sees any of this.
 
-What a verdict does is :mod:`learnloop.attempts.reveal_verdict_read`'s; the tutor reply's job is
-:mod:`learnloop.tutor.reveal_verdicts`.
+What a verdict does is :mod:`learnloop.serve_eligibility`'s (its reveal verdicts section); the tutor reply's job is
+:mod:`learnloop.attempts.reveal_verdict_job`.
 """
 
 from __future__ import annotations

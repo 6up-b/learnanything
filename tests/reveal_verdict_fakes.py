@@ -145,7 +145,7 @@ def ask(vault, repository, answer_md: str, *, minutes: float, item: str = ITEM, 
 
 
 def judge(vault, repository, event_id: str, decider: RevealDecider, *, minutes: float):
-    from learnloop.tutor.reveal_verdicts import judge_display
+    from learnloop.attempts.reveal_verdict_job import judge_display
 
     return judge_display(vault, repository, event_id, client_factory=lambda: decider, owner="test-worker",
                          clock=at(minutes))

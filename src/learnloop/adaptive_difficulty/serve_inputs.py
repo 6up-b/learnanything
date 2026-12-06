@@ -80,8 +80,7 @@ def pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connec
 
     from contextlib import closing
 
-    from learnloop.attempts.reveal_verdict_read import stream_row
-    from learnloop.serve_eligibility import EligibilityInputs, RevealRow, submit_exposure
+    from learnloop.serve_eligibility import EligibilityInputs, RevealRow, submit_exposure, verdict_stream_row
 
     def read(conn: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         reveals = [row for row in view.reveals(conn)
@@ -89,7 +88,7 @@ def pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connec
                    or str(row.get("learning_object_id") or "") == str(item.learning_object_id)]
         # The displays' reveal verdicts the view keeps, beside its rows: the exposure rule applies those known at the
         # serve.
-        reveals += [stream_row(row) for row in view.rows(conn, "reveal_verdicts", "status = 'ok'",
+        reveals += [verdict_stream_row(row) for row in view.rows(conn, "reveal_verdicts", "status = 'ok'",
                                                          order="displayed_at, id")
                     if str(row.get("practice_item_id") or "") == str(item.id)
                     or str(row.get("learning_object_id") or "") == str(item.learning_object_id)]

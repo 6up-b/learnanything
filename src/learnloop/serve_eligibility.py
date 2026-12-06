@@ -58,12 +58,12 @@ import hashlib
 import json
 import logging
 import math
+import sqlite3
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from learnloop.attempts import reveal_verdict_read as verdicts
 from learnloop.reveal_coverage import (
     ROUTINE_DISPLAY_COVERAGE,
     is_routine_display,
@@ -325,6 +325,186 @@ def attempt_submission(repository: Any, attempt_id: str | None, practice_item_id
     return str(attempt.get("submission_id") or "") or None, attempt.get("learner_answer_md")
 
 
+# -- reveal verdicts: what the Decider's judgment of a display does to the read ----------------------------------------
+#
+# A display of help writes rows to the reveal ledger, each the word count's measure of how much of the answer key its
+# text shares. The Decider's verdict on the same display (``reveal_verdicts``, one row per display and item) judges it
+# against the question's rubric instead. How the two combine, from plain rows:
+#
+# * a display whose ``ok`` verdict is known by the reader's instant is read from the verdict. Its own ledger rows (the
+#   reply's ``tutor_answer`` row, and the chip and excerpt rows the judgment also saw) drop out, and when the verdict
+#   says the help gave the answer away, or fully revealed at least one rubric criterion, one stand-in row takes the
+#   display's place at the moment it was shown, with amount 0.0 (the verdict, not a number, says how much);
+# * a display with no verdict known by then, or one the Decider gave no answer on (any other status), counts by its
+#   rows exactly as before;
+# * a criterion judged only partly revealed is kept on the verdict (it can be quoted) and moves nothing here.
+#
+# The strict question ("was any part of the answer shown") is then answered by the rows that remain, stand-ins
+# included; the sum question ("was the answer given") by the count's remaining rows summed against the reader's cutoff,
+# or by the verdicts in the window (:func:`verdicts_given`).
+
+
+def _column_or_none(row: Any, name: str) -> Any:
+    return row.get(name) if isinstance(row, Mapping) else getattr(row, name, None)
+
+
+#: The key (a mapping row) or attribute (a ``RevealRow``) that carries a verdict in a stream of ledger rows.
+REVEAL_VERDICT_KEY = "reveal_verdict"
+#: A verdict that judged its display; every other status is "no answer" and moves nothing.
+VERDICT_OK = "ok"
+#: The ledger kind a stand-in row takes (the judged displays are tutor replies).
+VERDICT_STAND_IN_KIND = "tutor_answer"
+#: A criterion's judgment that counts: fully revealed. ``partial`` and ``false`` move nothing.
+CRITERION_REVEALED = "true"
+
+
+@dataclass(frozen=True)
+class RevealVerdict:
+    """One ``ok`` verdict, as the read uses it."""
+
+    id: str
+    display_id: str
+    practice_item_id: str
+    known_at: str
+    gave_away: bool
+    #: Every criterion the verdict judged, and those it judged fully revealed.
+    criteria: tuple[str, ...] = ()
+    revealed: tuple[str, ...] = ()
+
+    @property
+    def shows(self) -> bool:
+        """Was any part of the answer shown, by this verdict."""
+
+        return self.gave_away or bool(self.revealed)
+
+
+def verdict_of(row: Any) -> RevealVerdict | None:
+    """The verdict a stream row stands in for, or None for a ledger row."""
+
+    value = row.get(REVEAL_VERDICT_KEY) if isinstance(row, Mapping) else getattr(row, "verdict", None)
+    return value if isinstance(value, RevealVerdict) else None
+
+
+def _criteria(raw: Any) -> list[Mapping[str, Any]]:
+    try:
+        value = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return []
+    return [entry for entry in value or () if isinstance(entry, Mapping)]
+
+
+def verdict_from_stored(row: Mapping[str, Any]) -> RevealVerdict:
+    """A stored ``reveal_verdicts`` row (``ok``) as the read uses it."""
+
+    criteria = _criteria(row.get("criteria_json"))
+    return RevealVerdict(
+        id=str(row["id"]), display_id=str(row["display_id"]), practice_item_id=str(row["practice_item_id"]),
+        known_at=str(row["known_at"]), gave_away=bool(row.get("gave_away_answer")),
+        criteria=tuple(str(entry.get("criterion_id")) for entry in criteria),
+        revealed=tuple(str(entry.get("criterion_id")) for entry in criteria if entry.get("revealed") == CRITERION_REVEALED),
+    )
+
+
+def verdict_stream_row(row: Mapping[str, Any]) -> dict[str, Any]:
+    """A stored ``ok`` verdict as a row of the ledger's stream: the ledger's columns at the display's instant, amount
+    0.0, carrying the verdict (:data:`REVEAL_VERDICT_KEY`). :func:`resolve_verdicts` decides whether it stands in for its display."""
+
+    return {
+        "id": str(row["id"]), "practice_item_id": str(row["practice_item_id"]),
+        "learning_object_id": row.get("learning_object_id"), "remediation_episode_id": None,
+        "source_kind": VERDICT_STAND_IN_KIND, "amount": 0.0, "basis": row.get("basis"),
+        "question_event_id": str(row["display_id"]), "attempt_id": row.get("attempt_id"),
+        "created_at": str(row["displayed_at"]), REVEAL_VERDICT_KEY: verdict_from_stored(row),
+    }
+
+
+def resolve_verdicts(rows: Iterable[Any], *, known_by: str | None) -> tuple[list[Any], tuple[Any, ...]]:
+    """The stream as the read sees it at ``known_by`` (None: every verdict in the stream is known), and the rows of
+    the verdicts applied (whether or not they show anything), for a record of what decided.
+
+    A stream without verdict rows comes back as it was, in its order (a vault with no verdict reads exactly as the
+    ledger alone). Otherwise the applied verdicts' displays lose their ledger rows, the verdicts that show stand in
+    for them, and the rows are ordered by their instant (a stable sort: the ledger's own order kept among equals)."""
+
+    rows = list(rows)
+    marked = [(row, verdict) for row in rows if (verdict := verdict_of(row)) is not None]
+    if not marked:
+        return rows, ()
+    applied = [(row, verdict) for row, verdict in marked if known_by is None or verdict.known_at <= known_by]
+    judged = {(verdict.display_id, verdict.practice_item_id) for _row, verdict in applied}
+    kept = [row for row in rows if verdict_of(row) is None and (
+        str(_column_or_none(row, "question_event_id") or ""), str(_column_or_none(row, "practice_item_id") or "")) not in judged]
+    kept.extend(row for row, verdict in applied if verdict.shows)
+    kept.sort(key=lambda row: str(_column_or_none(row, "created_at") or ""))
+    return kept, tuple(row for row, _verdict in applied)
+
+
+def verdicts_given(rows: Iterable[Any]) -> bool:
+    """Was the answer given, by the verdicts among ``rows`` (the rows a reader counts): on some item, one display gave
+    the answer away, or the criteria judged fully revealed across its displays cover a rubric judged there."""
+
+    by_item: dict[str, list[RevealVerdict]] = {}
+    for row in rows:
+        verdict = verdict_of(row)
+        if verdict is not None:
+            by_item.setdefault(verdict.practice_item_id, []).append(verdict)
+    for verdicts in by_item.values():
+        if any(verdict.gave_away for verdict in verdicts):
+            return True
+        revealed = {criterion for verdict in verdicts for criterion in verdict.revealed}
+        if any(verdict.criteria and set(verdict.criteria) <= revealed for verdict in verdicts):
+            return True
+    return False
+
+
+# -- the SQL twin's source ------------------------------------------------------------------------------------------
+
+
+def any_verdict_judged(connection: Any) -> bool:
+    """Whether the database holds an ``ok`` verdict. Without one the SQL twin reads ``reveal_events`` itself, the
+    same statement it always ran (so a vault with no verdict keeps its query plans and its row order)."""
+
+    try:
+        return connection.execute("SELECT 1 FROM reveal_verdicts WHERE status = 'ok' LIMIT 1").fetchone() is not None
+    except sqlite3.OperationalError as exc:
+        # A copy older than the verdicts' table has none; anything else is a real failure.
+        if "no such table" in str(exc):
+            return False
+        raise
+
+
+def verdict_ledger_source(known_by: str | None) -> tuple[str, list[Any]]:
+    """``FROM`` text (and its parameters, which come before the ``WHERE``'s) that reads the ledger as
+    :func:`resolve_verdicts` does, under the ledger's own name and columns, so every window clause applies unchanged."""
+
+    known = " AND v.known_at <= ?" if known_by is not None else ""
+    sql = (
+        "(SELECT r.id, r.practice_item_id, r.learning_object_id, r.remediation_episode_id, r.source_kind, r.amount, "
+        "r.basis, r.question_event_id, r.attempt_id, r.created_at FROM reveal_events r WHERE NOT EXISTS ("
+        "SELECT 1 FROM reveal_verdicts v WHERE v.status = 'ok' AND v.display_id = r.question_event_id "
+        f"AND v.practice_item_id = r.practice_item_id{known}) "
+        "UNION ALL SELECT v.id, v.practice_item_id, v.learning_object_id, NULL, 'tutor_answer', 0.0, v.basis, "
+        f"v.display_id, v.attempt_id, v.displayed_at FROM reveal_verdicts v WHERE v.status = 'ok' AND v.shows_any = 1"
+        f"{known}) AS reveal_events"
+    )
+    return sql, ([known_by, known_by] if known_by is not None else [])
+
+
+def verdict_given_items(connection: Any, source: str, source_parameters: list[Any], where: str,
+                parameters: list[Any]) -> set[str]:
+    """The items whose answer the verdicts in the window gave (:func:`verdicts_given`, per item), ``where`` being the reader's
+    window over ``source`` (:func:`verdict_ledger_source`)."""
+
+    rows = connection.execute(
+        "SELECT id, display_id, practice_item_id, known_at, gave_away_answer, criteria_json FROM reveal_verdicts "
+        f"WHERE status = 'ok' AND id IN (SELECT id FROM {source}{where})", [*source_parameters, *parameters],
+    ).fetchall()
+    verdicts = [verdict_from_stored(dict(zip(("id", "display_id", "practice_item_id", "known_at", "gave_away_answer",
+                                      "criteria_json"), row, strict=True))) for row in rows]
+    return {verdict.practice_item_id for verdict in verdicts
+            if verdicts_given({REVEAL_VERDICT_KEY: other} for other in verdicts if other.practice_item_id == verdict.practice_item_id)}
+
+
 # -- inputs -------------------------------------------------------------------------------------
 
 
@@ -342,8 +522,8 @@ class RevealRow:
     attempt_id: str | None = None
     #: The display the row was written for (a tutor reply's question event), which a verdict on it replaces.
     question_event_id: str | None = None
-    #: Set on a verdict's stand-in row (``attempts.reveal_verdict_read``), never on a ledger row.
-    verdict: verdicts.Verdict | None = None
+    #: Set on a verdict's stand-in row (:func:`verdict_stream_row`), never on a ledger row.
+    verdict: RevealVerdict | None = None
 
     @property
     def routine(self) -> bool:
@@ -361,7 +541,7 @@ class RevealRow:
             created_at=str(row.get("created_at") or ""),
             attempt_id=(str(row["attempt_id"]) if row.get("attempt_id") else None),
             question_event_id=(str(row["question_event_id"]) if row.get("question_event_id") else None),
-            verdict=verdicts.verdict_of(row),
+            verdict=verdict_of(row),
         )
 
 
@@ -389,7 +569,7 @@ class AnswerShown:
     their correctly rounded sum (``math.fsum``: the order rows are read in never moves a total across a cutoff, and
     it equals SQLite's compensated ``SUM``).
 
-    Where a verdict on a display is known (``attempts.reveal_verdict_read``), it answers for that display: ``rows``
+    Where a verdict on a display is known (:func:`verdict_stream_row`), it answers for that display: ``rows``
     then hold its stand-in instead of the display's own rows when it shows anything, ``given`` says whether the
     window's verdicts gave the answer, and ``verdict_ids`` name every verdict applied in scope and window, whether it
     showed anything or not (what decided, for the records)."""
@@ -424,7 +604,7 @@ def answer_shown(
     coverage, a display linked to an attempt), which a reader whose window is not a plain interval passes in place of
     the bounds. The cutoff is the reader's, passed to :meth:`AnswerShown.reaches` from where it is defined.
 
-    Verdict rows in ``reveals`` (``attempts.reveal_verdict_read.stream_row``) are applied when known by ``until``
+    Verdict rows in ``reveals`` (:func:`verdict_stream_row`) are applied when known by ``until``
     (with no ``until``, every one given: a live read is at its own instant), so a read bounded at an instant in the
     past answers with what was known then, as a replay must."""
 
@@ -440,10 +620,10 @@ def answer_shown(
         stamped = str(_column(row, "created_at") or "")
         return (since is None or stamped > since) and (until is None or stamped <= until)
 
-    resolved, applied = verdicts.resolve(reveals, known_by=until)
+    resolved, applied = resolve_verdicts(reveals, known_by=until)
     rows = tuple(row for row in resolved if in_scope(row) and in_window(row) and (rule is None or rule(row)))
     return AnswerShown(rows=rows, total=max(math.fsum(float(_column(row, "amount") or 0.0) for row in rows), 0.0),
-                       given=verdicts.given(rows),
+                       given=verdicts_given(rows),
                        verdict_ids=tuple(str(_column(row, "id")) for row in applied
                                          if in_scope(row) and in_window(row)))
 
@@ -567,12 +747,12 @@ def _where(clause: str) -> str:
 def _source(connection: Any, window: Mapping[str, Any]) -> tuple[str, list[Any]]:
     """What the twin reads ``FROM``: ``reveal_events`` itself while the database holds no ``ok`` verdict (the same
     statement as ever), else the ledger with the verdicts known by the window's upper bound applied
-    (``attempts.reveal_verdict_read.ledger_source``; no bound: every verdict, a live read at its own instant)."""
+    (:func:`verdict_ledger_source`; no bound: every verdict, a live read at its own instant)."""
 
-    if not verdicts.any_judged(connection):
+    if not any_verdict_judged(connection):
         return "reveal_events", []
     until = window.get("until")
-    return verdicts.ledger_source(until if until is not None else window.get("bound"))
+    return verdict_ledger_source(until if until is not None else window.get("bound"))
 
 
 def items_shown(connection: Any, *, cutoff: float | None = None, **window: Any) -> set[str]:
@@ -589,7 +769,7 @@ def items_shown(connection: Any, *, cutoff: float | None = None, **window: Any) 
            + " GROUP BY practice_item_id HAVING SUM(amount) >= ?")
     items = {str(row[0]) for row in connection.execute(sql, [*source_parameters, *parameters, cutoff])}
     if source != "reveal_events":
-        items |= verdicts.given_items(connection, source, source_parameters, _where(clause), parameters)
+        items |= verdict_given_items(connection, source, source_parameters, _where(clause), parameters)
     return items
 
 
@@ -632,9 +812,15 @@ def total_shown(connection: Any, **window: Any) -> float:
 def shown_before_sql(*, alias: str, item: str, before: str) -> str:
     """``EXISTS`` a row on the outer query's item stamped strictly before its instant (``item`` and ``before`` are the
     outer query's column expressions), for a reader that filters its own rows in SQL; a display's verdict known by
-    then answers for it (``attempts.reveal_verdict_read.shown_before_sql``)."""
+    then answers for it, as :func:`resolve_verdicts` reads it."""
 
-    return verdicts.shown_before_sql(alias=alias, item=item, before=before)
+    return (f"(EXISTS (SELECT 1 FROM reveal_events {alias} WHERE {alias}.practice_item_id = {item} "
+            f"AND {alias}.created_at < {before} AND NOT EXISTS (SELECT 1 FROM reveal_verdicts {alias}v "
+            f"WHERE {alias}v.status = 'ok' AND {alias}v.display_id = {alias}.question_event_id "
+            f"AND {alias}v.practice_item_id = {alias}.practice_item_id AND {alias}v.known_at < {before})) "
+            f"OR EXISTS (SELECT 1 FROM reveal_verdicts {alias}s WHERE {alias}s.status = 'ok' AND {alias}s.shows_any = 1 "
+            f"AND {alias}s.practice_item_id = {item} AND {alias}s.displayed_at < {before} "
+            f"AND {alias}s.known_at < {before}))")
 
 
 @dataclass(frozen=True)

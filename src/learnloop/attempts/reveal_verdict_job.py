@@ -28,6 +28,9 @@ from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.stores import reveal_verdicts as store
 from learnloop.db.stores.judgment_claims import CLAIMED, claim_work, complete_claim, holds_claim, release_claim
 from learnloop.db.stores.judgments import append_judgment
+from learnloop.learner.assessment_contracts import compile_assessment_contract
+from learnloop.tutor.reader_modes import displayed_text
+from learnloop.tutor.tutor_qa import answer_withheld
 
 LOG = logging.getLogger(__name__)
 
@@ -53,8 +56,6 @@ def _contract(vault: Any, repository: Any, event: dict[str, Any]) -> tuple[dict[
     item = vault.practice_items.get(str(event.get("practice_item_id") or ""))
     if item is None:
         return None, None
-    from learnloop.learner.assessment_contracts import compile_assessment_contract
-
     return compile_assessment_contract(vault, item), None
 
 
@@ -62,9 +63,6 @@ def judgment_input(vault: Any, repository: Any, event: dict[str, Any], *,
                    draft_md: str | None = None) -> tuple[RJ.JudgmentInput, str | None] | None:
     """The judgment's input for a stored tutor reply, and the contract it was pinned to; None when the reply is not a
     judged display (no item, not answered, or a withheld worked answer, which showed nothing)."""
-
-    from learnloop.tutor.reader_modes import displayed_text
-    from learnloop.tutor.tutor_qa import answer_withheld
 
     if not event.get("practice_item_id") or event.get("answer_status") != "answered" or answer_withheld(event):
         return None
