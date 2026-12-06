@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import type { CheckVeilRefDto } from "../../../api/dto";
 import type { CheckDesk } from "./controller";
 import { Holder, SAFE_ATTR, printOf, type HeldRegion, type HoldResult, type HoldWindow } from "./hold";
-import { VEIL_LABEL, costOf, refKey, veilSelector } from "./model";
+import { costOf, labelOf, refKey, veilSelector } from "./model";
 
 interface Pill {
   key: string;
@@ -220,12 +220,12 @@ export function VeilLayer({ desk, root, windows, onChange }: { desk: CheckDesk; 
         pill.arriving ? (
           // What just came into view: held until the server has judged it, and not openable before.
           <button key={pill.key} type="button" className="ck-pill" style={{ left: pill.left, top: pill.top }}
-            data-veil-ref={pill.ref ? refKey(pill.ref) : `region:${pill.region?.region}`} data-veil-arriving="" disabled title="checking what this shows">{VEIL_LABEL}</button>
+            data-veil-ref={pill.ref ? refKey(pill.ref) : `region:${pill.region?.region}`} data-veil-arriving="" disabled title="checking what this shows">{labelOf(pill.ref ?? null)}</button>
         ) : (
           <button key={pill.key} type="button" className="ck-pill" style={{ left: pill.left, top: pill.top }}
             data-veil-ref={pill.ref ? refKey(pill.ref) : `region:${pill.region?.region}`}
             {...(pill.region ? { "data-veil-region": pill.region.region } : {})}
-            title="show it anyway" onClick={() => setAsking(pill)}>{VEIL_LABEL}</button>
+            title="show it anyway" onClick={() => setAsking(pill)}>{labelOf(pill.ref ?? null)}</button>
         )
       ))}
       {asking ? (

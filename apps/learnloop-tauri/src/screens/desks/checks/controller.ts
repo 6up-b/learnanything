@@ -162,6 +162,13 @@ export class CheckDesk {
 
   getVersion = (): number => this.version;
 
+  /** Moves whenever the server's word on what its reads may send changes: an opening it recorded (a passage or block
+   *  it now sends, or an answer that is now practice, when everything is sent), and the check's close. While a check
+   *  is cold the server sends placeholders for what it holds, so a window read before then must be read again. */
+  readEpoch = (): number => this.reads;
+
+  private reads = 0;
+
   private emit(): void {
     this.version += 1;
     for (const listener of this.listeners) listener();
@@ -520,6 +527,7 @@ export class CheckDesk {
       if (!now || now.card.administrationToken !== open.card.administrationToken) return false;
       this.exposureIds.delete(key);
       this.current = { ...now, coldNow: out.protectionStatus.coldNow, error: null };
+      this.reads += 1;
       return true;
     } catch (error) {
       const now = this.current;
@@ -558,6 +566,7 @@ export class CheckDesk {
         reply = await send();
       }
       this.current = { ...(this.current ?? open), phase: "answered", reply };
+      this.reads += 1;
       this.drafts.set(open.card.administrationToken, null);
       // The due checks are read again (an answered check is not due; a begun one's handle is spent).
       this.readDue();
@@ -587,6 +596,7 @@ export class CheckDesk {
       await this.transport.abandon({ administrationToken: open.card.administrationToken });
       this.drafts.set(open.card.administrationToken, null);
       this.current = null;
+      this.reads += 1;
       this.regions = new Map();
       this.openedPrints = new Map();
       // Still due, under a new handle (the begin spent the old one).

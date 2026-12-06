@@ -8,6 +8,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { flushSync } from "react-dom";
 import { api } from "../../api/client";
 import { useCachedQuery } from "../../api/useCachedQuery";
+import { invalidateAll } from "../../api/queryCache";
 import { TAG } from "../../api/queryTags";
 import { TUTOR_COPY } from "../reader/TutorAnswer";
 import { cachedSourceRead } from "../reader/readerCache";
@@ -681,6 +682,16 @@ export function DeskShell({
   checkMint.current = mintId;
   const checkDesk = useMemo(() => checks ?? new CheckDesk(checkTransport, (prefix) => checkMint.current(prefix)), [checks, checkTransport]);
   useSyncExternalStore(checkDesk.subscribe, checkDesk.getVersion);
+  // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (an
+  // opening it recorded, the check's close) the windows read again: cached reads are dropped, every pad is read
+  // again, and each source and video window remounts (its key carries the epoch) so it reads its view again.
+  const checkReads = checkDesk.readEpoch();
+  const firstCheckReads = useRef(checkReads);
+  useEffect(() => {
+    if (checkReads === firstCheckReads.current) return;
+    invalidateAll();
+    for (const padId of Object.keys(store.pads)) void store.refreshPad(padId);
+  }, [checkReads, store]);
   const checkLenses = useMemo(() => new CheckLenses(), []);
   // `u` and `alt+;` reach the latest render's handlers (set below).
   const videoKeys = useRef<{ follow: () => boolean; timestamp: () => boolean }>({ follow: () => false, timestamp: () => false });
@@ -4745,7 +4756,7 @@ export function DeskShell({
               const measure = FOCUS_MEASURE[window.kind] ?? FOCUS_MEASURE.source;
               return (
                 <div
-                  key={id}
+                  key={window.kind === "source" || window.kind === "video" ? `${id}:${checkReads}` : id}
                   ref={(node) => {
                     if (node) boxEls.current.set(id, node);
                     else boxEls.current.delete(id);

@@ -7,6 +7,7 @@ import { FixtureDeskServer } from "../../fixtures/desks/workspace";
 import { addToStack, closeWindow, deskById, renameDesk, moveFocused, undoClose, openBeside } from "./model/workspace";
 import { REAL_TIMERS, type Timers } from "./keys/router";
 import { DeskStore, deskStoreFor, type DeskNotice } from "./store";
+import { CLOSED_LABEL } from "./checks/model";
 
 class ManualTimers implements Timers {
   queue: Array<{ fn: () => void; id: number }> = [];
@@ -204,6 +205,22 @@ describe("pads in the store (RD4b)", () => {
       padGet: async ({ padId }: { padId: string }) => server.padGet(padId),
     };
   }
+
+  it("a pad the server closes while a check can be answered cold says so plainly, and reads once it opens", async () => {
+    const server = new FixtureDeskServer();
+    const timers = new ManualTimers();
+    let closed = true;
+    const store = new DeskStore("me", { ...padTransport(server), padGet: async ({ padId }: { padId: string }) => {
+      if (closed) throw Object.assign(new Error("This is closed while you answer your check."), { code: "check_open" });
+      return server.padGet(padId);
+    } }, timers);
+    await store.load();
+    await store.loadPad("fx_pad_running");
+    expect(store.padFailure("fx_pad_running")).toBe(CLOSED_LABEL);
+    closed = false;
+    await store.loadPad("fx_pad_running");
+    expect(store.padFailure("fx_pad_running")).toBeNull();
+  });
 
   it("a pad edit shows at once and is sent by pad.apply in the same numbering as desk batches", async () => {
     const server = new FixtureDeskServer();

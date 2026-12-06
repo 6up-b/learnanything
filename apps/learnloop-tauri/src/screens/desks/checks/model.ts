@@ -7,8 +7,18 @@
 // coverage cannot be read. The desks only apply what it names, and send back the ref of a veil the learner opens.
 import type { CheckVeilRefDto, CheckVisibleDto, DeskWindowKind } from "../../../api/dto";
 
-/** The pill on every veil (the mockup's wording, verbatim). */
-export const VEIL_LABEL = "hidden during this check · back when you answer";
+/** The pill on a held passage of a book (the server sends it as a placeholder while the answer can be cold). */
+export const VEIL_LABEL = "hidden while you answer · show it";
+/** The pill on everything that is not a book's own text (a pad, a thread, a lesson, the companion, a note): closed
+ *  while the answer can be cold. */
+export const CLOSED_LABEL = "closed while you answer · open it";
+
+/** A veil's pill: a book's passage (or a figure on one, or a search row naming one) is hidden, anything else closed. */
+export function labelOf(ref: CheckVeilRefDto | null): string {
+  if (!ref) return CLOSED_LABEL;
+  if (ref.kind === "span" || ref.kind === "figure") return VEIL_LABEL;
+  return ref.kind === "search_row" && ref.row_kind === "span" ? VEIL_LABEL : CLOSED_LABEL;
+}
 /** What opening a veil can cost, said before it is opened (the owner's overlap rule: it may, not always). */
 export const SHOW_ANYWAY_COST =
   "If it shows what the answer says, this answer counts as practice and the check stays due. If it doesn't, nothing changes.";

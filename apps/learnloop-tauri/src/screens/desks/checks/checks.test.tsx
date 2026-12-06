@@ -9,7 +9,7 @@ import { useState } from "react";
 import type { CheckCardDto, CheckVeilRefDto } from "../../../api/dto";
 import { CheckDesk, type CheckTransport } from "./controller";
 import { CheckCardInline, CheckCardOverlay, DeskCheckMarker, markerWords } from "./CheckCard";
-import { PRIMED_BY_NOTE_WORDS, REASON_WORDS, SHOW_ANYWAY_COST, SHOW_NOTE_COST, VEIL_LABEL, answeredHead, groupsLine, lookedLine, refKey, veilIsNote, veilSelector, visibleNow } from "./model";
+import { CLOSED_LABEL, PRIMED_BY_NOTE_WORDS, REASON_WORDS, SHOW_ANYWAY_COST, SHOW_NOTE_COST, VEIL_LABEL, labelOf, answeredHead, groupsLine, lookedLine, refKey, veilIsNote, veilSelector, visibleNow } from "./model";
 import { VeilLayer, dialogPlace } from "./VeilLayer";
 import { Holder, type HoldInput } from "./hold";
 
@@ -433,11 +433,12 @@ describe("opening one of your notes", () => {
     document.body.innerHTML = `<div data-desk-window="w_book"><div data-check-safe="">book</div><span data-annotation-id="ann_1">n</span><p data-span-id="s2">the answer</p></div>`;
     render(<VeilLayer desk={desk} root={document.body} windows={WINDOWS} />);
     await flush();
-    const pills = screen.getAllByText(VEIL_LABEL);
-    fireEvent.click(pills[0]);
+    // A note is closed while the answer can be cold, a book's passage hidden: each pill says which.
+    const notePill = screen.getAllByText(CLOSED_LABEL).find((pill) => pill.getAttribute("data-veil-ref") === refKey(NOTE));
+    fireEvent.click(notePill as HTMLElement);
     expect(screen.getByRole("dialog", { name: "show it anyway?" }).textContent).toContain(SHOW_NOTE_COST);
     fireEvent.click(screen.getByText("keep it hidden"));
-    fireEvent.click(screen.getAllByText(VEIL_LABEL)[1]);
+    fireEvent.click(screen.getByText(VEIL_LABEL));
     expect(screen.getByRole("dialog", { name: "show it anyway?" }).textContent).toContain(SHOW_ANYWAY_COST);
     expect(veilIsNote(NOTE)).toBe(true);
     expect(veilIsNote({ group: "pads", kind: "window", window_id: "w_pad" })).toBe(false);
@@ -454,5 +455,31 @@ describe("opening one of your notes", () => {
     const line = document.querySelector('[data-check-reason="primed"]')!;
     expect(line.getAttribute("data-check-primed-by")).toBe("unmeasured_note");
     expect(line.textContent).toBe(PRIMED_BY_NOTE_WORDS);
+  });
+});
+
+describe("the server's placeholders", () => {
+  it("names a book's passage hidden and every other surface closed, and says practice only where it is sure", () => {
+    expect(labelOf({ group: "source passages", kind: "span", window_id: "w", extraction_id: "e", span_id: "s" })).toBe(VEIL_LABEL);
+    expect(labelOf({ group: "figures", kind: "figure", window_id: "w", figure_id: "f" })).toBe(VEIL_LABEL);
+    expect(labelOf({ group: "search results", kind: "search_row", row_kind: "span", span_id: "s" })).toBe(VEIL_LABEL);
+    for (const ref of [{ group: "pads", kind: "window", window_id: "w_pad" }, { group: "notes", kind: "note", note_id: "n" },
+      { group: "the companion", kind: "companion" }, null] as Array<CheckVeilRefDto | null>) expect(labelOf(ref)).toBe(CLOSED_LABEL);
+    // A measured surface may cost nothing: its pill never says the answer then counts as practice.
+    expect(VEIL_LABEL).not.toContain("practice");
+    expect(CLOSED_LABEL).not.toContain("practice");
+  });
+
+  it("reads the windows again after an opening the server recorded and after the check closes, not after a refusal", async () => {
+    const { desk, transport } = fake({});
+    await desk.begin("chk_1", "s_1", { windows: [] });
+    const before = desk.readEpoch();
+    expect(await desk.expose(SPAN)).toBe(true);
+    expect(desk.readEpoch()).toBe(before + 1);
+    transport.expose = vi.fn(async () => { throw Object.assign(new Error("no"), { code: "submission_in_flight" }); });
+    expect(await desk.expose(PAD)).toBe(false);
+    expect(desk.readEpoch()).toBe(before + 1);
+    await desk.abandon();
+    expect(desk.readEpoch()).toBe(before + 2);
   });
 });
