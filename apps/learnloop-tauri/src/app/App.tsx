@@ -1,7 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CheckDesk, LIVE_CHECK_TRANSPORT } from "../screens/desks/checks/controller";
-import { CheckOpenGate, checkGateOf } from "./checkGate";
+import { CheckOpenGate, checkGateOf, useNoticesClearedWhenACheckHolds } from "./checkGate";
 import { flushSync } from "react-dom";
 import { api } from "../api/client";
 import { NO_ASK_NOT_YET, NO_ASK_TEACH_BACK, quickCheckNothingToAsk } from "../copy/refusals";
@@ -680,12 +680,10 @@ export function App() {
   }, [deskChecks]);
   // A notice or toast already in the shell when a check opens may quote what the check asks (a reply, a passage, a
   // title): it goes, and only notices raised while the check is open can show.
-  const checkHolding = Boolean(deskChecks?.holding());
-  useEffect(() => {
-    if (!checkHolding) return;
+  useNoticesClearedWhenACheckHolds(Boolean(deskChecks?.holding()), useCallback(() => {
     setNotices((now) => (now.length ? [] : now));
     setToast(null);
-  }, [checkHolding]);
+  }, []));
   const onDesks = tab === "reader" && vaultRoot !== null;
   /** "back to the check": the Reader place on the desks, where the check's card is. */
   const backToCheck = useCallback(() => {

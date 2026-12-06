@@ -2,7 +2,7 @@
 // Reader, Today, the library, every tool) gives way to a plain choice, go back to the check or set it aside, instead of
 // showing material the desks' veils hold. Before the app knows whether a check is open it shows nothing of those places
 // either (fail closed); a failed read says so and offers to read again.
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { CheckDesk } from "../screens/desks/checks/controller";
 
 export type CheckGateState = "pending" | "failed" | "open";
@@ -40,4 +40,12 @@ export function CheckOpenGate({ state, checks, onBack }: { state: CheckGateState
       </div>
     </div>
   );
+}
+
+/** A notice or toast already in the shell when a check starts holding may quote what the check asks (a reply, a
+ *  passage, a title): `clear` drops them then, once per start; only notices raised while the check is open can show. */
+export function useNoticesClearedWhenACheckHolds(holding: boolean, clear: () => void): void {
+  useEffect(() => {
+    if (holding) clear();
+  }, [holding, clear]);
 }
