@@ -3,6 +3,9 @@
 Branch `reader/selective-veil`, from `origin/main` `27164f16ad` (latest tag `mvp-0.81`, migration head 279). A design
 note only: nothing here is built.
 
+**Status (2026-12-05):** revised for the owner's answers (§8); its stage 1, the server door and the book veil, is built
+(`reader-selective-veil-stage1.md`); stage 2 (the client simplified) is next, with ledger RD7-76 to RD7-79.
+
 **The owner's decision (2026-12-03), verbatim:** "For check mode, I would add a veil only over passages that give it
 away, but if thats too difficult I'm fine also with a check mode."
 
@@ -408,7 +411,7 @@ on the same stored text with the same function, so what is shown is what was mea
 | Notes, margin notes, the union read | closed | unmeasured | once practice |
 | Threads, the history tab, the companion's history | closed | unmeasured (they name no exchange today) | once practice |
 | The companion's own thread (client memory) | held by the client | named exchanges measured | as today |
-| Search | closed | unmeasured (today a row naming a passage, block or exchange was measured: **stricter**, below) | once practice |
+| Search | a passage row veiled as its passage; every other row keeps where it opens and sends no words | as today: a row naming a passage, block or exchange measured, any other unmeasured | a granted passage's row; everything once practice |
 | Figures, lessons, ink transcription, Show me, the companion's ask | closed (and the jobs refused as before) | unmeasured | reads once practice; the four job refusals stay until the check closes, as today |
 | Goal band and lens | open: they mask the begun check themselves | n/a | n/a |
 | Today, the library, every other tool, other devices (Q8) | closed (`check_open`) | the gate's "leave" is `left`: unmeasured | once practice |
@@ -424,10 +427,6 @@ Reading after the return is ordinary reading, which never makes a check practice
 
 ### 8.4 What is stricter than today, and what it costs
 
-- **Search while cold.** Today a search during a check returned rows the client held, and opening a row naming a
-  passage, block or exchange was measured. Now search is closed, so opening it is unmeasured: practice. Cost: a cold
-  check whose learner searches mid-check is lost; realistic but rare. Sending rows without words (as `pad.get` does)
-  would restore the measured opening; left for stage 2 (owner question 1 below).
 - **Other devices and Today while cold** are refused (Q8's default). Refusal writes nothing, so no cold check is lost.
 - **A pad block written in the second the check opened** is held until opened (stamps compare to the second). Cost:
   an opening (measured), at worst.
@@ -440,6 +439,8 @@ under the hold until stage 2; the original's page images and figure images serve
 learner's own pad line typed during the check (their own words now); disconnected copies and another vault (accepted,
 as before). Each is no larger than what Today already accepts with no veil at all.
 
-**Owner question (new), with the less strict default taken.** Q9: search during a check: send rows with their words
-held (so opening a row stays measured, as today), or keep search closed? Recommended and built for now: closed in
-this stage, rows without words in stage 2 (costs a cold check only when the learner opens a search mid-check).
+**Owner question (new), with the less strict default taken.** Q9: search during a check: rows with their words held
+(so opening a row stays measured, as today), or search closed (opening it would then be unmeasured, a cold check lost
+whenever a learner searches mid-check)? Built: rows without words, the less strict choice. Its cost: a row's existence
+still says that the query occurs somewhere, as today's veiled rows do (the client's pills show one per row); closing
+search would remove that signal and cost the cold checks above.
