@@ -135,9 +135,13 @@ def connection_note(config: Any) -> str | None:
     audit = ad_on and bool(getattr(ad, "feature_audit", False)) and enabled(config, "ad_feature_audit")
     forecasts = ad_on and bool(getattr(ad, "forecast_receipts", False)) and "llm_v3:decider" in (
         getattr(ad, "outside_forecasters", None) or ())
+    # The reveal adjudication (from its tag, no switch): whether help a learner was shown gave the answer away.
+    from learnloop.algorithm_versions import reveal_verdicts_judged
+
+    reveals = reveal_verdicts_judged(getattr(getattr(config, "algorithms", None), "algorithm_version", None))
     destinations = {
         destination
-        for route, live in ((ROUTE, tier1_text or passages or audit), ("learner_gap_decider", gap_text),
+        for route, live in ((ROUTE, tier1_text or passages or audit or reveals), ("learner_gap_decider", gap_text),
                             ("ad_forecast_decider", forecasts))
         if live and (destination := decider_destination(config, route)) is not None
     }
@@ -146,6 +150,8 @@ def connection_note(config: Any) -> str | None:
     what = []
     if tier1_text or gap_text:
         what.append("your answers and questions (whether a mix-up or a gap is one it already knows)")
+    if reveals:
+        what.append("the help you were shown (whether it gave a question's answer away)")
     if passages:
         what.append("the book passages behind a reworded skill")
     if forecasts:

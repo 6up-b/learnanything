@@ -337,6 +337,11 @@ class SidecarContext:
             # Adaptive hints H2b (review F4, F5): work a previous process
             # committed the source of and never queued or finished.
             self.reconcile_hint_work()
+            # A shown tutor reply never judged for what it gave away (a process that ended first, or a reply from
+            # before the upgrade), while no attempt on its item has closed its window.
+            from learnloop_sidecar import reveal_judgments
+
+            reveal_judgments.sweep_at_open(self)
             # FG1 §10: with the switch off, open workflows settle as skipped; on, a pending
             # one gets the job a previous process committed and never handed off.
             self.settle_followup_workflows_when_off()

@@ -1,0 +1,95 @@
+"""The reveal judgment of a shown tutor reply, started off the request path (``learnloop.tutor.reveal_verdicts``).
+
+The reply is already stored and returned when the job starts; nothing the job does reaches the reply. It runs on the
+context's background jobs (a close cancels its request and joins it, bounded), and a failure is logged and dropped:
+the display stays unjudged, the word count keeps deciding, and the next open's sweep takes it up while its window is
+open. ``ctx.reveal_decider`` (vault -> Decider client) replaces the configured route, and ``ctx.reveal_judgment_inline``
+runs the job on the request's thread, for tests.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from typing import Any
+
+from learnloop_sidecar.background_jobs import background_jobs
+
+LOG = logging.getLogger(__name__)
+
+
+def _factory(ctx: Any, vault: Any) -> Callable[[], Any] | None:
+    seam = getattr(ctx, "reveal_decider", None)
+    return (lambda: seam(vault)) if seam is not None else None
+
+
+def _owner(ctx: Any) -> str:
+    worker = getattr(ctx, "post_attempt_worker", None)
+    owner = getattr(worker, "owner", None)
+    if owner:
+        return str(owner)
+    from learnloop.ids import new_ulid
+
+    return f"sidecar:{new_ulid()}"
+
+
+def _run(ctx: Any, name: str, job: Callable[[Callable[[], bool]], None]) -> None:
+    if getattr(ctx, "reveal_judgment_inline", False):
+        job(lambda: False)
+        return
+    jobs = background_jobs(ctx)
+    epoch = jobs.epoch()
+    jobs.spawn(lambda: job(lambda: jobs.closed_since(epoch)), name=name, epoch=epoch)
+
+
+def start(ctx: Any, vault: Any, repository: Any, event_id: str, *, draft_md: str | None = None) -> None:
+    """Judge one shown reply in the background (at the tag, on a practice item; else nothing). Never raises."""
+
+    try:
+        from learnloop.tutor.reveal_verdicts import judge_display, judged_here
+
+        if not judged_here(vault):
+            return
+        sqlite_path, factory, owner = repository.sqlite_path, _factory(ctx, vault), _owner(ctx)
+
+        def job(_cancelled: Callable[[], bool]) -> None:
+            from learnloop.db.repositories import Repository
+
+            try:
+                judge_display(vault, Repository.attach(sqlite_path), event_id, client_factory=factory,
+                              draft_md=draft_md, owner=owner)
+            except Exception:  # noqa: BLE001 - the reply stands; the sweep takes the display up again
+                LOG.warning("reveal judgment of %s failed", event_id, exc_info=True)
+
+        _run(ctx, f"reveal-verdict-{event_id}", job)
+    except Exception:  # noqa: BLE001 - never fails the reply
+        LOG.warning("could not start the reveal judgment of %s", event_id, exc_info=True)
+
+
+def sweep_at_open(ctx: Any) -> None:
+    """At a vault's open: judge, in the background, the displays never judged whose window is still open."""
+
+    vault, repository = getattr(ctx, "vault", None), getattr(ctx, "repository", None)
+    if vault is None or repository is None:
+        return
+    try:
+        from learnloop.tutor.reveal_verdicts import judged_here, open_displays, sweep
+
+        if not judged_here(vault) or not open_displays(vault, repository):
+            return
+        sqlite_path, factory, owner = repository.sqlite_path, _factory(ctx, vault), _owner(ctx)
+
+        def job(cancelled: Callable[[], bool]) -> None:
+            from learnloop.db.repositories import Repository
+
+            try:
+                sweep(vault, Repository.attach(sqlite_path), client_factory=factory, owner=owner, cancelled=cancelled)
+            except Exception:  # noqa: BLE001 - the next open sweeps again
+                LOG.warning("reveal judgment sweep failed", exc_info=True)
+
+        _run(ctx, "reveal-verdict-sweep", job)
+    except Exception:  # noqa: BLE001 - never blocks opening the vault
+        LOG.warning("could not start the reveal judgment sweep", exc_info=True)
+
+
+__all__ = ["start", "sweep_at_open"]

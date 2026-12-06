@@ -274,7 +274,8 @@ def test_the_one_ok_and_settings_name_perplexity_through_openrouter(tmp_path, mo
         assert "OpenRouter, which forwards it to Perplexity" in settings[route]
 
 
-def test_with_every_decider_route_off_the_one_ok_is_unchanged(tmp_path, monkeypatch, isolated_config):
+@pytest.mark.parametrize("version", ["mvp-0.85", LATEST_ALGORITHM_VERSION])
+def test_with_every_decider_route_off_the_one_ok_is_unchanged(tmp_path, monkeypatch, isolated_config, version):
     from tests.ux_phase1_support import fresh_library, set_config
 
     root = fresh_library(tmp_path)
@@ -285,10 +286,18 @@ def test_with_every_decider_route_off_the_one_ok_is_unchanged(tmp_path, monkeypa
         ("learner_text_gaps", "decider_enabled"): False,
         # Adaptive difficulty AD1's llm_v3:decider is a Decider route too.
         ("adaptive_difficulty", "outside_forecasters"): [],
+        ("algorithms", "algorithm_version"): version,
     })
     payload = _connection(root, monkeypatch)
-    assert payload["deciderNote"] is None
-    assert not any("Perplexity" in line for line in payload["whatsSent"])
+    if version == "mvp-0.85":
+        assert payload["deciderNote"] is None
+        assert not any("Perplexity" in line for line in payload["whatsSent"])
+    else:
+        # The reveal adjudication (mvp-0.86) has no switch: the one OK names it whatever the others say.
+        assert payload["deciderNote"] == (
+            "With an OpenRouter key, LearnLoop also asks Perplexity, through OpenRouter, short questions about the "
+            "help you were shown (whether it gave a question's answer away).")
+        assert payload["whatsSent"][1] == payload["deciderNote"]
     assert payload["whatsSent"][0].startswith("To Codex (your ChatGPT account): passages of your books")
 
 
@@ -306,7 +315,8 @@ def test_with_the_tier1_switches_off_the_one_ok_names_only_the_routes_still_on(
     set_config(root, {("learner_text_gaps", "decider_enabled"): False, ("adaptive_difficulty", "enabled"): False})
     note = _connection(root, monkeypatch)["deciderNote"]
     assert note == ("With an OpenRouter key, LearnLoop also asks Perplexity, through OpenRouter, short questions "
-                    "about the book passages behind a reworded skill.")
+                    "about the help you were shown (whether it gave a question's answer away) and about the book "
+                    "passages behind a reworded skill.")
 
 
 def test_the_tier1_disclosure_and_the_one_ok_use_one_recipient_for_a_direct_perplexity_route():
