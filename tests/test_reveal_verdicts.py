@@ -484,3 +484,33 @@ def test_a_shown_reply_is_judged_off_the_reply_and_an_open_one_at_the_next_open(
                                   (later,)).fetchone()[0] == 1
     ctx.close()
     reopened.close()
+
+
+def test_not_right_now_reads_coldness_through_the_same_decision(tmp_path):
+    """The deferral's refusal of a due cold check asks ``cold_check_due_now``: a verdict that lands between the screen
+    and the press is honoured (here a display the count reads as showing the answer, judged not revealed)."""
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    with repository.connection() as connection:
+        connection.execute(
+            "INSERT INTO followup_tasks(id, kind, case_kind, case_ref, not_before, status, selected_item_id, "
+            "learning_object_id, created_at, updated_at) VALUES ('task_cold', 'cold_retry', 'diagnosis', 'case', ?, "
+            "'pending', ?, ?, ?, ?)", (utc_now_iso(at(0.5)), ITEM, LO, utc_now_iso(at(0)), utc_now_iso(at(0))))
+        connection.commit()
+    event = ask(vault, repository, SHORT_KEY, minutes=1)
+    assert not se.cold_check_due_now(repository, practice_item_id=ITEM, learning_object_id=LO, at=utc_now_iso(at(2)))
+    judge(vault, repository, event, RevealDecider(Verdict()), minutes=3)
+    assert se.cold_check_due_now(repository, practice_item_id=ITEM, learning_object_id=LO, at=utc_now_iso(at(4)))
+
+
+def test_grading_requests_are_unchanged_by_a_verdict(tmp_path):
+    from learnloop.attempts.blind_grading import blind_grading_context, blind_grading_context_hash
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    item = vault.practice_items[ITEM]
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    before = blind_grading_context(vault, item, attempt_id="att_next", learner_answer_md="two over thirteen")
+    judge(vault, repository, event, RevealDecider(Verdict(gave_away=True, criteria={"setup": ("true", PARAPHRASE)})),
+          minutes=2)
+    after = blind_grading_context(vault, item, attempt_id="att_next", learner_answer_md="two over thirteen")
+    assert after == before and blind_grading_context_hash(after) == blind_grading_context_hash(before)
