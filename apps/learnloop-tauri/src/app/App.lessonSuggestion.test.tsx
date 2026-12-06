@@ -150,7 +150,7 @@ describe("the lesson suggestion card in the default shell (TE1b review F1)", () 
     const card = await within(place).findByTestId("lesson-suggestion-card");
     expect(screen.queryByTestId("today-stub")).toBeNull();
     expect(lessonSuggestion).toHaveBeenCalled();
-    expect(card.textContent).toContain("Learn The SVD now? (about 15 min)");
+    expect(card.textContent).toContain("Learn The SVD now? · about 15 min");
     expect(screen.queryByRole("dialog")).toBeNull();
     await act(async () => { fireEvent.click(within(card).getByText("Start")); });
     await flush();
@@ -175,11 +175,11 @@ describe("the lesson suggestion card in the default shell (TE1b review F1)", () 
     expect(JSON.parse(lesson.dataset.entry ?? "{}").suggestion).toEqual({ decisionId: "rd_1", lessonId: "les_alt" });
   });
 
-  it("Not now answers once, hides the card and opens nothing", async () => {
+  it("Not right now answers once, hides the card and opens nothing", async () => {
     const { lessonSuggestionRespond } = apis();
     render(<App />);
     const card = await screen.findByTestId("lesson-suggestion-card");
-    await act(async () => { fireEvent.click(within(card).getByText("Not now")); });
+    await act(async () => { fireEvent.click(within(card).getByText("Not right now")); });
     await flush();
     expect(lessonSuggestionRespond).toHaveBeenCalledTimes(1);
     expect(lessonSuggestionRespond).toHaveBeenCalledWith(expect.objectContaining({ decisionId: "rd_1", response: "declined" }));

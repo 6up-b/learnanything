@@ -11,6 +11,7 @@ import type { PlanLessonOfferStepDto, SomethingElseChosenDto } from "../../api/d
 import { COLOR, FONT_MONO } from "../../components/term";
 import type { LessonEntry } from "../LessonScreen";
 import { useLessonOfferActions, useOfferShown, type OfferResponse } from "./LessonOfferBlock";
+import { OfferWhy, offerReasonLine } from "./offerWords";
 import { SomethingElse } from "./SomethingElse";
 
 /** The page's one sentence, kept in one place so the wording is pinned by a test. */
@@ -45,6 +46,7 @@ export function LessonOfferPage({
 
   const { suggestion, alternatives } = offer;
   const rationale = step.whyKind === "model_written" && step.why ? step.why : null;
+  const stored = offerReasonLine(suggestion);
   return (
     <section aria-label="A lesson you could take now" data-testid="lesson-offer-page"
              style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 640, margin: "48px auto",
@@ -53,17 +55,19 @@ export function LessonOfferPage({
         {offerSentence(offer.minutes, suggestion.title)}
       </div>
       <div data-testid="lesson-offer-reason" style={{ fontSize: 13, color: COLOR.textDim, lineHeight: 1.5 }}>
-        {rationale ?? suggestion.why} <span style={{ fontSize: 11 }}>· {offer.whyLabel}</span>
+        {rationale ?? stored}
       </div>
+      {/* The planner's tail, and the stored reason when a model's rationale took the line above. */}
+      <OfferWhy label={offer.whyLabel} extra={rationale && stored ? stored : undefined} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        <button type="button" disabled={busy} onClick={() => void respond("accepted")}>Start</button>
-        <button type="button" disabled={busy} onClick={() => void respond("declined")}>Not now</button>
+        <button type="button" className="plain-action primary" disabled={busy} onClick={() => void respond("accepted")}>Start</button>
         {alternatives.map((alternative) => (
-          <button key={alternative.ref} type="button" disabled={busy} title={alternative.why}
+          <button key={alternative.ref} type="button" className="plain-action" disabled={busy} title={offerReasonLine(alternative)}
                   onClick={() => void respond("chose_alternative", alternative)}>
             Or: {alternative.title}
           </button>
         ))}
+        <button type="button" className="plain-action" disabled={busy} onClick={() => void respond("declined")}>Not right now</button>
       </div>
       {/* IH3 (spec §6): the quiet "Something else would help" link, under the actions. The page is the plan's own
           pick, so that option is left off it. */}
