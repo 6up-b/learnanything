@@ -10453,6 +10453,22 @@ export interface WorkbenchRequestHelpInput {
 
 // ── Teacher TE1: a lesson (spec_teacher_v1 §19) ──────────────────────────────
 
+/** lesson.step / lesson.step_job / lesson.step_cancel: a lesson step as a polled job. */
+export interface LessonStepJobDto {
+  version?: number;
+  requestId: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled" | "expired";
+  done: boolean;
+  /** A model request of this step went out (a cancel after that cannot unsend it). */
+  sent: boolean;
+  lessonId: string | null;
+  /** The step's view once it is done (none for a cancelled step: its recorded turn shows on Continue). */
+  view: LessonViewDto | null;
+  /** Cancelled after its request was sent, and the turn it wrote was kept. */
+  kept: boolean;
+  error: { code: string; message: string; retryable: boolean; details?: Record<string, unknown> } | null;
+}
+
 /** lesson.turn's input: open a lesson ("Teach me this") or take one step in it. */
 export interface LessonTurnInput {
   /** Where the lesson is shown: a desk window's step serves no quick question and answers none. */

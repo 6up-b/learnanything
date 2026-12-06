@@ -62,6 +62,7 @@ import { figurePlacementKey, type FiguresContract, type FiguresCtl } from "./rea
 import { useListenerHub, useWhenLive, useWindowPaused } from "./desks/lifecycle";
 import { FitMath } from "./desks/fitMath";
 import { DetailsToggle } from "../components/PlainParts";
+import { STEP_CANCELLED, cancelStep, runStep, settleOpening, stoppedWords, type StepControl } from "./lessonStep";
 import { stepOfPlan, stepWords } from "./lessons/lessonWords";
 import "../styles/lessonScreen.css";
 import "@fontsource-variable/literata";
@@ -232,8 +233,8 @@ export function LessonView({
   // cleared at Send and a turn takes up to a minute or more, and without this the words vanished meanwhile.
   const [sent, setSent] = useState<string | null>(null);
   // How the last step ended when it returned nothing: "error" lost the step (its words go back in the box),
-  // "unavailable" kept it for Try again.
-  const lastFailure = useRef<"error" | "unavailable" | null>(null);
+  // "unavailable" kept it for Try again, "cancelled" kept it for Continue.
+  const lastFailure = useRef<"error" | "unavailable" | "cancelled" | null>(null);
   const [answer, setAnswer] = useState("");
   const [thinking, setThinking] = useState("");
   const [tap, setTap] = useState<number | null>(null);
@@ -253,8 +254,15 @@ export function LessonView({
   /** The screen's outline list under the strip (narrow windows), and its "How this lesson was made". */
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  /** The step in flight (its job and what it sent), and a step the learner stopped waiting for. */
+  const stepJob = useRef<{ control: StepControl; input: LessonTurnInput } | null>(null);
+  const [stopped, setStopped] = useState<{ input: LessonTurnInput; lessonId: string | null; known: boolean } | null>(null);
 
   const run = useCallback(async (input: LessonTurnInput) => {
+    // Every step is a polled job (lessonStep.ts): its wait can be cancelled, and the sidecar answers meanwhile.
+    const control: StepControl = { requestId: null, cancelled: false };
+    stepJob.current = { control, input };
+    setStopped(null);
     setBusy(true);
     // An answer to a check or a probe is graded before the teacher writes: the wait says which.
     setBusyFor(input.action === "answer_check" || input.action === "answer_probe" ? "check" : "turn");
@@ -263,14 +271,28 @@ export function LessonView({
     lastFailure.current = null;
     // TE2-log: the intervals so far reach the sidecar before the step (a close's receipt counts them).
     activity.current?.flush();
+    const send = async () => {
+      const outcome = await runStep({ ...input, ...framed }, control);
+      if (outcome.kind === "cancelled") throw { code: STEP_CANCELLED, message: "", details: { lesson_id: outcome.lessonId } };
+      return outcome.view;
+    };
     try {
-      const next = input.action === "open" && shareOpening ? await shareOpening(() => api.lessonTurn({ ...input, ...framed })) : await api.lessonTurn({ ...input, ...framed });
+      const next = input.action === "open" && shareOpening ? await shareOpening(send) : await send();
+      if (control.cancelled) {
+        // The learner stopped waiting; the step's turn is shown when they continue (Q2), not pushed in now.
+        lastFailure.current = "cancelled";
+        return null;
+      }
       setView(next);
       return next;
     } catch (error) {
       const err = getCommandError(error);
       const code = err?.code ?? "";
       const message = err?.message ?? String(error);
+      if (control.cancelled || code === STEP_CANCELLED) {
+        lastFailure.current = "cancelled";
+        return null;
+      }
       const existing = ((err?.details ?? {}) as Record<string, unknown>).lesson_id;
       if (code === "lesson_exists" && typeof existing === "string" && existing) {
         // TE1b: a suggested lesson already opened (a second Start): show it, never another.
@@ -281,7 +303,9 @@ export function LessonView({
         onOpenFailed(message);
         return null;
       }
-      if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable") {
+      if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable"
+          || code === "lesson_busy") {
+        // lesson_busy: a step the learner stopped waiting for still has its request in flight; Try again soon.
         lastFailure.current = "unavailable";
         setUnavailable(message);
         const details = (err?.details ?? {}) as Record<string, unknown>;
@@ -305,9 +329,35 @@ export function LessonView({
       }
       return null;
     } finally {
-      setBusy(false);
+      // A cancelled step's screen moved on already (perhaps to a newer step): only the step in hand ends the wait.
+      if (stepJob.current?.control === control) {
+        stepJob.current = null;
+        setBusy(false);
+      }
     }
   }, [onError, onOpenFailed, shareOpening, readWhenLive]);
+
+  /** Cancel: stop waiting at once. What the learner sent was saved before the teacher was asked, so it is kept; the
+   *  screen re-reads the lesson and offers Continue (resume), or, for an answer, Submit again. */
+  const stopWaiting = useCallback(() => {
+    const current = stepJob.current;
+    if (!current) return;
+    cancelStep(current.control);
+    stepJob.current = null;
+    setBusy(false);
+    const lessonId = current.input.lessonId ?? null;
+    setStopped({ input: current.input, lessonId, known: Boolean(lessonId) });
+    if (lessonId) {
+      readWhenLive(lessonId);
+      return;
+    }
+    // An opening: whether its lesson was saved is known once the step ends (its record names the lesson).
+    void settleOpening(current.control).then((saved) => {
+      if (!mounted.current) return;
+      setStopped((now) => (now && now.input === current.input ? { ...now, lessonId: saved, known: true } : now));
+      if (saved) readWhenLive(saved);
+    });
+  }, [readWhenLive]);
   useEffect(() => {
     if (!recover || paused) return;
     const lessonId = recover;
@@ -626,12 +676,45 @@ export function LessonView({
 
   // The wait: what is happening in plain words (a lesson turn took 11 to 83 s in the walks; finding a typed goal in the
   // books is a lookup, not the teacher).
+  // A step's wait (the teacher writing, an answer being checked) has Cancel on its line; a lookup in the books has none.
+  // Cancel on "Checking your answer…" loses nothing: the answer is saved before its grading request.
+  const cancellable = busy && busyFor !== "goal" && stepJob.current !== null;
   const waitLine = busy ? (
-    busyFor === "goal"
-      ? <Waiting testId="lesson-wait" line={WAITING_COPY.lookingInBooks} />
-      : busyFor === "check"
-        ? <Waiting testId="lesson-wait" line="Checking your answer…" later={WAITING_COPY.teacherWritingLater} />
-        : <Waiting testId="lesson-wait" line={WAITING_COPY.teacherWriting} later={WAITING_COPY.teacherWritingLater} />
+    <div className={windowed ? undefined : "ls-wait-row"}
+         style={windowed ? { display: "flex", gap: 8, alignItems: "baseline" } : undefined}>
+      {busyFor === "goal"
+        ? <Waiting testId="lesson-wait" line={WAITING_COPY.lookingInBooks} />
+        : busyFor === "check"
+          ? <Waiting testId="lesson-wait" line="Checking your answer…" later={WAITING_COPY.teacherWritingLater} />
+          : <Waiting testId="lesson-wait" line={WAITING_COPY.teacherWriting} later={WAITING_COPY.teacherWritingLater} />}
+      {cancellable ? (
+        <button type="button" data-testid="lesson-cancel" className={windowed ? undefined : "ls-quiet"} onClick={stopWaiting}>
+          Cancel
+        </button>
+      ) : null}
+    </div>
+  ) : null;
+
+  // After Cancel: what was kept, and the way on (Continue answers the kept step; an answer is submitted again; an
+  // opening that saved nothing is started again).
+  const answeredStop = stopped !== null && (stopped.input.action === "answer_check" || stopped.input.action === "answer_probe");
+  const stoppedAction: { label: string; input: LessonTurnInput } | null = !stopped || busy || answeredStop || !stopped.known
+    ? null
+    : stopped.lessonId
+      ? { label: "Continue", input: { action: "resume", lessonId: stopped.lessonId } }
+      : { label: "Start it again", input: stopped.input };
+  const stoppedLine = stopped && !busy ? (
+    <div role="status" data-testid="lesson-stopped" style={{ color: COLOR.textDim, margin: "10px 0" }}>
+      {stoppedWords(stopped.input.action, stopped.lessonId, stopped.known)}
+      {stoppedAction ? (
+        <div style={{ marginTop: 10 }}>
+          <button type="button" data-testid="lesson-continue" className={windowed ? undefined : "plain-action primary"}
+                  onClick={() => void run(stoppedAction.input)}>
+            {stoppedAction.label}
+          </button>
+        </div>
+      ) : null}
+    </div>
   ) : null;
 
   if (!windowed) {
@@ -644,7 +727,7 @@ export function LessonView({
     const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen));
     const predicting = Boolean(view && !closed && view.openPrediction);
     const retrying = Boolean(unavailable && retry);
-    const sendIsPrimary = !answering && !predicting && !retrying;
+    const sendIsPrimary = !answering && !predicting && !retrying && !stoppedAction;
     return (
       <LessonRoot windowed={false}>
         <div className="ls-bar">
@@ -695,6 +778,7 @@ export function LessonView({
               {startFreshAction}
               {probeSections}
               {waitLine}
+              {stoppedLine}
               {unavailable ? (
                 <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
                   {unavailable}
@@ -830,6 +914,7 @@ export function LessonView({
           {startFreshAction}
           {probeSections}
           {waitLine}
+          {stoppedLine}
           {unavailable ? (
             <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
               {unavailable}

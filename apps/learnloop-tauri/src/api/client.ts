@@ -392,6 +392,7 @@ import type {
   AdjudicationScoreboardDto,
   LessonActivityIntervalDto,
   LessonGoalDto,
+  LessonStepJobDto,
   LessonTurnInput,
   LessonViewDto,
   OpenLessonDto,
@@ -1732,6 +1733,10 @@ export const api = {
   // redesign D: a granted OpenRouter offer covers the whole lesson); lesson.view resumes one with no call.
   lessonTurn: (input: LessonTurnInput) => call<LessonViewDto>("lesson_turn", { input }),
   lessonView: (input: { lessonId: string; frame?: "screen" | "window" }) => call<LessonViewDto>("lesson_view", { input }),
+  // lesson.turn's work as a polled job: it answers at once, is polled, and its wait can be cancelled.
+  lessonStep: (input: LessonTurnInput & { requestId: string }) => call<LessonStepJobDto>("lesson_step", { input }),
+  lessonStepJob: (input: { requestId: string }) => call<LessonStepJobDto>("lesson_step_job", { input }),
+  lessonStepCancel: (input: { requestId: string }) => call<LessonStepJobDto>("lesson_step_cancel", { input }),
   // Teacher TE2-log: the lesson screen's activity intervals (logging only; no model call).
   lessonActivity: (input: { lessonId: string; intervals: LessonActivityIntervalDto[]; occurredAt?: string }) =>
     call<{ recorded: number; enabled: boolean }>("lesson_activity", { input }),
