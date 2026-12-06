@@ -178,6 +178,15 @@ export class VideoDesk {
     );
   }
 
+  /** Every answer read so far is dropped and asked again: a check's read epoch moved (its begin, an opening, its
+   *  close), so what follow-along said before may name what the check now holds, or be held where it now shows. */
+  reread(): void {
+    if (!this.followed.size) return;
+    this.followed.clear();
+    this.emit();
+    this.refresh();
+  }
+
   /** `u`: stop following, or follow again (then the book goes to the passage at once). */
   toggle(bookWindowId: string): void {
     if (this.unlinked.delete(bookWindowId)) {

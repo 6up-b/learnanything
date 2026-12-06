@@ -98,3 +98,36 @@ describe("a masked LO on the video desks", () => {
     expect(desk.chipFor("w_book")).toMatchObject({ chapter: "Chapter at 0:20" });
   });
 });
+
+describe("the chapters while a check open on the desks holds their words", () => {
+  const HELD: VideoChapterDto[] = [{ chapterId: "c1", extractionId: "ext_vid", t0: 20, t1: 40, title: "", checkHidden: true, learningObjectIds: ["lo_eigen"],
+    learningObjects: [{ learningObjectId: "lo_eigen", title: "" }], state: "accepted", suggestedAt: "2026-11-23T10:00:00Z", decidedAt: "2026-11-23T10:05:00Z" }];
+
+  it("each chapter is named by its time and no topic is named (not even as a check due), with no error", async () => {
+    const transport = { chaptersList: vi.fn(async () => ({ extractionId: "ext_vid", chapters: HELD, nextCheckDue: null })) } as unknown as VideoTransport;
+    render(<WindowScope lifecycle={{ windowId: "w_vid", state: "active" }} hub={DIRECT_HUB}><Chapters transport={transport} /></WindowScope>);
+    await flush();
+    expect(document.querySelector("[data-chapter='c1']")!.textContent).toContain("Chapter at 0:20");
+    expect(document.body.textContent).not.toContain(NEUTRAL_LO);
+    expect(document.querySelector("[data-chapter='c1'] .lo")).toBeNull();
+  });
+
+  it("follow-along is asked again when the read epoch moves, and an answer read before shows nothing of itself", async () => {
+    let calls = 0;
+    const transport = {
+      followAlong: vi.fn(async () => { calls += 1; return calls === 1
+        ? masked({ chapter: { chapterId: "c1", title: "the spectrum", t0: 20, t1: 40 } })
+        : masked({ chapter: { chapterId: "c1", title: "", t0: 20, t1: 40, checkHidden: true } as FollowAlongDto["chapter"] }); }),
+    } as unknown as VideoTransport;
+    const desk = new VideoDesk(transport, () => undefined);
+    desk.setLayout(LAYOUT);
+    desk.clock("w_vid", "ext_vid", { t: 25, playing: true, spanId: "c3", duration: 60 });
+    await flush();
+    expect(desk.chipFor("w_book")).toMatchObject({ chapter: "the spectrum" });
+    desk.reread();
+    expect(desk.chipFor("w_book")).toMatchObject({ kind: "waiting" });
+    await flush();
+    expect(calls).toBe(2);
+    expect(desk.chipFor("w_book")).toMatchObject({ chapter: "Chapter at 0:20" });
+  });
+});

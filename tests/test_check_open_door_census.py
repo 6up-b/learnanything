@@ -24,7 +24,7 @@ from learnloop_sidecar import handlers  # noqa: F401 - populates the registry
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.check_door_helpers import (BOOK, COVERED, HIDDEN, NOTE, PAD, PLAIN, VIDEO, WITHHELD_PLANTS, annotate,
-                                      seed_source_object, texts_of, veil_vault)
+                                      seed_chapter, seed_source_object, texts_of, veil_vault)
 
 COLD = CV.CheckView(state=CV.COLD, administration_token="cad_census")
 #: What must stay usable while a check is cold, on every device (the owner's rule: no extra strictness).
@@ -40,7 +40,7 @@ MUST_STAY_OPEN = (
     # Reads the client's own hold covers on screen, as before this door (the client rework moves them behind it), and
     # every job poll.
     "companion.history", "get_tutor_transcript", "lesson.view", "lesson.list",
-    "notes.marks", "passage.union_range", "chapters.list", "read_vault_file",
+    "notes.marks", "passage.union_range", "read_vault_file",
     "pad.list", "companion.ask_job", "ink.transcribe_job", "reader.figure_job",
     "reader.library_job",
 )
@@ -139,6 +139,7 @@ def _answer(vault, method, params):
 def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_path, monkeypatch):
     vault = veil_vault(tmp_path, monkeypatch)
     seed_source_object(vault.repository)
+    seed_chapter(vault.repository)
     annotate(vault, "s_plain", PLAIN, note=f"{NOTE} mine")
     annotate(vault, "s_cov", COVERED)
     token = vault.begin()
@@ -156,6 +157,7 @@ def test_the_reply_sweep_finds_no_planted_string_while_the_check_is_cold(tmp_pat
         "pad.get": vault.call("pad.get", {"padId": PAD}),
         "reader.ask_history": vault.call("reader.ask_history", {"extractionId": BOOK}),
         "reader.source_objects": vault.call("reader.source_objects", {"sourceId": "src_book"}),
+        "chapters.list": vault.call("chapters.list", {"extractionId": VIDEO}),
         "reader.source_annotations": vault.call("reader.source_annotations", {"sourceId": "src_book",
                                                                               "extractionId": BOOK}),
         "pad.apply": vault.call("pad.apply", {"clientId": "client_sweep", "seq": 1, "padId": PAD, "ops": [

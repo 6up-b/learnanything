@@ -10,8 +10,8 @@ import pytest
 from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.request_origin import RequestOrigin
-from tests.check_door_helpers import (BOOK, COVERED, EXCHANGE, NOTE, OBJECT_CITED, OBJECT_CONTENT, OBJECT_QUOTE, PLAIN,
-                                      annotate, seed_source_object, texts_of, veil_vault)
+from tests.check_door_helpers import (BOOK, CHAPTER, COVERED, EXCHANGE, NOTE, OBJECT_CITED, OBJECT_CONTENT, OBJECT_QUOTE,
+                                      PLAIN, VIDEO, annotate, seed_chapter, seed_source_object, texts_of, veil_vault)
 from tests.workbench_help_fakes import call
 
 
@@ -192,3 +192,38 @@ def test_the_original_read_through_the_handler_closes_while_cold_and_opens_after
     assert original(_context(vault.paths))["fileName"] is None
     vault.call("check.abandon_inline", {"administrationToken": token})
     assert original(vault.ctx)["fileName"] == path.name and vault.reveals() == []
+
+
+def test_while_cold_a_videos_chapters_keep_their_times_and_send_no_title(tmp_path, monkeypatch):
+    vault = veil_vault(tmp_path, monkeypatch)
+    seed_chapter(vault.repository)
+
+    def chapters(ctx):
+        return call(ctx, "chapters.list", {"extractionId": VIDEO})["chapters"]
+
+    assert CHAPTER in texts_of(chapters(vault.ctx))
+    token = vault.begin()
+    [held] = chapters(vault.ctx)
+    assert (held["chapterId"], held["t0"], held["t1"], held["state"], held["title"], held["checkHidden"]) == (
+        "ch_veil", 0, 5, "suggested", "", True)
+    assert CHAPTER not in texts_of(held)
+    assert CHAPTER in texts_of(chapters(_context(vault.paths, RequestOrigin(device_id="dev_phone"))))
+    assert CHAPTER not in texts_of(chapters(_context(vault.paths)))
+    vault.call("check.abandon_inline", {"administrationToken": token})
+    assert CHAPTER in texts_of(chapters(vault.ctx))
+
+
+def test_a_chapter_suggestions_poll_always_settles_and_sends_its_chapters_once_released():
+    """A poll is never refused: its status is always sent; only its chapters' words wait."""
+
+    from types import SimpleNamespace
+
+    from learnloop_sidecar.check_door import withhold
+
+    view = SimpleNamespace(grants=SimpleNamespace(exchanges=frozenset()), passage_hidden=lambda *_: False)
+    done = {"jobId": "job_1", "status": "done", "done": True, "error": None,
+            "result": {"status": "ready", "chapters": [{"chapterId": "c1", "title": f"{CHAPTER} x", "t0": 0, "t1": 5,
+                                                         "state": "suggested", "learningObjects": [{"title": "LO"}]}]}}
+    held = withhold("chapters.job", view, done)
+    assert (held["status"], held["done"], held["result"]["status"]) == ("done", True, "ready")
+    assert held["result"]["chapters"][0]["checkHidden"] and CHAPTER not in texts_of(held)

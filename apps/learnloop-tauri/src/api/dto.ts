@@ -10674,6 +10674,8 @@ export interface VideoChapterDto {
   learningObjects?: Array<{ learningObjectId: string; title: string; held?: boolean }>;
   /** Its title is neutral while a check is due on what it covers. */
   held?: boolean;
+  /** A check open on the desks holds every chapter's words: no title, its topics by id only (check_door). */
+  checkHidden?: boolean;
   state: "suggested" | "accepted" | "dismissed";
   suggestedAt: string;
   decidedAt: string | null;

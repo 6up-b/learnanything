@@ -130,7 +130,8 @@ export function useVideoChapters({ extractionId, transport, poller, onChapters, 
       {list.some((chapter) => chapter.state === "suggested") ? <div className="cline quiet" data-chapters-accept-line="">{ACCEPT_LINE}</div> : null}
       {list.map((chapter) => {
         const topic = chapter.learningObjects?.[0];
-        const lo = topic ? chapter.held || topic.held ? "a topic with a cold check due" : topic.title : null;
+        // While a check open on the desks holds the chapters' words, a topic is not named at all (not "a check due").
+        const lo = !topic || chapter.checkHidden ? null : chapter.held || topic.held ? "a topic with a cold check due" : topic.title;
         return (
           <div key={chapter.chapterId} className={`chap${chapter.state === "accepted" ? " accepted" : ""}`} data-chapter={chapter.chapterId}>
             <span className="tr">{clockWords(chapter.t0)}–{clockWords(chapter.t1)}</span>

@@ -700,7 +700,8 @@ export function DeskShell({
     if (checkReads === firstCheckReads.current) return;
     invalidateAll();
     for (const padId of Object.keys(store.pads)) void store.refreshPad(padId);
-  }, [checkReads, store]);
+    videoDesk.reread();
+  }, [checkReads, store, videoDesk]);
   const checkLenses = useMemo(() => new CheckLenses(), []);
   // `u` and `alt+;` reach the latest render's handlers (set below).
   const videoKeys = useRef<{ follow: () => boolean; timestamp: () => boolean }>({ follow: () => false, timestamp: () => false });

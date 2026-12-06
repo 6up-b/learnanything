@@ -83,6 +83,8 @@ WITHHELD: dict[str, str] = {
     "reader.ask_history": "Reader exchanges: a thread window, a book's rail of questions",
     "reader.source_objects": "what a model drew out of a book: quotes and synthesized content",
     "reader.source_annotations": "notes on a book (their words) and highlights (a held passage's quote)",
+    "chapters.list": "a video's chapters (their titles and topics)",
+    "chapters.job": "a chapter suggestion's chapters (its status is always sent)",
 }
 
 #: Keys that carry a passage's words, math or media in a reply (camelCase, as the replies are sent).
@@ -168,6 +170,8 @@ def door(name: str, handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], 
             if name.startswith("search."):
                 return veil_search(view, reply, repository)
             veiled = veil_passages(view, reply)
+            if name == "reader.follow_along":
+                return _each(veiled, _is_chapter, _chapter)
             return close_original(view, veiled, repository) if name == "reader.pdf_view" else veiled
         if kind == "withheld":
             return withhold(name, view, handler(ctx, params), repository, getattr(params, "extraction_id", None))
@@ -368,6 +372,8 @@ def withhold(name: str, view: Any, reply: Any, repository: Any = None, extractio
                      lambda node: _exchange(node, granted))
     if name == "reader.source_objects":
         return _each(reply, lambda node: "object" in node and "version" in node, _source_object)
+    if name in ("chapters.list", "chapters.job"):
+        return _each(reply, _is_chapter, _chapter)
     if name == "reader.source_annotations":
         return _each(reply, lambda node: "annotation" in node and "segments" in node,
                      lambda node: _annotation(view, node, extraction_id))
@@ -414,6 +420,20 @@ def _exchange(node: Mapping[str, Any], granted: set[str]) -> dict[str, Any]:
         if out.get(key):
             out[key] = ""
     return out
+
+
+def _is_chapter(node: Mapping[str, Any]) -> bool:
+    return "chapterId" in node and "title" in node
+
+
+def _chapter(node: Mapping[str, Any]) -> dict[str, Any]:
+    """A video's chapter: its id, times and state (the track's ticks and the minimap); no title, and its topics by id
+    only (a model's words about what the video says)."""
+
+    topics = [{**dict(topic), "title": ""} if isinstance(topic, Mapping) else topic
+              for topic in node.get("learningObjects") or ()]
+    return {**dict(node), "title": "", **({"learningObjects": topics} if "learningObjects" in node else {}),
+            "checkHidden": True}
 
 
 def _source_object(node: Mapping[str, Any]) -> dict[str, Any]:
