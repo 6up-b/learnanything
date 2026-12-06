@@ -1,4 +1,5 @@
 import { getOrFetch, type QueryKey, type QueryTag } from "../../api/queryCache";
+import { generationKey, readGeneration } from "../../api/readGeneration";
 import { readerTag } from "../../api/queryTags";
 
 // Per-source reads the Reader opens imperatively (render view, guide plan,
@@ -23,9 +24,13 @@ export function cachedSourceRead<T>(
   fetcher: () => Promise<T>,
   options: SourceReadOptions = {}
 ): Promise<T> {
-  return getOrFetch(key, fetcher, {
+  // A book's reads are what an inline check veils: each is kept per read generation (a begin, an opening or a close
+  // starts a new one), so a read made under an earlier word is never served under a later one, whether cached or
+  // still in flight; one that lands after the generation moved is replaced by a read at the current generation.
+  const generation = readGeneration();
+  return getOrFetch(generationKey(key), fetcher, {
     tags: [readerTag(sourceId), ...(options.tags ?? [])],
     staleAfterMs: READER_CACHE_MS,
     force: options.force
-  });
+  }).then((result) => (readGeneration() === generation ? result : cachedSourceRead(sourceId, key, fetcher, options)));
 }

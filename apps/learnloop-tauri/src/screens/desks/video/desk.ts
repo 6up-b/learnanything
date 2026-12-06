@@ -7,6 +7,7 @@
 // book marks the passage whatever the player does, and scrolls to it only while the video plays and the passage
 // changed. A paused book asks nothing; on screen again, it asks for where the video is then.
 import { api } from "../../../api/client";
+import { readGeneration } from "../../../api/readGeneration";
 import type { ChaptersJobDto, CorrespondentsDto, FollowAlongDto, VideoChapterDto } from "../../../api/dto";
 import { chapterRanges, chapterWords, choosePassage, type FollowChipState, type FollowedPassage } from "./model";
 
@@ -152,9 +153,16 @@ export class VideoDesk {
 
   private ask(bookWindowId: string, bookExtractionId: string, videoExtractionId: string, t: number): void {
     this.asking.add(bookWindowId);
+    const generation = readGeneration();
     void Promise.resolve().then(() => this.transport.followAlong({ extractionId: videoExtractionId, t, bookExtractionId })).then(
       (result) => {
         this.asking.delete(bookWindowId);
+        // Asked under an earlier word of an inline check (a begin, an opening or its close came since): dropped, and
+        // asked again under the current one.
+        if (readGeneration() !== generation) {
+          this.refresh();
+          return;
+        }
         // Asked for a book and a video as they were: a book gone, paused or showing another reading, or another video
         // driving now, drops the answer (the refresh asks again where that is still wanted).
         const book = this.layout.books.find((each) => each.windowId === bookWindowId);
@@ -181,9 +189,12 @@ export class VideoDesk {
   /** Every answer read so far is dropped and asked again: a check's read epoch moved (its begin, an opening, its
    *  close), so what follow-along said before may name what the check now holds, or be held where it now shows. */
   reread(): void {
-    if (!this.followed.size) return;
-    this.followed.clear();
-    this.emit();
+    // A request still out was stamped with the earlier generation: its answer is dropped when it lands and asked
+    // again then (``ask``); every answer already in hand is dropped now and asked again.
+    if (this.followed.size) {
+      this.followed.clear();
+      this.emit();
+    }
     this.refresh();
   }
 

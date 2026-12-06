@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWhenLive } from "../desks/lifecycle";
 import { api } from "../../api/client";
+import { readGeneration } from "../../api/readGeneration";
 import { errorMessage } from "../../errors";
 
 export interface BackgroundRequest {
@@ -85,14 +86,18 @@ export function useReaderRequests(sourceId: string | null, enabled: boolean) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const observedRequests = useRef(new Map<string, string>());
 
-  const loadArtifacts = useCallback(async (targetScope: { sourceId: string | null }) => {
+  const loadArtifacts = useCallback(async function loadArtifacts(targetScope: { sourceId: string | null }): Promise<void> {
     const targetSourceId = targetScope.sourceId;
     if (!targetSourceId) return;
+    const generation = readGeneration();
     const [inbox, objects] = await Promise.all([
       api.readerProposalInbox({ status: "proposed" }),
       api.readerSourceObjects(targetSourceId)
     ]);
     if (activeScopeRef.current !== targetScope) return;
+    // Read under an earlier word of an inline check (a begin, an opening or its close came since): dropped, and
+    // read again under the current one.
+    if (readGeneration() !== generation) return loadArtifacts(targetScope);
     const proposals = (inbox.proposals as Array<Record<string, unknown>>) ?? [];
     setProposalCount(proposals.length);
     setOpenProposalIds(new Set(proposals.map((proposal) => String(proposal.id))));

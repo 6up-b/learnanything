@@ -14,6 +14,7 @@
 // A paused window (offscreen, hidden, a preview) draws and saves nothing: input is refused and a stroke under
 // way is dropped.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCheckReads } from "../checks/holdContext";
 import { createPortal } from "react-dom";
 import type { InkTranscribeJobDto, ReaderRawSelectionNode } from "../../../api/dto";
 import type { PenSurface } from "../source/types";
@@ -251,6 +252,7 @@ export function PenLayer({ surface }: { surface: PenSurface | null }) {
 }
 
 function PenLayerOn({ host, surface }: { host: PenHost; surface: PenSurface }) {
+  const checkReads = useCheckReads();
   const body = surface.body;
   const lifecycle = useWindowLifecycle();
   const paused = useWindowPaused();
@@ -652,7 +654,8 @@ function PenLayerOn({ host, surface }: { host: PenHost; surface: PenSurface }) {
     return () => {
       live = false;
     };
-  }, [body, surface]);
+    // checkReads: an inline check's read epoch moved, so the notes are read again under its current word.
+  }, [body, surface, checkReads]);
 
   // The pen's input on this window's text.
   useEffect(() => {

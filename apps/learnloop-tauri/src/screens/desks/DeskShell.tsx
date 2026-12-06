@@ -163,7 +163,7 @@ import { CheckCardOverlay, CheckLenses, DeskCheckMarker } from "./checks/CheckCa
 import { VeilLayer } from "./checks/VeilLayer";
 import { visibleNow, windowKind } from "./checks/model";
 import { SAFE_ATTR } from "./checks/hold";
-import { CheckHoldContext } from "./checks/holdContext";
+import { CheckHoldContext, CheckReadsContext } from "./checks/holdContext";
 import { clearPdfDocuments } from "../../components/pdfDocumentCache";
 import { StackedSpines } from "./StackedSpines";
 import { ClipAccumulatorRail } from "./pads/ClipAccumulatorRail";
@@ -684,8 +684,9 @@ export function DeskShell({
   const checkDesk = useMemo(() => checks ?? new CheckDesk(checkTransport, (prefix) => checkMint.current(prefix)), [checks, checkTransport]);
   useSyncExternalStore(checkDesk.subscribe, checkDesk.getVersion);
   // While a check can be answered cold the server sends placeholders for what it holds. When its word changes (the
-  // begin, an opening it recorded, the check's close) the windows read again: cached reads are dropped, every pad is
-  // read again, and each source and video window remounts (its key carries the epoch) so it reads its view again.
+  // begin, an opening it recorded, the check's close) the windows read again: the read generation moved with the
+  // check's state (a cached or in-flight read of an earlier one is never served), every pad is read again, and each
+  // window's veiled reads read again in place (CheckReadsContext), without a remount that would drop typed text.
   const checkReads = checkDesk.readEpoch();
   const firstCheckReads = useRef(checkReads);
   // The originals parsed before a check began go with it, here in render: the remounted windows' panes fetch in
@@ -4615,6 +4616,7 @@ export function DeskShell({
 
   return (
     <CheckHoldContext.Provider value={checkHolding}>
+    <CheckReadsContext.Provider value={checkReads}>
     <PadsHostContext.Provider value={padsHost}>
     <PenHostContext.Provider value={penHost}>
       <NotebookBridgeContext.Provider value={notebookBridge}>
@@ -4767,7 +4769,7 @@ export function DeskShell({
               const measure = FOCUS_MEASURE[window.kind] ?? FOCUS_MEASURE.source;
               return (
                 <div
-                  key={window.kind === "source" || window.kind === "video" ? `${id}:${checkReads}` : id}
+                  key={id}
                   ref={(node) => {
                     if (node) boxEls.current.set(id, node);
                     else boxEls.current.delete(id);
@@ -5242,6 +5244,7 @@ export function DeskShell({
       </NotebookBridgeContext.Provider>
     </PenHostContext.Provider>
     </PadsHostContext.Provider>
+    </CheckReadsContext.Provider>
     </CheckHoldContext.Provider>
   );
 }

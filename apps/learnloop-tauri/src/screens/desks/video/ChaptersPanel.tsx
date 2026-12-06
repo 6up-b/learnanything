@@ -5,6 +5,7 @@
 // does (owner decision 2026-11-23): its range then counts as a place its topics are taught, once; the panel says so
 // before the learner accepts.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCheckReads } from "../checks/holdContext";
 import type { ChaptersJobDto, VideoChapterDto } from "../../../api/dto";
 import type { Poller } from "../../../api/poller";
 import { useWhenLive, useWindowLifecycle } from "../lifecycle";
@@ -50,6 +51,7 @@ export function useVideoChapters({ extractionId, transport, poller, onChapters, 
 
   // Read again when the next check falls due: from then the titles of what it covers are neutral.
   const [readAgain, setReadAgain] = useState(0);
+  const checkReads = useCheckReads();
   useEffect(() => {
     let live = true;
     let timer: number | undefined;
@@ -63,7 +65,8 @@ export function useVideoChapters({ extractionId, transport, poller, onChapters, 
       () => { if (live) setChapters([]); },
     );
     return () => { live = false; if (timer !== undefined) window.clearTimeout(timer); };
-  }, [extractionId, transport, whenLive, show, readAgain, decisions]);
+    // checkReads: an inline check's read epoch moved, so the chapters are read again under its current word.
+  }, [extractionId, transport, whenLive, show, readAgain, decisions, checkReads]);
 
   const settle = useCallback((out: ChaptersJobDto) => {
     if (!out.done) return false;

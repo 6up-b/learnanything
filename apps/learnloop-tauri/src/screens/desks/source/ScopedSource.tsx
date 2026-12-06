@@ -35,6 +35,7 @@ import { DoseOffer } from "../../reader/DoseOffer";
 import type { AuthoredQuestionStatus } from "../../reader/authoredQuestion";
 import { readGuidePlan } from "../../reader/guidePlan";
 import { cachedSourceRead } from "../../reader/readerCache";
+import { useCheckReads } from "../checks/holdContext";
 import { PreparingView } from "../../reader/PreparingView";
 import type { ReadingPosition } from "../../reader/readingPosition";
 import { useBareAltClear } from "../../reader/bareAlt";
@@ -1069,6 +1070,44 @@ export function ScopedSource({
     [onError, resetSourceState, settleOpening, noteSourceOpened, placeAtOpen, hydrateProgress],
   );
   openSourceRef.current = openSource;
+
+  // An inline check's read epoch moved (its begin, an opening, its close): what this window read of the book (its
+  // passages, notes, source objects, the original's manifest; the inquiry's exchanges follow the new view) is read
+  // again in place, under the current read generation. Nothing remounts, so a note being edited, a question being
+  // written or any other text the learner is typing stays as it is.
+  const checkReads = useCheckReads();
+  const checkReadsSeen = useRef(checkReads);
+  useEffect(() => {
+    if (checkReadsSeen.current === checkReads) return;
+    checkReadsSeen.current = checkReads;
+    const shown = render;
+    if (!shown || offline) return;
+    let live = true;
+    cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], () =>
+      api.readerRenderView({ extractionId: shown.extractionId })
+    )
+      .then((view) => {
+        if (live && view.extractionId === shown.extractionId) setRender(view);
+      })
+      .catch(() => undefined);
+    if (pdfView) {
+      const pdfRequest = ++pdfViewRequestRef.current;
+      const current = () => live && pdfViewRequestRef.current === pdfRequest;
+      cachedSourceRead(shown.sourceId, ["reader_pdf_view", shown.extractionId], () =>
+        api.readerPdfView({ extractionId: shown.extractionId })
+      )
+        .then((manifest) => {
+          if (current()) setPdfView(manifest.available ? manifest : null);
+        })
+        .catch(() => undefined);
+    }
+    void refreshRequests();
+    return () => {
+      live = false;
+    };
+    // Read again only when the epoch moves; the rest is read as it stands then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkReads]);
 
 
   // Resume the source that was open when this tab was last left: the shell
@@ -4095,6 +4134,9 @@ export function ScopedSource({
             <div data-check-closed="original"><Card style={{ padding: 18 }}><Faint style={{ fontSize: 12 }}>{ORIGINAL_CLOSED_WORDS}</Faint></Card></div>
           ) : pdfView && surface === "pdf" && !offline ? (
             <PdfReaderPane
+              // The originals parsed before a check began are dropped then (DeskShell): the pane loads its document
+              // again at each read epoch (it holds no text the learner typed).
+              key={checkReads}
               ref={paneRef}
               fileUrl={convertFileSrc(pdfView.fileName ?? "", "llpdf")}
               blocks={pdfView.blocks}
