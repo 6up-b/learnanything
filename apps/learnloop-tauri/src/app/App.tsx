@@ -2310,6 +2310,7 @@ export function App() {
             nextPlan={session && planNext && !fromReader ? { sessionId: session.sessionId } : null}
             onPlanStep={routePlanStep}
             {...(algoConfig().lessons ? { onStartLesson: setLessonEntry } : {})}
+            lessonsRefused={checkHeld}
             onNext={fromReader ? () => backFromPractice({ showProblem: false }) : () => setTodayStage("queue")}
             onBack={() => backFromPractice()}
             onOpenNotes={() => gotoTab("library")}
