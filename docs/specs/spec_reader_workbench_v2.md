@@ -1630,31 +1630,74 @@ the overview's miniatures as well (§12.6.4). Today's own listing of the check i
 The veils are applied, and only then is the prompt returned and shown.
 
 #### 12.6.3 The protection set
-**Structural protection** (always):
-- the LO's covered spans in every source;
-- pad blocks and ink anchored to those spans or tagged with the LO;
-- exchanges citing them;
-- the open companion thread;
-- figures for those spans.
+The owner's hybrid (`docs/reviews/reader-selective-veil-design.md` §5, §8): the book is veiled selectively; every
+surface that is not a book's own text is closed; an opening costs what the overlap rule measures (Q2: the rule stays
+on the check path until the Decider replaces it). Protection is decided by the server, in one place
+(`learnloop.intent.check_view`, applied by the desktop's door `learnloop_sidecar.check_door`), and the client's hold
+covers on screen what the door does not yet send placeholders for.
 
-**Notes are veiled by default** (owner decision 2026-11-23: "I would err on veiling notes by default"). While a check is open, **every note-bearing surface on every desk is veiled**, not only what structure ties to the answer: all pads (running, named, handwritten, lesson additions) and lessons, threads and the companion's history, margin notes on open sources, and every window whose content structure cannot place (any window but a source's text) whole. The learner can open any veil ("show it anyway"); opening one is exposure (§12.6.4).
+**Where.** Only on the device that owns the administration (the desktop sidecar, the one host the check's RPCs are
+open to), only while the check is **cold** (some current candidate can be served cold now, `CheckState.eligible`) and
+not **released** (a `released` event written once on the administration the first time it is found otherwise, and read
+first, so a hold that lapses never re-locks it). The phone host and every other origin answer exactly as before.
 
-**Decider judgment** (once reveal adjudication ships): the shared reveal judgment may **un-veil** what it judges states nothing of the answer, with the quote. It narrows the veiled set only; it never widens an evidence rule.
+**The held book passages** (`check_view.GiveAway`, the inline check's own set): the commitment's anchors, the sections
+judged to treat the check's learning objects and their host sections, and any passage the section map cannot place;
+an LO with no coverage judgment holds its host readings whole; unreadable coverage, or no host, holds every reading.
+An item's recorded provenance and a book's recorded solution are not in it (they wait for the Decider's verdicts).
 
-**Cold credit is not granted by veiling.** Masking is a courtesy that keeps the page usable. Cold eligibility is decided by the exposure record alone (the reveal ledger, as for Check once). There is no separate rule for notes that were on screen before the veils dropped: the veils drop before the prompt, and what the learner opens afterwards is recorded as it is opened.
+**What the door sends while cold** (every registered method is in exactly one class, listed explicitly; an
+unclassified method answers as always and fails the census test):
 
-**What a veil looks like:**
-- text turns transparent behind an 11 px blur;
-- images blur 6 px;
-- a centred pill reads "hidden during this check · back when you answer";
-- veiled things are not interactive;
-- **nothing moves**: layout is untouched;
-- veiled material is excluded from every model context (the companion's included).
+| Class | Reads | While cold |
+|---|---|---|
+| book | `reader.render_view`, `passage.content`, `reader.follow_along`, `reader.pdf_view`, `search.everything`, `search.job` | a held passage is a `checkHidden` placeholder that keeps its place and ids (no words, math or assets) unless opened; the original's file name (the only way to its pages, which the host's `llpdf` protocol serves by that name) is not sent for a reading with a held passage (`originalClosed`); follow-along's chapter has no title; a search row of the learner's own keeps every field and no words unless an opening measured exactly them |
+| granted | `pad.get` | a block's words are held if they were in a pad when the check began (a row number recorded at begin, never a time; a move or a copy of them too), or if they are new but the learner did not write them (the version's provenance: a transcription, a copied reply, a quote); the learner's own new words show |
+| compare | the comparison-table RPCs | a cell quoting a held passage is veiled by the held set |
+| withheld | `reader.ask_history`, `reader.source_objects`, `reader.source_annotations`, `chapters.list`, `chapters.job` | always answered, never refused: every id, place and status kept, no words (an exchange's only when an opening measured exactly its stored words; a highlight's quote when its passage is not held); a poll's status is always sent |
+| closed | `pad.export_markdown` (no client calls it) | refused, `check_open` |
+
+**The client's hold** (`checks/hold.ts`, `VeilLayer.tsx`) still covers everything on the page that is not on its safe
+list, as before: the surfaces whose reads are open on the server (the companion and its history, lessons, own notes
+from the notes panel, Show me figures, ink, library answers and kept comparisons, panels, notebooks, every other job
+poll) and, as a second line, the ones above. The server names its veils for the hold (`check.begin_inline`,
+`check.protect_more` with what is visible), and a pill opens each. The hold finds a veil's elements by matching ids in
+code, never through a selector built from an id.
+
+**Notes are closed** (owner decision 2026-11-23): a note's words are never sent while cold, and opening one is
+unmeasured.
+
+**Decider judgment** (once reveal adjudication ships): stored verdicts per candidate, criterion and passage replace
+the overlap measure on the check path and narrow or widen the held set. Not built.
+
+**Cold credit is not granted by veiling.** Cold eligibility is decided by the exposure record alone (the reveal ledger,
+as for Check once). A placeholder or a refusal writes nothing.
+
+**What the learner sees:** a held passage keeps its place under "hidden while you answer · show it"; anything else
+under "closed while you answer · open it"; a window whose reads the door withholds says so in its own place ("closed
+while you answer · back when you answer": a thread's exchanges, a held result or note in the Notes rail, the original's
+pages); a held chapter is named by its time. Nothing moves; held material is excluded from every model context.
 
 #### 12.6.4 During the administration
-**New content.** Navigating, opening a window, switching desks or searching calls `check.protect_more` before the new content renders. New content is veiled on arrival if it is protected.
+**The read epoch.** The desks read their windows again whenever the server's word on what may be sent changes: at
+the begin (and at a restart that finds the check open), after each recorded opening, and at the close. Cached reads
+are dropped, pads read again, source and video windows remount, thread windows and follow-along ask again, and the
+originals parsed before the begin are dropped. A notice or toast already in the shell when a check opens goes. So
+nothing loaded before "check now" stays in the desks' memory, and a window recovers its words once they may be sent.
 
-**Exposure.** Opening a veil ("show it anyway" on the pill) or taking help calls `check.expose` at once, persisted through the canonical exposure machinery, not held for submission (owner decision 2026-11-23, the existing overlap rule): opening a veil writes a `source_review` reveal on each of the check's candidates, sized by the opened text's overlap with that candidate's answer key (`span_answer_overlap`, as the Reader tutor debits a passage it shows), and the administration's exposure state records it. The answer counts as practice only if that reveal primes the item (the Check once decision over the reveal ledger); opened text that says nothing of the answer leaves it cold. The card says which: "you looked at <group> first · this answer counts as practice" when the item is primed, and the outcome is stated at submit. Taking help goes through the hint path, which already makes an attempt assisted.
+**New content.** Navigating, opening a window, switching desks or searching calls `check.protect_more` with what is
+visible, so the hold can name what came into view.
+
+**Exposure.** Opening a pill calls `check.expose` at once (owner decision 2026-11-23, the existing overlap rule). A
+*measured* opening (a book passage, text pad blocks, named companion exchanges, a search row naming one of them) writes
+a `source_review` reveal on each candidate sized by `revealed()` of the stored text against the frozen key
+(`tutor_qa.span_answer_overlap` plus the whole-word rule, `AUTO_PRIME_REVEAL_THRESHOLD`), and records a grant of
+exactly what was measured: zero leaves the answer cold and the reads then send those words; a positive amount under
+the cutoff puts the check on its cold hold; at or over the cutoff the answer is practice. An *unmeasured* opening (a
+note, a figure, a lesson, a thread or history window, ink, a region, leaving the desks) is charged at the cutoff on
+every candidate: practice. Once no candidate can be served cold the administration is released and every read sends
+everything. Taking help goes through the hint path, which already makes an attempt assisted. TE6 exam-class items and
+delayed checks refuse all help, as before.
 
 **The card:**
 - the question;
@@ -1666,15 +1709,19 @@ The veils are applied, and only then is the prompt returned and shown.
 Only one administration is open at a time. Without a host in view, the same card opens centred near the top.
 
 #### 12.6.5 Submitting and settling
-**Submitting.** `check.submit_inline {administration_token, submission_id, answer_md}` records an attempt for the frozen item through the existing attempt service, with the administration's exposure state. It is idempotent by `submission_id`, and a duplicate returns the first result.
+**Submitting.** `check.submit_inline {administration_token, submission_id, answer_md, veils_revision}` records an
+attempt for the frozen item through the existing attempt service, with the administration's exposure state. It is
+idempotent by `submission_id`, and a duplicate returns the first result.
 
 **Settling.** It then runs as for any qualifying attempt: `intent/checks.py:settle_answered_checks` recognizes it and changes the commitment's disposition. This path never grades by itself.
 
 **Competing surfaces.** Today and the Reader share the administration lock: a commitment with an open administration on one surface shows "being answered in the Reader" on the other. The first *settling* submission wins. A later one on the other surface is labelled practice: it answers nothing and stays ordinary evidence (owner decision 2026-11-23, the existing rule).
 
-**"Not now"** (`check.abandon_inline`) closes the administration with no attempt. The duty stays pending, and anything the learner saw is in the exposure record.
+**"Not now"** (`check.abandon_inline`) closes the administration with no attempt. The duty stays pending, and anything the learner saw is in the exposure record. Every read sends everything again.
 
-**Crash or restart.** An open administration persists. On restart the card reopens with its veils, or the learner abandons it.
+**Crash or restart.** An open administration persists. On restart the desks read whether one is open before they
+show anything, read their windows again under the door, and the card reopens with its veils, or the learner abandons
+it. Drafts, sessions, cancellation and every poll stay usable throughout.
 
 #### 12.6.6 After answering
 - The veils lift (unveil .6 s).

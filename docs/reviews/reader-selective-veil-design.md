@@ -3,8 +3,10 @@
 Branch `reader/selective-veil`, from `origin/main` `27164f16ad` (latest tag `mvp-0.81`, migration head 279). A design
 note only: nothing here is built.
 
-**Status (2026-12-05):** revised for the owner's answers (§8); its stage 1, the server door and the book veil, is built
-(`reader-selective-veil-stage1.md`); stage 2 (the client simplified) is next, with ledger RD7-76 to RD7-79.
+**Status (2026-12-06):** revised for the owner's answers (§8); its stage 1, the server door and the book veil, is built
+(`reader-selective-veil-stage1.md`); stage 2, the client rework, is built in part (`reader-selective-veil-stage2.md`:
+the re-read at begin, threads, source objects, notes on a book, chapters and the original's pages behind the door,
+late pad words by provenance; the client's hold stays for the surfaces still open on the server, RD7-79 and RD7-93).
 
 **The owner's decision (2026-12-03), verbatim:** "For check mode, I would add a veil only over passages that give it
 away, but if thats too difficult I'm fine also with a check mode."
