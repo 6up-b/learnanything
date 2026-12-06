@@ -1,6 +1,6 @@
 # Lessons you can find v1: come back to a lesson, be taught what you just missed, and the Teacher screens remade
 
-**Status:** draft for the owner, 2026-12-05. Specification and a static mockup only; nothing is built. Read at `9933a435f9` (branch `ux/lessons-you-can-find-spec`). Mockup: [`docs/ux/lessons-you-can-find.html`](../ux/lessons-you-can-find.html) (open it in a browser; it follows the system's light or dark setting). L0 to L5 are proposed build stages.
+**Status:** answered by the owner on 2026-12-06 (§7) and built on `ux/lessons-you-can-find` (L0 to L5), not landed; what was built and where it departs from this text is in [`docs/reviews/ux-lessons-you-can-find.md`](../reviews/ux-lessons-you-can-find.md). Written 2026-12-05 at `9933a435f9` (branch `ux/lessons-you-can-find-spec`). Mockup: [`docs/ux/lessons-you-can-find.html`](../ux/lessons-you-can-find.html) (open it in a browser; it follows the system's light or dark setting), updated for Q3's tab.
 
 **What this is.** The UX stage "Lessons you can find, with the Teacher screens remade" (`docs/reviews/refactor-status.md`, the row of that name): F21 and P12 of `docs/reviews/ux-journey-audit-2.md` (walk lesson-1), stage row 6 of parts 2 and 3, and the owner's Nov 8 item (the Teacher screens in the app's own design language). Already fixed and not redone here: UX-14 (an open lesson waits on Today; Close says it was kept), UX-21 (Begin opens a lesson offer), UX-22 (a sent reply stays on screen), all on main `9a91561184`.
 
@@ -10,7 +10,7 @@
 
 ## 0. The design on one page
 
-1. **Every lesson can be found.** Today keeps its line per open lesson and gains one quiet link, *Your lessons ▸*, to a short page listing open lessons first, then finished ones, newest first. Each row has one action: *Continue* (open) or *Look back* (finished: the lesson's replay, no model call).
+1. **Every lesson can be found.** Today keeps its line per open lesson; the lessons list is a fifth tab in the top navigation, **Lessons** (Alt+5; the owner's Q3), listing open lessons first, then finished ones, newest first. Each row has one action: *Continue* (open) or *Look back* (finished: the lesson's replay, no model call). (Drafted as a page behind a quiet *Your lessons ▸* on Today; with the tab that link is dropped.)
 2. **An offer says why in one line, from the stored reason.** *Learn Eigenvalues now? · about 15 min* over *On Dec 3, a check on it wasn't fully right.* Nothing is said that the record does not hold.
 3. **"Teach me this ▸" after a miss** sits beside the feedback's one step and opens a lesson on the topic just missed, as the learner's own request. It never replaces the one step and is never chosen for the learner.
 4. **"I'm stuck" leads to teaching through the feedback**, not around the learner's words: the stuck line says that the feedback offers to teach. Stuckness stays evidence only.
@@ -42,12 +42,13 @@ All words are proposals for the owner. Each is checked by the deny-list (`D/copy
 
 ### 2.1 Today
 - Open lessons as today: *Continue your lesson on Dot product · step 2 of 3* · **Continue**. The step is a position, never a completion (the outline's own rule, `LessonView.tsx:13-15`); with no plan yet the tail is left off.
-- Under them, one quiet link: **Your lessons ▸** (shown once any lesson exists). The palette gets *Lessons*.
+- ~~Under them, one quiet link: **Your lessons ▸**~~ Dropped for Q3's tab: the nav's **Lessons** is always in view, so the link would repeat it. The palette gets *Go to Lessons* (Alt+5).
 - A plan's lesson offer (block, card and page): *Learn Eigenvalues now? · about 15 min*, then one line of the router's own words, then **Start**, *Or: Linear maps*, **Not right now**. On the card and the block (whose DTO carries no rationale) the line is the stored reason's words; on the offer page it stays IH1's choice (§4 item 2): the model's rationale when its guard passed, else the stored reason. The tail *· Suggested by LearnLoop's planner* moves under *why? ▸*, with the stored reason there when a rationale took the line.
 
 **The reason line, per stored reason.** `cold_missed`: *On Dec 3, a check on it wasn't fully right.* (today's words). `new_goal`: *It's on your goal and you haven't started it yet.* `cold_failing`: *Your last two checks on it didn't come out right.* `below_band`: today's *LearnLoop expects it to be hard for you right now.* reads as a deficit (M7); proposed, on the learner's screens only: *Questions on it are likely to be hard right now.* The server's `REASON_WORDS` stay as they are, because the router's LLM card reads the reason's words (IH spec line 303) and a change there is a prompt change; the desktop picks the display words by the reason code, which every offer DTO carries (`D/api/dto.ts:10496-10503`). A record with no reason (none is written without one) shows no line. **P12's example** (*your last two answers on eigenvalues missed the same step*) cannot be said: the record holds the reason code and the latest miss's date, not a count or the step missed, and candidacy deliberately reads neither (IH §7d, the owner's decision 4).
 
-### 2.2 Your lessons (new page)
+### 2.2 Your lessons (the Lessons tab)
+The fifth place in the simple shell's nav: *Today Library Reader Progress Lessons*, key Alt+5 (the old Alt+5, Study-map changes, stays one step away under the hood and in the palette). The classic shell reaches it from the palette only. The page is the one sketched here.
 ```
 Your lessons
   Open
@@ -146,6 +147,15 @@ After L3, a lesson walk (lesson-1 again) on the real route: leave and come back,
 4. **The teacher's prose in the Reader's reading face** (Literata, as the desk's lesson window already uses), the interface in mono as everywhere else, or all mono as now. **Recommended: the reading face** for the teacher's prose only.
 5. **The phone:** a read-only line for an open lesson (*continue it on your desktop*) and *Teach me this* logged as a request, or nothing until mobile V6. **Recommended: both** (B5; one read on the allowlist).
 6. **The router's own offer after a miss** on the topic just missed: an algorithm change (which candidate wins), outside this stage. **Recommended: leave it to the router** and revisit with TE8a's resume candidates; *Teach me this* covers lesson-1's need.
+
+**The owner's answers (2026-12-06).** Q1 yes: through the request ledger, the attempt's own topic as the lesson option; without a plan session it opens directly. Q2 yes: a turn that finishes after Cancel is shown when the learner continues (no new state, no tag). Q3: **an additional tab in the top navigation** ("we can have it as an additional tab and see how it feels"), not the page behind a Today link; built as *Lessons*, Alt+5, after Progress; Today keeps its "Continue your lesson …" line and the *Your lessons ▸* link is dropped. Q4: Literata for the teacher's prose; the interface stays mono. Q5 both: the phone's read-only line and its logged *Teach me this*. Q6 undecided ("im not sure"): left to the router; nothing built for it.
+
+**As built (Dec 6), where it departs from the text above** (the record has the detail):
+- B3's frozen acceptance inputs: only for a topic the router *scored* at that moment (an entry on its card, its own entry), not every `build_candidates` candidate; a candidate outside the card's top entries freezes none, so its row is not an acceptance observation. Fewer observations, never a wrong one.
+- B3 also ends a waiting lesson offer on another topic *superseded* when the asked lesson is chosen over it (as a placed block already ends one); without an attempt this never happens (a waiting offer is then the lesson option itself).
+- B2: the lesson's own spend gate replaces the job's gates, so the cancel reaches the lesson through `teacher.service.StepControl`, which the lesson gate consults (cancel, vault switch, close; UX-99). `answer_check` saves the answer before its grading request (verified), so *Checking your answer…* has Cancel; after it the answer is kept to submit again.
+- The finished row's later-check sentence stays the close card's own, which says "cold check" (the owner's naming decision of 2026-11-23 for the lesson view); the deny-list exemption is named in the tests.
+- The lesson screen's way back names the place it was opened over (*← Today*, *← Lessons*, …), and its close card's primary is *Back to <place>*.
 
 ## 8. Not verified
 The mockup is static: no wait was timed and no state was reached in the app. Not read: the `answer_check` journalling order (L4 verifies it), the desk harness's lesson fixtures beyond their file names, the phone's feedback layout in full, and the follow-up workflow's handling of a learner-picked lesson (§4's gap).
