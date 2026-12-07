@@ -164,7 +164,7 @@ the path; 23 of the 55 tests then in the two files failed), except where said.
 | M4: the sweep judged without the learner's draft | the input recorded at display time; none recorded, `no_input` | `test_the_job_and_the_sweep_judge_the_same_recorded_input`, `test_a_display_without_a_recorded_input_is_never_judged_on_less` |
 | M5: intervention outcomes ignored verdicts (RA-S1-1) | verdict-aware through the shared read, as of the answer's watermark | `test_intervention_outcomes_read_the_verdicts_the_answer_knew[count_yes_verdict_no]` and `[count_no_verdict_yes]` |
 
-**Judgment calls of this round.** The display window stays a time window (ruling 1); the sweep's openness is therefore
+**Judgment calls of this round.** The display window stays a time window, as directed; the sweep's openness is therefore
 the read's own window convention (`>=` at the display's instant), as no sequence is shared between attempt rows and
 question events. Decisions whose stored record is itself the decision (a cold task's re-time or withdrawal, an
 administration-stage receipt, AD's serve-input row) record their reveal rows (stand-ins carry the verdict's id) but no
@@ -216,6 +216,12 @@ did not move).
 - 51 test files' chain-tail pins by one (49 by a script, two by hand); 16 earlier migrations' "nothing else changed"
   diffs leave 281's objects out (a script), `test_input_capture_migration` by hand.
 - No structure number rose; `reveal_read_identity_pins.json` did not move.
+- The review fix: no pin or golden moved (`identities.toml`'s `RA1` pins, `cli_surface.json` and every golden as
+  above). Migration 281 gained `reveal_verdicts.seq` and `key_stated`, the `no_input` status, and the tables
+  `reveal_judgment_inputs` and `reveal_watermarks` with their guard and fence triggers (23 objects in the delta,
+  `REVEAL_VERDICTS_ADDED_OBJECTS`); `fixtures/migration_head/state.sqlite` rebuilt from `cf8a42b4a1`'s 280 file
+  (8,101,888 bytes, rollback mode, `integrity_check` ok); `reveal_read_identity_pins.json` still did not move; no
+  structure number rose (`attempts.py` at 5,981 lines).
 
 ## Assertions changed, and why
 
@@ -326,5 +332,14 @@ marks: a reply shown before the upgrade has no recorded input, so it gets `no_in
 - `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken; `scripts/check_gate_partition.py` (37,085 collected:
   landing 37,019 + arc_close 66); the four vault validators pass; the vault references regenerated after the last
   source commit, and a second run changed nothing.
+- The review fix, the same way: every test file again (1,739 files, 18 chunks): 36,825 passed, 139 skipped,
+  6 xfailed, 69 failed in 13 files, fixed in their own commits: a borrowed read-only repository has no path (its
+  knowledge comes from its connection), a stand-in vault without a config (the tag read through `getattr`), a
+  `no_input` record no longer takes a claim (`test_learner_blindness_relax`), and `reveal_inputs` had joined the
+  tutor's import cycle (its two tutor reads are handed in). Then those 13 files with the structural tests: all passed;
+  then the affected set of the fixes' source files (1,559 files, 16 chunks): 24,939 passed, 100 skipped, 6 xfailed,
+  0 failed. `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken; `scripts/check_gate_partition.py` (37,105
+  collected: landing 37,039 + arc_close 66). The vault references regenerated after the last source commit; a second run changed nothing; the four
+  validators pass.
 - Not run: the arc-close gate, the durability lane, the owner-vault lane (no owner-lane test was edited; four edited
   files hold owner-lane tests beside the chain-tail pins that moved), vitest and cargo (no frontend change).
