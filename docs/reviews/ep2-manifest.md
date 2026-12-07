@@ -14,6 +14,35 @@ tag, kill switch or hand-set constant; no retention change.
   `scheduling/prediction_snapshots.py` (`SnapshotParts.manifest`, written only when stated),
   `diagnosis/forecast_receipts.py` and `diagnosis/split/jobs.py` (the diagnoser's forecasts name its capture).
 
+## 0b. Second fix round (re-review 2026-12-07): the packet claims only what the router layer sees
+
+The re-review (`ep12-verify2-astra-2026-12-07.md`) confirmed the id stream, the pre-trim counts and retention fixed and
+found three blockers, one major and one minor; the coordinator ruled that N1/N2 are fixed by **narrowing what the
+packet claims**, not by instrumenting the transports. This section supersedes §0 and the rest where they differ; the
+manifest is now `packet_manifest/3`.
+
+| Finding | Fix | Fail-first |
+|---|---|---|
+| **N1 (blocker):** a request still out at the decision read `not_sent` (the timeout's stand-in carried nothing) | The prefetch publishes each component's operations as each starts (`Prefetch.operations`, filled by `call_decider`/`call_llm` through the shared list), and the timeout's stand-in carries a snapshot of them: an operation started and not returned reads `attempted`, outcome `pending`. A call with no record of an operation and no refusal reads `unknown`, reported as unknown, never as `not_sent`. Only `not_attempted` reads `not_sent` | `test_a_call_still_out_at_the_decision_reads_attempted_and_pending_never_not_sent` (both models gated, a 0.2 s timeout) |
+| **N2 (blocker):** attempts were operations, not physical requests (a chat provider's internal JSON repair, the Decider's input-limit rejection before HTTP), so `refused`/`exact` claims were wrong | The packet names **operations** (`operations.operations`: each a call into the provider, its ordinal, what a correction corrected, its outcome `answered` / `rejected` / `failed` / `pending`, `refusal: budget` when the daily guard refused inside it, and the sha256 and size of the prompt the router prepared for it). The state is `not_attempted` (refused before any operation: the reachability probe, a route not ready; with the reason), `attempted` (the last operation's outcome) or `unknown`. Every packet says `caveat: provider_may_repair_or_retry_internally` and `provider_repair: not_observed` (no provider result exposes a repair; no transport plumbing was added). The stored request reads `prepared` (the prompt the router handed the provider for the operation whose answer was kept), never `exact`; a correction's prompt is not retained (`missing`, `operation_prompt_not_retained`). The response reads `stored`. Ledger row EP2-1 records that physical dispatch and provider repairs are not observed, for EP3a to decide whether it needs them | `test_an_answered_call_claims_its_prepared_prompt_never_an_exact_one`, `test_a_chat_answer_the_provider_could_not_repair_claims_nothing_sent_or_exact`, `test_a_decider_input_limit_rejection_reads_attempted_and_failed_with_no_sent_claim`, `test_only_a_refusal_before_any_operation_reads_not_sent` |
+| **N3 (blocker):** packet preparation sat outside the guard: an accepted Decider answer with an escaped lone surrogate in its `id` raised `UnicodeEncodeError` while hashing, sending the block's chooser to the rule's fallback and failing the mid-block restraint | `router_chooser._packet_inputs` guards each call's whole preparation (inventory, hashing, serialization): on any exception it logs and omits that call's packet; the chosen outcome and every other record stand | `test_an_unencodable_answer_drops_only_that_calls_packet[r2_restraint]`, `[objective_block]`: on the first round's code the block fell back (`chooser_error`) and the restraint raised; now the chooser's decision stands and only the Decider's packet is missing |
+| **N4 (major):** the workflow follow-up's writer (`followup_run/router.py`) wrote only its `followup_gate` record | It writes no model answers today, so (per the ruling) none were added: the gate record is built and written exactly as before (`refusal_records.built` then `provenance.write`, what `write_on` did), and each routed call's packet hangs from it under `<gate id>:packet:<call>` (`packets.write_under`) | `test_the_workflow_followup_persists_its_packets_under_its_gate_record`; `test_the_workflow_followups_packets_move_no_other_record`; the identity script's new `workflow_followup` journey (below) |
+| **N5 (minor):** learning-object inventory rows had `id: null` | `card_sections` returns `(key, row)` pairs; a learning object's row is named by its mapping key, its hash still over the row content unchanged | `test_a_learning_objects_inventory_row_carries_its_key` |
+
+Run against the first fix round's code (committed first, `4924a9154b`): 9 failed, 1 passed (the workflow's
+no-moved-record check, which held because that writer wrote no packet at all).
+
+**Identity, again.** The frozen-clock script now has seven journeys (the six of §0 and a workflow follow-up decided and
+persisted through `followup_run.router.decide` and `record_decision`). Base (`git archive cf8a42b4a1`) against the
+first fix round and against this round: every journey **identical** (ids, kinds, parents, traces, statuses, subjects,
+rules, details, order; the wall-clock `created_at` is no longer compared, being unfrozen by the harness); the workflow
+journey writes 2 records on every tree, plus 2 packets on this round's (none on the first round's).
+
+**In the write.** The in-transaction work is not only attaching ids: the packet record is built from the prepared
+inputs, then `provenance.write` validates the core (the no-prose check walks it) and serializes it to JSON before the
+insert. Measured on the four routes (wide vault, fakes, three runs each): median **0.12 ms** per packet (max 0.20, 42
+packets); the record-time preparation outside the write: median 0.38 ms per decision (max 0.67).
+
 ## 0. Fix round after the review (2026-12-07)
 
 The review (`ep12-astra-review-2026-12-07.md`, static) found one blocker and five majors; the coordinator ruled on
@@ -74,16 +103,16 @@ and dropped** (`test_a_packet_that_cannot_be_built_never_fails_the_learners_acti
    resolver exists yet, so the target names it `router_option_forecast@unversioned` (the snapshot writer's
    convention for an unversioned field).
 
-## 2. The manifest (`packet_manifest/2`)
+## 2. The manifest (`packet_manifest/3`)
 
-`packet` record: id `<model answer id>:packet`; parent = the `model_answer` it fed; status = that answer's;
-`decided_by` = `router_decider` or `router_llm`; `rule` = the manifest version; detail = the decision row. Its
-`facts_json` is a summary (`call`, the dispatch state, `core: versions`); its core is in `versions_json.core` (ids,
-numbers, codes only):
+`packet` record: id `<model answer id>:packet` (or `<gate id>:packet:<call>` under a workflow follow-up's gate
+record); parent = the record holding the call's answer; status = the parent's; `decided_by` = `router_decider` or
+`router_llm`; `rule` = the manifest version; detail = the parent's. Its `facts_json` is a summary (`call`, the
+operations state, `core: versions`); its core is in `versions_json.core` (ids, numbers, codes only):
 
 | Core | What |
 |---|---|
-| `dispatch` | `state` (`prepared`, `refused`, `dispatched`, `answered`, `answered_late`, or `unknown` for a call that left no trace), `reason` (`unreachable`, `budget`), `attempts` (per attempt sent: `ordinal`, `correcting`, `state`, `bytes`, `sha256` of the exact text), `produced_by` (the attempt whose answer was kept) |
+| `operations` | `state` (`not_attempted`, `attempted`, `unknown`), `reason` (for `not_attempted`: `unreachable`, `not_ready`), `outcome` (the last operation's), `operations` (per operation the router started: `ordinal`, `correcting`, `outcome`, `refusal`, `prepared` bytes and sha256), `produced_by` (the operation whose answer was kept), `caveat`, `provider_repair: not_observed`, and under a model answer `answer_taken` |
 | `inventory` | `source` (`learner_state_card` or `objective_card`), `builder`, `sections` (per section: `offered`, `kept`, `rows_removed`, `section_removed`, and on the action model's card the `rule` and `source_limit_reached`), `kept` (per section, each kept row's id and the first 16 hex of its content's sha256), the card builder's `events` and `excerpts_stripped`, `renderings` (bytes and sha256 of the card's JSON and text, or of the frozen state), `state_blocks` (each `# heading` block of the dispatched state, its line count), `added` (what a follow-up's LLM state added, with its builders' counts); or `unavailable` with the reason |
 | `request`, `response` | the payload kind, its stored `content_hash`, and the bytes and sha256 of the prepared request / the kept answer |
 | `prompt` | the request's format version |
@@ -91,11 +120,12 @@ numbers, codes only):
 
 `as_recorded(connection, decision_id, retention_days=, now=)` takes a router decision row, a plan block or follow-up
 record, a model answer, a packet record, a diagnosis record or a capture id, and returns each packet's core with its
-payloads: the request `not_sent` (with the dispatch state, the reason and the prepared request's own state) unless it
-was dispatched; else `exact` when the stored bytes are the producing attempt's, `missing` with
-`producing_attempt_not_retained` when a correction produced the answer, `pruned` after the window, `missing`
-(`not_stored`, `hash_mismatch`, `no_decision_row`) inside it; the response likewise. Each capture: its
-`packet_detail`.
+payloads. The request: `not_sent` only for `not_attempted` (with the reason and the prepared request's own state),
+`unknown` for `unknown`; for `attempted`, `prepared` when the stored bytes are the prepared prompt of the operation
+that produced the kept answer (or of the last operation when none answered), `missing` with
+`operation_prompt_not_retained` when a correction produced it (and which operation's prompt is stored), `pruned` after
+the window, `missing` (`not_stored`, `not_recorded_at_decision`, `hash_mismatch`, `no_decision_row`) inside it, each
+with the caveat. The response: `stored`, `pruned`, `missing`, or `no_answer`. Each capture: its `packet_detail`.
 
 ## 3. The trace adapter
 
