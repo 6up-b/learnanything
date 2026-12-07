@@ -56,10 +56,12 @@ resume, or resume with no receipts) no vault should hold.
   cannot be read back fails the screen closed (gate `displayed_content_unrecoverable`: `exposed` at serve, TE6's
   `missing` at a close's screen). All of this is gated on the lesson row's tag, so a lesson opened below it is screened
   as before.
-- **Every display after a commitment is accounted.** From the tag, a check's and a probe's grader feedback goes through
-  the display accounting the lesson's teacher turns use (`teacher.service._record_reveals`), in the transaction that
-  journals the result, with its frozen identities kept on the result (`exposure_identities`, read back by the
-  receipt's exposure, never recomputed): an item-specific reveal on every item of the lesson's topics whose answer it
+- **Every display after a commitment is accounted.** From the tag, a check's and a probe's grader feedback, and a
+  probe's question when it is first served, go through the display accounting the lesson's teacher turns use
+  (`teacher.service._record_reveals`, passed as `_display_account`), in the transaction that journals the result or
+  the `probe_served` entry, with its frozen identities kept on that record (`exposure_identities`, read back by the
+  receipt's exposure, never recomputed; a served question keeps its own item's identity beside them and is no reveal
+  on its own item): an item-specific reveal on every item of the lesson's topics whose answer it
   overlaps, the lesson's committed vault items and its published, unanswered generated checks included. So a later
   answer to a vault check whose answer the feedback gave, or to a published generated check, is not cold (the reveal
   ledger's own rule, `serve_eligibility.check_once_at_attempt`; for a generated check `attempts.delayed_check_exposure`
@@ -99,7 +101,7 @@ resume, or resume with no receipts) no vault should hold.
 
 Below the tag every answer and every stored byte is mvp-0.85's: no partial receipt or screen at serve is written (the
 writers are gated and both tables' inserts are fenced), a check's or probe's result carries no `exposure_identities`
-and its feedback writes no reveal, a lesson's screen inputs are TE6's, a final receipt carries no `partial_receipt` entry, every reader above meets no
+and its feedback writes no reveal, a served probe's question freezes only its own item's identity and writes no reveal, a lesson's screen inputs are TE6's, a final receipt carries no `partial_receipt` entry, every reader above meets no
 partial row, no item is reserved across lessons (the candidate rule as before), a written generated question whose job
 runs after its date is `missing` (the job's date test, as TE6 built it), the offer prices its check as before, and an
 open lesson's LOs are only left out of the candidates.

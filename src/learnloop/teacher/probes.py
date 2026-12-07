@@ -310,11 +310,17 @@ def _close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: 
 
 
 def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
-          clock: Clock | None = None) -> dict[str, Any] | None:
+          clock: Clock | None = None, account: Callable[..., list[dict[str, Any]]] | None = None
+          ) -> dict[str, Any] | None:
     """The question the screen may show now: a served probe again (the same administration), or a ready one served
     now (FG1's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any text leaves).
     None when no probe is open or ready, the lesson is closed, or the claim is refused (then the probe is retired).
-    Only the question: never its key or rubric."""
+    Only the question: never its key or rubric.
+
+    ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the question
+    gets when it is first served, in the ``probe_served`` entry's transaction. It writes the reveals of the other items
+    whose answers the question states (the lesson's committed vault items, its published generated checks) and their
+    frozen identities join the probe's own on the entry. Below the tag (None) only the probe's own identity."""
 
     from learnloop.followup_serve import identity
     from learnloop.teacher.te2 import LESSON_SURFACE
@@ -341,10 +347,16 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
 
         with repository.atomic():
             # Teacher TE3a landing ruling R1: the served question's revision, frozen on the record that shows it.
+            identities = exposed_identities(loaded, [probe.item_id])
+            if account is not None:
+                shown = account(item.prompt, exclude=(probe.item_id,), vault_now=loaded)
+                own = {identity["practice_item_id"] for identity in identities}
+                identities = sorted([*identities, *(i for i in shown if i["practice_item_id"] not in own)],
+                                    key=lambda identity: str(identity["practice_item_id"]))
             store.append_turn(repository.connection(), lesson_id=str(lesson["id"]), actor="code", action=SERVED,
                               validation="ok", refs={"item": probe.item_id},
                               payload={"probe_ref": probe.ref, "item_id": probe.item_id, "first": bool(claim.first),
-                                       EXPOSURE_KEY: exposed_identities(loaded, [probe.item_id])},
+                                       EXPOSURE_KEY: identities},
                               created_at=utc_now_iso(clock))
     return {"probe_ref": probe.ref, "node": probe.node, "question": item.prompt, "item_id": probe.item_id}
 

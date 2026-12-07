@@ -8,6 +8,8 @@ steps 3-4; ``teacher.delayed_generated``'s TE8a paragraph).
   screen sends it back to the job, which exposes it if the display gave it away, and claims it otherwise.
 * Learner use with no desktop boundary (the phone alone) still gets the check screened and served.
 * Everything the lesson displays is screened, the grader's feedback on its own checks included.
+* After publication a display is accounted as it is shown (the grader's feedback, a probe's question): an answer it
+  gives is a reveal on the published check or the committed vault item.
 * Below the tag a written question whose job runs after its date is missing, as before.
 
 Every model is a fake; no network.
@@ -396,3 +398,61 @@ def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(t
     jobs_on_its_date(lesson, hours=1)
     check = lesson.check("n1")
     assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
+
+
+# -- a served probe's question is a display like any other ------------------------------------------------------------
+
+
+def _probe_entry(lesson) -> dict:
+    with lesson.repository.connection() as connection:
+        [entry] = [t["payload"] for t in store.turns(connection, lesson.lesson_id) if t["action"] == "probe_served"]
+    return entry
+
+
+def test_a_question_whose_premise_gives_a_published_checks_answer_left_unanswered_makes_it_not_cold(tmp_path,
+                                                                                                    monkeypatch):
+    from learnloop.attempts.delayed_check_exposure import answer_exposure
+
+    lesson = _written(tmp_path, monkeypatch)
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    serve_on_its_date(lesson, hours=2)
+    check = lesson.check("n1")
+    assert check.item_id in lesson.vault().practice_items  # published
+    _probe_served(lesson, f"Given that {GIVES_IT_AWAY} what does it do to (0, 1)?")  # served, never answered
+    entry = _probe_entry(lesson)
+    assert {entry["item_id"], check.item_id} <= {row["practice_item_id"] for row in entry["exposure_identities"]}
+    exposure = answer_exposure(lesson.repository, check.item_id, at=utc_now_iso(on_its_date(lesson, hours=3)))
+    assert exposure is not None and exposure["reason"] == "answer_shown_since"
+
+
+def test_a_question_whose_premise_gives_a_committed_vault_items_answer_left_unanswered_makes_it_not_cold(
+        tmp_path, monkeypatch):
+    lesson, item = _committed_vault_item(tmp_path, monkeypatch)
+    _probe_served(lesson, f"Given that {item.expected_answer}, what does the map do to (0, 1)?")
+    entry = _probe_entry(lesson)
+    assert {entry["item_id"], item.id} <= {row["practice_item_id"] for row in entry["exposure_identities"]}
+    assert _not_cold(lesson, item.id, on_its_date(lesson))
+
+
+@pytest.mark.parametrize("below", [False, True])
+def test_below_the_tag_a_served_question_writes_no_reveal_and_freezes_only_its_own_item(tmp_path, monkeypatch, below):
+    from learnloop.teacher import checks as CK
+
+    lesson = open_lesson(tmp_path, monkeypatch, version=BEFORE if below else None)
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    los = set(S.load_state(lesson.repository, lesson.lesson_id).los)
+    item = next(i for i in sorted(lesson.vault().practice_items.values(), key=lambda i: i.id)
+                if i.learning_object_id in los and not CK.lesson_item(i) and i.expected_answer)
+    def revealed() -> set[str]:
+        return {row[0] for row in lesson.rows("SELECT practice_item_id FROM reveal_events WHERE basis = ?",
+                                              (f"lesson:{lesson.lesson_id}",))}
+
+    assert item.id not in revealed()
+    _probe_served(lesson, f"Given that {item.expected_answer}, what does the map do to (0, 1)?")
+    entry = _probe_entry(lesson)
+    frozen = [row["practice_item_id"] for row in entry["exposure_identities"]]
+    if below:
+        assert item.id not in revealed() and frozen == [entry["item_id"]]
+    else:
+        assert item.id in revealed() and item.id in frozen and entry["item_id"] not in revealed()

@@ -1528,7 +1528,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                   "result": "right" if correctness >= 1.0 else ("wrong" if correctness <= 0.0 else "partly right"),
                   "grader_feedback": feedback, "hedge": hedge, "mass_applied": mass["mass_applied"],
                   "attempt_id": attempt_id, "unanchored": not bool(open_check["check"].get("anchors"))}
-        account = _feedback_account(vault, repository, state, clock=clock)
+        account = _display_account(vault, repository, state, clock=clock)
         if account is not None:
             # TE8a: the feedback the feed shows beside the result is a display, accounted in this transaction.
             result[EXPOSURE_KEY] = account(feedback or "")
@@ -1570,7 +1570,7 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
         # fails leaves no turn, and the retry records one.
         PR.record_answer(vault, repository, state.lesson, probe, answer=answer, tap=tap,
                          grading_client=clients.grading(), grading_source=clients.grading_source, clock=clock,
-                         taught=_taught(state), account=_feedback_account(vault, repository, state, clock=clock))
+                         taught=_taught(state), account=_display_account(vault, repository, state, clock=clock))
     except PR.StaleProbe as exc:
         raise LessonError("stale_probe", str(exc)) from exc
     except LessonError:
@@ -2189,26 +2189,34 @@ EXPOSURE_KEY = X.EXPOSURE_KEY
 _exposed_identities = X.exposed_identities
 
 
-def _feedback_account(vault: Any, repository: Any, state: LessonState, *,
-                      clock: Clock | None) -> Callable[[str], list[dict[str, Any]]] | None:
-    """TE8a: from the open-lessons tag (a lesson opened at it), the accounting a check's or probe's grader feedback gets
-    as it is shown: :func:`_record_reveals` on its text, in the transaction that journals the result, its frozen
-    identities on the result (the lesson's committed vault items and its published, unanswered generated checks are
-    among the items it judges, so a later answer to one whose answer the feedback gave is not cold). None below the
+def _display_account(vault: Any, repository: Any, state: LessonState, *,
+                     clock: Clock | None) -> Callable[..., list[dict[str, Any]]] | None:
+    """TE8a: from the open-lessons tag (a lesson opened at it), the accounting a text the lesson's own code shows gets
+    as it is shown (a check's or probe's grader feedback, a served probe's question): :func:`_record_reveals` on it, in
+    the transaction that journals it, its frozen identities on that record (the lesson's committed vault items and its
+    published, unanswered generated checks are among the items it judges, so a later answer to one whose answer the
+    text gave is not cold). ``exclude`` names items the text belongs to (a served question is its own item's
+    attempt, not a reveal of it); ``vault_now`` the vault as the caller holds it, when it reloaded. None below the
     tag."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
     if not open_lessons_on(state.lesson.get("algorithm_version")):
         return None
-    return lambda text: _record_reveals(vault, repository, state, text, clock=clock)
+
+    def account(text: str, *, exclude: Sequence[str] = (), vault_now: Any = None) -> list[dict[str, Any]]:
+        return _record_reveals(vault_now if vault_now is not None else vault, repository, state, text, clock=clock,
+                               exclude=exclude)
+
+    return account
 
 
 def _record_reveals(vault: Any, repository: Any, state: LessonState, message: str, *,
-                    clock: Clock | None) -> list[dict[str, Any]]:
+                    clock: Clock | None, exclude: Sequence[str] = ()) -> list[dict[str, Any]]:
     """Teaching text and cited passages (§12): ``tutor_answer`` for each item on the lesson's LOs whose key
     the text overlaps (amount = overlap, as the tutor), ``source_review`` for what a cited passage exposes;
-    basis ``lesson:<id>``. The lesson's own check items are the attempts themselves, not reveals.
+    basis ``lesson:<id>``. The lesson's own check items are the attempts themselves, not reveals, and so is each item
+    in ``exclude`` (a served probe's own item, judged by its question's display).
 
     The strict writer (re-review 2, F3; ruling R2): a failed write raises inside the accepted turn's
     transaction, so the turn and its exposure accounting commit or roll back together.
@@ -2226,7 +2234,7 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
     if not message:
         return []
     los = set(state.los)
-    minted = set(state.minted.values())
+    minted = set(state.minted.values()) | {str(item_id) for item_id in exclude}
     passages = [state.book.passages[alias]["text"] for alias in G.cited_aliases(message) if alias in state.book.passages]
     items = [item for item in sorted(vault.practice_items.values(), key=lambda value: value.id)
              if item.learning_object_id in los and item.id not in minted and not CK.lesson_item(item)]
@@ -3261,7 +3269,7 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     te2 = T2.lesson_te2(state)
     if te2 and not state.closed and T2.on(vault) and PR.finish_recorded(
             vault, repository, state.lesson, state.turns, clock=clock,
-            account=_feedback_account(vault, repository, state, clock=clock)):
+            account=_display_account(vault, repository, state, clock=clock)):
         # Codex review F3: a recorded answer whose result an interrupted write never appended is delivered now.
         state = load_state(repository, lesson_id)
     # A quick question is shown in the feed where it was served once it was answered (or the lesson closed); an
@@ -3419,7 +3427,8 @@ def _view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, An
         # A desk window: the question is asked on the lesson screen, so this read neither serves nor shows it.
         out["probe"] = {"probe_ref": probe.ref, "status": "waiting", "label": PR.WAITING, "teach_anyway": False}
         return
-    served = PR.serve(vault, repository, state.lesson, state.turns, clock=clock)
+    served = PR.serve(vault, repository, state.lesson, state.turns, clock=clock,
+                      account=_display_account(vault, repository, state, clock=clock))
     if served is not None:
         out["probe"] = {"probe_ref": served["probe_ref"], "status": "open", "label": "A quick question first",
                         "question": served["question"], "teach_anyway": False,
