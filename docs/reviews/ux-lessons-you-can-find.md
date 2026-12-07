@@ -85,34 +85,39 @@ step. Try again in a moment.* with *Try again*. A desk's lesson window has the s
 
 **B5, L5.** The phone's Today: *Your lesson on **Dot product** is open · continue it on your desktop.* (read only). Its
 feedback after a miss, while the plan serves: *Teach me this*, which logs the request on `phone_feedback` and says
-*Dot product is a lesson, and lessons wait on the desktop. Your choice is saved.*; where the plan offers no lesson on
-this topic it logs nothing and says *… is a lesson, and lessons wait on the desktop.*
+*Dot product is a lesson, and lessons wait on the desktop. Your choice is saved.*. It shows only where the plan offers a
+lesson on this topic (read when the feedback opens), never on a held exam answer.
 
 ## Backend additions, and why none changes persisted meaning
 
 - **B1** reads (`teacher.service.whereabouts`, `lesson_step`): the newest turn's time, the plan positions the view
   already computes (one shared `_plan_positions`), the close's delayed checks as the view reads them. No write; a test
   compares every table's row count before and after.
-- **B2** runs `lesson.turn`'s unchanged work on a polled-job thread. A cancel writes nothing: the learner's step was
-  journalled before any call, a refused request leaves the lesson as an outage does (`awaiting_teacher`), and a sent
-  request records its turn as any turn. `StepControl` is consulted only when set; `lesson.turn` sets none.
-- **B3** writes the rows IH3 already writes (`router_learner_preferences`, a `learner_pick` decision), with the
-  answer's topic as the chosen ref. No column, table or reading changes: `offered_json` keeps no `why`/`reason` (a test
-  pins IH3's key set), rows written without an answer are byte for byte IH3's, the acceptance model gains an
-  observation only for a topic the router scored (its own card entry), and a shadow rebuild's learner-state diff is the
-  same before and after a request (`tests/test_ih3_teach_me_this.py::test_nothing_stored_is_read_differently`). Ending a
-  waiting offer on another topic *superseded* writes the plan's existing event with its existing meaning (a placed block
-  already does).
+- **B2** runs `lesson.turn`'s unchanged work on a polled-job thread. A cancel writes nothing: the learner's input was
+  kept before any call, a refused request leaves the lesson as an outage does (`awaiting_teacher`), and a sent
+  request records its turn as any turn. `StepControl` is consulted only when set; `lesson.turn` sets none. One worker
+  per lesson and the kept input (below, the fix round) write only `model_work_checkpoints` rows (a claim, the kept
+  entries), never a learner-state table.
+- **B3** writes one `router_learner_preferences` row and nothing else: `chosen_kind` `lesson`, `chosen_ref`
+  `lesson_offer:<the answer's topic>`, `attempt_id` the answer, `decision_id` the router's waiting draw (or none),
+  `served_decision_id` none, and `offered_json` `{"version", "request": "teach_me", "drawn", "no_draw"?, "device",
+  "router_pick"}` (the router's drawn ref and propensity exactly as drawn). No options and no frozen inputs, so neither
+  the acceptance fold (`lesson_suggestions.unprompted_observations`, which reads frozen inputs) nor the choice model's
+  replay (`router_objective.preferences.replay`, which reads frozen features) reads it; no `learner_pick` decision; the
+  waiting offer is untouched. IH7 still reads it (kind `lesson`, the topic's ref, the answer). Every other choice from
+  a panel named with the answer logs the router's own options, byte for byte as without the answer. The identity
+  proof, for a *scored* missed topic with an offer on another topic waiting: the acceptance and choice models' inputs,
+  the offer's block events, the `router_decisions` rows, the derived router outcomes and a shadow rebuild's
+  learner-state diff are identical before and after the request
+  (`tests/test_ih3_teach_me_this.py::test_with_an_offer_waiting_on_another_topic_the_request_leaves_the_offer_and_the_draw_as_they_were`).
+  No tag.
 - **B4** is display only. **B5** is an allowlist entry for an existing read.
 
 ## Where this departs from the spec, and why
 
 - Q3 overrides §2.1/§2.2: a tab, not a page behind a Today link; the link is dropped (the owner allowed it).
-- Frozen inputs (B3) only for a topic on the router's card, not every `build_candidates` candidate: only the card's
-  entries carry the scored shape the acceptance model replays; any other topic freezes none (fewer observations, never
-  a wrong one).
-- B3 ends a waiting offer on another topic superseded (§4 did not say; without it the parent read *overridden* while
-  its offer still waited).
+- B3 is a request no model reads (the fix round, ruling 3): no frozen inputs at all, no decision, no offer change,
+  where §4 had the row written "as now" with frozen inputs for a candidate.
 - B2: the spec expected the job's cancel to reach the lesson; the lesson's spend gate replaces the job's gates, so the
   cancel goes through `StepControl` (UX-99).
 - `answer_check` saves the answer before grading (verified), so *Checking your answer…* has Cancel.
@@ -120,7 +125,9 @@ this topic it logs nothing and says *… is a lesson, and lessons wait on the de
   naming decision of 2026-11-23 allows it in the lesson view; the tests name that exemption.
 - No *§ your book* panel: the lesson's record has no quotation entry (book passages reach the teacher's prose, cited
   in it); nothing is invented for it.
-- The phone's *Teach me this* shows only while the plan serves (the request needs a plan session to be logged).
+- The phone's *Teach me this* shows only while the plan serves and offers a lesson on this topic (the request needs a
+  plan session to be logged; lessons off offer none).
+- `lesson.open_lessons` is protected as `lesson.list` is, and the phone gets only its line's `{title, held}`.
 
 ## Verification
 
@@ -144,6 +151,41 @@ this topic it logs nothing and says *… is a lesson, and lessons wait on the de
 - Mechanical edits by script, each an exact old/new pair: the offer words across six test files (L0), the delayed-check
   word pins tried and reverted, two `daily_plan.py` handler edits, the phone feedback test's helper, the harness's run
   list, the mockup's nav (Edit's replace-all), the phone Today insertions (`sed` by line).
+
+## The review fix round (Dec 7)
+
+The adversarial review of `11f90ffb76` said "do not land" (four blockers, five majors); the orchestrator's rulings
+1 to 7 were applied. Each finding has a ledger row (UX-100 to UX-108; UX-109 was found while writing the
+assessment-specific tests) and a test that fails on the code before its fix.
+
+- **One worker per lesson** (`teacher/worker.py`, UX-100, UX-104): a durable claim in `model_work_checkpoints` (the
+  process id, its start token and a live token; a row whose process is gone, or which this process no longer holds,
+  is stale and taken over). `lesson.step` reserves it on the request, before the job starts; an opening reserves the
+  id it then writes its lesson under, published at once. `open_lesson`, `take_turn` (resume and recovery included)
+  take the same claim, reentrant in the context that holds it; a second worker is refused `lesson_busy`. While the
+  lesson is owned `lesson.view` only reads (`working: true`; no recovery, no probe delivery). An effect's marker is
+  rechecked inside the transaction that writes it, and `_execute` reads what is recorded before it runs.
+- **Words first** (`teacher/incoming.py`, UX-101, UX-107): a reply, prediction, check or question answer is kept
+  before any recovery or model call (on `lesson.step`'s request, acknowledged as `keptInput`, and again by the action
+  itself), journaled once (the learner turn names the entry's token, rechecked in its transaction), shown on return
+  (a kept reply in the feed; a kept answer in `openCheck.submitted`/`probe.submitted`, with earlier different ones
+  until the check is graded). The screen clears the box only on the acknowledgement; without it the words stay typed.
+  A saved, ungraded answer fills empty fields only, and its button reads *Grade my saved answer* while the field
+  holds it. Kept replies journaled by a later action go in as plain replies (a topic command typed then cancelled is
+  no longer read as one).
+- **B3** is now a request no model reads (UX-102; above).
+- **Held names** (UX-103): `lesson.open_lessons` applies `lesson.list`'s protection; the phone gets `{title, held}`
+  (title null when held) and its line names nothing for a held lesson. Tested with a real check begun inline.
+- **Cancel** (UX-105, UX-106): a stopped step is read until it ends, then the lesson is read again: *Continue* for a
+  turn still owed the teacher, the saved answer's button only while its check is open, nothing for a step whose
+  request finished; an opening's reserved lesson is continued unless its own record says it was never written.
+- **Outage** (UX-108): a finished step's fallback offer is relayed (`plan_fallback.relay_job_offer`), tested through
+  `server._handle`.
+- **Tests' honesty**: the close and vault-switch tests run the real lifecycle (`ctx.close()` on a thread, `ctx.load`
+  of another vault) and fail with the step's liveness predicate removed. "Teach me this" visibility has
+  assessment-specific tests: an exam answer held until release (UX-109: it was offered), a lesson's answered later
+  check (offered: help comes back with the answer, as today), an answer held for review, a check open, lessons off, and
+  the phone's no-lesson-on-this-topic, lessons-off and held-exam cases.
 
 ## Screens left for later
 
