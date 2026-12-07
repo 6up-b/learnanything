@@ -41,6 +41,10 @@ row (*A lesson on a topic a check is waiting on* · *shown after the check*, no 
 *No lessons yet. Press “Teach me this” after a miss, or learn something new.* Lessons off: *Lessons are switched off.
 You can still read or close a lesson.* with the open lessons only, read through the protected `lesson.open_lessons`.
 Today's line gains *· step 2 of 3*. The old Alt+5 (Study-map changes) is under ⋯ → Under the hood and the palette.
+With lessons off, a lesson opened from the place is read only (UX-112): *Lessons are switched off: you can read this
+lesson or close it.*, no resume, no reply or answer controls, and *Close the lesson* (the lesson's own close, as
+Today's *Close it*) where *Stop the lesson* would be. A failed read says *Your lessons couldn't be read just now.* with
+*Retry* (UX-114), never the empty page's words.
 
 **B4.** The *Something else would help* panel's lesson option carries its candidate's stored reason (`why`, `reason`),
 shown as *Learn X · On Dec 2, a check on it wasn't fully right.*; `offered_json` never keeps it (IH3's key set pinned).
@@ -63,7 +67,9 @@ step execution, recovery or journaling changes. Typed text is component state no
 
 **B5, L5.** The phone's Today: *Your lesson on **Dot product** is open · continue it on your desktop.* (read only); a
 held lesson: *A lesson is open · continue it on your desktop.* The phone gets `{title, held}` only (title null when
-held). The phone's *Teach me this* is not in this stage: on the phone it could only log a router row (withdrawn) or say
+held). The line is read again on the queue's invalidation and whenever the page returns to the foreground, and is
+neutral while that read is pending, so no title is shown from before a check began (UX-113). The phone's *Teach me
+this* is not in this stage: on the phone it could only log a router row (withdrawn) or say
 where lessons are, which its Today already does.
 
 ## Backend additions, and why none changes persisted meaning
