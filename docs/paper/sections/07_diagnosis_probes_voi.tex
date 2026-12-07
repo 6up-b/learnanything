@@ -14,7 +14,7 @@ P_0(\text{other\_or\_unknown}) = \pi_{\text{other}} = 0.10.
 \end{equation}
 
 \paragraph{Causal hypothesis set (\code{src/learnloop/diagnosis/causal_probe_coherence.py}).}
-Post-miss causal episodes prioritize \code{support_weighted} prior weights if positive, else grader-verbalized \code{prior_weight} floored at $0.10$, else \code{uniform_fallback} ($1.0$), adding open-set weight $w_{\text{other}} = \max(0.10\sum_{h \in \mathcal{H}} w_h,\, 0.10)$ before normalization. At \algtag{mvp-0.77}+ (\code{PROBE_ROUTER_FIXES_ALGORITHM_VERSION}), accepting a routed probe offer pins the exact valued lock (\code{valued_lock_id}) so the episode administers the prior its offer valued.
+Post-miss causal episodes (\code{build_causal_hypothesis_set}) prioritize \code{support_weighted} prior weights if positive, else the grader-verbalized \code{prior_weight} floored at $0.10$ (basis \code{model_verbalized_prior}), else \code{uniform_fallback} ($1.0$ each), adding open-set weight $w_{\text{other}} = \max(0.10\sum_{h \in \mathcal{H}} w_h,\, 0.10)$ before normalization (the two $0.10$ values are \code{open_set_prior_weight} and \code{open_set_prior_floor}, overridable by a fitted parameter set). At \algtag{mvp-0.77}+ (\code{PROBE_ROUTER_FIXES_ALGORITHM_VERSION}), accepting a routed probe offer pins the exact valued lock (\code{valued_lock_id}) so the episode administers the prior its offer valued.
 
 \subsection{IRT Fallback Likelihoods, Probe Family Cards, and Channel Composition}
 
@@ -48,8 +48,8 @@ m = \sum_{h'} q(h') L(h'), \qquad
 L_w(h) = w L(h) + (1 - w) m, \qquad
 q'(h) = \frac{q(h) L_w(h)}{\sum_{h'} q(h') L_w(h')},
 \end{equation}
-applied when $w > 0$ and $m > 0$.
-Evidence weight is the minimum of $w_{\text{base}}$, $\clamp(\text{task\_share})$, and $\clamp(\text{trace\_mass})$, where $w_{\text{base}} = 1.0$ for clean probes and \code{contaminated_evidence_weight} $= 0.3$ when hinted, assisted, or non-\code{diagnostic_probe}; incidental pre-intervention attempts use $w = 1.0$ ($0.5$ if hinted or exam). On long-form traces (\code{longform_trace.py}), the first invalid obligation renders all transitive dependents unassessable (zero share). Critical admissibility rules:
+where the marginal $m$ is taken under the posterior (or a supplied reference prior); the step leaves $q$ unchanged when $\sum_{h'} q(h') L_w(h') \le 0$, and at $w = 0$ every $L_w(h) = m$, so $q$ does not move.
+Evidence weight is the minimum of $w_{\text{base}}$, $\clamp(\text{task\_share})$, and $\clamp(\text{trace\_mass})$, where $w_{\text{base}} = 1.0$ for a clean presentation and \code{contaminated_evidence_weight} $= 0.3$ when the observation carries a contamination record (\code{_evidence_weight}); incidental pre-intervention attempts use $w = 1.0$ ($0.5$ if hinted or exam). On long-form traces (\code{longform_trace.py}), the first invalid obligation renders all transitive dependents unassessable (zero share). Critical admissibility rules:
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
   \item \textbf{Held grades}: Consume presentation with $w = 0$, \code{updates_belief = False}, \code{eligible_for_completion = False}.
   \item \textbf{G3-1 exposure refusal (\algtag{mvp-0.61})}: Any probe answer submitted after feedback/causes were shown or after an item reveal gets $w = 0$ and updates no belief; pre-tag observations are re-judged at read time via \code{effective_episode_observations}.
@@ -65,7 +65,7 @@ For candidate instrument $x$ and current posterior $\pi$, hypothesis EIG and pre
 \label{eq:probe-eig}
 \begin{aligned}
 \EIG(x; \pi) &= \sum_h \pi(h)\sum_o P_x(o \mid h)\ln\frac{P_x(o \mid h)}{\sum_{h'}\pi(h')P_x(o \mid h')}, \\
-\EIG_{\text{pred}}(x; \pi) &= H(\mathcal{T}; \pi) - \sum_o m_x(o)\,H(\mathcal{T}; \pi_o),
+\EIG_{\text{pred}}(x; \pi) &= \max\Bigl(0,\; H(\mathcal{T}; \pi) - \sum_o m_x(o)\,H(\mathcal{T}; \pi_o)\Bigr),
 \end{aligned}
 \end{equation}
 where $H(\mathcal{T};\pi) = \sum_{t \in \mathcal{T}} H(P_t(\cdot \mid \pi))$. Instruments rank by predictive information rate $R(x) = \EIG_{\text{pred}}(x;\pi)/\max(10.0 + \max(t_{\text{exp}}(x), 0), 1.0)$ (overhead \code{selection_overhead_seconds = 10.0}), tie-broken by $\EIG(x;\pi)$ and \code{item.id}. At \algtag{mvp-0.77}, the legacy \code{family_redundancy_penalty} ($0.6^{n_{\text{family}}}$) was retired so instruments rank purely on expected information over the observed posterior.
@@ -88,7 +88,7 @@ An episode is posterior-stable iff
 \label{eq:episode-stability}
 p_{(1)} \ge 0.85 \;\land\; \left(p_{(1)} \le 0 \;\lor\; \frac{p_{(2)}}{p_{(1)}} \le 0.30\right)
 \end{equation}
-(\code{posterior_stop_threshold = 0.85}, \code{ambiguity_threshold = 0.30}). Stable completion requires breadth ($\ge \text{min\_indep}$ units and surfaces covering required facets) or \code{fast_path_strong_claim} ($\ge 1$ qualifying observation covering $\ge 2$ facets with claim $\ge 0.75$). Unstable non-routed episodes can also finish via \code{action_equivalent} ($\ge 2$ hypotheses with $p(h) \ge 0.10$ mapping to one identical active triage intervention), \code{value_of_information_stop}, or budget exhaustion (\code{maximum_observations = 4} when VoI does not decide). At block end, \code{evaluate_open_set_trigger} emits an open-set review need if $P(\text{other\_or\_unknown}) \ge 0.35$ or if \code{other_or_unknown} is the unique mode.
+(\code{posterior_stop_threshold = 0.85}, \code{ambiguity_threshold = 0.30}). Stable completion requires breadth ($\ge \text{min\_indep}$ units and surfaces covering required facets) or \code{fast_path_strong_claim} ($\ge 1$ qualifying observation covering $\ge 2$ facets with claim $\ge 0.75$). Unstable non-routed episodes can also finish via \code{action_equivalent} ($\ge 2$ hypotheses with $p(h) \ge 0.10$ mapping to one identical active triage intervention), \code{value_of_information_stop}, or budget exhaustion (\code{maximum_observations = 4} when VoI does not decide). At block end, \code{evaluate_open_set_trigger} emits an open-set review need if $P(\text{other\_or\_unknown}) \ge 0.35$ or if \code{other_or_unknown} is the top label with positive mass.
 
 \subsection{Action Loss, Unresolved Cost, Robust EVSI, and VoI Stopping (\algtag{mvp-0.21})}
 \label{sec:voi-evsi}
@@ -102,7 +102,7 @@ L(h, a) = \begin{cases}
 m(a) + m(e) + U(h)\,\Ind[\code{measured_loss_enabled}], & a \neq e,
 \end{cases}
 \end{equation}
-where \code{evsi.measured_loss_enabled} defaults to \code{False} (minutes-only wasted $+$ delayed regime). When enabled, $U(h)$ is charged for \code{learner_state} and \code{unknown} scopes using linear empirical-Bayes shrinkage (not Beta/Gamma) toward an Eedi population prior $U_{\text{prior}} = 0.151 \times 6.0 \times \text{per\_repeat} = 0.906\,\text{per\_repeat}$ with pseudo-count $k = \code{unresolved_cost_prior_pseudo_count} = 5.0$ over uncensored ($> 14$\,d) personal recurrence classes:
+where \code{evsi.measured_loss_enabled} defaults to \code{False} (minutes-only wasted $+$ delayed regime). When enabled, $U(h)$ is charged for \code{learner_state} and \code{unknown} scopes using linear empirical-Bayes shrinkage (not Beta/Gamma) toward an Eedi population prior $U_{\text{prior}} = 0.151 \times 6.0 \times \text{per\_repeat} = 0.906\,\text{per\_repeat}$ (\code{EEDI_EXCESS_REPEAT_RATE}, \code{ENCOUNTERS_UNTIL_CAUGHT}; per\_repeat is the pooled median attempt latency capped at $15$\,min once $\ge 20$ timed attempts exist, else $3.0$\,min; \code{src/learnloop/scheduling/unresolved_cost.py}) with pseudo-count $k = \code{unresolved_cost_prior_pseudo_count} = 5.0$ over uncensored ($> 14$\,d) personal recurrence classes:
 \begin{equation}
 \label{eq:unresolved-cost}
 U = \frac{k}{k + n}\,U_{\text{prior}} + \frac{n}{k + n}\,\bar u_{\text{personal}} \qquad (k = 5.0).
@@ -114,7 +114,7 @@ For each ensemble member $m$, single-instrument EVSI \citep{raiffa1961applied} i
 \label{eq:evsi}
 \EVSI_m(q) = \max\!\left(0,\; \min_a \sum_h p(h) L(h, a) - \sum_e P_m(e \mid q)\min_a \sum_h p_m(h \mid e, q) L(h, a)\right).
 \end{equation}
-Candidates rank by $Q_q(\{\EVSI_m(q)\}) / \max(m_{\text{exp}}(q) + b(q),\, 10^{-6})$ with $q = 0.25$ (\code{voi_stopping.robust_quantile}) and stop threshold $\tau_{\text{stop}}(q) = m_{\text{exp}}(q) + b(q)$ ($m_{\text{exp}}$ shrunk toward mode/authored prior with pseudo-count $3.0$, latencies capped at $15$\,min). \code{rank_feasible} admits \code{"measure"} iff $\mathrm{LCB}(\EVSI) > \tau_{\text{stop}}$ and optimal actions do not flip across ensemble members or under $\pm \code{PERTURBATION_DELTA}$ ($\pm 0.15$) row stress perturbations. On \code{SITE_PROBE_EPISODE}, if no single check pays and the gate did not abstain, \code{robust_batch_evsi} evaluates joint $k$-check batches ($k = 2 \dots \code{lookahead_max_checks} = 3$) across distinct surface groups. When EVSI abstains or lacks $\ge 2$ actions, VoI falls back to $60.0 \cdot Q_q(\{\EIG_m\}) > m_{\text{exp}}$.
+Candidates rank by $Q_q(\{\EVSI_m(q)\}) / \max(m_{\text{exp}}(q) + b(q),\, 10^{-6})$ with $q = 0.25$ (\code{voi_stopping.robust_quantile}) and stop threshold $\tau_{\text{stop}}(q) = m_{\text{exp}}(q) + b(q)$ ($m_{\text{exp}}$ the learner's own minutes: the item's median latency, else the practice mode's median shrunk toward the authored estimate, else the authored estimate, else \code{DEFAULT_INTERVENTION_MINUTES}; candidates whose prior basis is \code{uniform_fallback} are excluded from EVSI). \code{rank_feasible} admits \code{"measure"} iff $\mathrm{LCB}(\EVSI) > \tau_{\text{stop}}$ and optimal actions do not flip across ensemble members or under $\pm \code{PERTURBATION_DELTA}$ ($\pm 0.15$) row stress perturbations. On \code{SITE_PROBE_EPISODE}, if no single check pays and the gate did not abstain, \code{robust_batch_evsi} evaluates joint $k$-check batches ($k = 2 \dots \code{lookahead_max_checks} = 3$) across distinct surface groups. When EVSI abstains or lacks $\ge 2$ actions, VoI falls back to $60.0 \cdot Q_q(\{\EIG_m\}) > m_{\text{exp}}$.
 
 \paragraph{Live status of the four \algtag{mvp-0.21} VoI sites at \algtag{mvp-0.70}+.}
 (1) \code{SITE_PROBE_EPISODE}: still live for non-router-owned episodes (placement, stale-uncertainty, misconception reprobes), but \emph{bypassed} for \code{router_selected_episode} (which delegates continuation to the router objective + probe coin); (2) \code{SITE_FOLLOWUP}: live for follow-up queue admission (\code{diagnosis/followups.py}); (3) \code{SITE_TEACH_BACK}: live via \code{greedy_information_admission} (\code{scheduler.py}); (4) \code{SITE_PROJECT_PROBE}: live via \code{greedy_information_admission} (\code{daily_plan/engine.py}).
@@ -143,7 +143,7 @@ Each durable misconception starts at prior $p_0 = \clamp(\text{severity}, 0.05, 
 \label{eq:misconception-odds}
 O \leftarrow O \cdot \begin{cases}
 \dfrac{\text{sens}}{1 - \text{spec}}, & \text{keyed fatal fired (even if primed)}, \\[6pt]
-1, & \text{not fired and primed (\algtag{mvp-0.9} carve-out)}, \\[4pt]
+1, & \text{not fired and primed (\algtag{mvp-0.9} carve-out), or no discrimination row}, \\[4pt]
 \dfrac{1 - \text{sens}}{\text{spec}}, & \text{not fired and unprimed},
 \end{cases}
 \qquad P = \frac{O}{1 + O},
@@ -151,4 +151,4 @@ O \leftarrow O \cdot \begin{cases}
 resolving when $P < \code{tau_misconception_resolved} = 0.15$. Raw error events auto-resolve after $\ge 3$ clean unheld attempts with $y \ge 0.85$ and zero errors.
 
 \paragraph{Recurrence groups (\algtag{mvp-0.12}) and split-diagnosis retrieval.}
-Recurrence groups (\code{substrate/recurrence_groups.py}, \code{DERIVED}) partition hypotheses using authority tiers (\code{owner} $4 >$ \code{verifier} $3 >$ \code{llm/diagnoser/decider} $2 >$ \code{learner_card} $1$, \code{different} beating \code{same} within tier) and escalate after \code{ESCALATION_RECURRENCE_K = 3} distinct attempts (or expire unengaged after 30 days). Split-diagnosis context retrieval (\code{diagnosis/split/}) supports mean-centered cosine kNN fused via RRF ($k = 60$, active only when \code{history_mode = "hybrid"}; default is \code{"full"} with 100k-token budget) and assigns prior-analysis inclusion via a deterministic $50/50$ SHA-256 draw (\code{prior-analysis-arm-v1:<attempt_id>}, top 48 bits $/ 16^{12}$; never shown to the blind grader).
+Recurrence groups (\code{substrate/recurrence_groups.py}, \code{DERIVED}) partition hypotheses using authority tiers (\code{owner} $4 >$ \code{verifier} $3 >$ \code{llm/diagnoser/decider} $2 >$ \code{learner_card} $1$, \code{different} beating \code{same} within tier) and a deferred causal factor escalates after \code{ESCALATION_RECURRENCE_K = 3} distinct recurrence attempts (or expires unengaged after \code{FACTOR_DEFERRAL_TTL} $= 30$ days; \code{src/learnloop/diagnosis/causal_factor_deferral.py}). Split-diagnosis context retrieval (\code{diagnosis/split/}) supports mean-centered cosine kNN fused via RRF ($k = 60$, active only when \code{history_mode = "hybrid"}; default is \code{"full"} with 100k-token budget) and assigns prior-analysis inclusion via a deterministic $50/50$ SHA-256 draw (\code{prior-analysis-arm-v1:<attempt_id>}, top 48 bits $/ 16^{12}$; never shown to the blind grader).
