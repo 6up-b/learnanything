@@ -52,6 +52,7 @@ pedagogy.
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
@@ -107,6 +108,7 @@ TE2_LEARNER_ACTIONS = ("answer_probe", "teach_anyway", "close")
 LEARNER_TEXT_ACTIONS = ("learner_reply", "prediction_answer", "check_answer", PR.ANSWER)
 #: "Library tN" pressed on a topic offer: a learner's action, not their words (never a gap's evidence).
 LIBRARY_LOOKUP = "library_lookup"
+_LOG = logging.getLogger(__name__)
 
 
 class LessonError(ValueError):
@@ -398,10 +400,14 @@ def protection_changed(vault: Any, repository: Any, state: LessonState) -> bool:
     from learnloop.source_retrieval.section_coverage import CoverageError, Library
     from learnloop.teacher.brief import protection_state, revoke_unteachable
 
+    from learnloop.teacher.open_lessons import lesson_on
+
     recorded = state.protection
     if not recorded:
         return True
-    now = protection_state(vault, repository, state.brief)
+    # TE8a: a lesson that commits checks while open is not ended by its own checks' holds when they are published.
+    now = protection_state(vault, repository, state.brief,
+                           own_lesson_id=state.lesson_id if lesson_on(state.lesson) else None)
     if now is None or now != recorded:
         return True
     if not state.book.passages:
@@ -1152,9 +1158,6 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
         require_active(vault)
     if action not in LEARNER_ACTIONS and action not in TE2_LEARNER_ACTIONS:
         raise LessonError("validation_error", f"Unknown lesson action {action!r}.")
-    # TE8a: a session of this lesson that ended before this action leaves its partial receipt first, so the action
-    # starts the next session (nothing is written below the open-lessons tag, or when no node was finished).
-    notice_open_lessons(vault, repository, clock=clock, lesson_ids=[lesson_id])
     state = load_state(repository, lesson_id)
     if state.closed:
         return view(vault, repository, lesson_id)
@@ -1204,6 +1207,12 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
             result = _learner_action(vault, repository, state, action, payload, clients=clients, clock=clock)
             if finished_topic:
                 result["vault_changed"] = True
+            # TE8a: what this step showed is weighed against the checks the lesson's partial receipts committed (never
+            # a partial receipt: an active lesson's session has not ended).
+            try:
+                settle_partial_checks(vault, repository, load_state(repository, lesson_id), clock=clock)
+            except Exception as failure:  # noqa: BLE001 - retried at the next step, the close or a boundary
+                _LOG.warning("lesson %s pending checks not settled: %s", lesson_id, type(failure).__name__)
             return result
     except LessonError as exc:
         exc.details.setdefault("lesson_id", lesson_id)
@@ -2727,6 +2736,9 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
 
     if state.closed:
         return
+    if state.partials and not repository.in_atomic():
+        # TE8a: everything the lesson showed, to its last turn, weighed against its partial receipts' checks first.
+        settle_partial_checks(vault, repository, state, clock=clock)
     loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
     with repository.connection() as connection:
         rows = store.checks(connection, state.lesson_id)
@@ -3423,24 +3435,25 @@ def _view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, An
                         "submitted": _shown_submission(repository, state, str(served["probe_ref"]))}
 
 
-def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | None = None) -> bool:
-    """TE8a (``teacher.open_lessons``): the lesson's partial receipt for the session that ended, when one ended and a node
-    landed in it since the last partial receipt (one short transaction: the session's end is read again under the write
-    lock). True when it was written here."""
+def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, rule: Any, origin: str | None,
+                          clock: Clock | None = None) -> bool:
+    """TE8a (``teacher.open_lessons``): the lesson's partial receipt for the session ``rule`` says ended, when one ended
+    and a node landed in it since the last partial receipt (one short transaction: the session's end is read again under
+    the write lock). Authority is checked here, whoever calls (``open_lessons.may_write``: the desktop's origin only, at
+    the tag, on a writable repository, outside every other transaction). True when it was written here."""
 
-    from learnloop.algorithm_versions import open_lessons_on
     from learnloop.teacher import delayed as D
     from learnloop.teacher import open_lessons as OL
     from learnloop.vault.loader import load_vault
 
-    if not open_lessons_on(vault.config.algorithms.algorithm_version):
+    if not OL.may_write(vault, repository, origin):
         return False
     now = utc_now_iso(clock)
     with repository.atomic():
         connection = repository.connection()
         if not OL.lesson_on(store.lesson(connection, lesson_id)):
             return False
-        end = OL.session_end(connection, lesson_id, now=now)
+        end = rule(connection, lesson_id, now)
         if end is None:
             return False
         state = load_state(repository, lesson_id)
@@ -3466,8 +3479,9 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, clock:
         screen = _delayed_screen(state, None, shown)
         if DG.on(loaded):
             exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
+            # Screened against every display of the lesson so far (a boundary: nothing was shown after its end).
             warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=lesson_id, entries=entries,
-                                                exposure=exposure, clock=clock, screened_until=end.ended_at)]
+                                                exposure=exposure, clock=clock, screened_until=now)]
         new_ids = {str(node["id"]) for node in new}
         nodes = [{"id": str(node["id"]), "lo_id": node.get("lo_id"), "status": "landed"} for node in new]
         receipt = {
@@ -3492,14 +3506,121 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, clock:
             algorithm_version=vault.config.algorithms.algorithm_version, created_at=now)
 
 
-def notice_open_lessons(vault: Any, repository: Any, *, clock: Clock | None = None,
-                        lesson_ids: Sequence[str] | None = None) -> list[str]:
-    """TE8a: every open lesson's (or ``lesson_ids``') partial receipt for a session that ended (``teacher.open_lessons``),
-    written by :func:`write_partial_receipt`; never fails its caller."""
+def partial_receipts_at_session_end(vault: Any, repository: Any, *, origin: str | None, session_id: str,
+                                    ended_at: str, clock: Clock | None = None) -> list[str]:
+    """TE8a: the desktop app session ``session_id`` ended at ``ended_at``: every open lesson whose last activity falls
+    inside it writes its partial receipt (``open_lessons.ended_with_session``), and its pending checks are settled
+    (:func:`settle_partial_checks`). Never fails its caller; nothing without the writer's authority."""
 
     from learnloop.teacher import open_lessons as OL
 
-    return OL.notice(vault, repository, writer=write_partial_receipt, clock=clock, lesson_ids=lesson_ids)
+    written = OL.write_at_boundary(vault, repository, origin=origin, rule=OL.ended_with_session(session_id, ended_at),
+                                   writer=write_partial_receipt, clock=clock)
+    _settle_open_lessons(vault, repository, origin=origin, clock=clock)
+    return written
+
+
+def partial_receipts_at_open(vault: Any, repository: Any, *, origin: str | None,
+                             clock: Clock | None = None) -> list[str]:
+    """TE8a: the desktop opened the vault (start-up, or a switch back to it): every open lesson whose session ended
+    (``open_lessons.ended_at_open``) writes its partial receipt, and pending checks are settled. Never fails its caller;
+    nothing without the writer's authority."""
+
+    from learnloop.teacher import open_lessons as OL
+
+    written = OL.write_at_boundary(vault, repository, origin=origin, rule=OL.ended_at_open,
+                                   writer=write_partial_receipt, clock=clock)
+    _settle_open_lessons(vault, repository, origin=origin, clock=clock)
+    return written
+
+
+def _settle_open_lessons(vault: Any, repository: Any, *, origin: str | None, clock: Clock | None) -> None:
+    from learnloop.teacher import open_lessons as OL
+
+    if not OL.may_write(vault, repository, origin):
+        return
+    with repository.connection() as connection:
+        lesson_ids = [str(row[0]) for row in connection.execute(
+            "SELECT id FROM lessons WHERE closed_at IS NULL ORDER BY opened_at, id").fetchall()]
+    for lesson_id in lesson_ids:
+        try:
+            settle_partial_checks(vault, repository, load_state(repository, lesson_id), clock=clock)
+        except Exception as failure:  # noqa: BLE001 - retried at the lesson's next step or boundary
+            _LOG.warning("lesson %s pending checks not settled: %s", lesson_id, type(failure).__name__)
+
+
+def settle_partial_checks(vault: Any, repository: Any, state: LessonState, *, clock: Clock | None = None) -> None:
+    """TE8a: the checks the lesson's partial receipts committed, against everything the lesson has displayed so far
+    (the lesson goes on after them, so what it shows later can give a check away):
+
+    * a generated question admitted and not yet screened (written after the partial receipt while the lesson went on,
+      which the job leaves to the lesson) is screened now against all of the lesson's displays: ``ready`` or
+      ``missing``, as TE6's screen decides;
+    * a generated question already ``ready`` and not answered is screened again: if the lesson has since given it away,
+      it is recorded ``exposed`` (TE6's terminal state: never served cold, and an answer to it is not cold);
+    * a vault item's check whose item the lesson has since shown or revealed is recorded ``exposed`` and its Check once
+      commitment retired, so it is never served.
+
+    Run after each lesson step, at the close and at each boundary. Below the tag (no partial receipt) nothing."""
+
+    from learnloop.curriculum import commitments as CM
+    from learnloop.db.stores import lesson_delayed_sealed as sealed
+    from learnloop.scheduling import lesson_delayed as LD
+    from learnloop.teacher import delayed as D
+    from learnloop.vault.loader import load_vault
+    from learnloop.vault.models import PracticeItem
+
+    entries = state.partial_checks()
+    if state.closed or not entries:
+        return
+    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
+    shown = D.shown_vault_items(loaded, displayed_texts(state))
+    screen = _delayed_screen(state, None, shown)
+    exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
+    revealed = {str(row[0]) for row in _lesson_reveals(repository, state) if row[0]}
+    now = utc_now_iso(clock)
+    version = vault.config.algorithms.algorithm_version
+    for node, entry in entries.items():
+        check = DG.check_of(repository, state.lesson_id, node)
+        if check is None or {LD.MISSING, LD.EXPOSED} & set(check.events):
+            continue
+        recorded = check.recorded_state()[0]
+        if entry.get("source") == DG.GENERATED:
+            if recorded == LD.BEING_WRITTEN and LD.ADMITTED in check.events:
+                DG.screen_and_commit(loaded, repository, check, exposure=exposure, due=str(entry.get("due") or ""),
+                                     dated_by=entry.get("dated_by"), clock=clock, screened_until=now)
+                continue
+            if recorded != LD.READY or not check.item_id:
+                continue
+            if LD.answer_after(repository, check.item_id, check.ready_at) is not None:
+                continue
+            with repository.connection() as connection:
+                content = sealed.sealed_content(connection, str(check.item_id))
+            if content is None:
+                continue
+            gate, receipt = DG.screen(PracticeItem.model_validate(content["payload"]), exposure)
+            if gate is not None:
+                DG.write_event(repository, algorithm_version=version, lesson_id=state.lesson_id, node_id=node,
+                               learning_object_id=check.learning_object_id, event=LD.EXPOSED, source=DG.GENERATED,
+                               item_id=check.item_id, commitment_id=check.commitment_id, due=check.due,
+                               reason=EXPOSED_IN_LESSON, detail={"screen": receipt, "at": "lesson"}, clock=clock)
+            continue
+        item, commitment = entry.get("item_id"), entry.get("commitment_id")
+        if not item or not commitment or recorded != LD.READY or (item not in shown and item not in revealed):
+            continue
+        if LD.answer_after(repository, str(item), check.ready_at) is not None:
+            continue
+        with repository.atomic():
+            DG.write_event(repository, algorithm_version=version, lesson_id=state.lesson_id, node_id=node,
+                           learning_object_id=check.learning_object_id, event=LD.EXPOSED, source=DG.VAULT,
+                           item_id=str(item), commitment_id=str(commitment), due=check.due, reason=EXPOSED_IN_LESSON,
+                           detail={"at": "lesson", "shown": item in shown, "revealed": item in revealed}, clock=clock)
+            CM.retire(repository, commitment_id=str(commitment), detail={"reason": EXPOSED_IN_LESSON,
+                                                                         "lesson_id": state.lesson_id}, clock=clock)
+
+
+#: TE8a: why a check a partial receipt committed was withdrawn: the lesson, going on, showed it.
+EXPOSED_IN_LESSON = "shown_again_in_its_lesson"
 
 
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
