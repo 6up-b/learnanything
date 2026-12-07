@@ -21,7 +21,7 @@ w^{\text{def}} = (
 Bounds are \code{S_MIN} $= 0.001$, \code{D_MIN} $= 1.0$, and \code{D_MAX} $= 10.0$; ratings are $r \in \{1, 2, 3, 4\}$ corresponding to \code{AGAIN}, \code{HARD}, \code{GOOD}, and \code{EASY}.
 
 \paragraph{Power-law forgetting curve.}
-Given stability $S > 0$ (days) and elapsed time $\Delta t \ge 0$ (days), retrievability is computed by \code{forgetting_curve} / \code{retrievability} ($0$ when $S$ is absent or $S \le 0$):
+Given stability $S > 0$ (days) and elapsed time $\Delta t \ge 0$ (days), retrievability is computed by \code{forgetting_curve} / \code{retrievability} (\code{src/learnloop/scheduling/fsrs.py}; $0$ when $S$ is absent or $S \le 0$):
 \begin{equation}
 \label{eq:fsrs-retrievability}
 f(w_{20}) = 0.9^{-1/w_{20}} - 1, \qquad
@@ -62,15 +62,15 @@ For desired retention $r_{\text{des}} = \clamp(r_{\text{target}}, 0.01, 0.99)$ (
 \begin{equation}
 \label{eq:fsrs-interval}
 I(S, r_{\text{des}}; w) = \max\!\left(0,\, S\cdot \frac{r_{\text{des}}^{-1/w_{20}} - 1}{0.9^{-1/w_{20}} - 1}\right), \qquad
-t_{\text{due}} = t_{\text{obs}} + I(S_t, 0.9; w) \cdot f_{\text{FSRS}}\text{ days}.
+t_{\text{due}} = t_{\text{obs}} + I(S_t, 0.9; w) \cdot f_{\text{FSRS}}\text{ days}
 \end{equation}
-There is no integer-day rounding, interval ceiling, or fuzz. From \algtag{mvp-0.46} (\code{INTERVAL_FACTOR_ALGORITHM_VERSION}, with \code{scheduler.surprise.remove_interval_factor = True}), $f_{\text{FSRS}} \equiv 1.0$, so $t_{\text{due}} = t_{\text{obs}} + S_t$ days.
+(\code{interval_for_retention}; \code{_fsrs_review} in \code{src/learnloop/attempts/attempts.py}), truncated to whole seconds. There is no integer-day rounding, interval ceiling, or fuzz. From \algtag{mvp-0.46} (\code{INTERVAL_FACTOR_ALGORITHM_VERSION}, with \code{scheduler.surprise.remove_interval_factor = True}), and for every held grade, $f_{\text{FSRS}} \equiv 1.0$; since $I(S, 0.9; w) = S$ exactly, $t_{\text{due}} = t_{\text{obs}} + S_t$ days.
 
 \paragraph{Rating mapping and hint caps.}
-From assessed score ratio $\rho = \text{score}/\max(\text{max\_points}, 1)$, \code{rating_from_score} maps $\rho < 0.25 \mapsto 1$, $[0.25, 0.60) \mapsto 2$, $[0.60, 0.90) \mapsto 3$, and $\ge 0.90 \mapsto 4$. \code{fsrs_rating_for_attempt} caps the rating at $\min(r_{\text{score}}(\rho), r_{\text{cap}}(h))$ if \code{HintPolicy.fsrs_rating_cap_by_hint} defines a cap at or below $h$. Empty stuck (\algtag{mvp-0.13}), \code{dont_know}, and blank answers score $0 \mapsto \text{AGAIN}(1)$.
+From assessed score ratio $\rho = \text{score}/\max(\text{max\_points}, 1)$, \code{rating_from_score} maps $\rho < 0.25 \mapsto 1$, $[0.25, 0.60) \mapsto 2$, $[0.60, 0.90) \mapsto 3$, and $\ge 0.90 \mapsto 4$. \code{fsrs_rating_for_attempt} caps the rating at $\min(r_{\text{score}}(\rho), r_{\text{cap}}(h))$ if \code{HintPolicy.fsrs_rating_cap_by_hint} defines a cap at or below $h$ (the exact key $h$, else the largest key below it; \code{fsrs_cap_value}). Empty stuck (\algtag{mvp-0.13}), \code{dont_know}, and blank answers score $0 \mapsto \text{AGAIN}(1)$.
 
 \paragraph{Clocks and what restarts forgetting (\algtag{mvp-0.37}, \algtag{mvp-0.61}).}
-Elapsed days use $\Delta t = \max(0, (t_{\text{obs}} - t_{\text{last\_attempt}})/86400)$ with $t_{\text{obs}}$ truncated to whole seconds at \algtag{mvp-0.75}+. An FSRS review runs iff the attempt is not held, not a rung-variant request, and \code{causal_activity.eligible_for_fsrs} holds (excluding \code{diagnostic_probe} and \code{primed} attempts, while admitting legacy hinted/walkthrough types). Crucially:
+Elapsed days use $\Delta t = \max(0, (t_{\text{obs}} - t_{\text{last\_attempt}})/86400)$ with $t_{\text{obs}}$ truncated to whole seconds at \algtag{mvp-0.75}+ (\code{mastery_facts_recorded}). An FSRS review runs iff the attempt is not held, not a rung-variant request, and \code{causal_activity.eligible_for_fsrs} holds (excluding \code{diagnostic_probe} and \code{primed} attempts, while admitting legacy hinted/walkthrough types). Crucially:
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
   \item Eligible FSRS reviews update $(D, S, R, t_{\text{due}})$ and advance \code{last_attempt_at}.
   \item Non-FSRS answered attempts (held grades, primed retries, diagnostic probes) leave $(D, S, R, t_{\text{due}})$ unchanged \emph{yet still advance} \code{last_attempt_at}, shrinking the elapsed time seen by the next FSRS review.
@@ -78,8 +78,8 @@ Elapsed days use $\Delta t = \max(0, (t_{\text{obs}} - t_{\text{last\_attempt}})
   \item From \algtag{mvp-0.37}, live attempts write only scheduling columns and \code{last_attempt_at}, never overwriting \code{content_hash} or reopening a closed \code{active} flag.
 \end{itemize}
 
-\paragraph{Exact divergences from upstream FSRS-6 (\code{py-fsrs} v6.3.1).}
-(1) Short-term/same-day parameters $w_{17}, w_{18}, w_{19}$ are stored in \code{FSRS6_DEFAULT_WEIGHTS} but completely dead (no same-day branch exists); (2) \code{next_difficulty} omits upstream linear damping $(10 - D)/9$; (3) \code{apply_review} passes updated $D_t$ (not $D_{t-1}$) into stability updates; (4) \code{HARD} stability is clamped to $\le S_{t-1}$, preventing \code{HARD} from ever increasing stability; (5) lapse stability omits upstream's $\min(S_{\text{forget}}, S_{t-1})$ upper cap.
+\paragraph{Features of this variant (compared with \code{py-fsrs} v6.3.1).}
+As built: (1) the short-term/same-day parameters $w_{17}, w_{18}, w_{19}$ are stored in \code{FSRS6_DEFAULT_WEIGHTS} but read by no formula (no same-day branch exists; \code{fsrs_fitting.py} documents them as dead); (2) \code{next_difficulty} applies no linear damping factor to $w_6(r-3)$; (3) \code{apply_review} passes the updated $D_t$ (not $D_{t-1}$) into the stability updates; (4) \code{HARD} stability is clamped to $\le S_{t-1}$, so \code{HARD} never increases stability; (5) lapse stability has no $\min(\cdot, S_{t-1})$ upper cap. Items (1)--(5) are read from \code{src/learnloop/scheduling/fsrs.py}; whether each differs from the upstream release was not checked against the upstream source for this paper.
 
 \subsection{Personal FSRS Parameter Fitting}
 \label{sec:fsrs-fitting}
@@ -108,7 +108,7 @@ t_{\text{eff\_due}} = t_{\text{anchor}} + (t_{\text{due}} - t_{\text{anchor}}) \
 \subsection{Attempt Surprise and Forecast Scoring Evolution (\algtag{mvp-0.46}, \algtag{mvp-0.71}--\algtag{0.76})}
 \label{sec:surprise}
 
-For each graded attempt, \code{src/learnloop/attempts/surprise.py} computes predictive surprise $S_{\text{pred}}$, Bayesian surprise $S_{\text{Bayes}}$, and a signed direction. Under the default 2PL EKF (\code{mastery.irt.enabled = True}), let $p_{\text{AD}}$ denote Adaptive Difficulty's pre-answer forecast resolved from receipts (\code{surprise_forecast.py}): at \algtag{mvp-0.74}+ (\code{SELECTED_FORECAST_ALGORITHM_VERSION}), a bound plan answer uses the exact AD view selected for its slot (verified against \code{ad_selections.support} to 12 decimals and matching the answered item revision), while an unbound answer uses its grade-time receipt (\code{ad_threshold@grade}); missing or unverified receipts fall back to mastery's own prediction (source marked on the row).
+For each graded attempt, \code{src/learnloop/attempts/surprise.py} computes predictive surprise $S_{\text{pred}}$, Bayesian surprise $S_{\text{Bayes}}$, and a signed direction. Under the default 2PL EKF (\code{mastery.irt.enabled = True}), let $p_{\text{AD}}$ denote Adaptive Difficulty's pre-answer forecast resolved from receipts (\code{src/learnloop/adaptive_difficulty/surprise_forecast.py}): at \algtag{mvp-0.74}+ (\code{SELECTED_FORECAST_ALGORITHM_VERSION}), a bound plan answer uses the exact AD view selected for its slot (verified against \code{ad_selections.support} to 12 decimals and matching the answered item revision), while an unbound answer uses its grade-time receipt (\code{ad_threshold@grade}); missing or unverified receipts fall back to mastery's own prediction (source marked on the row).
 
 From \algtag{mvp-0.73} (\code{FORECAST_SCORING_ALGORITHM_VERSION}), AD's probability is shifted by the priming offset $\delta_{\text{prime}} = 2.0$ (if primed) and fed directly to \code{irt_observation_at} with a single clamp $c = \code{p_clip} = 10^{-4}$:
 \begin{equation}
@@ -140,25 +140,25 @@ Legacy priority acts as an eligibility filter ($P > 0$, with floor $0.05$ for te
 P_{\text{legacy}} = 1.0\,c_{\text{fr}} + 0.25\,c_{\text{gf}} + 0.50\,c_{\text{re}} + 0.25\,c_{\text{pe}}, \qquad
 P = \max\bigl(P_{\text{legacy}},\, 0.20\max(0, b_{\text{fit}})\bigr).
 \end{equation}
-Primary ranking sorts by \code{(-selection_reward, -priority, practice_item_id)}. In \code{src/learnloop/scheduling/selection_rewards.py}, each item is assigned intent \code{PROBE}, \code{REPAIR}, \code{TRANSFER}, or \code{PRACTICE}, with predicted correctness $\hat p$ (blueprint projection if blueprints exist, else LO-mastery/facet blend), target-band gradient fit $g_{\text{fit}} = \clamp(1 - d(\hat p, [L,H])/0.40)$ (bands: \code{PROBE} $[0.40, 0.60]$, \code{REPAIR} $[0.75, 0.90]$, \code{TRANSFER} $[0.60, 0.80]$, default $[0.55, 0.75]$), facet weakness $w_{\text{weak}} = \sum_f \tilde w_f(1 - \bar r_f)$, boundary fit $b_{\text{fit}} = w_{\text{weak,known}} g_{\text{fit}}$, overload penalty $p_{\text{over}} = \clamp((L_o - \hat p)/L_o)$ ($L_o = 0.25, 0.55, 0.45$), bad-item fatigue $p_{\text{fat}} = 0.25\Ind[s_{\text{bad}} \ge 0.65 \land \text{intent}\neq\text{REPAIR}]$, and normalized probe information gain $I_{\text{norm}} = \clamp((I_{\text{hyp}} + I_{\text{LO}} + I_{\text{facet}})/3)$:
+Primary ranking sorts by \code{(-selection_reward, -priority, practice_item_id)}. In \code{src/learnloop/scheduling/selection_rewards.py}, each item is assigned intent \code{PROBE}, \code{REPAIR}, \code{TRANSFER}, or \code{PRACTICE}, with predicted correctness $\hat p$ (blueprint projection if blueprints exist, else LO-mastery/facet blend), target-band gradient fit $g_{\text{fit}} = \clamp(1 - d(\hat p, [L,H])/0.40)$ (bands: \code{PROBE} $[0.40, 0.60]$, \code{REPAIR} $[0.75, 0.90]$, \code{TRANSFER} $[0.60, 0.80]$, default $[0.55, 0.75]$), facet weakness $w_{\text{weak}} = \sum_f \tilde w_f(1 - \bar r_f)$, boundary fit $b_{\text{fit}} = w_{\text{weak,known}} g_{\text{fit}}$, overload penalty $p_{\text{over}} = \clamp((L_o - \hat p)/L_o)$ ($L_o = 0.25, 0.55, 0.45$), bad-item fatigue $p_{\text{fat}} = 0.25\Ind[s_{\text{bad}} \ge 0.65 \land \text{intent}\neq\text{REPAIR}]$, duplicate-probe penalty $p_{\text{dup}} = 0.10\,\Ind[\text{intent}=\text{PROBE} \land \EIG \le 0 \land \neg\text{tb}]$, and normalized probe information gain $I_{\text{norm}} = \clamp((I_{\text{hyp}} + I_{\text{LO}} + I_{\text{facet}})/3)$ (\code{probe_information_gain_components}):
 \begin{equation}
 \label{eq:selection-rewards}
 \begin{aligned}
-R_{\text{PROBE}} &= \clamp\!\Bigl(\max\!\bigl(0.70 I_{\text{norm}} + 0.10\clamp(V_L) + 0.10\bar v_f + 0.10\clamp(c_{\text{gf}}) - p_{\text{dup}},\\
-&\qquad\qquad\qquad 0.05\Ind[\text{tb}]\bigr),\, -1,\, 1\Bigr), \\
+\tilde R_{\text{PROBE}} &= 0.70 I_{\text{norm}} + 0.10\clamp(V_L) + 0.10\bar v_f + 0.10\clamp(c_{\text{gf}}) - p_{\text{dup}}, \\
+R_{\text{PROBE}} &= \clamp\bigl(\tilde R_{\text{PROBE}},\, -1,\, 1\bigr)\ \text{(}\clamp(\max(\tilde R_{\text{PROBE}}, 0.05), -1, 1)\text{ for a teach-back)}, \\
 R_{\text{REPAIR}} &= \clamp\!\Bigl(0.30 r_{\text{rep}} + 0.25 g_{\text{fit}} + 0.20 w_{\text{weak}} + 0.10 b_{\text{fit}} + 0.15\tfrac{\Delta_{\text{skill}}}{0.08}\\
 &\qquad\qquad + 0.10\clamp(c_{\text{re}}) + 0.15\clamp(c_{\text{gf}}) + 0.10 s_{\text{conj}} - p_{\text{over}} - p_{\text{fat}},\, -1,\, 1\Bigr), \\
 R_{\text{OTHER}} &= \clamp\!\Bigl(0.20\clamp(c_{\text{fr}}) + 0.15\clamp(c_{\text{gf}}) + 0.20 w_{\text{weak}} + 0.20 g_{\text{fit}} + 0.15 b_{\text{fit}}\\
 &\qquad\qquad + 0.10\tfrac{\Delta_{\text{skill}}}{0.08} + 0.05\clamp(d_{\text{tr}}) + 0.10 s_{\text{conj}} - p_{\text{over}} - p_{\text{fat}},\, -1,\, 1\Bigr).
 \end{aligned}
 \end{equation}
-Goal quotas enforce a linear deadline ramp (\code{goal_quota_floor_for_goal}, \code{src/learnloop/goals/goal_projection.py}, $q_{\min}=0.30$, $q_{\max}=0.70$, $D_{\text{ramp}}=28$\,d):
+Goal quotas enforce a linear deadline ramp (\code{_quota_floor_for_goal}, \code{src/learnloop/goals/goal_projection.py}, $q_{\min}=0.30$, $q_{\max}=0.70$, $D_{\text{ramp}}=28$\,d; a goal without a due date takes $q_{\min}$, one past due $q_{\max}$; the maximum runs over active goals with at-risk facets):
 \begin{equation}
 \label{eq:goal-quota-ramp}
 q(g) = q_{\min} + (q_{\max} - q_{\min})\,\clamp\!\left(\frac{D_{\text{ramp}} - d_{\text{rem}}}{D_{\text{ramp}}},\, 0,\, 1\right), \qquad
 q_{\text{floor}} = \max_{g \in \text{active goals}} q(g).
 \end{equation}
-When direct-queue exploration is active (disabled during deterministic Today plan pool assembly), near-ties within \code{selection_exploration_reward_window = 0.15} of the head are swapped with probability \code{selection_exploration_rate = 0.10} using a SHA-256 hash over \code{(label, session_id, date, sorted_ids)}; exact head propensities are recomputed across the full composition pipeline (which includes \code{_router_pin_first} inside \code{compose} at \algtag{mvp-0.77}+), and uncomposable offers record \code{propensity_kind = "unavailable_composed_offer"}.
+When direct-queue exploration is active (disabled during deterministic Today plan pool assembly), with probability \code{selection_exploration_rate = 0.10} one near-tie, chosen uniformly among the items whose selection reward is within \code{selection_exploration_reward_window = 0.15} of the head's, is moved to the front; the roll and the choice are fractions $u = \operatorname{int}_{64}(\operatorname{SHA256}(\text{label}\mid\text{session\_id}\mid\text{date}\mid\text{sorted ids}))/(2^{64}-1)$ (\code{_stable_fraction}), the move happening iff $u_{\text{roll}} < 0.10$; exact head propensities are recomputed across the full composition pipeline (which includes \code{router_pin_first} inside \code{compose} at \algtag{mvp-0.77}+), and uncomposable offers record \code{propensity_kind = "unavailable_composed_offer"}.
 
 \subsection{Daily Plan: Estimates, Admission Ceiling, Lane Split, Re-Entry, and Deferrals}
 \label{sec:daily-plan}
@@ -185,13 +185,13 @@ L &= \frac{1}{H}\sum_{i:\, t_{\text{eff\_due},i} \le t_{\text{now}} + H} \wideha
 New items are admitted greedily up to \code{max_new_items_per_day = 10} while $L + \sum c_{\text{new}} \le C + 10^{-9}$ with ceiling $C = \code{load_ceiling} \cdot M_{\text{basis}} = 0.80\,M_{\text{basis}}$, subject to a daily floor \code{min_new_items_per_day = 1}.
 
 \paragraph{Lane split and soft-budget override.}
-In hard-budget / projection modes (\code{split_v1}, \code{src/learnloop/daily_plan/split.py}), minutes $M$ allocate up to $0.30 M$ to \code{repair}, $0.60 M$ to \code{maintain}, half the remainder to \code{new} (if \code{push} exists), and overflow in order $(\text{maintain}, \text{repair}, \text{push}, \text{new})$; \code{LaneQuotaChooser} maximizes remaining lane fraction $\text{left}[\ell]/\text{allotted}[\ell]$. Under live \code{router_objective} (\algtag{mvp-0.47}+, \code{soft_budget = True}), lane budgets are logged and advise the staged policy but never exclude reversible continuations; blocks remain capped at \code{BLOCK_MAX_MINUTES = 15.0}.
+In hard-budget / projection modes (\code{split_v1}, \code{src/learnloop/daily_plan/split.py}), minutes $M$ give \code{repair} $\min(\text{repair load}, 0.30 M)$, \code{maintain} $\min(\text{due load}, 0.60 M)$, \code{new} the admitted new-material minutes, at most half the rest when push candidates exist (else all of it), \code{push} the remainder up to its load, and unused minutes flow in order $(\text{maintain}, \text{repair}, \text{push})$, \code{new} never beyond its admitted minutes; \code{LaneQuotaChooser} maximizes remaining lane fraction $\text{left}[\ell]/\text{allotted}[\ell]$. Under live \code{router_objective} (\algtag{mvp-0.47}+, \code{soft_budget = True}), lane budgets are logged and advise the staged policy but never exclude reversible continuations; blocks remain capped at \code{BLOCK_MAX_MINUTES = 15.0}.
 
 \paragraph{Re-entry and exponential-backoff deferrals (\algtag{mvp-0.78}, \algtag{mvp-0.81}).}
-An inactivity gap exceeding \code{reentry_gap_days = 7} triggers a short re-entry plan ($\min(\bar m, 15)$\,min, $\le 8$ items, \code{repair}/\code{maintain} only) and an LO survival panel comparing mean FSRS retrievability now vs.\ at last activity against LO recall targets. The learner's ``Not right now'' valve (\code{src/learnloop/daily_plan/adherence/deferrals.py}) counts consecutive deferrals $c$ since the last non-skip attempt (reset on triage resolution) and withholds the item for
+An inactivity gap exceeding \code{hypothesis.reentry_gap_days = 7} triggers a short re-entry plan ($\min(\bar m, 15)$\,min, $\le 8$ items, \code{repair}/\code{maintain} only) and an LO survival panel comparing mean FSRS retrievability now vs.\ at last activity against LO recall targets. The learner's ``Not right now'' valve (\code{src/learnloop/daily_plan/adherence/deferrals.py}) counts consecutive deferrals $c$ since the last non-skip attempt (reset on triage resolution) and withholds the item for
 \begin{equation}
 \label{eq:deferral-backoff}
 d(c) = \code{BACKOFF_SCHEDULE_DAYS}[\min(c-1, 2)] \in \{1,\, 3,\, 7\}\text{ days}, \qquad
 \text{needs\_triage} \iff c \ge 3,
 \end{equation}
-with zero FSRS or mastery penalty. While \algtag{mvp-0.78} writes rows read only by the ignition card, \algtag{mvp-0.81} (\code{NOT_RIGHT_NOW_ALGORITHM_VERSION}) enforces serving withholding, open-plan displacement, and outright refusal on teach-backs, active probes, and due cold/exam checks.
+with zero FSRS or mastery penalty. At every tag the deferral itself is refused for teach-backs, probes and deadline checks (\code{deferral_refusal}). Below \algtag{mvp-0.81} a deferral writes its row, read only by the ignition card; from \algtag{mvp-0.81} (\code{NOT_RIGHT_NOW_ALGORITHM_VERSION}) serving withholds the item for its backoff, a deferral skips the question in today's open plan, and a deferral that would outlast an open check's window ends that check.
