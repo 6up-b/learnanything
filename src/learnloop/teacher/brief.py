@@ -148,7 +148,8 @@ def _brief_item_ids(repository: Any, brief: Mapping[str, Any] | None) -> list[st
     return sorted(items)
 
 
-def protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | None = None) -> dict[str, str] | None:
+def protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | None = None, *,
+                     own_lesson_id: str | None = None) -> dict[str, str] | None:
     """The vault's protection state as a lesson relies on it, or None when it cannot be read (fail closed).
 
     ``vault``: a digest of the source side (the section library's protection key: exam and held-out
@@ -156,7 +157,12 @@ def protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | Non
     live reservation withholds (``learner_protection.withheld_items``). ``brief``: a digest of why each
     item the brief names is withheld now, whatever the reason. A lesson records it when its brief is
     built; before every teacher call a different state ends the lesson (``protection_changed``, ruling
-    R1) rather than redacting what its saved context holds."""
+    R1) rather than redacting what its saved context holds.
+
+    ``own_lesson_id`` (teacher v2 TE8a): the items held as that lesson's own delayed checks (committed by its partial
+    receipts while it stays open, then published on their date) are left out of both digests: the lesson made those
+    holds and never saw the questions, so they change nothing it relies on. They stay withheld everywhere
+    (``withheld_items`` is unchanged): the teacher gets no help on them and never shows their answers."""
 
     import hashlib
 
@@ -173,9 +179,17 @@ def protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | Non
         sources = read_protection(vault, repository).key
     except CoverageError:
         return None
+    own: set[str] = set()
+    if own_lesson_id is not None:
+        from learnloop.db.stores.lessons import delayed_events
+
+        with repository.connection() as connection:
+            own = {str(row["item_id"]) for row in delayed_events(connection, lesson_id=own_lesson_id)
+                   if row.get("item_id")}
     exam = sorted([item, reason] for item, reason in withheld.reasons.items()
-                  if reason in (WITHHELD_EXAM, WITHHELD_RESERVED))
-    named = [[item, withheld.reason(item)] for item in _brief_item_ids(repository, brief) if withheld.reason(item)]
+                  if reason in (WITHHELD_EXAM, WITHHELD_RESERVED) and item not in own)
+    named = [[item, withheld.reason(item)] for item in _brief_item_ids(repository, brief)
+             if withheld.reason(item) and item not in own]
     return {"version": PROTECTION_VERSION, "vault": digest({"sources": sources, "items": exam}),
             "brief": digest(named)}
 
