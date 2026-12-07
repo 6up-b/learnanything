@@ -143,12 +143,12 @@ Each durable misconception starts at prior $p_0 = \clamp(\text{severity}, 0.05, 
 \label{eq:misconception-odds}
 O \leftarrow O \cdot \begin{cases}
 \dfrac{\text{sens}}{1 - \text{spec}}, & \text{keyed fatal fired (even if primed)}, \\[6pt]
-1, & \text{not fired and primed (\algtag{mvp-0.9} carve-out), or no discrimination row}, \\[4pt]
+1, & \text{not fired and primed (\algtag{mvp-0.9}), or no row}, \\[4pt]
 \dfrac{1 - \text{sens}}{\text{spec}}, & \text{not fired and unprimed},
 \end{cases}
 \qquad P = \frac{O}{1 + O},
 \end{equation}
-resolving when $P < \code{tau_misconception_resolved} = 0.15$. Raw error events auto-resolve after $\ge 3$ clean unheld attempts with $y \ge 0.85$ and zero errors.
+where ``no row'' means the item has no discrimination row for this belief; the belief resolves when $P < \code{tau_misconception_resolved} = 0.15$. Raw error events auto-resolve after $\ge 3$ clean unheld attempts with $y \ge 0.85$ and zero errors.
 
 \paragraph{Recurrence groups (\algtag{mvp-0.12}) and split-diagnosis retrieval.}
 Recurrence groups (\code{substrate/recurrence_groups.py}, \code{DERIVED}) partition hypotheses using authority tiers (\code{owner} $4 >$ \code{verifier} $3 >$ \code{llm/diagnoser/decider} $2 >$ \code{learner_card} $1$, \code{different} beating \code{same} within tier) and a deferred causal factor escalates after \code{ESCALATION_RECURRENCE_K = 3} distinct recurrence attempts (or expires unengaged after \code{FACTOR_DEFERRAL_TTL} $= 30$ days; \code{src/learnloop/diagnosis/causal_factor_deferral.py}). Split-diagnosis context retrieval (\code{diagnosis/split/}) supports mean-centered cosine kNN fused via RRF ($k = 60$, active only when \code{history_mode = "hybrid"}; default is \code{"full"} with 100k-token budget) and assigns prior-analysis inclusion via a deterministic $50/50$ SHA-256 draw (\code{prior-analysis-arm-v1:<attempt_id>}, top 48 bits $/ 16^{12}$; never shown to the blind grader).
