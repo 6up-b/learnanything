@@ -1,11 +1,12 @@
-"""'Teach me this' on feedback: a lesson on the answer's own topic, asked for through IH3's request ledger.
+"""'Teach me this' on feedback: a lesson on the answer's own topic, asked for as the learner's own request.
 
 ``plan_something_else_options`` and ``learner_action.options`` take the answer the feedback is on; its topic is then the
-lesson option (one option per kind as ever), with the reason the router stored for it where it scored it. The choice
-reads that same list, so it never opens the router's topic instead; the preference row names the answer, so the lesson's
-brief reads this miss (IH7). The acceptance model's inputs are frozen only for a topic the router scored. Nothing stored
-is read differently: rows written without an answer are byte for byte what they were, a learner-state replay finds no
-difference, and the acceptance model gains an observation only for a scored topic. Fakes only; no model call.
+lesson option shown (one option per kind as ever), with the reason the router stored for it where it scored it. The
+choice reads that same list, so it never opens the router's topic instead. Choosing that lesson records a request
+(``offered_json["request"] = "teach_me"``): it names the answer, so the lesson's brief reads this miss (IH7), and it
+carries the router's draw as it stood, but no options and no frozen inputs and no decision of its own, so neither the
+acceptance nor the choice model reads it and no waiting offer is touched. What the router offered is logged as without
+the answer. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -83,22 +84,33 @@ def test_on_feedback_the_lesson_option_is_the_answers_own_topic_with_its_reason(
     assert _lesson(LA.options(env, attempt_id="att_nowhere")).ref == router_lesson.ref
 
 
-def test_the_choice_reads_the_same_list_and_writes_the_request_naming_the_answer(tmp_path):
+def _decisions(env) -> list[dict[str, Any]]:
+    with env.repository.connection() as connection:
+        return [dict(row) for row in connection.execute("SELECT * FROM router_decisions ORDER BY id").fetchall()]
+
+
+def test_the_request_is_recorded_as_one_and_writes_no_decision(tmp_path):
     env = _env(tmp_path)
     attempt = _missed(env, UNSCORED, "pi_r1a")
-    lesson = _lesson(LA.options(env, attempt_id=attempt))
+    live = LA.options(env, attempt_id=attempt)
+    lesson = _lesson(live)
+    decisions = _decisions(env)
     made = LA.choose(env, kind=LA.LESSON, ref=lesson.ref, surface="feedback", attempt_id=attempt, note_md=None,
                      preference_id="p_teach")
-    assert made.outcome == "lesson" and made.ref == f"lesson_offer:{UNSCORED}"
+    assert made.outcome == "lesson" and made.ref == f"lesson_offer:{UNSCORED}" and made.served_decision_id is None
     assert made.lesson == {"learning_object_ids": [UNSCORED], "title": env.vault.learning_objects[UNSCORED].title}
     [row] = _preferences(env)
     assert row["attempt_id"] == attempt and row["chosen_kind"] == LA.LESSON and row["chosen_ref"] == lesson.ref
-    assert row["surface"] == "feedback" and row["served_decision_id"] == made.served_decision_id
-    with env.repository.connection() as connection:
-        decision = dict(connection.execute("SELECT * FROM router_decisions WHERE id = ?",
-                                           (made.served_decision_id,)).fetchone())
-    assert decision["decision_kind"] == "learner_pick" and decision["chosen_learning_object_id"] == UNSCORED
-    assert json.loads(decision["detail_json"])["self_selected"] is True
+    assert row["surface"] == "feedback" and row["served_decision_id"] is None
+    # A request: the router's draw as it stood, no options and no frozen inputs (no replay reads it).
+    offered = json.loads(row["offered_json"])
+    assert offered == {"version": LA.PREFERENCE_VERSION, "request": LA.TEACH_REQUEST, "drawn": False,
+                       "no_draw": "mid_block", "device": "desktop", "router_pick": None}
+    assert _decisions(env) == decisions
+    # A retry answers as it was made and writes nothing more.
+    again = LA.choose(env, kind=LA.LESSON, ref=lesson.ref, surface="feedback", attempt_id=attempt, note_md=None,
+                      preference_id="p_teach")
+    assert again.outcome == "lesson" and again.replayed and len(_preferences(env)) == 1
 
 
 def test_a_client_that_showed_the_routers_topic_gets_that_topic_and_a_stale_lesson_is_never_another(tmp_path):
@@ -153,9 +165,30 @@ def _waiting_offer(env) -> dict[str, Any]:
     raise AssertionError("the objective never decided a boundary")
 
 
-def test_with_an_offer_waiting_on_another_topic_the_asked_lesson_replaces_it(tmp_path, offer_first):
+def _offer_events(env, block_id: str) -> list[tuple[Any, ...]]:
+    with env.repository.connection() as connection:
+        return [tuple(row) for row in connection.execute(
+            "SELECT * FROM attention_block_events WHERE block_id = ? ORDER BY event_ordinal", (block_id,))]
+
+
+def _acceptance(env) -> tuple[Any, Any]:
+    """What the acceptance and choice models read: the requests' acceptance observations, and the choice replay."""
+
+    rows = _preferences(env)
+    state, counts = PF.replay(rows)
+    return LS.unprompted_observations(rows), ({kind: (m.tolist(), c.tolist()) for kind, (m, c) in state.kinds.items()},
+                                              counts["read"])
+
+
+def test_with_an_offer_waiting_on_another_topic_the_request_leaves_the_offer_and_the_draw_as_they_were(
+        tmp_path, offer_first):
+    """The identity proof (a scored missed topic, an offer on another topic waiting): the acceptance model's inputs, the
+    offer's row and events, the router's stored draw and a shadow rebuild are what they are without the request."""
+
     from learnloop.daily_plan import engine as E
     from learnloop.router.outcomes import derive_router_outcomes
+    from learnloop.substrate.shadow_rebuild import shadow_rebuild
+    from learnloop.vault.loader import load_vault
 
     env = _env(tmp_path)
     step = _waiting_offer(env)
@@ -163,19 +196,33 @@ def test_with_an_offer_waiting_on_another_topic_the_asked_lesson_replaces_it(tmp
     same = _lesson(LA.options(env, attempt_id=_missed(env, "lo_diag", "pi_diag_easy")))
     assert same.plans_pick and same.ref == "lesson_offer:lo_diag"
     attempt = _missed(env, SCORED, "pi_m2a")
-    live = LA.options(env, attempt_id=attempt)
+    plain, live = LA.options(env), LA.options(env, attempt_id=attempt)
     lesson = _lesson(live)
     assert lesson.ref == f"lesson_offer:{SCORED}" and not lesson.plans_pick and live.parent_is_offer
+    # The router's own options and draw are what is logged, whatever is displayed.
+    assert live.offered() == plain.offered() and plain.offered()["router_pick"]["ref"] == "lesson_offer:lo_diag"
+    decisions, events, acceptance = _decisions(env), _offer_events(env, step["block_id"]), _acceptance(env)
+    with env.repository.connection() as connection:
+        outcomes = derive_router_outcomes(connection, reader_exposures=())
+    shadow_before = shadow_rebuild(load_vault(env.vault.root))
     made = LA.choose(env, kind=LA.LESSON, ref=lesson.ref, surface="feedback", attempt_id=attempt, note_md=None,
                      preference_id="p_over_offer")
     assert made.outcome == "lesson" and made.lesson["learning_object_ids"] == [SCORED]
-    # The waiting offer on lo_diag ended superseded (the plan's act, never the learner's answer), as a placed block ends
-    # it, and its decision reads overridden.
+    request = next(row for row in _preferences(env) if row["id"] == "p_over_offer")
+    offered = json.loads(request["offered_json"])
+    assert offered["router_pick"] == plain.offered()["router_pick"] and offered["drawn"] is True
+    assert request["decision_id"] == plain.decision_id and request["served_decision_id"] is None
+    assert PF.FEATURES_KEY not in offered and LS.LESSON_INPUTS not in offered and "options" not in offered
+    # The offer still waits, untouched; the router wrote and drew nothing new; the models read what they read before.
     record = E.latest_today(env)
-    assert record.open_lesson_offer() is None and any(b.id == step["block_id"] for b in record.blocks)
+    assert record.open_lesson_offer() is not None and record.open_lesson_offer().id == step["block_id"]
+    assert _offer_events(env, step["block_id"]) == events
+    assert _decisions(env) == decisions
+    assert _acceptance(env) == acceptance
     with env.repository.connection() as connection:
-        status = {row["decision_id"]: row["action_status"] for row in derive_router_outcomes(connection, reader_exposures=())}
-    assert status[live.decision_id] == "overridden"
+        assert derive_router_outcomes(connection, reader_exposures=()) == outcomes
+    shadow_after = shadow_rebuild(load_vault(env.vault.root))
+    assert shadow_after.live_database_unchanged and shadow_after.learner_state_diff == shadow_before.learner_state_diff
 
 
 def test_the_ih7_brief_reads_the_miss_the_learner_asked_from(tmp_path):
@@ -202,21 +249,32 @@ def test_the_ih7_brief_reads_the_miss_the_learner_asked_from(tmp_path):
     assert passed == []
 
 
-def test_acceptance_inputs_are_frozen_only_for_a_topic_the_router_scored(tmp_path):
+def test_a_request_is_no_observation_for_the_acceptance_or_the_choice_model(tmp_path):
     env = _env(tmp_path)
-    unscored = _missed(env, UNSCORED, "pi_r1a")
-    LA.choose(env, kind=LA.LESSON, ref=f"lesson_offer:{UNSCORED}", surface="feedback", attempt_id=unscored,
-              note_md=None, preference_id="p_unscored")
-    scored = _missed(env, SCORED, "pi_m2a")
-    LA.choose(env, kind=LA.LESSON, ref=f"lesson_offer:{SCORED}", surface="feedback", attempt_id=scored, note_md=None,
-              preference_id="p_scored")
+    before = _acceptance(env)
+    for lo, item, key in ((UNSCORED, "pi_r1a", "p_unscored"), (SCORED, "pi_m2a", "p_scored")):
+        attempt = _missed(env, lo, item)
+        LA.choose(env, kind=LA.LESSON, ref=f"lesson_offer:{lo}", surface="feedback", attempt_id=attempt, note_md=None,
+                  preference_id=key)
     rows = {row["id"]: json.loads(row["offered_json"]) for row in _preferences(env)}
-    # The choice model's features are frozen either way; the acceptance model's inputs only for a scored topic, and
-    # then that topic's own entry, never the router's top one.
-    assert PF.FEATURES_KEY in rows["p_unscored"] and LS.LESSON_INPUTS not in rows["p_unscored"]
-    assert rows["p_scored"][LS.LESSON_INPUTS]["candidate"]["learning_object_ids"] == [SCORED]
-    observed = LS.unprompted_observations(_preferences(env))
-    assert [obs.candidate.learning_object_ids for obs in observed] == [(SCORED,)]
+    for key in ("p_unscored", "p_scored"):
+        assert rows[key]["request"] == LA.TEACH_REQUEST
+        assert PF.FEATURES_KEY not in rows[key] and LS.LESSON_INPUTS not in rows[key]
+    assert _acceptance(env) == before
+
+
+def test_a_choice_from_the_panel_on_feedback_logs_the_routers_own_options(tmp_path):
+    """Another option chosen from the panel named with the answer is logged byte for byte as without the answer."""
+
+    env = _env(tmp_path)
+    attempt = _missed(env, UNSCORED, "pi_r1a")
+    live, expected = LA.options(env, attempt_id=attempt), LA.options(env).offered()
+    assert live.offered() == expected
+    stop = LA.choose(env, kind=LA.STOP, ref=None, surface="feedback", attempt_id=attempt, note_md=None,
+                     preference_id="p_stop")
+    assert stop.outcome == "stopped"
+    [row] = _preferences(env)
+    assert json.loads(row["offered_json"]) == json.loads(json.dumps(expected))
 
 
 def test_nothing_stored_is_read_differently(tmp_path):
@@ -229,14 +287,14 @@ def test_nothing_stored_is_read_differently(tmp_path):
     assert {key for option in plain.offered()["options"] for key in option} == {
         "kind", "ref", "minutes", "propensity", "plans_pick", "servable"}
     assert plain.offered() == LA.options(env, attempt_id=None).offered()
-    attempt = _missed(env, UNSCORED, "pi_r1a")
+    attempt = _missed(env, SCORED, "pi_m2a")
     before = LS.unprompted_observations(_preferences(env))
     # The fixture's history is raw rows (no grade records), so a replay differs from the live state already; what the
     # request must not do is change that replay.
     replay_before = shadow_rebuild(load_vault(env.vault.root))
-    LA.choose(env, kind=LA.LESSON, ref=f"lesson_offer:{UNSCORED}", surface="feedback", attempt_id=attempt, note_md=None,
+    LA.choose(env, kind=LA.LESSON, ref=f"lesson_offer:{SCORED}", surface="feedback", attempt_id=attempt, note_md=None,
               preference_id="p_replay")
-    # An unscored request adds no acceptance observation: the model replays as before.
+    # A request (here on a scored topic) adds no acceptance observation: the model replays as before.
     assert LS.unprompted_observations(_preferences(env)) == before
     replay_after = shadow_rebuild(load_vault(env.vault.root))
     assert replay_before.live_database_unchanged and replay_after.live_database_unchanged
