@@ -79,7 +79,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   followupNext: [() => phone.followupNext("a1")],
   planPrefetch: [() => phone.planPrefetch("s1")],
   // Instruct hand-off IH3.
-  planSomethingElseOptions: [() => phone.planSomethingElseOptions("s1"), () => phone.planSomethingElseOptions("s1", "a1")],
+  planSomethingElseOptions: [() => phone.planSomethingElseOptions("s1")],
   // Lessons you can find: the phone's Today names an open lesson (read only).
   lessonOpenLessons: [() => phone.lessonOpenLessons()],
   planSomethingElse: [

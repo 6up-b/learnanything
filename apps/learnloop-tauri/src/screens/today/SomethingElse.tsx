@@ -38,8 +38,7 @@ export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | nu
     : null;
 }
 
-/** A choice's own key (a retry of the same act sends it again and writes once). */
-export function newKey(): string {
+function newKey(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   return c?.randomUUID ? c.randomUUID() : `pref_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -89,8 +88,7 @@ export function SomethingElse({
     key.current = null;
     setLoading(true);
     try {
-      // On feedback the options name the answer: the lesson is then its topic, and the choice reads the same list.
-      setOptions(await api.planSomethingElseOptions(sessionId, attemptId));
+      setOptions(await api.planSomethingElseOptions(sessionId));
     } catch (error) {
       setOptions(null);
       onError(getCommandError(error)?.message ?? String(error));

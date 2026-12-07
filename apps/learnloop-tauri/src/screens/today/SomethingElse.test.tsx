@@ -84,8 +84,7 @@ it("opens in place with the plan's own options in plain words and an optional no
   await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
   const panel = screen.getByTestId("something-else-panel");
   expect(panel.getAttribute("role")).not.toBe("dialog");
-  // On feedback the options name the answer, so the lesson there is its topic and the choice reads the same list.
-  expect(api.planSomethingElseOptions).toHaveBeenCalledWith("sess1", "att1");
+  expect(api.planSomethingElseOptions).toHaveBeenCalledWith("sess1");
   expect(screen.getByTestId("something-else-option-question").textContent).toBe("Another question (about 6 min)");
   expect(screen.getByTestId("something-else-option-review").textContent).toBe("Review something from earlier (about 4 min)");
   expect(screen.getByTestId("something-else-option-read").textContent).toBe("Read Bayes' rule (about 12 min)");
@@ -120,8 +119,6 @@ it("says the lesson option's stored reason in one line, in an offer's words, and
   mount({ enabled: true, surface: "today", attemptId: null });
   await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
   expect(screen.queryByTestId("something-else-lesson-why")).toBeNull();
-  // Today names no answer: its lesson stays the router's.
-  expect(api.planSomethingElseOptions).toHaveBeenLastCalledWith("sess1", null);
 });
 
 it("sends the choice with its note and its own key, closes, and tells the host", async () => {

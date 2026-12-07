@@ -457,12 +457,6 @@ function answer(command: string, input: Record<string, unknown>): unknown {
     // Teacher lessons (RD9a): a finished lesson replayed by lesson.view; an opening makes a new one after a wait.
     case "lesson_turn":
       return lessons.turn(input as never);
-    case "lesson_step":
-      return lessons.step(input as never);
-    case "lesson_step_job":
-      return lessons.stepJob(input as never);
-    case "lesson_step_cancel":
-      return lessons.stepCancel(input as never);
     case "lesson_view":
       return notebookLesson(lessons.view(input as { lessonId: string }));
     case "lesson_list":

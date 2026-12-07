@@ -85,7 +85,6 @@ import { ClaimCheckFeedback } from "../components/ClaimCheckFeedback";
 import { PrintedAfterFeedback, printedPageInReader } from "../components/AsPrinted";
 import type { IntentRestorationDto, SomethingElseChosenDto } from "../api/dto";
 import { SomethingElse, lessonEntryFor } from "./today/SomethingElse";
-import { teachMeRoute } from "./feedback/teachMe";
 import type { LessonEntry } from "./LessonScreen";
 import {
   FrictionReactionChips,
@@ -1826,21 +1825,19 @@ export function FeedbackScreen({
     }
     onPlanStep?.(result.step ?? null);
   }, [advance, onPlanStep, onStartLesson]);
-  // "Teach me this ▸": a lesson on this answer's own topic, the learner's own start; while the plan serves, a request
-  // through IH3's ledger (teachMeRoute).
+  // "Teach me this ▸": a lesson on this answer's own topic, the learner's own start (as the check's "Teach me this"),
+  // opened directly through the lesson's open path: nothing is written for the router.
   const [teaching, setTeaching] = useState(false);
   const teachMe = useCallback(async (bundle: FeedbackBundle) => {
     if (!onStartLesson || teaching) return;
     setTeaching(true);
     try {
-      const route = await teachMeRoute({ sessionId: nextPlan?.sessionId ?? null, attemptId,
-                                         learningObjectId: bundle.learningObjectId, title: bundle.learningObjectTitle });
-      if (route.kind === "request") somethingElseChosen(route.chosen);
-      else onStartLesson(route.entry);
+      onStartLesson({ kind: "open", entry: "learning_object", learningObjectIds: [bundle.learningObjectId],
+                      title: bundle.learningObjectTitle });
     } finally {
       setTeaching(false);
     }
-  }, [onStartLesson, teaching, nextPlan, attemptId, somethingElseChosen]);
+  }, [onStartLesson, teaching]);
   const followupOpen = followup !== null && (followup.state === "pending" || followup.held);
   useEffect(() => {
     if (!followupOpen && !nextWaiting) return undefined;

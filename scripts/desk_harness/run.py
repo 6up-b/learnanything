@@ -1511,12 +1511,7 @@ LESSON = '[data-lesson-paper="fx_lesson_softmax"]'
 
 
 async def lesson_calls(page: Page) -> dict[str, list[dict[str, Any]]]:
-    """The lesson calls so far. A step is sent as a polled job (lesson.step) or, by an older host, as one request
-    (lesson.turn): both are the lesson's turns here."""
-
-    found = {name: await calls(page, name) for name in ("lesson_turn", "lesson_step", "lesson_view", "lesson_list")}
-    found["lesson_turn"] = found["lesson_turn"] + found.pop("lesson_step")
-    return found
+    return {name: await calls(page, name) for name in ("lesson_turn", "lesson_view", "lesson_list")}
 
 
 async def scroll_stack_to(page: Page, key: str) -> None:
@@ -1528,8 +1523,8 @@ async def scroll_stack_to(page: Page, key: str) -> None:
 
 async def run_lessonscreen(page: Page, base: str, results: Results, shots: Path | None) -> None:
     """The lesson screen remade (`?lessonscreen=1`, frame="screen"): the outline as a right rail on a wide window and as
-    a strip with "outline ▸" on a narrow one, the teacher's prose in the reading face, one primary action, and Cancel on
-    a step's wait stopping it at once with what was kept and Continue."""
+    a strip with "outline ▸" on a narrow one, the teacher's prose in the reading face, and one primary action. A step runs
+    through lesson.turn with the waiting line, as on main (no Cancel in this stage)."""
 
     await page.goto(f"{base}/desk-harness.html?lessonscreen=1")
     await page.wait_for_selector("[data-testid='lesson-screen'] [data-testid='lesson-teacher-voice']")
@@ -1571,21 +1566,13 @@ async def run_lessonscreen(page: Page, base: str, results: Results, shots: Path 
     await shot(page, shots, "lessonscreen-narrow")
     await page.fill("[aria-label='Reply to the teacher']", "Is the projection the closest point on the line?")
     await page.click("text=Send")
-    await page.wait_for_selector("[data-testid='lesson-cancel']", timeout=3000)
-    await page.click("[data-testid='lesson-cancel']")
-    await page.wait_for_selector("[data-testid='lesson-stopped']", timeout=3000)
-    stopped = await page.evaluate("""() => ({
-      words: document.querySelector('[data-testid="lesson-stopped"]')?.textContent ?? '',
-      waiting: !!document.querySelector('[data-testid="lesson-wait"]'),
-      cancels: window.__deskHarness.lessons.calls.filter((c) => c.command === 'lesson_step_cancel').length,
-      steps: window.__deskHarness.lessons.calls.filter((c) => c.command === 'lesson_step').length,
+    await settle(page, 600)
+    sent = await page.evaluate("""() => ({
+      turns: window.__deskHarness.lessons.calls.filter((c) => c.command === 'lesson_turn').length,
+      cancel: !!document.querySelector('[data-testid="lesson-cancel"]'),
       primaries: [...document.querySelectorAll('button.primary')].map((b) => b.textContent) }) """)
-    results.check("Cancel stops the wait at once, says the reply is kept, offers Continue, and tells the sidecar",
-                  "Your reply is kept" in stopped["words"] and "Continue" in stopped["words"] and not stopped["waiting"]
-                  and stopped["cancels"] == 1 and stopped["steps"] == 1, stopped)
-    results.check("after Cancel, Continue is the one primary (the open prediction's Say it steps back)",
-                  stopped["primaries"] == ["Continue"], stopped["primaries"])
-    await shot(page, shots, "lessonscreen-cancelled")
+    results.check("a reply is one lesson.turn, as on main; no Cancel on the wait in this stage",
+                  sent["turns"] >= 1 and not sent["cancel"] and len(sent["primaries"]) == 1, sent)
 
 
 async def run_lesson(page: Page, base: str, results: Results, shots: Path | None) -> None:

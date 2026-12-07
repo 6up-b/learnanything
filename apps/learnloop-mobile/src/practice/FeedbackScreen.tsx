@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommandError, DiagnosisCardDto, ElicitingResponseResultDto, FeedbackBundle, GradingClarificationDto } from "@desktop/api/dto";
 import { NOT_ASSESSED_LABEL, criterionAssessed } from "@desktop/api/dto";
-import { reviewReasonLine, verdictOf } from "@desktop/app/practiceFeedback";
+import { reviewReasonLine } from "@desktop/app/practiceFeedback";
 import { MarkdownMath } from "@desktop/render/MarkdownMath";
 import { staleRefusal } from "../api/http";
 import { phone, type PhoneSomethingElseDto } from "../api/phone";
 import { SomethingElse } from "./SomethingElse";
-import { TeachMeOnPhone } from "./TeachMe";
 import { WAITING_COPY } from "@desktop/copy/waiting";
 import { Waiting } from "../components/Waiting";
 import { newUlid } from "../util/ulid";
@@ -222,10 +221,6 @@ export function FeedbackScreen({
   }
   // The end of the owner's case 2, in the desktop's words: the graded answer's feedback being read.
   if (!feedback) return <div className="screen"><Waiting testId="feedback-wait" line={WAITING_COPY.openingFeedback} /></div>;
-  // A miss (partly right or not yet), not held for review: the desktop's own verdict.
-  const verdict = verdictOf({ score: feedback.rubricScore, max: feedback.maxPoints, correctness: feedback.correctness,
-                              held: feedback.heldForReview === true });
-  const missed = verdict === "partly" || verdict === "not_yet";
   // FG1 §3 step 8: this answered a generated probe, so what the earlier miss held appears there now.
   const heldFrom = feedback.heldFeedbackAttemptId ?? null;
   const reviewLine = reviewReasonLine(feedback.manualReviewReason);
@@ -293,12 +288,6 @@ export function FeedbackScreen({
       {choosing ? <Waiting testId="choosing-wait" line={WAITING_COPY.choosingNext} /> : null}
       <div className="actions">
         <button className="primary block" type="button" disabled={choosing} onClick={onNext}>Next</button>
-        {somethingElse && missed && !followupHeld && !feedback.assessmentHold ? (
-          // After a miss, while the plan serves, no question of this miss waits and no exam holds the answer: the request
-          // is logged here and the lesson waits on the desktop.
-          <TeachMeOnPhone sessionId={somethingElse.sessionId} attemptId={attemptId} learningObjectId={feedback.learningObjectId}
-                          title={feedback.learningObjectTitle} onError={onError} />
-        ) : null}
         {somethingElse ? (
           <SomethingElse sessionId={somethingElse.sessionId} surface="phone_feedback" attemptId={attemptId}
                          onServed={somethingElse.onServed} onAgreed={somethingElse.onAgreed} onError={onError} />

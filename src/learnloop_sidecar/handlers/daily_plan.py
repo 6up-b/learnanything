@@ -100,8 +100,6 @@ class PlanPrefetchInput(ParamsModel):
 
 class PlanSomethingElseOptionsInput(ParamsModel):
     session_id: str | None = None
-    #: The answer whose feedback the link is on: its topic is then the lesson option ("Teach me this").
-    attempt_id: str | None = Field(default=None, max_length=100)
 
 
 class PlanSomethingElseInput(ParamsModel):
@@ -627,7 +625,7 @@ def plan_something_else_options(ctx: SidecarContext, params: PlanSomethingElseOp
     if required is None:
         return versioned({"enabled": False})
     _vault, _repository, env = required
-    return versioned(learner_action.options(env, attempt_id=params.attempt_id).view())
+    return versioned(learner_action.options(env).view())
 
 
 def _standing_view(env: PlanEnv) -> dict[str, Any]:

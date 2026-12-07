@@ -217,9 +217,7 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("get_daily_plan", {"sessionId": session_id})
     # Lessons you can find: the phone's Today reads the open lessons (none on this vault; the reply still names them).
     rpc("lesson.open_lessons", {})
-    # Instruct hand-off IH3: something else, chosen from the open plan (DL1's plan serves Today at the head); on
-    # feedback the options name the answer.
-    rpc("plan_something_else_options", {"sessionId": session_id, "attemptId": attempt_id})
+    # Instruct hand-off IH3: something else, chosen from the open plan (DL1's plan serves Today at the head).
     offered = rpc("plan_something_else_options", {"sessionId": session_id})
     choice = next(option for option in offered["options"] if option["servable"] and option["kind"] != "stop")
     rpc("plan_something_else", {"sessionId": session_id, "kind": choice["kind"], "ref": choice["ref"],

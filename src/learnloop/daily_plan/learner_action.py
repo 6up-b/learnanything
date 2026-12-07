@@ -36,7 +36,7 @@ from typing import Any
 
 from learnloop.daily_plan import engine as E
 from learnloop.daily_plan.records import ORIGIN_LEARNER_PICK
-from learnloop.daily_plan.types import LESSON_OFFER_PREFIX, LESSON_OFFER_SUBTYPE, STOP_FOR_TODAY, BlockCandidate
+from learnloop.daily_plan.types import LESSON_OFFER_PREFIX, STOP_FOR_TODAY, BlockCandidate
 from learnloop.db.stores import router as router_store
 from learnloop.ids import new_ulid
 from learnloop.router import lesson_suggestions as LS
@@ -231,32 +231,11 @@ def _plans_pick_label(kind: str, block: Any) -> str:
     return WORDS[kind]
 
 
-def _card_entries(lesson: BlockCandidate | None, drawn: Any = None) -> tuple[dict[str, Any], list[Mapping[str, Any]]]:
-    """The lesson card in force here (a drawn offer's own, else the router's best candidate's) and its scored entries."""
-
-    card = dict((getattr(drawn, "chosen", None) or {}).get("lesson_offer") or {}) or (
-        dict((lesson.annotations or {}).get("lesson_offer") or {}) if lesson is not None else {})
-    return card, list((card.get("card") or {}).get("candidates") or ())
-
-
-def _entry_for(entries: list[Mapping[str, Any]], learning_object_id: str) -> Mapping[str, Any] | None:
-    """The card's scored entry for one topic, or None when the router did not score it here."""
-
-    return next((entry for entry in entries if list(entry.get("learning_object_ids") or [])[:1] == [learning_object_id]),
-                None)
-
-
-def _frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, drawn: Any = None,
-                   asked: str | None = None) -> dict[str, Any]:
+def _frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, drawn: Any = None) -> dict[str, Any]:
     """IH4 (spec_instruct_handoff_v1 §7): what this preference's replay reads, as it stood here: the choice model's
     features and, with a lesson on offer, the acceptance model's context and candidate. An offer the plan has drawn is the
     lesson that kind names here, so its own card is what's frozen (``drawn``, its block). Empty with the switch off, so
-    ``offered_json`` is IH3's. A failed read freezes nothing: the row is then not read, and the choice is still served.
-
-    ``asked``: the topic of the answer whose feedback "Teach me this" was pressed on, which is the lesson option there. Its
-    acceptance inputs are frozen only when the card scored that topic (its own entry, never the router's top one); a topic
-    the router did not score here freezes none, so the row is not an acceptance observation, as a row frozen with the
-    switch off is not."""
+    ``offered_json`` is IH3's. A failed read freezes nothing: the row is then not read, and the choice is still served."""
 
     from learnloop.router_objective_switches import preferences_inform_router_on
 
@@ -268,10 +247,11 @@ def _frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, draw
         with env.repository.connection() as connection:
             out[PF.FEATURES_KEY] = PF.features_at(connection, env.vault.config, at=env.now_iso(),
                                                   minutes_left=minutes_left).as_dict()
-        card, entries = _card_entries(lesson, drawn)
-        entry = (entries[0] if entries else None) if asked is None else _entry_for(entries, asked)
-        if entry is not None and card.get("context") is not None:
-            out[LS.LESSON_INPUTS] = {"context": card["context"], "candidate": entry}
+        card = dict((getattr(drawn, "chosen", None) or {}).get("lesson_offer") or {}) or (
+            dict((lesson.annotations or {}).get("lesson_offer") or {}) if lesson is not None else {})
+        entries = (card.get("card") or {}).get("candidates") or ()
+        if entries and card.get("context") is not None:
+            out[LS.LESSON_INPUTS] = {"context": card["context"], "candidate": entries[0]}
     except Exception:  # noqa: BLE001 - the link never fails on what a model reads later
         LOG.warning("learner preference: the choice model's inputs were not frozen", exc_info=True)
     return out
@@ -296,47 +276,8 @@ def _phone_serves(env: Any, kind: str, candidate: BlockCandidate | None, *, bloc
     return item is not None and env.device.holds(item) is None
 
 
-def _attempt_topic(env: Any, attempt_id: str | None) -> str | None:
-    """The topic of the answer whose feedback the learner is on, when that answer and its topic are in the vault."""
-
-    if not attempt_id:
-        return None
-    with env.repository.connection() as connection:
-        row = connection.execute("SELECT learning_object_id FROM practice_attempts WHERE id = ?", (attempt_id,)).fetchone()
-    found = str(row[0]) if row is not None and row[0] else None
-    return found if found is not None and found in env.vault.learning_objects else None
-
-
-def _asked_lesson(env: Any, asked: str, lesson: BlockCandidate | None, drawn: Any) -> BlockCandidate:
-    """The lesson on the topic of the answer the learner is on, as an option's candidate: its reason in words where the
-    router scored it here (else none: nothing on record says why beyond the learner asking), the lessons' one duration
-    estimate, and no planner value of its own (the router did not pick it)."""
-
-    from learnloop.daily_plan import lesson_offer as LO
-    from learnloop.daily_plan.lesson_suggestion import reason_words
-
-    _card, entries = _card_entries(lesson, drawn)
-    entry = _entry_for(entries, asked)
-    if lesson is not None:
-        minutes = float(lesson.est_minutes)
-    else:
-        with env.repository.connection() as connection:
-            minutes = float(LO.duration_model(connection, at=env.now_iso())["median_minutes"])
-    title = env.vault.learning_objects[asked].title or asked
-    return BlockCandidate(
-        candidate_id=LO.offer_ref(asked), lane="new", action="instruct", subtype=LESSON_OFFER_SUBTYPE,
-        learning_object_ids=(asked,), item_ids=(), reading=None, est_minutes=minutes, planner_value=0.0,
-        reason=reason_words(entry, as_of=env.now_iso()) if entry is not None else "",
-        annotations={"reversible": True, "reason_code": "learner_asked", "topic": title,
-                     **({"stored_reason": entry["reason"]} if entry is not None and entry.get("reason") else {})})
-
-
-def options(env: Any, *, attempt_id: str | None = None) -> Options:
-    """The boundary's options without drawing (module docstring). Writes nothing.
-
-    ``attempt_id``: the answer whose feedback the link is on. Its topic is then the lesson option ("Teach me this", and
-    the panel's "learn this" there), one option per kind as ever; Today and the offer page send none and keep the
-    router's candidate. A drawn offer on that same topic stays the plan's own pick."""
+def options(env: Any) -> Options:
+    """The boundary's options without drawing (module docstring). Writes nothing."""
 
     device = "phone" if env.device is not None else "desktop"
     if not E.plan_active(env.vault) or not enabled(env):
@@ -365,20 +306,13 @@ def options(env: Any, *, attempt_id: str | None = None) -> Options:
     lesson = _lesson_candidate(env, record)
     if lesson is not None:
         by_kind[LESSON] = lesson
-    drawn_offer = waiting if parent is not None and waiting is not None and waiting.is_lesson_offer else None
-    asked = _attempt_topic(env, attempt_id) if _lessons_offered(env) else None
-    if asked is not None:
-        by_kind[LESSON] = _asked_lesson(env, asked, lesson, drawn_offer)
     out: list[Option] = []
     for kind in KINDS:
         if kind == STOP:
             out.append(Option(kind, STOP_FOR_TODAY, WORDS[kind], None, probabilities.get(STOP_FOR_TODAY)))
             continue
         candidate = by_kind.get(kind)
-        # A drawn offer on another topic than the one asked for is not what the learner asked to be taught.
-        replaced = kind == LESSON and asked is not None and parent is not None and \
-            str(parent["chosen_ref"]) != by_kind[LESSON].candidate_id
-        if parent is not None and parent_kind == kind and not replaced:
+        if parent is not None and parent_kind == kind:
             # The plan's own drawn pick stands for its kind: its ref, its logged probability, nothing to place.
             ref = str(parent["chosen_ref"])
             why, code = _drawn_reason(waiting) if kind == LESSON else (None, None)
@@ -394,16 +328,9 @@ def options(env: Any, *, attempt_id: str | None = None) -> Options:
                    parent_kind=parent_kind, parent_block_id=getattr(waiting, "id", None) if parent else None,
                    parent_is_offer=bool(parent is not None and waiting is not None and waiting.is_lesson_offer),
                    no_draw_reason=reason, device=device,
-                   frozen=_frozen_inputs(env, record, lesson, drawn=drawn_offer, asked=asked),
+                   frozen=_frozen_inputs(env, record, lesson,
+                                         drawn=waiting if parent is not None and waiting.is_lesson_offer else None),
                    record=record, context=context, built=built)
-
-
-def _lessons_offered(env: Any) -> bool:
-    """A lesson is an option at all only where the router could offer one (lesson offers on)."""
-
-    from learnloop.daily_plan import lesson_offer as LO
-
-    return LO.offers_on(env.vault)
 
 
 def _drawn_reason(block: Any) -> tuple[str | None, str | None]:
@@ -513,21 +440,11 @@ def choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: st
             # The key names one act. Both clients start a new one when the option changes, so this is no retry.
             raise PreferenceError("validation_error", "That preference_id was already used for another choice.")
         return _replayed(env, existing)
-    # The same list the options call showed for this answer: on feedback its lesson is the answer's own topic.
-    live = options(env, attempt_id=attempt_id)
+    live = options(env)
     if not live.enabled:
         raise PreferenceError("plan_off", "There is no open plan to choose from.")
     chosen = next((o for o in live.options if o.ref == ref and o.kind == kind), None) if ref else None
-    if chosen is None and ref and kind == LESSON and attempt_id:
-        # A client that read its options without the answer showed the router's topic: that is the one it named.
-        plain = options(env)
-        if any(o.ref == ref and o.kind == kind for o in plain.options):
-            live = plain
-            chosen = next(o for o in live.options if o.ref == ref and o.kind == kind)
-    if chosen is None and not (ref and kind == LESSON):
-        # Another option of the kind the learner named stands in for a stale one, except a lesson: one topic never
-        # stands in for another the learner asked to be taught.
-        chosen = next((o for o in live.options if o.kind == kind), None)
+    chosen = chosen or next((o for o in live.options if o.kind == kind), None)
     if chosen is None:
         raise PreferenceError("no_longer_available", "That is no longer something the plan can do. "
                               "Here is what it can do now.")
@@ -555,8 +472,7 @@ def choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: st
         decision_id = _log_only(env, live, preference, preference_id, chosen, parent_id, offered, WAITS_ON_DESKTOP)
         return Chosen(preference_id, WAITS_ON_DESKTOP, kind=chosen.kind, ref=chosen.ref, served_decision_id=decision_id)
     if chosen.kind == LESSON:
-        decision_id = _log_only(env, live, preference, preference_id, chosen, parent_id, offered, DESKTOP_OPENS_LESSON,
-                                ends_offer=True)
+        decision_id = _log_only(env, live, preference, preference_id, chosen, parent_id, offered, DESKTOP_OPENS_LESSON)
         return Chosen(preference_id, "lesson", kind=chosen.kind, ref=chosen.ref, served_decision_id=decision_id,
                       lesson=_lesson_view(env, chosen.ref))
     if chosen.kind == STOP:
@@ -597,17 +513,12 @@ def _write_decision(env: Any, connection: Any, *, live: Options, state: Any, **r
 
 
 def _log_only(env: Any, live: Options, preference: Any, preference_id: str, chosen: Option, parent_id: str | None,
-              offered: Mapping[str, Any], serving: str, *, ends_offer: bool = False) -> str | None:
+              offered: Mapping[str, Any], serving: str) -> str | None:
     state = _state_receipt(env, live, chosen)
     with env.repository.atomic(), env.repository.connection() as connection:
         decision_id = _write_decision(env, connection, live=live, state=state, preference_id=preference_id, chosen=chosen,
                                       parent_id=parent_id, offered=offered, block_id=None, serving=serving)
         router_store.insert_learner_preference(connection, preference(decision_id))
-        if ends_offer:
-            # A lesson on the answer's own topic, chosen while an offer on another topic waits, replaces that offer as a
-            # placed block does. Without "Teach me this" a lesson is never chosen over a waiting offer: that offer is
-            # then the lesson option itself, and choosing it is an agreement.
-            _end_offer(env, connection, live, decision_id)
     return decision_id
 
 

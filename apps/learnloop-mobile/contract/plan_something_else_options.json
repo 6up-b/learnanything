@@ -9,16 +9,6 @@
           "sessionId": "s1"
         }
       }
-    },
-    {
-      "wrapper": "planSomethingElseOptions",
-      "envelope": {
-        "method": "plan_something_else_options",
-        "params": {
-          "sessionId": "s1",
-          "attemptId": "a1"
-        }
-      }
     }
   ],
   "reads": [

@@ -2,7 +2,7 @@
 // and graded, a close card), its additions pad, and a fake lesson service for the harness: lesson.view replays what
 // a lesson recorded, lesson.turn's opening makes a new lesson after a short wait, lesson.list names them. Every
 // call is recorded, so the harness can show a review made no turn. Project-authored text only.
-import type { LessonStepJobDto, LessonSummaryDto, LessonTurnInput, LessonViewDto, PadBlockDto, PadViewDto } from "../../api/dto";
+import type { LessonSummaryDto, LessonTurnInput, LessonViewDto, PadBlockDto, PadViewDto } from "../../api/dto";
 
 export const FIXTURE_LESSON_ID = "fx_lesson_softmax";
 export const FIXTURE_ADDITIONS_PAD_ID = "fx_pad_lesson_adds";
@@ -105,37 +105,6 @@ export class FixtureLessons {
                                                   [FIXTURE_OPEN_LESSON_ID, FIXTURE_OPEN_LESSON_VIEW]]);
   private summaries = new Map<string, LessonSummaryDto>([[FIXTURE_LESSON_ID, FIXTURE_LESSON_SUMMARY]]);
   private count = 0;
-  /** lesson.step's jobs: each runs `turn` and is read back by its request id. */
-  private steps = new Map<string, LessonStepJobDto>();
-
-  /** A step as a polled job (lesson.step): answers at once; the turn lands on a later poll. */
-  step(input: LessonTurnInput & { requestId: string }): LessonStepJobDto {
-    this.calls.push({ command: "lesson_step", input });
-    const { requestId, ...turn } = input;
-    const job: LessonStepJobDto = { requestId, status: "running", done: false, sent: true, lessonId: turn.lessonId ?? null,
-                                    view: null, kept: false, error: null };
-    this.steps.set(requestId, job);
-    void this.turn(turn).then((view) => {
-      const now = this.steps.get(requestId);
-      if (now && now.status === "running") this.steps.set(requestId, { ...now, status: "done", done: true, view, lessonId: view.lessonId });
-      else if (now) this.steps.set(requestId, { ...now, done: true, kept: true, lessonId: view.lessonId });
-    });
-    return job;
-  }
-
-  stepJob(input: { requestId: string }): LessonStepJobDto {
-    const job = this.steps.get(input.requestId);
-    if (!job) throw { code: "job_not_found", message: `No step ${input.requestId}.` };
-    return job;
-  }
-
-  stepCancel(input: { requestId: string }): LessonStepJobDto {
-    this.calls.push({ command: "lesson_step_cancel", input });
-    const job = this.stepJob(input);
-    const cancelled = job.done ? job : { ...job, status: "cancelled" as const };
-    this.steps.set(input.requestId, cancelled);
-    return cancelled;
-  }
 
   constructor(private readonly delay: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms))) {}
 

@@ -69,6 +69,9 @@ it("after a miss, sits beside the one step and opens a lesson on this question's
   expect(onStartLesson).toHaveBeenCalledTimes(1);
   expect(onStartLesson).toHaveBeenCalledWith({ kind: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"],
                                                title: "Eigenvalues" });
+  // Opened directly, plan or no plan: nothing is asked of or written for the router.
+  const asked = invoke.mock.calls.map(([command]) => String(command));
+  expect(asked.filter((command) => command.startsWith("plan_something_else"))).toEqual([]);
 });
 
 it("shows on a partly right answer too", async () => {

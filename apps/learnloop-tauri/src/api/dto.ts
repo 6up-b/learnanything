@@ -1631,6 +1631,9 @@ export interface PracticeSubmissionAcknowledgementDto {
 }
 
 export interface FeedbackBundle {
+  /** Set on an exam answer before its pool's release: only the learner's own submission is shown, and no help is
+   *  offered (absent from an older sidecar). A lesson's later check is never held here once answered. */
+  assessmentHold?: AssessmentHoldDto | null;
   version: number;
   attemptId: string;
   /** Daily-loop DL2: present only when this attempt answered a "Check once". */

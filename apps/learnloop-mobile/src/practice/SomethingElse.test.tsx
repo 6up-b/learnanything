@@ -3,7 +3,7 @@
 // said plainly to wait on the desktop. Nothing here is a modal, and nothing is counted as knowing something.
 import { findJargon } from "@desktop/copy/denyList";
 import {
-  answers, App, called, describe, expect, feedback, fireEvent, installFakeHost, it, render, screen, waitFor
+  answers, App, called, describe, expect, fireEvent, installFakeHost, it, render, screen, waitFor
 } from "../test/fakeHost";
 
 installFakeHost();
@@ -41,12 +41,12 @@ const OPTIONS = {
   ]
 };
 
-async function toFeedback(flag: boolean, score = "3 / 4", options: unknown = OPTIONS) {
+async function toFeedback(flag: boolean) {
   // As the real host: every plan reply says it, the read's and the step's.
   const line = flag ? { somethingElse: true } : {};
   answers.get_daily_plan = reply(line);
   answers.next_plan_item = reply({ step: itemStep(), ...line });
-  answers.plan_something_else_options = options;
+  answers.plan_something_else_options = OPTIONS;
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "Begin" }));
   await screen.findByText("Define it.");
@@ -54,7 +54,7 @@ async function toFeedback(flag: boolean, score = "3 / 4", options: unknown = OPT
   editor.textContent = "My answer";
   fireEvent.input(editor);
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
-  await screen.findByText(score);
+  await screen.findByText("3 / 4");
 }
 
 describe("the quiet link on the phone's feedback", () => {
@@ -93,8 +93,7 @@ describe("the quiet link on the phone's feedback", () => {
     expect(screen.getByTestId("something-else-option-review").textContent).toBe("Review something from earlier");
     // a lesson is offered, and plainly marked as the desktop's
     expect(screen.getByTestId("something-else-option-lesson").textContent).toBe("Learn Eigenvalues (on the desktop)");
-    // On feedback the options name the answer, so the lesson there is its topic and the choice reads the same list.
-    expect(called("plan_something_else_options")[0].params).toEqual({ sessionId: "s1", attemptId: "a1" });
+    expect(called("plan_something_else_options")[0].params).toEqual({ sessionId: "s1" });
     expect(called("plan_something_else")).toEqual([]);
     expect(findJargon(panel.textContent ?? "")).toEqual([]);
     expect(panel.textContent).toContain("It isn't counted as knowing something.");
@@ -182,69 +181,5 @@ describe("the quiet link on the phone's Today", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     const link = await screen.findByTestId("something-else-link");
     expect(link.textContent).toBe("Something else would help");
-  });
-});
-
-// Lessons you can find (the owner's Q5): "Teach me this" on the phone's feedback after a miss logs the request on this
-// answer's own topic and says, in today's words, that lessons wait on the desktop. Nothing opens on the phone.
-describe("Teach me this on the phone's feedback", () => {
-  const WAITS = { version: 1, enabled: true, plan, step: null,
-    preference: { id: "p", outcome: "waits_on_desktop", kind: "lesson", ref: "lesson_offer:lo", servedDecisionId: "d1", lesson: null,
-                  replayed: false } };
-
-  it("logs the request on this answer's topic and says the lesson waits on the desktop", async () => {
-    answers.get_feedback = { ...feedback(), learningObjectId: "lo" };
-    answers.plan_something_else = WAITS;
-    await toFeedback(true);
-    const teach = await screen.findByTestId("teach-me");
-    expect(teach.textContent).toBe("Teach me this");
-    fireEvent.click(teach);
-    const saved = await screen.findByTestId("teach-me-saved");
-    expect(saved.textContent).toBe("Topic i1 is a lesson, and lessons wait on the desktop. Your choice is saved.");
-    expect(findJargon(saved.textContent ?? "")).toEqual([]);
-    expect(called("plan_something_else_options").at(-1)?.params).toEqual({ sessionId: "s1", attemptId: "a1" });
-    const [sent] = called("plan_something_else");
-    expect(sent.params).toMatchObject({ sessionId: "s1", kind: "lesson", ref: "lesson_offer:lo", surface: "phone_feedback",
-                                        attemptId: "a1" });
-    expect(sent.params.preferenceId).toBeTruthy();
-  });
-
-  it("is not offered where the plan offers no lesson on this topic, and logs nothing", async () => {
-    answers.get_feedback = { ...feedback(), learningObjectId: "lo_other" };
-    await toFeedback(true);
-    await screen.findByTestId("something-else-link");
-    await waitFor(() => expect(called("plan_something_else_options").length).toBeGreaterThan(0));
-    expect(screen.queryByTestId("teach-me")).toBeNull();
-    expect(called("plan_something_else")).toEqual([]);
-  });
-
-  it("is not offered with lessons switched off (the plan offers no lesson at all)", async () => {
-    answers.get_feedback = { ...feedback(), learningObjectId: "lo" };
-    await toFeedback(true, "3 / 4", { ...OPTIONS, options: OPTIONS.options.filter((option) => option.kind !== "lesson") });
-    await screen.findByTestId("something-else-link");
-    await waitFor(() => expect(called("plan_something_else_options").length).toBeGreaterThan(0));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByTestId("teach-me")).toBeNull();
-  });
-
-  it("is not offered on an exam answer held until its release", async () => {
-    answers.get_feedback = { ...feedback(), learningObjectId: "lo", assessmentHold: { kind: "exam" } };
-    await toFeedback(true);
-    await screen.findByTestId("something-else-link");
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByTestId("teach-me")).toBeNull();
-  });
-
-  it("is not offered on a right answer, or where the plan doesn't serve", async () => {
-    answers.get_feedback = { ...feedback(), learningObjectId: "lo", rubricScore: 4 };
-    await toFeedback(true, "4 / 4");
-    await screen.findByTestId("something-else-link");
-    expect(screen.queryByTestId("teach-me")).toBeNull();
-  });
-
-  it("is not offered without the plan's link", async () => {
-    answers.get_feedback = { ...feedback(), learningObjectId: "lo" };
-    await toFeedback(false);
-    expect(screen.queryByTestId("teach-me")).toBeNull();
   });
 });
