@@ -191,6 +191,14 @@ on both.
 | N4: a delayed check's answer decided by LIVE but recorded its draft's watermark | `answer_exposure`, `topic_exposure` and their `production_admissibility` read take the answer's `decision_knowledge(repository, attempt.draft)`; serving doors stay live | `test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it` |
 | N5: the intervention outcomes' collector probed and read the verdicts and watermarks below the tag | `exposure_evidence` takes the vault tag's knowledge (its two callers pass it; unset, the connection's) and skips the whole verdict branch below the tag, the table probe included | the two below-tag tests, extended to this collector on a migrated copy and on an unmigrated read-only database (every statement and parameter recorded; none names `reveal_verdicts` or `reveal_watermarks`) |
 | Minor: the replacing-insert guard left out `seq` | `seq = NEW.seq` joins the guard | `test_a_replacing_insert_that_reuses_a_verdicts_sequence_is_refused` |
+| Third review: a start receipt that failed to store (a busy database) was swallowed as telemetry, so its call went out uncounted and the budget could be exceeded | on the judgment's path only, the call's start receipt is stored before the request is sent; a failed write raises `StartReceiptUnstored` (an admission refusal), so nothing is sent and the display is deferred like a spend refusal; finish receipts and every other caller's receipts stay best-effort | `test_a_start_receipt_that_cannot_be_stored_sends_nothing_and_defers_the_display` (failing on `ca3b2fef4b`); `test_other_callers_still_send_when_a_receipt_cannot_be_stored` (passes on both) |
+| Third review: another worker's sweep stored `budget_spent` while worker A's last request was in flight (both receipts written, A's claim live), so A's valid response could not publish | `budget_spent` is stored only after a recheck in its own write transaction: no verdict yet (an existing one is returned), the calls still all made, and no live claim of another execution (the caller's own claim aside, which it still holds while storing); otherwise nothing is stored and the display is left to its owner, or to a later sweep if that owner dies | `test_a_sweep_never_spends_the_budget_of_a_display_whose_last_request_is_in_flight` (failing on `ca3b2fef4b`) |
+
+**A worker frozen across its lease, accepted (third review).** An execution suspended for its whole lease (900
+seconds) can resume and send calls on the allowance it read before, after another execution took the display over: at
+most the budget again, inside the shared daily envelope, with the verdict's publication still fenced by the claim. A
+bounded, small spend inside the approved envelope that needs a process frozen for the whole lease; no per-receipt
+admission check is added (ledger RA-V-9).
 
 **A short literal answer while its judgment is pending, by decision.** A short key (fewer than twelve characters after
 normalizing: `0`, `10`, `Paris`, `2/13`) shown in a tutor reply counts exactly as the count reads it while its
@@ -357,8 +365,8 @@ marks: a reply shown before the upgrade has no recorded input, so it gets `no_in
 - **RA-S0-1:** open, not in this path (fixing it moves a stage 0 pin below the tag); deadline before stage 2.
 - **RA-S1-1:** the intervention outcomes read the count only; fixed in the review fix round.
 - **RA-R-1 to RA-R-9** (the review's other findings): fixed in the review fix round (the table above).
-- **RA-V-1, RA-V-2, RA-V-4 to RA-V-6** (the second review's): fixed; **RA-V-3**, a short literal answer counting as the count reads it
-  while its judgment is pending, is kept by decision.
+- **RA-V-1, RA-V-2, RA-V-4 to RA-V-8** (the second and third reviews'): fixed; **RA-V-3**, a short literal answer counting as the count reads it
+  while its judgment is pending, and **RA-V-9**, a worker frozen across its whole lease, are accepted by decision.
 
 ## Not verified
 
