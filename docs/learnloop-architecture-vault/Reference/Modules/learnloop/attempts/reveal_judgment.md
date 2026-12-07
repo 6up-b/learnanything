@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py) |
-| Source lines | 259 |
+| Source lines | 286 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,7 +61,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `request(judged: JudgmentInput) -> tuple[dict[str, Any], dict[str, ChoiceQuestion], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 112) — The Decider request's state, its questions and how each option decodes.
 - `input_hash(judged: JudgmentInput) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 138) — The judged input's identity: the request it sends, under its question set (an input no request can carry, with no rubric or more criteria than a request takes, by its fields).
 - `decode(judged: JudgmentInput, result: Any, questions: Mapping[str, ChoiceQuestion], decoding: Mapping[str, Mapping[str, Any]]) -> tuple[bool, list[dict[str, Any]], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 150) — ``(gave_away, criteria, answers)`` from a response, or :class:`InvalidJudgment`.
-- `judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str, route: str, already_paid: int=0) -> Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 182) — Ask the Decider (``client``) once, and once more if the response breaks the contract, within :data:`CALL_BUDGET` less the ``already_paid`` calls an earlier execution made for this display (that run's position: a resumed judgment sends the re-ask when one call was made).
+- `class StartReceiptUnstored(RuntimeError)` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 182) — A call's start receipt could not be stored, so the request is not sent: the display's call budget counts these receipts, and a call sent without one would go uncounted.
+- `judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str, route: str, already_paid: int=0) -> Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 206) — Ask the Decider (``client``) once, and once more if the response breaks the contract, within :data:`CALL_BUDGET` less the ``already_paid`` calls an earlier execution made for this display (that run's position: a resumed judgment sends the re-ask when one call was made).
 
 ### Module constants
 
@@ -95,6 +96,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `PROMPT`
 - `QUESTION_SET_VERSION`
 - `REFUSED`
+- `StartReceiptUnstored`
 - `TASK`
 - `TOO_MANY_CRITERIA`
 - `UNAVAILABLE`
@@ -106,7 +108,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_receipts(repository: Any, owner_id: str) -> Any` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 190) — The judgment's receipt sink: a call's start receipt is stored before its request is sent, or the request is refused; every other receipt (a finish, a transport's per-request one) stays best-effort, as for every caller.
 
 ## Who imports or calls it
 

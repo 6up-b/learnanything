@@ -136,7 +136,7 @@ For system intent, use [[Learning System]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 66 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 28 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 25 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 26 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 24 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 22 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 18 static module edges
@@ -214,7 +214,7 @@ flowchart LR
     center -->|22| n_learnloop_diagnosis
     n_learnloop_sidecar_handlers -->|37| center
     center -->|28| n_learnloop_ai
-    center -->|25| n_learnloop_db_stores
+    center -->|26| n_learnloop_db_stores
     center -->|24| n_learnloop_db
     n_learnloop_learner -->|5| center
     center -->|16| n_learnloop_learner
