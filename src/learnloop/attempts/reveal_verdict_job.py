@@ -13,8 +13,9 @@ admitted under the shared, durable daily envelope the worker hands in (the servi
 ``source_retrieval.service_spend.daily_envelope``, which every worker and process reserves in); when it refuses,
 nothing is stored and the display waits for the next sweep, and the sweep stops. A display's call budget (the
 request and its re-ask) holds across such deferrals and restarts: the calls already made for it, counted from their
-receipts, are spent, and with none left its verdict is ``budget_spent`` and the count decides. A crash between a
-response and its verdict loses that response (its call stays spent). Only at the reveal adjudication's tag; below it
+receipts, are spent, and with none left its verdict is ``budget_spent`` and the count decides. A request whose start
+receipt cannot be stored is not sent, and the display is deferred like a spend refusal. A crash between a response and
+its verdict loses that response (its call stays spent). Only at the reveal adjudication's tag; below it
 nothing is judged.
 
 :func:`open_displays` is the start-up sweep's list: displays never judged whose window is still open, that is, no
@@ -161,10 +162,11 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
     payload = recorded.get("input") or {}
     judged = _judgment_input(payload)
     digest = RJ.input_hash(judged)
+    claim_key = f"{CLAIM_TASK}:{event_id}:{item_id}"
     if _paid(repository, event_id) >= RJ.CALL_BUDGET:
         return _store_unasked(vault, repository, event, status=RJ.BUDGET_SPENT, judged=judged, digest=digest,
-                              contract_version_id=recorded.get("contract_version_id"), clock=clock)
-    claim_key = f"{CLAIM_TASK}:{event_id}:{item_id}"
+                              contract_version_id=recorded.get("contract_version_id"), claim_key=claim_key,
+                              clock=clock)
     # One owner per execution: a second job on this display while this one's lease lives is refused.
     owner = f"{owner}:{new_ulid()}"
     with repository.atomic():
@@ -181,9 +183,11 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
     # The calls an earlier execution made for this display (a deferral, a crash) count against its budget.
     paid = _paid(repository, event_id)
     if paid >= RJ.CALL_BUDGET:
+        spent = _store_unasked(vault, repository, event, status=RJ.BUDGET_SPENT, judged=judged, digest=digest,
+                               contract_version_id=recorded.get("contract_version_id"), claim_key=claim_key,
+                               holder=owner, clock=clock)
         release()
-        return _store_unasked(vault, repository, event, status=RJ.BUDGET_SPENT, judged=judged, digest=digest,
-                              contract_version_id=recorded.get("contract_version_id"), clock=clock)
+        return spent
     try:
         outcome = _ask(vault, repository, judged, event_id, client_factory, envelope, paid)
     except (AIInterrupted, SpendDeferred):
@@ -214,18 +218,38 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
 
 def _store_unasked(vault: Any, repository: Any, event: dict[str, Any], *, status: str,
                    judged: RJ.JudgmentInput | None = None, digest: str | None = None,
-                   contract_version_id: str | None = None, clock: Clock | None) -> dict[str, Any] | None:
+                   contract_version_id: str | None = None, claim_key: str | None = None, holder: str | None = None,
+                   clock: Clock | None) -> dict[str, Any] | None:
     """A verdict that asks nothing and claims nothing: ``no_input`` (no input was recorded) or ``budget_spent`` (the
     display's calls were already made, by an execution that stored nothing). The count decides for it. Two writers of
-    the same row meet the table's identity guard, and the second keeps the first's."""
+    the same row meet the table's identity guard, and the second keeps the first's.
+
+    ``budget_spent`` is stored only after a recheck in its own write transaction: still no verdict, the calls still
+    all made, and no live claim of another execution (``holder`` is the caller's own, when it holds one). An execution
+    whose last request is still in flight keeps its chance to publish; nothing is stored then (None), and a later sweep
+    takes the display up if that execution dies."""
 
     import sqlite3
+
+    from learnloop.db.stores.judgment_claims import lease_holder, live_lease
+    from learnloop.db.stores.model_calls import root_calls
 
     item_id = str(event["practice_item_id"])
     item = vault.practice_items.get(item_id)
     try:
         with repository.atomic():
-            store.insert_verdict(repository.connection(), {
+            connection = repository.connection()
+            existing = store.verdict_for_display(connection, display_kind=DISPLAY_KIND, display_id=str(event["id"]),
+                                                 practice_item_id=item_id)
+            if existing is not None:
+                return existing
+            if status == RJ.BUDGET_SPENT and (
+                    root_calls(connection, owner_kind=RJ.TASK, owner_id=str(event["id"]),
+                               question_set_version=RJ.QUESTION_SET_VERSION) < RJ.CALL_BUDGET
+                    or (claim_key is not None and live_lease(connection, claim_key=claim_key, now=utc_now_iso())
+                        and lease_holder(connection, claim_key=claim_key) != holder)):
+                return None
+            store.insert_verdict(connection, {
                 "display_kind": DISPLAY_KIND, "display_id": str(event["id"]), "practice_item_id": item_id,
                 "learning_object_id": getattr(item, "learning_object_id", None) if item is not None else None,
                 "contract_version_id": contract_version_id,

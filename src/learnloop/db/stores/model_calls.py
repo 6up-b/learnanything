@@ -17,6 +17,18 @@ LABEL_FIELDS = ("judge", "question_set_version", "state_hash")
 _FINISH_FIELDS = ("status", "finished_at", "input_tokens", "output_tokens", "cached_input_tokens", "cache_write_tokens", "reasoning_tokens", "cost", "provider_response_id", "resolved_model", "usage_json", "finish_reason", "error_type", "output_text")
 
 
+def root_calls(connection: Any, *, owner_kind: str, owner_id: str, question_set_version: str) -> int:
+    """Logical model calls (root receipts) one owner made under one question set, failed and unfinished ones
+    included: a receipt is written before its request is sent, so each is a call that may have been paid for."""
+
+    row = connection.execute(
+        "SELECT COUNT(*) FROM model_call_receipts WHERE owner_kind = ? AND owner_id = ? "
+        "AND parent_call_id IS NULL AND question_set_version = ?",
+        (owner_kind, owner_id, question_set_version),
+    ).fetchone()
+    return int(row[0] or 0)
+
+
 def annotate_started_receipt(connection: Any, call_id: str, notes: dict[str, Any]) -> None:
     """Attach request metadata before send, in the decision writer's transaction."""
     row = connection.execute("SELECT budget_json FROM model_call_receipts WHERE id=? AND status='started'",
@@ -144,16 +156,11 @@ class ModelCallStoreMixin:
         return int(row[0] or 0)
 
     def model_call_roots_for(self, *, owner_kind: str, owner_id: str, question_set_version: str) -> int:
-        """Logical model calls (root receipts) one owner made under one question set, failed and unfinished ones
-        included: a receipt is written before its request is sent, so each is a call that may have been paid for."""
+        """:func:`root_calls` in a connection of its own."""
 
         with self.connection() as connection:
-            row = connection.execute(
-                "SELECT COUNT(*) FROM model_call_receipts WHERE owner_kind = ? AND owner_id = ? "
-                "AND parent_call_id IS NULL AND question_set_version = ?",
-                (owner_kind, owner_id, question_set_version),
-            ).fetchone()
-        return int(row[0] or 0)
+            return root_calls(connection, owner_kind=owner_kind, owner_id=owner_id,
+                              question_set_version=question_set_version)
 
     def model_call_times(self, *, owner_kind: str, owner_id: str) -> list[dict[str, Any]]:
         """When each of one owner's model calls was sent and, once it finished, ended: ``id``, ``status``,

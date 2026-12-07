@@ -179,6 +179,30 @@ def decode(judged: JudgmentInput, result: Any, questions: Mapping[str, ChoiceQue
     return answers[GAVE_AWAY]["choice"] == "true", criteria, answers
 
 
+class StartReceiptUnstored(RuntimeError):
+    """A call's start receipt could not be stored, so the request is not sent: the display's call budget counts these
+    receipts, and a call sent without one would go uncounted. ``admission_refused`` makes the usage collector, which
+    otherwise treats a receipt failure as telemetry, let it through before the request is dispatched."""
+
+    admission_refused = True
+
+
+def _receipts(repository: Any, owner_id: str) -> Any:
+    """The judgment's receipt sink: a call's start receipt is stored before its request is sent, or the request is
+    refused; every other receipt (a finish, a transport's per-request one) stays best-effort, as for every caller."""
+
+    def sink(action: str, event: dict[str, Any]) -> None:
+        try:
+            repository.record_model_event(action, event, owner_kind=TASK, owner_id=owner_id)
+        except Exception as exc:
+            if action == "start" and event.get("parent_call_id") is None and not getattr(exc, "admission_refused",
+                                                                                        False):
+                raise StartReceiptUnstored(type(exc).__name__) from exc
+            raise
+
+    return sink
+
+
 def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str,
           route: str, already_paid: int = 0) -> Judgment:
     """Ask the Decider (``client``) once, and once more if the response breaks the contract, within
@@ -201,6 +225,7 @@ def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, o
     # One admission for what is left of the request and its one re-ask, under the daily envelope.
     spend = ReviewSpend(SpendCaps(max_calls=remaining, max_total_tokens=2_000_000, max_estimated_usd=1.0),
                         config=config)
+    spend.collector.sink = _receipts(repository, owner_id)
     outcome = Judgment(INVALID, digest, model=str(getattr(client, "model", None) or "unknown"))
     started = time.monotonic()
     try:
@@ -221,7 +246,8 @@ def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, o
             break
     except AIInterrupted:
         raise
-    except SpendLimitExceeded as exc:
+    except (SpendLimitExceeded, StartReceiptUnstored) as exc:
+        # Refused before the request was sent: the job defers the display, storing nothing.
         outcome.status, outcome.error = REFUSED, type(exc).__name__
     except AIProviderUnavailable as exc:
         outcome.status, outcome.error = UNAVAILABLE, type(exc).__name__
@@ -248,6 +274,7 @@ __all__ = [
     "PROMPT",
     "QUESTION_SET_VERSION",
     "REFUSED",
+    "StartReceiptUnstored",
     "TASK",
     "TOO_MANY_CRITERIA",
     "UNAVAILABLE",

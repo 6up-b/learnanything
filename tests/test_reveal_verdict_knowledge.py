@@ -355,6 +355,81 @@ def test_a_display_whose_calls_were_all_made_is_never_asked_again(tmp_path):
     assert se.read_answer_shown(repository, practice_item_id=ITEM).verdict_ids == ()
 
 
+def test_a_sweep_never_spends_the_budget_of_a_display_whose_last_request_is_in_flight(tmp_path, monkeypatch):
+    """Worker A's first response breaks the contract and its re-ask is in flight (both calls' receipts written, its
+    claim live) when another worker sweeps: the sweep stores nothing, and A's valid response is the verdict."""
+
+    from tests import reveal_verdict_fakes
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    worker_a = RevealDecider(Verdict(drop="gave_away_answer"), Verdict(gave_away=True))
+    swept: list[int] = []
+    usage = reveal_verdict_fakes.report_call_usage
+
+    def in_flight(report):
+        if len(worker_a.calls) == 2 and not swept:  # inside the re-ask: its receipt written, its response not back
+            other = RevealDecider(Verdict(gave_away=True))
+            swept.append(RV.sweep(vault, repository, envelope=envelope(vault, repository),
+                                  client_factory=lambda: other, owner="sidecar:other", clock=at(2)))
+            swept.append(len(other.calls))
+        return usage(report)
+
+    monkeypatch.setattr(reveal_verdict_fakes, "report_call_usage", in_flight)
+    stored = judge(vault, repository, event, worker_a, minutes=2)
+    assert swept == [0, 0] and len(worker_a.calls) == 2
+    assert stored["status"] == "ok" and stored["gave_away_answer"] == 1
+
+
+def _failing_start_receipts(monkeypatch, repository):
+    """A receipt store whose start writes fail as a busy database past its timeout does; the rest are stored."""
+
+    stored = repository.record_model_event
+
+    def record(action, event, **kwargs):
+        if action == "start":
+            raise sqlite3.OperationalError("database is locked")
+        return stored(action, event, **kwargs)
+
+    monkeypatch.setattr(repository, "record_model_event", record)
+
+
+def test_a_start_receipt_that_cannot_be_stored_sends_nothing_and_defers_the_display(tmp_path, monkeypatch):
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    _failing_start_receipts(monkeypatch, repository)
+    decider = RevealDecider(Verdict(gave_away=True))
+    with pytest.raises(RV.SpendDeferred):
+        judge(vault, repository, event, decider, minutes=2)
+    assert decider.calls == []
+    with repository.connection() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM reveal_verdicts").fetchone()[0] == 0
+    assert RV.open_displays(vault, repository) == [event]
+
+
+def test_other_callers_still_send_when_a_receipt_cannot_be_stored(tmp_path, monkeypatch):
+    """Receipts stay telemetry for every other Decider caller: a failed start write never stops its request."""
+
+    from learnloop.ai.decisions import DecisionResult
+    from learnloop.ai.execution import model_call
+    from learnloop.decider_judgments import ROUTE, ask_decider
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    _failing_start_receipts(monkeypatch, repository)
+
+    class Plain(RevealDecider):
+        def decide(self, state, questions, *, purpose, timeout_seconds=None):
+            with model_call(self, purpose=purpose, prompt="p"):
+                self.calls.append({"state": state, "purpose": purpose})
+                return DecisionResult(answers={}, model=self.model, input_tokens=3, output_tokens=0, cost=0.0,
+                                      response_id="r", provider="Fake")
+
+    client = Plain()
+    result = ask_decider(client, config=vault.config, repository=repository, task="hint_choice", state={},
+                         questions={}, owner_id="hint_1", route=ROUTE)
+    assert result.model == client.model and len(client.calls) == 1
+
+
 def test_a_replacing_insert_that_reuses_a_verdicts_sequence_is_refused(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
     event = ask(vault, repository, PARAPHRASE, minutes=1)
