@@ -468,7 +468,7 @@ def any_verdict_judged(connection: Any) -> bool:
     same statement it always ran (so a vault with no verdict keeps its query plans and its row order)."""
 
     try:
-        return connection.execute("SELECT 1 FROM reveal_verdicts WHERE status = 'ok' LIMIT 1").fetchone() is not None
+        return bool(connection.execute("SELECT 1 FROM reveal_verdicts WHERE status = 'ok' LIMIT 1").fetchall())
     except sqlite3.OperationalError as exc:
         # A copy older than the verdicts' table has none; anything else is a real failure.
         if "no such table" in str(exc):
