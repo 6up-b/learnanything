@@ -51,7 +51,7 @@ Rows marked "(added)" are components the draft omitted and that were added while
 | rule: mvp-0.61 readings | The six evidence-reading fixes G3-1, ER-2, K5-3, K5-8, K5-11, K5-12 | `src/learnloop/algorithm_versions.py`: `EVIDENCE_READING_FIX_ALGORITHM_VERSION` (comment) | mvp-0.61 | verified | Checked against the tag's definition, not each reader. |
 | rule: confidence buckets | unknown / low (<0.40) / medium (<0.80) / high | `src/learnloop/attempts/grade_classifier.py`: `bucket_confidence`, `CONFIDENCE_LOW_MAX`, `CONFIDENCE_MEDIUM_MAX` | - | corrected | File path added (draft cited only `grader_calibration.py`). |
 | rule: coarse score fractions | success 1.0, partial_success 0.5, other 0.0 | `src/learnloop/attempts/outcome_schemas.py`: `PARTIAL_SUCCESS_SCORE_FRACTION` | - | verified | |
-| `eq:grader-dirichlet-prior` | `α = κ₀ M π_b`, `κ₀ = 2`, symmetric confusion, split (0.05, 0.15, 0.40, 0.40), `r = max(r_policy, 0.92)` | `src/learnloop/attempts/grader_calibration.py`: `heuristic_alphas`, `symmetric_mean_confusion`, `seed_heuristic_priors`, `CONFIDENCE_MASS_SPLIT`; `src/learnloop/diagnosis/probe_families.py`: `GRADER_CHANNEL_RELIABILITY`; `src/learnloop/params/fitted_params.py`: `resolve_grader_channel_prior` | mvp-0.8 | corrected | Draft said "r floored by 0.92" without the policy means (0.90 microprobe, 0.80 longform) the floor applies to. |
+| `eq:grader-dirichlet-prior` | `α = ν₀ M π_b`, `ν₀ = 2`, symmetric confusion, split (0.05, 0.15, 0.40, 0.40), `r = max(r_policy, 0.92)` | `src/learnloop/attempts/grader_calibration.py`: `heuristic_alphas`, `symmetric_mean_confusion`, `seed_heuristic_priors`, `CONFIDENCE_MASS_SPLIT`; `src/learnloop/diagnosis/probe_families.py`: `GRADER_CHANNEL_RELIABILITY`; `src/learnloop/params/fitted_params.py`: `resolve_grader_channel_prior` | mvp-0.8 | corrected | Draft said "r floored by 0.92" without the policy means (0.90 microprobe, 0.80 longform) the floor applies to. Symbol renamed κ₀ → ν₀ (κ₀ is the router attention price). |
 | rule: pooling | Alphas summed over present levels global → grader_identity → domain → length_bucket | `src/learnloop/attempts/grader_calibration.py`: `resolve_calibration_model`, `_sum_alphas` | - | verified | |
 | `eq:grader-posterior-certainty` | Mean channel likelihood, uniform prior, `c = clip(1 − H/ln K)` | `src/learnloop/attempts/grader_calibration.py`: `posterior_over_true_class`, `certainty` | - | verified | |
 | `eq:certainty-lcb` | 128 Dirichlet draws, seed = first 8 bytes BE of SHA-256(`model_hash|context_hash`), member 0 the mean, nearest-rank ceil quantile q = 0.25 (fallback 0.10), floored at `c₀` | `src/learnloop/diagnosis/robust_composition.py`: `certainty_lcb`, `_seed_int`, `robust_quantile`, `ROBUST_DRAW_COUNT`; `src/learnloop/attempts/effective_observation.py`: `shared_certainty_lcb`; `src/learnloop/params/fitted_params.py`: `CERTAINTY_LCB_QUANTILE_DEFAULT` | mvp-0.8 | verified | |
@@ -279,3 +279,25 @@ Rows marked "(added)" are components the draft omitted and that were added while
 | rule: passage draw | uniform 1/n | `src/learnloop/workbench/passage_draw.py` | - | verified | |
 | rule: BM25 | k1 = 1.2, b = 0.75, Lucene IDF | `src/learnloop/practice_index/text.py`: `BM25` | - | verified | |
 | `eq:rrf-cosine` | Mean-centred cosine on stored float16 vectors (unit-normalised first only for a narrower view); RRF k = 60 | `src/learnloop/db/stores/embedding_vectors.py`: `retrieve`; `src/learnloop/practice_index/text.py`: `reciprocal_rank_fusion`; defaults: `practice_index.rrf_k` | - | corrected | Implementation path and the truncation case added. |
+
+## 9. Default-off, offline, retired components; limitations
+
+No numbered equations. Quantitative statements checked:
+
+| Label / rule | Statement | Implementation | Tag | Verdict | Note |
+|---|---|---|---|---|---|
+| rule: field defaults | `field.enabled = false`, predictor `mastery_ekf`; LoGeneral variances 0.75 / 2.25 | defaults: `field.*`; `src/learnloop/field/types.py` | - | verified | Offline arms beyond these constants were not read. |
+| rule: family memory | `family-memory-cold-v4`, never read by serving | `src/learnloop/substrate/family_memory.py`: `PROJECTION_VERSION` | - | verified | |
+| rule: embeddings defaults | embedding, local, learned fusion, exploration off; fusion selection 4096 draws | defaults: `embedding.*`; `src/learnloop/local_embeddings/fusion.py`: `SELECTION_DRAWS` | - | verified | Fusion model details not read line by line. |
+| rule: dormant projections | residual activation off, shrinkage pseudo-count 4.0; EB difficulty off and retired at mvp-0.71 | defaults: `capabilities.*`, `mastery.irt.eb_difficulty_enabled` | mvp-0.71 | verified | |
+| rule: retired mechanisms | proof route check, interval factor, labels, family penalty, `decide_probe` on routed factors from mvp-0.70 | `src/learnloop/algorithm_versions.py`; `src/learnloop/diagnosis/causal_orchestrator.py` (`routed`) | mvp-0.20 … mvp-0.84 | verified | |
+| `tab:limitations` | Consolidated limitations | as cited per row | - | corrected | Removed an unverified `hybrid_keep` claim; restated the short-key fallback (only one-token keys without a digit score 0); config key names fixed. |
+
+## Components added while checking
+
+- Reveal-verdict watermark stamping (`stamp_watermark`, `decision_knowledge`, section 2).
+- No other live component was found missing: the delayed-check draws, router mixture and coin draws, AD prior versions and the lesson-weight fit were already present in the draft and are now checked above.
+
+## Rows not verified
+
+- Section 5, AD relatedness coupling regression (off by default): marked in the paper.
