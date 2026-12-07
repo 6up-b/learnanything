@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py) |
-| Source lines | 446 |
+| Source lines | 449 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `refuse(vault: Any, repository: Any, job: Mapping[str, Any], reason: str, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 397) — The job ended with no question (its runs exhausted, or a typed refusal): the check is ``missing``.
 - `lesson_receipt(repository: Any, lesson_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 413)
 - `receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 418) — The closed lesson's receipt entry for the node's retention check (its date), or None (still open).
-- `partial_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any], dict[str, Any]] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 424) — Teacher v2 TE8a: an open lesson's partial receipt that committed the node's retention check, and its entry with ``snapshot_seq``: the lesson's last turn the receipt's screen inputs saw (:func:`screen_and_commit` screens from them only while the lesson has shown nothing since); N…
+- `partial_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any], dict[str, Any]] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 424) — Teacher v2 TE8a: for an open lesson's node whose retention check a partial receipt committed, the newest partial receipt with screen inputs (``delayed_screen``) and the node's entry with ``snapshot_seq``: the lesson's last turn those inputs saw (:func:`screen_and_commit` screens…
 
 ### Module constants
 
@@ -185,6 +185,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_admitted_question_left_unscreened_is_screened_without_another_author_call`
 - [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_retry_that_read_the_check_before_the_close_never_screens_it_again`
+- [tests/test_teacher_te8a_sittings.py](../../../../../../tests/test_teacher_te8a_sittings.py) — direct import
+  - `test_a_display_of_the_checks_own_answer_still_withdraws_it`
+  - `test_settlement_builds_exposure_once_per_journal_sequence_and_not_for_terminal_checks`
 
 ## Modification guidance
 

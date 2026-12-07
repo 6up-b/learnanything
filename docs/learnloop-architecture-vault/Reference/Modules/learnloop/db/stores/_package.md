@@ -240,8 +240,8 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 27 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 23 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 23 static module edges
-- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 23 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 22 static module edges
+- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 22 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 20 static module edges
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] — 19 static module edges
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 19 static module edges
@@ -254,7 +254,7 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 - [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] — 11 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 11 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 11 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 9 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 10 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 9 static module edges
 - [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] — 9 static module edges
 - [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 9 static module edges
@@ -306,8 +306,8 @@ flowchart LR
     n_learnloop_daily_plan["learnloop.daily_plan"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_figures["learnloop.figures"]
-    n_learnloop_teacher["learnloop.teacher"]
-    n_learnloop -->|9| center
+    n_learnloop_instructional["learnloop.instructional"]
+    n_learnloop -->|10| center
     center -->|75| n_learnloop
     n_learnloop_db -->|27| center
     center -->|39| n_learnloop_db
@@ -318,7 +318,7 @@ flowchart LR
     n_learnloop_daily_plan -->|27| center
     n_learnloop_diagnosis -->|23| center
     n_learnloop_figures -->|23| center
-    n_learnloop_teacher -->|23| center
+    n_learnloop_instructional -->|22| center
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

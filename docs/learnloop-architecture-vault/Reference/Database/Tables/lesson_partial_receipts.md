@@ -91,6 +91,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/lessons.py`
+- `src/learnloop/teacher/service.py`
 
 ### Direct SQL writers
 

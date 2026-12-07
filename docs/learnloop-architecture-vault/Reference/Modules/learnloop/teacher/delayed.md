@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py) |
-| Source lines | 392 |
+| Source lines | 386 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,9 +63,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `retention_seed_key(lesson_id: str, learning_object_id: str, node_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 144) — The retention check's draw: its commit and the lesson forecast about it share it (§12.2).
 - `node_seed(vault: Any, node_id: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 153) — The node's identity in its retention seed from the corrections' tag (mvp-0.73); None below it.
 - `retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Sequence[Mapping[str, Any]], exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str], fixed: Mapping[str, str | None] | None=None) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 161) — Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``.
-- `reserved_check_items(vault: Any, repository: Any, *, at: str | None=None) -> frozenset[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 200) — Teacher v2 TE8a: every item an unanswered lesson check is committed on, whichever lesson committed it (a final receipt's or a partial receipt's, ``db.stores.lessons.pending_delayed_checks``), as of ``at`` (default now).
-- `held_item(entry: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 216) — Teacher v2 TE8a: the vault item a retention entry a partial receipt committed holds in the lesson's allocation: its committed item, or for a generated check the vault pick its draw recorded (none when it had none).
-- `commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]], goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]], shown_items: Iterable[str], taught_learning_objects: Sequence[str]=(), forecast_items: Mapping[str, str] | None=None, draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None=None, clock: Clock | None=None, fixed: Mapping[str, Mapping[str, Any]] | None=None, dated_from: str | None=None, with_transfer: bool=True) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 226) — Commit one retention check per landed node with an LO and one transfer check; returns ``(delayed_checks, warnings)`` for the receipt.
+- `reserved_check_items(vault: Any, repository: Any, *, at: str | None=None) -> frozenset[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 200) — Teacher v2 TE8a: the shared reservation (``delayed_checks.reserved_items``): every item an unanswered lesson check is committed on, which the allocation, the forecast's reference, availability and the dry minutes all leave out.
+- `held_item(entry: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 210) — Teacher v2 TE8a: the vault item a retention entry a partial receipt committed holds in the lesson's allocation: its committed item, or for a generated check the vault pick its draw recorded (none when it had none).
+- `commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]], goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]], shown_items: Iterable[str], taught_learning_objects: Sequence[str]=(), forecast_items: Mapping[str, str] | None=None, draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None=None, clock: Clock | None=None, fixed: Mapping[str, Mapping[str, Any]] | None=None, dated_from: str | None=None, with_transfer: bool=True) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 220) — Commit one retention check per landed node with an LO and one transfer check; returns ``(delayed_checks, warnings)`` for the receipt.
 
 ### Module constants
 
@@ -114,12 +114,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `forecast_scoring_fixed`, `open_lessons_on`; calls `forecast_scoring_fixed`, `open_lessons_on`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `forecast_scoring_fixed`; calls `forecast_scoring_fixed`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolved_rubric`; calls `resolved_rubric`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/curriculum/commitments|learnloop.curriculum.commitments]] — imports `module`; calls `create_commitment`
-- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `pending_delayed_checks`; calls `pending_delayed_checks`
-- [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `PICK_VERSION`, `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `revealed_items`; calls `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `revealed_items`
+- [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `PICK_VERSION`, `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `reserved_items`, `revealed_items`; calls `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `reserved_items`, `revealed_items`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `withheld_items`; calls `withheld_items`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `downstream_learning_objects`; calls `downstream_learning_objects`

@@ -111,6 +111,7 @@ Database triggers:
 - `tests/test_mobile_handoff.py`
 - `tests/test_session_ownership.py`
 - `tests/test_session_ownership_migration.py`
+- `tests/test_teacher_te8a_sittings.py`
 - `tests/test_mobile_jobs.py`
 - `tests/test_mobile_v2_landing_fixes.py`
 - `tests/test_ro0_rows7_8_sessions.py`
