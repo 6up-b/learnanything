@@ -276,14 +276,6 @@ class PolledJobs:
         with self._lock:
             return len(self._jobs)
 
-    def running(self, vault: str) -> list[PolledJob]:
-        """``vault``'s jobs whose work has not ended: unfinished, or cancelled with a request still in flight (its
-        thread still writes what that request returns)."""
-
-        with self._lock:
-            return [job for (job_vault, _id), job in self._jobs.items() if job_vault == vault
-                    and (not job.done.is_set() or (job.thread is not None and job.thread.is_alive()))]
-
     def cancel(self, vault: str, job_id: str) -> PolledJob | None:
         """Cancel a job that has not finished (a finished job keeps its outcome)."""
 
