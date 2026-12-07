@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_evidence_as_of(vault: Any, repository: Any, as_of: str) -> Any` ([source](../../../../../../src/learnloop/daily_plan/check_inputs.py), line 65) — The estimator's duration evidence recorded by ``as_of``: the attempts known by then (the attempt ledger's availability rule) and the plan events written by then, read through the estimator's own explicit inputs.
-- `_generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_inputs.py), line 161) — Teacher v2 TE8a: what the offer prices about a generated question, said explicitly (at the open-lessons tag; {} below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), and that regime is pooled apart and credited nothing here (``check…
+- `_generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_inputs.py), line 161) — Teacher v2 TE8a: what the offer prices about a generated question, said explicitly (at the open-lessons tag; {} below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), a regime this offer does not price, so the offer prices no check a…
 
 ## Who imports or calls it
 
@@ -135,7 +135,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_minutes_are_the_plans_estimate_of_the_item_the_picker_would_choose`
   - `test_the_offer_adapter_fails_closed`
   - `test_with_no_candidate_the_estimators_unknown_item_estimate`
-- [tests/test_teacher_te8a_sittings.py](../../../../../../tests/test_teacher_te8a_sittings.py) — direct import
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics`
   - `test_availability_and_the_dry_minutes_leave_out_an_item_another_check_waits_on`
   - `test_below_the_tag_availability_reads_as_before`
 

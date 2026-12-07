@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_serve/queue.py](../../../../../../src/learnloop/followup_serve/queue.py) |
-| Source lines | 127 |
+| Source lines | 138 |
 | Owning package | [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -64,8 +64,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `skip_lesson_job(repository: Repository, lesson_id: str, node_id: str, *, reason: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 81) — A lesson probe no one will answer ("Teach it anyway", the lesson's close): its queued job never runs.
 - `delayed_dedupe_key(lesson_id: str, node_id: str, purpose: str='retention') -> str` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 95) — Teacher TE6: one generation per (lesson, node, purpose); the key names the check (spec_teacher_v2 §7.2).
 - `enqueue_lesson_delayed(repository: Repository, lesson_id: str, node_id: str, *, purpose: str='retention', clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 101) — A landed node's generated delayed check (teacher TE6): its one generation job, deduplicated on the check; the worker writes it through FG1's authoring operation (``teacher.delayed_generated``).
-- `delayed_job(repository: Repository, lesson_id: str, node_id: str, purpose: str='retention') -> dict | None` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 113)
-- `pending_jobs(repository: Repository) -> int` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 120)
+- `screen_lesson_delayed_again(repository: Repository, lesson_id: str, node_id: str, *, purpose: str='retention', clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 113) — Teacher v2 TE8a: the check's one job runs again to screen its written question when it is served (``followup_run.lesson_delayed``); a job already queued or running is left as it is (one pending run per check).
+- `delayed_job(repository: Repository, lesson_id: str, node_id: str, purpose: str='retention') -> dict | None` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 124)
+- `pending_jobs(repository: Repository) -> int` ([source](../../../../../../src/learnloop/followup_serve/queue.py), line 131)
 
 ### Module constants
 
@@ -87,6 +88,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `lesson_dedupe_key`
 - `pending_jobs`
 - `requeue_workflow`
+- `screen_lesson_delayed_again`
 - `skip_lesson_job`
 
 ## Internal implementation anchors
@@ -104,6 +106,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `LESSON_DELAYED_KIND`, `module`; statically calls `enqueue_factor`, `enqueue_workflow`
 - [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] — imports `enqueue_need`; statically calls `enqueue_need`
 - [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] — imports `enqueue_workflow`, `requeue_workflow`; statically calls `enqueue_workflow`, `requeue_workflow`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `screen_lesson_delayed_again`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `delayed_job`, `enqueue_lesson_delayed`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `enqueue_lesson`, `skip_lesson_job`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `pending_jobs`; statically calls `pending_jobs`
@@ -128,7 +131,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]], [[Reference/Modules/learnloop/diagnosis/diagnostic_surface_supply|learnloop.diagnosis.diagnostic_surface_supply]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] and 4 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]], [[Reference/Modules/learnloop/diagnosis/diagnostic_surface_supply|learnloop.diagnosis.diagnostic_surface_supply]], [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]], [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lanes|learnloop.followup_run.lanes]] and 5 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -144,6 +147,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_workflows_one_job_runs_again_for_a_new_decision`
 - [tests/test_teacher_te2_probes.py](../../../../../../tests/test_teacher_te2_probes.py) — direct import
   - `test_a_reserved_question_match_gives_no_probe`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_busy_serve_path_queues_one_screen_per_check`
 
 ## Modification guidance
 

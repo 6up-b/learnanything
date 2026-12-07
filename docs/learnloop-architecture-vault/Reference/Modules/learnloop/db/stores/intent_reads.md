@@ -124,12 +124,12 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_teacher_te6_lifecycle.py](../../../../../../../tests/test_teacher_te6_lifecycle.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
 - [tests/test_teacher_te6_retry_and_exposure.py](../../../../../../../tests/test_teacher_te6_retry_and_exposure.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../../tests/test_teacher_te8a_open_lessons.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
-- [tests/test_teacher_te8a_sittings.py](../../../../../../../tests/test_teacher_te8a_sittings.py) — imports consumer [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]]
 - [tests/causal_cold_outcomes_helpers.py](../../../../../../../tests/causal_cold_outcomes_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/diagnosis_journey_helpers.py](../../../../../../../tests/diagnosis_journey_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/own_disclosure_helpers.py](../../../../../../../tests/own_disclosure_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/remediation_cold_retry_helpers.py](../../../../../../../tests/remediation_cold_retry_helpers.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 - [tests/test_causal_attribution_p0.py](../../../../../../../tests/test_causal_attribution_p0.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
+- [tests/test_causal_attribution_p2.py](../../../../../../../tests/test_causal_attribution_p2.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/remediation|learnloop.diagnosis.remediation]]
 
 ## Modification guidance
 

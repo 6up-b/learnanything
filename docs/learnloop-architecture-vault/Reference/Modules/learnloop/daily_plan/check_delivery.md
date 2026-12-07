@@ -47,24 +47,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py) |
-| Source lines | 497 |
+| Source lines | 483 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Trial` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 103) — One planned delayed-check entry, classified as of the read.
-- `class DeliveryCounts` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 120) — The sufficient statistics for one purpose and regime as of ``as_of``.
-  - `censored(self) -> int` (line 133; public)
-- `class DeliveryPosterior` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 138) — ``Beta(alpha, beta)`` over the cold-completion probability of one committed check, or its limiting point mass at an endpoint (``alpha = 0``: exactly 0; ``beta = 0``: exactly 1).
-  - `predictive_mean(self) -> float` (line 152; public)
-  - `endpoint(self) -> float | None` (line 156; public) — The point mass at an endpoint, or None when both shapes are positive.
-  - `as_dict(self) -> dict[str, Any]` (line 165; public)
-- `posterior(counts: DeliveryCounts, *, eligible_now: bool) -> DeliveryPosterior` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 175) — The one-trial seed updated by the resolved trials: ``alpha = e + S``, ``beta = (1 − e) + F``.
-- `counts(trials: Iterable[Trial], *, purpose: str, as_of: str, regime: str=LEGACY_REGIME) -> DeliveryCounts` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 183) — One purpose's and regime's statistics over classified trials (another purpose's never pooled in).
-- `classify(repository: Any, *, as_of: str, config: Any=None) -> tuple[Trial, ...]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 411) — Every planned delayed-check entry of every lesson receipt recorded by ``as_of``, classified as of then.
-- `statistics(repository: Any, *, as_of: str, config: Any=None, purposes: Sequence[str]=PURPOSES) -> dict[str, DeliveryCounts]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 484) — Each purpose's counts as of ``as_of`` (the legacy regime's).
+- `class Trial` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 100) — One planned delayed-check entry, classified as of the read.
+- `class DeliveryCounts` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 117) — The sufficient statistics for one purpose and regime as of ``as_of``.
+  - `censored(self) -> int` (line 130; public)
+- `class DeliveryPosterior` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 135) — ``Beta(alpha, beta)`` over the cold-completion probability of one committed check, or its limiting point mass at an endpoint (``alpha = 0``: exactly 0; ``beta = 0``: exactly 1).
+  - `predictive_mean(self) -> float` (line 149; public)
+  - `endpoint(self) -> float | None` (line 153; public) — The point mass at an endpoint, or None when both shapes are positive.
+  - `as_dict(self) -> dict[str, Any]` (line 162; public)
+- `posterior(counts: DeliveryCounts, *, eligible_now: bool) -> DeliveryPosterior` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 172) — The one-trial seed updated by the resolved trials: ``alpha = e + S``, ``beta = (1 − e) + F``.
+- `counts(trials: Iterable[Trial], *, purpose: str, as_of: str, regime: str=LEGACY_REGIME) -> DeliveryCounts` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 180) — One purpose's and regime's statistics over classified trials (another purpose's never pooled in).
+- `classify(repository: Any, *, as_of: str, config: Any=None) -> tuple[Trial, ...]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 397) — Every planned delayed-check entry of every lesson receipt recorded by ``as_of``, classified as of then.
+- `statistics(repository: Any, *, as_of: str, config: Any=None, purposes: Sequence[str]=PURPOSES) -> dict[str, DeliveryCounts]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 470) — Each purpose's counts as of ``as_of`` (the legacy regime's).
 
 ### Module constants
 
@@ -83,16 +83,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `ANSWERED_COLD` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 84)
 - `SETTLED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 85)
 - `STOPPED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 86)
-- `WITHDRAWN_SHOWN_IN_LESSON` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 89)
-- `REPLACED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 90)
-- `NOT_YET_DUE` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 91)
-- `PAUSED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 92)
-- `NOT_PENDING` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 93)
-- `UNGRADED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 94)
-- `PENDING` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 95)
-- `NO_COMMITMENT` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 96)
-- `UNKNOWN_COMMITMENT` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 97)
-- `_SERVE` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 99)
+- `REPLACED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 87)
+- `NOT_YET_DUE` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 88)
+- `PAUSED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 89)
+- `NOT_PENDING` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 90)
+- `UNGRADED` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 91)
+- `PENDING` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 92)
+- `NO_COMMITMENT` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 93)
+- `UNKNOWN_COMMITMENT` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 94)
+- `_SERVE` ([src/learnloop/daily_plan/check_delivery.py](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 96)
 
 ### Explicit exports
 
@@ -129,16 +128,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 204)
-- `_snapshots_as_of(connection: Any, as_of: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 209) — Every commitment as it stood at ``as_of``: created by then, its head the latest version by then, its events those recorded by then, folded by the intent resolver's own fold.
-- `_satisfied_by(connection: Any, commitment_id: str, as_of: str) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 240) — The administrations settlement recorded as satisfying the commitment by ``as_of`` (attempt ids; may be empty strings for a satisfaction recorded without one).
-- `_settled_answer(connection: Any, commitment_id: str, as_of: str, *, derived: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 257) — A satisfaction recorded by ``as_of`` whose answer counts: the administration's attempt id when its grade is usable then, ``""`` for a satisfaction that names no attempt this store holds (the event is the evidence), or None (no satisfaction, or only ones whose answer was not grad…
-- `_grade_usable(connection: Any, attempt: Mapping[str, Any], as_of: str) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 275) — The attempt's grade could be used at ``as_of``: it has a correctness, and it was not held for review then.
-- `_answer(repository: Any, connection: Any, snapshot: Any, *, item_id: str, learning_object_id: str | None, as_of: str, default_days: int, known: str) -> tuple[Mapping[str, Any] | None, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 313) — The attempt that answers the check by ``as_of`` (the intent resolver's rule over the entry's own item), and the check's effective date then.
-- `_replaced(snapshots: Mapping[str, Any], snapshot: Any, item_id: str, learning_object_id: str | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 352) — Another commitment decides the check's item as of the read (the intent resolver's F21 rule for an item-level check).
-- `_outcome(repository: Any, connection: Any, entry: Mapping[str, Any], snapshots: Mapping[str, Any], *, as_of: str, cutoff: Any, default_days: int, known: str) -> tuple[str, str, str | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 362) — One entry's ``(outcome, reason, answering attempt)`` as of ``as_of`` (the module's table, in its order).
-- `_shown_in_lesson(connection: Any, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 400) — TE8a: the commitment was retired because its own lesson showed its item (the delayed-check ledger's ``exposed`` with the lesson's reason).
-- `_generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *, as_of: str, known: str) -> tuple[dict[str, Any], tuple[str, str] | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 463) — A generated check's entry as of ``as_of`` (its question and commitment from the ledger), and its settled ``(outcome, reason)`` when the ledger alone decides it: missing or exposed is a failure, still being written is censored.
+- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 201)
+- `_snapshots_as_of(connection: Any, as_of: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 206) — Every commitment as it stood at ``as_of``: created by then, its head the latest version by then, its events those recorded by then, folded by the intent resolver's own fold.
+- `_satisfied_by(connection: Any, commitment_id: str, as_of: str) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 237) — The administrations settlement recorded as satisfying the commitment by ``as_of`` (attempt ids; may be empty strings for a satisfaction recorded without one).
+- `_settled_answer(connection: Any, commitment_id: str, as_of: str, *, derived: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 254) — A satisfaction recorded by ``as_of`` whose answer counts: the administration's attempt id when its grade is usable then, ``""`` for a satisfaction that names no attempt this store holds (the event is the evidence), or None (no satisfaction, or only ones whose answer was not grad…
+- `_grade_usable(connection: Any, attempt: Mapping[str, Any], as_of: str) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 272) — The attempt's grade could be used at ``as_of``: it has a correctness, and it was not held for review then.
+- `_answer(repository: Any, connection: Any, snapshot: Any, *, item_id: str, learning_object_id: str | None, as_of: str, default_days: int, known: str) -> tuple[Mapping[str, Any] | None, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 310) — The attempt that answers the check by ``as_of`` (the intent resolver's rule over the entry's own item), and the check's effective date then.
+- `_replaced(snapshots: Mapping[str, Any], snapshot: Any, item_id: str, learning_object_id: str | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 349) — Another commitment decides the check's item as of the read (the intent resolver's F21 rule for an item-level check).
+- `_outcome(repository: Any, connection: Any, entry: Mapping[str, Any], snapshots: Mapping[str, Any], *, as_of: str, cutoff: Any, default_days: int, known: str) -> tuple[str, str, str | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 359) — One entry's ``(outcome, reason, answering attempt)`` as of ``as_of`` (the module's table, in its order).
+- `_generated_entry(repository: Any, entry: Mapping[str, Any], lesson_id: str, *, as_of: str, known: str) -> tuple[dict[str, Any], tuple[str, str] | None]` ([source](../../../../../../src/learnloop/daily_plan/check_delivery.py), line 449) — A generated check's entry as of ``as_of`` (its question and commitment from the ledger), and its settled ``(outcome, reason)`` when the ledger alone decides it: missing or exposed is a failure, still being written is censored.
 
 ## Who imports or calls it
 
@@ -205,8 +203,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
   - `test_the_delivery_reader_counts_a_partial_receipts_check_as_one_trial`
-- [tests/test_teacher_te8a_sittings.py](../../../../../../tests/test_teacher_te8a_sittings.py) — direct import
-  - `test_a_check_withdrawn_because_its_lesson_showed_it_is_a_delivery_failure_named_as_such`
 
 ## Modification guidance
 

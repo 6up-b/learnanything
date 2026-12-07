@@ -715,6 +715,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te2_probes_helpers.py](../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te2log_receipt_helpers.py](../../../../../tests/teacher_te2log_receipt_helpers.py) — direct import
 - [tests/teacher_te6_helpers.py](../../../../../tests/teacher_te6_helpers.py) — direct import
+- [tests/teacher_te8a_helpers.py](../../../../../tests/teacher_te8a_helpers.py) — direct import
 - [tests/test_action_loss.py](../../../../../tests/test_action_loss.py) — direct import
 - [tests/test_activity_backfill.py](../../../../../tests/test_activity_backfill.py) — direct import
   - `test_backfill_logs_attempt_duration_for_a_pre_substrate_attempt_of_a_live_vault`
@@ -2423,18 +2424,19 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
   - `test_a_recorded_exposure_holds_in_the_answers_transaction`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics`
+  - `test_availability_and_the_dry_minutes_leave_out_an_item_another_check_waits_on`
+  - `test_below_the_tag_availability_reads_as_before`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
-  - `test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_te6s`
-  - `test_a_late_noticed_vault_check_is_one_due_check`
+  - `test_a_boundary_days_later_dates_its_checks_in_the_past_and_they_behave_as_te6s`
+  - `test_a_vault_check_receipted_days_later_is_one_due_check`
   - `test_an_open_lesson_is_a_resume_candidate_and_never_a_new_one`
   - `test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`
   - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
-  - `test_the_lessons_own_later_display_exposes_a_check_only_by_its_own_answer`
-- [tests/test_teacher_te8a_sittings.py](../../../../../tests/test_teacher_te8a_sittings.py) — direct import
-  - `test_a_screen_owed_after_a_brief_resume_is_done_at_the_next_boundary_and_never_reads_missing`
-  - `test_availability_and_the_dry_minutes_leave_out_an_item_another_check_waits_on`
-  - `test_below_the_tag_availability_reads_as_before`
-  - `test_sessions_the_phone_ended_or_adopted_are_swept_at_the_next_desktop_boundary`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
+  - `test_written_and_not_screened_until_its_date_and_never_missing_meanwhile`
 - [tests/test_today_headline.py](../../../../../tests/test_today_headline.py) — direct import
   - `test_a_blueprint_lo_with_an_integration_gap_is_learning`
 - [tests/test_today_surfaces.py](../../../../../tests/test_today_surfaces.py) — direct import

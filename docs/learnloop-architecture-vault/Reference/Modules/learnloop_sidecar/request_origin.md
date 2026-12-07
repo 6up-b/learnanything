@@ -155,6 +155,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_another_paired_device_is_refused_on_the_phones_session`
 - [tests/test_serving_draft_exemption.py](../../../../../tests/test_serving_draft_exemption.py) — direct import
 - [tests/test_teacher_te6_delayed_check_walk.py](../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
+- [tests/test_teacher_te8a_sidecar_boundaries.py](../../../../../tests/test_teacher_te8a_sidecar_boundaries.py) — direct import
+  - `test_the_hooks_write_for_real_and_a_phones_request_writes_nothing`
 
 ## Modification guidance
 

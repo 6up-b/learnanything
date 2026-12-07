@@ -18,7 +18,6 @@ source_paths:
   - "migrations/226_session_ownership.sql"
   - "src/learnloop/db/stores/session_ownership.py"
   - "src/learnloop/router_objective/sessions.py"
-  - "src/learnloop/teacher/open_lessons.py"
   - "src/learnloop_sidecar/handlers/sessions.py"
 tags:
   - "learnloop/database/table"
@@ -89,7 +88,6 @@ Database triggers:
 
 - `src/learnloop/db/stores/session_ownership.py`
 - `src/learnloop/router_objective/sessions.py`
-- `src/learnloop/teacher/open_lessons.py`
 
 ### Direct SQL writers
 
@@ -111,7 +109,6 @@ Database triggers:
 - `tests/test_mobile_handoff.py`
 - `tests/test_session_ownership.py`
 - `tests/test_session_ownership_migration.py`
-- `tests/test_teacher_te8a_sittings.py`
 - `tests/test_mobile_jobs.py`
 - `tests/test_mobile_v2_landing_fixes.py`
 - `tests/test_ro0_rows7_8_sessions.py`

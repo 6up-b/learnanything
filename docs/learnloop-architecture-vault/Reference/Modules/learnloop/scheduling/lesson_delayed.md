@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `answer_after(repository: Any, item_id: str, after: str | None, *, until: str | None=None, known: str='created_at') -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 153) — The question's first attempt at or after ``after`` (its one administration's answer), or None.
 - `past(due: str, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 173) — The check's day has ended: ``due`` is a date (the first day it may be served).
 - `state(repository: Any, check: DelayedCheck, *, due: str | None=None, now: str | None=None, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 181) — What a reader shows: the state and its reason, the question, the commitment, the date and the answer.
-- `screening_owed(check: DelayedCheck) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 206) — Teacher v2 TE8a: a question written (admitted) and not yet screened, committed at the open-lessons tag: its screening is owed (the lesson went on after the partial receipt that committed it) and is done by the lesson's next step, its next desktop boundary or the job's own retry.
+- `waits_for_serve_screen(check: DelayedCheck) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 207) — Teacher v2 TE8a: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen its serve asks for (``scheduling.lesson_delayed_serve``): never ``missing`` for that alone, however late, and never served before it.
 - `exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 218) — Why a check can no longer be taken cold at ``now``, or None: the one rule (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment.
 - `current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 229) — The one current reading of a check: :func:`state` as recorded, and ``exposed`` (reason, ``recorded: False``) when a ready, unanswered question's topic was shown since its commitment and no door or worker has recorded it yet.
 - `lifecycle(repository: Any, lesson_id: str, entries: Sequence[Mapping[str, Any]], *, now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 243) — Each of a closed lesson's delayed checks as a reader shows it now: purpose, LO, date, source, state and reason; never its question, key or item.
@@ -120,6 +120,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `past`
 - `serve_refusal`
 - `state`
+- `waits_for_serve_screen`
 - `write_event`
 
 ## Internal implementation anchors
@@ -136,8 +137,8 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]] — imports `due_items`; statically calls `due_items`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `answer_after`, `checks`, `due_now`, `exposure_since`, `write_event`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `due_items`; statically calls `due_items`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_event`; statically calls `check_of`, `state`, `write_event`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `answer_after`, `checks`, `lifecycle`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `SERVED`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_event`; statically calls `check_of`, `state`, `write_event`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `lifecycle`
 - [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `serve_refusal`; statically calls `serve_refusal`
 
 ## Dependencies
@@ -231,18 +232,19 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_where_the_stand_in_cannot_establish_independence_the_screen_is_uncertain`
 - [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
   - `test_a_lesson_open_across_its_own_checks_publication_takes_its_next_step`
-  - `test_a_question_written_after_the_resumed_lesson_showed_its_answer_is_screened_out`
-  - `test_a_vault_check_whose_item_the_resumed_lesson_shows_is_exposed_and_retired`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
-  - `test_a_generated_check_written_before_the_lesson_resumes_is_screened_from_its_partial_receipt`
-  - `test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_te6s`
+  - `test_a_boundary_days_later_dates_its_checks_in_the_past_and_they_behave_as_te6s`
   - `test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_its_check`
   - `test_a_write_that_fails_never_fails_its_boundary_and_the_next_boundary_writes_it`
-  - `test_the_lessons_own_later_display_exposes_a_check_only_by_its_own_answer`
-- [tests/test_teacher_te8a_sittings.py](../../../../../../tests/test_teacher_te8a_sittings.py) — direct import
-  - `test_a_display_of_the_checks_own_answer_still_withdraws_it`
-  - `test_a_screen_owed_after_a_brief_resume_is_done_at_the_next_boundary_and_never_reads_missing`
-  - `test_another_nodes_inline_check_on_the_topic_leaves_the_ready_check_served_and_is_recorded`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_display_after_its_screen_sends_it_back_and_a_given_away_check_is_exposed_never_served`
+  - `test_a_harmless_display_after_its_screen_is_screened_again_and_claimed_by_the_job`
+  - `test_a_question_written_after_its_lesson_closed_is_still_screened_only_when_served`
+  - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
+  - `test_feedback_on_an_inline_check_that_states_the_answer_exposes_the_delayed_check`
+  - `test_phone_only_use_past_its_date_is_screened_and_served_without_a_receipt_or_boundary`
+  - `test_with_no_display_after_its_screen_the_check_is_served`
+  - `test_written_and_not_screened_until_its_date_and_never_missing_meanwhile`
 
 ## Modification guidance
 

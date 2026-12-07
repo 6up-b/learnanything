@@ -110,6 +110,8 @@ None found by exact static reference scan.
 - `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`
 - `tests/test_sidecar_contract.py`
+- `tests/test_teacher_te8a_boundaries.py`
+- `tests/test_teacher_te8a_sidecar_boundaries.py`
 - `tests/test_writer_fence.py`
 - `tests/test_writer_fence_recovery.py`
 - `tests/test_writer_fence_scopes.py`
