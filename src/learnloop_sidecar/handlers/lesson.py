@@ -53,6 +53,7 @@ covers it and the lesson's spend envelope admits its requests.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -61,7 +62,9 @@ from pydantic import Field
 
 from learnloop.teacher import probes as PR
 from learnloop.teacher.brief import PROTECTED_SELECTION
+from learnloop.ids import new_ulid
 from learnloop.teacher import service as S
+from learnloop.teacher import worker as W
 from learnloop_sidecar import polled_jobs as PJ
 from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.dto import ParamsModel, versioned
@@ -92,7 +95,7 @@ STEP_KIND = "lesson.step"
 _STEP_REGISTRY = "lesson_step_jobs"
 #: Steps running at once across lessons (one per lesson; each holds a thread and a model request).
 MAX_RUNNING_STEPS = 4
-LESSON_BUSY_MESSAGE = "The teacher is still finishing this lesson's last step. Try again in a moment."
+LESSON_BUSY_MESSAGE = W.LESSON_BUSY_MESSAGE
 STEP_NOT_FOUND_MESSAGE = ("This step isn't running any more (LearnLoop restarted since). Your lesson is saved: open it "
                           "to continue.")
 
@@ -212,7 +215,7 @@ class LessonSuggestionRespondInput(ParamsModel):
 
 
 def _error(exc: S.LessonError) -> SidecarError:
-    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable")
+    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable", "lesson_busy")
     # ``lesson_id`` once the lesson is saved (review F11): the screen resumes it, never opens another.
     return SidecarError(exc.code, str(exc), retryable=retryable, details=dict(exc.details))
 
@@ -309,7 +312,8 @@ def _turn(ctx: SidecarContext, vault: Any, repository: Any, params: LessonTurnIn
                     goal_text=params.goal_text, clients=clients,
                     origin="router" if suggested else "learner_pick",
                     origin_ref=params.suggestion_decision_id if suggested else None,
-                    lesson_id=params.lesson_id if suggested else None,
+                    # A learner's own start uses it only when this step reserved it (``lesson.step``).
+                    lesson_id=params.lesson_id,
                     add_topics=params.add_topics, subject_id=params.subject_id,
                     preference_id=None if suggested else params.preference_id,
                     probe_episode_id=None if suggested else params.probe_episode_id)
@@ -372,6 +376,15 @@ def _step_payload(ctx: SidecarContext, known: PJ.PolledJob | PJ.Receipt) -> dict
                  "result": None, "error": None, "notes": known.notes, "requests_sent": known.requests_sent}
     else:
         state = known.state()
+        claim = known.attachments.get("claim")
+        if state["finished"] and claim is not None:
+            # The work releases it; a job that ended before its work could (a failed start) is released here.
+            claim.release()
+        if state["finished"]:
+            # A failed route's "use the metered route instead" offer reaches this response, as any polled job's does.
+            from learnloop.ai import plan_fallback
+
+            plan_fallback.relay_job_offer(known)
         if state["status"] == PJ.DONE and known.live() and not known.attachments.get("after_turn_done"):
             # What the finished step asks of the context runs here, on the request loop, once.
             known.attachments["after_turn_done"] = True
@@ -391,6 +404,9 @@ def _step_payload(ctx: SidecarContext, known: PJ.PolledJob | PJ.Receipt) -> dict
         # The step's view once it is done; a cancelled step delivers none (its recorded turn shows on Continue).
         "view": result if status == PJ.DONE else None,
         "kept": status == PJ.CANCELLED and bool(notes.get("finished")),
+        # The step's input (a reply, an answer) was kept on the request before anything else ran: the screen may say so.
+        "kept_input": bool(known.attachments.get("kept_input")) if isinstance(known, PJ.PolledJob) else bool(
+            notes.get("kept_input")),
         "error": None if error is None else {"code": error.code, "message": error.message,
                                              "retryable": error.retryable, "details": error.details},
     })
@@ -417,10 +433,34 @@ def lesson_step(ctx: SidecarContext, params: LessonStepInput) -> dict[str, Any]:
             S.require_active(vault)
         except S.LessonError as exc:
             raise _error(exc) from exc
-    if params.lesson_id and any(job.attachments.get("lesson_id") == params.lesson_id for job in jobs.running(vault_key)):
-        # One step of a lesson at a time: a second would write into the lesson beside the first.
-        raise SidecarError("lesson_busy", LESSON_BUSY_MESSAGE, retryable=True, details={"lesson_id": params.lesson_id})
-    turn = LessonTurnInput.model_validate(params.model_dump(exclude={"request_id"}))
+    # The lesson's one worker (:mod:`learnloop.teacher.worker`), claimed here on the request, before the job starts:
+    # an opening reserves the id its lesson will be written under, so a Continue or a view during its first call
+    # finds the lesson owned. The job releases it when its work ends, whatever the outcome.
+    opening = params.action == "open"
+    lesson_id = (params.lesson_id if params.origin == "router_suggestion" else None) if opening else params.lesson_id
+    lesson_id = lesson_id or (f"les_{new_ulid().lower()}" if opening else None)
+    claim = None
+    if lesson_id:
+        try:
+            claim = W.reserve(repository, lesson_id)
+        except W.LessonBusy as exc:
+            raise SidecarError("lesson_busy", LESSON_BUSY_MESSAGE, retryable=True,
+                               details={"lesson_id": lesson_id}) from exc
+    turn = LessonTurnInput.model_validate({**params.model_dump(exclude={"request_id"}),
+                                           **({"lesson_id": lesson_id} if lesson_id else {})})
+    kept = False
+    if claim is not None and not opening:
+        # The learner's words first: kept now, on the request, so this reply can say so (``keptInput``).
+        payload = {"text": params.text, "answer": params.answer, "check_ref": params.check_ref, "tap": params.tap,
+                   "thinking": params.thinking, "probe_ref": params.probe_ref}
+        try:
+            kept = S.keep_step_input(repository, lesson_id, params.action, payload)
+        except S.LessonError as exc:
+            claim.release()
+            raise _error(exc) from exc
+        except BaseException:
+            claim.release()
+            raise
 
     def work(job: PJ.PolledJob) -> dict[str, Any]:
         def sent() -> None:
@@ -431,7 +471,7 @@ def lesson_step(ctx: SidecarContext, params: LessonStepInput) -> dict[str, Any]:
         # so the step's control carries both: the learner's cancel, and a vault switch or close (``live``).
         control = S.StepControl(cancelled=lambda: job.cancelled or not job.live(), sent=sent)
         try:
-            with S.step_control(control):
+            with S.step_control(control), W.working_on(claim) if claim is not None else nullcontext():
                 result = _turn(ctx, vault, repository, turn)
         except SidecarError as exc:
             if not job.live() and not job.cancelled:
@@ -439,11 +479,23 @@ def lesson_step(ctx: SidecarContext, params: LessonStepInput) -> dict[str, Any]:
                 raise SidecarError("interrupted", PJ.INTERRUPTED_MESSAGE, retryable=True,
                                    details={key: value for key, value in exc.details.items() if key == "lesson_id"}) from exc
             raise
-        job.note(finished=True, lesson_id=result.get("lesson_id") or params.lesson_id)
+        finally:
+            if claim is not None:
+                claim.release()
+        job.note(finished=True, lesson_id=result.get("lesson_id") or lesson_id)
         return result
 
-    job = jobs.start(ctx, kind=STEP_KIND, job_id=params.request_id, work=work, request_key=key, foreground_kind="lesson",
-                     attachments={"params": turn, "lesson_id": params.lesson_id})
+    try:
+        job = jobs.start(ctx, kind=STEP_KIND, job_id=params.request_id, work=work, request_key=key,
+                         foreground_kind="lesson", attachments={"params": turn, "lesson_id": lesson_id, "claim": claim,
+                                                             "kept_input": kept})
+    except BaseException:
+        if claim is not None:
+            claim.release()
+        raise
+    if lesson_id:
+        # Published at once: a cancelled opening still names the lesson it saved (kept in its receipt's notes).
+        job.note(lesson_id=lesson_id, kept_input=kept)
     return _step_payload(ctx, job)
 
 
