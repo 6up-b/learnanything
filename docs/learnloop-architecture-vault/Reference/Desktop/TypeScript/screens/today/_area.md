@@ -42,7 +42,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/screens/today/LessonOfferPage|LessonOfferPage.tsx]] | `ACTIVE` | Implements the `LessonOfferPage` routed desktop screen and coordinates its learner-facing workflow state. | 6 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/LessonSuggestionCard|LessonSuggestionCard.tsx]] | `ACTIVE` | Implements the `LessonSuggestionCard` routed desktop screen and coordinates its learner-facing workflow state. | 6 | 2 |
 | [[Reference/Desktop/TypeScript/screens/today/QuestionInProgress|QuestionInProgress.tsx]] | `ACTIVE` | Implements the `QuestionInProgress` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 2 |
-| [[Reference/Desktop/TypeScript/screens/today/SomethingElse|SomethingElse.tsx]] | `ACTIVE` | Implements the `SomethingElse` routed desktop screen and coordinates its learner-facing workflow state. | 9 | 7 |
+| [[Reference/Desktop/TypeScript/screens/today/SomethingElse|SomethingElse.tsx]] | `ACTIVE` | Implements the `SomethingElse` routed desktop screen and coordinates its learner-facing workflow state. | 9 | 6 |
 | [[Reference/Desktop/TypeScript/screens/today/TodayPlace|TodayPlace.tsx]] | `ACTIVE` | Implements the `TodayPlace` routed desktop screen and coordinates its learner-facing workflow state. | 32 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/ZeroSighWrapUp|ZeroSighWrapUp.tsx]] | `ACTIVE` | Implements the `ZeroSighWrapUp` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/offerWords|offerWords.tsx]] | `ACTIVE` | Implements the `offerWords` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 4 |

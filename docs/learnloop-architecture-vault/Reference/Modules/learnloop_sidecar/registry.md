@@ -203,7 +203,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hint_h2b_review_helpers.py](../../../../../tests/hint_h2b_review_helpers.py) — direct import
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
 - [tests/learner_pick_proposal_helpers.py](../../../../../tests/learner_pick_proposal_helpers.py) — direct import
-- [tests/lesson_step_helpers.py](../../../../../tests/lesson_step_helpers.py) — direct import
 - [tests/mobile_v2_plan_helpers.py](../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v3_probes_helpers.py](../../../../../tests/mobile_v3_probes_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../tests/mobile_v4_reader_helpers.py) — direct import
@@ -314,8 +313,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_intent_orchestrator_rulings.py](../../../../../tests/test_intent_orchestrator_rulings.py) — direct import
 - [tests/test_intent_rpc.py](../../../../../tests/test_intent_rpc.py) — direct import
 - [tests/test_keep_local_retired.py](../../../../../tests/test_keep_local_retired.py) — direct import
-- [tests/test_lesson_step_jobs.py](../../../../../tests/test_lesson_step_jobs.py) — direct import
-  - `test_the_rpcs_are_registered_desktop_only`
 - [tests/test_library_exercises.py](../../../../../tests/test_library_exercises.py) — direct import
   - `test_r2_contract_no_workbench_or_reader_exercise_rpc_returns_a_held_out_statement`
 - [tests/test_lp_claim_fixes_review.py](../../../../../tests/test_lp_claim_fixes_review.py) — direct import

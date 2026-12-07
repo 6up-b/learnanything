@@ -180,7 +180,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_open_names_return_no_word_of_the_question`
 - [tests/test_lesson_grade_forecast.py](../../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
-- [tests/test_lesson_one_worker.py](../../../../../../../tests/test_lesson_one_worker.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed`
 - [tests/test_te3b_population.py](../../../../../../../tests/test_te3b_population.py) — direct import

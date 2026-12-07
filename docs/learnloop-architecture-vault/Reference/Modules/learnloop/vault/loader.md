@@ -1941,10 +1941,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_registry_view_flags_missing_anchor`
 - [tests/test_ih2_lessons_compete.py](../../../../../../tests/test_ih2_lessons_compete.py) — direct import
   - `test_the_journey_on_a_real_miss_lesson_then_not_now_then_the_question`
-- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
-  - `test_gap_a_question_written_for_the_topic_before_a_lesson_on_it_is_still_admitted_on_your_own`
-  - `test_nothing_stored_is_read_differently`
-  - `test_with_an_offer_waiting_on_another_topic_the_request_leaves_the_offer_and_the_draw_as_they_were`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_the_gate_reads_off_below_the_tag_switched_off_and_with_the_objective_off`
 - [tests/test_ih5_successor.py](../../../../../../tests/test_ih5_successor.py) — direct import
@@ -2189,9 +2185,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_before_its_plan_has_no_step`
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
-- [tests/test_lesson_one_worker.py](../../../../../../tests/test_lesson_one_worker.py) — direct import
-  - `test_a_plan_update_is_recorded_once_even_from_a_stale_state`
-  - `test_the_recheck_is_inside_the_write_transaction`
 - [tests/test_lesson_outcome_assessed.py](../../../../../../tests/test_lesson_outcome_assessed.py) — direct import
   - `test_a_malformed_application_record_is_a_labelled_gap`
   - `test_an_unapplied_answer_resolves_no_lesson_check_from_the_tag`
@@ -2224,6 +2217,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_update_whose_variance_the_floor_set_is_labelled_not_recomputed`
   - `test_the_recomputation_applies_the_recorded_floor_at_another_mass`
   - `test_with_irt_off_the_recomputed_trajectory_reads_full_and_partial_credit`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
+  - `test_teach_me_this_opens_the_lesson_and_writes_no_router_row`
 - [tests/test_library_ask_expand.py](../../../../../../tests/test_library_ask_expand.py) — direct import
   - `test_a_similar_passage_never_becomes_an_expansion`
   - `test_concept_edges_and_lo_ids_are_read_too`

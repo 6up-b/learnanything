@@ -227,7 +227,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-- [tests/lesson_step_helpers.py](../../../../../../tests/lesson_step_helpers.py) — direct import
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — direct import
 - [tests/plan_first_transport_offer_grants_helpers.py](../../../../../../tests/plan_first_transport_offer_grants_helpers.py) — direct import
 - [tests/plan_first_transport_paid_roles_helpers.py](../../../../../../tests/plan_first_transport_paid_roles_helpers.py) — direct import

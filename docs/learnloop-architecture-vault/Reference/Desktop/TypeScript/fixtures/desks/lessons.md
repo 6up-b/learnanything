@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/lessons.ts](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/lessons.ts) |
-| Source lines | 174 |
+| Source lines | 141 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -68,17 +68,11 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const T = "2026-11-21T10:00:00Z"` — const, line 9
 - `const block: PadBlockDto =` — const, line 77
 - `function openingView(lessonId: string, goal: string): LessonViewDto` — function, line 92
-- `const keptInput = ["reply", "answer_prediction", "answer_check", "answer_probe"].includes(turn.action)` — const, line 116
-- `const job: LessonStepJobDto =` — const, line 117
-- `const now = this.steps.get(requestId)` — const, line 121
-- `const job = this.steps.get(input.requestId)` — const, line 129
-- `const job = this.stepJob(input)` — const, line 136
-- `const cancelled = job.done ? job :` — const, line 137
-- `const lessonId = `fx_lesson_opened_$` — const, line 150
-- `const view = openingView(lessonId, "temperature in softmax")` — const, line 151
-- `const view = this.views.get(String(input.lessonId)) ?? FIXTURE_LESSON_VIEW` — const, line 157
-- `const view = this.views.get(input.lessonId)` — const, line 163
-- `const all = [...this.summaries.values()].reverse()` — const, line 170
+- `const lessonId = `fx_lesson_opened_$` — const, line 117
+- `const view = openingView(lessonId, "temperature in softmax")` — const, line 118
+- `const view = this.views.get(String(input.lessonId)) ?? FIXTURE_LESSON_VIEW` — const, line 124
+- `const view = this.views.get(input.lessonId)` — const, line 130
+- `const all = [...this.summaries.values()].reverse()` — const, line 137
 
 ## Who imports or calls it
 
@@ -92,7 +86,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ### Desktop source modules
 
-- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonStepJobDto`, `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `PadBlockDto`, `PadViewDto`
+- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonSummaryDto`, `LessonTurnInput`, `LessonViewDto`, `PadBlockDto`, `PadViewDto`
 
 ### Assets, platform, and third-party dependencies
 

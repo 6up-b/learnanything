@@ -176,9 +176,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_ih3_phone_host.py](../../../../../../tests/test_ih3_phone_host.py) — direct import
   - `test_last_miss_reads_the_latest_graded_answer`
-- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
-  - `test_a_request_is_no_observation_for_the_acceptance_or_the_choice_model`
-  - `test_with_an_offer_waiting_on_another_topic_the_request_leaves_the_offer_and_the_draw_as_they_were`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_a_decision_of_one_kind_has_nothing_to_test`
   - `test_a_failed_sensor_leaves_the_numeric_policy_as_it_was`
@@ -199,6 +196,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_sensor_is_frozen_in_the_trace_and_w_pref_starts_at_zero`
   - `test_v_pref_is_on_the_tails_scale_and_zero_with_no_spread`
   - `test_with_nothing_on_record_every_kind_is_equal`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 
 ## Modification guidance
 

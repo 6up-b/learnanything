@@ -143,10 +143,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih3_learner_preferences.py](../../../../../../../tests/test_ih3_learner_preferences.py) — direct import
 - [tests/test_ih3_phone_host.py](../../../../../../../tests/test_ih3_phone_host.py) — direct import
   - `test_a_phone_choosing_the_drawn_lesson_is_told_it_waits_and_it_stays_an_agreement`
-- [tests/test_ih3_teach_me_this.py](../../../../../../../tests/test_ih3_teach_me_this.py) — direct import
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_staged_reads_nothing`
   - `test_w_itself_never_reads_a_preference_or_a_pick`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 - [tests/test_refusal_records.py](../../../../../../../tests/test_refusal_records.py) — direct import
   - `test_a_row_the_ledger_refuses_leaves_a_record_and_the_callers_work_commits`
 - [tests/test_router_coldness_covariates.py](../../../../../../../tests/test_router_coldness_covariates.py) — direct import

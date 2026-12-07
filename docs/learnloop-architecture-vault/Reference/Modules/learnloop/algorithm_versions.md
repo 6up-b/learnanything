@@ -606,7 +606,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_with_no_causes_on_the_attempt_the_bundle_has_no_key`
 - [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
 - [tests/test_ih3_learner_preferences.py](../../../../../tests/test_ih3_learner_preferences.py) — direct import
-- [tests/test_ih3_teach_me_this.py](../../../../../tests/test_ih3_teach_me_this.py) — direct import
 - [tests/test_ih4_preferences_inform_router.py](../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
 - [tests/test_ih5_successor.py](../../../../../tests/test_ih5_successor.py) — direct import
   - `test_the_successor_is_one_constant_after_phone_v3`
@@ -678,6 +677,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_weight_fit_trajectory.py](../../../../../tests/test_lesson_weight_fit_trajectory.py) — direct import
   - `test_a_reanchoring_claim_inside_the_window_is_labelled_not_recomputed`
   - `test_an_update_whose_variance_the_floor_set_is_labelled_not_recomputed`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 - [tests/test_lp_claim_fixes.py](../../../../../tests/test_lp_claim_fixes.py) — direct import
   - `test_the_successor_is_one_constant_after_its_predecessor`
 - [tests/test_lp_claim_fixes_review.py](../../../../../tests/test_lp_claim_fixes_review.py) — direct import

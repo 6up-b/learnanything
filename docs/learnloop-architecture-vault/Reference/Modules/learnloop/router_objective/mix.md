@@ -165,7 +165,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_win_after_a_miss_generates_nothing_and_the_offer_page_opens_from_next`
 - [tests/test_ih3_learner_preferences.py](../../../../../../tests/test_ih3_learner_preferences.py) — direct import
   - `test_the_options_are_the_plans_own_candidates_and_the_waiting_draw_is_the_parent`
-- [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_picks_are_never_in_its_cohort_and_an_overridden_draw_is`
 - [tests/test_ih5_successor.py](../../../../../../tests/test_ih5_successor.py) — direct import
@@ -179,6 +178,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_with_the_llm_down_numeric_takes_the_whole_mix_and_staged_is_only_the_last_resort`
 - [tests/test_instruct_handoff_ih1.py](../../../../../../tests/test_instruct_handoff_ih1.py) — direct import
   - `test_no_new_draw_joins_an_open_item`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 - [tests/test_objective_trace.py](../../../../../../tests/test_objective_trace.py) — direct import
   - `test_the_failure_rule_is_logged_only_where_it_is_not_stageds`
 - [tests/test_pinned_draws.py](../../../../../../tests/test_pinned_draws.py) — direct import

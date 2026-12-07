@@ -216,7 +216,6 @@ Database triggers:
 - `src/learnloop/daily_plan/check_inputs.py`
 - `src/learnloop/daily_plan/engine.py`
 - `src/learnloop/daily_plan/estimates.py`
-- `src/learnloop/daily_plan/learner_action.py`
 - `src/learnloop/daily_plan/measurement.py`
 - `src/learnloop/daily_plan/objective_chooser.py`
 - `src/learnloop/daily_plan/objective_inputs.py`
