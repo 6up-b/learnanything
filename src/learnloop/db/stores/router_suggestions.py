@@ -211,6 +211,13 @@ def lesson_exists(connection: sqlite3.Connection, lesson_id: str) -> bool:
     return connection.execute("SELECT 1 FROM lessons WHERE id = ?", (lesson_id,)).fetchone() is not None
 
 
+def lesson_open(connection: sqlite3.Connection, lesson_id: str) -> bool:
+    """Teacher v2 TE8a: the lesson exists and has not closed (a resume card's Start)."""
+
+    return connection.execute("SELECT 1 FROM lessons WHERE id = ? AND closed_at IS NULL",
+                              (lesson_id,)).fetchone() is not None
+
+
 def open_lesson_learning_objects(connection: sqlite3.Connection) -> set[str]:
     """The LOs of every lesson still open."""
 

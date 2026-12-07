@@ -707,21 +707,49 @@ def respond(vault: Any, repository: Any, *, decision_id: str, response: str, can
                 raise SuggestionError("already_answered", "You already answered this suggestion.")
             return _response_view(existing, chosen)
         lesson_id = None
+        offer_block = (decision["detail"] or {}).get("block_id") if (decision["detail"] or {}).get("plan_offer") else None
+        stale = False
         if response in ("accepted", "chose_alternative"):
             # TE8a: a resume card's Start names the open lesson it picks up (the lesson screen then shows that lesson,
             # ``teacher.service``'s ``lesson_exists``); any other Start reserves a new lesson's id.
             lesson_id = str(chosen["lesson_id"]) if chosen.get("lesson_id") else f"les_{new_ulid().lower()}"
-        offer_block = (decision["detail"] or {}).get("block_id") if (decision["detail"] or {}).get("plan_offer") else None
-        store.insert_response(
-            connection, decision_id=decision_id, response=response, candidate_ref=str(chosen["ref"]),
-            learning_object_ids=list(chosen["learning_object_ids"]), responded_at=now_iso, lesson_id=lesson_id,
-            session_id=session_id, detail={"card_hash": decision.get("card_hash"),
-                                           **({"plan_offer": True, "block_id": offer_block} if offer_block else {})})
-        if offer_block:
-            from learnloop.daily_plan.lesson_offer import end_block
+            stale = bool(chosen.get("lesson_id")) and not store.lesson_open(connection, lesson_id)
+        if stale:
+            # Closed (or gone) since the card was drawn: the card is taken back in this transaction (an ``expired`` row,
+            # the plan's act, never the learner's answer) and nothing is resumed; the learner is told below.
+            _withdraw_stale_resume(connection, decision, chosen, offer_block, now_iso=now_iso)
+        else:
+            store.insert_response(
+                connection, decision_id=decision_id, response=response, candidate_ref=str(chosen["ref"]),
+                learning_object_ids=list(chosen["learning_object_ids"]), responded_at=now_iso, lesson_id=lesson_id,
+                session_id=session_id, detail={"card_hash": decision.get("card_hash"),
+                                               **({"plan_offer": True, "block_id": offer_block} if offer_block else {})})
+            if offer_block:
+                from learnloop.daily_plan.lesson_offer import end_block
 
-            end_block(connection, offer_block, response, at=now_iso)
-        return _response_view(store.response_for(connection, decision_id), chosen)
+                end_block(connection, offer_block, response, at=now_iso)
+            return _response_view(store.response_for(connection, decision_id), chosen)
+    raise SuggestionError("not_found", "That lesson is already finished, so there is nothing to pick up.")
+
+
+#: TE8a: why a resume card was taken back at its Start (its lesson had closed since the card was drawn).
+RESUME_LESSON_CLOSED = "resume_lesson_closed"
+
+
+def _withdraw_stale_resume(connection: Any, decision: Mapping[str, Any], chosen: Mapping[str, Any],
+                           offer_block: str | None, *, now_iso: str) -> None:
+    """TE8a: a resume card whose lesson is no longer open, taken back: an ``expired`` row naming why (never read as the
+    learner's answer by the acceptance model or the decline recovery), and an offer's block ended ``withdrawn``."""
+
+    store.insert_response(
+        connection, decision_id=str(decision["id"]), response="expired", candidate_ref=str(chosen.get("ref") or ""),
+        learning_object_ids=list(chosen.get("learning_object_ids") or []), responded_at=now_iso,
+        detail={"reason": RESUME_LESSON_CLOSED, "lesson_id": chosen.get("lesson_id"),
+                **({"plan_offer": True, "block_id": offer_block} if offer_block else {})})
+    if offer_block:
+        from learnloop.daily_plan.lesson_offer import WITHDRAWN, end_block
+
+        end_block(connection, offer_block, WITHDRAWN, at=now_iso, reason=RESUME_LESSON_CLOSED)
 
 
 def offer_card_view(block: Any) -> dict[str, Any]:
