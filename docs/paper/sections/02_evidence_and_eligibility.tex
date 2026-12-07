@@ -1,0 +1,188 @@
+\section{Evidence Rules, Admissibility, Grading Channels, and Reveal Adjudication}
+\label{sec:evidence}
+
+Before any model updates learner state, LearnLoop determines \emph{what was observed}, \emph{whether the observation was cold and independent}, \emph{which rubric criteria were actually assessed}, and \emph{how much weight the grader channel warrants}. This section formalizes that gatekeeping pipeline.
+
+\subsection{Attempt Types, Evidence Masses, and Practice-Mode Priors}
+
+Every recorded attempt carries an \code{attempt_type} with two configured scalar multipliers in \code{src/learnloop/attempts/evidence.py} and \code{EvidenceConfig} (\code{src/learnloop/config/schema.py}): \code{evidence_mass} $m_{\text{type}}$ (scaling belief updates) and \code{surface_exposure} $e_{\text{type}}$ (scaling surface coverage; defaults to $m_{\text{type}}$ when unset). Table~\ref{tab:attempt-types} lists the defaults. For Teacher TE1 (\algtag{mvp-0.41}+) \code{reconstruction_after_walkthrough} lesson checks, the fixed default $0.5$ is replaced by a per-check learned mass frozen at grade time (Section~\ref{sec:lesson-weight}). Practice-mode item coverage defaults (\code{evidence.item_coverage_by_practice_mode}, fallback \code{item_coverage_default = 0.75}) are \code{constructed_response} $0.85$, \code{open_text} $0.85$, \code{diagnostic_probe} $0.80$, \code{short_answer} $0.75$, \code{independent_attempt} $0.75$, \code{hinted_attempt} $0.65$, \code{multiple_choice} $0.45$, and \code{self_report} $0.25$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Default attempt-type evidence masses and surface exposures (\code{config/schema.py}, \code{attempts/evidence.py}).}
+\label{tab:attempt-types}
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+\code{attempt_type} & \code{evidence_mass} ($m_{\text{type}}$) & \code{surface_exposure} ($e_{\text{type}}$) \\
+\midrule
+\code{independent_attempt}, \code{open_text}, \code{diagnostic_probe}, \code{hinted_attempt}, \code{exam_attempt} & $1.0$ & $1.0$ \\
+\code{teach_back} & $0.8$ & $0.8$ \\
+\code{dont_know} & $0.7$ & $1.0$ \\
+\code{reconstruction_after_walkthrough} & $0.5$ (or learned) & $0.5$ \\
+\code{exam_evidence} & $0.35$ & $0.35$ \\
+\code{self_report} & $0.3$ & $0.3$ \\
+\code{guided_walkthrough}, \code{skip} & $0.0$ & $0.0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Hint Folding, Priming, and Dampening}
+
+Server-administered hints and figures are recorded in \code{help_assists} (\code{RAW_LEDGER}). Inside the attempt write transaction, \code{refolded_draft} (\code{src/learnloop/attempts/hint_fold.py}) and \code{server_fold} (\code{src/learnloop/db/stores/help_assists.py}) fold unattached, shown, server-counted rows (\code{assist_kind IN ('hint', 'figure')}; opened figures carry level 2):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Levels 1--3}: Each row adds $+1$ to \code{folded_hints}.
+  \item \textbf{Levels 4--5} (worked steps): Do not increment \code{hints_used}; instead they set \code{folded_primed = True}.
+\end{itemize}
+From \algtag{mvp-0.42} (\code{HELP_FOLD_ATTACH_ALGORITHM_VERSION}), keyed submissions (\code{submission_id IS NOT NULL}) fold and attach rows matching the key across \emph{any} practice session, eliminating cross-session rollover under-counting. Keyless submissions fold rows in the same session after the prior attempt. Workbench help is combined monotonically, total hints $h$ are clamped to \code{max_useful_hints} if positive, and priming is the logical OR of base, held workbench, and folded flags.
+
+Each practice item may specify per-hint dampening schedules $\alpha_k, \beta_k \in [0,1]$ in \code{HintPolicy} (defaulting to empty dictionaries, i.e., multiplier $1.0$). Cumulative mastery and surface dampening (\code{src/learnloop/learner/recall_coverage.py}) are multiplicative:
+\begin{equation}
+\label{eq:hint-dampening}
+h_{\text{mastery}} = \clip\!\left(\prod_{k=1}^{h} \alpha_k,\, 0,\, 1\right), \qquad
+h_{\text{surface}} = \clip\!\left(\prod_{k=1}^{h} \beta_k,\, 0,\, 1\right).
+\end{equation}
+
+\subsection{Serve/Submit Eligibility, Priming, Causal Activity Classes, and Coldness Receipts}
+
+\paragraph{Unified eligibility decision (\algtag{mvp-0.27}).}
+Every serve door and submission path queries the pure decision core \code{decide} in \code{src/learnloop/serve_eligibility.py}. An item's answer exposure over a window is aggregated from \code{reveal_events} (and, at \algtag{mvp-0.86}+, \code{reveal_verdicts}) against the house auto-prime threshold \code{AUTO_PRIME_REVEAL_THRESHOLD = 0.35}. Two exposure classes behave differently:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Routine answer displays} (\code{source_kind = "answer_display"} with basis prefix \code{feedback_full_answer:} or \code{self_grade_disclosure:}, \code{src/learnloop/reveal_coverage.py}): Cover an instant $T$ if stamped at $s \ge T - 25\,\text{h}$ (\code{ROUTINE_DISPLAY_COVERAGE = 1\,d + 1\,h} grace; no upper bound so future-clock stamps fail closed), releasing at $s + 25\,\text{h} + 1\,\text{s}$. From \algtag{mvp-0.85} (\code{OWN_DISCLOSURE_ALGORITHM_VERSION}), a \code{self_grade_disclosure:v2:} row matching both the submission's \code{submission_id} and 32-hex SHA-256 answer trace hash is exempt from priming its own attempt or failing its coldness receipt.
+  \item \textbf{Standing non-routine reveals} (e.g., tutor answers, source reviews, lesson reveals since the last attempt): Do not lapse with time; only an intervening attempt absorbs them.
+\end{itemize}
+Let $\text{total} = \max(\sum_r \text{amount}_r, 0)$ over counted rows and let $\text{given}$ indicate a reveal verdict giving the answer away (Section~\ref{sec:reveal-adjudication}). A draft is auto-primed if
+\begin{equation}
+\label{eq:auto-prime}
+\text{primed\_by\_ledger} \iff \text{given} \;\lor\; \bigl(\text{total} \ge 0.35\bigr).
+\end{equation}
+On a due cold follow-up (\code{cold_retry} or \code{certification_cold_probe}):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item From \algtag{mvp-0.35} (\code{ONE_ASK_ALGORITHM_VERSION}), help taken on a cold check (\code{hints_used} $> 0$, \code{hinted_attempt}, worked help, or a substantive tutor question with \code{question_type} in \code{prerequisite}, \code{mechanism}, or \code{strategy}) converts the submission into ordinary practice with help (\code{COLD_CHECK_HELP_TAKEN}) rather than refusing it, without answering the cold measurement.
+  \item A primed submission is refused for a cold check (\code{COLD_CHECK_PRIMED}). At serve time, standing non-routine exposure or an intervening attempt after check creation withdraws the cold task (\code{COLD_CHECK_ANSWER_SHOWN} / \code{COLD_CHECK_PRACTISED_SINCE_SCHEDULED}) and serves the item as ordinary practice; time-bounded holds push \code{not_before} monotonically past \code{COLD_RETRIEVAL_DELAY = 1\,d} (never extending \code{expires_at}).
+\end{itemize}
+
+\paragraph{Causal activity classification.}
+\code{classify_attempt_activity} (\code{src/learnloop/diagnosis/causal_activity_policy.py}) maps each attempt into one of four contamination classes governing downstream eligibility:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \code{pure_diagnostic} (unassisted/unprimed \code{diagnostic_probe}): \code{fsrs=False}, \code{certification=False}, \code{assisted=False}, \code{closes_segment=False}.
+  \item \code{instructional_diagnostic} (hinted/primed \code{diagnostic_probe}): \code{fsrs=False}, \code{certification=False}, \code{assisted=True}, \code{closes_segment=True}.
+  \item \code{repair_activity} (non-diagnostic, \code{primed=True}): \code{fsrs=False}, \code{certification=False}, \code{assisted=True}, \code{closes_segment=False}.
+  \item \code{verification} (all other types): \code{fsrs=True}; \code{certification = (not near_clone) and (not legacy_assisted)}; \code{assisted = legacy_assisted}, where \code{legacy_assisted} holds for \code{hints_used > 0}, \code{primed}, or type $\in \{\text{hinted\_attempt}, \text{guided\_walkthrough}, \text{reconstruction\_after\_walkthrough}\}$.
+\end{enumerate}
+
+\paragraph{Coldness administration receipts.}
+For cold checks and certification probes, \code{src/learnloop/attempts/coldness_receipt.py} writes two immutable receipts (\code{administration} at open, \code{final} at completion/withdrawal; version \code{coldness_receipt_v5} at \algtag{mvp-0.85}+) evaluating eight three-valued (\code{pass}/\code{fail}/\code{unknown}) dimensions: \code{retrieval_delay} ($\ge 1$\,d for repair, $\ge \text{horizon\_days}$ for certification probe), \code{exposure_isolation} (scanning six ledgers), \code{surface_novelty} (unseen \code{surface_group_id}), \code{selection_basis}, \code{answer_leakage}, \code{window_integrity} ($\text{not\_before} \le t_{\text{open}} \le \text{expires\_at}$ and $t_{\text{submit}} \le \text{expires\_at} + 24\,\text{h}$), \code{verification_blinding} (disjoint agent runs and context blinding), and \code{unassisted} (\code{hints_used == 0}, unprimed, and \emph{zero} cold-item reveal rows, stricter than Eq.~\eqref{eq:auto-prime}). Qualification flags compose these conjunctively; if episode reveal spend exceeds \code{EPISODE_REVEAL_BUDGET = 0.85}, repair/held-out/certificate qualifications are downgraded to \code{False} while \code{qualifies_as_cold_retrieval} is retained. Receipts explicitly declare eight unobserved off-channel limitations (dwell time, unlogged channels, off-app exposure, etc.).
+
+\subsection{Unassessed Criteria, Held Grades, and Grading Epochs}
+\label{sec:unassessed-held}
+
+\paragraph{Valid-alternative, own-route, and method-explicit rules (\algtag{mvp-0.10}, \algtag{mvp-0.20}, \algtag{mvp-0.25}).}
+Under blind grading (\algtag{mvp-0.10}), criteria marked down without a verbatim quote from the learner's answer when the final answer matches reference (\code{apply_valid_alternative_gate}, PF-c) or when the grader flags a divergent route without fatal errors and without a dissenting final answer (\code{apply_route_rule}, \algtag{mvp-0.20} \code{own-route-v1}, replacing \algtag{mvp-0.17}'s retired second-model proof route check) are tagged \code{unassessed} (\code{negative_evidence_blocked = "valid_alternative_unverified"}, \code{unverified_interpretation = "unassessed"} in \code{src/learnloop/attempts/grading_support.py}). From \algtag{mvp-0.25} (\code{own-route-v2}), criteria tied to an item's frozen \code{required_method} are exempt from unassessment because using a different method is direct evidence of failing the criterion.
+
+Let $M = \max(\text{max\_points}, 1)$, $U$ be the set of unassessed criteria, and $A_+ = \{c \notin U : p_c^{\max} > 0\}$. The assessed rubric score (\code{assessed_rubric_score}, \code{src/learnloop/attempts/attempts.py}) rescales only assessed criteria and applies fatal-error caps:
+\begin{equation}
+\label{eq:assessed-rubric-score}
+\begin{aligned}
+f &= \min\!\left(1,\, \frac{\sum_{c \in A_+} \clip(s_c, 0, p_c^{\max})}{\sum_{c \in A_+} p_c^{\max}}\right) \qquad (A_+ \neq \emptyset), \\
+\text{score} &= \begin{cases}
+\min\!\Bigl(\clip\bigl(\operatorname{round}(M f),\, 0,\, M\bigr),\; \min_{e \in \mathcal{F}} \text{max\_grade}_e\Bigr), & A_+ \neq \emptyset, \\
+M, & A_+ = \emptyset \land \text{answer\_validated}, \\
+\text{raw\_grader\_score}\text{ (and hold grade)}, & A_+ = \emptyset \land \neg\text{answer\_validated}.
+\end{cases}
+\end{aligned}
+\end{equation}
+When $A_+ = \emptyset$ and \code{answer_validated = True}, full marks $M$ feed FSRS scheduling while mastery and facet evidence receive zero update (\code{nothing_assessed}).
+
+\paragraph{Held-grade predicate and grading epochs (\algtag{mvp-0.26}, \algtag{mvp-0.61}).}
+An attempt has one active grading epoch (\code{current_epoch}, \code{src/learnloop/grading_epochs.py}): from \algtag{mvp-0.26} (\code{REGRADE_CONTRACT_ALGORITHM_VERSION}), every regrade or adjudication increments \code{grading_revision}, supersedes all prior live rows, and cites one frozen \code{assessment_contract_version_id}. An attempt is held for review (\code{src/learnloop/held_grades.py}, \code{src/learnloop/outcome_contract.py}) iff:
+\begin{equation}
+\label{eq:held-grade}
+\begin{aligned}
+\text{held}(a) \iff {} &\Bigl(\text{grade\_held\_for\_review}\bigl(\text{blind\_record}(a)\bigr) \land \bigl(C_{\text{live}}(a) \setminus C_{\text{unassessed}}(a) = \emptyset\bigr)\Bigr) \\
+&\lor\; \bigl(\text{review\_reason}(a) = \text{grade\_contract\_unrecorded}\bigr).
+\end{aligned}
+\end{equation}
+A held grade produces zero evidence anywhere (no mastery, FSRS, facet, item-quality, error, probe-belief, or certification update) until released by a regrade or adjudication. At \algtag{mvp-0.61} (\code{EVIDENCE_READING_FIX_ALGORITHM_VERSION}), six historical reading defects were closed: exposed probe answers update no belief (G3-1), unassessed criterion rows are never read as assessed zeros by diagnosis (ER-2), certification probes with all criteria unassessed abstain (K5-3), rung-variant requests do not trigger FSRS reviews or move forgetting clocks (K5-8), replacement grades replay under their own source (K5-11), and \code{grader_confidence == 0.0} is preserved on replay (K5-12).
+
+\subsection{Grader Calibration Channel and Effective Observation Mass}
+\label{sec:grader-channel}
+
+LearnLoop models grader reliability via an immutable, versioned asymmetric Dirichlet channel over joint emissions $E = (G, b_{\text{conf}})$, where $G$ is a coarse grade class (e.g., \code{coarse_response_v1}: \code{success} $= 1.0$, \code{partial_success} $= 0.5$, \code{other} $= 0.0$) and $b_{\text{conf}} \in \{\text{unknown}, \text{low }(<0.40), \text{medium }(<0.80), \text{high }(\ge 0.80)\}$ (\code{src/learnloop/attempts/grader_calibration.py}).
+
+\paragraph{Prior construction and hierarchical pooling.}
+Seeded heuristic Dirichlet parameters use concentration $\kappa_0 = \code{PRIOR_CONCENTRATION} = 2.0$, channel reliability $r$ floored by \code{GRADER_CHANNEL_RELIABILITY_FLOOR_DEFAULT = 0.92} (from \code{fitted_parameters}, \code{src/learnloop/params/fitted_params.py}), symmetric off-diagonal confusion $(1-r)/(|G|-1)$, and confidence split $\pi_b = (\text{unknown}: 0.05,\; \text{low}: 0.15,\; \text{medium}: 0.40,\; \text{high}: 0.40)$:
+\begin{equation}
+\label{eq:grader-dirichlet-prior}
+\alpha_{z,(g,b)} = \kappa_0 \cdot M_{z,g} \cdot \pi_b, \qquad
+M_{z,g} = \begin{cases} r, & g = z, \\ \dfrac{1-r}{|G|-1}, & g \neq z. \end{cases}
+\end{equation}
+\code{resolve_calibration_model} sums Dirichlet $\alpha$ tables additively across matching levels in \code{global} $\to$ \code{grader_identity} $\to$ \code{domain} $\to$ \code{length_bucket}: $\alpha_{\text{pooled}} = \sum_{\ell} \alpha^{(\ell)}$. Given an emission $E$, posterior latent-grade probabilities under a uniform prior $P(Z=z) = 1/K$ and normalized certainty are:
+\begin{equation}
+\label{eq:grader-posterior-certainty}
+\begin{aligned}
+P(E \mid Z=z) &= \frac{\alpha_{z,E}}{\sum_{e'} \alpha_{z,e'}}, \qquad
+P(Z=z \mid E) = \frac{P(E \mid Z=z)}{\sum_{z'} P(E \mid Z=z')}, \\
+c(p) &= \clip\!\left(1 - \frac{H(p)}{\ln K},\, 0,\, 1\right).
+\end{aligned}
+\end{equation}
+
+\paragraph{Certainty lower confidence bound and mass discounting.}
+To account for finite-sample uncertainty in $\alpha_{\text{pooled}}$, \code{certainty_lcb} (\code{src/learnloop/diagnosis/robust_composition.py}, called from \code{src/learnloop/attempts/effective_observation.py}) draws $N_{\text{rob}} = \code{ROBUST_DRAW_COUNT} = 128$ deterministic Dirichlet rows using Python's stdlib \code{random.Random} seeded by the first 8 big-endian bytes of $\operatorname{SHA256}(\code{model_hash} \mid \code{decision_context_hash})$. Prepending member $0$ (posterior mean certainty $c_0$), it takes the nearest-rank lower quantile $Q_q$ at $q = \code{CERTAINTY_LCB_QUANTILE_DEFAULT} = 0.25$ (resolved via \code{fitted_params.py}; fallback \code{ROBUST_QUANTILE = 0.10}):
+\begin{equation}
+\label{eq:certainty-lcb}
+c_{\text{LCB}} = \min\!\Bigl(c_0,\; Q_q\bigl(\{c_0, c_1, \dots, c_{128}\}\bigr)\Bigr).
+\end{equation}
+Under \code{EffectiveObservation}, the epistemic factor is $\clip(c_{\text{LCB}}/c_0, 0, 1)$ (zero if $c_0 < 10^{-9}$), yielding effective mass $m_{\text{eff}} = m_{\text{type}}\,d_{\text{assist}}\,d_{\text{fam}}\,\clip(c_{\text{LCB}}/c_0, 0, 1)$ (or $0$ if quarantined/unassessable). In the canonical projection (\code{p0_effective_evidence_mass}, \code{src/learnloop/substrate/canonical_projection.py}), where direction is owned by \code{grading_evidence} rather than the response posterior, authority mass simplifies to
+\begin{equation}
+\label{eq:p0-authority-mass}
+m_{\text{P0}} = \begin{cases}
+0, & \text{if quarantined, unassessable, missing, or } c_0 < 10^{-9}, \\
+m_{\text{type}} \cdot c_{\text{LCB}}, & \text{otherwise.}
+\end{cases}
+\end{equation}
+When an adjudication (\code{ADJUDICATION_GRADER_TIER = 4}) resolves an attempt (\code{src/learnloop/attempts/grade_resolution.py}), the posterior blends linearly $p_{\text{new}} = \tau p_{\text{target}} + (1-\tau) p_{\text{base}}$ with trust weight $\tau = 1.0$ for human/deterministic anchors and $\tau = \code{BOUNDED_TRUST_WEIGHT_DEFAULT} = 0.5$ for learner clarifications; direction flips append superseding \code{grading_evidence} rows. From \algtag{mvp-0.60} (\code{GRADE_CHANNEL_FIX_ALGORITHM_VERSION}), replay reuses each answer's newest observation and preserves adjudicated, flagged, or quarantined heads unless the underlying grade changed.
+
+\paragraph{Admitted as-built limitation.}
+While dual-write inference and certainty discounting run live on every graded attempt, \emph{no online or offline Dawid--Skene/EM fitter writes \code{grader_calibration_models}}. Unless an operator manually imports a pre-fitted bundle via \code{ops/calibration.py} (\code{simulation_validated}), live vaults operate permanently on the wide seeded heuristic prior ($\kappa_0 = 2.0$, $r \ge 0.92$). Stratified sampling frames (\code{calibration_streams.py}, base inclusion $0.05$, $5\times$ oversampling on low confidence, high influence, and partial-credit attempts) exist as offline CLI instrumentation only.
+
+\subsection{The Decider and Reveal Adjudication (\algtag{mvp-0.22}, \algtag{mvp-0.86})}
+\label{sec:reveal-adjudication}
+
+\paragraph{Tier-1 Decider contract (\algtag{mvp-0.22}).}
+The Decider (\code{src/learnloop/ai/decisions.py}, \code{src/learnloop/ai/providers/decider.py}, default model \code{perplexity/pplx-decider-v1.2}) returns structured probability distributions for \code{NoulQuestion} ($p_{\text{yes}} \in [0,1]$), \code{ChoiceQuestion} ($K \le 255$ options), or \code{ScoreQuestion} ($L \le 10$ levels), validated fail-closed to $\bigl|\sum_i p_i - 1\bigr| \le \code{PROBABILITY_SUM_TOLERANCE} = 0.02$. The wire contract explicitly states \emph{no calibration claim} on reported confidences. On Tier-1 judgments (\code{src/learnloop/decider_judgments.py}, gated at \algtag{mvp-0.22} on \code{SERVING_TASKS} with per-task switches under \code{[decider_routes]}), selection uses strict uncalibrated argmax with zero tolerance for ties:
+\begin{equation}
+\label{eq:decider-argmax}
+\operatorname{argmax}_{\text{strict}}(p) = \begin{cases}
+o^*, & \text{if } \{o : p(o) = \max_{o'} p(o')\} = \{o^*\}, \\
+\text{None (status \code{"tied"} $\to$ LLM fallback)}, & \text{otherwise.}
+\end{cases}
+\end{equation}
+Any failure in $\{\text{unavailable}, \text{refused}, \text{failed}, \text{tied}\}$ logs a \code{judgment_ledger} failure row and falls back to the caller's LLM logged under the same \code{input_hash}.
+
+\paragraph{Per-criterion reveal adjudication (\algtag{mvp-0.86}).}
+From \algtag{mvp-0.86} (\code{REVEAL_VERDICT_ALGORITHM_VERSION}), after a tutor reply bound to a practice item is shown, a lease-fenced background job (\code{src/learnloop/attempts/reveal_verdict_job.py}, \code{LEASE_SECONDS = 900}, \code{CALL_BUDGET = 2} persisted via root \code{model_call_receipts}) asks the Decider (\code{reveal-judgment-v1}, \code{src/learnloop/attempts/reveal_judgment.py}) to judge each rubric criterion $i$ (up to 127 criteria) against candidate verbatim passages (up to 127 split sentences/lines) as \code{false}, \code{true_m}, or \code{partial_m}, plus overall \code{gave_away_answer} $\in \{\text{true}, \text{false}\}$, given the learner's prior work so restatements are not penalized. Decoding requires strict non-tied argmax on every question and verbatim substring match of every quoted passage. Verdicts are persisted append-only in \code{reveal_verdicts} (\code{RAW_LEDGER}) with a strictly monotonic integer sequence \code{seq}.
+
+\paragraph{Verdict override, exact-key floor, watermarks, and count fallback.}
+Every eligibility reader passes a \code{Knowledge} bound (\code{NO_VERDICTS} below \algtag{mvp-0.86}, \code{LIVE} at serving, or \code{through(watermark)} using \code{seq <= watermark} stamped into \code{reveal_watermarks} at submission start, never a wall clock). Thus a verdict arriving after submission never alters that attempt or its replay. For an \code{ok} verdict visible under \code{Knowledge}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Exact-key floor}: Let $\operatorname{norm}(s)$ lowercase $s$ and replace non-alphanumerics with spaces. Define $\text{states\_key}(t, k)$ to hold iff $|\operatorname{norm}(k)| \ge 12$ and $\operatorname{norm}(k)$ is a substring of $\operatorname{norm}(t)$. If $\text{key\_stated}$ holds---meaning $\text{states\_key}(\text{shown}, \text{key})$ is true while $\text{states\_key}(\text{prior\_work}, \text{key})$ is false---the display's ledger rows stand regardless of verdict.
+  \item \textbf{Verdict replacement}: When $\text{key\_stated} = 0$, the display's \code{reveal_events} rows are dropped. If \code{gave_away_answer} is True or at least one criterion is fully revealed (\code{revealed == "true"}; \code{"partial"} and \code{"false"} move nothing), a zero-amount stand-in row is inserted at \code{displayed_at}. Priming via verdicts holds iff
+  \begin{equation}
+  \label{eq:verdict-given}
+  \text{given} \iff \bigl(\exists v:\; \text{gave\_away}_v\bigr) \;\lor\; \Bigl(\exists v:\; C_v \neq \emptyset \;\land\; C_v \subseteq \textstyle\bigcup_{v'} R_{v'}\Bigr),
+  \end{equation}
+  where $C_v$ is verdict $v$'s judged criterion set and $R_{v'}$ is verdict $v'$'s set of \code{"true"}-revealed criteria in the window.
+  \item \textbf{Short-key-aware count fallback}: While a verdict is pending or returned no answer, the display's ledger amount falls back to \code{span_answer_overlap} (\code{src/learnloop/tutor/tutor_qa.py}, replacing \code{answer_leak_overlap} for tutor-display debits at \algtag{mvp-0.86}):
+  \begin{equation}
+  \label{eq:span-overlap}
+  \text{overlap}(t, k) = \begin{cases}
+  1.0, & |\operatorname{norm}(k)| \ge 12 \land \operatorname{norm}(k) \subseteq \operatorname{norm}(t), \\
+  1.0, & 1 \le |\text{tok}(k)| \le 8 \land |E(k)| < 3 \\
+       & \quad \land\; \text{measurable}(k) \land \text{tok}(k) \sqsubseteq \text{tok}(t), \\
+  \dfrac{|E(k) \cap \text{tok}(t)|}{|E(k)|}, & |E(k)| \ge 3, \\
+  0.0, & \text{otherwise,}
+  \end{cases}
+  \end{equation}
+  where $E(k) = \{w \in \text{tok}(k) : |w| > 2\}$, $\sqsubseteq$ denotes contiguous ordered token match, and a single-token key is \code{measurable} only if $|w| \ge 2$ and it contains a digit (so short non-numeric keys such as \code{"0"} or \code{"No"} evaluate to $0$ until the Decider judges them).
+\end{enumerate}

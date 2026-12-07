@@ -1,0 +1,124 @@
+\section{Adaptive Difficulty and Forecast Monitoring}
+\label{sec:ad}
+
+Adaptive Difficulty (AD, \code{src/learnloop/adaptive_difficulty/}, introduced at \algtag{mvp-0.30} and refined through \algtag{mvp-0.83}) is a prediction-only hierarchical Bayesian filter that models unassisted success probability as a function of learner hierarchy, explicit task-demand features, exogenous difficulty signals, warmth, and learning opportunities (practice, reading, self-check verdicts, and lessons). By construction, AD writes only its own receipts and derived state (\code{ad_state}, \code{ad_attempt_trace}, \code{ad_selections}, \code{item_serve_inputs}, \code{item_forecast_scores}) and never mutates mastery, FSRS, grading evidence, or certification.
+
+\subsection{Latent Hierarchy, Priors, Hyperparameter Grid, and Views}
+
+\paragraph{Hyperparameter grid (\code{ad_hyper_v1}).}
+In \code{src/learnloop/adaptive_difficulty/priors.py}, total cold-start ability variance is fixed at \code{COLD_START_VARIANCE = 3.0} and decomposed as $\sigma_G^2 + \sigma_F^2 + \sigma_E^2 = 3.0$ with $\sigma_F^2 = \sigma_E^2 = (3.0 - \sigma_G^2)/2$. The full grid \code{ad_hyper_v1} takes the 36-point Cartesian product $\xi = (\sigma_G^2, \chi_C, \chi_Q)$ over \code{SPLITS} $\sigma_G^2 \in \{0.75, 1.5, 2.25\}$, \code{COUPLINGS} $\chi_C \in \{0.0, 0.25, 0.5, 0.75\}$, and \code{IMPLICATIONS} $\chi_Q \in \{0.0, 0.25, 0.5\}$, with uniform prior $\log W_0(\xi) = 0$. Crucially, \code{adaptive_difficulty.learned_coupling} defaults to \code{False}: under the live default, the subject view collapses to the 3 \code{uniform_points} ($\chi_C = \chi_Q = 0$, $\sigma_G^2 \in \{0.75, 1.5, 2.25\}$) with zero external loadings or cross-LO coupling.
+
+\paragraph{Two live views.}
+\code{replay.py} maintains a \code{Bank} of dense Gaussian filters $(\mu_\xi, S_\xi, S_{0,\xi}, \log W_\xi)$ in two views:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Subject view (\code{"subject"})}: Runs across the 3 uniform points (or 36 points when \code{learned_coupling=True}) and ingests all eligible attempts, claims, reading opportunities, self-check verdicts, and lessons. Used live when \code{promoted_predictor = True} (default).
+  \item \textbf{LO view (\code{"lo:<id>"})}: Single filter ($P = 1$) at \code{LO_VIEW_POINT = (1.5, 0.0, 0.0)} with reading, verdicts, lessons, and external loadings disabled, ingesting attempts on that LO alone.
+\end{enumerate}
+
+\paragraph{Latent coordinates and priors (\code{ad_priors_v2} at \algtag{mvp-0.83}+).}
+Fixed measurement constants are $a = \code{A} = 1.0$, lapse $\lambda = \code{LAPSE} = 0.02$, partial-credit offset $\kappa = \code{KAPPA} = 1.5$, integrated item-residual SD $\tau_0 = \code{TAU0} = 1.0$, warmth decay $h_w = \code{WARMTH_HOURS} = 6.0$\,h, daily drift $\sigma_{\text{drift}}^2 = \code{DRIFT_PER_DAY} = 0.01$, and dose scales $h = (1.0, 4.0)$. All coordinates carry independent Gaussian priors (except coupled topic coordinates when $\chi_C > 0$):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Hierarchy}: Subject $G_j \sim \mathcal{N}(0, \sigma_G^2)$; capability offsets $\psi_{j,k}$ (\code{retrieval} $\equiv 0$) with means $-0.3$ (\code{schema_interpretation}), $-0.5$ (\code{procedure_execution}), $-0.8$ (\code{method_selection}), $-1.2$ (\code{coordination}), each variance $0.25$; facet $F_f$ and cell $E_{f,k}$ marginal variance $(3.0 - \sigma_G^2)/2$.
+  \item \textbf{Cumulative feature demands $\beta$} (18 coordinates, relative to reference \code{complexity=0}, \code{same_context}, \code{short_constructed}, \code{cue}, \code{atomic}, \code{closed_book}): \code{complexity:1..4} each $(+0.5, 0.09)$; \code{transfer:near,far,novel_combination} each $(+0.5, 0.09)$; \code{scaffolding:none} $(+0.5, 0.09)$, \code{partial} $(-0.5, 0.09)$, \code{worked} $(-0.5, 0.09)$; \code{span:single_step,multi_step,whole_task} each $(+0.4, 0.09)$; one-hot \code{response:recognize} $(-0.7, 0.16)$, \code{long_constructed} $(+0.3, 0.09)$, \code{structured_steps} $(+0.3, 0.09)$, \code{performance} $(+0.6, 0.16)$; \code{tools:open} $(-0.4, 0.09)$.
+  \item \textbf{Exogenous signals $\alpha$}: Under \code{ad_priors_v2} (active at \algtag{mvp-0.83}+, \code{AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION}), \code{alpha:z_llm} $(0.2, 0.04)$ is removed, leaving \code{alpha:z_panel} $(0.5, 0.09)$ and \code{alpha:z_origin} $(0.0, 0.25)$ (plus \code{alpha:z_v1} $(0.2, 0.04)$ only in the offline \code{+outside} arm).
+  \item \textbf{Practice learning and warmth}: $\gamma \sim \mathcal{N}(0.2, 0.01)$ and $\zeta \sim \mathcal{N}(1.0, 0.25)$.
+  \item \textbf{Reading and self-check verdicts (subject view)}: shared $\bar g_1 \sim \mathcal{N}(0.10, 0.0049)$, $\bar g_2 \sim \mathcal{N}(0.20, 0.01)$; per-kind offsets $\delta_{\kappa,1} \sim \mathcal{N}(0, 0.0049)$, $\delta_{\kappa,2} \sim \mathcal{N}(0, 0.01)$ for $\kappa$ in \code{reading}, \code{reader_tutor_exchange}, \code{worked_example}, and \code{in_passage_question}; verdicts $\lambda_{\text{matched}}, \lambda_{\text{missed}} \sim \mathcal{N}(0, 0.09)$.
+  \item \textbf{Lesson dose curve (\code{ad_lesson_priors_v1}, \algtag{mvp-0.52})}: lazily instantiated on first lesson for subkinds \code{landed} and \code{taught}, scaled so a first dose ($n: 0 \to 1$) matches mean $0.5\mu_\gamma = 0.10$ and variance $0.5^2\sigma_\gamma^2 = 0.0025$: $(0.093065, 0.005006)$ for basis $1$ and $(0.186130, 0.010216)$ for basis $2$.
+\end{itemize}
+
+\subsection{Linear Predictor, Signals, Graded-Response Likelihood, and ADF Update}
+
+\paragraph{Linear predictor and signals.}
+For item $i$ with normalized own facet weights $w_{i,f}$ and (in the subject view when $\chi_Q > 0$) external loadings $Q_{i,g}$ ($g \notin \operatorname{supp}(w_i)$, $q_+ = \min(\sum_g Q_{i,g}, 1)$), extended weights are $\tilde w_{i,f}(\chi_Q) = (1 - \chi_Q q_+)w_{i,f}$ for own facets and $\chi_Q Q_{i,f}$ for external facets. The epistemic linear predictor (\code{state.py:View.projection}) is
+\begin{equation}
+\label{eq:ad-linear-predictor}
+\eta_e(x_i) = \tilde u^\top s = a\left(G_j + \psi_{j,k} + \sum_f \tilde w_{i,f}(F_f + E_{f,k}) - \beta^\top \phi(x_i) - \alpha^\top z_i\right) + \zeta\,w_t,
+\end{equation}
+where warmth is $w_t = \exp(-\Delta h / 6.0)$ if any visible LO exposure occurred strictly before serve ($0$ otherwise), $z_{\text{origin}} = \Ind[\text{not canonical textbook exercise}]$, and $z_{\text{panel}} = \logit(\hat p_{\text{parent}}) - \logit(\hat p_{\text{variant}})$ using Laplace-smoothed solver-panel rates $\hat p = (\text{agree} + 0.5)/(\text{total} + 1.0)$ clipped to $[0.001, 0.999]$. At \algtag{mvp-0.83}+, $z_{\text{llm}}$ is neither computed at serve nor read on replay (even from historical frozen \code{item_serve_inputs} rows). Predictions evaluate missing coordinates virtually (\code{Bank.virtual}) without mutating the bank.
+
+\paragraph{Graded-response likelihood and predictive quantities.}
+Integrating out an i.i.d.\ item residual $\varepsilon \sim \mathcal{N}(0, \tau_0^2)$ yields total logit $\eta = \eta_e - a\varepsilon \sim \mathcal{N}(m, v_e + a^2\tau_0^2)$ where $m = \tilde u^\top \mu_\xi$ and $v_e = \tilde u^\top S_\xi \tilde u$. AD updates \emph{only} on the first graded attempt per surface group (D10; repeats stay FSRS's, and \code{adaptive_difficulty/memory.py} is explicitly unused). Eligible outcomes map to $Y \in \{0, 1, 2, \text{CENSORED}\}$: stuck/early-help $\mapsto 0$; unassisted $y \ge 0.8 \mapsto 2$; $y \ge 0.40$ unassisted or $y \ge 0.8$ with post-work help $\mapsto 1$; bound primed or unknown help timing with $y \ge 0.8 \mapsto \text{CENSORED}$; else $0$. With guess floor $g$, lapse $\lambda = 0.02$, and $s_g = 1 - g - \lambda$, the graded-response likelihood \citep{samejima1969estimation} (\code{model.py:category_likelihood}) is
+\begin{equation}
+\label{eq:ad-likelihood}
+\begin{aligned}
+P(Y = 2 \mid \eta) &= g + s_g\sigma(\eta), &
+P(Y \ge 1 \mid \eta) &= g + s_g\sigma(\eta + \kappa), \\
+P(Y = 1 \mid \eta) &= P(Y \ge 1 \mid \eta) - P(Y = 2 \mid \eta), &
+P(Y = 0 \mid \eta) &= 1 - P(Y \ge 1 \mid \eta), \\
+P(Y = \text{CENSORED} \mid \eta) &= 1 - P(Y = 2 \mid \eta).
+\end{aligned}
+\end{equation}
+Expected success, exact band probability for $[b_{\text{lo}}, b_{\text{hi}}]$ via bisected inverse $F_x^{-1}$ of $F_x(\eta_e) = g + s_g\sum_{r=1}^{32} w_r \sigma(\eta_e - a\tau_0 x_r)$, and cell mutual information $I_c = I(\theta_c; Y \mid x)$ (with $\theta_c = G_j + \psi_{j,k} + F_f + E_{f,k}$ at warmth $0$, via nested $24\times 24$ Gauss--Hermite quadrature) are averaged across grid weights $W(\xi) \propto \exp(\log W_\xi)$:
+\begin{equation}
+\label{eq:ad-predictions}
+\begin{aligned}
+\bar p(\xi) &= \sum_{r=1}^{32} w_r\bigl(g + s_g\sigma(m + \sqrt{v_e + a^2\tau_0^2}\,x_r)\bigr), \\
+P_{\text{band}}(\xi) &= \clip\!\left(\Phi\!\left(\frac{F_x^{-1}(b_{\text{hi}}) - m}{\sqrt{\max(v_e, 10^{-300})}}\right) - \Phi\!\left(\frac{F_x^{-1}(b_{\text{lo}}) - m}{\sqrt{\max(v_e, 10^{-300})}}\right),\, 0,\, 1\right).
+\end{aligned}
+\end{equation}
+
+\paragraph{ADF observation update and mixture KL.}
+In \code{Bank.update}, 32-point Gauss--Hermite quadrature matches posterior moments $(\mu_\eta, \sigma_\eta^2)$ and marginal likelihood $z_\xi$ of $\eta \sim \mathcal{N}(m, v_{\text{total}})$ ($v_{\text{total}} = v_e + a^2\tau_0^2$), then conditions linearly back to $\eta_e$ via $r = v_e / v_{\text{total}}$:
+\begin{equation}
+\label{eq:ad-adf-backproj}
+m' = m + r(\mu_\eta - m), \qquad
+v' = \max\!\bigl(v_e(1 - r) + r^2\sigma_\eta^2,\, 0\bigr), \qquad
+\log W_\xi \leftarrow \log W_\xi + \ln z_\xi,
+\end{equation}
+followed by rank-one back-projection Eq.~\eqref{eq:adf-backproj}. From \algtag{mvp-0.71}, per-attempt trace records chain-rule mixture KL $\KL_{\text{total}} = \sum_\xi W'_\xi \ln(W'_\xi/W_\xi) + \sum_\xi W'_\xi \KL_\xi$.
+
+\subsection{Dynamics: Drift, Practice Learning, Reading/Lesson Doses, Claims, and Coupling}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Drift}: Zero mean decay. Only when an eligible attempt updates cell $E_{f,k}$ does \code{Bank.drift} inflate its diagonal variance: $S_{E_{f,k}, E_{f,k}} \leftarrow S_{E_{f,k}, E_{f,k}} + 0.01\max(\Delta t_{\text{days}}, 0)$. \emph{As-built limitation}: \code{View.prediction} does not call \code{drift()}, so elapsed time inflates variance only on observation.
+  \item \textbf{Practice learning}: Exact linear-Gaussian state map $E_{f,k} \leftarrow E_{f,k} + \tilde w_{i,f}\gamma$, plus an induced shift $\operatorname{corr}_0(E_{f,k}, E_{g,k})\,\tilde w_{i,f}\gamma$ on existing coupled $g$ in the subject view, propagating exact cross-covariances (\code{Bank.add_linear}).
+  \item \textbf{Reading and lesson dose curves (subject view)}: Daily caps limit passive sweeps to $1$ passage view and $3$ tutor exchanges per LO per day (\code{ad_reading_opportunities}, \code{salience_only}). With saturating basis $b_m(n) = 1 - e^{-n/h_m}$ ($h = (1, 4)$) and increment $\Delta b_m(n, D) = e^{-n/h_m} - e^{-(n+D)/h_m}$:
+  \begin{equation}
+  \label{eq:ad-dose-curve}
+  F_f \leftarrow F_f + \sum_{m=1}^{2}(\bar g_m + \delta_{\kappa,m})\,\Delta b_m(n_{\kappa,f}, D_f), \qquad
+  n_{\kappa,f} \leftarrow n_{\kappa,f} + D_f,
+  \end{equation}
+  and similarly with \code{lesson:\{landed,taught\}:\{1,2\}} for TE3a closed lesson nodes ($D_f = 1.0$ on every visible LO facet) and $F_f \leftarrow F_f + \lambda_v D_f$ for self-check verdicts. Every graded non-skip, non-self-report attempt resets all dose windows $n_{\kappa,f} \leftarrow 0$ on its facets.
+  \item \textbf{Learner claims}: Only \code{init_wizard} and \code{tutor_gap_declaration} (unsuperseded) shift unobserved subject/facet means via $\ell = \logit(\clip(L_{\text{claim}}, 0.01, 0.99))$ while flooring variances at $\sigma_G^2$ or $(3 - \sigma_G^2)/2$ (never shrinking variance).
+  \item \textbf{Relatedness coupling (off by default)}: When \code{learned_coupling = True} with an adopted \code{ad_coupling_versions} proposal, symmetrized partner weights $C_{LM} = \frac{1}{2}(c_{L\to M} + c_{M\to L})$ (top 3 partners) initialize newly created topic coordinates by prior regression with correlation $\rho = \chi_C^2\min(1, \sum C_{LM})$, preserving exact marginal prior variance $v_0 = (3 - \sigma_G^2)/2$.
+\end{itemize}
+
+\subsection{Banded Selection Policy, Commissioning, and Reading Dose Offers}
+
+On newly admitted chooser-origin slots without a check (\code{src/learnloop/adaptive_difficulty/selection.py}, \code{serving.py}), AD scores eligible support $S$ using \code{practice_band} $[0.70, 0.80]$, \code{overlap_band} $[0.55, 0.90]$, \code{overlap_share} $q = 0.10$, \code{near_tie_margin} $= 0.05$, \code{calibrate_below} $= 0.25$, and relative \code{info_near_tie} $= 0.05$. Let $O = \{i \in S : \bar p_i \in [0.55, 0.90]\}$ and $P_{\max} = \max_{i \in S} P_{\text{band}}(i)$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item If $P_{\max} < 0.25$ (\code{mode = "calibrate"}): $T = \{i \in O : I_c(i) \ge 0.95\max_{j \in O} I_c(j)\}$ when $O \neq \emptyset$, else the singleton nearest $[0.55, 0.90]$.
+  \item Else (\code{mode = "band"}): $T = \{i \in S : P_{\text{band}}(i) \ge P_{\max} - 0.05\}$.
+\end{itemize}
+With $q_{\text{eff}} = q\,\Ind[O \neq \emptyset]$, exact logged selection propensities are:
+\begin{equation}
+\label{eq:ad-selection-propensity}
+\pi(i) = (1 - q_{\text{eff}})\frac{\Ind[i \in T]}{|T|} + q_{\text{eff}}\frac{\Ind[i \in O]}{|O|}.
+\end{equation}
+The draw hashes \code{seed = sha256(f"ad_select_v1:{block_id}:{slot_position}")} into a 53-bit uniform $u = (\text{uint64\_be}(\operatorname{sha256}(\text{seed}+\code{":u"})[:8]) \gg 11)/2^{53}$ and inverts the sorted CDF, logging \code{ad_selections} (\code{RAW_LEDGER}) before serving with \code{pair_propensity} $= \pi_{\text{router}} \cdot \pi(i)$. If $S$ is empty (other than \code{pre_exposed} alone), the slot is displaced. Whenever a cell has no open commission (7-day expiry) and $\max_{i \in \text{pool}} P_{\text{band}}(i) < 0.25$, AD draws a target feature point on \code{ad_ladder_v1} (\code{ad_commission_v1}) and requests item generation at that exact feature point.
+
+Separately, Reader dose offers (\code{dose.py}, \code{reading_dose_offers = True}, max $3$/day, \code{dose_floor} $\varepsilon = 0.10$) draw among feasible variants $v \in \{\text{none}, \text{extra\_worked\_example}, \text{extra\_question}\}$ ($k = |\text{feasible}|$) via \code{seed = sha256(f"reading_dose_v1:{visit_id}:{section_id}")} with propensities $\pi(\text{none}) = 1 - (k-1)\varepsilon$ and $\pi(\text{extra}) = \varepsilon$, logged to \code{ad_dose_offers}.
+
+\subsection{Outside Forecasters, Scoring, Calibration Slopes, and Anytime-Valid Monitoring}
+
+Beside in-process AD, \code{outside.py} and \code{history_forecast.py} run background frozen-input forecasters (\code{llm_v1:item}, \code{llm_v3:llm}, \code{llm_v3:decider}, and RO2's \code{llm_history_v1}, which always runs full-history anchor rung \code{H3} plus one of \code{H0, H1, H2} drawn uniformly at $1/3$ via 64-bit SHA-256 of \code{"ad-history-draw-v1:<pid>"}, forecasting $p_{\text{now}}$ and cold lags $L \in \{1, 7, 30\}$ days). Every valid \code{item_unassisted_success} receipt is scored in \code{item_forecast_scores} (\code{DERIVED}, \code{scoring.py}) with clipped log loss (\code{CLIP = (0.005, 0.995)}) and Brier score:
+\begin{equation}
+\label{eq:ad-scoring}
+\ell_{\text{log}}(p, y) = -\bigl(y\ln q + (1 - y)\ln(1 - q)\bigr), \qquad q = \clip(p, 0.005, 0.995), \qquad \ell_{\text{Brier}}(p, y) = (p - y)^2.
+\end{equation}
+Per model/prompt version, \code{scoring.calibration_slopes} fits a hierarchical logistic calibration slope $y \sim \mathrm{Bernoulli}(\sigma(a + b\logit(q)))$ by Armijo-backtracking Newton MAP (\code{FIT_TOLERANCE = 1e-8}, \code{FIT_ARMIJO = 1e-4}) with Laplace SDs, pooling versions under seeded prior $a \sim \mathcal{N}(0, 1)$, $b \sim \mathcal{N}(1, 0.5^2)$ and shrinking each version toward the population MAP.
+
+To compare forecasters continuously without peeking bias, \code{monitoring.confidence_sequence} (\code{src/learnloop/adaptive_difficulty/monitoring.py}) implements the two-sided normal-mixture anytime-valid confidence sequence of \citet{howard2021time} and \citet{choe2023comparing} over paired log-loss differences $d_i = \ell_{\text{log}}(p_{1,i}, y_i) - \ell_{\text{log}}(p_{2,i}, y_i)$ using each increment's predictable range $[a_i, b_i] = \operatorname{sort}(\ell_{\text{log}}(p_{1,i}, 0) - \ell_{\text{log}}(p_{2,i}, 0),\, \ell_{\text{log}}(p_{1,i}, 1) - \ell_{\text{log}}(p_{2,i}, 1))$:
+\begin{equation}
+\label{eq:confidence-sequence}
+V_n = \sum_{i=1}^n \left(\frac{b_i - a_i}{2}\right)^2, \qquad
+\rho = \frac{n_0 (V_n / n)}{L_\alpha + \ln(1 + L_\alpha)}, \qquad L_\alpha = -2\ln\alpha,
+\end{equation}
+\begin{equation}
+\label{eq:confidence-sequence-half}
+\text{half\_width}_n = \frac{1}{n}\sqrt{2(V_n + \rho)\ln\!\left(\frac{\sqrt{(V_n + \rho)/\rho}}{\alpha}\right)},
+\end{equation}
+with $\alpha = 0.05$ and $n_0 = \code{CS_N0} = 200$. Auto-flags (\code{FLAG_SWITCHES}) recommend—never automatically flip—kill switches when a sequence excludes zero against the live arm, band-region error exceeds $0.05$ twice consecutively, realized success over 200 selections leaves $[0.60, 0.88]$, or dose dismissals exceed $80\%$ over 30 deliveries.
+
+\paragraph{Persistence and replay.}
+Live serving does \emph{not} load full covariances from \code{ad_state} (which stores only marginal means and diagonal variances); instead \code{replay.snapshot()} replays events in memory in deterministic order \code{(at_days, kind_prec, tie_key)} (with \algtag{mvp-0.65} application sequence breaking same-second ties), cached by SHA-256 \code{events_fingerprint} and verified by float64 \code{state_hash}.

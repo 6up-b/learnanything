@@ -1,0 +1,80 @@
+\section{Lesson-Weight Fit, Delayed Checks, Placement, and Auxiliary Live Models}
+\label{sec:lessons-aux}
+
+\subsection{Lesson-Weight Fit, Forecast Pooling, Confidence Recalibration, and Generated Offset}
+\label{sec:lesson-weight}
+
+In Teacher TE1 (\algtag{mvp-0.41}, refined at \algtag{mvp-0.72}, \algtag{mvp-0.75}, \algtag{mvp-0.76}, and \algtag{mvp-0.80}; \code{src/learnloop/learner/lesson_weight.py}), an in-lesson \code{reconstruction_after_walkthrough} check enters LO mastery not at the fixed type default $0.5$, but at a learned evidence mass $m \in (0, 1)$ calibrated solely from subsequent \emph{cold, unassisted, unrevealed, first-attempt} outcomes on unseen items of the same LO.
+
+\paragraph{Hierarchical ADF mass model (\code{lp_priors_v1}).}
+Let $m = \sigma(\eta)$ with linear predictor
+\begin{equation}
+\label{eq:lesson-weight-eta}
+\eta = \eta_0 + u_L + \beta_c z_c + \beta_p z_p,
+\end{equation}
+where $\eta_0 \sim \mathcal{N}(0, 1^2)$ (centred on $\sigma(0) = 0.5$), $\beta_c, \beta_p \sim \mathcal{N}(0, 0.5^2)$, and per-LO random effects $u_L \sim \mathcal{N}(0, \tau^2)$ are integrated over a uniform 3-point grid $\tau \in \code{TAU_GRID} = (0.1, 0.2, 0.4)$. Feature $z_c$ is $\logit(\hat p_{\text{tap}})$ (or $\logit(\hat p_{\text{hedge}})$) from recalibrated confidence below, and $z_p = \logit(p_{\text{pred}}) - \logit(0.75)$ (centred on the practice band midpoint). Posterior predictive mass is $m_{\text{learned}} = \sum_\tau W_t(\tau)\,\E_{\mathcal{N}(m_\tau, v_\tau)}[\sigma(\eta)]$ (adding $\tau^2$ to $v_\tau$ for unseen LOs).
+
+When the first qualifying cold outcome $y$ lands on LO $L$, it resolves all $n$ pending checks on $L$ with fractional power $1/n$ (preventing duplicate credit):
+\begin{equation}
+\label{eq:lesson-weight-lik}
+\begin{aligned}
+\log L_i(\eta) &= \frac{1}{n}\Bigl[y\ln \tilde p_i(\sigma(\eta)) + (1 - y)\ln\bigl(1 - \tilde p_i(\sigma(\eta))\bigr)\Bigr], \\
+p(\mu, V; a, b, \Delta t) &= \sigma\!\left(\frac{a(\mu - b)}{\sqrt{1 + \frac{\pi}{8}a^2\min(V + 0.01\Delta t, 4.0)}}\right),
+\end{aligned}
+\end{equation}
+using MacKay's probit moderation \citep{mackay1992evidence} ($\tilde p_i$ clipped to $[10^{-12}, 1 - 10^{-12}]$). From \algtag{mvp-0.75} (\code{mastery_facts_recorded}), the counterfactual mastery state $(\mu, V)$ as a function of check mass $m = \sigma(\eta)$ is replayed directly through the LO's recorded \code{mastery_application} chain—scaling the check's mastery weight by $m / m_{\text{recorded}}$ while holding intervening updates fixed—verifying reproduction within $10^{-9}$ (degrading to check-only \code{"first_order"} if records are missing, broken, or variance-floor-bound). Each $\tau$ point runs \code{adf_update} (Eqs.~\eqref{eq:adf-projection}--\eqref{eq:adf-backproj}) and increments $\log W(\tau) \leftarrow \log W(\tau) + \log Z_\tau$. The applied mass is frozen on \code{lesson_checks} (\code{RECEIPT}) at grade time (filtering, never retrospective smoothing).
+
+\paragraph{Teacher forecast pool and pool-implied mass.}
+Per teacher family (doctrine + model), a 21-point uniform grid $\lambda \in \{0.00, 0.05, \dots, 1.00\}$ with discretized $\mathrm{Beta}(1, 4)$ prior learns the linear-pool weight $p_\lambda = \lambda p_B + (1 - \lambda) p_A$ between the teacher's retention forecast $p_B$ and mastery's prediction $p_A$, updating $\log W(\lambda) \leftarrow \log W(\lambda) + \frac{1}{k}[y\ln\tilde p_\lambda + (1-y)\ln(1-\tilde p_\lambda)]$ on $k$ simultaneously resolved forecasts. At check time, given $\hat\lambda = \sum_\lambda W(\lambda)\lambda$ and target $p^* = \hat\lambda p_B + (1-\hat\lambda) p_A(m_{\text{learned}})$ on the committed cold reference item, 60-step bisection on $\eta \in [-12, 12]$ solves $p(\sigma(\eta)) = p^*$ for the pool-implied mass (returning \code{None} and keeping $m_{\text{learned}}$ when the curve is flat at \algtag{mvp-0.72}+).
+
+\paragraph{Confidence recalibration and generated-check difficulty offset (\algtag{mvp-0.80}).}
+Every non-held, non-self-graded attempt with a confidence tap ($1..5$, mapped via prior $\{0.10, 0.30, 0.50, 0.70, 0.90\}$) or hedge (\code{"confident"}/\code{"hedged"}) updates ADF logistic models $P(y=1 \mid \text{tap}) = \sigma(\alpha + \beta\logit(p_{\text{prior}}))$ ($\alpha \sim \mathcal{N}(0,1)$, $\beta \sim \mathcal{N}(1,1)$) and $P(y=1 \mid h) = \sigma(\gamma_h)$ ($\gamma_h \sim \mathcal{N}(0,1)$), persisted in \code{confidence_calibration_state}. From \algtag{mvp-0.80} (TE6, \code{DELAYED_GENERATED_ALGORITHM_VERSION}), a generated delayed check's difficulty offset $\delta_{\text{gen}} \sim \mathcal{N}(0, 0.5^2)$ is tracked on an 81-point uniform grid in $[-2.0, 2.0]$ ($0.05$-logit step): prequentially, the prior mean $\hat\delta_{\text{gen}}$ shifts $b \leftarrow b + \hat\delta_{\text{gen}}$ when a generated check resolves a lesson check/forecast, and then the outcome updates $\log W(\delta) \leftarrow \log W(\delta) + y\ln\tilde p(b + \delta) + (1-y)\ln(1 - \tilde p(b + \delta))$. Live readers replay state inside a read snapshot; \code{lesson_weight_state}, \code{lesson_weight_trace}, and \code{confidence_calibration_state} are \code{DERIVED} and rebuilt by the \code{lesson_weight} replayer.
+
+\subsection{Delayed Retention Checks, Vault-or-Generated Draws, and Exposure}
+
+At lesson close (\code{src/learnloop/delayed_checks.py}, \code{src/learnloop/teacher/delayed.py}, \code{delayed_draw.py}, \code{delayed_generated.py}), retention delay is $\clamp(\text{interval\_for\_retention}(\max_i S_i, 0.9), 0, 14)$ days if any check item has FSRS stability, else $3.0$\,d (retention) or $7.0$\,d (transfer). Admissible unseen, unrevealed, lineage-disjoint vault items are pitched closest to the practice band midpoint ($|p_i - 0.75|$ via LO mastery); exact ties within $10^{-12}$ draw uniformly ($1/n$) via 53-bit SHA-256 of \code{"delayed_pick_v2|" + seed_key} (appending \code{:node:<node_id>} at \algtag{mvp-0.73}+; shared between forecast and commit at \algtag{mvp-0.76}+).
+
+From \algtag{mvp-0.80} (TE6), whenever a landed node has a vault item available, \code{delayed_draw.py} flips a fair coin (\code{VAULT_SHARE = 0.5}) via 53-bit SHA-256 of \code{"delayed_source_draw_v1|lesson:<id>:node:<id>"} between the vault item and a newly authored, sealed (\code{lesson_delayed_sealed}) generated question (propensity $0.5$, or $1.0$ generated when no vault item exists). Generated checks must pass a 4-gate fail-closed screen (\code{lesson_delayed_screen_v2}: bigram overlap $< 0.35$ against lesson and check prompts, no \code{span_answer_overlap} answer leak, no unmeasurable short key or shared literal matrix/vector) and enter the exam-held protection class from serve until answer. \code{delayed_completion_v1} (\code{delayed_completion.py}) requires $\min(t_{\text{pres}} - t_{\text{last\_exp}}, t_{\text{pres}} - t_{\text{not\_before}}) \ge 86400$\,s, scoring unexposed delayed help as $0.0$ and clean completion as \code{correctness}.
+
+\subsection{Live Placement and Quick Check (\algtag{mvp-0.11}, \algtag{mvp-0.16}, \algtag{mvp-0.31}, \algtag{mvp-0.56})}
+
+Although research predictors in \code{src/learnloop/field/} are off by default (\code{field.enabled = False}, \code{active_predictor = "mastery_ekf"}), live placement (\code{src/learnloop/placement/}) reads \code{LiveMasteryPredictor} (wrapping \code{learning_object_mastery}), interaction signals (\code{field/signals.py}, including \algtag{mvp-0.16} learner-text gaps at mass $0.15$), and \algtag{mvp-0.31} zero-mass workbench blocking signals (\code{field/workbench_signals.py}: mid-work stuck text and help-before-work). With $\theta_{\text{known}} = \logit(0.75) = \ln 3 \approx 1.0986$, an LO fast-tracks (\code{placement/rules.py}) iff all non-unassessed answers are clean and independent, count $\ge \code{fast_track_min_correct} = 2$, no blocking signal exists, and
+\begin{equation}
+\label{eq:placement-fast-track}
+P(\theta_L > \theta_{\text{known}}) = \Phi\!\left(\frac{\mu_L - \ln 3}{\sqrt{V_L}}\right) \ge \code{fast_track_q} = 0.80.
+\end{equation}
+Quick checks (\code{diagnosis/quick_check.py}, up to $k=4$ unseen items within $8$\,min) greedily pick the item maximizing one-step conditional variance reduction $\Delta_L = (V_L h)^2 / (h^2 V_L + \sigma_{\text{base}}^2 p(1-p))$ across undecided LOs. Assumed-known LOs wait \code{assumed_first_interval_days = 14}\,d for their first check; a miss in maintenance or first check retains the LO only on a positive non-gap diagnosis within \code{DIAGNOSIS_WAIT_DAYS = 7}\,d. At \algtag{mvp-0.56}, answered items with no due date on zero-evidence LOs return to \code{learning} rather than stranding.
+
+\subsection{Auxiliary Live Models: Figure Prefetch, Adaptive Hints, Cues, and Retrieval}
+\label{sec:prefetch}
+
+\paragraph{Figure pre-building expected net benefit (\algtag{mvp-0.58}, \code{src/learnloop/figures/prefetch_model.py}).}
+To decide whether to pre-build a figure before the learner clicks it, \code{Model.decide} (\code{prefetch_decision_v2} at \algtag{mvp-0.58}+ with \code{figures.prefetch.pressed_waits = True}) evaluates expected net learner-minute benefit:
+\begin{equation}
+\label{eq:prefetch-eu}
+\mathrm{EU}_i = P(\text{open}_i \mid \text{built}, \text{cue})\,W_{\text{tier}}(i) - P(\text{pause} \mid \text{load} + \Delta\text{req})\,B_{\text{fg}}.
+\end{equation}
+Opening probability $\logit P(\text{open}) = \alpha\logit(p_{\text{content}}) + m + d_{\text{trigger}} + \beta_{\text{src}}$ is filtered via \code{adf_update} over a $5 \times 5$ pooling grid $(\tau, \sigma) \in \{0.25, 0.5, 1.0, 1.5, 2.0\}^2$ ($\alpha \sim \mathcal{N}(1,1)$, $m \sim \mathcal{N}(0, 1.5^2)$). Pause probability $\logit P(\text{pause}) = \theta_0 + \theta_1 z(\text{load} + \Delta\text{req})$ ($\theta_0 \sim \mathcal{N}(-3, 4)$, $\theta_1 \sim \mathcal{N}(1.5, 4)$) is likewise ADF-filtered over past plan pauses. At \algtag{mvp-0.58} (fixing a \code{v1} filter bug that leaked background builds into both wait and pause estimates), quick-tier wait $W_{\text{quick}}$ shrinks pressed log-latencies $(\bar\ell_p, s_p^2, n)$ toward background calls $(\bar\ell_o, s_o^2, m)$ with Kass--Wasserman unit-information weight $1$ \citep{kass1995reference}, and foreground blocked minutes $B_{\text{fg}}$ count foreground failures and completed latencies only:
+\begin{equation}
+\label{eq:prefetch-wait-v2}
+\begin{aligned}
+\hat\mu &= \frac{\bar\ell_o + n\bar\ell_p}{1 + n}, \qquad
+\hat s^2 = \frac{m s_o^2 + n s_p^2}{m + n}, \\
+W_{\text{quick}} &= \exp\!\left(\hat\mu + \frac{\hat s^2}{2}\right), \qquad
+B_{\text{fg}} = \frac{\text{refused\_fg\_inside\_pauses} \cdot \bar t_{\text{fg}}}{\#\text{pauses}}.
+\end{aligned}
+\end{equation}
+A single Thompson draw from the opening and pause posteriors decides (\code{build} iff $\mathrm{EU}_i > 0$, OS entropy seed stored on \code{figure_prefetch_decisions}), while logged propensity is the fraction of \code{POSTERIOR_DRAWS = 64} additional draws with $\mathrm{EU}_i > 0$. Posteriors are recomputed fresh from the ledger (no \code{DERIVED} table).
+
+\paragraph{Adaptive hints chooser, discovered cue holdout, passage draw, and retrieval.}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Adaptive hints (\code{src/learnloop/hints/chooser.py})}: Queries the Decider (\code{hint_chooser}) for \code{kind_level} (\code{ChoiceQuestion}) plus \code{horizon} (\code{ScoreQuestion} for waypoints). Under default \code{choice_policy = "sample"}, draws from normalized probabilities using a fresh SHA-256 seed and logs joint propensity $p_{\text{opt}}\cdot p_{\text{hor}}$ (under \code{"argmax"}, unlike Tier-1 Decider, option insertion order breaks ties with propensity $1.0$). Unavailability falls back deterministically to \code{help_style} rules with propensity $1.0$.
+  \item \textbf{Discovered reader cues (\code{source_retrieval/passage_cues.py})}: After truncating to the density budget (\code{normal} $= 2$/section), eligible discovered cues undergo deterministic holdout at \code{cues.holdout_rate = 0.10} via 64-bit SHA-256 of \code{"rw3b-holdout-v1:<link_id>"} (no backfill; exact propensity $0.10$ or $0.90$). Guide cues are never held out.
+  \item \textbf{Workbench passage draw (\code{workbench/passage_draw.py})}: Draws uniformly ($1/n$) over $n \in \{2,3\}$ judge-verified passages via SHA-256 seed, logging propensity on \code{help_assists}.
+  \item \textbf{Live source and practice retrieval (\code{practice_index/text.py}, \code{source_retrieval/search.py})}: Combines Okapi BM25 \citep{robertson2009probabilistic} ($k_1 = 1.2$, $b = 0.75$, Lucene IDF $\ln(1 + (N - n_t + 0.5)/(n_t + 0.5))$) and, when embeddings are enabled, mean-centered cosine similarity over float16 vectors via Reciprocal Rank Fusion \citep{cormack2009reciprocal} with $k = \code{rrf_k} = 60$:
+  \begin{equation}
+  \label{eq:rrf-cosine}
+  s_{\cos}(v_i, q) = \frac{(v_i - \bar v)^\top(q - \bar v)}{\|v_i - \bar v\|_2\,\|q - \bar v\|_2}, \qquad
+  \RRF(d) = \sum_{\ell} \frac{1}{60 + \text{rank}_\ell(d)}.
+  \end{equation}
+\end{itemize}
