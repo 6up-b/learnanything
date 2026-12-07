@@ -175,8 +175,8 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
     ``{"fixed": True}``. Empty, this is the allocation as it always was."""
 
     held = dict(fixed or {})
-    # Every held item is out of every new pick from the start, whatever the landing order or the nodes given: a node
-    # landed by a right answer alone sorts after the forecast ones, and a forecast's nodes are only those before it.
+    # Every held item is out of every new pick from the start, whatever the nodes' order or the nodes given: a node
+    # finished by a right answer alone sorts after the forecast ones, and a forecast's nodes are only those before it.
     used = set(exclude) | {str(item_id) for item_id in held.values() if item_id}
     out: list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]] = []
     for node in nodes:
