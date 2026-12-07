@@ -13,13 +13,17 @@ word count's ledger rows where it may not (pending, or the Decider gave no answe
 the verdicts' sequence, never by a clock: a live read knows every verdict, a read of a recorded decision (an attempt,
 replayed or judged as of itself) those at or below the watermark the decision recorded, a read below the tag none (and
 the verdicts' table is never named). A display whose shown text states the key exactly stays a reveal whatever the
-verdict says. A criterion judged only partly revealed is recorded and quoted and decides nothing. A verdict that
+verdict says, when that key is twelve characters or more. A criterion judged only partly revealed is recorded and quoted and decides nothing. A verdict that
 arrives after a submit changes nothing about that attempt. The reply's own count now sees a stated short key
 (RA-DESIGN-1).
 
 **Review fix round (2026-12-07).** The adversarial review of `4063efdaf9` said do not land (five blockers, five
 majors). Each is fixed below, under the orchestrator's rulings; the section "The review's findings" lists them with
 their fail-first tests. Where this record's earlier text and that section disagree, that section holds.
+
+**Second review (2026-12-07).** The re-review of `2a142f1dc2` confirmed most fixes and said do not land over five
+items; the section "The second review's findings" lists their fixes. It narrows the exact-key floor to keys of twelve
+characters or more and holds a display's call budget across restarts.
 
 ## The owner's answers, as built
 
@@ -155,7 +159,7 @@ the path; 23 of the 55 tests then in the two files failed), except where said.
 |---|---|---|
 | B1: historical independence reads applied future verdicts (`production_admissibility` had no knowledge bound; field memory, placement) | knowledge is a bound of its own; a production that is an attempt is read as of its watermark | `test_a_historical_independence_read_never_uses_a_later_verdict` |
 | B2: one-second stamps (and clock rollback) cannot order a submit and a verdict; lesson-weight's strict `<`; the sweep's same-second window | the verdicts' `seq` and each attempt's recorded watermark decide; no clock comparison decides knowledge; the sweep closes a window at an attempt in the display's second | `test_a_verdict_stored_in_the_submits_second_but_after_it_is_not_what_the_attempt_knew`, `..._before_it_decides_the_attempt`, `test_the_lesson_weight_read_applies_what_each_attempt_knew`, `test_the_sweep_counts_a_window_closed_by_an_attempt_in_the_displays_second` |
-| B3: a partial or negative verdict erased an exact statement of the key | `key_stated` floor (`tutor_qa.states_key`: the normalized key of twelve characters or more as a substring, or a short key in order; the learner's own statement exempt); the design's §2.4 amended | `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`, `test_the_learners_own_statement_of_the_key_restated_is_no_floor`; the old verbatim-key test replaced |
+| B3: a partial or negative verdict erased an exact statement of the key | `key_stated` floor (`tutor_qa.states_key`: the normalized key of twelve characters or more as a substring; the short-key branch first built here was removed at the second review, below; the learner's own statement exempt); the design's §2.4 amended | `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`, `test_the_learners_own_statement_of_the_key_restated_is_no_floor`; the old verbatim-key test replaced |
 | B4: the sweep had no aggregate spend bound | the shared durable daily envelope handed in by the worker; a refusal stores nothing and stops the sweep | `test_the_sweep_stops_when_the_daily_envelope_refuses`, `test_a_spend_refusal_defers_the_display_and_stores_nothing` |
 | B5: below the tag, readers named or read the verdicts (an unmigrated read-only database failed; a predecessor analysis read verdicts) | `Knowledge.reads` from the vault's tag (writer binding or config): below it the ledger-only SQL, the table never named | `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`, `test_below_the_tag_an_unmigrated_read_only_database_reads_as_before` |
 | M1: overlapping jobs in one sidecar paid twice (one shared claim owner) | one owner per execution; one sweep per database at a time | `test_an_overlapping_sweep_never_pays_twice_for_one_display`; `test_a_reload_during_a_sweep_starts_no_second_sweep` (passes on the reviewed tip as well: two contexts there had distinct owners) |
@@ -173,6 +177,53 @@ row). The field signal reads a verdict only through the question's linked attemp
 attempt); a feedback question is linked to the attempt before it, whose watermark predates the reply, so the 0.8 flag
 decides there. The envelope is the service's daily one (`source_service.max_daily_cost_usd`), the one the Decider's
 other paths reserve in.
+
+## The second review's findings (2026-12-07)
+
+Each test below failed on the re-reviewed tip `2a142f1dc2` (its `src` first on pytest's path, its `migrations` beside
+it): 8 of the 10 tests run there failed; the two that passed are the floor's long-key and restatement tests, which hold
+on both.
+
+| Finding | Fix | Fail-first test(s) |
+|---|---|---|
+| N1: a deferral or crash after a paid call restarted the display's two-call budget | the calls already made for the display (its root receipts in `model_call_receipts`, owner `reveal_judgment` and the display, under the question set; each written before its request is sent) count against `CALL_BUDGET` = 2; a resumed judgment sends only what is left (the re-ask when one call was made); with none left, the verdict is `budget_spent` (a new status in 281), stored without a claim, and the count decides | `test_a_deferral_after_a_paid_call_resumes_with_what_is_left_of_the_budget`, `test_a_display_whose_calls_were_all_made_is_never_asked_again` |
+| N2 + N3: the short-key floor missed `0` and `Paris` and floored incidental numbers ("take 10 seconds") | the floor is the unambiguous case only: the normalized key of twelve characters or more as a substring; the short-key branch is gone on both sides of the restatement exemption; a short key is the verdict's, with the count as fallback exactly as before the verdicts | `test_a_short_key_is_never_floored_and_its_verdict_decides[incidental]` and `[stated]` (key `10`, a non-revealing verdict: not a reveal); the long key stays floored (`test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`) |
+| N4: a delayed check's answer decided by LIVE but recorded its draft's watermark | `answer_exposure`, `topic_exposure` and their `production_admissibility` read take the answer's `decision_knowledge(repository, attempt.draft)`; serving doors stay live | `test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it` |
+| N5: the intervention outcomes' collector probed and read the verdicts and watermarks below the tag | `exposure_evidence` takes the vault tag's knowledge (its two callers pass it; unset, the connection's) and skips the whole verdict branch below the tag, the table probe included | the two below-tag tests, extended to this collector on a migrated copy and on an unmigrated read-only database (every statement and parameter recorded; none names `reveal_verdicts` or `reveal_watermarks`) |
+| Minor: the replacing-insert guard left out `seq` | `seq = NEW.seq` joins the guard | `test_a_replacing_insert_that_reuses_a_verdicts_sequence_is_refused` |
+
+**A short literal answer while its judgment is pending, by decision.** A short key (fewer than twelve characters after
+normalizing: `0`, `10`, `Paris`, `2/13`) shown in a tutor reply counts exactly as the count reads it while its
+verdict is pending or deferred, and the verdict decides it once known: a single character or a word with no digit reads
+0 there, as on main today. This is pre-existing and kept by decision: telling "the answer is 0" from "take 10 seconds"
+is an explicit-answer judgment, the Decider's, and a stricter hand rule costs cold-check data on incidental numbers
+(ledger RA-V-3).
+
+**A crash between a response and its verdict.** The call stays spent: its receipt counts against the budget, so a
+crash after a response arrives and before the verdict is stored loses that response, and the resumed judgment spends
+what is left (at most the one re-ask). At most one call is repeated in that sense, never more than the budget; accepted.
+
+**The two classes, swept across the other callers.**
+- *A decision read using live knowledge where the decision records a watermark.* Only attempts record one
+  (`record_attempt_knowledge` in `apply_attempt`). Checked: submit's priming (`auto_primed_draft`) and its eligibility
+  and cold-task decision (`submit_eligibility_inputs`, `submit_decision`: the draft's knowledge); the delayed check
+  (fixed, N4); the Teacher probe's independence (`teacher/probes.record_answer`): it read live under the same
+  `BEGIN IMMEDIATE` as the attempt's stamp, so no verdict could land between them, and it now stamps the draft first and
+  reads `decision_knowledge` by construction (an answer already stored reads what its attempt recorded); the
+  attempt-anchored reads (`production_admissibility` with `production_id`, `check_once_at_attempt`, the coldness
+  receipt, field outcomes, placement, probe observations, causal discrimination and attribution, learner context, the
+  lesson weight) read the attempt's recorded watermark. The rest are serving or report reads with no recorded decision
+  (`gather` in the scheduler, intent serving, quick check, probe eligibility, inline administration's offer; the item
+  sets of practice index, objective inputs, source service, deliverable path, retrieval, reader follow-ups,
+  instructional exposure, delayed-check candidates): live by design.
+- *A collector touching the verdict tables before the version gate.* Every statement naming `reveal_verdicts`,
+  `reveal_watermarks` or `reveal_judgment_inputs` outside the store: the SQL twin (`_source` asks `knowledge.reads`
+  before `any_verdict_judged`), `shown_before_sql` (ledger-only text below the tag), `verdict_rows` and
+  `gave_away_by_verdict` (return before reading), the field signals (gated by the vault tag first), AD's serve inputs
+  (gated), `help_reveals` (the serializer asks `judged_here` first), the job and its sweep (`judged_here`), the
+  intervention collector (fixed, N5), the store's knowledge helpers (`attempt_knowledge` reads nothing when `reads` is
+  false; `current_watermark` only from `stamp_watermark`, after the tag check). The agreement script reads the verdicts
+  by design (it is their report, on a copy).
 
 ## Tag, migration, upgrade
 
@@ -306,6 +357,8 @@ marks: a reply shown before the upgrade has no recorded input, so it gets `no_in
 - **RA-S0-1:** open, not in this path (fixing it moves a stage 0 pin below the tag); deadline before stage 2.
 - **RA-S1-1:** the intervention outcomes read the count only; fixed in the review fix round.
 - **RA-R-1 to RA-R-9** (the review's other findings): fixed in the review fix round (the table above).
+- **RA-V-1, RA-V-2, RA-V-4 to RA-V-6** (the second review's): fixed; **RA-V-3**, a short literal answer counting as the count reads it
+  while its judgment is pending, is kept by decision.
 
 ## Not verified
 
@@ -314,6 +367,10 @@ marks: a reply shown before the upgrade has no recorded input, so it gets `no_in
 - The desktop and phone apps were not run; the sidecar is exercised through its handlers (`ask_tutor_question`,
   `feedback_bundle`, a context's load) in-process.
 - The owner-copy procedure ran on a synthetic vault only.
+- The call budget across restarts is proved with the in-process double's receipts; a real provider's retries inside one
+  call (child receipts) are not counted, by design (only root receipts are calls).
+- The Teacher probe's stamp-first change has no fail-first test: under its `BEGIN IMMEDIATE` the old live read and the
+  stamp could not differ.
 - RA-S0-1 (the tutor context's "revealed before" counts an attempt's own linked display) was not in this path and is
   left open with its row.
 

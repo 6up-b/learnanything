@@ -294,9 +294,16 @@ judged.
 verdicts' sequence, never by `known_at`: every decision records the largest verdict sequence it saw (its watermark) with
 the verdicts that decided it, a read of a recorded decision applies only verdicts at or below its watermark, a live
 read applies all, a read below the tag none; the display window stays a time bound of its own. (2) An exact-key floor:
-a display whose shown text states the item's key exactly (the lexical guard's exact tests, the short-key span test
-included) stays a reveal by its own rows whatever the verdict says, unless the learner's own work before it stated the
-key; a verdict replaces only rows that are not such a statement. (3) Partly revealed stays recorded only (owner, Q1).
+a display whose shown text contains the item's normalized key of twelve characters or more stays a reveal by its own
+rows whatever the verdict says, unless the learner's own work before it stated the key; a verdict replaces only rows
+that are not such a statement. (3) Partly revealed stays recorded only (owner, Q1).
+
+**Narrowed at the second review (2026-12-07).** The floor applies only to that unambiguous case. A shorter key (`10`,
+`0`, `Paris`, `2/13`) is never floored, on either side of the learner-restatement exemption: telling "the answer is 10"
+from "take 10 seconds" is an explicit-answer judgment, the Decider's, and a hand rule for it would be either too weak
+or too strict. For a short key the verdict decides and the count is the fallback exactly as before the verdicts: a short
+literal answer shown while its judgment is pending or deferred counts as the count reads it (pre-existing, by
+decision), because a stricter rule would cost cold-check data on incidental numbers.
 
 **The cutoffs that stay.** Every "before show" guard in 1.2 stays lexical, with its 0.8 (the earlier rule; a model at
 show time is the hot path the rules exclude). The worked-help withhold (`tutor_qa.py:1346-1360`) keeps reading
