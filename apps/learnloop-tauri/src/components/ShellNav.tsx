@@ -1,9 +1,9 @@
 // The simple shell's nav (UX Phase 2; docs/specs/ux_learnloop_v1.md §5.1,
 // §7.8, §10 2.1):
 //
-//   Today   Library   Reader   Progress              [+ Add]  ^K  ⋯
+//   Today   Library   Reader   Progress   Lessons     [+ Add]  ^K  ⋯
 //
-// Four places with plain labels (their Alt keys in the tooltip, Q10), the one
+// Five places with plain labels (their Alt keys in the tooltip, Q10), the one
 // verb to start, the palette, and ⋯ for the corner of the machine: Settings,
 // Under the hood, Switch library and Keyboard & help. No badges in the bar
 // (§5.2); the vault chip and the settings chip move into ⋯ (§7.8). One plain

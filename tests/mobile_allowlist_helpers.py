@@ -41,7 +41,10 @@ WB3_ALLOWED = frozenset({
     "adherence.wrap_up_summary", "practice.defer_not_now", "practice.record_reaction",
     "practice.motivation_anchor", "pad.spoken.transcribe",
 })
-PHONE_ALLOWED = M2_ALLOWED | V2_ALLOWED | V3_ALLOWED | V4_ALLOWED | IH0_ALLOWED | IH3_ALLOWED | WB3_ALLOWED
+#: Lessons you can find (the owner's Q5): the phone's Today names an open lesson, read only (no lesson is served there).
+LF_ALLOWED = frozenset({"lesson.open_lessons"})
+PHONE_ALLOWED = (M2_ALLOWED | V2_ALLOWED | V3_ALLOWED | V4_ALLOWED | IH0_ALLOWED | IH3_ALLOWED | LF_ALLOWED
+                 | WB3_ALLOWED)
 # Desktop-only capture RPCs (mobile M1) and the sidecar RPCs main gained before
 # the mobile merge: daily loop (Today start summary), Slice 1 M2 diagnosis card,
 # Phase 5b practice index, and Slice A Phase 6 placement (learner field F2,

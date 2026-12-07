@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { findJargon } from "../../copy/denyList";
 import { clear } from "../../api/queryCache";
-import type { PlanLessonOfferStepDto, SomethingElseChosenDto, SomethingElseOptionsDto } from "../../api/dto";
+import type { PlanLessonOfferStepDto, SomethingElseChosenDto, SomethingElseOptionDto, SomethingElseOptionsDto } from "../../api/dto";
 import { LessonOfferPage } from "./LessonOfferPage";
 import { SOMETHING_ELSE_LINK, SomethingElse, lessonEntryFor } from "./SomethingElse";
 
@@ -95,6 +95,30 @@ it("opens in place with the plan's own options in plain words and an optional no
   // the router's probabilities are the log's, never shown to the learner
   expect(panel.textContent).not.toMatch(/0\.2|0\.3|%/);
   expect(panel.textContent).toContain("It isn't counted as knowing something.");
+});
+
+it("says the lesson option's stored reason in one line, in an offer's words, and nothing where it has none", async () => {
+  const listed: SomethingElseOptionDto[] = OPTIONS.options ?? [];
+  const withWhy = (option: SomethingElseOptionDto) => option.kind === "lesson"
+    ? { ...option, label: "Learn Dot product", why: "On Dec 2, a check on it wasn't fully right.", reason: "cold_missed" as const }
+    : option;
+  api.planSomethingElseOptions.mockResolvedValue({ ...OPTIONS, options: listed.map(withWhy) });
+  mount({ enabled: true });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
+  expect(screen.getByTestId("something-else-lesson-why").textContent)
+    .toBe("Learn Dot product · On Dec 2, a check on it wasn't fully right.");
+  cleanup();
+  api.planSomethingElseOptions.mockResolvedValue({ ...OPTIONS, options: listed.map((option) => option.kind === "lesson"
+    ? { ...option, why: "LearnLoop expects it to be hard for you right now.", reason: "below_band" as const } : option) });
+  mount({ enabled: true });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
+  expect(screen.getByTestId("something-else-lesson-why").textContent)
+    .toBe("Learn ReLU · Questions on it are likely to be hard right now.");
+  cleanup();
+  api.planSomethingElseOptions.mockResolvedValue(OPTIONS);
+  mount({ enabled: true, surface: "today", attemptId: null });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
+  expect(screen.queryByTestId("something-else-lesson-why")).toBeNull();
 });
 
 it("sends the choice with its note and its own key, closes, and tells the host", async () => {

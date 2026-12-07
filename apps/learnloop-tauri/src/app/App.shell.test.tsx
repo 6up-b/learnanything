@@ -166,6 +166,17 @@ describe("simple (the default)", () => {
     expect(await screen.findByTestId("today-place-stub")).toBeTruthy();
   });
 
+  it("goes to the Lessons tab on Alt+5 and from the nav, and marks it current", async () => {
+    await launch();
+    await press({ key: "5", altKey: true });
+    expect(await screen.findByTestId("lessons-page")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Lessons" }).getAttribute("aria-current")).toBe("page");
+    await press({ key: "1", altKey: true });
+    await screen.findByTestId("today-place-stub");
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Places" })).getByRole("button", { name: "Lessons" }));
+    expect(await screen.findByTestId("lessons-page")).toBeTruthy();
+  });
+
   it("opens Under the hood from ⋯, on the last tool used, with the demoted screens unchanged", async () => {
     await launch();
     // Alt+0 was Maintain: it opens System health under the hood.
@@ -180,9 +191,9 @@ describe("simple (the default)", () => {
     fireEvent.click(screen.getByRole("button", { name: "⋯" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Under the hood" }));
     expect(await screen.findByTestId("ingest-stub")).toBeTruthy();
-    // Alt+5 was Proposals.
-    await press({ key: "5", altKey: true });
-    expect(await screen.findByTestId("proposals-stub")).toBeTruthy();
+    // Alt+6 was Registry.
+    await press({ key: "6", altKey: true });
+    expect(await screen.findByTestId("registry-stub")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Files" }));
     expect(await screen.findByTestId("files-stub")).toBeTruthy();
   });

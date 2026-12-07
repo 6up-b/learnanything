@@ -44,6 +44,9 @@ import {
   type Verdict
 } from "../../app/practiceFeedback";
 
+/** The quiet link beside the one step that opens a lesson on the question's topic. */
+export const TEACH_ME_LABEL = "Teach me this ▸";
+
 /** The one next step the surface offers besides Next (§7.5). */
 export interface FeedbackNextStep {
   label: string;
@@ -224,7 +227,8 @@ export function FeedbackSurface({
   detailsOpen,
   onToggleDetails,
   recordAnswerDisplay,
-  answerCovered = false
+  answerCovered = false,
+  teach = null
 }: {
   feedback: FeedbackBundle;
   item: PracticeItemDetail | null;
@@ -253,6 +257,9 @@ export function FeedbackSurface({
   recordAnswerDisplay?: (attemptId: string, displayId: string) => Promise<unknown>;
   /** An overlay covers the surface (the repair step, the inspector, Ask). */
   answerCovered?: boolean;
+  /** "Teach me this ▸" after the one step: a lesson on this question's topic, as the learner's own request. The host
+   *  passes it only where help may be given (a miss, not held, no check open, lessons able to open). */
+  teach?: FeedbackNextStep | null;
 }) {
   const held = verdict === "held";
   const unrecorded = gradedVersionUnrecorded(f);
@@ -499,6 +506,12 @@ export function FeedbackSurface({
           <QuietAction onClick={step.onRun} disabled={step.busy}>
             {step.busy ? "One moment…" : step.label}
           </QuietAction>
+        ) : null}
+        {teach ? (
+          <button type="button" data-testid="feedback-teach-me" disabled={teach.busy} onClick={teach.onRun}
+                  style={{ ...quietLink, color: COLOR.amberLink, textDecoration: "none" }}>
+            {teach.busy ? "One moment…" : teach.label}
+          </button>
         ) : null}
         <span style={{ ...quietLine, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {nextLabel}

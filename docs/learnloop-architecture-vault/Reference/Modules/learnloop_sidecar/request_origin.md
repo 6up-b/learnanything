@@ -135,6 +135,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_committed_refusal_bumps_and_any_other_refusal_does_not`
   - `test_bump_for_host_is_the_desktops_no_op`
   - `test_two_vaults_owe_separately_and_a_failed_retry_stays_owed`
+- [tests/test_lesson_list_positions.py](../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
+  - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
 - [tests/test_mobile_v2_followup.py](../../../../../tests/test_mobile_v2_followup.py) — direct import
 - [tests/test_mobile_v2_review_fixes.py](../../../../../tests/test_mobile_v2_review_fixes.py) — direct import
   - `test_f6_the_check_is_a_phone_origins_too`

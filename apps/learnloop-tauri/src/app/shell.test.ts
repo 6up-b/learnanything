@@ -63,13 +63,16 @@ describe("the switch", () => {
 });
 
 describe("places over tabs", () => {
-  it("names the four places in order, with Alt+1…4", () => {
+  it("names the five places in order, with Alt+1…5", () => {
     expect(PLACES.map((place) => [place.label, place.key])).toEqual([
       ["Today", "1"],
       ["Library", "2"],
       ["Reader", "3"],
-      ["Progress", "4"]
+      ["Progress", "4"],
+      ["Lessons", "5"]
     ]);
+    expect(placeOfTab("lessons")).toBe("lessons");
+    expect(tabForPlace("lessons", false)).toBe("lessons");
   });
 
   it("puts Start and Today under Today, Graph under Progress, the demoted tabs under the hood", () => {

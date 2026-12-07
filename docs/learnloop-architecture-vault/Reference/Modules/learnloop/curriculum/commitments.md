@@ -239,6 +239,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_source_locator_only_commitment_covers_no_item`
   - `test_retired_commitments_drop_out`
   - `test_satisfying_a_check_does_not_move_its_choice_time`
+- [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
 - [tests/test_probe_router_continuation.py](../../../../../../tests/test_probe_router_continuation.py) — direct import
   - `test_a_probe_decisions_measurement_never_shares_a_check_on_its_instrument`
 - [tests/test_reader_adoption_ownership.py](../../../../../../tests/test_reader_adoption_ownership.py) — direct import

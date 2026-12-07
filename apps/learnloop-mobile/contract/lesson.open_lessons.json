@@ -1,0 +1,15 @@
+{
+  "method": "lesson.open_lessons",
+  "requests": [
+    {
+      "wrapper": "lessonOpenLessons",
+      "envelope": {
+        "method": "lesson.open_lessons",
+        "params": {}
+      }
+    }
+  ],
+  "reads": [
+    "lessons"
+  ]
+}

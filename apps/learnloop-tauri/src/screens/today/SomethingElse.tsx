@@ -14,6 +14,7 @@ import { COLOR, FONT_MONO } from "../../components/term";
 import { Waiting } from "../../components/Waiting";
 import { WAITING_COPY } from "../../copy/waiting";
 import type { LessonEntry } from "../LessonScreen";
+import { offerReasonLine } from "./offerWords";
 
 export type SomethingElseSurface = "feedback" | "offer_page" | "today";
 
@@ -119,6 +120,9 @@ export function SomethingElse({
   const shown = (options?.options ?? []).filter(
     (option) => (canStartLesson || option.kind !== "lesson") && !(hidePlansPick && option.plansPick)
   );
+  const lesson = shown.find((option) => option.kind === "lesson");
+  // The lesson's stored reason, in the words an offer uses for it (one line, nothing the record does not hold).
+  const lessonWhy = lesson && lesson.why ? offerReasonLine(lesson) : "";
   return (
     <div data-testid="something-else" style={{ fontFamily: FONT_MONO, color: COLOR.text }}>
       {!open ? (
@@ -144,6 +148,11 @@ export function SomethingElse({
               </button>
             ))}
           </div>
+          {lesson && lessonWhy ? (
+            <div data-testid="something-else-lesson-why" style={{ color: COLOR.textDim, fontSize: 12 }}>
+              {lesson.label} · {lessonWhy}
+            </div>
+          ) : null}
           <label style={{ display: "flex", flexDirection: "column", gap: 4, color: COLOR.textDim, fontSize: 12 }}>
             Anything you'd like us to know? (optional)
             <textarea data-testid="something-else-note" rows={2} value={note} maxLength={4000}

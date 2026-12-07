@@ -685,6 +685,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_weight_fit_trajectory.py](../../../../../tests/test_lesson_weight_fit_trajectory.py) — direct import
   - `test_a_reanchoring_claim_inside_the_window_is_labelled_not_recomputed`
   - `test_an_update_whose_variance_the_floor_set_is_labelled_not_recomputed`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 - [tests/test_lp_claim_fixes.py](../../../../../tests/test_lp_claim_fixes.py) — direct import
   - `test_the_successor_is_one_constant_after_its_predecessor`
 - [tests/test_lp_claim_fixes_review.py](../../../../../tests/test_lp_claim_fixes_review.py) — direct import

@@ -40,6 +40,7 @@
     "get_source_library",
     "plan_something_else_options",
     "plan_something_else",
+    "lesson.open_lessons",
     "adherence.launch_surface",
     "adherence.set_pause_day",
     "adherence.wrap_up_summary",

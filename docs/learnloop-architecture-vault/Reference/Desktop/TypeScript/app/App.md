@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/App.tsx](../../../../../../apps/learnloop-tauri/src/app/App.tsx) |
-| Source lines | 2830 |
+| Source lines | 2839 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,262 +54,263 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function App()` — function, line 142
+- `export function App()` — function, line 144
 
 ## Internal implementation anchors
 
-- `type Place, type ShellMode, type UthToolId } from "./shell"` — type, line 57
-- `type ShellMode, type UthToolId } from "./shell"` — type, line 58
-- `type UthToolId } from "./shell"` — type, line 59
-- `type PracticeOffer, type ProposalOrigin } from "./practiceOffer"` — type, line 96
-- `type ProposalOrigin } from "./practiceOffer"` — type, line 97
-- `const NOTHING_TO_ASK = "Nothing here to ask about: open a question, feedback or a note first."` — const, line 108
-- `type OpenSourceTarget =` — type, line 110
-- `const DeskShell = lazy(()` — const, line 118
-- `const LessonScreen = lazy(()` — const, line 119
-- `const GraphScreen = lazy(()` — const, line 120
-- `const IngestScreen = lazy(()` — const, line 121
-- `const ExamScreen = lazy(()` — const, line 122
-- `const ProposalsScreen = lazy(()` — const, line 123
-- `const RegistryReviewScreen = lazy(()` — const, line 124
-- `const KnowledgeMapView = lazy(()` — const, line 126
-- `const LibraryScreen = lazy(()` — const, line 127
-- `type TodayStage = "queue" | "practice" | "feedback" | "blockReview" | "offer"` — type, line 129
-- `type VaultFilesChangedEvent =` — type, line 131
-- `const previousTabRef = useRef<TopTab>(tab)` — const, line 151
-- `const readerSkimmingRef = useRef(false)` — const, line 154
-- `const noteReaderSkimming = useCallback((muted: boolean)` — const, line 155
-- `const previous = previousTabRef.current` — const, line 159
-- `const landing = shellRef.current === "simple" && tab === "start" ? "today" : tab` — const, line 164
-- `const armed = wrapUpOfferArmed(previous, landing) && !readerSkimmingRef.current` — const, line 165
-- `const readerSourceRef = useRef<ReaderOpenSource | null>(null)` — const, line 175
-- `const readingBook = deskBook !== undefined ? deskBook : readerSource ?` — const, line 181
-- `const aiOkAsked = useAiOkAsked()` — const, line 197
-- `const dailyPlanQuery = useDailyPlan(session?.sessionId ?? null, Boolean(session))` — const, line 214
-- `const planServing = dailyPlanQuery.data?.enabled === true && dailyPlanQuery.data.plan !== null` — const, line 215
-- `const planAtOffer = useRef<` — const, line 218
-- `const read = dailyPlanQuery.data` — const, line 224
-- `const probeReturn = useRef<(()` — const, line 271
-- `const openProbeScreen = useCallback((lessonId: string)` — const, line 272
-- `const onPracticeDraft = useCallback((draft: PracticeDraftMirror)` — const, line 322
-- `const sessionMoved = useSessionMoved()` — const, line 325
-- `const startupStartedRef = useRef(false)` — const, line 359
-- `const teachBackActiveRef = useRef(false)` — const, line 363
-- `const practiceAskAllowedRef = useRef(false)` — const, line 367
-- `const onTeachBackActive = useCallback((active: boolean)` — const, line 368
-- `const onPracticeAskAllowed = useCallback((allowed: boolean)` — const, line 371
-- `const practiceAskStateRef = useRef<(()` — const, line 377
-- `const onPracticeAskState = useCallback( (reader: (()` — const, line 378
-- `const practiceAskOpenRef = useRef<(()` — const, line 386
-- `const onPracticeAskOpener = useCallback((open: (()` — const, line 387
-- `const shell: ShellMode = snapshot ? algoConfig().shell : "classic"` — const, line 397
-- `const shellRef = useRef<ShellMode>(shell)` — const, line 409
-- `const simple = shell === "simple"` — const, line 411
-- `const sessionRef = useRef<SessionSnapshot | null>(session)` — const, line 416
-- `const implicitStartRef = useRef<Promise<SessionSnapshot | null> | null>(null)` — const, line 418
-- `const pendingStartRef = useRef<Promise<SessionSnapshot | null> | null>(null)` — const, line 422
-- `const vaultGenRef = useRef(0)` — const, line 427
-- `const vaultChangesRef = useRef(0)` — const, line 432
-- `const pushNotice = useCallback((input: NoticeInput)` — const, line 434
-- `const onError = useCallback( (message: string, report?: ErrorReport)` — const, line 443
-- `const command = report?.error === undefined ? null : getCommandError(report.error)` — const, line 449
-- `const code = command?.code ?? null` — const, line 450
-- `const notify = useCallback( (message: string)` — const, line 463
-- `const reportError = useCallback( (error: unknown, fallback: string, action?:` — const, line 474
-- `const message = errorMessage(error, fallback)` — const, line 476
-- `const command = getCommandError(error)` — const, line 481
-- `const code = command?.code ?? null` — const, line 482
-- `const needSession = useCallback( (need: keyof typeof NEEDS_SESSION)` — const, line 489
-- `const settingsNotice: ShellNotice | null = simple ? notices[notices.length - 1] ?? null : null` — const, line 500
-- `const settingsNoticeId = settingsNotice?.id ?? null` — const, line 501
-- `const dismissSettingsNotice = useCallback(()` — const, line 502
-- `const onPaletteEntities = useCallback((ids:` — const, line 509
-- `const refreshAiConnection = useCallback(()` — const, line 514
-- `const landOnLibraryIfEmpty = useCallback(async (appSnapshot: AppSnapshot)` — const, line 520
-- `const library = await api.getSourceLibrary()` — const, line 523
-- `const restoreLastPlace = useCallback(async (appSnapshot: AppSnapshot)` — const, line 534
-- `const place = rememberedPlace()` — const, line 535
-- `const tool = rememberedTool()` — const, line 537
-- `const root = appSnapshot.vault?.root` — const, line 549
-- `const sourceId = root ? rememberedBook(root) : null` — const, line 550
-- `const card = (await api.getSourceLibrary()).sources.find((entry)` — const, line 553
-- `const loadInitialVault = useCallback(async ()` — const, line 570
-- `const appSnapshot = await api.loadVault()` — const, line 573
-- `const checkpoint = appSnapshot.activeSession?.checkpoint` — const, line 579
-- `let disposed = false` — let, line 604
-- `let unlisten: (()` — let, line 605
-- `let invalidateTimer: number | null = null` — let, line 610
-- `const scheduleInvalidateAll = ()` — const, line 611
-- `const next = payload.refresh.snapshot` — const, line 628
-- `const practiceItemCount = payload.refresh.practiceItemCount` — const, line 638
-- `const vaultRoot = snapshot?.vault?.root ?? null` — const, line 673
-- `const deskChecks = useMemo(()` — const, line 676
-- `const onDesks = tab === "reader" && vaultRoot !== null` — const, line 687
-- `const backToCheck = useCallback(()` — const, line 689
-- `let disposed = false` — let, line 715
-- `const refresh = ()` — const, line 716
-- `const unsubscribe = subscribeQueueChanged(refresh)` — const, line 727
-- `const navBadges = useMemo<NavBadgeCounts>( ()` — const, line 734
-- `const hasSnapshot = snapshot !== null` — const, line 747
-- `const place = placeOfTab(tab)` — const, line 750
-- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 753
-- `const rememberedBookRef = useRef<string | null>(null)` — const, line 761
-- `const root = snapshot?.vault?.root` — const, line 778
-- `const runKeyActionRef = useRef<(action: KeyAction)` — const, line 784
-- `const onKey = (event: KeyboardEvent)` — const, line 793
-- `const binding = matchShellKey(event, shellRef.current, isTypingTarget(event.target))` — const, line 794
-- `const restored = useMemo( ()` — const, line 803
-- `const subjectOptions = useMemo(()` — const, line 809
-- `const titles = new Map((snapshot?.vault?.subjectTitles ?? []).map((entry)` — const, line 810
-- `const manualGrading = snapshot?.health.ai?.manualGrading ?? false` — const, line 813
-- `const gradingReady = (snapshot?.health.ai?.ready ?? snapshot?.health.codex.ready ?? false) && !manualGrading` — const, line 816
-- `const gradingProvider = snapshot?.health.ai?.activeProvider ?? "codex"` — const, line 817
-- `const settingsHealthy = manualGrading || (snapshot?.health.ai?.settingsReady ?? snapshot?.health.ai?.ready ?? snapshot?.health.codex.ready ?? false)` — const, line 822
-- `const applyHealth = useCallback((health: RuntimeHealth)` — const, line 829
-- `const applyGradingProvider = useCallback( async (provider: string)` — const, line 835
-- `const result = await api.setGradingProvider(provider)` — const, line 837
-- `const changeGradingProvider = useCallback( async (provider: string)` — const, line 859
-- `function beginSession(next: SessionSnapshot, firstStep?: PlanStepDto | null)` — function, line 873
-- `const action = planStepAction(firstStep,` — const, line 900
-- `function implicitSession(): Promise<SessionSnapshot | null>` — function, line 952
-- `const generation = vaultGenRef.current` — const, line 956
-- `const current = ()` — const, line 957
-- `let started: Promise<SessionSnapshot | null> | null = null` — let, line 958
-- `const minutes = await implicitSessionMinutes()` — const, line 961
-- `const next = await startSessionHere(minutes)` — const, line 970
-- `function startSessionHere(minutes: number): Promise<SessionSnapshot | null>` — function, line 991
-- `const generation = vaultGenRef.current` — const, line 997
-- `let request: Promise<SessionSnapshot | null>` — let, line 998
-- `const pending: Promise<SessionSnapshot | null> = request .then((next)` — const, line 1005
-- `function withImplicitSession(action: (started: SessionSnapshot, stillOpen: ()` — function, line 1023
-- `const generation = vaultGenRef.current` — const, line 1025
-- `const stillOpen = ()` — const, line 1026
-- `function showPractice(id: string)` — function, line 1032
-- `function openPractice( id: string, schedulerCandidateId?: string | null, proposalOrigin?: ProposalOrigin | null, planPresentationId?: string | null )` — function, line 1041
-- `async function pickCheckMe( request: ReaderCheckMeRequest, sessionId: string, // UX Phase 3 fix round 1 (F1): after an implicit start, whether the vault // it started in is still the open one (checked after each request). options:` — function, line 1079
-- `const stillOpen = options.stillOpen ?? (()` — const, line 1086
-- `const result = await api.planLearnerPick( request.practiceItemId, sessionId, null, request.proposalId ?? null, request.importId ?? null )` — const, line 1088
-- `const offer = readerCheckOffer(result, request.practiceItemId, request.proposalId ?? null, request.importId ?? null)` — const, line 1092
-- `const served = await api.getPracticeItem(request.practiceItemId, sessionId, offer.proposalOrigin ?? null)` — const, line 1094
-- `const onReaderWorkbenchSubmitted: NonNullable<ReaderWorkbenchProps["onSubmitted"]> = (result, at)` — const, line 1135
-- `const readerWorkbench: ReaderWorkbenchProps | undefined = algoConfig().workbench ?` — const, line 1147
-- `function openReaderExercise(request: ReaderExerciseRequest, options:` — function, line 1171
-- `function exerciseFromReader(request: ReaderExerciseRequest)` — function, line 1180
-- `function checkMeFromReader(request: ReaderCheckMeRequest)` — function, line 1194
-- `function backFromPractice(options:` — function, line 1210
-- `const target = readerTargetBack(readerReturn,` — const, line 1212
-- `async function openPlanReadingNow(reading: PlanReadingDto, estMinutes: number | null)` — function, line 1227
-- `const library = await api.getSourceLibrary()` — const, line 1228
-- `const target = readerTargetForReading(reading, library.sources)` — const, line 1229
-- `async function openPlanReading(reading: PlanReadingDto, estMinutes: number | null = null)` — function, line 1241
-- `async function openPassageNow(sourceId: string, spanId: string | null, reading: string | null)` — function, line 1257
-- `const generation = vaultGenRef.current` — const, line 1258
-- `const library = await api.getSourceLibrary()` — const, line 1259
-- `const card = library.sources.find((entry)` — const, line 1261
-- `async function openPassage(sourceId: string, spanId: string | null, reading: string | null)` — function, line 1271
-- `function resumeProblem(problem: WorkbenchOpenProblemDto)` — function, line 1281
-- `async function openStudiedNow(restoration: IntentRestorationDto)` — function, line 1290
-- `const library = await api.getSourceLibrary()` — const, line 1291
-- `const target = readerTargetForRestoration(restoration, library.sources)` — const, line 1292
-- `async function openStudied(restoration: IntentRestorationDto)` — function, line 1303
-- `function routePlanStep(step: PlanStepDto | null)` — function, line 1317
-- `const action = planStepAction(step)` — const, line 1324
-- `function openPlanOffer(step: PlanLessonOfferStepDto)` — function, line 1338
-- `function answerPlanOffer(response: "accepted" | "chose_alternative" | "declined")` — function, line 1347
-- `const sessionId = session?.sessionId ?? null` — const, line 1348
-- `function closeOfferPage()` — function, line 1367
-- `function answerSomethingElseOnOffer(result: SomethingElseChosenDto)` — function, line 1374
-- `const entry = lessonEntryFor(result)` — const, line 1377
-- `function openPrimedRetry(id: string)` — function, line 1385
-- `function showPrimed(id: string)` — function, line 1399
-- `function openGuidedRedo(redo: RedoContext)` — function, line 1410
-- `function showGuidedRedo(redo: RedoContext)` — function, line 1426
-- `function openFeedback(id: string)` — function, line 1435
-- `function teachMeFromReader(request:` — function, line 1450
-- `function openLessonEntry(entry: LessonEntry)` — function, line 1456
-- `const vault = vaultRoot` — const, line 1458
-- `async function startQuickCheck(learningObjectIds: string[], beforeOpen?: ()` — function, line 1466
-- `const generation = vaultGenRef.current` — const, line 1469
-- `const implicit = !session && shellRef.current === "simple"` — const, line 1470
-- `const stillOpen = ()` — const, line 1471
-- `let current = session` — let, line 1472
-- `const requestId = globalThis.crypto?.randomUUID?.() ?? `$` — const, line 1481
-- `const progress = await api.startQuickCheck(` — const, line 1482
-- `const nothing = quickCheckNothingToAsk(progress)` — const, line 1486
-- `function openBlockReview(blockEnd: ProbeBlockEndDto, learningObjectId: string, learningObjectTitle: string)` — function, line 1499
-- `function lookInLibrary(phrase: string)` — function, line 1506
-- `const seq = readerOpenSeq + 1` — const, line 1507
-- `function openLibraryFile(path: string)` — function, line 1516
-- `function installHandedSession(next: SessionSnapshot)` — function, line 1525
-- `const item = next.checkpoint?.currentPracticeItemId ?? null` — const, line 1530
-- `async function adoptSessionBack(from: SessionMoved)` — function, line 1536
-- `async function startFreshOverMoved(from: SessionMoved)` — function, line 1545
-- `const minutes = session?.availableMinutes ?? (await implicitSessionMinutes())` — const, line 1547
-- `const next = await startSessionOrAsk(` — const, line 1549
-- `function letGoOfEndedSession()` — function, line 1568
-- `function clearLocalCheckpoint(identity?:` — function, line 1580
-- `const checkpoint = current.checkpoint` — const, line 1584
-- `function endSession(summary: SessionEndSummary)` — function, line 1603
-- `function gotoTab(next: TopTab)` — function, line 1622
-- `function gotoPlace(place: Place)` — function, line 1646
-- `function selectUthTool(tool: UthToolId, options:` — function, line 1655
-- `function openUnderTheHood()` — function, line 1663
-- `async function openAnotherLibrary()` — function, line 1667
-- `const selected = await openDialog(` — const, line 1669
-- `function openRepair(misconceptionId: string, factorId?: string | null)` — function, line 1678
-- `function openExam(goalId: string)` — function, line 1684
-- `function exitExam()` — function, line 1689
-- `function openCalibration(id: string, options?:` — function, line 1696
-- `function exitCalibration()` — function, line 1704
-- `const askCurrentContext = useCallback((): boolean` — const, line 1714
-- `function gotoLibraryProposal(patchId: string, itemId: string)` — function, line 1749
-- `const openBook = useCallback((card: SourceLibraryCard)` — const, line 1761
-- `const keepAddedItem = useCallback( (item: AddSourceItemDto)` — const, line 1771
-- `const openAddedItem = useCallback( async (item: AddSourceItemDto)` — const, line 1780
-- `let card: SourceLibraryCard | undefined` — let, line 1790
-- `const adder = useAddSource(` — const, line 1823
-- `const addSources = adder.add` — const, line 1824
-- `const fileDragging = useSourceFileDrop(` — const, line 1825
-- `function gotoProposalBatch(patchId: string)` — function, line 1842
-- `function resetShellForVault()` — function, line 1848
-- `const changeVault = useCallback( async (path: string)` — const, line 1892
-- `let selected = false` — let, line 1894
-- `let selectionAttempted = false` — let, line 1895
-- `const next = await api.loadVault()` — const, line 1931
-- `const message = errorMessage(error, "Could not open that vault.")` — const, line 1940
-- `const libraryFilesProps =` — const, line 1963
-- `function libraryPlace(booksOnly = false)` — function, line 1976
-- `const gradingTrouble = simple && snapshot !== null && !manualGrading && aiConnection !== null && aiConnection.needs !== "connect" && !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false)` — const, line 2001
-- `const readerHolding = simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId` — const, line 2010
-- `function paletteCommands(): PaletteCommand[]` — function, line 2014
-- `const current = uthTool(uthToolOfTab(tab, uthToolState))` — const, line 2015
-- `const practicing = tab === "today" && todayStage === "practice"` — const, line 2051
-- `function wrapUpLine(landing: WrapUpLanding)` — function, line 2080
-- `function renderBody()` — function, line 2085
-- `const gate = checkGateOf(deskChecks, onDesks)` — const, line 2103
-- `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2115
-- `const todayPlace = ()` — const, line 2141
-- `const start = ( <StartScreen onBegin=` — const, line 2175
-- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2289
-- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2290
-- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2293
-- `const today = ( <TodayScreen key=` — const, line 2334
-- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2375
-- `function renderIngest()` — function, line 2397
-- `function renderProposals()` — function, line 2414
-- `function renderRegistry()` — function, line 2430
-- `function renderMaintain()` — function, line 2445
-- `function renderUthTool(tool: UthToolId)` — function, line 2457
-- `function renderDesks(root: string)` — function, line 2494
-- `const readerWithoutLibrary = ( <div style=` — const, line 2521
-- `function renderRemainingTabs()` — function, line 2527
-- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2559
-- `const shellTree = ( <> <TerminalFrame active=` — const, line 2560
-- `const back = probeReturn.current` — const, line 2642
-- `function noSubscription(): ()` — function, line 2815
-- `function noVersion(): number` — function, line 2819
-- `function mintCheckId(prefix: string): string` — function, line 2824
-- `function unique(values: Array<string | null>): string[]` — function, line 2828
+- `type Place, type ShellMode, type UthToolId } from "./shell"` — type, line 58
+- `type ShellMode, type UthToolId } from "./shell"` — type, line 59
+- `type UthToolId } from "./shell"` — type, line 60
+- `type PracticeOffer, type ProposalOrigin } from "./practiceOffer"` — type, line 97
+- `type ProposalOrigin } from "./practiceOffer"` — type, line 98
+- `const NOTHING_TO_ASK = "Nothing here to ask about: open a question, feedback or a note first."` — const, line 109
+- `type OpenSourceTarget =` — type, line 111
+- `const DeskShell = lazy(()` — const, line 119
+- `const LessonScreen = lazy(()` — const, line 120
+- `const GraphScreen = lazy(()` — const, line 121
+- `const LessonsPage = lazy(()` — const, line 122
+- `const IngestScreen = lazy(()` — const, line 123
+- `const ExamScreen = lazy(()` — const, line 124
+- `const ProposalsScreen = lazy(()` — const, line 125
+- `const RegistryReviewScreen = lazy(()` — const, line 126
+- `const KnowledgeMapView = lazy(()` — const, line 128
+- `const LibraryScreen = lazy(()` — const, line 129
+- `type TodayStage = "queue" | "practice" | "feedback" | "blockReview" | "offer"` — type, line 131
+- `type VaultFilesChangedEvent =` — type, line 133
+- `const previousTabRef = useRef<TopTab>(tab)` — const, line 153
+- `const readerSkimmingRef = useRef(false)` — const, line 156
+- `const noteReaderSkimming = useCallback((muted: boolean)` — const, line 157
+- `const previous = previousTabRef.current` — const, line 161
+- `const landing = shellRef.current === "simple" && tab === "start" ? "today" : tab` — const, line 166
+- `const armed = wrapUpOfferArmed(previous, landing) && !readerSkimmingRef.current` — const, line 167
+- `const readerSourceRef = useRef<ReaderOpenSource | null>(null)` — const, line 177
+- `const readingBook = deskBook !== undefined ? deskBook : readerSource ?` — const, line 183
+- `const aiOkAsked = useAiOkAsked()` — const, line 199
+- `const dailyPlanQuery = useDailyPlan(session?.sessionId ?? null, Boolean(session))` — const, line 216
+- `const planServing = dailyPlanQuery.data?.enabled === true && dailyPlanQuery.data.plan !== null` — const, line 217
+- `const planAtOffer = useRef<` — const, line 220
+- `const read = dailyPlanQuery.data` — const, line 226
+- `const probeReturn = useRef<(()` — const, line 273
+- `const openProbeScreen = useCallback((lessonId: string)` — const, line 274
+- `const onPracticeDraft = useCallback((draft: PracticeDraftMirror)` — const, line 324
+- `const sessionMoved = useSessionMoved()` — const, line 327
+- `const startupStartedRef = useRef(false)` — const, line 361
+- `const teachBackActiveRef = useRef(false)` — const, line 365
+- `const practiceAskAllowedRef = useRef(false)` — const, line 369
+- `const onTeachBackActive = useCallback((active: boolean)` — const, line 370
+- `const onPracticeAskAllowed = useCallback((allowed: boolean)` — const, line 373
+- `const practiceAskStateRef = useRef<(()` — const, line 379
+- `const onPracticeAskState = useCallback( (reader: (()` — const, line 380
+- `const practiceAskOpenRef = useRef<(()` — const, line 388
+- `const onPracticeAskOpener = useCallback((open: (()` — const, line 389
+- `const shell: ShellMode = snapshot ? algoConfig().shell : "classic"` — const, line 399
+- `const shellRef = useRef<ShellMode>(shell)` — const, line 411
+- `const simple = shell === "simple"` — const, line 413
+- `const sessionRef = useRef<SessionSnapshot | null>(session)` — const, line 418
+- `const implicitStartRef = useRef<Promise<SessionSnapshot | null> | null>(null)` — const, line 420
+- `const pendingStartRef = useRef<Promise<SessionSnapshot | null> | null>(null)` — const, line 424
+- `const vaultGenRef = useRef(0)` — const, line 429
+- `const vaultChangesRef = useRef(0)` — const, line 434
+- `const pushNotice = useCallback((input: NoticeInput)` — const, line 436
+- `const onError = useCallback( (message: string, report?: ErrorReport)` — const, line 445
+- `const command = report?.error === undefined ? null : getCommandError(report.error)` — const, line 451
+- `const code = command?.code ?? null` — const, line 452
+- `const notify = useCallback( (message: string)` — const, line 465
+- `const reportError = useCallback( (error: unknown, fallback: string, action?:` — const, line 476
+- `const message = errorMessage(error, fallback)` — const, line 478
+- `const command = getCommandError(error)` — const, line 483
+- `const code = command?.code ?? null` — const, line 484
+- `const needSession = useCallback( (need: keyof typeof NEEDS_SESSION)` — const, line 491
+- `const settingsNotice: ShellNotice | null = simple ? notices[notices.length - 1] ?? null : null` — const, line 502
+- `const settingsNoticeId = settingsNotice?.id ?? null` — const, line 503
+- `const dismissSettingsNotice = useCallback(()` — const, line 504
+- `const onPaletteEntities = useCallback((ids:` — const, line 511
+- `const refreshAiConnection = useCallback(()` — const, line 516
+- `const landOnLibraryIfEmpty = useCallback(async (appSnapshot: AppSnapshot)` — const, line 522
+- `const library = await api.getSourceLibrary()` — const, line 525
+- `const restoreLastPlace = useCallback(async (appSnapshot: AppSnapshot)` — const, line 536
+- `const place = rememberedPlace()` — const, line 537
+- `const tool = rememberedTool()` — const, line 539
+- `const root = appSnapshot.vault?.root` — const, line 551
+- `const sourceId = root ? rememberedBook(root) : null` — const, line 552
+- `const card = (await api.getSourceLibrary()).sources.find((entry)` — const, line 555
+- `const loadInitialVault = useCallback(async ()` — const, line 572
+- `const appSnapshot = await api.loadVault()` — const, line 575
+- `const checkpoint = appSnapshot.activeSession?.checkpoint` — const, line 581
+- `let disposed = false` — let, line 606
+- `let unlisten: (()` — let, line 607
+- `let invalidateTimer: number | null = null` — let, line 612
+- `const scheduleInvalidateAll = ()` — const, line 613
+- `const next = payload.refresh.snapshot` — const, line 630
+- `const practiceItemCount = payload.refresh.practiceItemCount` — const, line 640
+- `const vaultRoot = snapshot?.vault?.root ?? null` — const, line 675
+- `const deskChecks = useMemo(()` — const, line 678
+- `const onDesks = tab === "reader" && vaultRoot !== null` — const, line 689
+- `const backToCheck = useCallback(()` — const, line 691
+- `let disposed = false` — let, line 717
+- `const refresh = ()` — const, line 718
+- `const unsubscribe = subscribeQueueChanged(refresh)` — const, line 729
+- `const navBadges = useMemo<NavBadgeCounts>( ()` — const, line 736
+- `const hasSnapshot = snapshot !== null` — const, line 749
+- `const place = placeOfTab(tab)` — const, line 752
+- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 755
+- `const rememberedBookRef = useRef<string | null>(null)` — const, line 763
+- `const root = snapshot?.vault?.root` — const, line 780
+- `const runKeyActionRef = useRef<(action: KeyAction)` — const, line 786
+- `const onKey = (event: KeyboardEvent)` — const, line 795
+- `const binding = matchShellKey(event, shellRef.current, isTypingTarget(event.target))` — const, line 796
+- `const restored = useMemo( ()` — const, line 805
+- `const subjectOptions = useMemo(()` — const, line 811
+- `const titles = new Map((snapshot?.vault?.subjectTitles ?? []).map((entry)` — const, line 812
+- `const manualGrading = snapshot?.health.ai?.manualGrading ?? false` — const, line 815
+- `const gradingReady = (snapshot?.health.ai?.ready ?? snapshot?.health.codex.ready ?? false) && !manualGrading` — const, line 818
+- `const gradingProvider = snapshot?.health.ai?.activeProvider ?? "codex"` — const, line 819
+- `const settingsHealthy = manualGrading || (snapshot?.health.ai?.settingsReady ?? snapshot?.health.ai?.ready ?? snapshot?.health.codex.ready ?? false)` — const, line 824
+- `const applyHealth = useCallback((health: RuntimeHealth)` — const, line 831
+- `const applyGradingProvider = useCallback( async (provider: string)` — const, line 837
+- `const result = await api.setGradingProvider(provider)` — const, line 839
+- `const changeGradingProvider = useCallback( async (provider: string)` — const, line 861
+- `function beginSession(next: SessionSnapshot, firstStep?: PlanStepDto | null)` — function, line 875
+- `const action = planStepAction(firstStep,` — const, line 902
+- `function implicitSession(): Promise<SessionSnapshot | null>` — function, line 954
+- `const generation = vaultGenRef.current` — const, line 958
+- `const current = ()` — const, line 959
+- `let started: Promise<SessionSnapshot | null> | null = null` — let, line 960
+- `const minutes = await implicitSessionMinutes()` — const, line 963
+- `const next = await startSessionHere(minutes)` — const, line 972
+- `function startSessionHere(minutes: number): Promise<SessionSnapshot | null>` — function, line 993
+- `const generation = vaultGenRef.current` — const, line 999
+- `let request: Promise<SessionSnapshot | null>` — let, line 1000
+- `const pending: Promise<SessionSnapshot | null> = request .then((next)` — const, line 1007
+- `function withImplicitSession(action: (started: SessionSnapshot, stillOpen: ()` — function, line 1025
+- `const generation = vaultGenRef.current` — const, line 1027
+- `const stillOpen = ()` — const, line 1028
+- `function showPractice(id: string)` — function, line 1034
+- `function openPractice( id: string, schedulerCandidateId?: string | null, proposalOrigin?: ProposalOrigin | null, planPresentationId?: string | null )` — function, line 1043
+- `async function pickCheckMe( request: ReaderCheckMeRequest, sessionId: string, // UX Phase 3 fix round 1 (F1): after an implicit start, whether the vault // it started in is still the open one (checked after each request). options:` — function, line 1081
+- `const stillOpen = options.stillOpen ?? (()` — const, line 1088
+- `const result = await api.planLearnerPick( request.practiceItemId, sessionId, null, request.proposalId ?? null, request.importId ?? null )` — const, line 1090
+- `const offer = readerCheckOffer(result, request.practiceItemId, request.proposalId ?? null, request.importId ?? null)` — const, line 1094
+- `const served = await api.getPracticeItem(request.practiceItemId, sessionId, offer.proposalOrigin ?? null)` — const, line 1096
+- `const onReaderWorkbenchSubmitted: NonNullable<ReaderWorkbenchProps["onSubmitted"]> = (result, at)` — const, line 1137
+- `const readerWorkbench: ReaderWorkbenchProps | undefined = algoConfig().workbench ?` — const, line 1149
+- `function openReaderExercise(request: ReaderExerciseRequest, options:` — function, line 1173
+- `function exerciseFromReader(request: ReaderExerciseRequest)` — function, line 1182
+- `function checkMeFromReader(request: ReaderCheckMeRequest)` — function, line 1196
+- `function backFromPractice(options:` — function, line 1212
+- `const target = readerTargetBack(readerReturn,` — const, line 1214
+- `async function openPlanReadingNow(reading: PlanReadingDto, estMinutes: number | null)` — function, line 1229
+- `const library = await api.getSourceLibrary()` — const, line 1230
+- `const target = readerTargetForReading(reading, library.sources)` — const, line 1231
+- `async function openPlanReading(reading: PlanReadingDto, estMinutes: number | null = null)` — function, line 1243
+- `async function openPassageNow(sourceId: string, spanId: string | null, reading: string | null)` — function, line 1259
+- `const generation = vaultGenRef.current` — const, line 1260
+- `const library = await api.getSourceLibrary()` — const, line 1261
+- `const card = library.sources.find((entry)` — const, line 1263
+- `async function openPassage(sourceId: string, spanId: string | null, reading: string | null)` — function, line 1273
+- `function resumeProblem(problem: WorkbenchOpenProblemDto)` — function, line 1283
+- `async function openStudiedNow(restoration: IntentRestorationDto)` — function, line 1292
+- `const library = await api.getSourceLibrary()` — const, line 1293
+- `const target = readerTargetForRestoration(restoration, library.sources)` — const, line 1294
+- `async function openStudied(restoration: IntentRestorationDto)` — function, line 1305
+- `function routePlanStep(step: PlanStepDto | null)` — function, line 1319
+- `const action = planStepAction(step)` — const, line 1326
+- `function openPlanOffer(step: PlanLessonOfferStepDto)` — function, line 1340
+- `function answerPlanOffer(response: "accepted" | "chose_alternative" | "declined")` — function, line 1349
+- `const sessionId = session?.sessionId ?? null` — const, line 1350
+- `function closeOfferPage()` — function, line 1369
+- `function answerSomethingElseOnOffer(result: SomethingElseChosenDto)` — function, line 1376
+- `const entry = lessonEntryFor(result)` — const, line 1379
+- `function openPrimedRetry(id: string)` — function, line 1387
+- `function showPrimed(id: string)` — function, line 1401
+- `function openGuidedRedo(redo: RedoContext)` — function, line 1412
+- `function showGuidedRedo(redo: RedoContext)` — function, line 1428
+- `function openFeedback(id: string)` — function, line 1437
+- `function teachMeFromReader(request:` — function, line 1452
+- `function openLessonEntry(entry: LessonEntry)` — function, line 1458
+- `const vault = vaultRoot` — const, line 1460
+- `async function startQuickCheck(learningObjectIds: string[], beforeOpen?: ()` — function, line 1468
+- `const generation = vaultGenRef.current` — const, line 1471
+- `const implicit = !session && shellRef.current === "simple"` — const, line 1472
+- `const stillOpen = ()` — const, line 1473
+- `let current = session` — let, line 1474
+- `const requestId = globalThis.crypto?.randomUUID?.() ?? `$` — const, line 1483
+- `const progress = await api.startQuickCheck(` — const, line 1484
+- `const nothing = quickCheckNothingToAsk(progress)` — const, line 1488
+- `function openBlockReview(blockEnd: ProbeBlockEndDto, learningObjectId: string, learningObjectTitle: string)` — function, line 1501
+- `function lookInLibrary(phrase: string)` — function, line 1508
+- `const seq = readerOpenSeq + 1` — const, line 1509
+- `function openLibraryFile(path: string)` — function, line 1518
+- `function installHandedSession(next: SessionSnapshot)` — function, line 1527
+- `const item = next.checkpoint?.currentPracticeItemId ?? null` — const, line 1532
+- `async function adoptSessionBack(from: SessionMoved)` — function, line 1538
+- `async function startFreshOverMoved(from: SessionMoved)` — function, line 1547
+- `const minutes = session?.availableMinutes ?? (await implicitSessionMinutes())` — const, line 1549
+- `const next = await startSessionOrAsk(` — const, line 1551
+- `function letGoOfEndedSession()` — function, line 1570
+- `function clearLocalCheckpoint(identity?:` — function, line 1582
+- `const checkpoint = current.checkpoint` — const, line 1586
+- `function endSession(summary: SessionEndSummary)` — function, line 1605
+- `function gotoTab(next: TopTab)` — function, line 1624
+- `function gotoPlace(place: Place)` — function, line 1648
+- `function selectUthTool(tool: UthToolId, options:` — function, line 1657
+- `function openUnderTheHood()` — function, line 1665
+- `async function openAnotherLibrary()` — function, line 1669
+- `const selected = await openDialog(` — const, line 1671
+- `function openRepair(misconceptionId: string, factorId?: string | null)` — function, line 1680
+- `function openExam(goalId: string)` — function, line 1686
+- `function exitExam()` — function, line 1691
+- `function openCalibration(id: string, options?:` — function, line 1698
+- `function exitCalibration()` — function, line 1706
+- `const askCurrentContext = useCallback((): boolean` — const, line 1716
+- `function gotoLibraryProposal(patchId: string, itemId: string)` — function, line 1751
+- `const openBook = useCallback((card: SourceLibraryCard)` — const, line 1763
+- `const keepAddedItem = useCallback( (item: AddSourceItemDto)` — const, line 1773
+- `const openAddedItem = useCallback( async (item: AddSourceItemDto)` — const, line 1782
+- `let card: SourceLibraryCard | undefined` — let, line 1792
+- `const adder = useAddSource(` — const, line 1825
+- `const addSources = adder.add` — const, line 1826
+- `const fileDragging = useSourceFileDrop(` — const, line 1827
+- `function gotoProposalBatch(patchId: string)` — function, line 1844
+- `function resetShellForVault()` — function, line 1850
+- `const changeVault = useCallback( async (path: string)` — const, line 1894
+- `let selected = false` — let, line 1896
+- `let selectionAttempted = false` — let, line 1897
+- `const next = await api.loadVault()` — const, line 1933
+- `const message = errorMessage(error, "Could not open that vault.")` — const, line 1942
+- `const libraryFilesProps =` — const, line 1965
+- `function libraryPlace(booksOnly = false)` — function, line 1978
+- `const gradingTrouble = simple && snapshot !== null && !manualGrading && aiConnection !== null && aiConnection.needs !== "connect" && !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false)` — const, line 2003
+- `const readerHolding = simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId` — const, line 2012
+- `function paletteCommands(): PaletteCommand[]` — function, line 2016
+- `const current = uthTool(uthToolOfTab(tab, uthToolState))` — const, line 2017
+- `const practicing = tab === "today" && todayStage === "practice"` — const, line 2054
+- `function wrapUpLine(landing: WrapUpLanding)` — function, line 2083
+- `function renderBody()` — function, line 2088
+- `const gate = checkGateOf(deskChecks, onDesks)` — const, line 2106
+- `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2118
+- `const todayPlace = ()` — const, line 2144
+- `const start = ( <StartScreen onBegin=` — const, line 2178
+- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2292
+- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2293
+- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2296
+- `const today = ( <TodayScreen key=` — const, line 2338
+- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2382
+- `function renderIngest()` — function, line 2404
+- `function renderProposals()` — function, line 2421
+- `function renderRegistry()` — function, line 2437
+- `function renderMaintain()` — function, line 2452
+- `function renderUthTool(tool: UthToolId)` — function, line 2464
+- `function renderDesks(root: string)` — function, line 2501
+- `const readerWithoutLibrary = ( <div style=` — const, line 2528
+- `function renderRemainingTabs()` — function, line 2534
+- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2566
+- `const shellTree = ( <> <TerminalFrame active=` — const, line 2567
+- `const back = probeReturn.current` — const, line 2651
+- `function noSubscription(): ()` — function, line 2824
+- `function noVersion(): number` — function, line 2828
+- `function mintCheckId(prefix: string): string` — function, line 2833
+- `function unique(values: Array<string | null>): string[]` — function, line 2837
 
 ## Who imports or calls it
 
@@ -345,7 +346,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/app/recentVaults|src/app/recentVaults.ts]] — import-or-re-export; imports `recordRecentVault`, `removeRecentVault`
 - [[Reference/Desktop/TypeScript/app/sessionHandoff|src/app/sessionHandoff.ts]] — import-or-re-export; imports `adoptMovedSession`, `startSessionOrAsk`
 - [[Reference/Desktop/TypeScript/app/sessionMoved|src/app/sessionMoved.ts]] — import-or-re-export; imports `SessionMoved`, `setSessionMoved`, `useSessionMoved`
-- [[Reference/Desktop/TypeScript/app/shell|src/app/shell.ts]] — import-or-re-export; imports `Place`, `ShellMode`, `UthToolId`, `isTabTool`, `placeOfTab`, `rememberBook`, `rememberPlace`, `rememberTool`, `rememberedBook`, `rememberedPlace`, `rememberedTool`, `tabForPlace`, `uthTool`, `uthToolOfTab`, `visibleUthTools`
+- [[Reference/Desktop/TypeScript/app/shell|src/app/shell.ts]] — import-or-re-export; imports `PLACES`, `Place`, `ShellMode`, `UthToolId`, `isTabTool`, `placeOfTab`, `rememberBook`, `rememberPlace`, `rememberTool`, `rememberedBook`, `rememberedPlace`, `rememberedTool`, `tabForPlace`, `uthTool`, `uthToolOfTab`, `visibleUthTools`
 - [[Reference/Desktop/TypeScript/app/todayCause|src/app/todayCause.ts]] — import-or-re-export; imports `LESSON_KEPT`
 - [[Reference/Desktop/TypeScript/app/todayPlan|src/app/todayPlan.ts]] — import-or-re-export; imports `implicitSessionMinutes`
 - [[Reference/Desktop/TypeScript/app/useGlobalAdd|src/app/useGlobalAdd.ts]] — import-or-re-export; imports `useGlobalAdd`
@@ -400,6 +401,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/checks/controller|src/screens/desks/checks/controller.ts]] — import-or-re-export; imports `CheckDesk`, `LIVE_CHECK_TRANSPORT`
 - [[Reference/Desktop/TypeScript/screens/desks/source/types|src/screens/desks/source/types.ts]] — import-or-re-export; imports `ReaderCheckMeRequest`, `ReaderExerciseRequest`, `ReaderOpenSource`
 - [[Reference/Desktop/TypeScript/screens/feedback/FeedbackSurface|src/screens/feedback/FeedbackSurface.tsx]] — import-or-re-export; imports `RedoContext`
+- [[Reference/Desktop/TypeScript/screens/lessons/LessonsPage|src/screens/lessons/LessonsPage.tsx]] — dynamic import
 - [[Reference/Desktop/TypeScript/screens/reader/WrapUpOffer|src/screens/reader/WrapUpOffer.tsx]] — import-or-re-export; imports `WrapUpOffer`
 - [[Reference/Desktop/TypeScript/screens/reader/activity|src/screens/reader/activity.ts]] — import-or-re-export; imports `setNextReaderVisitInitiator`
 - [[Reference/Desktop/TypeScript/screens/reader/useReaderWorkbench|src/screens/reader/useReaderWorkbench.ts]] — import-or-re-export; imports `ReaderWorkbenchCheck`, `ReaderWorkbenchProps`, `ReaderWorkbenchResume`

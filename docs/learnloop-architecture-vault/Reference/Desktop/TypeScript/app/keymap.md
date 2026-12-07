@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/keymap.ts](../../../../../../apps/learnloop-tauri/src/app/keymap.ts) |
-| Source lines | 250 |
+| Source lines | 252 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -57,15 +57,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type KeyAction = |` — type, line 17
 - `export interface KeyBinding` — interface, line 34
 - `export const ADD_FILES_CHORD: Chord =` — const, line 61
-- `export function shellBindings(shell: ShellMode): KeyBinding[]` — function, line 110
-- `export const CLASSIC_REPLACEMENTS: Readonly<Record<string, string>> =` — const, line 116
-- `export const SCOPED_OVERRIDES: ReadonlyArray<` — const, line 132
-- `export function screenLeavesKey(event: KeyboardEvent, options: ScreenKeyOptions =` — function, line 171
-- `export interface ScreenKeyOptions` — interface, line 179
-- `export const INTERACTIVE_SELECTOR = [ "button", "a[href]", "input", "select", "textarea", '[contenteditable]:not([contenteditable="false"])', '[role="button"]', '[role="link"]', '[role="menuitem"]', '[role="option"]', '[role="tab"]', '[role="checkbox"]', '[ro…` — const, line 198
-- `export function controlOwner(control: Element): string` — function, line 216
-- `export function matchesChord(chord: Chord, event: KeyboardEvent): boolean` — function, line 231
-- `export function matchShellKey(event: KeyboardEvent, shell: ShellMode, typing: boolean): KeyBinding | null` — function, line 240
+- `export function shellBindings(shell: ShellMode): KeyBinding[]` — function, line 112
+- `export const CLASSIC_REPLACEMENTS: Readonly<Record<string, string>> =` — const, line 118
+- `export const SCOPED_OVERRIDES: ReadonlyArray<` — const, line 134
+- `export function screenLeavesKey(event: KeyboardEvent, options: ScreenKeyOptions =` — function, line 173
+- `export interface ScreenKeyOptions` — interface, line 181
+- `export const INTERACTIVE_SELECTOR = [ "button", "a[href]", "input", "select", "textarea", '[contenteditable]:not([contenteditable="false"])', '[role="button"]', '[role="link"]', '[role="menuitem"]', '[role="option"]', '[role="tab"]', '[role="checkbox"]', '[ro…` — const, line 200
+- `export function controlOwner(control: Element): string` — function, line 218
+- `export function matchesChord(chord: Chord, event: KeyboardEvent): boolean` — function, line 233
+- `export function matchShellKey(event: KeyboardEvent, shell: ShellMode, typing: boolean): KeyBinding | null` — function, line 242
 
 ## Internal implementation anchors
 
@@ -74,9 +74,9 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function addBindings(): KeyBinding[]` — function, line 63
 - `function classicBindings(): KeyBinding[]` — function, line 70
 - `function simpleBindings(): KeyBinding[]` — function, line 84
-- `const scoped = control.closest("[data-key-scope]")` — const, line 218
-- `function onForeignControl(target: EventTarget | null, scopes: string[]): boolean` — function, line 222
-- `const control = target.closest(INTERACTIVE_SELECTOR)` — const, line 224
+- `const scoped = control.closest("[data-key-scope]")` — const, line 220
+- `function onForeignControl(target: EventTarget | null, scopes: string[]): boolean` — function, line 224
+- `const control = target.closest(INTERACTIVE_SELECTOR)` — const, line 226
 
 ## Who imports or calls it
 

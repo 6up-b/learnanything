@@ -33,6 +33,34 @@ export const FIXTURE_LESSON_VIEW: LessonViewDto = {
   inspector: { doctrine: "fx-doctrine", route: "fixture", model: "fixture-teacher", forecasts: [] },
 };
 
+/** An open lesson for the lesson screen's run (`?lessonscreen=1`): planned in three steps, at the second, two turns of
+ *  the teacher with the learner's question between them, and a prediction open. Invented content. */
+export const FIXTURE_OPEN_LESSON_ID = "fx_lesson_dot";
+export const FIXTURE_OPEN_LESSON_VIEW: LessonViewDto = {
+  version: 1,
+  lessonId: FIXTURE_OPEN_LESSON_ID,
+  goal: "Dot product",
+  learningObjectIds: ["fx_lo_dot"],
+  closed: false,
+  closeReason: null,
+  feed: [
+    { kind: "message", text: "You said you already take a dot product component by component, so we start from what it *measures*.", choices: [] },
+    { kind: "message", text: "Take $a = (3, 2)$ and $b = (1, 4)$. The part of $b$ along $a$ is a multiple $t\\,a$ chosen so that $b - t\\,a$ is perpendicular to $a$:\n\n$$\na \\cdot (b - t\\,a) = 0 \\quad\\Longrightarrow\\quad t = \\frac{a \\cdot b}{a \\cdot a} = \\frac{11}{13}\n$$", choices: [] },
+    { kind: "learner", text: "So t only depends on the angle and the lengths? If b were twice as long, t doubles.", checkRef: null },
+    { kind: "message", text: "Yes: $t$ is linear in $b$. Before we check that with numbers, a prediction.", choices: [] },
+    { kind: "prediction", node: "n2", prompt: "If $b$ is turned until it is perpendicular to $a$, what happens to its projection?", choices: [] },
+  ],
+  plan: [
+    { id: "n1", statement: "What a dot product measures", position: "visited" },
+    { id: "n2", statement: "Projection onto a line", position: "current" },
+    { id: "n3", statement: "When the projection is zero", position: "upcoming" },
+  ],
+  openCheck: null,
+  openPrediction: { node: "n2", prompt: "If $b$ is turned until it is perpendicular to $a$, what happens to its projection?", choices: [] },
+  quickCheck: { learningObjectIds: ["fx_lo_dot"] },
+  inspector: { doctrine: "fx-doctrine", route: "fixture", model: "fixture-teacher", forecasts: ["fx_f1"] },
+};
+
 export const FIXTURE_LESSON_SUMMARY: LessonSummaryDto = {
   lessonId: FIXTURE_LESSON_ID,
   title: "softmax + cross-entropy",
@@ -73,7 +101,8 @@ function openingView(lessonId: string, goal: string): LessonViewDto {
 
 export class FixtureLessons {
   readonly calls: Array<{ command: string; input: unknown }> = [];
-  private views = new Map<string, LessonViewDto>([[FIXTURE_LESSON_ID, FIXTURE_LESSON_VIEW]]);
+  private views = new Map<string, LessonViewDto>([[FIXTURE_LESSON_ID, FIXTURE_LESSON_VIEW],
+                                                  [FIXTURE_OPEN_LESSON_ID, FIXTURE_OPEN_LESSON_VIEW]]);
   private summaries = new Map<string, LessonSummaryDto>([[FIXTURE_LESSON_ID, FIXTURE_LESSON_SUMMARY]]);
   private count = 0;
 
