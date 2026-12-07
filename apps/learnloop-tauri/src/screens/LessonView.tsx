@@ -62,8 +62,7 @@ import { figurePlacementKey, type FiguresContract, type FiguresCtl } from "./rea
 import { useListenerHub, useWhenLive, useWindowPaused } from "./desks/lifecycle";
 import { FitMath } from "./desks/fitMath";
 import { DetailsToggle } from "../components/PlainParts";
-import { STEP_CANCELLED, STEP_POLL_MS, cancelStep, newControl, runStep, settleStep, stoppedWords, submitWords,
-         type StepControl } from "./lessonStep";
+import { STEP_CANCELLED, cancelStep, runStep, settleOpening, stoppedWords, type StepControl } from "./lessonStep";
 import { stepOfPlan, stepWords } from "./lessons/lessonWords";
 import "../styles/lessonScreen.css";
 import "@fontsource-variable/literata";
@@ -257,16 +256,11 @@ export function LessonView({
   const [detailsOpen, setDetailsOpen] = useState(false);
   /** The step in flight (its job and what it sent), and a step the learner stopped waiting for. */
   const stepJob = useRef<{ control: StepControl; input: LessonTurnInput } | null>(null);
-  /** A step the learner stopped waiting for: whether the sidecar had kept its input, and whether it has ended since
-   *  (`settled`: until then a request it sent is still finishing, and the screen offers nothing to send). */
-  const [stopped, setStopped] = useState<{ input: LessonTurnInput; lessonId: string | null; known: boolean;
-                                           kept: boolean; settled: boolean } | null>(null);
-  /** A resumed lesson found another step still running: once it has ended, the lesson goes on as on entry. */
-  const resumeWhenFree = useRef(false);
+  const [stopped, setStopped] = useState<{ input: LessonTurnInput; lessonId: string | null; known: boolean } | null>(null);
 
-  const run = useCallback(async (input: LessonTurnInput, hooks?: { onKept?: () => void }) => {
+  const run = useCallback(async (input: LessonTurnInput) => {
     // Every step is a polled job (lessonStep.ts): its wait can be cancelled, and the sidecar answers meanwhile.
-    const control: StepControl = newControl();
+    const control: StepControl = { requestId: null, cancelled: false };
     stepJob.current = { control, input };
     setStopped(null);
     setBusy(true);
@@ -278,16 +272,12 @@ export function LessonView({
     // TE2-log: the intervals so far reach the sidecar before the step (a close's receipt counts them).
     activity.current?.flush();
     const send = async () => {
-      // The sidecar's acknowledgement that it kept the input is what lets the screen take the words out of the box.
-      const outcome = await runStep({ ...input, ...framed }, control, STEP_POLL_MS,
-                                    (started) => { if (started.keptInput) hooks?.onKept?.(); });
+      const outcome = await runStep({ ...input, ...framed }, control);
       if (outcome.kind === "cancelled") throw { code: STEP_CANCELLED, message: "", details: { lesson_id: outcome.lessonId } };
       return outcome.view;
     };
     try {
       const next = input.action === "open" && shareOpening ? await shareOpening(send) : await send();
-      // A host without the job answered the step whole: its view is the acknowledgement.
-      hooks?.onKept?.();
       if (control.cancelled) {
         // The learner stopped waiting; the step's turn is shown when they continue (Q2), not pushed in now.
         lastFailure.current = "cancelled";
@@ -324,9 +314,6 @@ export function LessonView({
         // `lessonId` is the id a suggestion's Start reserved, which names no lesson until the open
         // succeeds (codex review F2): its retry repeats the (idempotent) open.
         const lessonId = typeof saved === "string" && saved ? saved : input.action === "open" ? undefined : input.lessonId;
-        // The sidecar's word that the step is recorded (Try again resumes it) is the acknowledgement that its input is
-        // kept; `repeat` says nothing of it was, and the words stay in their box.
-        if (lessonId && details.retry !== "repeat") hooks?.onKept?.();
         if (lessonId) {
           // The sidecar says what Try again does: `repeat` when nothing of the failed step was recorded (an
           // Add whose topic check failed), so the same step is sent again; otherwise the recorded step is resumed.
@@ -358,41 +345,19 @@ export function LessonView({
     cancelStep(current.control);
     stepJob.current = null;
     setBusy(false);
-    const opening = current.input.action === "open" && !current.input.lessonId;
     const lessonId = current.input.lessonId ?? null;
-    const kept = Boolean(current.control.keptInput) || opening || !["reply", "answer_prediction", "answer_check",
-      "answer_probe"].includes(current.input.action);
-    setStopped({ input: current.input, lessonId, known: Boolean(lessonId), kept, settled: false });
-    if (lessonId) readWhenLive(lessonId);
-    const mine = (now: typeof stopped) => now !== null && now.input === current.input;
-    // The step goes on in the background (a request already sent finishes and is kept): the screen reads the lesson
-    // again once it has ended, and only then offers the way on.
-    void settleStep(current.control).then(async (done) => {
+    setStopped({ input: current.input, lessonId, known: Boolean(lessonId) });
+    if (lessonId) {
+      readWhenLive(lessonId);
+      return;
+    }
+    // An opening: whether its lesson was saved is known once the step ends (its record names the lesson).
+    void settleOpening(current.control).then((saved) => {
       if (!mounted.current) return;
-      if (!opening) {
-        setStopped((now) => (mine(now) ? { ...now!, settled: true } : now));
-        if (lessonId) readWhenLive(lessonId);
-        return;
-      }
-      // An opening names the lesson it reserved from the start; whether that lesson was written is the lesson's own
-      // record to say (a poll that failed says nothing about it).
-      const reserved = done.lessonId;
-      if (!reserved) {
-        setStopped((now) => (mine(now) ? { ...now!, known: done.settled, lessonId: null, settled: true } : now));
-        return;
-      }
-      try {
-        const next = await api.lessonView({ lessonId: reserved, ...framed });
-        if (!mounted.current) return;
-        setView(next);
-        setStopped((now) => (mine(now) ? { ...now!, known: true, lessonId: next.lessonId, settled: true } : now));
-      } catch (error) {
-        if (!mounted.current) return;
-        const missing = getCommandError(error)?.code === "not_found";
-        setStopped((now) => (mine(now) ? { ...now!, known: true, lessonId: missing ? null : reserved, settled: true } : now));
-      }
+      setStopped((now) => (now && now.input === current.input ? { ...now, lessonId: saved, known: true } : now));
+      if (saved) readWhenLive(saved);
     });
-  }, [readWhenLive, setView]);
+  }, [readWhenLive]);
   useEffect(() => {
     if (!recover || paused) return;
     const lessonId = recover;
@@ -402,18 +367,11 @@ export function LessonView({
 
   /** Send what the learner wrote, keeping it on screen while the teacher writes. A step that failed outright puts it
    *  back in its box (unless something new was typed there); one kept for Try again stays shown. */
-  const sendShown = useCallback(async (input: LessonTurnInput, text: string, clear: (text: string) => void,
-                                       restore: (text: string) => void) => {
-    // The words leave the box only once the sidecar says it kept them; without that they stay where they were typed.
-    let kept = false;
-    const next = await run(input, { onKept: () => {
-      if (kept) return;
-      kept = true;
-      clear(text);
-      setSent(text);
-    } });
+  const sendShown = useCallback(async (input: LessonTurnInput, text: string, restore: (text: string) => void) => {
+    setSent(text);
+    const next = await run(input);
     if (next || lastFailure.current === "error") setSent(null);
-    if (!next && kept && lastFailure.current === "error") restore(text);
+    if (!next && lastFailure.current === "error") restore(text);
   }, [run]);
 
   useEffect(() => {
@@ -425,11 +383,6 @@ export function LessonView({
       void api.lessonView({ lessonId: entry.lessonId, ...framed }).then((next) => {
         if (cancelled) return;
         setView(next);
-        // Another step of this lesson is still running: wait for it (the view is read again) rather than resume it.
-        if (next.working && !next.closed) {
-          resumeWhenFree.current = true;
-          return;
-        }
         // A reply saved before a restart still waits for the teacher: Continue answers it.
         if (next.awaitingTeacher && !next.closed) void run({ action: "resume", lessonId: entry.lessonId });
       }).catch((error: unknown) => onError(getCommandError(error)?.message ?? String(error)));
@@ -489,55 +442,19 @@ export function LessonView({
     activity.current?.foreground(document.visibilityState === "visible" && document.hasFocus() && !paused);
   }, [paused]);
   useEffect(() => {
-    // A check's saved, ungraded answer is shown back in its fields (a step stopped before its grade, the lesson left).
-    const saved = openCheck?.submitted ?? null;
-    setAnswer(saved?.answer ?? "");
-    setThinking(saved?.thinking ?? "");
-    setTap(saved?.tap ?? null);
-    setCheckOpen(Boolean(saved?.answer));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setAnswer("");
+    setThinking("");
+    setTap(null);
+    setCheckOpen(false);
   }, [openCheck?.checkRef]);
-  useEffect(() => {
-    // A saved answer that reaches a check already shown fills only what is empty: newer edits are never overwritten.
-    const saved = openCheck?.submitted ?? null;
-    if (!saved?.answer) return;
-    setAnswer((box) => (box.trim() ? box : saved.answer ?? ""));
-    setThinking((box) => (box.trim() ? box : saved.thinking ?? ""));
-    setTap((now) => now ?? saved.tap ?? null);
-    setCheckOpen(true);
-  }, [openCheck?.submitted?.answer, openCheck?.submitted?.thinking, openCheck?.submitted?.tap]);
-  useEffect(() => {
-    // Another step of this lesson is still running: read the lesson again until it has ended (each read answers at once
-    // and writes nothing); then go on as on entry.
-    if (!lessonId || !view?.working || busy || paused) return;
-    const timer = window.setTimeout(() => {
-      void api.lessonView({ lessonId, ...framed }).then((next) => {
-        if (!mounted.current) return;
-        setView(next);
-        if (!next.working && resumeWhenFree.current) {
-          resumeWhenFree.current = false;
-          if (next.awaitingTeacher && !next.closed) void run({ action: "resume", lessonId });
-        }
-      }).catch(() => undefined);
-    }, STEP_POLL_MS);
-    return () => window.clearTimeout(timer);
-  }, [lessonId, view, busy, paused, setView, run]);
   const probe = view?.probe ?? null;
   // In a window a quick question only waits: it is answered on the lesson screen.
   const probeOpen = Boolean(probe && probe.status === "open" && !windowed);
   const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)));
   useEffect(() => {
-    const saved = probe?.submitted ?? null;
-    setProbeAnswer(saved?.answer ?? "");
-    setProbeTap(saved?.tap ?? null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setProbeAnswer("");
+    setProbeTap(null);
   }, [probe?.probeRef]);
-  useEffect(() => {
-    const saved = probe?.submitted ?? null;
-    if (!saved?.answer) return;
-    setProbeAnswer((box) => (box.trim() ? box : saved.answer ?? ""));
-    setProbeTap((now) => now ?? saved.tap ?? null);
-  }, [probe?.submitted?.answer, probe?.submitted?.tap]);
   useEffect(() => {
     // TE2: check back on a question being prepared (no model call: lesson.view), until it is ready.
     // A paused window polls nothing; live again, it checks back on the same question.
@@ -587,9 +504,8 @@ export function LessonView({
   const send = useCallback(async () => {
     if (!lessonId || !reply.trim()) return;
     const text = reply.trim();
-    await sendShown({ action: "reply", lessonId, text }, text,
-                    (kept) => setReply((box) => (box.trim() === kept ? "" : box)),
-                    (lost) => setReply((box) => (box.trim() ? box : lost)));
+    setReply("");
+    await sendShown({ action: "reply", lessonId, text }, text, (lost) => setReply((box) => (box.trim() ? box : lost)));
   }, [lessonId, reply, sendShown]);
 
   const submitCheck = useCallback(async () => {
@@ -601,8 +517,8 @@ export function LessonView({
   const submitPrediction = useCallback(async () => {
     if (!lessonId || !predictionAnswer.trim()) return;
     const value = predictionAnswer.trim();
+    setPredictionAnswer("");
     await sendShown({ action: "answer_prediction", lessonId, answer: value }, value,
-                    (kept) => setPredictionAnswer((box) => (box.trim() === kept ? "" : box)),
                     (lost) => setPredictionAnswer((box) => (box.trim() ? box : lost)));
   }, [lessonId, predictionAnswer, sendShown]);
 
@@ -751,7 +667,7 @@ export function LessonView({
           <button type="button" data-testid="lesson-probe-submit" disabled={busy || !probeAnswer.trim()}
                   className={windowed ? undefined : "plain-action primary"}
                   onClick={() => void submitProbe()} style={{ marginTop: 8 }}>
-            {submitWords(probeAnswer, probe?.submitted)}
+            Submit answer
           </button>
         </section>
       ) : null}
@@ -781,24 +697,15 @@ export function LessonView({
 
   // After Cancel: what was kept, and the way on (Continue answers the kept step; an answer is submitted again; an
   // opening that saved nothing is started again).
-  const stoppedAction: { label: string; input: LessonTurnInput } | null = (() => {
-    // Nothing is offered until the stopped step has ended: a request it sent is still finishing, and the lesson as it
-    // then stands decides the way on.
-    if (!stopped || busy || !stopped.settled || !stopped.known) return null;
-    if (stopped.input.action === "open" && !stopped.input.lessonId) {
-      return stopped.lessonId ? { label: "Continue", input: { action: "resume", lessonId: stopped.lessonId } }
-                              : { label: "Start it again", input: stopped.input };
-    }
-    // A saved answer no grade answered yet waits in its fields (its button grades it as saved); a step still owed the
-    // teacher is continued; a step whose request finished shows its result, and nothing is sent again.
-    if (stopped.lessonId && view?.awaitingTeacher && !view.closed && !view.working) {
-      return { label: "Continue", input: { action: "resume", lessonId: stopped.lessonId } };
-    }
-    return null;
-  })();
+  const answeredStop = stopped !== null && (stopped.input.action === "answer_check" || stopped.input.action === "answer_probe");
+  const stoppedAction: { label: string; input: LessonTurnInput } | null = !stopped || busy || answeredStop || !stopped.known
+    ? null
+    : stopped.lessonId
+      ? { label: "Continue", input: { action: "resume", lessonId: stopped.lessonId } }
+      : { label: "Start it again", input: stopped.input };
   const stoppedLine = stopped && !busy ? (
     <div role="status" data-testid="lesson-stopped" style={{ color: COLOR.textDim, margin: "10px 0" }}>
-      {stoppedWords(stopped.input.action, stopped.lessonId, stopped.known, stopped.kept, stopped.settled)}
+      {stoppedWords(stopped.input.action, stopped.lessonId, stopped.known)}
       {stoppedAction ? (
         <div style={{ marginTop: 10 }}>
           <button type="button" data-testid="lesson-continue" className={windowed ? undefined : "plain-action primary"}
@@ -917,7 +824,7 @@ export function LessonView({
                   <div className="ls-row">
                     <button type="button" className={answerIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || !answer.trim()}
                             onClick={() => void submitCheck()}>
-                      {submitWords(answer, openCheck.submitted)}
+                      Submit answer
                     </button>
                   </div>
                 </section>
@@ -1049,7 +956,7 @@ export function LessonView({
                 </div>
               ) : null}
               <button type="button" disabled={busy || !answer.trim()} onClick={() => void submitCheck()} style={{ marginTop: 8 }}>
-                {submitWords(answer, openCheck.submitted)}
+                Submit answer
               </button>
             </section>
           ) : null}

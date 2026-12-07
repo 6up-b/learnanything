@@ -112,10 +112,8 @@ export class FixtureLessons {
   step(input: LessonTurnInput & { requestId: string }): LessonStepJobDto {
     this.calls.push({ command: "lesson_step", input });
     const { requestId, ...turn } = input;
-    // As the sidecar: the step's input (a reply, an answer) is kept on the request, and the reply says so.
-    const keptInput = ["reply", "answer_prediction", "answer_check", "answer_probe"].includes(turn.action);
     const job: LessonStepJobDto = { requestId, status: "running", done: false, sent: true, lessonId: turn.lessonId ?? null,
-                                    view: null, kept: false, keptInput, error: null };
+                                    view: null, kept: false, error: null };
     this.steps.set(requestId, job);
     void this.turn(turn).then((view) => {
       const now = this.steps.get(requestId);
