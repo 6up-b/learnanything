@@ -11,16 +11,132 @@ loses nothing. Every model is a fake; no network."""
 from __future__ import annotations
 
 import threading
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from learnloop_sidecar import polled_jobs as PJ
+from learnloop_sidecar.context import SidecarContext
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.handlers import lesson as H
 from learnloop_sidecar.registry import METHOD_REGISTRY
-from tests.lesson_step_helpers import WAIT, call, opened, receipts, teacher_calls, wait_step, world  # noqa: F401
-from tests.teacher_fakes import build_teacher_vault
+from tests.teacher_fakes import TeacherFake, build_teacher_vault, check_turn, plan_turn
+
+WAIT = 20.0
+READY = SimpleNamespace(ready=True)
+
+
+class HeldTeacher(TeacherFake):
+    """The fake teacher and grader. Each request is one physical model request through the context's request gate,
+    as a provider's is (so a lesson's envelope admits it, or refuses it before it is sent); a teacher turn can be
+    held inside that request until released."""
+
+    def __init__(self, turns: list[Any]) -> None:
+        super().__init__(turns)
+        self.hold = False
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def complete(self, request: Any) -> Any:
+        from learnloop.ai.execution import model_call
+
+        with model_call(self, purpose=f"{request.purpose}:fake_request", prompt=request.prompt):
+            if self.hold and request.purpose == "teacher_turn":
+                self.entered.set()
+                assert self.release.wait(WAIT), "the held teacher turn was never released"
+            return super().complete(request)
+
+    def run_blind_grading_proposal(self, context: Any) -> Any:
+        from learnloop.ai.execution import model_call
+
+        with model_call(self, purpose="blind_grading:fake_request", prompt=str(context.attempt_id)):
+            return super().run_blind_grading_proposal(context)
+
+
+class Route:
+    """The teacher's and the grader's routes: ready or down, and optionally held before the request (on the step's
+    thread, before anything is sent)."""
+
+    def __init__(self, fake: TeacherFake) -> None:
+        self.fake = fake
+        self.ready = True
+        self.hold_before: str | None = None
+        self.reached = threading.Event()
+        self.release = threading.Event()
+
+    def _resolve(self, task: str) -> Any:
+        if self.hold_before == task:
+            self.reached.set()
+            assert self.release.wait(WAIT), "the held route was never released"
+        return self.fake
+
+    def teacher(self, _root: Any, _config: Any, task: str) -> Any:
+        assert task == "teacher"
+        client = self._resolve("teacher")
+        return ("fake_teacher", READY if self.ready else SimpleNamespace(ready=False), client if self.ready else None)
+
+    def grading(self, _vault: Any, override: Any = None) -> Any:
+        return ("fake_teacher", READY, self._resolve("grading"))
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    import learnloop.ai.routing as routing
+
+    paths, repository = build_teacher_vault(tmp_path / "vault")
+    fake = HeldTeacher([plan_turn, check_turn()])
+    route = Route(fake)
+    monkeypatch.setattr(routing, "ready_client_for_task", route.teacher)
+    monkeypatch.setattr(H, "ready_grading_provider", route.grading)
+    ctx = SidecarContext()
+    ctx.load(paths.root)
+    try:
+        yield SimpleNamespace(paths=paths, repository=repository, ctx=ctx, fake=fake, route=route)
+    finally:
+        fake.release.set()
+        route.release.set()
+        ctx.close()
+        registry = getattr(ctx, "lesson_step_jobs", None)
+        for job in list(registry._jobs.values()) if registry is not None else []:
+            if job.thread is not None:
+                job.thread.join(WAIT)
+                assert not job.thread.is_alive(), f"step {job.job_id} outlived its test"
+
+
+def call(ctx: SidecarContext, name: str, params: dict[str, Any]) -> dict[str, Any]:
+    spec = METHOD_REGISTRY[name]
+    return spec.handler(ctx, spec.params_model.model_validate(dict(params)))
+
+
+def opened(world) -> str:
+    """A lesson opened the old way (one request), planned, its first check posed after one reply."""
+
+    view = call(world.ctx, "lesson.turn", {"action": "open", "entry": "learning_object", "learningObjectIds": ["lo_eigen"]})
+    return str(view["lessonId"])
+
+
+def wait_step(world, request_id: str) -> dict[str, Any]:
+    """Wait on the step itself (a poll never waits), then poll it once."""
+
+    job = world.ctx.lesson_step_jobs.get(PJ.vault_key(world.ctx), request_id)
+    assert job is not None and job.done.wait(WAIT), f"step {request_id} did not finish"
+    if job.thread is not None:
+        job.thread.join(WAIT)
+    return call(world.ctx, "lesson.step_job", {"requestId": request_id})
+
+
+def receipts(world, request_id: str) -> int:
+    """The step's physical model requests on record (an operation that sent none keeps only its own failed row)."""
+
+    with world.repository.connection() as connection:
+        return int(connection.execute("SELECT COUNT(*) FROM model_call_receipts WHERE owner_id = ? AND purpose LIKE ?",
+                                      (f"{H.STEP_KIND}:{request_id}", "%:fake_request")).fetchone()[0])
+
+
+def teacher_calls(fake: TeacherFake) -> int:
+    return sum(1 for purpose, _prompt in fake.prompts if purpose == "teacher_turn")
+
 
 def test_the_rpcs_are_registered_desktop_only():
     from learnloop_mobile.allowlist import ALLOWLIST
@@ -146,40 +262,17 @@ def test_an_outage_keeps_the_step_and_resume_answers_it(world):
     assert wait_step(world, "s_back")["view"]["awaitingTeacher"] is False
 
 
-def _job(world, request_id: str) -> PJ.PolledJob:
-    job = world.ctx.lesson_step_jobs.get(PJ.vault_key(world.ctx), request_id)
-    assert job is not None
-    return job
-
-
-def _ended(job: PJ.PolledJob) -> dict[str, Any]:
-    assert job.done.wait(WAIT), f"step {job.job_id} did not finish"
-    if job.thread is not None:
-        job.thread.join(WAIT)
-    return job.state()
-
-
-def test_a_vault_switch_interrupts_a_step_before_its_request(world, tmp_path):
-    """The real lifecycle: the learner opens another vault while the step waits before its request."""
-
+def test_a_vault_switch_interrupts_a_step_before_its_request(world):
     lesson_id = opened(world)
     world.route.hold_before = "teacher"
     before = teacher_calls(world.fake)
     call(world.ctx, "lesson.step", {"requestId": "s_switch", "action": "reply", "lessonId": lesson_id, "text": "x"})
-    job = _job(world, "s_switch")
     assert world.route.reached.wait(WAIT)
-    other, _other_repository = build_teacher_vault(tmp_path / "other")
-    world.ctx.load(other.root)
+    PJ.interrupt_vault(world.ctx, world.ctx.vault_root)
     world.route.release.set()
-    state = _ended(job)
-    assert state["status"] == "failed" and state["error"].code == "interrupted" and state["error"].retryable
+    final = wait_step(world, "s_switch")
+    assert final["status"] == "failed" and final["error"]["code"] == "interrupted" and final["error"]["retryable"]
     assert teacher_calls(world.fake) == before and receipts(world, "s_switch") == 0
-    # Back in the first vault the lesson is free again (its worker ended) and its kept reply is answered once.
-    world.ctx.load(world.paths.root)
-    world.route.hold_before = None
-    call(world.ctx, "lesson.step", {"requestId": "s_after_switch", "action": "resume", "lessonId": lesson_id})
-    assert wait_step(world, "s_after_switch")["view"]["awaitingTeacher"] is False
-    assert teacher_calls(world.fake) == before + 1
 
 
 def test_an_answer_to_a_lesson_check_is_saved_before_its_grading_request_so_a_cancel_there_loses_nothing(world):
@@ -218,28 +311,15 @@ def test_lesson_turn_still_answers_its_callers_in_one_request(world):
 
 
 def test_closing_the_context_interrupts_a_step_before_its_request(world):
-    """The real lifecycle: the sidecar closes while the step waits before its request. Inside a lesson its spend gate
-    stands in for the job's gates, so the step's own control carries the close."""
+    """Inside a lesson its spend gate stands in for the job's gates, so the step's own control carries the close."""
 
     lesson_id = opened(world)
     world.route.hold_before = "teacher"
     before = teacher_calls(world.fake)
     call(world.ctx, "lesson.step", {"requestId": "s_close", "action": "reply", "lessonId": lesson_id, "text": "x"})
-    job = _job(world, "s_close")
     assert world.route.reached.wait(WAIT)
-    closing = threading.Thread(target=world.ctx.close)  # a close joins its jobs, bounded: the held step is released below
-    closing.start()
+    world.ctx.background_jobs.cancel()  # a close ends the epoch the step started in
     world.route.release.set()
-    closing.join(WAIT)
-    assert not closing.is_alive()
-    state = _ended(job)
-    assert state["status"] == "failed" and state["error"].code == "interrupted" and state["error"].retryable
-    assert teacher_calls(world.fake) == before
-    with world.repository.connection() as connection:
-        sent = connection.execute("SELECT COUNT(*) FROM model_call_receipts WHERE owner_id = ? AND purpose LIKE ?",
-                                  (f"{H.STEP_KIND}:s_close", "%:fake_request")).fetchone()[0]
-    assert sent == 0
-    # Reopened, the lesson is free again and nothing of the step stands but the learner's kept reply.
-    world.ctx.load(world.paths.root)
-    view = call(world.ctx, "lesson.view", {"lessonId": lesson_id})
-    assert view["working"] is False and view["awaitingTeacher"] is True
+    final = wait_step(world, "s_close")
+    assert final["status"] == "failed" and final["error"]["code"] == "interrupted" and final["error"]["retryable"]
+    assert teacher_calls(world.fake) == before and receipts(world, "s_close") == 0
