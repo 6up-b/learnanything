@@ -654,8 +654,15 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "reveal_verdicts": (
         "id display_kind display_id practice_item_id learning_object_id contract_version_id attempt_id shown_hash "
         "input_hash displayed_at status gave_away_answer shows_any judgment_ids_json model question_set_version "
-        "latency_ms known_at",
+        "latency_ms known_at seq key_stated",
         "basis criteria_json"),
+    # The recorded input holds the shown text, the question and the learner's own words.
+    "reveal_judgment_inputs": (
+        "id display_kind display_id practice_item_id contract_version_id input_hash recorded_at",
+        "input_json"),
+    "reveal_watermarks": (
+        "owner_kind owner_id watermark verdict_ids_json primed_by recorded_at",
+        ""),
     "rung_variant_requests": (
         "id source_practice_item_id learning_object_id status attempt_id learner_claim_id batch_id "
         "patch_id created_practice_item_id created_at updated_at variant_kind",

@@ -6,7 +6,7 @@ import pytest
 
 from learnloop.db.connection import connect
 from learnloop.db.migrate import apply_migrations, discover_migrations
-from tests.reveal_verdicts_migration_helpers import REVEAL_VERDICTS_ADDED_OBJECTS
+from tests.reveal_verdicts_migration_helpers import REVEAL_VERDICTS_ADDED_OBJECTS, REVEAL_VERDICTS_FENCE_TRIGGERS
 
 
 def test_migration_adds_only_the_verdicts_and_writes_nothing(tmp_path, migration_upgrade_allowed):
@@ -25,7 +25,7 @@ def test_migration_adds_only_the_verdicts_and_writes_nothing(tmp_path, migration
     with connect(database) as connection:
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("SELECT count(*) FROM reveal_verdicts").fetchone()[0] == 0
-    assert set(after) - set(before) == REVEAL_VERDICTS_ADDED_OBJECTS | {"writer_fence_reveal_verdicts_insert"}
+    assert set(after) - set(before) == REVEAL_VERDICTS_ADDED_OBJECTS | REVEAL_VERDICTS_FENCE_TRIGGERS
     assert {name for name in before if before[name] != after[name]} == set()
 
 
@@ -33,7 +33,7 @@ def _verdict(connection, **values):
     row = {"id": "rvd_1", "display_kind": "tutor_answer", "display_id": "q1", "practice_item_id": "pi",
            "shown_hash": "h", "input_hash": "i", "displayed_at": "2026-12-06T10:00:00Z", "status": "ok",
            "gave_away_answer": 0, "shows_any": 0, "criteria_json": "[]", "judgment_ids_json": "[]",
-           "question_set_version": "reveal-judgment-v1", "known_at": "2026-12-06T10:00:30Z", **values}
+           "question_set_version": "reveal-judgment-v1", "known_at": "2026-12-06T10:00:30Z", "seq": 1, **values}
     connection.execute(f"INSERT INTO reveal_verdicts({', '.join(row)}) VALUES ({', '.join('?' for _ in row)})",
                        list(row.values()))
 
