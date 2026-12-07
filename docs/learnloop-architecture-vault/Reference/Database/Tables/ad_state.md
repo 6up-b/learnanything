@@ -108,6 +108,7 @@ None found by exact static reference scan.
 - `tests/test_epp_repeat_receipts.py`
 - `tests/test_rebuild_orchestrator.py`
 - `tests/test_te3a_lesson_opportunity.py`
+- `tests/test_teacher_te8a_ad_partial_receipts.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -146,6 +146,7 @@ Indexes and uniqueness:
 - `tests/test_reader_reconstruct.py`
 - `tests/test_reader_rw6b_landing.py`
 - `tests/test_reading_paths.py`
+- `tests/test_teacher_te8a_open_lessons.py`
 - `tests/intent_fakes.py`
 - `tests/test_commitments.py`
 - `tests/test_daily_loop_reader_retire.py`

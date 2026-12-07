@@ -698,6 +698,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f8_the_adapter_reads_the_marker_before_scanning`
 - [tests/test_learner_text_source_widening.py](../../../../../../tests/test_learner_text_source_widening.py) — direct import
 - [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
+- [tests/test_lesson_partial_receipts_migration.py](../../../../../../tests/test_lesson_partial_receipts_migration.py) — direct import
+  - `test_the_migration_adds_only_its_table_and_its_guards`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`
@@ -1080,6 +1082,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_live_history_keeps_the_ledgers_hold`
 - [tests/test_teacher_te0_review_fixes.py](../../../../../../tests/test_teacher_te0_review_fixes.py) — direct import
   - `test_the_offline_runner_renders_the_confidence_block_into_each_arms_prompt`
+- [tests/test_teacher_te8a_ad_partial_receipts.py](../../../../../../tests/test_teacher_te8a_ad_partial_receipts.py) — direct import
+  - `test_replay_of_the_recorded_partial_receipts_equals_the_live_and_rebuilt_state`
 - [tests/test_tutor_delivery_fixes.py](../../../../../../tests/test_tutor_delivery_fixes.py) — direct import
   - `test_the_complete_passages_kill_switch_restores_the_judges_900_characters`
 - [tests/test_tutor_goal_in_view.py](../../../../../../tests/test_tutor_goal_in_view.py) — direct import

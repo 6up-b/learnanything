@@ -47,31 +47,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/lessons.py](../../../../../../src/learnloop/adaptive_difficulty/lessons.py) |
-| Source lines | 86 |
+| Source lines | 105 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `node_source_id(lesson_id: str, node_id: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 38)
-- `lesson_events(connection: Any, reading_map: ReadingMap, upper: str, *, view: Any, vault: Any) -> list[ListedEvent]` ([source](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 56) — Every closed lesson's opportunities written no later than ``upper``, as ``view`` sees them (none while the view is unavailable: fail closed).
+- `node_source_id(lesson_id: str, node_id: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 42)
+- `lesson_events(connection: Any, reading_map: ReadingMap, upper: str, *, view: Any, vault: Any) -> list[ListedEvent]` ([source](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 60) — Every lesson's opportunities written no later than ``upper``, as ``view`` sees them (none while the view is unavailable: fail closed).
 
 ### Module constants
 
-- `SOURCE_TABLE` ([src/learnloop/adaptive_difficulty/lessons.py](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 35)
+- `SOURCE_TABLE` ([src/learnloop/adaptive_difficulty/lessons.py](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 37)
+- `PARTIAL_SOURCE_TABLE` ([src/learnloop/adaptive_difficulty/lessons.py](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 39)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `PARTIAL_SOURCE_TABLE`
 - `SOURCE_TABLE`
 - `lesson_events`
 - `node_source_id`
 
 ## Internal implementation anchors
 
-- `_nodes(receipt: Any) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 42)
+- `_nodes(receipt: Any) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/lessons.py), line 46)
 
 ## Who imports or calls it
 

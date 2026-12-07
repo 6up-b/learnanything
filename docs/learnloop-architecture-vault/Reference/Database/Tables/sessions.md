@@ -119,6 +119,7 @@ Indexes and uniqueness:
 - `src/learnloop/router_objective/sessions.py`
 - `src/learnloop/router_objective/stop_coin.py`
 - `src/learnloop/router_objective/trajectory.py`
+- `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop_sidecar/handlers/figures.py`
 - `src/learnloop_sidecar/phone_reader.py`
 

@@ -3741,6 +3741,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_budget_refused_answer_says_it_was_saved_and_not_graded`
   - `test_a_metered_grader_with_the_settings_is_reserved_and_settled_into_the_close`
   - `test_a_metered_grader_without_the_lessons_settings_is_never_sent`
+- [tests/test_teacher_te8a_ad_partial_receipts.py](../../../../../../tests/test_teacher_te8a_ad_partial_receipts.py) — direct import
+  - `test_replay_of_the_recorded_partial_receipts_equals_the_live_and_rebuilt_state`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_a_resume_cards_start_picks_up_the_open_lesson_and_opens_no_other`
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import
   - `test_a_decider_cancellation_in_misconception_matching_never_reaches_the_llm`
   - `test_a_review_resume_refuses_a_changed_decider_profile`

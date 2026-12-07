@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py) |
-| Source lines | 328 |
+| Source lines | 373 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,8 +62,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `pick(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> Any | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 138) — The candidate pitched nearest the band's middle (the house prior); module docstring.
 - `retention_seed_key(lesson_id: str, learning_object_id: str, node_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 144) — The retention check's draw: its commit and the lesson forecast about it share it (§12.2).
 - `node_seed(vault: Any, node_id: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 153) — The node's identity in its retention seed from the corrections' tag (mvp-0.73); None below it.
-- `retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Sequence[Mapping[str, Any]], exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str]) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 161) — Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``.
-- `commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]], goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]], shown_items: Iterable[str], taught_learning_objects: Sequence[str]=(), forecast_items: Mapping[str, str] | None=None, draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None=None, clock: Clock | None=None) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 185) — Commit one retention check per landed node with an LO and one transfer check; returns ``(delayed_checks, warnings)`` for the receipt.
+- `retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Sequence[Mapping[str, Any]], exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str], fixed: Mapping[str, str | None] | None=None) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 161) — Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``.
+- `held_item(entry: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 199) — Teacher v2 TE8a: the vault item a retention entry a partial receipt committed holds in the lesson's allocation: its committed item, or for a generated check the vault pick its draw recorded (none when it had none).
+- `commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]], goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]], shown_items: Iterable[str], taught_learning_objects: Sequence[str]=(), forecast_items: Mapping[str, str] | None=None, draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None=None, clock: Clock | None=None, fixed: Mapping[str, Mapping[str, Any]] | None=None, dated_from: str | None=None, with_transfer: bool=True) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 209) — Commit one retention check per landed node with an LO and one transfer check; returns ``(delayed_checks, warnings)`` for the receipt.
 
 ### Module constants
 
@@ -82,6 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `candidates`
 - `commit_checks`
 - `due_days`
+- `held_item`
 - `lineage`
 - `measures_facet`
 - `pick`
@@ -105,7 +107,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `taught_facets`; statically calls `taught_facets`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `_attempted`, `_revealed`, `candidates`, `due_days`, `lineage`, `node_seed`, `pick`, `retention_picks`, `retention_seed_key`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `DEPTH_PRESET`, `VIA`, `question_overlap`; statically calls `question_overlap`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `commit_checks`, `shown_vault_items`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `commit_checks`, `held_item`, `shown_vault_items`
 
 ## Dependencies
 

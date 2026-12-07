@@ -18,6 +18,7 @@ source_paths:
   - "migrations/226_session_ownership.sql"
   - "src/learnloop/db/stores/session_ownership.py"
   - "src/learnloop/router_objective/sessions.py"
+  - "src/learnloop/teacher/open_lessons.py"
   - "src/learnloop_sidecar/handlers/sessions.py"
 tags:
   - "learnloop/database/table"
@@ -88,6 +89,7 @@ Database triggers:
 
 - `src/learnloop/db/stores/session_ownership.py`
 - `src/learnloop/router_objective/sessions.py`
+- `src/learnloop/teacher/open_lessons.py`
 
 ### Direct SQL writers
 

@@ -113,6 +113,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/test_teacher_te8a_open_lessons.py`
 - `tests/intent_fakes.py`
 - `tests/test_daily_loop_reader_retire.py`
 - `tests/test_question_promotions.py`

@@ -219,6 +219,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_recorded_exposure_holds_in_the_answers_transaction`
   - `test_exposure_while_the_lesson_is_open_is_cumulative_over_the_window`
   - `test_one_small_reveal_while_the_lesson_is_open_does_not_expose_it`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_the_lessons_own_later_display_exposes_a_check_its_partial_receipt_screened`
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_f1_a_production_after_the_cold_delay_is_independent_again`
   - `test_f1_a_review_after_the_cold_delay_is_recorded_unprimed_a_retry_before_it_primed`
