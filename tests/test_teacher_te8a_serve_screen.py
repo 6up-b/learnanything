@@ -167,10 +167,17 @@ def test_feedback_on_an_inline_check_that_states_the_answer_exposes_the_delayed_
     assert LD.EXPOSED in check.events and LD.SERVED not in check.events
 
 
-def test_a_lesson_closed_before_its_date_is_screened_at_serve_against_the_whole_lesson(tmp_path, monkeypatch):
-    lesson = _written(tmp_path, monkeypatch)
+def test_a_question_written_after_its_lesson_closed_is_still_screened_only_when_served(tmp_path, monkeypatch):
+    """Committed by a partial receipt, the lesson then closed, the question written after: neither the close nor the
+    job's write screens it (a closed lesson's journal no longer moves, and its serve reads all of it)."""
+
+    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    boundary(lesson)
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
-    assert LD.READY not in lesson.check("n1").events  # the close does not screen it
+    lesson.run_jobs()
+    check = lesson.check("n1")
+    assert LD.ADMITTED in check.events and LD.READY not in check.events
     serve_on_its_date(lesson)
     jobs_on_its_date(lesson, hours=1)
     serve_on_its_date(lesson, hours=2)
@@ -200,4 +207,6 @@ def test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missi
     assert entry["due"] < utc_now_iso(lesson.clock())[:10]
     lesson.run_jobs()
     check = lesson.check("n1")
+    # The date's refusal, never a screen run late (a screen's verdict records its receipt).
     assert LD.MISSING in check.events and LD.READY not in check.events
+    assert "screen" not in check.events[LD.MISSING]["detail"]
