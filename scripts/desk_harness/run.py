@@ -1580,21 +1580,11 @@ async def run_lessonscreen(page: Page, base: str, results: Results, shots: Path 
       cancels: window.__deskHarness.lessons.calls.filter((c) => c.command === 'lesson_step_cancel').length,
       steps: window.__deskHarness.lessons.calls.filter((c) => c.command === 'lesson_step').length,
       primaries: [...document.querySelectorAll('button.primary')].map((b) => b.textContent) }) """)
-    results.check("Cancel stops the wait at once, says the reply is kept, and tells the sidecar",
-                  "Your reply is kept" in stopped["words"] and not stopped["waiting"]
+    results.check("Cancel stops the wait at once, says the reply is kept, offers Continue, and tells the sidecar",
+                  "Your reply is kept" in stopped["words"] and "Continue" in stopped["words"] and not stopped["waiting"]
                   and stopped["cancels"] == 1 and stopped["steps"] == 1, stopped)
-    # The stopped step is read until it ends, then the lesson again: the fixture's turn finished (its request was sent),
-    # so it is shown and nothing is owed the teacher; nothing is offered to send again.
-    await page.wait_for_function(
-        "() => !(document.querySelector('[data-testid=\"lesson-stopped\"]')?.textContent ?? '').includes('still finishing')",
-        timeout=5000)
-    settled = await page.evaluate("""() => ({
-      words: document.querySelector('[data-testid="lesson-stopped"]')?.textContent ?? '',
-      continues: !!document.querySelector('[data-testid="lesson-continue"]'),
-      primaries: [...document.querySelectorAll('button.primary')].map((b) => b.textContent) }) """)
-    results.check("once the stopped step has ended, the finished turn needs no Continue: Say it stays the one primary",
-                  not settled["continues"] and settled["primaries"] == ["Say it"]
-                  and settled["words"] == "You stopped waiting. Your reply is kept.", settled)
+    results.check("after Cancel, Continue is the one primary (the open prediction's Say it steps back)",
+                  stopped["primaries"] == ["Continue"], stopped["primaries"])
     await shot(page, shots, "lessonscreen-cancelled")
 
 
