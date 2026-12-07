@@ -1528,6 +1528,10 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                   "result": "right" if correctness >= 1.0 else ("wrong" if correctness <= 0.0 else "partly right"),
                   "grader_feedback": feedback, "hedge": hedge, "mass_applied": mass["mass_applied"],
                   "attempt_id": attempt_id, "unanchored": not bool(open_check["check"].get("anchors"))}
+        account = _feedback_account(vault, repository, state, clock=clock)
+        if account is not None:
+            # TE8a: the feedback the feed shows beside the result is a display, accounted in this transaction.
+            result[EXPOSURE_KEY] = account(feedback or "")
         _append(repository, state, actor="code", action="check_result", refs={"attempt": attempt_id, "item": item.id},
                 payload=result, clock=clock)
         # The DERIVED weight tables are refreshed in the answer's own transaction, so no crash leaves an
@@ -1566,7 +1570,7 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
         # fails leaves no turn, and the retry records one.
         PR.record_answer(vault, repository, state.lesson, probe, answer=answer, tap=tap,
                          grading_client=clients.grading(), grading_source=clients.grading_source, clock=clock,
-                         taught=_taught(state))
+                         taught=_taught(state), account=_feedback_account(vault, repository, state, clock=clock))
     except PR.StaleProbe as exc:
         raise LessonError("stale_probe", str(exc)) from exc
     except LessonError:
@@ -2185,6 +2189,21 @@ EXPOSURE_KEY = X.EXPOSURE_KEY
 _exposed_identities = X.exposed_identities
 
 
+def _feedback_account(vault: Any, repository: Any, state: LessonState, *,
+                      clock: Clock | None) -> Callable[[str], list[dict[str, Any]]] | None:
+    """TE8a: from the open-lessons tag (a lesson opened at it), the accounting a check's or probe's grader feedback gets
+    as it is shown: :func:`_record_reveals` on its text, in the transaction that journals the result, its frozen
+    identities on the result (the lesson's committed vault items and its published, unanswered generated checks are
+    among the items it judges, so a later answer to one whose answer the feedback gave is not cold). None below the
+    tag."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    if not open_lessons_on(state.lesson.get("algorithm_version")):
+        return None
+    return lambda text: _record_reveals(vault, repository, state, text, clock=clock)
+
+
 def _record_reveals(vault: Any, repository: Any, state: LessonState, message: str, *,
                     clock: Clock | None) -> list[dict[str, Any]]:
     """Teaching text and cited passages (§12): ``tutor_answer`` for each item on the lesson's LOs whose key
@@ -2728,8 +2747,9 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
             if DG.on(loaded):
                 # TE6: each retention check's commitment and events; a generated question admitted already is
                 # screened against everything the lesson displayed, the recap included.
-                screen = _delayed_screen(state, recap, shown)
-                exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
+                screen = _delayed_screen(loaded, state, recap, shown)
+                exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"],
+                                          unrecoverable=screen.get("unrecoverable") or ())
                 warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=state.lesson_id,
                                                     entries=delayed_checks, exposure=exposure, clock=clock)]
             delayed_checks = [*_with_taught_again(state, rows), *delayed_checks]
@@ -2820,10 +2840,10 @@ def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data:
             for c in LD.lifecycle(repository, state.lesson_id, entries, now=utc_now_iso(clock))]
 
 
-def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
+def _delayed_screen(vault: Any, state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
     """TE6: what a generated delayed check is screened against (``teacher.displays.screen_inputs``)."""
 
-    return DS.screen_inputs(state.lesson, state.turns, state.book.passages, list(state.minted.values()), recap,
+    return DS.screen_inputs(vault, state.lesson, state.turns, state.book.passages, list(state.minted.values()), recap,
                             shown_items)
 
 
@@ -3061,7 +3081,7 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
         # TE6: what this lesson displayed, for every generated check (absent when it has none): a question still being
         # written is screened against it when it lands, and a job retried across the close reads the same inputs the
         # close's screen read, never an empty lesson. The job reads it here instead of the lesson's journal.
-        **({"delayed_screen": _delayed_screen(state, recap, shown_items)}
+        **({"delayed_screen": _delayed_screen(vault, state, recap, shown_items)}
            if any(entry.get("source") == DG.GENERATED for entry in delayed_checks) else {}),
     }
 
@@ -3081,11 +3101,16 @@ def _receipt_identities(vault: Any, state: LessonState, item_ids: Sequence[Any])
     identities (shown before this rule): the exposure cannot be told, so AD reads every exposed item as unidentified
     and withholds the receipt (fail closed)."""
 
+    from learnloop.algorithm_versions import open_lessons_on
+
+    feedback_shown = open_lessons_on(state.lesson.get("algorithm_version"))
     frozen: list[Any] = []
     for entry in state.turns:
         payload = entry.get("payload") or {}
         displayed = (entry["action"] == "teacher_turn" and entry["validation"] == "ok") or (
-            entry["action"] == "visual" and payload.get("shown_text")) or entry["action"] == PR.SERVED
+            entry["action"] == "visual" and payload.get("shown_text")) or entry["action"] == PR.SERVED or (
+            # TE8a: a result's grader feedback, shown beside it from the open-lessons tag.
+            feedback_shown and entry["action"] in ("check_result", PR.RESULT) and payload.get("grader_feedback"))
         if not displayed:
             continue
         if not isinstance(payload.get(EXPOSURE_KEY), list):
@@ -3234,8 +3259,9 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
 
     state = load_state(repository, lesson_id)
     te2 = T2.lesson_te2(state)
-    if te2 and not state.closed and T2.on(vault) and PR.finish_recorded(vault, repository, state.lesson, state.turns,
-                                                                       clock=clock):
+    if te2 and not state.closed and T2.on(vault) and PR.finish_recorded(
+            vault, repository, state.lesson, state.turns, clock=clock,
+            account=_feedback_account(vault, repository, state, clock=clock)):
         # Codex review F3: a recorded answer whose result an interrupted write never appended is delivered now.
         state = load_state(repository, lesson_id)
     # A quick question is shown in the feed where it was served once it was answered (or the lesson closed); an

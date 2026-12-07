@@ -98,20 +98,43 @@ def taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]:
     return [*shown, *(str(passages[alias]["text"]) for alias in sorted(cited) if alias in passages)]
 
 
-def screen_inputs(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any],
-                  minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
+def served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Every probe item the lesson ever put in front of the learner (served, whatever became of it after: answered,
+    or retired by "Teach it anyway"), in id order."""
+
+    served = {str((entry.get("payload") or {}).get("probe_ref")) for entry in turns if entry["action"] == PR.SERVED}
+    return sorted({str(p.item_id) for p in PR.probes(turns) if p.item_id and p.ref in served})
+
+
+def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]],
+                  passages: Mapping[str, Any], minted: Sequence[str], recap: str | None,
+                  shown_items: Sequence[str]) -> dict[str, Any]:
     """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
     passages and recap, its own check items and the vault items it showed. From the open-lessons tag (a lesson opened
-    at it) the probes it put in front of the learner count among its own check items."""
+    at it) every probe it ever served counts among its own check items, and the question that probe displayed among
+    its texts (a probe's premise can state another question's answer); a probe item ``vault`` cannot hold (reloaded
+    once) is named ``unrecoverable``, and the screen refuses on it (fail closed)."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
     items = sorted(minted)
+    texts = taught(displayed_texts(lesson, turns), passages)
+    unrecoverable: list[str] = []
     if open_lessons_on(lesson.get("algorithm_version")):
-        items = sorted({*items, *(str(p.item_id) for p in PR.probes(turns)
-                                  if p.item_id and p.status in ("served", "answered"))})
-    return {"texts": [*taught(displayed_texts(lesson, turns), passages), *([recap] if recap else [])],
-            "minted": items, "shown": list(shown_items)}
+        probes = served_probe_items(turns)
+        if any(item_id not in vault.practice_items for item_id in probes):
+            from learnloop.vault.loader import load_vault
+
+            vault = load_vault(vault.root)
+        for item_id in probes:
+            item = vault.practice_items.get(item_id)
+            if item is None:
+                unrecoverable.append(item_id)
+            elif item.prompt:
+                texts.append(str(item.prompt))
+        items = sorted({*items, *probes})
+    return {"texts": [*texts, *([recap] if recap else [])], "minted": items, "shown": list(shown_items),
+            **({"unrecoverable": unrecoverable} if unrecoverable else {})}
 
 
 def book(turns: Sequence[Mapping[str, Any]]) -> SourceBook:
@@ -146,12 +169,14 @@ def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, i
         lesson = store.lesson(connection, lesson_id) or {}
         turns = store.turns(connection, lesson_id)
     items = minted(turns)
-    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in items.values()) else vault
+    needed = [*items.values(), *served_probe_items(turns)]
+    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in needed) else vault
     shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
-    screen = screen_inputs(lesson, turns, book(turns).passages, list(items.values()), None, shown)
+    screen = screen_inputs(loaded, lesson, turns, book(turns).passages, list(items.values()), None, shown)
     turn = max((int(entry["seq"]) for entry in turns), default=0)
-    return DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"]), turn
+    return DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"],
+                          unrecoverable=screen.get("unrecoverable") or ()), turn
 
 
-__all__ = ["book", "displayed_texts", "minted", "screen_exposure", "screen_inputs", "stored_turn", "taught",
-           "turn_texts"]
+__all__ = ["book", "displayed_texts", "minted", "screen_exposure", "screen_inputs", "served_probe_items", "stored_turn",
+           "taught", "turn_texts"]

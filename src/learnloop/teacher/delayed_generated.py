@@ -39,10 +39,13 @@ Its lesson may go on after the receipt, so no screen before the check's date can
 job writes its question and does not screen it (:func:`partial_commitment`). On or after its date the serving build
 asks for the screen (``scheduling.lesson_delayed_serve``), and the job runs it in one write transaction
 (``followup_run.lesson_delayed``): the lesson's whole journal as it stands (``teacher.displays.screen_exposure``) and
-:func:`screen`. A pass makes it ``ready`` with the lesson's latest turn (``screened_at_turn``), and the serving build
-claims it only while that turn is still the latest; a display after the screen sends it back to the job, which screens
-it again and on a pass claims it itself, in that transaction. A failure records ``exposed`` with the gate. While it
-waits for its screen the check is neither ``missing`` nor served (``scheduling.lesson_delayed.waits_for_serve_screen``).
+:func:`screen`, each screen recorded with the lesson turn it read (``lesson_delayed_screens``). A first pass makes it
+``ready``; a failure records ``exposed`` with the gate. The serving build alone publishes it, and only while the lesson's
+latest turn is the turn of its latest passing screen; a display after that screen sends it back to the job for another
+screen, recorded the same way. From publication on, its item exists, and what the lesson displays is accounted against
+it as against any of the lesson's items (``teacher.service._record_reveals``): a display that gives its answer away is
+an item-specific reveal, so a later answer is not cold. While it waits for its screen the check is neither ``missing``
+nor served (``scheduling.lesson_delayed.waits_for_serve_screen``).
 
 Transfer checks stay the vault picker's (TE6b generates them).
 """
@@ -175,15 +178,18 @@ def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[d
 @dataclass(frozen=True)
 class Exposure:
     """Everything the lesson displayed (its words, cited passages and recap), the lineage of the vault items it
-    showed, and its own checks' questions and solutions."""
+    showed, and its own checks' questions and solutions. ``unrecoverable`` (TE8a): items the lesson displayed whose
+    content could not be read back; the screen refuses on any (fail closed)."""
 
     texts: tuple[str, ...]
     lineage: frozenset[str]
     check_prompts: tuple[str, ...]
     check_solutions: tuple[str, ...]
+    unrecoverable: tuple[str, ...] = ()
 
 
-def exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], shown_items: Iterable[str]) -> Exposure:
+def exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], shown_items: Iterable[str], *,
+                unrecoverable: Iterable[str] = ()) -> Exposure:
     from learnloop.delayed_checks import lineage
 
     shown = [vault.practice_items[i] for i in sorted(set(shown_items) | set(minted_items)) if i in vault.practice_items]
@@ -191,7 +197,8 @@ def exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], s
     return Exposure(texts=tuple(text for text in texts if text),
                     lineage=frozenset(set().union(*(lineage(item) for item in shown)) if shown else set()),
                     check_prompts=tuple(str(item.prompt or "") for item in minted),
-                    check_solutions=tuple(_answer_text(item.expected_answer) for item in minted))
+                    check_solutions=tuple(_answer_text(item.expected_answer) for item in minted),
+                    unrecoverable=tuple(sorted(str(item_id) for item_id in unrecoverable)))
 
 
 def _answer_text(value: Any) -> str:
@@ -200,6 +207,8 @@ def _answer_text(value: Any) -> str:
     return value if isinstance(value, str) else json.dumps(value, sort_keys=True)
 
 
+#: TE8a: the gate when content the lesson displayed cannot be read back (a probe item gone): nothing can be judged.
+UNRECOVERABLE_GATE = "displayed_content_unrecoverable"
 #: The screen's verdict when its lexical stand-in cannot establish independence (never a cold measurement).
 UNCERTAIN = "uncertain"
 UNCERTAIN_GATE = "screen_uncertain"
@@ -254,7 +263,10 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
     shared = sorted(literal_objects(prompt) & literal_objects("\n".join((joined, *exposure.check_prompts))))
     receipt["independence"] = {"key_measurable": measurable, "shared_objects": shared}
     gate = None
-    if overlap >= AUTO_PRIME_REVEAL_THRESHOLD or kin:
+    if exposure.unrecoverable:
+        receipt["unrecoverable"] = list(exposure.unrecoverable)
+        gate = UNRECOVERABLE_GATE
+    elif overlap >= AUTO_PRIME_REVEAL_THRESHOLD or kin:
         gate = "restates_lesson"
     elif check_overlap >= AUTO_PRIME_REVEAL_THRESHOLD or solution_gives:
         gate = "same_as_lesson_check"
@@ -285,11 +297,9 @@ def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expos
 def screen_at_serve(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, turn: int, due: str,
                     dated_by: Any = None, clock: Clock | None = None) -> str:
     """TE8a: a check a partial receipt committed, screened when it is served (module docstring), in the caller's write
-    transaction: ``exposure`` is everything its lesson displayed up to its latest turn ``turn``. On a first pass its
-    commitment and ``ready``, recording ``screened_at_turn`` (the serving build claims it while that turn is the
-    lesson's latest); on a pass of a check already ready (screened again) the serve's claim
-    (``scheduling.lesson_delayed_serve.claim``), recording this screen's turn; on a failure ``exposed`` with the gate.
-    Returns the state (``served`` once claimed)."""
+    transaction: ``exposure`` is everything its lesson displayed up to its latest turn ``turn``. The screen is recorded
+    with that turn (``lesson_delayed_screens``); a first pass makes the check ``ready`` (its commitment), a failure
+    ``exposed`` with the gate. Returns the state. It never claims or publishes: the serving build alone does."""
 
     with repository.atomic():
         current = check_of(repository, check.lesson_id, check.node_id, check.purpose)
@@ -316,23 +326,28 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
         return MISSING
     item = PracticeItem.model_validate(content["payload"])
     gate, receipt = screen(item, exposure)
-    # TE8a: a screen when served records the lesson's latest turn it read; TE6's screens record as they always have.
-    turn = {} if at_turn is None else {"screened_at_turn": int(at_turn)}
-    if gate is not None and at_turn is not None:
-        _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
-               learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=item.id,
-               commitment_id=check.commitment_id, due=check.due, reason=gate,
-               detail={"screen": receipt, "at": "serve", **turn}, clock=clock)
-        return EXPOSED
+    if at_turn is not None:
+        # TE8a: every screen at serve is its own record, with the lesson turn it read (the serving build publishes the
+        # check only while that turn of its latest passing screen is still the lesson's latest).
+        from learnloop.clock import utc_now_iso
+
+        store.insert_delayed_screen(repository.connection(), lesson_id=check.lesson_id, node_id=check.node_id,
+                                    item_id=item.id, turn=at_turn, verdict=gate or store.SCREEN_PASSED, screen=receipt,
+                                    algorithm_version=vault.config.algorithms.algorithm_version,
+                                    created_at=utc_now_iso(clock))
+        if gate is not None:
+            _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
+                   learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=item.id,
+                   commitment_id=check.commitment_id, due=check.due, reason=gate,
+                   detail={"screen": receipt, "at": "serve"}, clock=clock)
+            return EXPOSED
+        if READY in check.events:
+            return READY  # screened again: its record above is what the serving build reads
     if gate is not None:
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
                reason=gate, detail={"screen": receipt}, clock=clock)
         return MISSING
-    if READY in check.events:
-        # Screened again (its lesson showed something after its first screen): claimed now, in this transaction, so
-        # this screen's turn is the one it is served at.
-        return _claim(vault, repository, check, content, turn=turn, clock=clock)
     with repository.atomic():
         commitment = C.create_commitment(
             repository, action="test_me_later",
@@ -345,22 +360,8 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
             clock=clock)
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=READY, source=GENERATED, item_id=item.id,
-               commitment_id=commitment.id, due=due, detail={"screen": receipt, "dated_by": dated_by, **turn},
-               clock=clock)
+               commitment_id=commitment.id, due=due, detail={"screen": receipt, "dated_by": dated_by}, clock=clock)
     return READY
-
-
-def _claim(vault: Any, repository: Any, check: DelayedCheck, content: Mapping[str, Any], *, turn: dict[str, int],
-           clock: Clock | None) -> str:
-    """The serve's claim on a ready check, in the screen's transaction (TE8a); the check's state after it."""
-
-    from learnloop.clock import utc_now_iso
-    from learnloop.scheduling.lesson_delayed_serve import claim
-
-    claimed = claim(vault, repository, check, content, now=utc_now_iso(clock), session_id=None, detail=turn,
-                    clock=clock)
-    # Not claimed (its content cannot be published now): ready, and the serving build reads why.
-    return claimed if claimed in (SERVED, EXPOSED) else READY
 
 
 # =============================================================================

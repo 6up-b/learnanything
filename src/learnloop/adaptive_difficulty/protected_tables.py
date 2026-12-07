@@ -173,6 +173,8 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("lesson_episodes", DENIED),
     # Teacher TE6 (migration 279): a delayed check's lifecycle, read only by the predicate (see the identity above).
     ("lesson_delayed_checks", PREDICATE),
+    # Teacher v2 TE8a (migration 282): a partial receipt's generated check's screens at serve; AD reads none.
+    ("lesson_delayed_screens", DENIED),
     ("learner_text_gap_reversals", DENIED),
     # Router objective RO2 (§6.3, rung H3 "gaps"): the gaps named from the learner's own text; a row
     # names its attempt, its item and what it matched or made.

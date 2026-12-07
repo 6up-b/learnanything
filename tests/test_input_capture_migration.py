@@ -32,6 +32,6 @@ def test_migration_preserves_raw_evidence_without_backfill(tmp_path, migration_u
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     # Migrations later than this one are applied too: theirs are their own tests' to check.
-    later = PARTIAL_RECEIPTS_ADDED_OBJECTS | {PARTIAL_RECEIPTS_FENCE}
+    later = PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
     assert set(after) - set(before) - later == INPUT_CAPTURE_ADDED_OBJECTS
     assert {name for name in before if before[name] != after[name]} == INPUT_CAPTURE_ALTERED_TABLES

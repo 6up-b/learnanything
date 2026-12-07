@@ -134,7 +134,8 @@ def _exposure(vault: Any, receipt: Any) -> Any:
     """The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal)."""
 
     inputs = (receipt or {}).get("delayed_screen") or {}
-    return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or ())
+    return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or (),
+                          unrecoverable=inputs.get("unrecoverable") or ())
 
 
 def _closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
@@ -261,11 +262,10 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
                      clock: Clock | None) -> None:
     """Teacher v2 TE8a: on or after its date (the serving build queued this run), the check a partial receipt committed
     is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between
-    the read and the verdict (``delayed_generated.screen_at_serve``). A check screened again and claimed has its file
-    published at once (``scheduling.lesson_delayed_serve.publish_claimed``). Before its date nothing happens. It needs
-    no receipt or boundary: the journal alone decides, so a run always finishes."""
+    the read and the verdict, which is recorded with that turn (``delayed_generated.screen_at_serve``). It never
+    publishes: the serving build does. Before its date nothing happens. It needs no receipt or boundary: the journal
+    alone decides, so a run always finishes."""
 
-    from learnloop.scheduling.lesson_delayed_serve import publish_claimed
     from learnloop.teacher.displays import screen_exposure
 
     due = str(entry.get("due") or "")
@@ -273,10 +273,8 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
         return
     with repository.atomic():
         exposure, turn = screen_exposure(vault, repository, check.lesson_id)
-        screened = DG.screen_at_serve(vault, repository, check, exposure=exposure, turn=turn, due=due,
-                                      dated_by=entry.get("dated_by"), clock=clock)
-    if screened == DG.SERVED:
-        publish_claimed(vault, repository, check, clock=clock)
+        DG.screen_at_serve(vault, repository, check, exposure=exposure, turn=turn, due=due,
+                           dated_by=entry.get("dated_by"), clock=clock)
 
 
 def _server_named(checked: Any, job_id: str) -> Any:

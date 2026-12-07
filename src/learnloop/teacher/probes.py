@@ -392,7 +392,8 @@ def _stored_feedback(repository: Any, attempt_id: str) -> str | None:
 
 def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None,
                   tap: int | None, grading_client: Any, grading_source: str,
-                  clock: Clock | None = None, taught: Sequence[str] = ()) -> dict[str, Any]:
+                  clock: Clock | None = None, taught: Sequence[str] = (),
+                  account: Callable[[str], list[dict[str, Any]]] | None = None) -> dict[str, Any]:
     """The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at
     full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried
     into the attempt's activity class), the item retired (never served again), the ``probe_result`` entry and the
@@ -401,7 +402,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 
     Idempotent: a probe already answered returns its recorded result; an attempt already recorded under the probe's
     attempt id (an interrupted earlier write) is finished from the stored row, with no second grade and no second
-    insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished."""
+    insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished.
+
+    ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the shown
+    feedback gets in this transaction (its reveals), its frozen identities kept on the result."""
 
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft, apply_attempt
     from learnloop.attempts.grading import vault_grading_calibration_identity
@@ -495,6 +499,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
                   "result": "right" if correctness >= 1.0 else ("wrong" if correctness <= 0.0 else "partly right"),
                   "grader_feedback": feedback, "independent": bool(independence.admissible),
                   "independence": independence.reason}
+        if account is not None:
+            from learnloop.teacher.exposure import EXPOSURE_KEY
+
+            result[EXPOSURE_KEY] = account(feedback or "")
         store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RESULT,
                           validation="ok", refs={"attempt": probe.attempt_id, "item": item.id}, payload=result,
                           created_at=now)
@@ -504,7 +512,7 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 
 
 def finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
-                    clock: Clock | None = None) -> bool:
+                    clock: Clock | None = None, account: Callable[[str], list[dict[str, Any]]] | None = None) -> bool:
     """The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is
     not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so
     its result reaches the feed and the teacher (``probe_result`` is a teacher-call boundary). Returns whether one
@@ -516,7 +524,7 @@ def finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turn
     if probe is None or not probe.item_id or repository.fetch_practice_attempt(probe.attempt_id) is None:
         return False
     record_answer(vault, repository, lesson, probe, answer=None, tap=None, grading_client=None, grading_source="",
-                  clock=clock)
+                  clock=clock, account=account)
     return True
 
 

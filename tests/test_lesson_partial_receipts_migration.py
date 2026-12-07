@@ -1,4 +1,5 @@
-"""Migration 282 (teacher v2 TE8a): ``lesson_partial_receipts`` is added alone, append-only, one row per session end."""
+"""Migration 282 (teacher v2 TE8a): ``lesson_partial_receipts`` (one row per boundary and turn) and
+``lesson_delayed_screens`` (one row per screen at serve and turn) are added alone, both append-only."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from learnloop.db.table_roles import TABLE_ROLES, TableRole
 from tests.lesson_partial_receipts_migration_helpers import (
     PARTIAL_RECEIPTS_ADDED_OBJECTS,
     PARTIAL_RECEIPTS_FENCE,
+    SCREENS,
     TABLE,
 )
 
@@ -40,12 +42,12 @@ def test_the_migration_adds_only_its_table_and_its_guards(tmp_path, migration_up
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
-    assert set(after) - set(before) == PARTIAL_RECEIPTS_ADDED_OBJECTS | {PARTIAL_RECEIPTS_FENCE}
+    assert set(after) - set(before) == PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
     assert {name for name in before if before[name] != after[name]} == set()
-    assert dict(TABLE_ROLES)[TABLE] is TableRole.RECEIPT
+    assert dict(TABLE_ROLES)[TABLE] is TableRole.RECEIPT and dict(TABLE_ROLES)[SCREENS] is TableRole.RECEIPT
 
 
-def test_a_partial_receipt_is_append_only_and_one_per_session_end(tmp_path, migration_upgrade_allowed):
+def test_a_partial_receipt_is_append_only_and_one_per_turn(tmp_path, migration_upgrade_allowed):
     database = tmp_path / "state.sqlite"
     apply_migrations(database)
     with closing(sqlite3.connect(database)) as connection:
@@ -56,8 +58,28 @@ def test_a_partial_receipt_is_append_only_and_one_per_session_end(tmp_path, migr
         row = {"lesson_id": "les_a", "seq": 4, "version": "v", "session_ended_at": "2026-12-01T10:00:00Z",
                "receipt": {"nodes": []}, "algorithm_version": "mvp-0.87", "created_at": "2026-12-02T08:00:00Z"}
         assert store.insert_partial_receipt(connection, **row) is True
-        assert store.insert_partial_receipt(connection, **row) is False  # a second reader of the same end
+        assert store.insert_partial_receipt(connection, **row) is False  # a second boundary at the same turn
         for statement in (f"UPDATE {TABLE} SET seq = 5", f"DELETE FROM {TABLE}"):
             with pytest.raises(sqlite3.IntegrityError, match="append-only"):
                 connection.execute(statement)
         assert [(r["seq"], r["receipt"]) for r in store.partial_receipts(connection, "les_a")] == [(4, {"nodes": []})]
+
+
+def test_a_screen_at_serve_is_append_only_one_per_turn_and_the_latest_pass_is_read(tmp_path, migration_upgrade_allowed):
+    database = tmp_path / "state.sqlite"
+    apply_migrations(database)
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute(
+            "INSERT INTO lessons(id, driver, origin, entry, goal_text, goal_json, learning_object_ids_json, "
+            "doctrine_version, brief_version, algorithm_version, opened_at) VALUES ('les_a', 'desktop', "
+            "'learner_pick', 'learning_object', 'x', '{}', '[]', 'd', 'b', 'mvp-0.87', '2026-12-01T09:00:00Z')")
+        assert store.latest_passing_screen(connection, "les_a", "n1") is None
+        common = {"lesson_id": "les_a", "node_id": "n1", "item_id": "pi_x", "screen": {"verdict": "passed"},
+                  "algorithm_version": "mvp-0.87", "created_at": "2026-12-02T08:00:00Z"}
+        assert store.insert_delayed_screen(connection, turn=4, verdict=store.SCREEN_PASSED, **common) is True
+        assert store.insert_delayed_screen(connection, turn=4, verdict=store.SCREEN_PASSED, **common) is False
+        assert store.insert_delayed_screen(connection, turn=9, verdict=store.SCREEN_PASSED, **common) is True
+        assert store.latest_passing_screen(connection, "les_a", "n1") == 9
+        for statement in (f"UPDATE {SCREENS} SET turn_seq = 5", f"DELETE FROM {SCREENS}"):
+            with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+                connection.execute(statement)

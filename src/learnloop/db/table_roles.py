@@ -462,6 +462,9 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # finished since its last one and the retention checks committed for them then. Append-only; AD's sweep reads its nodes, and
     # replay never does, so it has no replayer.
     ("lesson_partial_receipts", TableRole.RECEIPT),
+    # Teacher v2 TE8a (migration 282): each screen of a partial receipt's generated check, made when it is served (the
+    # lesson's latest turn it read, its verdict). Append-only; the serving build reads it, replay never does.
+    ("lesson_delayed_screens", TableRole.RECEIPT),
     # Deliverable curriculum C2 (migration 229): snapshots of the learner's
     # notes taken only when linked, and the link decisions (the model's
     # proposals, the learner's links and hides). Learner-voice records, never

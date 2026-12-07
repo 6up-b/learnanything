@@ -227,6 +227,34 @@ def partial_retention_dues(connection: sqlite3.Connection) -> dict[tuple[str, st
     return out
 
 
+#: A screen at serve that let its check through (``lesson_delayed_screens.verdict``); any other verdict is its gate.
+SCREEN_PASSED = "passed"
+
+
+def insert_delayed_screen(connection: sqlite3.Connection, *, lesson_id: str, node_id: str, item_id: str, turn: int,
+                          verdict: str, screen: Mapping[str, Any], algorithm_version: str, created_at: str) -> bool:
+    """One screen at serve of a partial receipt's generated check; False when that check has one at that turn."""
+
+    cursor = connection.execute(
+        "INSERT OR IGNORE INTO lesson_delayed_screens(id, lesson_id, node_id, purpose, item_id, turn_seq, verdict, "
+        "screen_json, algorithm_version, created_at) VALUES (?, ?, ?, 'retention', ?, ?, ?, ?, ?, ?)",
+        (f"lds_{new_ulid().lower()}", lesson_id, node_id, item_id, int(turn), verdict, _dumps(dict(screen)),
+         algorithm_version, created_at))
+    return cursor.rowcount == 1
+
+
+def latest_passing_screen(connection: sqlite3.Connection, lesson_id: str, node_id: str) -> int | None:
+    """The lesson turn its latest passing screen at serve read, for a partial receipt's generated check; None when it
+    has none (or before migration 282)."""
+
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lesson_delayed_screens'"
+                          ).fetchone() is None:
+        return None
+    row = connection.execute("SELECT MAX(turn_seq) FROM lesson_delayed_screens WHERE lesson_id = ? AND node_id = ? "
+                             "AND purpose = 'retention' AND verdict = ?", (lesson_id, node_id, SCREEN_PASSED)).fetchone()
+    return None if row is None or row[0] is None else int(row[0])
+
+
 def receipt_check_entries(connection: sqlite3.Connection, *, until: str) -> list[tuple[str, str, list[dict[str, Any]]]]:
     """Every receipt written by ``until`` that commits delayed checks, oldest first: ``(lesson id, after, entries)``,
     ``after`` the instant from which an attempt on an entry's item answers it (the lesson's close for a final

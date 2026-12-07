@@ -7,21 +7,22 @@ through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.p
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
 
-## Teacher v2 TE8a's partial receipts (migration 282), `teacher/te8a-open-lessons`, 2026-12-06
+## Teacher v2 TE8a's partial receipts and screens (migration 282), `teacher/te8a-open-lessons`, 2026-12-07
 
 Upgraded in place (no rename) on main's 280 file (D8's, blob `cc66e457dd`, below) by the B1 procedure below:
-`282_lesson_partial_receipts.sql` (the new append-only RECEIPT table `lesson_partial_receipts`, with its two
-autoindexes, its index, its no-update and no-delete triggers and its writer-fence insert trigger) applied through
-`learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 280 file, outside the checkout, under
-`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[282]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
-`journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file removed and
-the copy written into its place with `backup_database`, no companion files. Compared with the 280 file: seven objects
-added (the table, its two autoindexes, the index, the two append-only triggers and the writer-fence trigger), none
-removed, no definition changed; the new table is empty and the only table whose rows changed is `schema_migrations`
-(gains 282). The file stays 8,097,792 bytes (1,977 pages of 4,096, 7 of them on the freelist). Numbered 282 because
-another branch holds 281: renumbering it changes the migration's file name, this section and the docstring of
-`tests/lesson_partial_receipts_migration_helpers.py`, nothing else (and the fixture is rebuilt on the head it lands
-on).
+`282_lesson_partial_receipts.sql` (two new append-only RECEIPT tables: `lesson_partial_receipts`, with its two
+autoindexes, its index, its no-update and no-delete triggers and its writer-fence insert trigger; and
+`lesson_delayed_screens`, with its two autoindexes, its no-update and no-delete triggers and its writer-fence insert
+trigger) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 280 file, outside
+the checkout, under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[282]` only; `wal_checkpoint(TRUNCATE)`
+(0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file
+removed and the copy written into its place with `backup_database`, no companion files. Compared with the 280 file:
+thirteen objects added (the two tables, their four autoindexes, the one index, the four append-only triggers and the two
+writer-fence triggers), none removed, no definition changed; both new tables are empty and the only existing table whose
+rows changed is `schema_migrations` (gains 282). The file stays 8,097,792 bytes (1,977 pages of 4,096, 4 of them on the
+freelist). Numbered 282 because another branch holds 281: renumbering it changes the migration's file name, this section
+and the docstring of `tests/lesson_partial_receipts_migration_helpers.py`, nothing else (and the fixture is rebuilt on
+the head it lands on).
 
 ## D8 input provenance (migration 280), `refactor/d8-provenance`, 2026-12-04
 

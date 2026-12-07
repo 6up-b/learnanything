@@ -48,6 +48,13 @@ def _latest_turn(lesson) -> int:
     return lesson.rows("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))[0][0]
 
 
+def _screens(lesson) -> list[tuple[int, str]]:
+    """The check's screens at serve: ``(turn, verdict)`` in turn order."""
+
+    return lesson.rows("SELECT turn_seq, verdict FROM lesson_delayed_screens WHERE lesson_id = ? ORDER BY turn_seq",
+                       (lesson.lesson_id,))
+
+
 def _job(lesson) -> tuple:
     return lesson.rows("SELECT state FROM followup_generation_jobs WHERE kind = 'lesson_delayed'")[0]
 
@@ -71,10 +78,11 @@ def test_with_no_display_after_its_screen_the_check_is_served(tmp_path, monkeypa
     jobs_on_its_date(lesson, hours=1)
     check = lesson.check("n1")
     assert LD.READY in check.events and LD.SERVED not in check.events
-    assert check.events[LD.READY]["detail"]["screened_at_turn"] == _latest_turn(lesson)
+    assert _screens(lesson) == [(_latest_turn(lesson), "passed")]
     serve_on_its_date(lesson, hours=2)
     check = lesson.check("n1")
     assert LD.SERVED in check.events and check.item_id in lesson.vault().practice_items
+    assert check.events[LD.SERVED]["detail"]["screened_at_turn"] == _latest_turn(lesson)
 
 
 def test_a_display_after_its_screen_sends_it_back_and_a_given_away_check_is_exposed_never_served(tmp_path,
@@ -91,12 +99,12 @@ def test_a_display_after_its_screen_sends_it_back_and_a_given_away_check_is_expo
     check = lesson.check("n1")
     assert LD.EXPOSED in check.events and LD.SERVED not in check.events
     assert check.events[LD.EXPOSED]["reason"] in ("answer_shown", "restates_lesson", "same_as_lesson_check")
-    assert check.events[LD.EXPOSED]["detail"]["screened_at_turn"] == _latest_turn(lesson)
+    assert _screens(lesson)[-1] == (_latest_turn(lesson), check.events[LD.EXPOSED]["reason"])
     serve_on_its_date(lesson, hours=4)
     assert check.item_id not in lesson.vault().practice_items
 
 
-def test_a_harmless_display_after_its_screen_is_screened_again_and_claimed_by_the_job(tmp_path, monkeypatch):
+def test_a_second_passing_screen_is_recorded_and_the_serving_build_alone_publishes_it(tmp_path, monkeypatch):
     lesson = _written(tmp_path, monkeypatch)
     serve_on_its_date(lesson)
     jobs_on_its_date(lesson, hours=1)
@@ -105,10 +113,58 @@ def test_a_harmless_display_after_its_screen_is_screened_again_and_claimed_by_th
     assert LD.SERVED not in lesson.check("n1").events
     jobs_on_its_date(lesson, hours=3)
     check = lesson.check("n1")
-    assert LD.SERVED in check.events and check.events[LD.SERVED]["detail"]["screened_at_turn"] == _latest_turn(lesson)
-    assert check.item_id in lesson.vault().practice_items
-    # A queued screen is never queued twice: one row per check, and a busy build leaves a queued one alone.
+    # The job records the second screen and publishes nothing; one ready event, two screens.
+    assert LD.SERVED not in check.events and check.item_id not in lesson.vault().practice_items
+    first, second = _screens(lesson)
+    assert first[1] == second[1] == "passed" and second[0] == _latest_turn(lesson) > first[0]
+    serve_on_its_date(lesson, hours=4)
+    check = lesson.check("n1")
+    assert LD.SERVED in check.events and check.item_id in lesson.vault().practice_items
+    assert check.events[LD.SERVED]["detail"]["screened_at_turn"] == second[0]
+    # A queued screen is never queued twice: one row per check.
     assert len(lesson.rows("SELECT id FROM followup_generation_jobs WHERE kind = 'lesson_delayed'")) == 1
+
+
+def test_a_turn_after_the_second_passing_screen_holds_publication_and_screens_again(tmp_path, monkeypatch):
+    lesson = _written(tmp_path, monkeypatch)
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    lesson.act("reply", {"text": "Mm."}, turns=[{"message": "A picture of a stretch, nothing more."}])
+    serve_on_its_date(lesson, hours=2)
+    jobs_on_its_date(lesson, hours=3)
+    lesson.act("reply", {"text": "And?"}, turns=[{"message": "Another picture."}])
+    serve_on_its_date(lesson, hours=4)
+    check = lesson.check("n1")
+    assert LD.SERVED not in check.events and check.item_id not in lesson.vault().practice_items
+    assert _job(lesson) == ("queued",)
+
+
+def test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on(tmp_path,
+                                                                                               monkeypatch):
+    """The serving build claims the check and fails before its file is written; the learner goes on with the lesson.
+    The next build does not publish the claimed check: it records it exposed (the lesson may have shown its answer
+    after its screen, and only publication brings the item's own accounting)."""
+
+    from learnloop.followup_serve import publish
+    from learnloop.scheduling import lesson_delayed_serve as LDS
+
+    lesson = _written(tmp_path, monkeypatch)
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+
+    def lost(*args, **kwargs):
+        raise OSError("the disk went away")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(publish, "write_parked_file", lost)
+        serve_on_its_date(lesson, hours=2)
+    check = lesson.check("n1")
+    assert LD.SERVED in check.events and check.item_id not in lesson.vault().practice_items
+    lesson.act("reply", {"text": "Mm."}, turns=[{"message": "A picture of a stretch, nothing more."}])
+    serve_on_its_date(lesson, hours=3)
+    check = lesson.check("n1")
+    assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == LDS.SHOWN_BEFORE_PUBLICATION
+    assert check.item_id not in lesson.vault().practice_items
 
 
 def test_a_busy_serve_path_queues_one_screen_per_check(tmp_path, monkeypatch):
@@ -215,3 +271,128 @@ def test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missi
     # The date's refusal, never a screen run late (a screen's verdict records its receipt).
     assert LD.MISSING in check.events and LD.READY not in check.events
     assert "screen" not in check.events[LD.MISSING]["detail"]
+
+
+# -- what the lesson displays after a commitment: feedback and probes ------------------------------------------------
+
+
+def _with_feedback(monkeypatch, text: str) -> None:
+    """The grader's feedback on every check and probe answer is ``text`` (the grade itself unchanged)."""
+
+    from tests.teacher_fakes import TeacherFake
+
+    real = TeacherFake.run_blind_grading_proposal
+    monkeypatch.setattr(TeacherFake, "run_blind_grading_proposal",
+                        lambda self, context: real(self, context).model_copy(update={"feedback_md": text}))
+
+
+def _not_cold(lesson, item_id: str, clock) -> bool:
+    """An answer on the item now, on your own: whether the one eligibility decision would not have served it cold."""
+
+    from learnloop import serve_eligibility
+    from tests.teacher_te6_helpers import answer_check
+
+    attempt_id = answer_check(lesson, item_id, clock)
+    [(created_at, lo)] = lesson.rows("SELECT a.created_at, a.learning_object_id FROM practice_attempts a WHERE a.id = ?",
+                                     (attempt_id,))
+    return serve_eligibility.check_once_at_attempt(
+        lesson.repository, practice_item_id=item_id, learning_object_id=lo, attempt_id=attempt_id,
+        attempt_at=created_at, check_created_at=None).verdict != serve_eligibility.SERVE
+
+
+def _committed_vault_item(tmp_path, monkeypatch):
+    lesson = open_lesson(tmp_path, monkeypatch)
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    boundary(lesson)
+    [entry] = partials(lesson)[0]["receipt"]["delayed_checks"]
+    item = lesson.vault().practice_items[entry["item_id"]]
+    return lesson, item
+
+
+def _probe_served(lesson, prompt: str) -> None:
+    from tests.teacher_te2_probes_helpers import READING, ProbeAuthor
+
+    lesson.author = ProbeAuthor(prompt=prompt)
+    lesson.act("reply", {"text": "Test me."}, turns=[{
+        "message": "One quick question first.",
+        "requests": [{"action": "serve_probe", "node": "n2", "readings": [READING], "p": 0.4}]}])
+    lesson.generate()
+    lesson.look()
+    from learnloop.teacher import probes as PR
+
+    with lesson.repository.connection() as connection:
+        assert [p.status for p in PR.probes(store.turns(connection, lesson.lesson_id))] == ["served"]
+
+
+def test_inline_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold(tmp_path, monkeypatch):
+    lesson, item = _committed_vault_item(tmp_path, monkeypatch)
+    _with_feedback(monkeypatch, f"Right. Compare: {item.expected_answer}")
+    lesson.act("reply", {"text": "Ask me one."}, turns=[check_turn("n2")])
+    lesson.act("answer_check", {"answer": "The eigenvalues solve det(A - tI) = 0."}, turns=[{"message": "Good."}],
+               right=True)
+    with lesson.repository.connection() as connection:
+        [result] = [t["payload"] for t in store.turns(connection, lesson.lesson_id) if t["action"] == "check_result"]
+    assert result["grader_feedback"] and item.id in {row["practice_item_id"] for row in result["exposure_identities"]}
+    assert _not_cold(lesson, item.id, on_its_date(lesson))
+
+
+def test_probe_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold(tmp_path, monkeypatch):
+    lesson, item = _committed_vault_item(tmp_path, monkeypatch)
+    _with_feedback(monkeypatch, f"Right. Compare: {item.expected_answer}")
+    _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
+    lesson.act("answer_probe", {"answer": "(1, 0), stretched by three", "tap": 3}, turns=[{"message": "Good."}])
+    with lesson.repository.connection() as connection:
+        [result] = [t["payload"] for t in store.turns(connection, lesson.lesson_id) if t["action"] == "probe_result"]
+    assert result["grader_feedback"] and item.id in {row["practice_item_id"] for row in result["exposure_identities"]}
+    assert _not_cold(lesson, item.id, on_its_date(lesson))
+
+
+def test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold(tmp_path, monkeypatch):
+    from learnloop.attempts.delayed_check_exposure import answer_exposure
+
+    lesson = _written(tmp_path, monkeypatch)
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    serve_on_its_date(lesson, hours=2)
+    check = lesson.check("n1")
+    assert check.item_id in lesson.vault().practice_items  # published
+    _with_feedback(monkeypatch, f"Right. {GIVES_IT_AWAY}")
+    lesson.act("reply", {"text": "Ask me one."}, turns=[check_turn("n2")])
+    lesson.act("answer_check", {"answer": "The eigenvalues solve det(A - tI) = 0."}, turns=[{"message": "Good."}],
+               right=True)
+    exposure = answer_exposure(lesson.repository, check.item_id, at=utc_now_iso(on_its_date(lesson, hours=3)))
+    assert exposure is not None and exposure["reason"] == "answer_shown_since"
+
+
+def test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered(tmp_path, monkeypatch):
+    for answered in (True, False):
+        lesson = _written(tmp_path / str(answered), monkeypatch)
+        _probe_served(lesson, f"Given that {GIVES_IT_AWAY} what does it do to (0, 1)?")
+        if answered:
+            lesson.act("answer_probe", {"answer": "stretches it by nine", "tap": 3}, turns=[{"message": "Good."}])
+        else:
+            lesson.act("close")  # the open probe is retired unused with its lesson
+            from learnloop.teacher import probes as PR
+
+            with lesson.repository.connection() as connection:
+                assert [p.status for p in PR.probes(store.turns(connection, lesson.lesson_id))] == ["retired"]
+        serve_on_its_date(lesson)
+        jobs_on_its_date(lesson, hours=1)
+        check = lesson.check("n1")
+        assert LD.EXPOSED in check.events and LD.SERVED not in check.events, answered
+
+
+def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(tmp_path, monkeypatch):
+    from learnloop.teacher import delayed_generated as DG
+    from learnloop.teacher import probes as PR
+
+    lesson = _written(tmp_path, monkeypatch)
+    _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
+    with lesson.repository.connection() as connection:
+        [probe] = PR.probes(store.turns(connection, lesson.lesson_id))
+    [path] = list(lesson.paths.root.rglob(f"practice-items/{probe.item_id}.yaml"))
+    path.unlink()
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    check = lesson.check("n1")
+    assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
