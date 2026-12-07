@@ -50,10 +50,13 @@ candidates).
 - `lesson.turn`: no shape change; never writes a partial receipt; after its step it settles the checks the lesson's
   partial receipts committed (exposure, a waiting question's screen).
 - `lesson.open_lessons`, `lesson.activity`: unchanged from the branch point (observational).
-- `end_session`, `start_session`: no shape change; each writes the partial receipts of the open lessons the ending
-  session held (desktop origin only; never fails the session's own operation).
-- The desktop context's vault open (`SidecarContext.load` maintenance): writes the partial receipts of lessons whose
-  session ended (never fails the open).
+- `end_session`: no shape change; a desktop boundary (desktop origin only; never fails the session's own operation).
+- `start_session`: a desktop boundary for the sessions it ended; its input gains the optional `continuing_lesson_id`
+  (the lesson the desktop carries into the new session, never receipted there). Compatible addition.
+- `get_daily_plan`: no shape change; the desktop's first build of a local day is a boundary (desktop only).
+- The desktop context's vault open (`SidecarContext.load` maintenance): a boundary (never fails the open).
+  `SidecarContext` gains two in-memory fields (`desktop_live_session`, `lessons_reconciled_on`).
+- A lesson offer's committed-check record (`lesson_offer` annotations, at the tag): gains `generated`.
 - A resume card's Start whose lesson closed since: refused `not_found` (the card taken back).
 - Today's suggestion card (`lesson.suggestion`) and a plan block's offer card (`offer_card_view`): each candidate
   entry gains an optional `lesson_id` (only on a `resume` candidate; absent on every other), and `reason` may be
@@ -172,3 +175,47 @@ resume card mutes new lessons on its topics too.
 **Rule slips in this round.** The service writer's rework, `settle_partial_checks` and the job's deferral were written
 by Python scripts (the edits were pure insertions and renames); the rest with the Edit tool. The round was interrupted
 once by the tool-safety classifier giving no verdict; nothing was half-applied (the work was committed on resume).
+
+## Second review round (2026-12-07)
+
+The second adversarial review (`a3e4be74b7`: every earlier finding fixed, no blocker, five majors and one minor) and
+the orchestrator's six rulings. Each finding has a test in `tests/test_teacher_te8a_sittings.py` that fails with its
+fix reverted (the source alone, restored from git after each run; script outside the checkout).
+
+**The boundary rules as built** (`teacher/open_lessons.py`, `sitting_ended`):
+
+- *Binding.* Every lesson turn of a lesson opened at the tag records the desktop app session open as it is written
+  (`refs.app_session`, `service._bound_to_session`). The holding session is the one the latest turn names; the end
+  instant is the lesson's own last activity, never the session row's checkpoint.
+- *(a) Session end* (`end_session`; `start_session` for what it ended): a holding session with a recorded end or an
+  adoption away receipts the lesson at its last activity; the lesson the desktop carries into a starting session
+  (`start_session`'s new optional `continuing_lesson_id`) is never receipted there: an explicit check, not a timestamp.
+- *(b) Desktop open*: as (a), plus crash leftovers (a holding session open on the record that is not this process's live
+  session, `SidecarContext.desktop_live_session`) and, with no holding session, an earlier local day. Sessions the phone
+  ended or adopted are swept by every desktop boundary.
+- *(c) The desktop left running*: its own first plan build of a local day (`get_daily_plan`, desktop only, once per
+  process and day, `SidecarContext.lessons_reconciled_on`) receipts lessons idle since an earlier day with no activity
+  today.
+
+| Finding (ruling) | Fix | Fail-first (fix reverted) |
+|---|---|---|
+| Abandoned lessons unreceipted; crash on a later day never recovered; phone-ended sessions not swept (1b, 1c) | Crash recovery at open, adoption and recorded-end sweep at every desktop boundary, the new-day reconcile | `test_a_crash_leftover_is_recovered_at_the_desktops_next_opening_even_days_later`, `test_sessions_the_phone_ended_or_adopted_are_swept_at_the_next_desktop_boundary`, `test_a_desktop_left_running_reconciles_at_its_first_plan_build_of_a_new_day`: each 1 failed |
+| `start_session` used an end time omitting lesson activity; no active-lesson check (1a) | Binding; the lesson's own last activity; `continuing_lesson_id` | `test_start_session_receipts_a_lesson_whose_activity_the_ended_sessions_row_omits` (containment restored, 1 failed); `test_a_lesson_continued_across_start_session_is_not_receipted_there` (no continuing check, 1 failed) |
+| Deferred screening had no durable continuation (3) | The job parks with `screening_owed` (not done) and retries from the newest partial receipt's inputs when current; the next step or boundary screens it; `screening_owed` keeps the reader from `missing` | `test_a_screen_owed_after_a_brief_resume_is_done_at_the_next_boundary_and_never_reads_missing`: owed not parked, 1 failed; owed read missing past its date, 1 failed |
+| Topic identity substituted for answer exposure (2) | The same-lesson topic rule removed (`topic_exposure` is TE6's); only the content screen withdraws; `taught_again_after_commitment` recorded at the close | `test_another_nodes_inline_check_on_the_topic_leaves_the_ready_check_served_and_is_recorded` (same-lesson re-teaching counted, 1 failed); `test_a_display_of_the_checks_own_answer_still_withdraws_it` passes both ways (the content screen) |
+| The reservation did not reach availability (4) | One reservation, `delayed_checks.reserved_items`, in `check_available`, the dry minutes, the allocation and `cold_reference`; the offer's record states `generated: {would_generate, priced: false}` | `test_availability_and_the_dry_minutes_leave_out_an_item_another_check_waits_on`: 1 failed; `test_below_the_tag_availability_reads_as_before` passes |
+| Full scans on every step and open (5) | The delayed ledger folded once per settlement, only movable checks settled, exposure built once per journal sequence (`service._lesson_exposure`), boundaries read only open lessons with a partial receipt | `test_settlement_builds_exposure_once_per_journal_sequence_and_not_for_terminal_checks` (no reuse, 1 failed); `test_a_boundary_reads_no_lesson_without_a_partial_receipt_to_settle` (every open lesson read, 1 failed) |
+| The retired check's delivery reason (6) | `withdrawn_shown_in_its_lesson_not_answered_wrong` (a delivery failure, never a wrong answer) | `test_a_check_withdrawn_because_its_lesson_showed_it_is_a_delivery_failure_named_as_such`: 1 failed |
+
+**Judgment calls, added.** (11) The active-lesson check at `start_session` needs the desktop to name the lesson it carries
+in (`continuing_lesson_id`, a compatible addition to `start_session`'s input; the UX branch's screen sends it or the
+lesson is receipted at the old session's end, its next turn starting a new sitting). (12) The new-day reconcile runs on
+`get_daily_plan`, the desktop's plan build (it builds the day's plan on its first read); it is desktop-only and never a
+phone request. (13) TE6's rule that another lesson's inline check on the topic exposes a ready check stays as built at
+mvp-0.80 (only the same-lesson rule this stage added is gone); whether TE6's own rule should also become a recorded fact
+is the owner's call. (14) The offer prices no generated question (`priced: false`, as mvp-0.80 decided); the record now
+says so instead of borrowing a reserved vault item's availability. (15) A lesson probe's turns (written by
+`teacher.probes` directly) record no session; the turns around them do.
+
+**Rule slips in this round.** The service's rework, the session hook's rework and two test moves were done by Python
+scripts; the rest with the Edit tool.

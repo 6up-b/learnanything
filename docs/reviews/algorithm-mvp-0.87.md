@@ -14,44 +14,58 @@ resume, or resume with no receipts) no vault should hold.
 
 ## What changes at the tag
 
-- **A lesson opened at the tag and left open writes a partial receipt at a desktop session boundary, and only
-  there** (`lesson_partial_receipts`, `teacher.open_lessons`; changed by the review fix round, see
-  `docs/reviews/teacher-te8a.md`). One writer, at a real boundary, never from a read:
-  - the desktop's `end_session`, and a desktop `start_session` for the sessions it ends: every open lesson whose last
-    journalled activity (its last turn, or the lesson screen's last foreground interval) falls inside that app session
-    ended at the app session's end (`open_lessons.ended_with_session`);
-  - the desktop opening the vault (start-up or a switch back; `open_lessons.ended_at_open`): a lesson whose holding
-    app session has a recorded end (ended, or adopted away from the desktop, which the phone records and only the
-    desktop acts on) ended then; one with no holding app session ended at its last activity when that falls on an
-    earlier local day; one whose holding app session is still open on the record waits.
-  `lesson.turn` never writes one (an active lesson is never ended, whatever the calendar says: midnight inside a
-  sitting writes nothing), and `lesson.open_lessons` and `lesson.activity` write nothing. Authority is checked at the
-  writer (`open_lessons.may_write`): the desktop's origin only, at the tag, on a writable repository, outside every
-  other transaction. Each write is its own short transaction; a failed one is logged and the next boundary writes it.
-  `seq` is the lesson's last turn at the end (UNIQUE with the lesson). A session that landed nothing since the last
-  partial receipt writes none.
+- **A lesson opened at the tag and left open writes a partial receipt at a desktop boundary, and only there**
+  (`lesson_partial_receipts`, `teacher.open_lessons`; the rules below are the second review round's, see
+  `docs/reviews/teacher-te8a.md`). Each lesson turn records the desktop app session open as it is written
+  (`refs.app_session`); a lesson's holding session is the one its latest turn names, and its end instant is always the
+  lesson's own last activity (its last turn, or the lesson screen's last foreground interval). Three boundaries, all
+  desktop operations, never a remote read and never `lesson.turn`:
+  1. **a session end** (`end_session`; `start_session` for the sessions it ends): a lesson whose holding session has
+     a recorded end, or was adopted away from the desktop, ended at its last activity; this also sweeps sessions the
+     phone ended or adopted since the last desktop boundary; the lesson the desktop carries into a starting session
+     (`start_session`'s optional `continuing_lesson_id`) is never receipted by that boundary;
+  2. **the desktop opening the vault**: as 1, and a holding session with no recorded end that is not this process's
+     live session is a crash leftover (the sitting ended at its last activity, whatever day it is reopened); a lesson
+     with no holding session ended at its last activity when that falls on an earlier local day;
+  3. **the desktop's own first plan build of a local day** (`get_daily_plan`, the desktop only, once per process and
+     day): as 1, and a lesson whose last activity falls on an earlier local day with no activity today ended at that
+     activity, its holding session still open or not (the desktop left running).
+  Authority is checked at the writer (`open_lessons.may_write`): the desktop's origin only, at the tag, on a writable
+  repository, outside every other transaction. Each write is its own short transaction; a failed one is logged and
+  the next boundary writes it. `seq` is the lesson's last turn at the end (UNIQUE with the lesson). A sitting that
+  landed nothing since the last partial receipt writes none.
 - **Its landed nodes' delayed retention checks are committed then** (`teacher.delayed.commit_checks` with TE6's draw
   and `delayed_generated.at_close`), **dated from the session's end** (`dated_from`), retention only: the lesson's one
   transfer check stays its close's. A generated question admitted already is screened against every display of the
   lesson so far, and the `ready` event records `screened_until`.
 - **A check a partial receipt committed is never served cold after the same lesson gave it away**
   (`teacher.service.settle_partial_checks`, run after each lesson step, at the close and at each boundary):
-  - the TE6 job screens a question written after the partial receipt from that receipt's inputs only while the
-    lesson, read under the write lock, has no turn after the receipt's `seq` (`screen_and_commit(snapshot_seq=...)`);
-    otherwise the question stays admitted and the lesson screens it against all of its displays (ready or missing);
-  - a ready question the lesson has since given away is recorded `exposed` (TE6's terminal state); the lesson's own
-    reveals and its own inline checks on the topic after `screened_until` count as exposure at serve and at answer
-    (`attempts.delayed_check_exposure.topic_exposure`);
+  - the TE6 job screens a question written after the partial receipt from the newest partial receipt's inputs only
+    while the lesson, read under the write lock, has no turn after that receipt's `seq`
+    (`screen_and_commit(snapshot_seq=...)`); otherwise the screen is **owed**: the job parks (`screening_owed`) and
+    retries, and the lesson's next step or the next desktop boundary screens it against all of its displays (ready or
+    missing); a question written on time is never read `missing` because its screen waited
+    (`scheduling.lesson_delayed.screening_owed`);
+  - a ready question whose own answer the lesson has since given away is recorded `exposed` (TE6's terminal state).
+    **Exposure is about the check's own question and answer, never its topic** (the owner's rule: cold-check data is
+    not lost to strictness): another node's inline check or the lesson's display of other items on the topic leave it
+    standing (`attempts.delayed_check_exposure.topic_exposure` is TE6's); the close records the fact on the re-listed
+    entry (`taught_again_after_commitment`: the lesson's inline checks on the topic after the sitting), deciding
+    nothing;
   - a vault item's check whose item the lesson has since shown or revealed is recorded `exposed` and its Check once
     commitment retired, so it is never served.
 - **Never twice.** A node a partial receipt committed keeps its allocation: its vault item (or, for a generated check,
   its draw's vault candidate) is excluded from every new pick from the start (`retention_picks(fixed=...)`, read by the
   forecast's `cold_reference` and by the next commitment alike), whatever the nodes' order. **And across lessons**
   (ledger TE8a-1, fixed here): every item an unanswered lesson check is committed on, from any lesson, is reserved by
-  id in the allocation and `cold_reference` (`delayed.reserved_check_items`), so two lessons never commit one pending
-  item and one answer never settles two checks. The close commits only the nodes landed since and re-lists the partial
+  id (`delayed_checks.reserved_items`) in the allocation, `cold_reference`, availability (`check_available`: the
+  lesson brief's words and the offer's seed) and the offer's dry minutes, so two lessons never commit one pending item,
+  one answer never settles two checks, and the router never prices a vault check no allocation could make; the offer's
+  check record says explicitly that a generated question would be used and is not priced (`generated`). The close commits only the nodes landed since and re-lists the partial
   receipts' entries marked `partial_receipt: <seq>` (`db.stores.lessons.FROM_PARTIAL`). Readers of committed checks
   take each from its partial receipt once (`receipt_check_entries`).
+- **A check withdrawn because its lesson showed it** is a delivery failure in the delivery reader, under the reason
+  `withdrawn_shown_in_its_lesson_not_answered_wrong` (never a wrong answer: no learner evidence reads it).
 - **The lesson's own published check does not end it**: its hold leaves the lesson's protection digests
   (`brief.protection_state(own_lesson_id=...)`); it stays withheld everywhere (no help on it, its answer never shown).
 - **AD reads partial receipts** (`adaptive_difficulty.lessons.lesson_events`): the table is READING under the same
