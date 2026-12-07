@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.summaries` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Reader workbench RD9a (spec §11.1, §12.5): what a lesson window's tab, the path view's Teacher lesson row and the Lessons place say about a lesson, read from what the lesson recorded.
+`learnloop.teacher.summaries` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Reader workbench RD9a (spec §11.1, §12.5): what a lesson window's tab and the path view's Teacher lesson row say about a lesson, read from what the lesson recorded.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,15 +47,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/summaries.py](../../../../../../src/learnloop/teacher/summaries.py) |
-| Source lines | 77 |
+| Source lines | 74 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `made_from(lesson: dict[str, Any], open_refs: dict[str, Any]) -> MadeFrom` ([source](../../../../../../src/learnloop/teacher/summaries.py), line 20) — Where a lesson came from, in the order a later fact outranks an earlier one: a suggestion's Start is the router's whatever its entry, a check's hand-off names its episode, and a typed goal is stored with entry ``learning_object`` (its goal JSON keeps the ``typed`` block).
-- `lesson_summaries(vault: Any, repository: Any, *, lesson_ids: Sequence[str] | None=None, learning_object_ids: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/summaries.py), line 36) — The lessons named (``lesson_ids``), or those on any of ``learning_object_ids``, or every lesson; newest first.
+- `made_from(lesson: dict[str, Any], open_refs: dict[str, Any]) -> MadeFrom` ([source](../../../../../../src/learnloop/teacher/summaries.py), line 19) — Where a lesson came from, in the order a later fact outranks an earlier one: a suggestion's Start is the router's whatever its entry, a check's hand-off names its episode, and a typed goal is stored with entry ``learning_object`` (its goal JSON keeps the ``typed`` block).
+- `lesson_summaries(vault: Any, repository: Any, *, lesson_ids: Sequence[str] | None=None, learning_object_ids: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/summaries.py), line 35) — The lessons named (``lesson_ids``), or those on any of ``learning_object_ids``, or every lesson; newest first.
 
 ### Explicit exports
 
@@ -81,7 +81,6 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `lesson`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `whereabouts`; calls `whereabouts`
 
 ### Platform and third-party dependencies
 
