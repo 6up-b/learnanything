@@ -303,6 +303,9 @@ LEARNING_OPPORTUNITY_SOURCES: tuple[tuple[str, str, str], ...] = (
     # lesson's node with an LO, by its final status, from the lesson's receipt. The fact that it was taught, with a
     # dose: no minutes, no text, no check outcome (a lesson check is never read as an attempt by AD).
     *(("lesson", subkind, "lesson_receipts") for subkind in LESSON_SUBKINDS),
+    # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): a node landed in a session of a lesson still open, from that session's
+    # partial receipt (landed only: a partial receipt records nothing else), the same fact a close would record.
+    ("lesson", "landed", "lesson_partial_receipts"),
 )
 #: The reading kinds (D20). AD1's sweep records these from the Reader's sources (``reading_sources``).
 READING_OPPORTUNITY_KINDS: tuple[str, ...] = ("reading", "reader_tutor_exchange", "worked_example",
