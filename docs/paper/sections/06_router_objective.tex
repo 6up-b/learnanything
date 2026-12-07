@@ -83,12 +83,12 @@ Priors moment-match $(a_A \sim (1.0, 0.25),\, b \sim (0.5, 0.5))$ to log-normal 
 \subsection{Attention Price \texorpdfstring{$\kappa_0$}{kappa0}, Return-Model Slope, and Experimental Coins}
 
 \paragraph{Attention price $\kappa_0$: daily seed to Luce posterior handover (\code{price.py}, \code{stop_coin.py}).}
-Active session minutes partition practice, Reader, and (\algtag{mvp-0.53}+) lesson foreground spans separated by $\ge \code{session_gap_minutes} = 60$\,min; a runaway guard forces \code{STOP_FOR_TODAY} past $3\bar m$. Before any randomized stop offer has a response, each day's first decision seeds $\kappa_0$ from a 64-draw tail-gain finite difference:
+Active session minutes partition practice, Reader, and (\algtag{mvp-0.53}+) lesson foreground spans separated by $\ge \code{session_gap_minutes} = 60$\,min; past $3\bar m$ active minutes a runaway guard forces a stop offer into the support (\code{guard_minutes}; the learner can continue). Before any randomized stop offer has a response, each day's first decision seeds $\kappa_0$ from a tail-gain finite difference over \code{rollout_theta_draws_max} $= 64$ draws, with $\bar d$ the tail's block minutes:
 \begin{equation}
 \label{eq:kappa-daily-seed}
 \kappa_0 = \frac{G(\bar m + \bar d) - G(\bar m)}{\bar d}
 \end{equation}
-(floored at last positive value, else $(G(\bar m) - G(0))/\bar m$). Once \emph{any} randomized \code{offer_stop} receives a learner response, \code{handed_over} permanently ends daily re-centring, freezes the first responded offer's $\kappa_s$ as prior centre $\ln\kappa_0 \sim \mathcal{N}(\ln\kappa_s, 0.7^2)$ (\code{kappa_prior_log_sd = 0.7}) on a 161-point log grid $\kappa_s\exp(-4 + 8i/160)$, and updates via a Luce choice likelihood \citep{luce1959individual} over all responded stop offers ($G > 0, c > 0$):
+(\code{seed_from_gain}; when this marginal is not positive, the last positive $\kappa_0$ on record, else $\max((G(\bar m) - G(0))/\bar m, 0)$; later decisions that day carry the day's value). Once \emph{any} randomized \code{offer_stop} receives a learner response, \code{handed_over} permanently ends daily re-centring, freezes the first responded offer's $\kappa_s$ as prior centre $\ln\kappa_0 \sim \mathcal{N}(\ln\kappa_s, 0.7^2)$ (\code{kappa_prior_log_sd = 0.7}) on a 161-point log grid $\kappa_s\exp(-4 + 8i/160)$, and updates via a Luce choice likelihood \citep{luce1959individual} over all responded stop offers ($G > 0, c > 0$):
 \begin{equation}
 \label{eq:kappa-luce}
 P(\text{continue} \mid \text{offered stop}) = \frac{G}{G + \kappa_0 c}, \qquad
@@ -128,7 +128,7 @@ All randomized assignments log to \code{policy_experiment_assignments} (\code{RE
 \end{itemize}
 
 \paragraph{Committed-check delivery valuation (\algtag{mvp-0.62}) and miss-cause splits (\algtag{mvp-0.57}).}
-From \algtag{mvp-0.62} (\code{COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION}, tag-only), a lesson offer's committed delayed check is no longer priced as a guaranteed free attempt. \code{check_delivery.py} maintains a one-trial Beta posterior per purpose in the vault regime (\code{LEGACY_REGIME}; generated TE6 checks from \algtag{mvp-0.80} stay separate in \code{GENERATED_REGIME}):
+From \algtag{mvp-0.62} (\code{COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION}, tag-only), a lesson offer's committed delayed check is no longer priced as a guaranteed free attempt. \code{src/learnloop/daily_plan/check_delivery.py} maintains a one-trial Beta posterior per purpose in the vault regime (\code{LEGACY_REGIME}; generated TE6 checks from \algtag{mvp-0.80} stay separate in \code{GENERATED_REGIME}):
 \begin{equation}
 \label{eq:check-delivery-beta}
 \alpha = e + S, \qquad \beta = (1 - e) + F, \qquad e = \Ind[\text{eligible\_now}],
@@ -151,10 +151,10 @@ Given support size $k$ and exploration floor $\varepsilon = \code{router.epsilon
 \label{eq:router-mixture}
 \mu_i(a) = (1 - k\varepsilon)\bigl[w_{\text{eff,S}}\pi_S(a) + w_{\text{eff,L}}\pi_L(a) + w_{\text{eff,Q}}\pi_Q(a)\bigr] + \varepsilon.
 \end{equation}
-Normally $w_{\text{eff,S}} = 0$, $w_{\text{eff,L}} = w_i$, $w_{\text{eff,Q}} = 1 - w_i$. Under \algtag{mvp-0.55} (IH5, \code{failure_share_to_other_policy = True}), if exactly one of $\{\pi_L, \pi_Q\}$ fails, its weight shifts to the surviving policy ($1.0$); only if both fail does $\pi_S$ take $1.0$ (keeping $\varepsilon$). Two 53-bit SHA-256 uniforms on \code{seed = sha256(f"objective_mixture:{boundary}:{decision}")} draw component then candidate. From \algtag{mvp-0.77} (\code{PROBE_ROUTER_FIXES_ALGORITHM_VERSION}), \code{logged_propensity} writes $1.0$ \emph{only} when no other option has positive mass (\code{sole_option}), never rounding near-1 probabilities.
+Normally $w_{\text{eff,S}} = 0$, $w_{\text{eff,L}} = w_i$, $w_{\text{eff,Q}} = 1 - w_i$. Under \algtag{mvp-0.55} (IH5, \code{failure_share_to_other_policy = True}), if exactly one of $\{\pi_L, \pi_Q\}$ fails, its weight shifts to the surviving policy ($1.0$); only if both fail does $\pi_S$ take $1.0$ (keeping $\varepsilon$). Two 53-bit SHA-256 uniforms $u_1, u_2$ on \code{seed = sha256(f"objective_mixture:{boundary}:{decision}")} make a two-stage draw (\code{mix.draw}): if $u_1 < k\varepsilon$ the candidate is uniform on the support by $u_2$; otherwise $(u_1 - k\varepsilon)/(1 - k\varepsilon)$ picks a component by its effective weight and $u_2$ a candidate from that component, so the marginal is exactly Eq.~\eqref{eq:router-mixture}. From \algtag{mvp-0.77} (\code{PROBE_ROUTER_FIXES_ALGORITHM_VERSION}), \code{logged_propensity} writes $1.0$ \emph{only} when no other option has positive mass (\code{sole_option}), never rounding near-1 probabilities.
 
 \paragraph{Posterior-matching weight $w_i$ (\code{weight.py}, \code{scores.py}).}
-Over a $B = 14$-day window (\code{evaluation_window_days}), each non-forced, non-fallback, disagreeing decision whose window closed before $t_i$ (no peeking) carries an unbiased importance-weighted policy contrast against frozen pre-action baselines $(m^0_{iu}, C^0_i)$ (so $\sum_a d_i(a) = 0$ preserves unbiasedness for $d_i(a) = \pi_{L,i}(a) - \pi_{Q,i}(a)$):
+Over a $B = 14$-day window (\code{evaluation_window_days}), each decision served by the mix (not forced by a coin), with no policy fallen back, with $d_i \not\equiv 0$, and with at least one valued use of positive observation probability $r_{iu} > 0$, whose window closed before $t_i$ (no peeking), carries an unbiased importance-weighted policy contrast against frozen pre-action baselines $(m^0_{iu}, C^0_i)$ (so $\sum_a d_i(a) = 0$ preserves unbiasedness for $d_i(a) = \pi_{L,i}(a) - \pi_{Q,i}(a)$):
 \begin{equation}
 \label{eq:router-weight-score}
 \hat D_i = \frac{d_i(A_i)}{\mu_i(A_i)}\left[\sum_{u \in \mathcal{U}_i} v_{iu}\frac{R_{iu}}{r_{iu}}\bigl(Y_{iu} - m^0_{iu}\bigr) - (C_i - C^0_i)\right].
