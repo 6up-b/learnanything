@@ -395,7 +395,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them`
   - `test_a_lesson_before_its_plan_has_no_step`
 - [tests/test_lesson_one_worker.py](../../../../../../tests/test_lesson_one_worker.py) — direct import
-  - `test_a_cancelled_opening_names_the_lesson_it_saved`
   - `test_a_plan_update_is_recorded_once_even_from_a_stale_state`
   - `test_a_reply_is_kept_before_recovery_and_journaled_once`
   - `test_a_saved_answer_is_shown_again_and_a_different_one_keeps_the_earlier_until_graded`

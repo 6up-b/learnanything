@@ -185,8 +185,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
   - `test_an_open_lesson_says_its_step_and_last_use`
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
-- [tests/test_lesson_one_worker.py](../../../../../../tests/test_lesson_one_worker.py) — direct import
-  - `test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once`
 - [tests/test_lesson_step_jobs.py](../../../../../../tests/test_lesson_step_jobs.py) — direct import
   - `test_closing_the_context_interrupts_a_step_before_its_request`
   - `test_the_rpcs_are_registered_desktop_only`

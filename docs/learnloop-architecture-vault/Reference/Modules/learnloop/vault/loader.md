@@ -2191,7 +2191,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
 - [tests/test_lesson_one_worker.py](../../../../../../tests/test_lesson_one_worker.py) — direct import
   - `test_a_plan_update_is_recorded_once_even_from_a_stale_state`
-  - `test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once`
   - `test_the_recheck_is_inside_the_write_transaction`
 - [tests/test_lesson_outcome_assessed.py](../../../../../../tests/test_lesson_outcome_assessed.py) — direct import
   - `test_a_malformed_application_record_is_a_labelled_gap`

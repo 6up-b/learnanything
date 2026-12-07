@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/lessonStep.ts](../../../../../../apps/learnloop-tauri/src/screens/lessonStep.ts) |
-| Source lines | 161 |
+| Source lines | 165 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -62,10 +62,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const STEP_CANCELLED = "step_cancelled"` — const, line 90
 - `export interface Settled` — interface, line 94
 - `export async function settleStep(control: StepControl, pollMs: number = STEP_POLL_MS, tries = 600): Promise<Settled>` — function, line 101
-- `export function stoppedWords(action: LessonTurnInput["action"], lessonId: string | null, known: boolean, kept = true, settled = true): string` — function, line 120
-- `export function cancelStep(control: StepControl | null): void` — function, line 145
-- `export const GRADE_SAVED = "Grade my saved answer"` — const, line 154
-- `export function submitWords(current: string, saved: LessonSubmittedDto | null | undefined): string` — function, line 158
+- `export function stoppedWords(action: LessonTurnInput["action"], lessonId: string | null, known: boolean, kept = true, settled = true, owed = true): string` — function, line 120
+- `export function cancelStep(control: StepControl | null): void` — function, line 149
+- `export const GRADE_SAVED = "Grade my saved answer"` — const, line 158
+- `export function submitWords(current: string, saved: LessonSubmittedDto | null | undefined): string` — function, line 162
 
 ## Internal implementation anchors
 
@@ -80,7 +80,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const known = control.lessonId ?? null` — const, line 103
 - `let job: LessonStepJobDto | undefined` — let, line 106
 - `const finishing = settled ? "" : " What was already sent is still finishing."` — const, line 122
-- `const answer = (saved?.answer ?? "").trim()` — const, line 159
+- `const answer = (saved?.answer ?? "").trim()` — const, line 163
 
 ## Who imports or calls it
 
