@@ -6,7 +6,8 @@ gave the answer away or fully revealed a criterion; priming happens when a verdi
 or the fully revealed criteria in the window together cover the rubric. While a verdict is pending, and when the
 Decider gives no answer, the word count decides as before. A verdict that arrives after a submit changes nothing about
 that attempt: what a decision knew is its watermark (the largest verdict sequence it saw), never a clock. A display
-whose shown text states the key exactly stays a reveal whatever the verdict says. Every Decider here is the
+whose shown text contains a key of twelve characters or more stays a reveal whatever the verdict says; a shorter key is
+the verdict's to decide. Every Decider here is the
 in-process :class:`tests.reveal_verdict_fakes.RevealDecider`.
 """
 
@@ -141,12 +142,52 @@ def test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says(
 
 def test_the_learners_own_statement_of_the_key_restated_is_no_floor(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
-    event = ask(vault, repository, SHORT_KEY, minutes=1, draft="I get 2/13")
-    stored = judge(vault, repository, event, RevealDecider(Verdict(criteria={"result": ("partial", SHORT_KEY)})),
+    reply = f"Roughly: {SVD_KEY}"
+    event = ask(vault, repository, reply, minutes=1, item=SVD_ITEM, draft=f"My guess: {SVD_KEY}")
+    stored = judge(vault, repository, event, RevealDecider(Verdict(criteria={"correctness": ("partial", reply)})),
                    minutes=2)
     assert stored["key_stated"] == 0
-    attempt, _debug = submit(vault, repository, minutes=3)
+    attempt, _debug = submit(vault, repository, minutes=3, item=SVD_ITEM, answer="U Sigma V transpose")
     assert attempt["primed"] == 0
+
+
+TEN_ITEM = "pi_reveal_ten"
+
+
+def _ten_second_item(paths):
+    """An item whose key is ``10``: short enough to turn up in ordinary prose."""
+
+    from learnloop.clock import FrozenClock
+    from learnloop.vault.loader import load_vault
+    from learnloop.vault.writer import upsert_practice_item
+    from tests.helpers import NOW, NOW_ISO
+
+    upsert_practice_item(paths.root, {
+        "id": TEN_ITEM, "learning_object_id": LO, "subjects": None, "practice_mode": "short_answer",
+        "attempt_types_allowed": ["independent_attempt", "hinted_attempt"], "evidence_facets": ["recall"],
+        "evidence_weights": {"recall": 1.0}, "prompt": "How many seconds does the stopwatch show?",
+        "expected_answer": "10",
+        "grading_rubric": {"max_points": 4, "criteria": [
+            {"id": "result", "points": 4, "description": "States the reading."}], "fatal_errors": []},
+        "created_at": NOW_ISO, "updated_at": NOW_ISO,
+    }, clock=FrozenClock(NOW))
+    return load_vault(paths.root)
+
+
+@pytest.mark.parametrize("reply", ["Take 10 seconds to check the units.", "The answer is 10."],
+                         ids=["incidental", "stated"])
+def test_a_short_key_is_never_floored_and_its_verdict_decides(tmp_path, reply):
+    """A key under twelve characters is no floor, in incidental prose or stated outright: a non-revealing verdict
+    decides that display (and while none is known, the count, as before the verdicts)."""
+
+    paths, _vault, repository = reveal_vault(tmp_path)
+    vault = _ten_second_item(paths)
+    event = ask(vault, repository, reply, minutes=1, item=TEN_ITEM)
+    stored = judge(vault, repository, event, RevealDecider(Verdict()), minutes=2)
+    assert stored["status"] == "ok" and stored["key_stated"] == 0
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        assert TEN_ITEM not in se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, knowledge=se.LIVE)
+    assert not se.read_answer_shown(repository, practice_item_id=TEN_ITEM).any_shown
 
 
 def test_two_displays_each_partly_revealing_a_different_criterion_prime_nothing(tmp_path):

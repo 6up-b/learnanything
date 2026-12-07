@@ -129,6 +129,31 @@ def test_the_sweep_counts_a_window_closed_by_an_attempt_in_the_displays_second(t
 # -- below the tag -------------------------------------------------------------------------------------------------------
 
 
+class _Recording:
+    """A connection that records every statement and its parameters, so a test can say which tables a read named."""
+
+    def __init__(self, connection):
+        self.connection, self.seen = connection, []
+
+    def execute(self, sql, parameters=()):
+        self.seen.append(f"{sql} {tuple(parameters)!r}")
+        return self.connection.execute(sql, parameters)
+
+
+def _assert_collector_names_no_verdicts(connection, version):
+    """The intervention outcomes' collector below the tag: with the vault's knowledge, and with the connection's own,
+    it never looks for or reads the verdicts or the watermarks."""
+
+    from learnloop.db.stores.reveal_verdicts import knowledge_for
+    from learnloop.substrate.intervention_outcomes import exposure_evidence
+
+    recording = _Recording(connection)
+    for evidence in (exposure_evidence(recording, knowledge=knowledge_for(version)), exposure_evidence(recording)):
+        assert "reveal_verdicts" not in evidence and evidence["watermarks"] == {}
+    assert recording.seen and not [sql for sql in recording.seen
+                                   if "reveal_verdicts" in sql or "reveal_watermarks" in sql]
+
+
 def test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy(tmp_path):
     from learnloop.attempts.reveal_ledger import production_admissibility
     from learnloop.db.stores.reveal_verdicts import connection_knowledge
@@ -149,6 +174,7 @@ def test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy(tmp_path):
     with closing(connect(paths.sqlite_path, read_only=True)) as connection:
         assert connection_knowledge(connection) == se.NO_VERDICTS
         assert se.items_shown(connection, knowledge=connection_knowledge(connection)) == set()
+        _assert_collector_names_no_verdicts(connection, old.config.algorithms.algorithm_version)
     assert old.config.algorithms.algorithm_version == "mvp-0.85"
 
 
@@ -172,6 +198,7 @@ def test_below_the_tag_an_unmigrated_read_only_database_reads_as_before(tmp_path
                                      knowledge=known)
         connection.execute(f"SELECT {clause} FROM practice_attempts a").fetchall()
         assert se.items_shown(connection, knowledge=known, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD) == set()
+        _assert_collector_names_no_verdicts(connection, vault.config.algorithms.algorithm_version)
     reader = Repository(paths.sqlite_path, read_only=True) if "read_only" in Repository.__init__.__code__.co_varnames \
         else repository
     assert not se.read_answer_shown(reader, practice_item_id=ITEM).any_shown
@@ -273,6 +300,118 @@ def test_the_sweep_stops_when_the_daily_envelope_refuses(tmp_path):
     assert set(RV.open_displays(capped, repository)) == {first, second}
     with repository.connection() as connection:
         assert connection.execute("SELECT COUNT(*) FROM reveal_verdicts").fetchone()[0] == 0
+
+
+def _claims(repository):
+    with repository.connection() as connection:
+        return connection.execute("SELECT COUNT(*) FROM judgment_work_claims").fetchone()[0]
+
+
+def test_a_deferral_after_a_paid_call_resumes_with_what_is_left_of_the_budget(tmp_path, monkeypatch):
+    """The first response breaks the contract and the envelope refuses the re-ask: nothing is stored. Reopened, the
+    judgment sends only the re-ask, never the first request again."""
+
+    from learnloop import decider_judgments
+    from learnloop.ai.spend import SpendLimitExceeded
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    real = decider_judgments.ask_decider
+    asked: list[int] = []
+
+    def refusing_the_re_ask(*args, **kwargs):
+        asked.append(1)
+        if len(asked) == 2:
+            raise SpendLimitExceeded("the daily envelope is spent")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(decider_judgments, "ask_decider", refusing_the_re_ask)
+    broken = RevealDecider(Verdict(drop="gave_away_answer"))
+    with pytest.raises(RV.SpendDeferred):
+        judge(vault, repository, event, broken, minutes=2)
+    assert len(broken.calls) == 1 and RV.open_displays(vault, repository) == [event]
+    monkeypatch.setattr(decider_judgments, "ask_decider", real)
+    resumed = RevealDecider(Verdict(gave_away=True))
+    stored = judge(vault, repository, event, resumed, minutes=3)
+    assert len(resumed.calls) == 1 and "correction" in resumed.calls[0]["state"]
+    assert stored["status"] == "ok"
+
+
+def test_a_display_whose_calls_were_all_made_is_never_asked_again(tmp_path):
+    from learnloop.ai.errors import AIInterrupted
+    from learnloop.attempts import reveal_judgment as RJ
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    for minute in (2, 3):  # two executions, each cut off after its request was sent
+        with pytest.raises(AIInterrupted):
+            judge(vault, repository, event, RevealDecider(error=AIInterrupted("closed")), minutes=minute)
+    claims = _claims(repository)
+    decider = RevealDecider(Verdict(gave_away=True))
+    stored = judge(vault, repository, event, decider, minutes=4)
+    assert decider.calls == [] and stored["status"] == RJ.BUDGET_SPENT and stored["shows_any"] == 0
+    assert _claims(repository) == claims and RV.open_displays(vault, repository) == []
+    # The count decides that display, as while it was pending.
+    assert se.read_answer_shown(repository, practice_item_id=ITEM).verdict_ids == ()
+
+
+def test_a_replacing_insert_that_reuses_a_verdicts_sequence_is_refused(tmp_path):
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    stored = judge(vault, repository, event, RevealDecider(Verdict(gave_away=True)), minutes=2)
+    columns = [name for name in stored if name != "id"]
+    values = {**stored, "display_id": "q_other"}
+    with pytest.raises(sqlite3.DatabaseError, match="immutable"):
+        with repository.atomic():
+            connection = repository.connection()
+            connection.execute("PRAGMA recursive_triggers = OFF")
+            connection.execute(
+                f"INSERT OR REPLACE INTO reveal_verdicts (id, {', '.join(columns)}) "
+                f"VALUES ('rvd_other', {', '.join('?' for _ in columns)})", [values[name] for name in columns])
+    with repository.connection() as connection:
+        assert [tuple(row) for row in connection.execute("SELECT id, seq FROM reveal_verdicts")] == [
+            (stored["id"], stored["seq"])]
+
+
+# -- a delayed check's answer decides by its own watermark ---------------------------------------------------------------
+
+
+def _ready_generated_check(repository, *, item: str, created_at: str) -> None:
+    from learnloop.db.stores.lessons import insert_delayed_event
+
+    version = "mvp-0.86"
+    with repository.atomic():
+        connection = repository.connection()
+        connection.execute(
+            "INSERT INTO lessons (id, driver, origin, entry, goal_text, goal_json, learning_object_ids_json, "
+            "doctrine_version, brief_version, algorithm_version, opened_at) VALUES "
+            "('lsn_dc', 'desktop', 'learner_pick', 'learning_object', 'g', '{}', ?, 'd', 'b', ?, ?)",
+            (f'["{LO}"]', version, created_at))
+        insert_delayed_event(connection, {
+            "lesson_id": "lsn_dc", "node_id": "n1", "purpose": "retention", "learning_object_id": LO,
+            "event": "ready", "source": "generated", "item_id": item, "commitment_id": "c1",
+            "generation_job_id": None, "due": created_at, "reason": None, "detail": {},
+            "algorithm_version": version, "created_at": created_at})
+
+
+def test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it(tmp_path):
+    from types import SimpleNamespace
+
+    from learnloop.attempts import delayed_check_exposure as DC
+    from learnloop.attempts.attempts import AttemptDraft
+    from learnloop.attempts.reveal_decisions import stamp_watermark
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    _ready_generated_check(repository, item=ITEM, created_at=utc_now_iso(at(0)))
+    event = ask(vault, repository, PARAPHRASE, minutes=1)  # the count sees nothing
+    draft = stamp_watermark(repository, AttemptDraft(practice_item_id=ITEM, learner_answer_md="two over thirteen",
+                                                     attempt_type="independent_attempt"))
+    stored = judge(vault, repository, event, RevealDecider(Verdict(gave_away=True)), minutes=2)  # while graded
+    assert stored["seq"] == draft.reveal_watermark + 1
+    assert DC.for_live_answer(vault, repository, SimpleNamespace(replace_existing=False, draft=draft),
+                              clock=at(3)) is None
+    # A serving door reads every verdict known now, and finds the check's topic shown.
+    assert DC.answer_exposure(repository, ITEM, at=utc_now_iso(at(3)))["reason"] == DC.ANSWER_SHOWN_SINCE
 
 
 # -- a rebuild keeps what decided each attempt ---------------------------------------------------------------------------
