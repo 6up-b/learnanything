@@ -14,6 +14,12 @@ tag, kill switch or hand-set constant; no retention change.
   `scheduling/prediction_snapshots.py` (`SnapshotParts.manifest`, written only when stated),
   `diagnosis/forecast_receipts.py` and `diagnosis/split/jobs.py` (the diagnoser's forecasts name its capture).
 
+## 0c. Third review (2026-12-07): packets built from their parent as stored
+
+| Finding | Fix | Fail-first / proof |
+|---|---|---|
+| **Blocker:** a packet was built from its parent record as passed, not as `provenance.write` completed it. With no enclosing trace scope the parent got a fresh trace from the decision records' stream, and each packet drew another (`provenance.py:295`), shifting every later record's id and carrying a trace that was not its parent's. Found under the workflow follow-up's gate record (`followup_run/router.py`); the same held for the mid-block restraint's model answers (`plan_records.plan_interrupt` gives its records no trace), so both callers were affected | `packets.write_with_packets` (block and mid-block model answers) and `packets.write_under` (the workflow's gate record) read the stored row's `trace_id` and `created_at` back after the write and build each packet from them: a packet draws nothing from any stream and shares its parent's trace | `test_the_workflow_followups_packets_move_no_other_record` and `test_untraced_mid_block_packets_move_no_other_record` (untraced, through one more record written afterwards; ids and traces equal with packets off; every packet on its parent's trace): against the second round's code, 2 failed. The identity script now runs all seven journeys untraced and writes one more record after each: second round against base, the R2 restraint, the objective follow-up and the workflow moved 3, 3 and 1 record ids and traces (the last record's included) and 2 packets each sat on a trace not their parent's; this round against base, all seven **identical**, the last record's id and trace equal, every packet on its parent's trace |
+
 ## 0b. Second fix round (re-review 2026-12-07): the packet claims only what the router layer sees
 
 The re-review (`ep12-verify2-astra-2026-12-07.md`) confirmed the id stream, the pre-trim counts and retention fixed and
