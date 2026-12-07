@@ -189,6 +189,9 @@ def test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missi
     """TE6's reading below the open-lessons tag: the question was admitted after the close, its screen interrupted;
     the job's retry after the check's date records it missing, never screens it late."""
 
+    from types import SimpleNamespace
+
+    from learnloop.followup_run.jobs import process_next_job
     from learnloop.teacher import delayed_generated as DG
 
     lesson = open_lesson(tmp_path, monkeypatch, arm="generated", version=version)
@@ -199,7 +202,9 @@ def test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missi
             raise RuntimeError("interrupted")
 
         patch.setattr(DG, "screen_and_commit", interrupted)
-        lesson.run_jobs()
+        # One run: it writes the question and is interrupted at its screen; its retry waits for a later run.
+        process_next_job(lesson.vault(), lesson.repository, owner="test",
+                         clients=SimpleNamespace(author=lesson.delayed_author), clock=lesson.clock())
     check = lesson.check("n1")
     assert LD.ADMITTED in check.events and LD.READY not in check.events
     [entry] = [e for e in lesson.receipt_entries() if e.get("node_id") == "n1"]
