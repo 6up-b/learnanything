@@ -1,4 +1,4 @@
-"""What a decision knew of the reveal verdicts, and the work around the judgment (the review's findings).
+"""What a decision knew of the reveal verdicts, and the work around the judgment.
 
 Knowledge is ordered by the verdicts' sequence and recorded with the attempt (its watermark), never by a clock; a
 read as of an attempt applies only the verdicts it recorded knowing. Below the tag the verdicts' table is never read.
