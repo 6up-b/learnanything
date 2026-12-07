@@ -458,8 +458,8 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
             gate = refusal_records.built(refusal_records.FOLLOWUP_GATE,
                                          lambda: _gate_record(row, logged, logged=decision_id is not None))
             gate_id = provenance.write(connection, gate) if gate is not None else None
-            if gate_id is not None:
-                packets.write_under(connection, replace(gate, id=gate_id), decision.record)
+            if gate is not None:
+                packets.write_under(connection, gate, gate_id, decision.record)
             return logged
     except Exception:  # noqa: BLE001 - logging never blocks the learner's plan
         LOG.warning("follow-up decision not logged for %s", row["id"], exc_info=True)

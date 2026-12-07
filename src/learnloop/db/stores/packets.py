@@ -385,25 +385,52 @@ def _write_packet(connection: Any, parent: DecisionRecord, router: Mapping[str, 
         provenance.write(connection, packet)
 
 
+def _as_stored(connection: Any, record: DecisionRecord, record_id: str) -> DecisionRecord | None:
+    """``record`` as ``provenance.write`` stored it: its id, and the trace and time the write completed it with. A
+    record written with no trace of its own (no enclosing trace scope) got a fresh one from the records' stream; a
+    packet built from the record as passed would draw another, shifting every later record's id, and carry a trace
+    that is not its parent's. None when the row cannot be read back (it was not written)."""
+
+    row = connection.execute("SELECT trace_id, created_at FROM decision_records WHERE id = ?", (record_id,)).fetchone()
+    return None if row is None else replace(record, id=record_id, trace_id=row[0], created_at=row[1])
+
+
 def write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None) -> None:
     """Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each
-    routed model answer, its packet. A packet that cannot be built or written is logged and dropped: it never changes
-    a record or the learner's action."""
+    routed model answer, its packet, built from the answer as stored (its trace and time). A packet that cannot be
+    built or written is logged and dropped: it never changes a record or the learner's action."""
 
     for record in records:
         written = provenance.write(connection, record)
         if written is None or record.kind != "model_answer" or not router or not router.get("packet_inputs"):
             continue
-        _write_packet(connection, replace(record, id=written), router, None)
+        try:
+            stored = _as_stored(connection, record, written)
+        except Exception as exc:  # noqa: BLE001 - a manifest never changes the decision it describes
+            provenance.LOG.warning("packet parent not read back (trace %s): %s", record.trace_id, type(exc).__name__)
+            continue
+        if stored is not None:
+            _write_packet(connection, stored, router, None)
 
 
-def write_under(connection: Any, parent: DecisionRecord, router: Mapping[str, Any] | None) -> None:
+def write_under(connection: Any, parent: DecisionRecord, parent_id: str | None,
+                router: Mapping[str, Any] | None) -> None:
     """Each routed call's packet under a written record that holds the decision's calls together (a workflow
-    follow-up's ``followup_gate``, which writes no model answers), after it; logged and dropped on failure."""
+    follow-up's ``followup_gate``, which writes no model answers), after it, built from the record as stored (its
+    trace and time); logged and dropped on failure."""
 
+    if not parent_id or not router or not router.get("packet_inputs"):
+        return
+    try:
+        stored = _as_stored(connection, parent, parent_id)
+    except Exception as exc:  # noqa: BLE001 - a manifest never changes the decision it describes
+        provenance.LOG.warning("packet parent not read back (trace %s): %s", parent.trace_id, type(exc).__name__)
+        return
+    if stored is None:
+        return
     for call in ("decider", "llm"):
-        if router and (router.get("packet_inputs") or {}).get(call) and parent.id:
-            _write_packet(connection, parent, router, call)
+        if (router.get("packet_inputs") or {}).get(call):
+            _write_packet(connection, stored, router, call)
 
 
 # -- reading it back --------------------------------------------------------------------------------------------
