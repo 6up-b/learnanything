@@ -266,7 +266,7 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
     no receipt or boundary: the journal alone decides, so a run always finishes."""
 
     from learnloop.scheduling.lesson_delayed_serve import publish_claimed
-    from learnloop.teacher.service import screen_exposure
+    from learnloop.teacher.displays import screen_exposure
 
     due = str(entry.get("due") or "")
     if not due or due[:10] > utc_now_iso(clock)[:10]:

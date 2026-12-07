@@ -1,0 +1,157 @@
+"""What a lesson displayed to the learner, read from its journal (teacher TE6's screen inputs; teacher v2 TE8a).
+
+The one reading of a lesson's displays: ``teacher.service`` builds its receipts, its exposure records and TE6's screen
+inputs through these functions, and TE8a's screen at serve (``followup_run.lesson_delayed``) reads the journal through
+:func:`screen_exposure` without the lesson service, so the delayed check's job reaches no note door (a generated
+question's job is a generation path: ``tests/test_notes_never_read.py``).
+
+Displayed text is every accepted teacher turn's learner-facing fields (its message and choices, a prediction, a check's
+question, plan statements, a topic proposal, a close's recap, a visual's goal) and a shown figure's words; from the
+open-lessons tag (a lesson opened at it) also the grader's feedback on its checks and probes, which the feed shows
+beside each result.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from learnloop.teacher import probes as PR
+from learnloop.teacher import topics as TP
+from learnloop.teacher import visuals as V
+from learnloop.teacher.brief import SourceBook
+from learnloop.teacher.contracts import (
+    READ_ACTIONS,
+    CreateGoalLo,
+    TeacherTurnV1,
+    TeacherTurnV2,
+    capabilities,
+    parse_turn,
+)
+
+
+def stored_turn(entry: Mapping[str, Any]) -> TeacherTurnV2:
+    """A journalled teacher turn, parsed with the capabilities that admitted it."""
+
+    payload = entry.get("payload") or {}
+    allowed = capabilities(visuals=bool(payload.get("visuals")), episodes=bool(payload.get("episodes")),
+                           probes=bool(payload.get("te2")))
+    if payload.get("goal_topics"):
+        allowed = allowed | {"goal_topics"}
+    return parse_turn(payload.get("turn") or {}, allowed)
+
+
+def turn_texts(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
+    """Every learner-facing text of a turn, by field (review F3): the message and its choices, a
+    prediction, a check, plan statements (the map) and a close's recap."""
+
+    out: list[tuple[str, str]] = [("message", turn_obj.message)]
+    out.extend(("choice", choice) for choice in turn_obj.choices or [])
+    if turn_obj.prediction is not None:
+        out.append(("prediction", turn_obj.prediction.prompt))
+        out.extend(("prediction", choice) for choice in turn_obj.prediction.choices)
+    if turn_obj.check is not None:
+        out.append(("check", turn_obj.check.question))
+        out.extend(("check", choice) for choice in turn_obj.check.choices)
+    for request in turn_obj.requests:
+        if request.action == "write_plan":
+            out.extend(("plan", str(node.statement or "")) for node in request.plan)
+        elif isinstance(request, CreateGoalLo):
+            out.append(("topic", TP.proposal_text(request)))
+        elif request.action == "close" and request.recap:
+            out.append(("recap", str(request.recap)))
+    # Reader RW5d P4b: a visual's goal is quoted on its figure's line (none in TE1's turn).
+    out.extend(V.displayed(turn_obj))
+    return [(name, text) for name, text in out if text]
+
+
+def displayed_texts(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
+                    extra: Sequence[str] = ()) -> list[str]:
+    """Everything the lesson displayed to the learner so far (module docstring), and ``extra``."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    feedback = open_lessons_on(lesson.get("algorithm_version"))
+    out: list[str] = []
+    for entry in turns:
+        if entry["action"] == "teacher_turn" and entry["validation"] == "ok":
+            turn = (entry.get("payload") or {}).get("turn")
+            if turn:
+                out.extend(text for _name, text in turn_texts(stored_turn(entry)))
+        elif entry["action"] == "visual" and (entry.get("payload") or {}).get("shown_text"):
+            # Reader RW5d P4b: a shown figure's words are displayed text too.
+            out.append(str(entry["payload"]["shown_text"]))
+        elif feedback and entry["action"] in ("check_result", PR.RESULT) \
+                and (entry.get("payload") or {}).get("grader_feedback"):
+            out.append(str(entry["payload"]["grader_feedback"]))
+    out.extend(text for text in extra if text)
+    return out
+
+
+def taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]:
+    """What the lesson showed, its words and the passages they cited (a later question's answer is measured against
+    them)."""
+
+    from learnloop.teacher import guards as G
+
+    cited = {alias for text in shown for alias in G.cited_aliases(text)}
+    return [*shown, *(str(passages[alias]["text"]) for alias in sorted(cited) if alias in passages)]
+
+
+def screen_inputs(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any],
+                  minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
+    """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
+    passages and recap, its own check items and the vault items it showed. From the open-lessons tag (a lesson opened
+    at it) the probes it put in front of the learner count among its own check items."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    items = sorted(minted)
+    if open_lessons_on(lesson.get("algorithm_version")):
+        items = sorted({*items, *(str(p.item_id) for p in PR.probes(turns)
+                                  if p.item_id and p.status in ("served", "answered"))})
+    return {"texts": [*taught(displayed_texts(lesson, turns), passages), *([recap] if recap else [])],
+            "minted": items, "shown": list(shown_items)}
+
+
+def book(turns: Sequence[Mapping[str, Any]]) -> SourceBook:
+    """The lesson's source book: the passages its opening delivered and those its reads added since."""
+
+    opened = next((entry for entry in turns if entry["action"] == "open"), None)
+    out = SourceBook.from_dict(((opened or {}).get("payload") or {}).get("book"))
+    for entry in turns:
+        if entry["action"] in READ_ACTIONS:
+            out.passages.update((((entry.get("payload") or {}).get("result") or {}).get("book_additions")) or {})
+    return out
+
+
+def minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+    """The lesson's own check items, by check."""
+
+    return {str(entry["payload"]["check_ref"]): str(entry["payload"]["item_id"]) for entry in turns
+            if entry["action"] == "pose_check"}
+
+
+def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]:
+    """TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and
+    the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the
+    caller's write transaction, so no turn is appended between the read and the verdict)."""
+
+    from learnloop.db.stores import lessons as store
+    from learnloop.teacher import delayed as D
+    from learnloop.teacher import delayed_generated as DG
+    from learnloop.vault.loader import load_vault
+
+    with repository.connection() as connection:
+        lesson = store.lesson(connection, lesson_id) or {}
+        turns = store.turns(connection, lesson_id)
+    items = minted(turns)
+    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in items.values()) else vault
+    shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
+    screen = screen_inputs(lesson, turns, book(turns).passages, list(items.values()), None, shown)
+    turn = max((int(entry["seq"]) for entry in turns), default=0)
+    return DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"]), turn
+
+
+__all__ = ["book", "displayed_texts", "minted", "screen_exposure", "screen_inputs", "stored_turn", "taught",
+           "turn_texts"]

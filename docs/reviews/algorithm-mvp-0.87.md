@@ -36,7 +36,7 @@ resume, or resume with no receipts) no vault should hold.
   the serving build (`scheduling.lesson_delayed_serve.publish_due`) asks the check's job to screen it (one pending run
   per check: `followup_serve.queue.screen_lesson_delayed_again` re-queues only a finished job). The job
   (`followup_run.lesson_delayed`) screens it in one write transaction against the lesson's journal as it stands
-  (`teacher.service.screen_exposure`: TE6's screen inputs, everything the lesson displayed to its latest turn): a pass
+  (`teacher.displays.screen_exposure`: TE6's screen inputs, everything the lesson displayed to its latest turn): a pass
   makes it `ready` with `screened_at_turn` (that turn); a failure records `exposed` with the gate (the delivery reader's
   `generated_exposed`). The build claims a ready check only while the lesson's latest turn in `lesson_turns` is its
   `screened_at_turn`; otherwise it serves nothing of it and asks the job again, which screens it against the journal
@@ -129,7 +129,9 @@ The nine identity pins whose input carries the init config's tag moved with it, 
 (`A1-A4.manifest_hash.init`, `C3.boundary.init`, `C3.boundary_offer.init`, `C3b.chooser`, `C3b.chooser_offer`,
 `C3b.start_key`, `C3b.start_key_offer`, `C5.init`, `C6.init`); regenerated with `tests/test_identity_pins.py --write`.
 No other pin moved. `tests/goldens/effective_defaults.toml` shows the new `algorithm_version` line;
-`tests/cli_surface.json` the new `upgrade --to` default (that line only).
+`tests/cli_surface.json` the new `upgrade --to` default (that line only); `tests/fixtures/diagnosis_journey_golden.json`
+the tag on its recorded rows (regenerated with `DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`; every changed line is the tag
+alone).
 
 ## Owner-copy procedure (counts only, read-only)
 

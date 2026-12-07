@@ -72,6 +72,7 @@ from learnloop.teacher import carried as CQ
 from learnloop.teacher import checks as CK
 from learnloop.teacher import compaction as C
 from learnloop.teacher import delayed_generated as DG
+from learnloop.teacher import displays as DS
 from learnloop.teacher import episodes as E
 from learnloop.teacher import exposure as X
 from learnloop.teacher import guards as G
@@ -239,9 +240,9 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
         partials = store.partial_receipts(connection, lesson_id)
     opened = next((t for t in turns if t["action"] == "open"), None)
     payload = (opened or {}).get("payload") or {}
-    state = LessonState(lesson=lesson, brief=payload.get("brief") or {}, book=SourceBook.from_dict(payload.get("book")),
+    state = LessonState(lesson=lesson, brief=payload.get("brief") or {}, book=DS.book(turns),
                         turns=turns, checks=checks, plans=plans, protection=payload.get("protection"),
-                        partials=partials)
+                        partials=partials, minted=DS.minted(turns))
     ended = {check["check_ref"] for check in checks}
     last_accepted: dict[str, Any] | None = None
     for entry in turns:
@@ -255,7 +256,6 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
         if entry["actor"] == "teacher" and action == "teacher_turn" and entry["validation"] == "ok":
             last_accepted = entry
         if action == "pose_check":
-            state.minted[data["check_ref"]] = data["item_id"]
             state.open_check = None if data["check_ref"] in ended else data
         elif action in ("check_result", "check_withdrawn") and state.open_check is not None \
                 and state.open_check.get("check_ref") == data.get("check_ref"):
@@ -264,8 +264,6 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
             state.open_prediction = data
         elif action == "prediction_answer":
             state.open_prediction = None
-        if action in READ_ACTIONS:
-            state.book.passages.update((data.get("result") or {}).get("book_additions") or {})
         if action in READ_ACTIONS and data.get("deferred"):
             state.pending_results.append({"turn_id": entry["id"], "action": action,
                                           "result": _model_result(data.get("result"))})
@@ -548,12 +546,7 @@ def wire_model(allowed: Capabilities) -> type[TeacherTurnV1]:
 
 
 def _stored_turn(entry: Mapping[str, Any]) -> TeacherTurnV2:
-    payload = entry.get("payload") or {}
-    allowed = capabilities(visuals=bool(payload.get("visuals")), episodes=bool(payload.get("episodes")),
-                           probes=bool(payload.get("te2")))
-    if payload.get("goal_topics"):
-        allowed = allowed | {"goal_topics"}
-    return parse_turn(payload.get("turn") or {}, allowed)
+    return DS.stored_turn(entry)
 
 
 def _recovery_turn(entry: Mapping[str, Any]) -> TeacherTurnV2:
@@ -1728,27 +1721,9 @@ def _record_usage(client: Any, outcome: _Outcome) -> None:
 
 
 def _displayed(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
-    """Every learner-facing text of a turn, by field (review F3): the message and its choices, a
-    prediction, a check, plan statements (the map) and a close's recap."""
+    """Every learner-facing text of a turn, by field (``teacher.displays.turn_texts``)."""
 
-    out: list[tuple[str, str]] = [("message", turn_obj.message)]
-    out.extend(("choice", choice) for choice in turn_obj.choices or [])
-    if turn_obj.prediction is not None:
-        out.append(("prediction", turn_obj.prediction.prompt))
-        out.extend(("prediction", choice) for choice in turn_obj.prediction.choices)
-    if turn_obj.check is not None:
-        out.append(("check", turn_obj.check.question))
-        out.extend(("check", choice) for choice in turn_obj.check.choices)
-    for request in turn_obj.requests:
-        if request.action == "write_plan":
-            out.extend(("plan", str(node.statement or "")) for node in request.plan)
-        elif isinstance(request, CreateGoalLo):
-            out.append(("topic", TP.proposal_text(request)))
-        elif request.action == "close" and request.recap:
-            out.append(("recap", str(request.recap)))
-    # Reader RW5d P4b: a visual's goal is quoted on its figure's line (none in TE1's turn).
-    out.extend(V.displayed(turn_obj))
-    return [(name, text) for name, text in out if text]
+    return DS.turn_texts(turn_obj)
 
 
 def _logged(state: LessonState, turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
@@ -2846,17 +2821,10 @@ def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data:
 
 
 def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
-    """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
-    passages and recap, its own check items and the vault items it showed. From the open-lessons tag (a lesson opened
-    at it) the probes it put in front of the learner count among its own check items."""
+    """TE6: what a generated delayed check is screened against (``teacher.displays.screen_inputs``)."""
 
-    from learnloop.algorithm_versions import open_lessons_on
-
-    minted = sorted(state.minted.values())
-    if open_lessons_on(state.lesson.get("algorithm_version")):
-        minted = sorted({*minted, *(str(p.item_id) for p in PR.probes(state.turns)
-                                    if p.item_id and p.status in ("served", "answered"))})
-    return {"texts": [*_taught(state), *([recap] if recap else [])], "minted": minted, "shown": list(shown_items)}
+    return DS.screen_inputs(state.lesson, state.turns, state.book.passages, list(state.minted.values()), recap,
+                            shown_items)
 
 
 def _draw_for(vault: Any, repository: Any, state: LessonState) -> Any:
@@ -2980,37 +2948,15 @@ def taught_texts(state: LessonState) -> list[str]:
 
 
 def _taught(state: LessonState) -> list[str]:
-    """What the lesson showed so far, its words and the passages they cited (a later question's answer is
-    measured against them)."""
+    """What the lesson showed so far, its words and the passages they cited (``teacher.displays.taught``)."""
 
-    shown = displayed_texts(state)
-    cited = {alias for text in shown for alias in G.cited_aliases(text)}
-    return [*shown, *(str(state.book.passages[alias]["text"]) for alias in sorted(cited)
-                      if alias in state.book.passages)]
+    return DS.taught(displayed_texts(state), state.book.passages)
 
 
 def displayed_texts(state: LessonState, *, extra: Sequence[str] = ()) -> list[str]:
-    """Everything the lesson displayed to the learner so far (accepted turns' fields), and ``extra``. From the
-    open-lessons tag (a lesson opened at it) the grader's feedback on its checks and probes too: the feed shows it
-    beside each result, so it can state a later check's answer."""
+    """Everything the lesson displayed to the learner so far, and ``extra`` (``teacher.displays.displayed_texts``)."""
 
-    from learnloop.algorithm_versions import open_lessons_on
-
-    feedback = open_lessons_on(state.lesson.get("algorithm_version"))
-    out: list[str] = []
-    for entry in state.turns:
-        if entry["action"] == "teacher_turn" and entry["validation"] == "ok":
-            turn = (entry.get("payload") or {}).get("turn")
-            if turn:
-                out.extend(text for _name, text in _displayed(_stored_turn(entry)))
-        elif entry["action"] == "visual" and (entry.get("payload") or {}).get("shown_text"):
-            # Reader RW5d P4b: a shown figure's words are displayed text too.
-            out.append(str(entry["payload"]["shown_text"]))
-        elif feedback and entry["action"] in ("check_result", PR.RESULT) \
-                and (entry.get("payload") or {}).get("grader_feedback"):
-            out.append(str(entry["payload"]["grader_feedback"]))
-    out.extend(text for text in extra if text)
-    return out
+    return DS.displayed_texts(state.lesson, state.turns, extra=extra)
 
 
 def _lesson_reveals(repository: Any, state: LessonState) -> list[Any]:
@@ -3529,23 +3475,6 @@ def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: s
 
     return OL.write_at_boundary(vault, repository, origin=origin, boundary=boundary, writer=write_partial_receipt,
                                 clock=clock)
-
-
-def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]:
-    """TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and
-    the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served
-    (``followup_run.lesson_delayed``, inside its write transaction, so no turn is appended between the read and the
-    verdict)."""
-
-    from learnloop.teacher import delayed as D
-    from learnloop.vault.loader import load_vault
-
-    state = load_state(repository, lesson_id)
-    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
-    shown = D.shown_vault_items(loaded, displayed_texts(state))
-    screen = _delayed_screen(state, None, shown)
-    turn = max((int(turn["seq"]) for turn in state.turns), default=0)
-    return DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"]), turn
 
 
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:

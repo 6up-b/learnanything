@@ -38,7 +38,7 @@ visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answere
 Its lesson may go on after the receipt, so no screen before the check's date can know what the lesson will show. The
 job writes its question and does not screen it (:func:`partial_commitment`). On or after its date the serving build
 asks for the screen (``scheduling.lesson_delayed_serve``), and the job runs it in one write transaction
-(``followup_run.lesson_delayed``): the lesson's whole journal as it stands (``teacher.service.screen_exposure``) and
+(``followup_run.lesson_delayed``): the lesson's whole journal as it stands (``teacher.displays.screen_exposure``) and
 :func:`screen`. A pass makes it ``ready`` with the lesson's latest turn (``screened_at_turn``), and the serving build
 claims it only while that turn is still the latest; a display after the screen sends it back to the job, which screens
 it again and on a pass claims it itself, in that transaction. A failure records ``exposed`` with the gate. While it
