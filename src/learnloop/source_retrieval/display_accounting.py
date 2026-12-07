@@ -157,20 +157,25 @@ def record_tutor_display(repository: Any, item: Any, *, leak_overlap: float, epi
 
 def record_lesson_display(repository: Any, items: Sequence[Any], message: str, passages: Sequence[str], *,
                           basis: str, measure_answer: Callable[[str, Any], float],
-                          measure_span: Callable[[str, Any], float], clock: Clock | None) -> set[str]:
-    """Strict writes stay inside the accepted lesson turn's transaction; a failure rolls it back."""
+                          measure_span: Callable[[str, Any], float], clock: Clock | None,
+                          attempt_id: str | None = None) -> set[str]:
+    """Strict writes stay inside the accepted lesson turn's transaction; a failure rolls it back. ``attempt_id``
+    links each row to the attempt the displayed text belongs to (a served question's own attempt), so that attempt's
+    own reads leave them out, as they leave out its own feedback."""
     from learnloop.attempts.reveal_ledger import record_reveal_strict as record_reveal
 
     exposed_items: set[str] = set()
+    # Linked only when given: every other display's writes keep their arguments as they were.
+    linked = {"attempt_id": attempt_id} if attempt_id is not None else {}
     with repository.atomic():
         for item in items:
             amount = measure_answer(message, item.expected_answer)
             record_reveal(repository, practice_item_id=item.id, source_kind="tutor_answer", amount=amount,
-                          learning_object_id=item.learning_object_id, basis=basis, clock=clock)
+                          learning_object_id=item.learning_object_id, basis=basis, clock=clock, **linked)
             exposed = max(measure_span(text, item.expected_answer) for text in passages) if passages else 0.0
             if passages:
                 record_reveal(repository, practice_item_id=item.id, source_kind="source_review", amount=exposed,
-                              learning_object_id=item.learning_object_id, basis=basis, clock=clock)
+                              learning_object_id=item.learning_object_id, basis=basis, clock=clock, **linked)
             if amount > 0 or exposed > 0:
                 exposed_items.add(item.id)
     return exposed_items

@@ -60,8 +60,9 @@ resume, or resume with no receipts) no vault should hold.
   probe's question when it is first served, go through the display accounting the lesson's teacher turns use
   (`teacher.service._record_reveals`, passed as `_display_account`), in the transaction that journals the result or
   the `probe_served` entry, with its frozen identities kept on that record (`exposure_identities`, read back by the
-  receipt's exposure, never recomputed; a served question keeps its own item's identity beside them and is no reveal
-  on its own item): an item-specific reveal on every item of the lesson's topics whose answer it
+  receipt's exposure, never recomputed; a served question keeps its own item's identity beside them, is no reveal
+  on its own item, and links its reveals to the probe's attempt, so the probe's own answer is not made dependent by
+  its own question, `excluding_attempt_id`): an item-specific reveal on every item of the lesson's topics whose answer it
   overlaps, the lesson's committed vault items and its published, unanswered generated checks included. So a later
   answer to a vault check whose answer the feedback gave, or to a published generated check, is not cold (the reveal
   ledger's own rule, `serve_eligibility.check_once_at_attempt`; for a generated check `attempts.delayed_check_exposure`

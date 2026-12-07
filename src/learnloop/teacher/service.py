@@ -2196,7 +2196,8 @@ def _display_account(vault: Any, repository: Any, state: LessonState, *,
     the transaction that journals it, its frozen identities on that record (the lesson's committed vault items and its
     published, unanswered generated checks are among the items it judges, so a later answer to one whose answer the
     text gave is not cold). ``exclude`` names items the text belongs to (a served question is its own item's
-    attempt, not a reveal of it); ``vault_now`` the vault as the caller holds it, when it reloaded. None below the
+    attempt, not a reveal of it) and ``attempt_id`` that attempt (its reveals are linked to it, so its own
+    independence leaves them out); ``vault_now`` the vault as the caller holds it, when it reloaded. None below the
     tag."""
 
     from learnloop.algorithm_versions import open_lessons_on
@@ -2204,19 +2205,22 @@ def _display_account(vault: Any, repository: Any, state: LessonState, *,
     if not open_lessons_on(state.lesson.get("algorithm_version")):
         return None
 
-    def account(text: str, *, exclude: Sequence[str] = (), vault_now: Any = None) -> list[dict[str, Any]]:
+    def account(text: str, *, exclude: Sequence[str] = (), vault_now: Any = None,
+                attempt_id: str | None = None) -> list[dict[str, Any]]:
         return _record_reveals(vault_now if vault_now is not None else vault, repository, state, text, clock=clock,
-                               exclude=exclude)
+                               exclude=exclude, attempt_id=attempt_id)
 
     return account
 
 
 def _record_reveals(vault: Any, repository: Any, state: LessonState, message: str, *,
-                    clock: Clock | None, exclude: Sequence[str] = ()) -> list[dict[str, Any]]:
+                    clock: Clock | None, exclude: Sequence[str] = (),
+                    attempt_id: str | None = None) -> list[dict[str, Any]]:
     """Teaching text and cited passages (§12): ``tutor_answer`` for each item on the lesson's LOs whose key
     the text overlaps (amount = overlap, as the tutor), ``source_review`` for what a cited passage exposes;
     basis ``lesson:<id>``. The lesson's own check items are the attempts themselves, not reveals, and so is each item
-    in ``exclude`` (a served probe's own item, judged by its question's display).
+    in ``exclude`` (a served probe's own item, judged by its question's display). ``attempt_id``: the attempt the text
+    belongs to (a served question's), linked on each row so that attempt's own independence leaves them out.
 
     The strict writer (re-review 2, F3; ruling R2): a failed write raises inside the accepted turn's
     transaction, so the turn and its exposure accounting commit or roll back together.
@@ -2240,7 +2244,7 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
              if item.learning_object_id in los and item.id not in minted and not CK.lesson_item(item)]
     exposed_items = record_lesson_display(repository, items, message, passages, basis=f"lesson:{state.lesson_id}",
                                           measure_answer=answer_leak_overlap, measure_span=span_answer_overlap,
-                                          clock=clock)
+                                          clock=clock, attempt_id=attempt_id)
     exposed_items.update(D.shown_vault_items(vault, displayed_texts(state, extra=[message])))
     return _exposed_identities(vault, sorted(exposed_items))
 

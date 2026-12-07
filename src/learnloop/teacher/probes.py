@@ -319,8 +319,9 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
 
     ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the question
     gets when it is first served, in the ``probe_served`` entry's transaction. It writes the reveals of the other items
-    whose answers the question states (the lesson's committed vault items, its published generated checks) and their
-    frozen identities join the probe's own on the entry. Below the tag (None) only the probe's own identity."""
+    whose answers the question states (the lesson's committed vault items, its published generated checks), linked
+    to the probe's own attempt (its answer's independence leaves them out, :func:`record_answer`), and their frozen
+    identities join the probe's own on the entry. Below the tag (None) only the probe's own identity."""
 
     from learnloop.followup_serve import identity
     from learnloop.teacher.te2 import LESSON_SURFACE
@@ -349,7 +350,7 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
             # Teacher TE3a landing ruling R1: the served question's revision, frozen on the record that shows it.
             identities = exposed_identities(loaded, [probe.item_id])
             if account is not None:
-                shown = account(item.prompt, exclude=(probe.item_id,), vault_now=loaded)
+                shown = account(item.prompt, exclude=(probe.item_id,), vault_now=loaded, attempt_id=probe.attempt_id)
                 own = {identity["practice_item_id"] for identity in identities}
                 identities = sorted([*identities, *(i for i in shown if i["practice_item_id"] not in own)],
                                     key=lambda identity: str(identity["practice_item_id"]))
@@ -476,9 +477,12 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
         # way; a stored attempt as of its own instant), read inside the write lock so no reveal lands between it
         # and the attempt.
         produced_at = str(stored["created_at"]) if stored is not None else now
+        # From the open-lessons tag the reveals its own question wrote (linked to its attempt, :func:`serve`) are
+        # the probe itself, never exposure before it.
         independence = production_admissibility(repository, practice_item_id=item.id,
                                                  learning_object_id=item.learning_object_id,
-                                                 produced_at=produced_at, clock=clock)
+                                                 produced_at=produced_at, clock=clock,
+                                                 excluding_attempt_id=probe.attempt_id if account is not None else None)
         if answer is not None and not any(
                 turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref
                 and (turn.get("payload") or {}).get("answer") == answer

@@ -423,7 +423,12 @@ def test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judg
     served = [entry for entry in turns if entry["action"] == PR.SERVED]
     assert len(served) == 1
     probe_identity = S._exposed_identities(vault, [probe.item_id])[0]
-    assert served[0]["payload"][S.EXPOSURE_KEY] == [probe_identity]
+    # Beside its own item's identity, from the open-lessons tag, those of the items its question revealed (each reveal
+    # linked to the probe's attempt, teacher TE8a).
+    linked = sorted({row[0] for row in lesson.rows("SELECT practice_item_id FROM reveal_events WHERE attempt_id = ?",
+                                                   (probe.attempt_id,))})
+    assert served[0]["payload"][S.EXPOSURE_KEY] == sorted(
+        [probe_identity, *S._exposed_identities(vault, linked)], key=lambda identity: identity["practice_item_id"])
     displayed = [entry for entry in turns if (entry["action"] == "teacher_turn" and entry["validation"] == "ok")
                  or (entry["action"] == "visual" and (entry["payload"] or {}).get("shown_text"))
                  or entry["action"] == PR.SERVED]
@@ -456,15 +461,16 @@ def test_landing_r1_the_receipt_unions_frozen_identities_and_a_display_without_t
              {"action": "visual", "validation": "ok", "payload": {"status": "failed"}},  # nothing shown
              {"action": "teacher_turn", "validation": "ok", "payload": {S.EXPOSURE_KEY: [new]}}]
     vault = SimpleNamespace(practice_items={})
-    assert S._receipt_identities(vault, SimpleNamespace(turns=turns), ["pi_a"]) == {"identities": [other, old, new]}
+    state = SimpleNamespace(turns=turns, lesson={})
+    assert S._receipt_identities(vault, state, ["pi_a"]) == {"identities": [other, old, new]}
     legacy = [*turns, {"action": "teacher_turn", "validation": "ok", "payload": {"turn": {}}}]
-    assert S._receipt_identities(vault, SimpleNamespace(turns=legacy), ["pi_a"]) == {}
+    assert S._receipt_identities(vault, SimpleNamespace(turns=legacy, lesson={}), ["pi_a"]) == {}
     # TE2's served probe is a displayed record too: frozen, it joins the union; without, the receipt fails closed.
     probe = {"action": "probe_served", "validation": "ok", "payload": {"probe_ref": "p1", S.EXPOSURE_KEY: [other]}}
-    assert S._receipt_identities(vault, SimpleNamespace(turns=[*turns, probe]), ["pi_a"]) == {
+    assert S._receipt_identities(vault, SimpleNamespace(turns=[*turns, probe], lesson={}), ["pi_a"]) == {
         "identities": [other, old, new]}
     unfrozen = {"action": "probe_served", "validation": "ok", "payload": {"probe_ref": "p1"}}
-    assert S._receipt_identities(vault, SimpleNamespace(turns=[*turns, unfrozen]), ["pi_a"]) == {}
+    assert S._receipt_identities(vault, SimpleNamespace(turns=[*turns, unfrozen], lesson={}), ["pi_a"]) == {}
     from learnloop.adaptive_difficulty.material_view import _lesson_exposure
 
     items, unresolved, identities = _lesson_exposure({"exposure": {"reveals": [{"item_id": "pi_a"}], "passages": []}})
