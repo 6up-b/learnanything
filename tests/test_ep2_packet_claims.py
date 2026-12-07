@@ -22,7 +22,8 @@ from learnloop.db.stores import packets
 
 from tests.ad23_contract_helpers import _deterministic
 from tests.packet_route_helpers import (
-    SurrogateDecider, packets as packet_rows, rows, run_route, runtime as route_runtime, workflow_journey,
+    SurrogateDecider, packets as packet_rows, records_through_one_more, rows, run_route, runtime as route_runtime,
+    workflow_journey,
 )
 from tests.ro4_objective_serving_helpers import policy_answer
 from tests.router_mixture_helpers import B, mixture_env
@@ -163,16 +164,35 @@ def test_the_workflow_followup_persists_its_packets_under_its_gate_record(tmp_pa
 
 
 def test_the_workflow_followups_packets_move_no_other_record(tmp_path, monkeypatch):
+    # No enclosing trace scope (the workflow's own API), and one more record after the packets: its id and trace show
+    # whether the packets drew anything from the records' stream.
     def records(on: bool, where):
         with monkeypatch.context() as mp:
             _deterministic(mp)
             if not on:
                 mp.setattr(packets, "router_packet", lambda *args, **kwargs: None)
             env, _logged = workflow_journey(where)
-        return [(row["id"], row["kind"], row["parent_id"], row["trace_id"])
-                for row in rows(env, "SELECT * FROM decision_records WHERE kind != 'packet' ORDER BY rowid")]
+            return env, *records_through_one_more(env)
 
-    assert records(True, tmp_path / "on") == records(False, tmp_path / "off")
+    env, with_packets, differ = records(True, tmp_path / "on")
+    _env, without, _ = records(False, tmp_path / "off")
+    assert packet_rows(env) and with_packets == without
+    # Each packet shares its gate record's trace.
+    assert differ == []
+
+
+def test_untraced_mid_block_packets_move_no_other_record(tmp_path, monkeypatch):
+    def records(on: bool, where):
+        with monkeypatch.context() as mp:
+            _deterministic(mp)
+            if not on:
+                mp.setattr(packets, "router_packet", lambda *args, **kwargs: None)
+            env = run_route(where, "r2_restraint", traced=False)
+            return env, *records_through_one_more(env)
+
+    env, with_packets, differ = records(True, tmp_path / "on")
+    _env, without, _ = records(False, tmp_path / "off")
+    assert packet_rows(env) and with_packets == without and differ == []
 
 
 # -- N5: a learning object's row is named by its key -----------------------------------------------------------

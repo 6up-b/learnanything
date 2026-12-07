@@ -35,10 +35,13 @@ def runtime(*, llm_error: Exception | None = None, followup: bool = False):
     return fake_runtime(decider=FakeDecider(), llm=FakeLLM(answer=policy_answer, error=llm_error))
 
 
-def run_route(tmp_path, route: str, *, runtime_factory=runtime):
-    """One route's journey; returns the env."""
+def run_route(tmp_path, route: str, *, runtime_factory=runtime, traced: bool = True):
+    """One route's journey; returns the env. ``traced=False``: no enclosing trace scope, so a record with no trace of
+    its own draws one from the decision records' stream."""
 
-    with provenance.trace_scope(f"TRACE_{route.upper()}"):
+    from contextlib import nullcontext
+
+    with provenance.trace_scope(f"TRACE_{route.upper()}") if traced else nullcontext():
         if route in ("objective_block", "r2_block"):
             version = LATEST_ALGORITHM_VERSION if route == "objective_block" else B
             env = mixture_env(tmp_path, runtime_factory(), version=version)
@@ -95,6 +98,22 @@ class SurrogateDecider(FakeDecider):
 
         result = super()._decide(*args, **kwargs)
         return replace(result, raw={**dict(result.raw), "id": "\ud800"})
+
+
+def records_through_one_more(env) -> tuple[list[tuple], list[str]]:
+    """Write one more existing record after a journey (its id and trace are the next of the records' stream), then
+    every non-packet record's id, kind, parent and trace in order, and the packets whose trace differs from their
+    parent's."""
+
+    from learnloop.daily_plan import plan_records
+
+    provenance.write_through(env.repository, plan_records.step_failure(
+        "decision_failure", "after_the_journey", RuntimeError("planted")))
+    listed = rows(env, "SELECT id, kind, parent_id, trace_id FROM decision_records ORDER BY rowid")
+    traces = {row["id"]: row["trace_id"] for row in listed}
+    kept = [(row["id"], row["kind"], row["parent_id"], row["trace_id"]) for row in listed if row["kind"] != "packet"]
+    differ = [row["id"] for row in listed if row["kind"] == "packet" and traces.get(row["parent_id"]) != row["trace_id"]]
+    return kept, differ
 
 
 def workflow_journey(tmp_path, runtime_factory=None):
