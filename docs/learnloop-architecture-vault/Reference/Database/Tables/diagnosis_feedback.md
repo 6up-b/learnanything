@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/diagnoses.py"
   - "src/learnloop/db/stores/recurrence.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/diagnosis/recurrence/report.py"
   - "src/learnloop/diagnosis/split/card.py"
-  - "src/learnloop/learner_context.py"
   - "src/learnloop/diagnosis/split/reports.py"
   - "src/learnloop/substrate/recurrence_groups.py"
 tags:
@@ -99,8 +99,8 @@ Database triggers:
 
 - `src/learnloop/db/stores/diagnoses.py`
 - `src/learnloop/db/stores/recurrence.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/diagnosis/recurrence/report.py`
-- `src/learnloop/learner_context.py`
 
 ### Direct SQL writers
 
@@ -118,6 +118,7 @@ Database triggers:
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/test_goal_series.py`
 - `tests/test_recurrence_live.py`
 - `tests/test_diagnosis_card.py`

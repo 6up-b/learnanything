@@ -194,15 +194,27 @@ def miss_cause_entries(vault: Any, connection: Any, candidates: Sequence[Any], *
                           reference=reference) for lo in topics if lo in records]
 
 
-def miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, budget: int) -> list[str]:
+def _report(report: dict[str, Any] | None, offered: int, kept: int, *, limited: bool = False) -> None:
+    """The counts a line builder hands the call's packet manifest (evidence packets EP2): rows offered, kept and
+    removed by the byte limit (oldest first), and whether its source query reached its row limit."""
+
+    if report is not None:
+        report.update(offered=offered, kept=kept, rows_removed=offered - kept, source_limit_reached=limited,
+                      rule="oldest_first" if offered - kept else None)
+
+
+def miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, budget: int,
+                     report: dict[str, Any] | None = None) -> list[str]:
     """The same entries for the mid-block ``plan_interrupt`` request, whose state is text (the LLM's request only, never
-    the Decider's), oldest dropped first to fit ``budget``. None: no line, so the request is the predecessor's."""
+    the Decider's), oldest dropped first to fit ``budget``. None: no line, so the request is the predecessor's.
+    ``report``: filled with the counts (:func:`_report`)."""
 
     from learnloop.db.connection import connect
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         entries = miss_cause_entries(vault, connection, candidates, served_at=served_at, repository=repository)
     entries.sort(key=lambda entry: -(entry.get("days_before") or 0.0))
+    offered = len(entries)
     from learnloop.router_objective.miss_cause import CARD_NOTE
 
     head = ["# What the last miss on each topic was",
@@ -214,20 +226,24 @@ def miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, 
     # The heading and the note count against the budget too (Codex F9).
     while entries and len("\n".join(lines()).encode("utf-8")) > int(budget):
         entries.pop(0)
+    _report(report, offered, len(entries))
     return lines() if entries else []
 
 
-def statement_lines(vault: Any, repository: Any, *, served_at: str, budget: int) -> list[str]:
+def statement_lines(vault: Any, repository: Any, *, served_at: str, budget: int,
+                    report: dict[str, Any] | None = None) -> list[str]:
     """The same statements for the mid-block ``plan_interrupt`` request, whose state is text: lines for the LLM's request
     only (never the Decider's), oldest dropped first to fit ``budget``. Nothing on record or switched off: no line, so the
-    request is the predecessor's."""
+    request is the predecessor's. ``report``: filled with the counts (:func:`_report`)."""
 
     from learnloop.db.connection import connect
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         entries, _limited = learner_statements(vault, repository, connection, served_at=served_at)
+    offered = len(entries)
     while entries and _size({"entries": entries}) > int(budget):
         entries.pop(0)
+    _report(report, offered, len(entries), limited=bool(_limited))
     if not entries:
         return []
     return ["# The learner's own statements", STATEMENTS_NOTE.replace("Each entry of history.learner_statements",

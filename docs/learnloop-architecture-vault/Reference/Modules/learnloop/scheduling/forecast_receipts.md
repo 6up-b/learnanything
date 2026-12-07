@@ -192,6 +192,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_late_outside_forecast_is_valid_if_inputs_predate_serve`
 - [tests/test_cold_retry_reschedule.py](../../../../../../tests/test_cold_retry_reschedule.py) — direct import
   - `test_the_fresh_retry_records_its_own_repair_forecast_which_resolves_when_it_is_measured`
+- [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_a_snapshot_names_its_manifest_only_when_stated`
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import
   - `test_a_failed_or_refused_forecast_is_recorded_with_its_reason`
   - `test_a_protected_revision_withholds_the_receipts_whose_snapshot_names_it`

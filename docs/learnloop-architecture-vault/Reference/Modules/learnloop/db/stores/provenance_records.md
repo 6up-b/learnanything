@@ -125,13 +125,13 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_capture_payload_states.py](../../../../../../../tests/test_capture_payload_states.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_capture_tag_activation.py](../../../../../../../tests/test_capture_tag_activation.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_capture_transport.py](../../../../../../../tests/test_capture_transport.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
+- [tests/test_ep2_packet_manifests.py](../../../../../../../tests/test_ep2_packet_manifests.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_gap_reader_capture.py](../../../../../../../tests/test_gap_reader_capture.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_grading_capture.py](../../../../../../../tests/test_grading_capture.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_input_capture_context.py](../../../../../../../tests/test_input_capture_context.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_input_capture_rebuild.py](../../../../../../../tests/test_input_capture_rebuild.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 - [tests/test_input_capture_store.py](../../../../../../../tests/test_input_capture_store.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
-- [tests/test_legacy_capture_certification.py](../../../../../../../tests/test_legacy_capture_certification.py) — imports consumer [[Reference/Modules/learnloop/db/stores/input_captures|learnloop.db.stores.input_captures]]
 
 ## Modification guidance
 

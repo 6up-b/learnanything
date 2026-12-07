@@ -124,6 +124,16 @@ class ComponentResult:
     error: str | None = None
     request_payload: dict[str, Any] | None = None
     response_payload: dict[str, Any] | None = None
+    #: Each operation the router started for this call (evidence packets EP2), in order: a call into the provider,
+    #: which may make any number of physical requests (an internal JSON repair, a retry, or none at all when it rejects
+    #: the input first); the router sees none of them. Each has its ordinal (0, or a contract correction's), what it
+    #: corrects, the prompt the router prepared for it (hashed only after the decision, never on this path) and its
+    #: outcome: ``pending`` until it returns, then ``answered``, ``rejected`` (answered, refused by the contract) or
+    #: ``failed`` (``refusal: budget`` when the daily guard refused inside it). A list a prefetch shares, so a call still
+    #: out at the decision is seen as started.
+    operations: list[dict[str, Any]] = field(default_factory=list)
+    #: Why no operation was started although the call was set up (``unreachable``, ``not_ready``), or None.
+    refused: str | None = None
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -155,6 +165,9 @@ class Prefetch:
     lock: threading.Lock = field(default_factory=threading.Lock)
     #: components whose call has started (a job that fails before them fails them)
     started_components: set[str] = field(default_factory=set)
+    #: Each component's operations, published as each starts (``ComponentResult.operations``), so a timeout's stand-in
+    #: below can say an operation was started though no answer came.
+    operations: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     #: The trace of the request that started the job: its model calls carry it, and the request that serves the
     #: decision may be a later one (Today's open prefetches what the next Next serves).
     trace_id: str | None = None
@@ -188,7 +201,9 @@ class Prefetch:
                 if event.is_set() and result is not None:
                     out[name] = result
                 else:
-                    out[name] = ComponentResult(name=name, status=TIMEOUT, error="no answer within the budget")
+                    # The operations started so far, as they stood at the decision (still pending, most likely).
+                    out[name] = ComponentResult(name=name, status=TIMEOUT, error="no answer within the budget",
+                                                operations=[dict(op) for op in list(self.operations.get(name, ()))])
             for name, result in self.components.items():
                 out.setdefault(name, result)
         return out
@@ -613,24 +628,25 @@ def note_failure(exc: BaseException, entry: Any, *, may_defer: bool, waited_ms: 
 
 def call_decider(
     runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float,
-    purpose: str = rq.PURPOSE,
+    purpose: str = rq.PURPOSE, operations: list[dict[str, Any]] | None = None,
 ) -> tuple[ComponentResult, Any]:
     """Ask the Decider one decision's typed questions. Returns the result and the
-    raw :class:`~learnloop.ai.decisions.DecisionResult` (None on failure)."""
+    raw :class:`~learnloop.ai.decisions.DecisionResult` (None on failure). ``operations``: the
+    prefetch's published list for this component (:attr:`ComponentResult.operations`)."""
 
     from learnloop.ai.decisions import request_body
     from learnloop.ai.execution import call_labels
 
     started = time.monotonic()
-    result = ComponentResult(name=DECIDER, status=FAILED)
+    result = ComponentResult(name=DECIDER, status=FAILED, operations=operations if operations is not None else [])
     questions = request.decider_questions()
     try:
         client = runtime.models.client(vault, DECIDER, timeout_seconds=budget)
     except _NotReady as exc:
-        result.status, result.error = NOT_READY, str(exc)
+        result.status, result.error, result.refused = NOT_READY, str(exc), NOT_READY
         return result, None
     except Exception as exc:  # noqa: BLE001
-        result.status, result.error = NOT_READY, type(exc).__name__
+        result.status, result.error, result.refused = NOT_READY, type(exc).__name__, NOT_READY
         return result, None
     result.model = getattr(client, "model", None)
     result.provider = getattr(client, "provider_name", None)
@@ -641,6 +657,7 @@ def call_decider(
         reachable, message = probe(client)
         if not reachable:
             result.status, result.error = UNREACHABLE, message[:200]
+            result.refused = UNREACHABLE
             return result, None
     estimate_cost = getattr(client, "estimated_cost", None)
     usd = 0.0
@@ -648,6 +665,9 @@ def call_decider(
         from learnloop.ai.providers.decider import estimate_input_tokens
 
         usd = float(estimate_cost(estimate_input_tokens(body)))
+    # The operation starts here: from now on the provider may send (or refuse to send) any number of requests.
+    operation = {"ordinal": 0, "correcting": None, "body": body, "outcome": "pending"}
+    result.operations.append(operation)
     try:
         # The request is admitted by the router's daily guard in its start
         # receipt (RouterSpend.metered, around the job): a refusal sends nothing.
@@ -658,6 +678,7 @@ def call_decider(
                 decided = client.decide(request.state, questions, purpose=purpose)
     except SpendRefused as exc:
         result.status, result.error = SPEND, str(exc)
+        operation.update(outcome="failed", refusal="budget")
         result.latency_ms = _ms(started)
         return result, None
     except Exception as exc:  # noqa: BLE001 - every failure is a fallback (G7)
@@ -665,8 +686,11 @@ def call_decider(
             TIMEOUT if isinstance(exc, TimeoutError) else FAILED
         )
         result.error = f"{type(exc).__name__}: {str(exc)[:200]}"
+        # An answer that failed its parse came back from the provider; anything else returned none.
+        operation["outcome"] = "rejected" if result.status == INVALID else "failed"
         result.latency_ms = _ms(started)
         return result, None
+    operation["outcome"] = "answered"
     result.latency_ms = _ms(started)
     result.cost_usd = float(decided.cost) if decided.cost is not None else usd
     result.model = decided.model or result.model
@@ -683,12 +707,13 @@ def _llm_budget(vault: Any, client: Any) -> int:
 
 def call_llm(
     runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float,
-    purpose: str = rq.PURPOSE, parse: Any = None,
+    purpose: str = rq.PURPOSE, parse: Any = None, operations: list[dict[str, Any]] | None = None,
 ) -> tuple[ComponentResult, Any]:
     """Ask the router LLM one decision's structured question. Returns the result
     and the raw answer object (None on failure). ``parse(raw, request)`` is the
     caller's own parser, the one-correction contract's predicate (default: the
-    parser of the request's schema)."""
+    parser of the request's schema). ``operations``: the prefetch's published list
+    for this component (:attr:`ComponentResult.operations`)."""
 
     from learnloop.ai.errors import AIOutputTruncated
     from learnloop.ai.execution import call_labels, generation_limit, requested_reasoning_effort
@@ -697,14 +722,14 @@ def call_llm(
     from learnloop.ai.transport import execute_structured_operation
 
     started = time.monotonic()
-    result = ComponentResult(name=LLM, status=FAILED)
+    result = ComponentResult(name=LLM, status=FAILED, operations=operations if operations is not None else [])
     try:
         client = runtime.models.client(vault, LLM, timeout_seconds=budget)
     except _NotReady as exc:
-        result.status, result.error = NOT_READY, str(exc)
+        result.status, result.error, result.refused = NOT_READY, str(exc), NOT_READY
         return result, None
     except Exception as exc:  # noqa: BLE001
-        result.status, result.error = NOT_READY, type(exc).__name__
+        result.status, result.error, result.refused = NOT_READY, type(exc).__name__, NOT_READY
         return result, None
     result.model = getattr(client, "model", None)
     result.provider = getattr(client, "provider_name", None)
@@ -718,7 +743,9 @@ def call_llm(
     )
     from learnloop.ai.errors import AITurnTimeout
     from learnloop.ai.execution import active_request_gate
-    from learnloop.ai.structured_contracts import Attempt, LastAnswer, RecoveryAllowance, checked_structured_call
+    from learnloop.ai.structured_contracts import (
+        Attempt, ContractRejected, LastAnswer, RecoveryAllowance, checked_structured_call,
+    )
     from learnloop.daily_plan.router_answer_contracts import answer_contract, answer_failure, readmission
 
     total_usd = 0.0
@@ -734,16 +761,35 @@ def call_llm(
                 raise AITurnTimeout("no time left in the budget")
             usd = 0.0 if result.subscription else request_estimate_usd(
                 vault.config, client, purpose=purpose, prompt=attempt.prompt, budget=retry.budget)
+            # One operation per call into the provider: the prompt the router prepared for it (a correction's differs
+            # from the first). What the provider sends for it, including any internal repair, the router never sees.
+            operation = {"ordinal": attempt.ordinal, "correcting": attempt.correcting, "text": attempt.prompt,
+                         "outcome": "pending"}
+            result.operations.append(operation)
             try:
                 with call_labels(judge="llm", question_set_version=request.llm_schema_version, state_hash=card_hash), \
                         retry.receipts(), generation_limit(retry.budget), \
                         requested_reasoning_effort(reasoning_effort(vault.config, "router_llm")):
-                    return execute_structured_operation(
+                    answered = execute_structured_operation(
                         client, purpose=purpose, prompt=attempt.prompt, result_model=model_type,
                         timeout_seconds=deadline_left, isolated=bool(_supports_isolation(client)), check=check)
+                operation["outcome"] = "answered"
+                return answered
             except AIOutputTruncated:
+                operation["outcome"] = "failed"
                 if not retry.after_truncation():
                     raise
+            except SpendRefused:
+                operation.update(outcome="failed", refusal="budget")
+                raise
+            except ContractRejected:
+                # The provider answered; the contract rejected the answer (a correction may follow, or this answer may
+                # be the one kept as the call's last).
+                operation["outcome"] = "rejected"
+                raise
+            except Exception:
+                operation["outcome"] = "failed"
+                raise
             finally:
                 total_usd += usd
 

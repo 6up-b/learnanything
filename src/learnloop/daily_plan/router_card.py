@@ -618,31 +618,36 @@ class CardGatherer:
             return entries
         try:
             if _table(connection, "causal_hypotheses"):
+                from learnloop.db.evidence_cutoff import Cutoff
                 from learnloop.db.stores.daily_plans import open_learner_state_hypotheses
+                from learnloop.diagnosis.claims import ClaimHead, claim_cards
 
                 # The daily plan's own resolution predicate (review F8): a
                 # validated cause whose promoted misconception is resolved is
                 # closed. Each entry names the evidence it rests on.
                 rows = open_learner_state_hypotheses(connection, los)
                 behind = protection.hypothesis_answers(connection, [row["id"] for row in rows])
-                for row in rows:
+                # Each cause is read as its claim card (evidence packets §4.2); the card shows the
+                # fields it showed before, and its case file waits for EP3.
+                for claim in claim_cards(connection, Cutoff.current(), [ClaimHead.from_open_row(row) for row in rows]):
+                    head = claim.head
                     # A cause diagnosed from protected work (any answer of its
                     # episode: exam or reserved material, a check waiting, a
                     # probe) keeps its topic and status, never its statement:
                     # the shared leakage rule. Fail closed as past work does.
                     statement, _note, reason = statement_text(
-                        past, rule, "hypothesis", row["id"], row["statement"], STATEMENT_LIMIT,
-                        answers=sorted(behind.get(str(row["id"]), frozenset()) | {str(row["attempt_id"] or "")}),
-                        los=(row["learning_object_id"],))
+                        past, rule, "hypothesis", head.id, head.statement, STATEMENT_LIMIT,
+                        answers=sorted(behind.get(head.id, frozenset()) | {str(head.attempt_id or "")}),
+                        los=(head.learning_object_id,))
                     entries.append({
-                        "kind": "diagnosed_cause", "learning_object_id": row["learning_object_id"],
-                        "topic": titles.get(row["learning_object_id"], row["learning_object_id"]),
-                        "status": row["status"], "since": row["created_at"],
+                        "kind": "diagnosed_cause", "learning_object_id": head.learning_object_id,
+                        "topic": titles.get(head.learning_object_id, head.learning_object_id),
+                        "status": head.status, "since": head.created_at,
                         "statement": statement,
                         "withheld": reason,
-                        "hypothesis_id": row["id"], "attempt_id": row["attempt_id"],
-                        "error_event_id": row["error_event_id"],
-                        "promoted_misconception_id": row["promoted_misconception_id"],
+                        "hypothesis_id": head.id, "attempt_id": head.attempt_id,
+                        "error_event_id": head.error_event_id,
+                        "promoted_misconception_id": head.promoted_misconception_id,
                     })
             if _table(connection, "unresolved_cause_factors"):
                 for row in connection.execute(

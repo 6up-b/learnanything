@@ -60,6 +60,7 @@ from learnloop.daily_plan.router_chooser import (
     _latest_attempt,
     _NoModels,
     _option,
+    _packet_inputs,
     _payloads,
     _rule_sentence,
     router_settings,
@@ -732,6 +733,9 @@ def _policy_request(vault: Any, repository: Any, entry: Prefetch) -> rq.PolicyRe
         state=json.dumps(card["state"], sort_keys=True, ensure_ascii=False, default=str),
         evidence=tuple(card["evidence_ids"]))
     entry.material["policy_card"] = {key: card[key] for key in ("evidence_ids", "left_out", "bytes", "items")}
+    # The frozen state, for the call's packet manifest (evidence packets EP2), inventoried only after the decision
+    # took its answers: nothing is hashed here, ahead of the request.
+    entry.material["policy_card"]["frozen_state"] = card["state"]
     if card.get("statements"):
         entry.material["policy_card"]["statements"] = {
             "card": card["state"]["card"], "entries": card["statements"],
@@ -1046,6 +1050,8 @@ class ObjectiveChooser(RouterChooser):
             latency_ms=max(latencies) if latencies else None,
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=payloads,
+            # What each model call was shown (EP2), inventoried now that the decision has its answers.
+            **_packet_inputs(results, card, llm_card=policy_card.get("frozen_state")),
             objective_trace=trace,
             **_card_fields(card),
         )
@@ -1296,6 +1302,8 @@ class ObjectiveRestraintGate(RestraintGate):
             model_ids={"decider": results[DECIDER].model, "llm": llm.model, "llm_schema_version": llm_schema},
             latency_ms=max(latencies) if latencies else None, cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results), objective_trace=trace, **_card_fields(card),
+            # What each model call was shown (EP2): the card's inventory and what the LLM's state added to it.
+            **_packet_inputs(results, card, extra=entry.material.get("policy_added")),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
         offer_drawn = values.get(drawn.chosen)
@@ -1327,19 +1335,21 @@ class ObjectiveRestraintGate(RestraintGate):
                            sequences={INSERT_NOW: (insert, cont), CONTINUE_CURRENT: (cont, insert)})
 
     def _policy_state(self, card: Any, options: Sequence[Any], extra: Sequence[str], state_text: str,
-                      candidates: Sequence[Any] = ()) -> str:
+                      candidates: Sequence[Any] = (), added: dict[str, Any] | None = None) -> str:
         """The LLM policy's state on a mid-block decision: the shared state, plus (IH4, §7 item 6) the learner's own
         statements and (slip or gap SG1, §3 item 3) the last miss's cause on the follow-up's and any offer's topic
         (``candidates``), for the LLM alone: the Decider's request keeps ``state_text``. None of either: ``state_text``
-        itself."""
+        itself. ``added``: filled with each addition's counts for the call's packet manifest (EP2)."""
 
         from learnloop.clock import utc_now_iso
         from learnloop.daily_plan.objective_card import miss_cause_lines, statement_lines
 
         config = self.vault.config
         budget = int(config.router_objective.llm_card_token_budget)
+        added = {} if added is None else added
         try:
-            lines = statement_lines(self.vault, self.repository, served_at=utc_now_iso(self.clock), budget=budget)
+            lines = statement_lines(self.vault, self.repository, served_at=utc_now_iso(self.clock), budget=budget,
+                                    report=added.setdefault("learner_statements", {}))
         except Exception:  # noqa: BLE001 - context never blocks the decision: the LLM reads what it read before
             LOG.warning("router objective: the learner's statements were not read", exc_info=True)
             lines = []
@@ -1347,7 +1357,7 @@ class ObjectiveRestraintGate(RestraintGate):
             # One budget for both additions (Codex F9): the causes get what the statements left.
             left = budget - len("\n".join(lines).encode("utf-8"))
             causes = miss_cause_lines(self.vault, self.repository, candidates, served_at=utc_now_iso(self.clock),
-                                      budget=left) if candidates else []
+                                      budget=left, report=added.setdefault("miss_causes", {})) if candidates else []
         except Exception:  # noqa: BLE001 - likewise: the request is the predecessor's without them
             LOG.warning("router objective: the miss causes were not read", exc_info=True)
             causes = []
@@ -1366,7 +1376,8 @@ class ObjectiveRestraintGate(RestraintGate):
         options = list(options)
         state_text = rq.state_text(card.text, options, evidence=rq.evidence_from_card(card.json), extra=list(extra))
         material = {"card": card, "card_hash": card.card_hash, "topic": topic, "state": state_text}
-        policy_state = self._policy_state(card, options, extra, state_text, [*candidates, *offers])
+        policy_state = self._policy_state(card, options, extra, state_text, [*candidates, *offers],
+                                          added=material.setdefault("policy_added", {}))
 
         def job(entry: Prefetch) -> None:
             from learnloop.daily_plan.router_chooser import _run_components
@@ -1412,7 +1423,8 @@ class ObjectiveRestraintGate(RestraintGate):
         options = list(options)
         state_text = rq.state_text(card.text, options, evidence=rq.evidence_from_card(card.json), extra=list(extra))
         material = {"card": card, "card_hash": card.card_hash, "topic": topic, "state": state_text}
-        policy_state = self._policy_state(card, options, extra, state_text, [*candidates, *offers])
+        policy_state = self._policy_state(card, options, extra, state_text, [*candidates, *offers],
+                                          added=material.setdefault("policy_added", {}))
         reference = rq.BlockOption(ROL.REFERENCE_REF, "the current block's remaining questions, then the plan's usual "
                                                     "next step, with no follow-up question")
 

@@ -147,7 +147,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/router|learnloop.db.stores.router]] — imports `module`; statically calls `router_row_record`, `write_on`
 - [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]] — imports `module`; statically calls `decider_record`, `disabled_rule`, `route_rule`, `spend_rule`, `write`
 - [[Reference/Modules/learnloop/figure_admission|learnloop.figure_admission]] — imports `module`; statically calls `figure_gate_record`, `write`
-- [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `module`; statically calls `followup_gate_record`, `write`, `write_on`
+- [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `module`; statically calls `built`, `followup_gate_record`, `write`
 - [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]] — imports `module`; statically calls `decider_record`, `spend_rule`, `write`
 - [[Reference/Modules/learnloop/source_retrieval/service_spend|learnloop.source_retrieval.service_spend]] — imports `module`; statically calls `envelope_record`, `write_on`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `lesson_budget_record`, `write`

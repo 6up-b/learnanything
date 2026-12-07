@@ -18,6 +18,7 @@ source_paths:
   - "migrations/167_learner_field_outcomes.sql"
   - "src/learnloop/attempts/fact_predicates.py"
   - "src/learnloop/db/stores/field.py"
+  - "src/learnloop/field/claim_attempts.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
   - "learnloop/database/table"
@@ -104,6 +105,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/figure_fixtures.py`
+- `tests/test_claim_cards.py`
 - `tests/test_daily_plan_composition.py`
 - `tests/test_daily_plan_owner_decisions.py`
 - `tests/test_facet_outcome_view.py`

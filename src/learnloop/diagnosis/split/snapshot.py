@@ -23,12 +23,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator
 
-from learnloop.diagnosis.split.context import KnownIds
+from learnloop.diagnosis.split.context import KnownIds, hypothesis_claims
 from learnloop.diagnosis.split.history import (
     AttemptRef,
     HistoryAttempt,
     HistoryStore,
-    HypothesisRecord,
     RegistryRecord,
     RepairRecord,
 )
@@ -149,27 +148,28 @@ def render_attempt(attempt: HistoryAttempt, title: str) -> str:
     return "\n".join(body)
 
 
-def _render_hypothesis(record: HypothesisRecord) -> str:
+def _render_hypothesis(claim: Any) -> str:
+    head = claim.head
     return "\n".join(
         [
-            f"# Hypothesis {record.id}",
+            f"# Hypothesis {head.id}",
             "",
             _bullets(
                 [
-                    ("kind", record.kind),
-                    ("status", record.lifecycle),
-                    ("scope", record.scope),
-                    ("learning_object", record.learning_object_id),
-                    ("source_attempt", record.source_attempt_id),
-                    ("validated_evidence_count", record.validated_evidence_count),
-                    ("last_updated", record.last_updated),
-                    ("target_facets", record.target_facets),
+                    ("kind", head.kind),
+                    ("status", head.lifecycle),
+                    ("scope", head.cause_scope),
+                    ("learning_object", head.learning_object_id),
+                    ("source_attempt", head.attempt_id),
+                    ("validated_evidence_count", claim.legacy.validated_evidence_count),
+                    ("last_updated", claim.legacy.last_updated),
+                    ("target_facets", head.target_facets),
                 ]
             ),
             "",
             "## Statement",
             "",
-            record.statement.strip() or "-",
+            head.statement.strip() or "-",
             "",
         ]
     )
@@ -297,9 +297,9 @@ def export_snapshot(
     registry = store.registry_before(before, None)
     repairs = store.repairs_before(before, None)
     index_lines += ["", "## Hypotheses", ""]
-    for record in hypotheses:
+    for record, claim in zip(hypotheses, hypothesis_claims(store, before, hypotheses), strict=True):
         relative = f"hypotheses/{_safe(record.id)}.md"
-        write(relative, _render_hypothesis(record))
+        write(relative, _render_hypothesis(claim))
         served[relative] = hypothesis_read(record)
         index_topics.update(value for value in (record.learning_object_id,) if value)
         facets.update(record.target_facets)

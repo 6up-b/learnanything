@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py) |
-| Source lines | 832 |
+| Source lines | 878 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,37 +55,37 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `models_disabled() -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 103)
 - `class ComponentResult` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 111) — One model's answer to one decision (or why there is none).
-  - `summary(self) -> dict[str, Any]` (line 128; public)
-- `class Prefetch` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 141) — One decision's model requests, from its first prefetch to its answers.
-  - `answered(self, name: str) -> bool` (line 162; public)
-  - `complete(self) -> bool` (line 167; public)
-  - `remaining(self, now: float) -> float` (line 170; public)
-  - `wait(self, timeout: float) -> None` (line 173; public)
-  - `results(self) -> dict[str, ComponentResult]` (line 181; public) — Every component's result; one still out is a timeout (its late answer is ignored).
-- `class RouteModels` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 202) — The production model source: the vault's ``router_decider`` / ``router_llm`` routes.
-  - `__init__(self, *, probe_http: Any=None) -> None` (line 205; internal)
-  - `readiness(self, vault: Any) -> dict[str, str | None]` (line 211; public) — ``{component: None (ready) | reason}``; cached for a few seconds per vault.
-  - `client(self, vault: Any, name: str, *, timeout_seconds: float) -> Any` (line 239; public)
-  - `decider_reachable(self, client: Any) -> tuple[bool, str]` (line 250; public) — Once per process (an hour's cache): the Decider's free endpoint listing.
-  - `embedding_client(self, vault: Any) -> Any | None` (line 274; public)
-- `receipt_usd(config: Any, row: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 317) — What one router receipt counts against the daily guard: the provider's cost, else its reported tokens at the route's price; nothing for a subscription call.
-- `request_estimate_usd(config: Any, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> float` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 339) — One physical request's reservation: its input (~4 bytes a token) plus its output room, at the route's price.
-- `class SpendRefused(SpendLimitExceeded)` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 358) — The router's daily guard refused a request before it was sent.
-- `class RouterSpend` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 393) — The router's daily guard on metered spend (thread- and process-safe).
-  - `spent_today(self, repository: Any, config: Any, now_iso: str) -> float` (line 396; public)
-  - `metered(self, repository: Any, config: Any, *, owner_kind: str, owner_id: str) -> Iterator[None]` (line 404; public) — Record every model call in this context under ``owner_kind`` / ``owner_id`` and admit each metered physical request against ``router.max_daily_cost_usd``.
-- `class RouterRuntime` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 471) — Process-wide router state: the prefetch cache, the model source, the spend guard.
-  - `__post_init__(self) -> None` (line 485; internal)
-  - `seed_for(self, key: str, decision_id: str) -> str` (line 489; public)
-  - `lookup(self, scope: str, key: str) -> Prefetch | None` (line 494; public)
-  - `forget(self, scope: str, key: str) -> None` (line 501; public)
-  - `start(self, scope: str, key: str, *, kind: str, budget: float, material: dict[str, Any], job: Callable[[Prefetch], None], components: tuple[str, ...]) -> Prefetch` (line 505; public) — Register a decision's requests and start them (once per key).
-  - `readiness(self, vault: Any) -> dict[str, str | None]` (line 531; public)
-- `default_runtime() -> RouterRuntime` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 554) — The process's runtime (the sidecar's), created on first use.
-- `seen(entry: Any, *, may_defer: bool, decided_wall: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 587) — What a decision's record needs from its prefetch that no persisted row carries: the trace that started it and the wall time its answers were taken (``BlockChoice.provenance``).
-- `note_failure(exc: BaseException, entry: Any, *, may_defer: bool, waited_ms: int | None, extra: Mapping[str, Mapping[str, Any]] | None=None, as_of: str | None=None) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 595) — Hang each model's result summary on a chooser's exception (``boundary_records.FAILURE_NOTE``): the chooser's own record dies with the exception, and ``engine.decide`` falls back to the rule, so this is how the fallback's record still names what the models answered (and ``as_of``…
-- `call_decider(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 614) — Ask the Decider one decision's typed questions.
-- `call_llm(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE, parse: Any=None) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 684) — Ask the router LLM one decision's structured question.
+  - `summary(self) -> dict[str, Any]` (line 138; public)
+- `class Prefetch` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 151) — One decision's model requests, from its first prefetch to its answers.
+  - `answered(self, name: str) -> bool` (line 175; public)
+  - `complete(self) -> bool` (line 180; public)
+  - `remaining(self, now: float) -> float` (line 183; public)
+  - `wait(self, timeout: float) -> None` (line 186; public)
+  - `results(self) -> dict[str, ComponentResult]` (line 194; public) — Every component's result; one still out is a timeout (its late answer is ignored).
+- `class RouteModels` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 217) — The production model source: the vault's ``router_decider`` / ``router_llm`` routes.
+  - `__init__(self, *, probe_http: Any=None) -> None` (line 220; internal)
+  - `readiness(self, vault: Any) -> dict[str, str | None]` (line 226; public) — ``{component: None (ready) | reason}``; cached for a few seconds per vault.
+  - `client(self, vault: Any, name: str, *, timeout_seconds: float) -> Any` (line 254; public)
+  - `decider_reachable(self, client: Any) -> tuple[bool, str]` (line 265; public) — Once per process (an hour's cache): the Decider's free endpoint listing.
+  - `embedding_client(self, vault: Any) -> Any | None` (line 289; public)
+- `receipt_usd(config: Any, row: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 332) — What one router receipt counts against the daily guard: the provider's cost, else its reported tokens at the route's price; nothing for a subscription call.
+- `request_estimate_usd(config: Any, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> float` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 354) — One physical request's reservation: its input (~4 bytes a token) plus its output room, at the route's price.
+- `class SpendRefused(SpendLimitExceeded)` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 373) — The router's daily guard refused a request before it was sent.
+- `class RouterSpend` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 408) — The router's daily guard on metered spend (thread- and process-safe).
+  - `spent_today(self, repository: Any, config: Any, now_iso: str) -> float` (line 411; public)
+  - `metered(self, repository: Any, config: Any, *, owner_kind: str, owner_id: str) -> Iterator[None]` (line 419; public) — Record every model call in this context under ``owner_kind`` / ``owner_id`` and admit each metered physical request against ``router.max_daily_cost_usd``.
+- `class RouterRuntime` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 486) — Process-wide router state: the prefetch cache, the model source, the spend guard.
+  - `__post_init__(self) -> None` (line 500; internal)
+  - `seed_for(self, key: str, decision_id: str) -> str` (line 504; public)
+  - `lookup(self, scope: str, key: str) -> Prefetch | None` (line 509; public)
+  - `forget(self, scope: str, key: str) -> None` (line 516; public)
+  - `start(self, scope: str, key: str, *, kind: str, budget: float, material: dict[str, Any], job: Callable[[Prefetch], None], components: tuple[str, ...]) -> Prefetch` (line 520; public) — Register a decision's requests and start them (once per key).
+  - `readiness(self, vault: Any) -> dict[str, str | None]` (line 546; public)
+- `default_runtime() -> RouterRuntime` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 569) — The process's runtime (the sidecar's), created on first use.
+- `seen(entry: Any, *, may_defer: bool, decided_wall: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 602) — What a decision's record needs from its prefetch that no persisted row carries: the trace that started it and the wall time its answers were taken (``BlockChoice.provenance``).
+- `note_failure(exc: BaseException, entry: Any, *, may_defer: bool, waited_ms: int | None, extra: Mapping[str, Mapping[str, Any]] | None=None, as_of: str | None=None) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 610) — Hang each model's result summary on a chooser's exception (``boundary_records.FAILURE_NOTE``): the chooser's own record dies with the exception, and ``engine.decide`` falls back to the rule, so this is how the fallback's record still names what the models answered (and ``as_of``…
+- `call_decider(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE, operations: list[dict[str, Any]] | None=None) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 629) — Ask the Decider one decision's typed questions.
+- `call_llm(runtime: RouterRuntime, vault: Any, repository: Any, request: Any, *, card_hash: str | None, budget: float, purpose: str=rq.PURPOSE, parse: Any=None, operations: list[dict[str, Any]] | None=None) -> tuple[ComponentResult, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 708) — Ask the router LLM one decision's structured question.
 
 ### Module constants
 
@@ -109,10 +109,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SPEND` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 98)
 - `NOT_READY` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 99)
 - `UNREACHABLE` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 100)
-- `RESERVATION_KEY` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 292)
-- `_BYTES_PER_TOKEN` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 294)
-- `_DEFAULT` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 550)
-- `_DEFAULT_LOCK` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 551)
+- `RESERVATION_KEY` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 307)
+- `_BYTES_PER_TOKEN` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 309)
+- `_DEFAULT` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 565)
+- `_DEFAULT_LOCK` ([src/learnloop/daily_plan/router_runtime.py](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 566)
 
 ### Explicit exports
 
@@ -150,18 +150,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _NotReady(Exception)` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 283)
-- `_day_start(now_iso: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 297)
-- `_price_per_million(config: Any, provider: str | None) -> float` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 301)
-- `_reserved_usd(budget_json: Any) -> float | None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 306)
-- `class _RouterGate` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 362) — The router's request gate (``ai.execution.RequestGate``): consulted immediately before EACH physical request; it prices the request and hands the estimate to the start-receipt observer on the same thread, which admits and reserves it (:meth:`RouterSpend.metered`).
-- `_run_job(job: Callable[[Prefetch], None], entry: Prefetch) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 535)
-- `_now_iso() -> str` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 567)
-- `_finish(entry: Prefetch, result: ComponentResult) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 573)
-- `_ms(started: float) -> int` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 581)
-- `_llm_budget(vault: Any, client: Any) -> int` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 678)
-- `_accepts_timeout(method: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 786)
-- `_supports_isolation(client: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 795)
+- `class _NotReady(Exception)` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 298)
+- `_day_start(now_iso: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 312)
+- `_price_per_million(config: Any, provider: str | None) -> float` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 316)
+- `_reserved_usd(budget_json: Any) -> float | None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 321)
+- `class _RouterGate` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 377) — The router's request gate (``ai.execution.RequestGate``): consulted immediately before EACH physical request; it prices the request and hands the estimate to the start-receipt observer on the same thread, which admits and reserves it (:meth:`RouterSpend.metered`).
+- `_run_job(job: Callable[[Prefetch], None], entry: Prefetch) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 550)
+- `_now_iso() -> str` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 582)
+- `_finish(entry: Prefetch, result: ComponentResult) -> None` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 588)
+- `_ms(started: float) -> int` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 596)
+- `_llm_budget(vault: Any, client: Any) -> int` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 702)
+- `_accepts_timeout(method: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 832)
+- `_supports_isolation(client: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_runtime.py), line 841)
 
 ## Who imports or calls it
 
@@ -188,7 +188,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/providers/decider|learnloop.ai.providers.decider]] — imports `estimate_input_tokens`, `probe_decider_endpoint`; calls `estimate_input_tokens`, `probe_decider_endpoint`
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`; calls `provider_for_task`, `ready_client_for_task`, `runtime_for_provider`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `SpendLimitExceeded`, `is_subscription_transport`; calls `is_subscription_transport`
-- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Attempt`, `LastAnswer`, `RecoveryAllowance`, `checked_structured_call`; calls `Attempt`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `Attempt`, `ContractRejected`, `LastAnswer`, `RecoveryAllowance`, `checked_structured_call`; calls `Attempt`, `RecoveryAllowance`, `checked_structured_call`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `ISOLATED_TURN`, `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/daily_plan/boundary_records|learnloop.daily_plan.boundary_records]] — imports `FAILURE_NOTE`, `wall_now`; calls `wall_now`
@@ -226,6 +226,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_refused_router_request_still_leaves_its_record_when_nothing_holds_a_lock`
 - [tests/test_choose.py](../../../../../../tests/test_choose.py) — direct import
   - `test_the_statuses_it_compares_are_the_runtimes`
+- [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_a_refusal_before_any_operation_reads_not_sent_and_one_inside_does_not`
 - [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — direct import
   - `test_f1_a_failed_generation_keeps_its_reservation`
   - `test_f1_an_in_flight_generation_reserves_against_the_next`

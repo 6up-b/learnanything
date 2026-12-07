@@ -139,6 +139,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_data_capture_codex_review.py](../../../../../../../tests/test_data_capture_codex_review.py) — direct import
 - [tests/test_data_capture_successor.py](../../../../../../../tests/test_data_capture_successor.py) — direct import
   - `test_the_outcomes_cache_is_rebuilt_as_version_3_at_any_tag`
+- [tests/test_ep2_packet_manifests.py](../../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
 - [tests/test_held_grade_composition.py](../../../../../../../tests/test_held_grade_composition.py) — direct import
 - [tests/test_ih3_learner_preferences.py](../../../../../../../tests/test_ih3_learner_preferences.py) — direct import
 - [tests/test_ih3_phone_host.py](../../../../../../../tests/test_ih3_phone_host.py) — direct import

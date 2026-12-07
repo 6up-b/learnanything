@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/context.py](../../../../../../../src/learnloop/diagnosis/split/context.py) |
-| Source lines | 1030 |
+| Source lines | 1052 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -76,11 +76,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class AssembledContext` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 368) — A rendered context plus its audit receipt and closed-world ids.
   - `rendered(self) -> str` (line 384; public)
 - `render_context(blocks: Mapping[str, Any], current: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 388) — Byte-stable rendering: stable blocks in fixed order, current attempt last.
-- `assemble_diagnosis_context(vault: LoadedVault, store: HistoryStore, current: CurrentAttempt, settings: DiagnosisSettings, *, mode: HistoryMode | None=None, retriever: HistoryRetriever | None=None, snapshot_manifest: Mapping[str, Any] | None=None, token_budget: int | None=None, registry_retriever: RegistryRetriever | None=None, prior_analysis: Any=None) -> AssembledContext` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 680) — Assemble one context deterministically.
-- `history_attempt_tokens(attempt: HistoryAttempt, neighborhood: Neighborhood, *, with_answer: bool) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 972) — Estimated tokens one attempt adds to a rendered history block.
-- `stable_prefix(rendered: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 978) — Everything before the current attempt.
-- `cacheable_prefix(blocks: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 986) — The bytes a later diagnosis on the same LO can share with this one.
-- `facets_overlap(left: Iterable[str], right: Iterable[str]) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 1003)
+- `hypothesis_claims(store: HistoryStore, before: AttemptRef, records: Sequence[HypothesisRecord]) -> list[Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 504) — The typed prior hypotheses as claim cards (evidence packets §4.2) under the store's own cutoff, read through its database; a store with none (a planted learner's history) gives cards with nothing read.
+- `assemble_diagnosis_context(vault: LoadedVault, store: HistoryStore, current: CurrentAttempt, settings: DiagnosisSettings, *, mode: HistoryMode | None=None, retriever: HistoryRetriever | None=None, snapshot_manifest: Mapping[str, Any] | None=None, token_budget: int | None=None, registry_retriever: RegistryRetriever | None=None, prior_analysis: Any=None) -> AssembledContext` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 700) — Assemble one context deterministically.
+- `history_attempt_tokens(attempt: HistoryAttempt, neighborhood: Neighborhood, *, with_answer: bool) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 994) — Estimated tokens one attempt adds to a rendered history block.
+- `stable_prefix(rendered: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 1000) — Everything before the current attempt.
+- `cacheable_prefix(blocks: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 1008) — The bytes a later diagnosis on the same LO can share with this one.
+- `facets_overlap(left: Iterable[str], right: Iterable[str]) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 1025)
 
 ### Module constants
 
@@ -120,14 +121,14 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_status_for(attempts: Sequence[HistoryAttempt]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 400)
 - `_neighborhood_block(vault: LoadedVault, neighborhood: Neighborhood, prior: Sequence[HistoryAttempt]) -> tuple[dict[str, Any], set[str], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 408)
 - `_render_attempt(attempt: HistoryAttempt, neighborhood: Neighborhood, *, with_answer: bool, prior: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 448)
-- `_render_hypothesis(record: HypothesisRecord) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 504)
-- `_render_registry(record: RegistryRecord) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 518)
-- `_render_repair(record: RepairRecord) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 530)
-- `_exact_failures(prior: Sequence[HistoryAttempt], targets: frozenset[str], *, current_attempt_id: str) -> list[HistoryAttempt]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 540) — Non-pass, facet-overlapping, any surface family; most recent first.
-- `_exact_successes(prior: Sequence[HistoryAttempt], targets: frozenset[str], *, current_attempt_id: str) -> list[HistoryAttempt]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 557) — Prior passes on the same facets, cold and unassisted first, recent first.
-- `_rrf(exact: Sequence[HistoryAttempt], knn: RetrievalResult, *, k: int, keep: int, by_id: Mapping[str, HistoryAttempt]) -> tuple[list[HistoryAttempt], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 575)
-- `_truncate_oldest(attempts: list[HistoryAttempt], drop: int) -> tuple[list[HistoryAttempt], int]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 610) — Drop ``drop`` of the OLDEST attempts, keeping the block's display order.
-- `_registry_shortlist(retriever: RegistryRetriever, store: HistoryStore, current: 'CurrentAttempt', before: AttemptRef, exact: list[RegistryRecord], *, limit: int) -> tuple[list[RegistryRecord], dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 624) — The exact set plus up to ``limit`` kNN-only registry records.
+- `_render_hypothesis(claim: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 523)
+- `_render_registry(record: RegistryRecord) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 538)
+- `_render_repair(record: RepairRecord) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 550)
+- `_exact_failures(prior: Sequence[HistoryAttempt], targets: frozenset[str], *, current_attempt_id: str) -> list[HistoryAttempt]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 560) — Non-pass, facet-overlapping, any surface family; most recent first.
+- `_exact_successes(prior: Sequence[HistoryAttempt], targets: frozenset[str], *, current_attempt_id: str) -> list[HistoryAttempt]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 577) — Prior passes on the same facets, cold and unassisted first, recent first.
+- `_rrf(exact: Sequence[HistoryAttempt], knn: RetrievalResult, *, k: int, keep: int, by_id: Mapping[str, HistoryAttempt]) -> tuple[list[HistoryAttempt], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 595)
+- `_truncate_oldest(attempts: list[HistoryAttempt], drop: int) -> tuple[list[HistoryAttempt], int]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 630) — Drop ``drop`` of the OLDEST attempts, keeping the block's display order.
+- `_registry_shortlist(retriever: RegistryRetriever, store: HistoryStore, current: 'CurrentAttempt', before: AttemptRef, exact: list[RegistryRecord], *, limit: int) -> tuple[list[RegistryRecord], dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/split/context.py), line 644) — The exact set plus up to ``limit`` kNN-only registry records.
 
 ## Who imports or calls it
 
@@ -141,7 +142,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `RegistryShortlist`, `assemble_diagnosis_context`; statically calls `RegistryShortlist`, `assemble_diagnosis_context`
 - [[Reference/Modules/learnloop/diagnosis/split/live|learnloop.diagnosis.split.live]] — imports `CurrentAttempt`, `current_attempt_from`; statically calls `current_attempt_from`
 - [[Reference/Modules/learnloop/diagnosis/split/retrieval|learnloop.diagnosis.split.retrieval]] — imports `CurrentAttempt`, `RegistryNeighbor`, `RegistryShortlist`, `RetrievalMatch`, `RetrievalResult`, `registry_key`; statically calls `RegistryNeighbor`, `RegistryShortlist`, `RetrievalMatch`, `RetrievalResult`, `registry_key`
-- [[Reference/Modules/learnloop/diagnosis/split/snapshot|learnloop.diagnosis.split.snapshot]] — imports `KnownIds`; statically calls `KnownIds`
+- [[Reference/Modules/learnloop/diagnosis/split/snapshot|learnloop.diagnosis.split.snapshot]] — imports `KnownIds`, `hypothesis_claims`; statically calls `KnownIds`, `hypothesis_claims`
 - [[Reference/Modules/learnloop/diagnosis/split/validation|learnloop.diagnosis.split.validation]] — imports `AssembledContext`, `CurrentAttempt`, `KnownIds`
 
 ## Dependencies
@@ -149,6 +150,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolved_rubric`; calls `resolved_rubric`
+- [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] — imports `Cutoff`
+- [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `ClaimHead`, `claim_cards`, `unread_claims`; calls `claim_cards`, `unread_claims`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `AttemptRef`, `HistoryAttempt`, `HistoryStore`, `HypothesisRecord`, `Neighborhood`, `RegistryRecord`, `RepairRecord`, `learning_object_neighborhood`; calls `AttemptRef`, `learning_object_neighborhood`
 - [[Reference/Modules/learnloop/diagnosis/split/prior_analysis|learnloop.diagnosis.split.prior_analysis]] — imports `NOTE`, `TRACE_UNRECORDED`
 - [[Reference/Modules/learnloop/diagnosis/split/provenance|learnloop.diagnosis.split.provenance]] — imports `DiagnosisReads`, `reads_of_context`, `shown_titles`; calls `DiagnosisReads`, `reads_of_context`, `shown_titles`
@@ -181,6 +184,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/diagnosis_history_modes_helpers.py](../../../../../../../tests/diagnosis_history_modes_helpers.py) — direct import
 - [tests/learner_blindness_relax_helpers.py](../../../../../../../tests/learner_blindness_relax_helpers.py) — direct import
 - [tests/test_chatgpt_plan_workspace.py](../../../../../../../tests/test_chatgpt_plan_workspace.py) — direct import
+- [tests/test_claim_renderings.py](../../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_diagnoser_context_keeps_its_bytes_and_hash`
 - [tests/test_diagnosis_context.py](../../../../../../../tests/test_diagnosis_context.py) — direct import
   - `test_assembly_and_hash_are_deterministic`
   - `test_current_attempt_renders_last_with_its_blind_grade`

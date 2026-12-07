@@ -249,6 +249,7 @@ Database triggers:
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/db/stores/write_provenance.py`
 - `src/learnloop/delayed_checks.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/diagnosis/forecast_receipts.py`
 - `src/learnloop/diagnosis/offline_review/report.py`
 - `src/learnloop/diagnosis/offline_review/runner.py`
@@ -265,6 +266,7 @@ Database triggers:
 - `src/learnloop/diagnosis/voi_stopping.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`
 - `src/learnloop/evsi_calibration/live_report.py`
+- `src/learnloop/field/claim_attempts.py`
 - `src/learnloop/field/outcomes.py`
 - `src/learnloop/field/probability_states.py`
 - `src/learnloop/field/signals.py`
@@ -378,6 +380,7 @@ Database triggers:
 - `tests/assumed_known_helpers.py`
 - `tests/attempt_facts_helpers.py`
 - `tests/check_credit_report_helpers.py`
+- `tests/claim_card_helpers.py`
 - `tests/daily_plan_fakes.py`
 - `tests/data_capture_a2_measurement_helpers.py`
 - `tests/data_capture_a3_time_metric_helpers.py`
@@ -387,7 +390,6 @@ Database triggers:
 - `tests/figures_help_helpers.py`
 - `tests/followup_router_helpers.py`
 - `tests/help_outcomes_helpers.py`
-- `tests/hint_h2a_review_round2_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

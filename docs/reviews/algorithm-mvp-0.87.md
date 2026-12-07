@@ -155,7 +155,9 @@ No other pin moved. `tests/goldens/effective_defaults.toml` shows the new `algor
 `tests/cli_surface.json` the new `upgrade --to` default (that line only); `tests/fixtures/diagnosis_journey_golden.json`
 the tag on its recorded rows (regenerated with `DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`; every changed line is the tag
 alone); `tests/goldens/placement_stored_misses.json` the tag in the placement report's manifest (regenerated with
-`LEARNLOOP_WRITE_GOLDEN=1`; the tag is its only difference).
+`LEARNLOOP_WRITE_GOLDEN=1`; the tag is its only difference). `tests/test_ep2_route_requests.py`'s `objective_block` and `objective_interrupt` digests were
+re-pinned by hand (that test has no writer): the routes' normalized payloads, dumped from that test on main `a60fd8ead7`
+and on the merge, are equal once the stored cards' `decision.algorithm_version` (once and twice) reads mvp-0.86.
 
 ## Owner-copy procedure (counts only, read-only)
 

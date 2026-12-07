@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/cli/app.py"
+  - "src/learnloop/db/stores/packets.py"
   - "src/learnloop/figures/records.py"
   - "src/learnloop/provenance.py"
-  - "src/learnloop/teacher/compaction.py"
-  - "src/learnloop/why/reader.py"
+  - "src/learnloop/scheduling/router_forecasts.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -99,7 +99,9 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/stores/packets.py`
 - `src/learnloop/figures/records.py`
+- `src/learnloop/scheduling/router_forecasts.py`
 - `src/learnloop/teacher/compaction.py`
 
 ### Direct SQL writers
@@ -119,12 +121,15 @@ None found by exact static reference scan.
 - `tests/decision_records_migration_helpers.py`
 - `tests/epp_snapshot_helpers.py`
 - `tests/figure_build_golden_helpers.py`
+- `tests/packet_route_helpers.py`
 - `tests/probe_router_authority_helpers.py`
 - `tests/reader_source_identity_guard_helpers.py`
 - `tests/test_arcb_close_fixes.py`
 - `tests/test_attempt_chain_records.py`
 - `tests/test_decision_records_migration.py`
 - `tests/test_decision_records_retention.py`
+- `tests/test_ep2_packet_claims.py`
+- `tests/test_ep2_packet_manifests.py`
 - `tests/test_figure_cancel.py`
 - `tests/test_figure_decision_records.py`
 - `tests/test_figure_request_records.py`
@@ -132,9 +137,6 @@ None found by exact static reference scan.
 - `tests/test_figure_rich_job.py`
 - `tests/test_figure_switch_predicates.py`
 - `tests/test_forced_withdrawal_records.py`
-- `tests/test_hint_feedback_texts.py`
-- `tests/test_notes_as_learner_text.py`
-- `tests/test_probe_router_authority.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

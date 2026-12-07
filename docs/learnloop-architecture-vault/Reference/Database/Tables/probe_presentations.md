@@ -131,6 +131,7 @@ Database triggers:
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/followup_serve.py`
 - `src/learnloop/db/stores/probes.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`
 - `src/learnloop/evsi_calibration/live_report.py`
 - `src/learnloop/field/outcomes.py`

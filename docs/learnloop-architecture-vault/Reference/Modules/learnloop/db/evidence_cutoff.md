@@ -190,10 +190,17 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `ad_replay_excludes`; statically calls `ad_replay_excludes`
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `CORRECTIONS_THEN`, `Cutoff`
+- [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]] — imports `Cutoff`
+- [[Reference/Modules/learnloop/db/stores/packets|learnloop.db.stores.packets]] — imports `Cutoff`
+- [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `CURRENT`, `Cutoff`, `HISTORY_V1`
+- [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `Cutoff`, `history_v1_known_by`, `history_v1_written_before`; statically calls `history_v1_known_by`, `history_v1_written_before`
 - [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `completed_by_excludes`; statically calls `completed_by_excludes`
+- [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `Cutoff`
+- [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/router_objective/checks|learnloop.router_objective.checks]] — imports `Cutoff`, `closure_admits`, `closure_at_limit`, `closure_through_limit`; statically calls `closure_admits`, `closure_at_limit`, `closure_through_limit`
 - [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]] — imports `Cutoff`
+- [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]] — imports `Cutoff`
 
 ## Dependencies
 
@@ -213,7 +220,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/memory|learnloop.adaptive_difficulty.memory]], [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] and 5 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/memory|learnloop.adaptive_difficulty.memory]], [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] and 12 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -229,6 +236,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_collector_reads_a_fixed_handful_whatever_the_number_of_attempts`
   - `test_the_cutoff_admits_attempts_by_its_own_rule`
   - `test_without_the_help_table_the_source_is_absent_not_no_help`
+- [tests/test_claim_cards.py](../../../../../../tests/test_claim_cards.py) — direct import
+  - `test_a_part_only_the_card_reads_fails_alone`
+  - `test_a_store_without_a_database_reads_nothing`
+  - `test_since_lists_later_work_on_the_skill_including_after_the_last_rebuild`
+  - `test_the_cutoff_admits_records_by_its_own_rule`
+  - `test_the_read_is_a_fixed_handful_whatever_the_number_of_claims`
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import
   - `test_a_receipt_round_trips_its_cutoff_target_distribution_and_provenance`
   - `test_threshold_and_in_process_receipts_state_their_cutoff_target_and_provenance`

@@ -105,6 +105,7 @@ Indexes and uniqueness:
 - `src/learnloop/daily_plan/router_card.py`
 - `src/learnloop/db/stores/causal.py`
 - `src/learnloop/db/stores/daily_plans.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/diagnosis/recurrence/report.py`
 - `src/learnloop/diagnosis/split/history.py`
 - `src/learnloop/evsi_calibration/live_report.py`
