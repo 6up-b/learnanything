@@ -10,8 +10,9 @@ from, as they were then.
 ## Reveal adjudication (migration 281), `decider/reveal-adjudication-stage1`, 2026-12-07
 
 Rebuilt from origin/main's tracked 280 file at `cf8a42b4a1` (blob `cc66e457dd`, D8's, below) by the B1 procedure below:
-`281_reveal_verdicts.sql` (the append-only `reveal_verdicts` table, now with its `seq` and `key_stated` columns, its
-three autoindexes, item and learning-object indexes; the append-only `reveal_judgment_inputs` and `reveal_watermarks`
+`281_reveal_verdicts.sql` (the append-only `reveal_verdicts` table, now with its `seq` and `key_stated` columns and
+the `no_input` and `budget_spent` statuses, its three autoindexes, item and learning-object indexes, its
+replacing-insert guard refusing a reused `seq` as well; the append-only `reveal_judgment_inputs` and `reveal_watermarks`
 tables with their autoindexes; the update, delete and replacing-insert guards of all three and their three
 `writer_fence_<table>_insert` triggers) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy
 outside the checkout under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[281]` only;
@@ -20,7 +21,9 @@ outside the checkout under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which appl
 companion files. Compared with the 280 file: twenty-three objects added (three tables, six autoindexes, two indexes,
 twelve triggers), none removed, none redefined, and the only table whose rows changed is `schema_migrations` (gains
 281). The new tables are empty. The file is 8,101,888 bytes (1,978 pages of 4,096, none on the freelist). This rebuild
-replaces the branch's first 281 file (2026-12-06), whose table had neither column and no companion tables.
+replaces the branch's earlier 281 files: the first (2026-12-06), whose table had neither column and no companion
+tables, and the second (2026-12-07), whose status list lacked `budget_spent` and whose replacing-insert guard did not
+compare `seq`.
 
 ## D8 input provenance (migration 280), `refactor/d8-provenance`, 2026-12-04
 

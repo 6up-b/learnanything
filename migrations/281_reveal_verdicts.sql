@@ -7,11 +7,13 @@
 -- as they were stored (one more than the largest, assigned inside the inserting transaction): what a decision knew is
 -- the largest seq it saw (its watermark, reveal_watermarks below), never a clock, whose one-second stamps and rollbacks
 -- cannot order a submit and a verdict. known_at is kept for reports only. status 'ok' is a verdict; every other status
--- is no answer (the Decider's, or no_input: no judgment input was recorded at display time), stored so the display is
--- not asked again, and moves nothing. criteria_json is a list of {criterion_id, revealed: 'true'|'partial'|'false',
+-- is no answer (the Decider's; no_input: no judgment input was recorded at display time; budget_spent: the display's
+-- calls were already paid for, by an execution that stored nothing), stored so the display is not asked again, and
+-- moves nothing. criteria_json is a list of {criterion_id, revealed: 'true'|'partial'|'false',
 -- quote, start, end}; shows_any is 1 when an 'ok' verdict gave the answer away or judged at least one criterion fully
--- revealed. key_stated is 1 when the shown text states the item's key exactly (and the learner's own work before it
--- did not): such a display stays a reveal by its ledger rows whatever the verdict says.
+-- revealed. key_stated is 1 when the shown text contains the item's normalized key of twelve characters or more (and
+-- the learner's own work before it did not): such a display stays a reveal by its ledger rows whatever the verdict
+-- says. A shorter key is never floored: the verdict decides it, and the count while none is known.
 CREATE TABLE reveal_verdicts (
   id TEXT PRIMARY KEY NOT NULL,
   seq INTEGER NOT NULL UNIQUE CHECK (seq > 0),
@@ -26,7 +28,8 @@ CREATE TABLE reveal_verdicts (
   input_hash TEXT NOT NULL,
   displayed_at TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN (
-    'ok', 'unavailable', 'refused', 'failed', 'invalid', 'no_rubric', 'too_many_criteria', 'no_input')),
+    'ok', 'unavailable', 'refused', 'failed', 'invalid', 'no_rubric', 'too_many_criteria', 'no_input',
+    'budget_spent')),
   gave_away_answer INTEGER CHECK (gave_away_answer IS NULL OR gave_away_answer IN (0, 1)),
   shows_any INTEGER NOT NULL DEFAULT 0 CHECK (shows_any IN (0, 1)),
   key_stated INTEGER NOT NULL DEFAULT 0 CHECK (key_stated IN (0, 1)),
@@ -49,7 +52,7 @@ CREATE TRIGGER reveal_verdicts_no_delete BEFORE DELETE ON reveal_verdicts
 BEGIN SELECT RAISE(ABORT, 'reveal_verdicts is append-only'); END;
 -- REPLACE can bypass delete triggers when recursive_triggers is off.
 CREATE TRIGGER reveal_verdicts_no_replace BEFORE INSERT ON reveal_verdicts
-WHEN EXISTS (SELECT 1 FROM reveal_verdicts WHERE id = NEW.id OR
+WHEN EXISTS (SELECT 1 FROM reveal_verdicts WHERE id = NEW.id OR seq = NEW.seq OR
  (display_kind = NEW.display_kind AND display_id = NEW.display_id AND practice_item_id = NEW.practice_item_id))
 BEGIN SELECT RAISE(ABORT, 'reveal_verdicts identity is immutable'); END;
 
