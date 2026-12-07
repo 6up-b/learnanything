@@ -144,7 +144,7 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 87 static module edges
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 55 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 27 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 28 static module edges
 - [[Reference/Modules/learnloop/router/_package|learnloop.router]] — 24 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 23 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 21 static module edges
@@ -199,7 +199,7 @@ flowchart LR
     n_learnloop -->|1| center
     center -->|87| n_learnloop
     center -->|55| n_learnloop_router_objective
-    center -->|27| n_learnloop_db_stores
+    center -->|28| n_learnloop_db_stores
     center -->|24| n_learnloop_router
     center -->|23| n_learnloop_diagnosis
     center -->|21| n_learnloop_adaptive_difficulty
