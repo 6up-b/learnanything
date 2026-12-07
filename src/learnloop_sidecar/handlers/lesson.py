@@ -513,10 +513,26 @@ def lesson_goal(ctx: SidecarContext, params: LessonGoalInput) -> dict[str, Any]:
 
 @method("lesson.open_lessons", LessonOpenLessonsInput)
 def lesson_open_lessons(ctx: SidecarContext, params: LessonOpenLessonsInput) -> dict[str, Any]:
-    """Teacher TE2 (§11.8): Today's *Continue your lesson on X* (no model call; empty unless TE2 serves)."""
+    """Teacher TE2 (§11.8): Today's *Continue your lesson on X* (no model call; empty unless TE2 serves). Under the same
+    live protection as ``lesson.list``: a lesson on a topic a begun check covers names nothing (``held``). The phone
+    gets only what its one line shows (the title, none when held), never the goal, topic ids, dates or step."""
 
     vault, repository = ctx.require_vault()
-    return versioned({"lessons": S.open_lessons(vault, repository)})
+    lessons = _protected(vault, repository, S.open_lessons(vault, repository))
+    if ctx.request_origin is not None:
+        lessons = [{"title": None, "held": True} if lesson.get("held") else {"title": lesson["title"], "held": False}
+                   for lesson in lessons]
+    return versioned({"lessons": lessons})
+
+
+def _protected(vault: Any, repository: Any, lessons: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The lessons as the goal lens's protection lets them be named now (D15)."""
+
+    from learnloop.curriculum import goal_lens as GL
+    from learnloop_sidecar.handlers.goal_lens import protection_now
+
+    protection, _next_due = protection_now(vault, repository)
+    return GL.protect_lessons(lessons, protection)
 
 
 @method("lesson.list", LessonListInput)
@@ -543,11 +559,7 @@ def lesson_list(ctx: SidecarContext, params: LessonListInput) -> dict[str, Any]:
         lesson["additions_pad_id"] = found[0] if found else None
         lesson["additions_pad_ids"] = found
     # A tab names nothing a begun check covers (the goal lens's protection, D15).
-    from learnloop.curriculum import goal_lens as GL
-    from learnloop_sidecar.handlers.goal_lens import protection_now
-
-    protection, _next_due = protection_now(vault, repository)
-    return versioned({"lessons": GL.protect_lessons(lessons, protection)})
+    return versioned({"lessons": _protected(vault, repository, lessons)})
 
 
 @method("lesson.activity", LessonActivityInput)

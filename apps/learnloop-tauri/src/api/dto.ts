@@ -10641,6 +10641,14 @@ export interface OpenLessonDto {
   lastActiveAt?: string | null;
   /** "Step k of n": where the lesson is, never what is finished; null before a plan (absent from an older sidecar). */
   step?: LessonStepDto | null;
+  /** A begun check covers its topic: the title is neutral and the goal withheld (the goal lens's protection). */
+  held?: boolean;
+}
+
+/** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */
+export interface PhoneOpenLessonDto {
+  title: string | null;
+  held: boolean;
 }
 
 export interface LessonStepDto {

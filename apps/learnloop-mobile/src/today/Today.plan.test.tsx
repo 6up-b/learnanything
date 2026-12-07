@@ -122,8 +122,8 @@ describe("a question in progress on the desktop (IH6)", () => {
 
 // Lessons you can find (the owner's Q5): the phone serves no lesson, and its Today says which is open and where.
 describe("a lesson left open on the desktop", () => {
-  const OPEN = { lessonId: "les_dot", title: "Dot product", goal: null, openedAt: "2026-11-05T09:00:00Z", learningObjectIds: ["lo_dot"],
-                 step: { at: 2, of: 3 }, lastActiveAt: "2026-11-05T10:00:00Z" };
+  // The host's phone projection: only what the line shows.
+  const OPEN = { title: "Dot product", held: false };
 
   it("is named on Today, read only: it continues on the desktop", async () => {
     answers.get_daily_plan = reply();
@@ -134,6 +134,17 @@ describe("a lesson left open on the desktop", () => {
     expect(line.querySelector("button")).toBeNull();
     expect(findJargon(line.textContent ?? "")).toEqual([]);
     expect(called("lesson.open_lessons")[0].params).toEqual({});
+  });
+
+  it("names nothing for a lesson on a topic a check is waiting on", async () => {
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [{ title: null, held: true }, OPEN] };
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByTestId("open-lesson")).toHaveLength(2));
+    const [held, named] = screen.getAllByTestId("open-lesson");
+    expect(held.textContent).toBe("A lesson is open · continue it on your desktop.");
+    expect(held.dataset.held).toBe("true");
+    expect(named.textContent).toContain("Dot product");
   });
 
   it("shows nothing with no open lesson, or when the read fails", async () => {

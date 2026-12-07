@@ -5,6 +5,7 @@ its neutral title. Every model is a fake; no network."""
 
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 
 from learnloop.teacher import service as S
@@ -109,3 +110,52 @@ def test_a_held_row_keeps_its_neutral_title_with_the_new_fields(tmp_path, monkey
     (row,) = H.lesson_list(ctx, H.LessonListInput())["lessons"]
     assert row["held"] is True and row["title"] == GL.NEUTRAL_LO and row["goal"] is None
     assert row["step"] == {"at": 1, "of": 2}
+
+
+def test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list(tmp_path):
+    """A real check, begun inline, on the lesson's topic: ``lesson.open_lessons`` (the phone's line, and the desktop's
+    list with lessons off) applies the same live protection as ``lesson.list``; the phone gets only what its line shows."""
+
+    from datetime import UTC, datetime, timedelta
+
+    from learnloop.curriculum import commitments as C
+    from learnloop.curriculum import goal_lens as GL
+    from learnloop_sidecar.context import SidecarContext
+    from learnloop_sidecar.handlers import lesson as H
+    from learnloop_sidecar.request_origin import RequestOrigin
+    from tests.workbench_help_fakes import call
+
+    paths, repository, _fake_ctx = _ctx(tmp_path)
+    lesson_id, _fake = _open_with_check(paths, repository)
+    ctx = SidecarContext()
+    ctx.load(paths.root)
+    ctx.post_attempt_worker.autostart = False
+    title = load_vault(paths.root).learning_objects["lo_eigen"].title
+    named = H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"]
+    assert [row["title"] for row in named] == [title]
+    yesterday = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
+    C.create_commitment(repository, action="test_me_later", intent_text="check eigenvalues later",
+                        provenance={"via": "reader"},
+                        targets=[{"target_kind": "legacy_practice_item", "target_ref": "pi_eig_3", "role": "required"}],
+                        depth_preset="keep_in_touch", client_idempotency_key="held-lesson", due_hint=yesterday)
+    [check] = call(ctx, "checks.due_for", {})["checks"]
+    call(ctx, "check.begin_inline", {"requestId": "r1", "handle": check["handle"], "visible": {}})
+    (desk,) = H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"]
+    assert desk["held"] is True and desk["title"] == GL.NEUTRAL_LO and desk["goal"] is None
+    assert desk["lessonId"] == lesson_id
+    assert title.lower() not in json.dumps(desk).lower()
+    ctx.request_origin = RequestOrigin(device_id="dev_phone")
+    phone = H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"]
+    assert phone == [{"title": None, "held": True}]
+    ctx.close()
+
+
+def test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds(tmp_path):
+    from learnloop_sidecar.handlers import lesson as H
+    from learnloop_sidecar.request_origin import RequestOrigin
+
+    paths, repository, ctx = _ctx(tmp_path)
+    _open_with_check(paths, repository)
+    ctx.request_origin = RequestOrigin(device_id="dev_phone")
+    title = load_vault(paths.root).learning_objects["lo_eigen"].title
+    assert H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"] == [{"title": title, "held": False}]

@@ -10,6 +10,7 @@ class _Ctx:
     def __init__(self, paths, repository):
         self.paths, self.repository = paths, repository
         self.grading_provider_override = None
+        self.request_origin = None
         self.reloads = 0
 
     def require_vault(self):

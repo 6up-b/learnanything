@@ -12,7 +12,7 @@ import type {
   GradingClarificationResultDto,
   HypothesisMark,
   HypothesisMarksDto,
-  OpenLessonDto,
+  PhoneOpenLessonDto,
   PlanStepDto,
   PracticeItemDetail,
   ProbeContractDto,
@@ -452,7 +452,7 @@ export const phone = {
     call<SomethingElseOptionsDto>("plan_something_else_options", { sessionId, ...(attemptId ? { attemptId } : {}) }),
   /** The lessons left open (read only, no model call): the phone serves none, and its Today says they wait on the
    *  desktop (the owner's Q5 of Dec 6). */
-  lessonOpenLessons: () => call<{ lessons: OpenLessonDto[] }>("lesson.open_lessons", {}),
+  lessonOpenLessons: () => call<{ lessons: PhoneOpenLessonDto[] }>("lesson.open_lessons", {}),
   /** IH3: serve the action the learner chose and keep it with the options then. `preferenceId` is the act's own key: a
    *  retried send is answered as it was made and writes once. */
   planSomethingElse: (input: {
