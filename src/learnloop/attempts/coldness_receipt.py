@@ -437,12 +437,15 @@ def _scan_exposures(
     """
 
     from learnloop.substrate.canonical_projection import surface_group_id
+    from learnloop.serve_eligibility import repository_knowledge
     from learnloop.diagnosis.remediation import (
         REMEDIATION_DELIVERY_CONTEXT,
         REMEDIATION_DELIVERY_ENTITY_TYPE,
     )
 
     cold_item = vault.practice_items.get(cold_item_id) if cold_item_id else None
+    # The final stage reads as of the cold answer (the verdicts it recorded knowing); the administration, live.
+    known = repository_knowledge(repository, attempt_id=cold_attempt_id)
     source_item = (
         vault.practice_items.get(str(source_attempt.get("practice_item_id") or ""))
         if source_attempt is not None
@@ -528,10 +531,10 @@ def _scan_exposures(
             continue
         item_id = str(event.get("practice_item_id") or "")
         if cold_item_id and item_id == cold_item_id:
-            # The reply's reveal verdict known by the interval's end decides, by whether it gave the answer away; with
-            # none (pending, or no answer from the Decider), the stored 0.8 flag, as before.
+            # The reply's reveal verdict the scan may know decides, by whether it gave the answer away; with none
+            # (pending, no answer from the Decider, or below the tag), the stored 0.8 flag, as before.
             gave_away = gave_away_by_verdict(repository, display_id=str(event.get("id") or ""),
-                                             practice_item_id=cold_item_id, known_by=interval_end)
+                                             practice_item_id=cold_item_id, knowledge=known)
             kind = "hard" if (event.get("leak_suspected") if gave_away is None else gave_away) else "soft"
             why = (
                 "tutor_question_on_cold_item" if kind == "soft"
@@ -724,6 +727,7 @@ def _scan_exposures(
             learning_object_id=cold_learning_object_id,
             since=interval_start,
             until=interval_end,
+            knowledge=known,
             rule=lambda row: not is_attributable(row, practice_item_id=cold_item_id or "", submission_id=own[0],
                                                  learner_answer_md=own[1]),
         ).rows:

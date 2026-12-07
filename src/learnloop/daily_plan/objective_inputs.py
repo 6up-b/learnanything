@@ -491,12 +491,13 @@ def check_eligible_items(vault: Any, repository: Any, los: Sequence[str], exclud
     from learnloop import delayed_checks as D
     from learnloop.learner_protection import withheld_items
     from learnloop.scheduling.serving_exclusions import routine_serving_exclusions
+    from learnloop.db.stores.reveal_verdicts import connection_knowledge
     from learnloop.serve_eligibility import items_shown
 
     with repository.connection() as connection:
         attempted = {str(r[0]) for r in connection.execute("SELECT DISTINCT practice_item_id FROM practice_attempts")}
         # The column is NOT NULL: every row names an item.
-        revealed = items_shown(connection)
+        revealed = items_shown(connection, knowledge=connection_knowledge(connection))
         assisted: set[str] = set()
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'help_assists'").fetchone():
             assisted = {str(r[0]) for r in connection.execute(

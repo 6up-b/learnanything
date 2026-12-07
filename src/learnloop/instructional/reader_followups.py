@@ -374,10 +374,12 @@ def open_questions(vault: LoadedVault, repository: Repository, summary: Mapping[
 def revealed_families(vault: Any, repository: Repository, session: RS.ReaderSession) -> list[str]:
     """The families of every item whose answer the session revealed (the reveal ledger)."""
 
+    from learnloop.db.stores.reveal_verdicts import connection_knowledge
     from learnloop.serve_eligibility import rows_shown
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        rows = rows_shown(connection, ("practice_item_id", "created_at"), distinct=True, order="created_at")
+        rows = rows_shown(connection, ("practice_item_id", "created_at"), knowledge=connection_knowledge(connection),
+                          distinct=True, order="created_at")
     families: list[str] = []
     for row in rows:
         if not session.contains(row["created_at"]):

@@ -411,7 +411,8 @@ def test_submit_exposure_is_the_sql_total_row_for_row(tmp_path, seed):
         attempts = repository.list_recent_attempts_by_practice_item(item, limit=1, until=until)
         with repository.connection() as connection:
             sql = se.total_shown(
-                connection, items=[item], since=attempts[0]["created_at"] if attempts else None, bound=until,
+                connection, knowledge=se.LIVE, items=[item], since=attempts[0]["created_at"] if attempts else None,
+                bound=until,
                 linked_attempt_id=str(attempts[0]["id"]) if attempts else None, linked_kinds=POST_ATTEMPT_REVEAL_KINDS,
                 routine_from=routine_covered_from(at), routine_by_coverage_only=True,
             )

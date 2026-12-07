@@ -1383,10 +1383,14 @@ def _traces(connection: Any, repository: Any, los: set[str], limits: ContextLimi
             hypotheses.setdefault(str(row["attempt_id"]), []).append(dict(row))
     reveals: dict[str, bool] = {}
     if _table(connection, "reveal_events"):
+        from learnloop.db.stores.reveal_verdicts import attempt_knowledge, connection_knowledge
         from learnloop.serve_eligibility import shown_exists
 
         for row in rows:
-            reveals[row["id"]] = shown_exists(connection, items=[row["practice_item_id"]], until=row["created_at"])
+            # As of the attempt: the verdicts it recorded knowing.
+            known = attempt_knowledge(connection, str(row["id"]), reads=connection_knowledge(connection).reads)
+            reveals[row["id"]] = shown_exists(connection, items=[row["practice_item_id"]], until=row["created_at"],
+                                              knowledge=known)
     traces: list[dict[str, Any]] = []
     for row in rows:
         attempt_id = str(row["id"])

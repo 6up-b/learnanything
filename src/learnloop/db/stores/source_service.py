@@ -18,6 +18,7 @@ from typing import Any
 import hashlib
 
 from learnloop.serve_eligibility import items_shown, rows_shown
+from learnloop.db.stores.reveal_verdicts import connection_knowledge
 
 
 def table_exists(connection: sqlite3.Connection, name: str) -> bool:
@@ -219,7 +220,8 @@ def shown_items(connection: sqlite3.Connection, items: Iterable[Any]) -> dict[st
         chunk = ids[start:start + 500]
         marks = ",".join("?" for _ in chunk)
         if table_exists(connection, "reveal_events"):
-            for item_id in sorted(items_shown(connection, items=chunk, unlinked_kinds=_OWN_ATTEMPT_REVEALS)):
+            for item_id in sorted(items_shown(connection, items=chunk, unlinked_kinds=_OWN_ATTEMPT_REVEALS,
+                                              knowledge=connection_knowledge(connection))):
                 found.setdefault(item_id, set()).add("revealed")
         if table_exists(connection, "instructional_impressions"):
             for (item_id,) in connection.execute(
@@ -772,7 +774,8 @@ def serve_time_exposure(connection: sqlite3.Connection, *, practice_item_id: str
         # (``learnloop.reveal_coverage``, UX Phase 4 round 4).
         from learnloop.reveal_coverage import routine_window_start
 
-        reveals = rows_shown(connection, ("id", "practice_item_id"), items=family, since=since, since_inclusive=True,
+        reveals = rows_shown(connection, ("id", "practice_item_id"), knowledge=connection_knowledge(connection),
+                             items=family, since=since, since_inclusive=True,
                              routine_from=routine_window_start(since))
         if reveals:
             reasons.append("revealed" if any(row[1] == practice_item_id for row in reveals) else "family_revealed")
