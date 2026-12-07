@@ -150,6 +150,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/packet_route_helpers.py](../../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/test_forced_withdrawal_records.py](../../../../../../tests/test_forced_withdrawal_records.py) — direct import
   - `test_the_builders_keep_ids_numbers_and_codes_only`
 

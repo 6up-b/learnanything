@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py) |
-| Source lines | 558 |
+| Source lines | 585 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -68,9 +68,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `packet_id(parent_id: str, call: str | None=None) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 328) — A packet's id, derived from its parent record's: ``<answer id>:packet`` under a model answer (one call each), ``<gate id>:packet:<call>`` under a record that holds both calls.
 - `router_packet(parent: DecisionRecord, router: Mapping[str, Any], *, cutoff: Mapping[str, Any], call: str | None=None) -> DecisionRecord | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 335) — The ``packet`` record of one routed model call under its written parent (``parent.id`` set), from the call's inputs the decision's record carries (``packet_inputs``, :func:`call_inputs`).
 - `router_cutoff() -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 370) — The cutoff the router's two models read under: the learner's evidence as it stands at the decision (spec §5.2, ``Cutoff.current()`` at the decision's commit version), named by its preset and its serialization's hash (the same for every decision, so computed once).
-- `write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 388) — Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each routed model answer, its packet.
-- `write_under(connection: Any, parent: DecisionRecord, router: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 400) — Each routed call's packet under a written record that holds the decision's calls together (a workflow follow-up's ``followup_gate``, which writes no model answers), after it; logged and dropped on failure.
-- `as_recorded(connection: Any, decision_id: str, *, retention_days: int | None=None, now: datetime | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 493) — What a recorded decision was shown, with each payload's state (module docstring).
+- `write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 398) — Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each routed model answer, its packet, built from the answer as stored (its trace and time).
+- `write_under(connection: Any, parent: DecisionRecord, parent_id: str | None, router: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 416) — Each routed call's packet under a written record that holds the decision's calls together (a workflow follow-up's ``followup_gate``, which writes no model answers), after it, built from the record as stored (its trace and time); logged and dropped on failure.
+- `as_recorded(connection: Any, decision_id: str, *, retention_days: int | None=None, now: datetime | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 520) — What a recorded decision was shown, with each payload's state (module docstring).
 
 ### Module constants
 
@@ -144,13 +144,14 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_state_of(payload: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 198) — The state text a request carried: the prompt itself, or the longest string in a JSON body (the Decider's body carries the state among its fields).
 - `_router_cutoff() -> tuple[tuple[str, str], ...]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 363)
 - `_write_packet(connection: Any, parent: DecisionRecord, router: Mapping[str, Any], call: str | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 378)
-- `_decode(raw: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 412)
-- `_records(connection: Any, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 419) — The packet records of ``decision_id``: a packet record itself, the children of a record (a ``model_answer`` or a gate record), the grandchildren of a ``plan_block`` or ``plan_interrupt``, or every packet hanging from a router decision row.
-- `_older_than(created_at: Any, retention_days: int | None, now: datetime | None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 434)
-- `_stored(connection: Any, decision: str | None, kind: str) -> tuple[Any, ...] | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 446)
-- `_bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, Any], *, old: bool, present: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 454) — Whether the bytes a manifest names are still stored and are the ones it hashed (``present`` when they are).
-- `_request_state(connection: Any, decision: str | None, core: Mapping[str, Any], *, old: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 468)
-- `_captures(connection: Any, decision_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 529) — The diagnosis family's frozen captures of ``decision_id``: the id itself when it is one, else those the decision's text writes speak through (a diagnosis record's ``attempt_diagnoses`` row).
+- `_as_stored(connection: Any, record: DecisionRecord, record_id: str) -> DecisionRecord | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 388) — ``record`` as ``provenance.write`` stored it: its id, and the trace and time the write completed it with.
+- `_decode(raw: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 439)
+- `_records(connection: Any, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 446) — The packet records of ``decision_id``: a packet record itself, the children of a record (a ``model_answer`` or a gate record), the grandchildren of a ``plan_block`` or ``plan_interrupt``, or every packet hanging from a router decision row.
+- `_older_than(created_at: Any, retention_days: int | None, now: datetime | None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 461)
+- `_stored(connection: Any, decision: str | None, kind: str) -> tuple[Any, ...] | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 473)
+- `_bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, Any], *, old: bool, present: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 481) — Whether the bytes a manifest names are still stored and are the ones it hashed (``present`` when they are).
+- `_request_state(connection: Any, decision: str | None, core: Mapping[str, Any], *, old: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 495)
+- `_captures(connection: Any, decision_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 556) — The diagnosis family's frozen captures of ``decision_id``: the id itself when it is one, else those the decision's text writes speak through (a diagnosis record's ``attempt_diagnoses`` row).
 
 ## Who imports or calls it
 
@@ -198,6 +199,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_only_a_refusal_before_any_operation_reads_not_sent`
   - `test_the_workflow_followup_persists_its_packets_under_its_gate_record`
   - `test_the_workflow_followups_packets_move_no_other_record`
+  - `test_untraced_mid_block_packets_move_no_other_record`
 - [tests/test_ep2_packet_manifests.py](../../../../../../../tests/test_ep2_packet_manifests.py) — direct import
   - `test_a_corrected_answer_names_the_operation_that_produced_it`
   - `test_a_diagnosis_input_reads_through_its_capture_with_no_second_record`
