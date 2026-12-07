@@ -84,3 +84,39 @@ def payload_digest(env) -> str:
 
 def packets(env) -> list[dict[str, Any]]:
     return rows(env, "SELECT * FROM decision_records WHERE kind = 'packet' ORDER BY created_at, id")
+
+
+class SurrogateDecider(FakeDecider):
+    """A Decider whose otherwise accepted answer carries an escaped lone surrogate in its optional ``id``: valid to the
+    decision parser, unencodable as UTF-8 by anything that hashes it."""
+
+    def _decide(self, *args, **kwargs):
+        from dataclasses import replace
+
+        result = super()._decide(*args, **kwargs)
+        return replace(result, raw={**dict(result.raw), "id": "\ud800"})
+
+
+def workflow_journey(tmp_path, runtime_factory=None):
+    """A workflow follow-up decided and persisted through ``followup_run.router``'s own route (``decide``, then
+    ``record_decision``), both models answering. Returns ``(env, logged decision)``."""
+
+    from types import SimpleNamespace
+
+    from learnloop.followup_run import router
+
+    from tests.followup_router_helpers import _env, _gate, _workflow
+
+    factory = runtime_factory or (lambda: fake_runtime(decider=FakeDecider(), llm=FakeLLM(answer=policy_answer)))
+    env, record = _env(tmp_path, factory())
+    row = _workflow(env)
+    real_context, real_refusal = router._plan_context, router.hard_refusal
+    router._plan_context = lambda *_a, **_k: (env, record, _gate(env))
+    router.hard_refusal = lambda *_a, **_k: None
+    try:
+        decision = router.decide(env.vault, env.repository, row, choice=SimpleNamespace(factor_id="f",
+                                 hypothesis_ids=()), clients=None, clock=env.clock)
+        logged = router.record_decision(env.vault, env.repository, row, decision, clock=env.clock)
+    finally:
+        router._plan_context, router.hard_refusal = real_context, real_refusal
+    return env, logged
