@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/lessons/LessonsPage.tsx](../../../../../../../apps/learnloop-tauri/src/screens/lessons/LessonsPage.tsx) |
-| Source lines | 165 |
+| Source lines | 180 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/lessons/_area|TypeScript/screens/lessons]] |
 | Refactor status | `ACTIVE` |
@@ -54,40 +54,41 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const LESSONS_TITLE = "Your lessons"` — const, line 18
-- `export const LESSONS_EMPTY = "No lessons yet. Press “Teach me this” after a miss, or learn something new."` — const, line 19
-- `export const LESSONS_OFF = "Lessons are switched off. You can still read or close a lesson."` — const, line 20
-- `export const HELD_ROW_NAME = "A lesson on a topic a check is waiting on"` — const, line 21
-- `export const HELD_ROW_LINE = "shown after the check"` — const, line 22
-- `export const LEARN_SOMETHING_NEW = "Learn something new ▸"` — const, line 23
-- `export function openRowWords(lesson: Pick<LessonSummaryDto, "step" | "lastActiveAt" | "openedAt">, now?: Date): string` — function, line 35
-- `export function finishedRowWords(lesson: Pick<LessonSummaryDto, "closeReason" | "lastActiveAt" | "openedAt" | "laterChecks">, now?: Date): string` — function, line 46
-- `export function LessonsPage(` — function, line 63
+- `export const LESSONS_TITLE = "Your lessons"` — const, line 19
+- `export const LESSONS_EMPTY = "No lessons yet. Press “Teach me this” after a miss, or learn something new."` — const, line 20
+- `export const LESSONS_OFF = "Lessons are switched off. You can still read or close a lesson."` — const, line 21
+- `export const LESSONS_FAILED = "Your lessons couldn't be read just now."` — const, line 22
+- `export const HELD_ROW_NAME = "A lesson on a topic a check is waiting on"` — const, line 23
+- `export const HELD_ROW_LINE = "shown after the check"` — const, line 24
+- `export const LEARN_SOMETHING_NEW = "Learn something new ▸"` — const, line 25
+- `export function openRowWords(lesson: Pick<LessonSummaryDto, "step" | "lastActiveAt" | "openedAt">, now?: Date): string` — function, line 37
+- `export function finishedRowWords(lesson: Pick<LessonSummaryDto, "closeReason" | "lastActiveAt" | "openedAt" | "laterChecks">, now?: Date): string` — function, line 48
+- `export function LessonsPage(` — function, line 65
 
 ## Internal implementation anchors
 
-- `const MADE_FROM: Record<LessonSummaryDto["madeFrom"], string> =` — const, line 26
-- `const step = stepWords(lesson.step)` — const, line 36
-- `const used = dayWords(lesson.lastActiveAt ?? lesson.openedAt, now)` — const, line 38
-- `const started = dayWords(lesson.openedAt, now)` — const, line 41
-- `const verb = lesson.closeReason === "goal_reached" ? "finished" : lesson.closeReason === "learner_stop" ? "stopped" : "ended"` — const, line 48
-- `const day = dayWords(lesson.lastActiveAt ?? lesson.openedAt, now)` — const, line 49
-- `const head = day ? `$` — const, line 50
-- `const checks: LessonLaterCheckDto[] = lesson.laterChecks ?? []` — const, line 51
-- `const later = checks.length ? checks.map((check)` — const, line 53
-- `type Row = LessonSummaryDto &` — type, line 57
-- `function fromOpenLesson(lesson: OpenLessonDto): Row` — function, line 59
-- `let cancelled = false` — let, line 78
-- `const read = lessonsOn ? api.lessonList(` — const, line 79
-- `const open = (rows ?? []).filter((row)` — const, line 86
-- `const finished = (rows ?? []).filter((row)` — const, line 87
-- `const firstOpen = open.find((row)` — const, line 88
-- `function LessonRow(` — function, line 133
-- `const made = !row.closed && !row.readOnly ? MADE_FROM[row.madeFrom] : null` — const, line 145
-- `const groupLabel: CSSProperties =` — const, line 159
-- `const rowsBox: CSSProperties =` — const, line 160
-- `const rowStyle: CSSProperties =` — const, line 161
-- `const lineStyle: CSSProperties =` — const, line 165
+- `const MADE_FROM: Record<LessonSummaryDto["madeFrom"], string> =` — const, line 28
+- `const step = stepWords(lesson.step)` — const, line 38
+- `const used = dayWords(lesson.lastActiveAt ?? lesson.openedAt, now)` — const, line 40
+- `const started = dayWords(lesson.openedAt, now)` — const, line 43
+- `const verb = lesson.closeReason === "goal_reached" ? "finished" : lesson.closeReason === "learner_stop" ? "stopped" : "ended"` — const, line 50
+- `const day = dayWords(lesson.lastActiveAt ?? lesson.openedAt, now)` — const, line 51
+- `const head = day ? `$` — const, line 52
+- `const checks: LessonLaterCheckDto[] = lesson.laterChecks ?? []` — const, line 53
+- `const later = checks.length ? checks.map((check)` — const, line 55
+- `type Row = LessonSummaryDto &` — type, line 59
+- `function fromOpenLesson(lesson: OpenLessonDto): Row` — function, line 61
+- `let cancelled = false` — let, line 83
+- `const read = lessonsOn ? api.lessonList(` — const, line 84
+- `const open = (rows ?? []).filter((row)` — const, line 92
+- `const finished = (rows ?? []).filter((row)` — const, line 93
+- `const firstOpen = open.find((row)` — const, line 94
+- `function LessonRow(` — function, line 148
+- `const made = !row.closed && !row.readOnly ? MADE_FROM[row.madeFrom] : null` — const, line 160
+- `const groupLabel: CSSProperties =` — const, line 174
+- `const rowsBox: CSSProperties =` — const, line 175
+- `const rowStyle: CSSProperties =` — const, line 176
+- `const lineStyle: CSSProperties =` — const, line 180
 
 ## Who imports or calls it
 
