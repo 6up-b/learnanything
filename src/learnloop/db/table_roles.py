@@ -458,6 +458,10 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # makes it an ordinary item. Written once by the author; no rebuild can recreate a model's question, so it is an
     # input, never derived (a rebuild that cleared it would lose every check not served yet).
     ("lesson_delayed_sealed", TableRole.RAW_LEDGER),
+    # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): an open lesson's partial receipt at a session's end, the nodes landed
+    # in that session and the retention checks committed for them then. Append-only; AD's sweep reads its nodes, and
+    # replay never does, so it has no replayer.
+    ("lesson_partial_receipts", TableRole.RECEIPT),
     # Deliverable curriculum C2 (migration 229): snapshots of the learner's
     # notes taken only when linked, and the link decisions (the model's
     # proposals, the learner's links and hides). Learner-voice records, never
