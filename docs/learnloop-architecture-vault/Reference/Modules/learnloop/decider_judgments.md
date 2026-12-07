@@ -201,6 +201,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
   - `test_cli_live_requires_explicit_flag`
   - `test_live_uses_product_decider_factory_without_environment_files`
+- [tests/test_reveal_verdict_knowledge.py](../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_deferral_after_a_paid_call_resumes_with_what_is_left_of_the_budget`
 - [tests/test_tier1_decider.py](../../../../../tests/test_tier1_decider.py) — direct import
   - `test_a_cancellation_is_never_a_fallback`
   - `test_a_decider_cancellation_in_misconception_matching_never_reaches_the_llm`

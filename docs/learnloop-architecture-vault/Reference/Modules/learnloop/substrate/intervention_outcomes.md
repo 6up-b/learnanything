@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/intervention_outcomes.py](../../../../../../src/learnloop/substrate/intervention_outcomes.py) |
-| Source lines | 451 |
+| Source lines | 456 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,10 +56,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 ## Public API
 
 - `is_assisted(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 102) — Not an unaided attempt: another attempt type, a hint used, or primed.
-- `exposure_evidence(connection: Any, *, cutoff: datetime | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 114) — The persisted exposure and coldness records the cold search reads; with ``cutoff`` (the historical read, :func:`outcomes_as_of`) only those written by then.
-- `outcome_for(intervention: Mapping[str, Any], attempts: Sequence[Mapping[str, Any]], vault: LoadedVault, *, as_of: datetime, signals: list[dict[str, Any]], evidence: Mapping[str, Any] | None=None, interventions_seen: Sequence[Mapping[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 255)
-- `outcomes_as_of(vault: LoadedVault, connection: Any, as_of: datetime, *, grades: Mapping[str, tuple[Any, bool]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 395) — Every intervention's outcome AS IT STOOD at ``as_of`` (S5's own historical read; Reader RW2c fix round 2, 5), keyed by intervention id.
-- `rebuild_intervention_outcomes(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 433) — The single DERIVED replayer: pure recomputation inside the caller's transaction.
+- `exposure_evidence(connection: Any, *, cutoff: datetime | None=None, knowledge: Knowledge | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 114) — The persisted exposure and coldness records the cold search reads; with ``cutoff`` (the historical read, :func:`outcomes_as_of`) only those written by then.
+- `outcome_for(intervention: Mapping[str, Any], attempts: Sequence[Mapping[str, Any]], vault: LoadedVault, *, as_of: datetime, signals: list[dict[str, Any]], evidence: Mapping[str, Any] | None=None, interventions_seen: Sequence[Mapping[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 259)
+- `outcomes_as_of(vault: LoadedVault, connection: Any, as_of: datetime, *, grades: Mapping[str, tuple[Any, bool]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 399) — Every intervention's outcome AS IT STOOD at ``as_of`` (S5's own historical read; Reader RW2c fix round 2, 5), keyed by intervention id.
+- `rebuild_intervention_outcomes(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 438) — The single DERIVED replayer: pure recomputation inside the caller's transaction.
 
 ### Module constants
 
@@ -92,14 +92,14 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `_parse(value: str) -> datetime` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 71)
 - `_attempts(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 76)
 - `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 109)
-- `_passes_intervention_coldness_checks(attempt: Mapping[str, Any], intervention: Mapping[str, Any], interventions_on_targets: Sequence[Mapping[str, Any]], evidence: Mapping[str, Any], vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 155) — Research coldness for reports and learner field memory rows only, never serving.
-- `_targets(intervention: Mapping[str, Any], vault: LoadedVault) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 208)
-- `_bucket(attempt: Mapping[str, Any], predicted: Mapping[str, float] | None) -> str | None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 219)
-- `_signals(connection: Any, proposal_id: str | None, *, cutoff: datetime | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 236)
-- `_entropy(distribution: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 345)
-- `_observation(row: dict[str, Any], valuation: Mapping[str, Any], likelihood: Mapping[str, Mapping[str, float]] | None) -> None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 349) — What the observed bucket implies, from persisted rows only (§11.4 items 2 and 3; Codex re-review F11): the posterior on the target hypotheses by Bayes' rule over the check's own member-0 likelihood (the model's implied movement, labelled so; calibration compares it with the pred…
-- `_dont_know(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 386)
-- `_overlaps(other: Mapping[str, Any], items: set[str], facets: set[str], vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 390)
+- `_passes_intervention_coldness_checks(attempt: Mapping[str, Any], intervention: Mapping[str, Any], interventions_on_targets: Sequence[Mapping[str, Any]], evidence: Mapping[str, Any], vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 159) — Research coldness for reports and learner field memory rows only, never serving.
+- `_targets(intervention: Mapping[str, Any], vault: LoadedVault) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 212)
+- `_bucket(attempt: Mapping[str, Any], predicted: Mapping[str, float] | None) -> str | None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 223)
+- `_signals(connection: Any, proposal_id: str | None, *, cutoff: datetime | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 240)
+- `_entropy(distribution: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 349)
+- `_observation(row: dict[str, Any], valuation: Mapping[str, Any], likelihood: Mapping[str, Mapping[str, float]] | None) -> None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 353) — What the observed bucket implies, from persisted rows only (§11.4 items 2 and 3; Codex re-review F11): the posterior on the target hypotheses by Bayes' rule over the check's own member-0 likelihood (the model's implied movement, labelled so; calibration compares it with the pred…
+- `_dont_know(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 390)
+- `_overlaps(other: Mapping[str, Any], items: set[str], facets: set[str], vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 394)
 
 ## Who imports or calls it
 
@@ -121,11 +121,11 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `own_disclosure_exempt`; calls `own_disclosure_exempt`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
-- [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `knowledge_for`, `watermarks`; calls `knowledge_for`, `watermarks`
+- [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `connection_knowledge`, `knowledge_for`, `watermarks`; calls `connection_knowledge`, `knowledge_for`, `watermarks`
 - [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `interventions`, `replace_outcomes`; calls `interventions`, `replace_outcomes`
 - [[Reference/Modules/learnloop/held_grades|learnloop.held_grades]] — imports `held_for_review_attempts`; calls `held_for_review_attempts`
 - [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] — imports `GRADE_HELD_FOR_REVIEW`, `HELD_ROW_KEY`
-- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `NO_VERDICTS`, `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`; calls `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `Knowledge`, `NO_VERDICTS`, `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`; calls `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 
 ### Platform and third-party dependencies

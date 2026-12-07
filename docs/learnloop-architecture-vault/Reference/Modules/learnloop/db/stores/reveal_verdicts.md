@@ -137,7 +137,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `attempt_knowledge`, `connection_knowledge`; statically calls `attempt_knowledge`, `connection_knowledge`
 - [[Reference/Modules/learnloop/practice_index/retrieval|learnloop.practice_index.retrieval]] — imports `connection_knowledge`; statically calls `connection_knowledge`
 - [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] — imports `connection_knowledge`; statically calls `connection_knowledge`
-- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `knowledge_for`, `watermarks`; statically calls `knowledge_for`, `watermarks`
+- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `connection_knowledge`, `knowledge_for`, `watermarks`; statically calls `connection_knowledge`, `knowledge_for`, `watermarks`
 - [[Reference/Modules/learnloop/tutor/reveal_inputs|learnloop.tutor.reveal_inputs]] — imports `record_input`; statically calls `record_input`
 
 ## Dependencies

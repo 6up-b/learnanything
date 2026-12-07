@@ -459,6 +459,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f6_a_job_whose_every_verdict_is_recorded_publishes_without_a_judge`
   - `test_f7_a_resume_is_estimated_from_the_persisted_unfinished_stem`
   - `test_f7_a_selection_to_finish_is_estimated_from_its_survivors`
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_display_whose_calls_were_all_made_is_never_asked_again`
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
   - `test_a_cancellation_stores_nothing_and_the_sweep_takes_the_display_up`
   - `test_each_no_answer_status_leaves_the_count_deciding`

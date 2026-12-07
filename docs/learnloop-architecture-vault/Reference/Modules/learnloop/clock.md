@@ -2046,6 +2046,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_verdict_knowledge.py](../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
   - `test_a_historical_independence_read_never_uses_a_later_verdict`
   - `test_a_rebuild_keeps_every_attempts_decision_facts_and_a_late_verdict_moves_no_table`
+  - `test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it`
   - `test_a_verdict_stored_in_the_submits_second_but_after_it_is_not_what_the_attempt_knew`
   - `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`
 - [tests/test_reveal_verdicts.py](../../../../../tests/test_reveal_verdicts.py) — direct import

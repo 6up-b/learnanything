@@ -918,6 +918,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
   - `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`
   - `test_a_read_as_of_a_watermark_below_the_verdict_reads_the_count`
+  - `test_a_short_key_is_never_floored_and_its_verdict_decides`
   - `test_a_shown_reply_is_judged_off_the_reply_and_an_open_one_at_the_next_open`
   - `test_below_the_tag_nothing_is_judged`
   - `test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime`

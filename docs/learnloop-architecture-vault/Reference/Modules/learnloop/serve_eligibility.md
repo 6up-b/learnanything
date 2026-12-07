@@ -275,9 +275,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `ServingDraft`, `module`; statically calls `decide`, `gather`, `log_decision`, `read_answer_shown`, `retime`, `reveals_holding`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `COLD_FOLLOWUP_TASK_KINDS`, `FollowupTask`
 - [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] — imports `items_shown`; statically calls `items_shown`
-- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `NO_VERDICTS`, `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`; statically calls `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`
+- [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `Knowledge`, `NO_VERDICTS`, `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`; statically calls `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
+- [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `repository_knowledge`; statically calls `repository_knowledge`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
 - [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `ServingDraft`, `cold_check_due_now`, `draft_on`; statically calls `cold_check_due_now`, `draft_on`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `module`
@@ -304,7 +305,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] and 34 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] and 35 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -352,6 +353,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_read_identity.py](../../../../../tests/test_reveal_read_identity.py) — direct import
   - `test_the_synthetic_ledger_holds_one_row_per_kind_and_both_sides_of_the_cutoff`
 - [tests/test_reveal_verdict_knowledge.py](../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_display_whose_calls_were_all_made_is_never_asked_again`
   - `test_a_verdict_stored_in_the_submits_second_but_after_it_is_not_what_the_attempt_knew`
   - `test_below_the_tag_an_unmigrated_read_only_database_reads_as_before`
   - `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`
@@ -360,6 +362,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`
   - `test_a_display_window_in_the_past_still_reads_a_verdict_known_now`
   - `test_a_read_as_of_a_watermark_below_the_verdict_reads_the_count`
+  - `test_a_short_key_is_never_floored_and_its_verdict_decides`
   - `test_not_right_now_reads_coldness_through_the_same_decision`
   - `test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime`
   - `test_partly_revealed_criteria_prime_nothing_and_hold_nothing`

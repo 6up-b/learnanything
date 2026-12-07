@@ -47,21 +47,21 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tutor/reveal_inputs.py](../../../../../../src/learnloop/tutor/reveal_inputs.py) |
-| Source lines | 102 |
+| Source lines | 103 |
 | Owning package | [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `shown_text(answer_md: str, citations: list[dict[str, Any]], displayed: str) -> str` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 37) — Everything a tutor reply showed as text: ``displayed`` and each citation's label and chip excerpt.
-- `display_input(vault: Any, repository: Any, event: dict[str, Any], *, states_key: Callable[[str, Any], bool], displayed_text: Callable[[str, Any], str], draft_md: str | None=None) -> tuple[dict[str, Any], str | None] | None` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 45) — A stored, shown reply's judgment input and the contract it was pinned to (None with no item or answer); the caller never passes a withheld worked answer, which showed nothing.
-- `record_display_input(vault: Any, repository: Any, event_id: str, *, states_key: Callable[[str, Any], bool], displayed_text: Callable[[str, Any], str], draft_md: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 79) — Record a just-shown reply's judgment input; False when it is not a judged display.
+- `shown_text(answer_md: str, citations: list[dict[str, Any]], displayed: str) -> str` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 38) — Everything a tutor reply showed as text: ``displayed`` and each citation's label and chip excerpt.
+- `display_input(vault: Any, repository: Any, event: dict[str, Any], *, states_key: Callable[[str, Any], bool], displayed_text: Callable[[str, Any], str], draft_md: str | None=None) -> tuple[dict[str, Any], str | None] | None` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 46) — A stored, shown reply's judgment input and the contract it was pinned to (None with no item or answer); the caller never passes a withheld worked answer, which showed nothing.
+- `record_display_input(vault: Any, repository: Any, event_id: str, *, states_key: Callable[[str, Any], bool], displayed_text: Callable[[str, Any], str], draft_md: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 80) — Record a just-shown reply's judgment input; False when it is not a judged display.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/tutor/reveal_inputs.py](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 22)
-- `DISPLAY_KIND` ([src/learnloop/tutor/reveal_inputs.py](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 24)
+- `LOG` ([src/learnloop/tutor/reveal_inputs.py](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 23)
+- `DISPLAY_KIND` ([src/learnloop/tutor/reveal_inputs.py](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 25)
 
 ### Explicit exports
 
@@ -74,7 +74,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Internal implementation anchors
 
-- `_contract(vault: Any, repository: Any, event: dict[str, Any]) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 27)
+- `_contract(vault: Any, repository: Any, event: dict[str, Any]) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 28)
 
 ## Who imports or calls it
 

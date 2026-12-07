@@ -47,21 +47,21 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py) |
-| Source lines | 247 |
+| Source lines | 259 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class JudgmentInput` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 69) — What one judgment reads.
-- `class Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 82) — A judgment's outcome: ``criteria`` hold ``{criterion_id, revealed, quote, start, end}`` when ``ok``.
-- `class InvalidJudgment(ValueError)` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 97) — The response broke the request's contract.
-- `passages(shown: str) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 101) — The passages a quote is chosen among: the whole shown text first, then its sentences and lines, once each.
-- `request(judged: JudgmentInput) -> tuple[dict[str, Any], dict[str, ChoiceQuestion], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 108) — The Decider request's state, its questions and how each option decodes.
-- `input_hash(judged: JudgmentInput) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 134) — The judged input's identity: the request it sends, under its question set (an input no request can carry, with no rubric or more criteria than a request takes, by its fields).
-- `decode(judged: JudgmentInput, result: Any, questions: Mapping[str, ChoiceQuestion], decoding: Mapping[str, Mapping[str, Any]]) -> tuple[bool, list[dict[str, Any]], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 146) — ``(gave_away, criteria, answers)`` from a response, or :class:`InvalidJudgment`.
-- `judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str, route: str) -> Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 178) — Ask the Decider (``client``) once, and once more if the response breaks the contract.
+- `class JudgmentInput` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 73) — What one judgment reads.
+- `class Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 86) — A judgment's outcome: ``criteria`` hold ``{criterion_id, revealed, quote, start, end}`` when ``ok``.
+- `class InvalidJudgment(ValueError)` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 101) — The response broke the request's contract.
+- `passages(shown: str) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 105) — The passages a quote is chosen among: the whole shown text first, then its sentences and lines, once each.
+- `request(judged: JudgmentInput) -> tuple[dict[str, Any], dict[str, ChoiceQuestion], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 112) — The Decider request's state, its questions and how each option decodes.
+- `input_hash(judged: JudgmentInput) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 138) — The judged input's identity: the request it sends, under its question set (an input no request can carry, with no rubric or more criteria than a request takes, by its fields).
+- `decode(judged: JudgmentInput, result: Any, questions: Mapping[str, ChoiceQuestion], decoding: Mapping[str, Mapping[str, Any]]) -> tuple[bool, list[dict[str, Any]], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 150) — ``(gave_away, criteria, answers)`` from a response, or :class:`InvalidJudgment`.
+- `judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str, route: str, already_paid: int=0) -> Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 182) — Ask the Decider (``client``) once, and once more if the response breaks the contract, within :data:`CALL_BUDGET` less the ``already_paid`` calls an earlier execution made for this display (that run's position: a resumed judgment sends the re-ask when one call was made).
 
 ### Module constants
 
@@ -71,12 +71,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `MAX_PASSAGES` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 46)
 - `PROMPT` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 48)
 - `CORRECTION` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 59)
-- `GAVE_AWAY` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 65)
+- `CALL_BUDGET` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 67)
+- `BUDGET_SPENT` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 68)
+- `GAVE_AWAY` ([src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 69)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `BUDGET_SPENT`
+- `CALL_BUDGET`
 - `CORRECTION`
 - `FAILED`
 - `GAVE_AWAY`
@@ -141,6 +145,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_display_whose_calls_were_all_made_is_never_asked_again`
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
   - `test_a_broken_response_is_asked_once_more_then_given_up`
   - `test_a_judgment_without_a_rubric_or_with_too_many_criteria_is_not_asked`

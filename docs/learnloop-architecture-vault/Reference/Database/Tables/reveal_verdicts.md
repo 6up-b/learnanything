@@ -161,7 +161,8 @@ CREATE TABLE reveal_verdicts (
   input_hash TEXT NOT NULL,
   displayed_at TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN (
-    'ok', 'unavailable', 'refused', 'failed', 'invalid', 'no_rubric', 'too_many_criteria', 'no_input')),
+    'ok', 'unavailable', 'refused', 'failed', 'invalid', 'no_rubric', 'too_many_criteria', 'no_input',
+    'budget_spent')),
   gave_away_answer INTEGER CHECK (gave_away_answer IS NULL OR gave_away_answer IN (0, 1)),
   shows_any INTEGER NOT NULL DEFAULT 0 CHECK (shows_any IN (0, 1)),
   key_stated INTEGER NOT NULL DEFAULT 0 CHECK (key_stated IN (0, 1)),

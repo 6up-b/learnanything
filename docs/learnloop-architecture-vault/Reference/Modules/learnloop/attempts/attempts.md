@@ -804,6 +804,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reveal_over_threshold_forces_primed_and_records_why`
   - `test_reveal_under_threshold_leaves_the_attempt_unprimed`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it`
 - [tests/test_review_log.py](../../../../../../tests/test_review_log.py) — direct import
 - [tests/test_ro1_availability.py](../../../../../../tests/test_ro1_availability.py) — direct import
   - `test_an_ordinary_attempt_records_no_received_at`

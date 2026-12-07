@@ -25,8 +25,8 @@ source_paths:
   - "src/learnloop/db/stores/ingest_queue.py"
   - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/adaptive_difficulty/claims.py"
+  - "src/learnloop/attempts/reveal_verdict_job.py"
   - "src/learnloop/cli/probability_arms.py"
-  - "src/learnloop/content/authoring/source_exercise_import.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -118,6 +118,7 @@ Indexes and uniqueness:
 - `Repository.annotate_started_receipt()`
 - `Repository.finish_receipt()`
 - `Repository.ingest_batch_spend_rows()`
+- `Repository.model_call_roots_for()`
 - `Repository.model_call_roots_since()`
 - `Repository.model_call_spend_rows()`
 - `Repository.model_call_times()`
@@ -160,6 +161,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/adaptive_difficulty/claims.py`
 - `src/learnloop/ai/execution.py`
+- `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/cli/probability_arms.py`
 - `src/learnloop/cli/receipts.py`
 - `src/learnloop/content/authoring/source_exercise_import.py`
@@ -177,7 +179,6 @@ Indexes and uniqueness:
 - `src/learnloop/field/classification.py`
 - `src/learnloop/field/probability_prep.py`
 - `src/learnloop/hints/map_builder.py`
-- `src/learnloop/ops/contamination/decider.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

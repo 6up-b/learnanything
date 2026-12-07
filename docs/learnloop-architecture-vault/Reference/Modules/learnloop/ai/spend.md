@@ -502,6 +502,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f7_a_resume_is_estimated_from_the_persisted_unfinished_stem`
 - [tests/test_retired_config_identities.py](../../../../../../tests/test_retired_config_identities.py) — direct import
   - `test_an_embedding_compare_report_is_named_as_before_arc_c`
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_deferral_after_a_paid_call_resumes_with_what_is_left_of_the_budget`
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
   - `test_a_spend_refusal_defers_the_display_and_stores_nothing`
 - [tests/test_ro2_history_forecaster.py](../../../../../../tests/test_ro2_history_forecaster.py) — direct import

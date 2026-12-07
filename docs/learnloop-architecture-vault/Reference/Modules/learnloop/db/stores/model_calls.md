@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/model_calls.py](../../../../../../../src/learnloop/db/stores/model_calls.py) |
-| Source lines | 240 |
+| Source lines | 252 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -64,14 +64,15 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `class ModelCallStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 95)
   - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 96; public)
   - `model_call_roots_since(self, *, owner_kind: str, since: str) -> int` (line 133; public) — Logical model calls (root receipts) of one owner kind started at or after ``since`` -- failed and unfinished calls included, since a receipt is written before its request is sent.
-  - `model_call_times(self, *, owner_kind: str, owner_id: str) -> list[dict[str, Any]]` (line 146; public) — When each of one owner's model calls was sent and, once it finished, ended: ``id``, ``status``, ``started_at``, ``finished_at``, oldest first.
-  - `model_call_spend_rows(self, *, started_since: str | None=None, owner_kind: str | None=None, owner_ids: Any=None) -> list[dict[str, Any]]` (line 159; public) — Usage rows for spend accounting: every receipt (usage lands on the innermost one), optionally since an ISO time and for some owners.
-  - `model_route_receipts(self) -> list[dict[str, Any]]` (line 190; public) — Root receipts, oldest first, for the doctor's route health.
-  - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 208; public)
-  - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 213; public)
-  - `model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]` (line 220; public)
-  - `update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool` (line 224; public)
-  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 229; public) — Delete a checkpoint whose stored result no longer validates, or whose answer the quality gates rejected.
+  - `model_call_roots_for(self, *, owner_kind: str, owner_id: str, question_set_version: str) -> int` (line 146; public) — Logical model calls (root receipts) one owner made under one question set, failed and unfinished ones included: a receipt is written before its request is sent, so each is a call that may have been paid for.
+  - `model_call_times(self, *, owner_kind: str, owner_id: str) -> list[dict[str, Any]]` (line 158; public) — When each of one owner's model calls was sent and, once it finished, ended: ``id``, ``status``, ``started_at``, ``finished_at``, oldest first.
+  - `model_call_spend_rows(self, *, started_since: str | None=None, owner_kind: str | None=None, owner_ids: Any=None) -> list[dict[str, Any]]` (line 171; public) — Usage rows for spend accounting: every receipt (usage lands on the innermost one), optionally since an ISO time and for some owners.
+  - `model_route_receipts(self) -> list[dict[str, Any]]` (line 202; public) — Root receipts, oldest first, for the doctor's route health.
+  - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 220; public)
+  - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 225; public)
+  - `model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]` (line 232; public)
+  - `update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool` (line 236; public)
+  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 241; public) — Delete a checkpoint whose stored result no longer validates, or whose answer the quality gates rejected.
 
 ### Module constants
 
