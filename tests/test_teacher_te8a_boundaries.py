@@ -4,8 +4,8 @@ findings, one test each; spec_teacher_v2 §8.3 D, §7.2).
 * One writer, at a real boundary: a step after midnight inside one sitting writes nothing; only the desktop's origin,
   on a writable repository, writes.
 * A check a partial receipt committed is never served cold after the same lesson went on to give it away: a generated
-  question written after the lesson resumed is screened against all of it; one already ready is exposed; a vault item's
-  check is exposed and its Check once retired.
+  question written after the lesson resumed is screened against all of it; a vault item's check whose item the lesson
+  shows is exposed and its Check once retired.
 * The allocation never gives a new node an item an earlier commitment of the lesson holds; no two lessons commit one
   pending item.
 * The lesson's own published check does not end it; a resume card whose lesson closed is taken back.
@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import pytest
 
-from learnloop.clock import utc_now_iso
 from learnloop.scheduling import lesson_delayed as LD
 from learnloop.teacher import open_lessons as OL
 from learnloop.teacher import service as S
@@ -48,7 +47,7 @@ def test_only_the_desktop_writes_a_partial_receipt(tmp_path, monkeypatch):
     next_day(lesson)
     # A phone or other remote request (no desktop origin), at the boundary and at the writer itself.
     assert at_open(lesson, origin=None) == []
-    assert S.write_partial_receipt(lesson.vault(), lesson.repository, lesson.lesson_id, rule=OL.ended_at_open,
+    assert S.write_partial_receipt(lesson.vault(), lesson.repository, lesson.lesson_id, boundary=OL.Boundary(OL.AT_OPEN),
                                    origin="phone", clock=lesson.clock()) is False
     # A read-only repository.
     read_only = Repository.attach(lesson.repository.sqlite_path, read_only=True)
@@ -79,24 +78,6 @@ def test_a_question_written_after_the_resumed_lesson_showed_its_answer_is_screen
     check = lesson.check("n1")
     assert LD.MISSING in check.events and LD.READY not in check.events
     assert check.events[LD.MISSING]["reason"] in ("answer_shown", "restates_lesson", "same_as_lesson_check")
-
-
-def test_a_ready_question_the_resumed_lesson_teaches_again_is_exposed_and_never_served(tmp_path, monkeypatch):
-    """Ready before the lesson resumed; the resumed lesson then checks the topic inline (it teaches it again). The
-    lesson's own guard keeps the ready question's key out of its words, so what gives it away is the teaching itself:
-    at its serve it is recorded exposed and never put in front of the learner cold."""
-
-    lesson = _committed_generated(tmp_path, monkeypatch)
-    lesson.run_jobs()
-    check = lesson.check("n1")
-    assert LD.READY in check.events
-    lesson.act("reply", {"text": "Ask me one."}, turns=[check_turn("n1")])
-    lesson.act("answer_check", {"answer": "The eigenvalues solve det(A - tI) = 0."}, turns=[{"message": "Right."}],
-               right=True)
-    serve_today(lesson, due_clock(check))
-    check = lesson.check("n1")
-    assert LD.SERVED not in check.events and LD.EXPOSED in check.events
-    assert LD.current_state(lesson.repository, check, now=utc_now_iso(due_clock(check)))["state"] == LD.EXPOSED
 
 
 def test_a_vault_check_whose_item_the_resumed_lesson_shows_is_exposed_and_retired(tmp_path, monkeypatch):
@@ -229,5 +210,7 @@ def test_the_boundary_entry_points_never_fail_their_caller(tmp_path, monkeypatch
     monkeypatch.setattr(S, "load_state", broken)
     assert S.partial_receipts_at_open(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
                                       clock=lesson.clock()) == []
-    assert S.partial_receipts_at_session_end(lesson.vault(), lesson.repository, origin=OL.DESKTOP, session_id="x",
-                                             ended_at=utc_now_iso(lesson.clock()), clock=lesson.clock()) == []
+    assert S.partial_receipts_at_session_end(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
+                                             clock=lesson.clock()) == []
+    assert S.partial_receipts_on_new_day(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
+                                         clock=lesson.clock()) == []

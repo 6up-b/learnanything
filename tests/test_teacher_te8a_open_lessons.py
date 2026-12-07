@@ -80,52 +80,6 @@ def test_a_session_that_landed_nothing_new_writes_none(tmp_path, monkeypatch):
     assert len(partials(lesson)) == 1
 
 
-def _app_session(lesson: DelayedLesson, started: str, ended: str | None) -> None:
-    with lesson.repository.atomic():
-        lesson.repository.connection().execute(
-            "INSERT INTO sessions(id, started_at, ended_at, updated_at) VALUES ('ses_1', ?, ?, ?)",
-            (started, ended, ended or started))
-
-
-def test_the_end_of_the_app_session_that_held_the_lesson_ends_its_session_at_that_instant(tmp_path, monkeypatch):
-    lesson = open_lesson(tmp_path, monkeypatch)
-    started = utc_now_iso(FrozenClock(T0))
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    ended = utc_now_iso(lesson.clock())
-    _app_session(lesson, started, ended)
-    # The same local day: the desktop's end of its app session is the boundary.
-    assert S.partial_receipts_at_session_end(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
-                                             session_id="ses_1", ended_at=ended,
-                                             clock=lesson.clock()) == [lesson.lesson_id]
-    [partial] = partials(lesson)
-    assert partial["session_ended_at"] == ended
-    assert partial["receipt"]["session"] == {"ended_at": ended, "how": OL.APP_SESSION_ENDED,
-                                             "last_activity": partial["receipt"]["session"]["last_activity"],
-                                             "app_session_id": "ses_1"}
-
-
-def test_at_open_an_app_session_with_a_recorded_end_ends_the_lessons_session_too(tmp_path, monkeypatch):
-    """The session ended while nothing wrote the receipt (the app quit first): the desktop's next opening does, at the
-    app session's end, the same day."""
-
-    lesson = open_lesson(tmp_path, monkeypatch)
-    started = utc_now_iso(FrozenClock(T0))
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    ended = utc_now_iso(lesson.clock())
-    _app_session(lesson, started, ended)
-    assert at_open(lesson) == [lesson.lesson_id]
-    assert partials(lesson)[0]["session_ended_at"] == ended
-
-
-def test_an_app_session_still_open_on_the_record_ends_nothing_even_a_day_later(tmp_path, monkeypatch):
-    lesson = open_lesson(tmp_path, monkeypatch)
-    _app_session(lesson, utc_now_iso(FrozenClock(T0)), None)
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    assert at_open(lesson) == []
-    next_day(lesson)
-    assert at_open(lesson) == []
-
-
 def test_a_write_that_fails_never_fails_its_boundary_and_the_next_boundary_writes_it(tmp_path, monkeypatch):
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
@@ -280,9 +234,9 @@ def test_a_generated_check_written_before_the_lesson_resumes_is_screened_from_it
     assert check.events[LD.READY]["detail"]["screened_until"] >= partial["session_ended_at"]
 
 
-def test_the_lessons_own_later_display_exposes_a_check_its_partial_receipt_screened(tmp_path, monkeypatch):
-    """Screened at the session's end, the check is exposed by what the lesson shows in a later session (that display
-    was never screened), and not by what it showed before the end (the screen judged that)."""
+def test_the_lessons_own_later_display_exposes_a_check_only_by_its_own_answer(tmp_path, monkeypatch):
+    """Exposure is about this check's question and answer, never its topic: the lesson's own displays of other items on
+    the topic, before or after the screen, leave it standing; a display of its own answer exposes it."""
 
     from learnloop.attempts.reveal_ledger import record_reveal_strict
     from tests.teacher_te6_helpers import due_clock
@@ -299,6 +253,9 @@ def test_the_lessons_own_later_display_exposes_a_check_its_partial_receipt_scree
     assert LD.READY in check.events
     assert LD.exposure_since(lesson.repository, check, now=utc_now_iso(due_clock(check))) is None
     record_reveal_strict(lesson.repository, practice_item_id="pi_eig_2", source_kind="tutor_answer", amount=1.0,
+                         learning_object_id="lo_eigen", basis=f"lesson:{lesson.lesson_id}", clock=lesson.clock())
+    assert LD.exposure_since(lesson.repository, check, now=utc_now_iso(due_clock(check))) is None
+    record_reveal_strict(lesson.repository, practice_item_id=check.item_id, source_kind="tutor_answer", amount=1.0,
                          learning_object_id="lo_eigen", basis=f"lesson:{lesson.lesson_id}", clock=lesson.clock())
     assert LD.exposure_since(lesson.repository, check, now=utc_now_iso(due_clock(check))) == "answer_shown_since"
 
