@@ -429,18 +429,18 @@ details[open] > summary .shut { display: none; }
 <div class="states">
 
   <div class="state"><div class="sh">3b · opening</div><div class="sb">
-    <div class="wait"><span class="mark" aria-hidden="true">◐</span> The teacher is planning your lesson… · <button class="qlink" type="button">Cancel</button></div>
+    <div class="wait"><span class="mark" aria-hidden="true">◐</span> The teacher is planning your lesson…</div>
     <div class="wait later">This can take a minute or two.</div>
     <div class="faint small" style="margin-top:10px">The outline appears after the teacher plans the lesson.</div>
   </div></div>
 
-  <div class="state"><div class="sh">3c · waiting for the teacher, with Cancel</div><div class="sb">
+  <div class="state"><div class="sh">3c · waiting for the teacher, with Cancel<span class="faint small"> · a later stage (cancellable lesson steps): not built in this stage</span></div><div class="sb">
     <div class="you" style="margin-left:24px"><div class="h"><span class="mk">›</span>you wrote</div>Is the projection the closest point on the line?<div class="sent">sent</div></div>
     <div class="wait"><span class="mark" aria-hidden="true">◐</span> The teacher is writing… · <button class="qlink" type="button">Cancel</button></div>
     <div class="wait later">This can take a minute or two.</div>
   </div></div>
 
-  <div class="state"><div class="sh">3d · after Cancel</div><div class="sb">
+  <div class="state"><div class="sh">3d · after Cancel<span class="faint small"> · a later stage (cancellable lesson steps): not built in this stage</span></div><div class="sb">
     <div class="you" style="margin-left:24px"><div class="h"><span class="mk">›</span>you wrote</div>Is the projection the closest point on the line?</div>
     <div role="status" class="dim">You stopped waiting. Your reply is kept; the teacher answers it when you continue.</div>
     <div style="margin-top:10px"><button class="act primary" type="button">Continue</button></div>
@@ -457,7 +457,7 @@ details[open] > summary .shut { display: none; }
   <div class="state"><div class="sh">3f · checking the answer</div><div class="sb">
     <div class="wait"><span class="mark" aria-hidden="true">◐</span> Checking your answer… · <button class="qlink" type="button">Cancel</button></div>
     <div class="wait later">This can take a minute or two.</div>
-    <div class="faint small" style="margin-top:8px">Cancel here only if the answer is kept before it is graded (the spec's L4 checks this); otherwise this wait has none.</div>
+    <div class="faint small" style="margin-top:8px">Cancel on this wait belongs to a later stage (cancellable lesson steps); this stage keeps the waiting line without it.</div>
   </div></div>
 
   <div class="state"><div class="sh">3g · a quick question, on your own</div><div class="sb">
@@ -500,7 +500,7 @@ details[open] > summary .shut { display: none; }
   </div></div>
 
 </div>
-<p class="note">Cancel stops the wait at once. The learner's words were saved before the teacher was asked, so nothing is lost: <em>Continue</em> sends the same step again. A teacher's answer already being written finishes and is shown when they continue (the spec's question 2). Closing words for the other endings stay as today: <em>Lesson stopped.</em>, <em>This lesson reached its spending cap.</em>, <em>This lesson ended. Everything so far is saved; start a new lesson to continue.</em></p>
+<p class="note">A later stage (cancellable lesson steps), not built in this stage: Cancel stops the wait at once. The learner's words were saved before the teacher was asked, so nothing is lost: <em>Continue</em> sends the same step again. A teacher's answer already being written finishes and is shown when they continue (the spec's question 2). Closing words for the other endings stay as today: <em>Lesson stopped.</em>, <em>This lesson reached its spending cap.</em>, <em>This lesson ended. Everything so far is saved; start a new lesson to continue.</em></p>
 
 <!-- ================================================================================================== -->
 <h2 class="group">4 · The phone</h2>
