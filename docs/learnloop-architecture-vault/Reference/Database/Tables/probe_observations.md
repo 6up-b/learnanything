@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/probes.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/evsi_calibration/live_report.py"
   - "src/learnloop/placement/state.py"
-  - "src/learnloop/router_objective/decision_state.py"
   - "src/learnloop/daily_plan/probe_continuation.py"
   - "src/learnloop/diagnosis/diagnostic_pack.py"
   - "src/learnloop/diagnosis/probe_audit.py"
@@ -105,6 +105,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/probes.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/evsi_calibration/live_report.py`
 - `src/learnloop/placement/state.py`
 - `src/learnloop/router_objective/decision_state.py`

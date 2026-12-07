@@ -19,6 +19,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/recurrence.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/learner_context.py"
   - "src/learnloop/scheduling/unresolved_cost.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
@@ -90,6 +91,7 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/recurrence.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/learner_context.py`
 - `src/learnloop/scheduling/unresolved_cost.py`
 
@@ -112,6 +114,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/mcp_world.py`
 - `tests/test_mcp_c1a_review.py`
 - `tests/test_rebuild_orchestrator.py`

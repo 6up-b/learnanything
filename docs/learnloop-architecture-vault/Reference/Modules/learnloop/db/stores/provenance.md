@@ -153,6 +153,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_below_254_pruning_clears_nothing_and_never_raises`
   - `test_pruning_clears_the_payloads_of_old_rows_only_and_keeps_every_identity_column`
   - `test_startup_maintenance_runs_the_retention_pass`
+- [tests/test_ep2_packet_manifests.py](../../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_payloads_gone_read_pruned_after_retention_and_missing_inside_it`
 - [tests/test_provenance.py](../../../../../../../tests/test_provenance.py) — direct import
   - `test_a_rebuild_never_calls_the_record_and_keeps_its_rows`
   - `test_the_store_write_takes_its_own_transaction_or_joins_the_repositorys`

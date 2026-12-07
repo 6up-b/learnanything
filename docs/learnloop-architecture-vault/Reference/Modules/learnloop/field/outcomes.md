@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/field/outcomes.py](../../../../../../src/learnloop/field/outcomes.py) |
-| Source lines | 904 |
+| Source lines | 909 |
 | Owning package | [[Reference/Modules/learnloop/field/_package|learnloop.field]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,11 +62,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `measurement_masses(connection, vault: LoadedVault, ledger) -> dict[str, float]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 277) — Per attempt, its effective mass before the item-dependent (familiarity) and assistance discounts: the attempt type's mass (an independent attempt's for a hinted one, as ``mass_without_assistance``), quarantine, an unassessable type and the grade's reliability.
 - `load_attempt_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None, retrieval=False, attempt_rows=None) -> tuple[AttemptRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 701) — Immutable attempt rows, including zero-mass exclusions for accounting.
 - `load_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 717) — Attempt and facet rows for one prequential replay, read in one pass.
-- `fsrs_predicted_retrievability(connection, vault: LoadedVault, repository: Repository, *, held_attempt_ids=frozenset()) -> dict[str, float]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 722) — FSRS-predicted retrievability at each graded attempt, from the ledger.
-- `load_effective_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None, include_workbench=True)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 765) — ``(attempts, facets, signals)`` with the complete coldness derivation.
-- `load_facet_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None) -> tuple[FacetRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 780)
-- `rebuild_outcome_view(connection, vault: LoadedVault, *, legacy_fallback=None) -> int` ([source](../../../../../../src/learnloop/field/outcomes.py), line 784) — Replace only the outcome cache; transaction ownership stays with caller.
-- `data_check(connection, vault: LoadedVault, *, legacy_fallback=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 797) — Aggregate-only diagnostic; no learner answers, prompts or debug text.
+- `load_rows(connection, vault: LoadedVault, *, as_of=None)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 722) — Attempt and facet rows in one pass, as the rebuilt cache derives them (no memory-arm fields).
+- `fsrs_predicted_retrievability(connection, vault: LoadedVault, repository: Repository, *, held_attempt_ids=frozenset()) -> dict[str, float]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 727) — FSRS-predicted retrievability at each graded attempt, from the ledger.
+- `load_effective_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None, include_workbench=True)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 770) — ``(attempts, facets, signals)`` with the complete coldness derivation.
+- `load_facet_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None) -> tuple[FacetRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 785)
+- `rebuild_outcome_view(connection, vault: LoadedVault, *, legacy_fallback=None) -> int` ([source](../../../../../../src/learnloop/field/outcomes.py), line 789) — Replace only the outcome cache; transaction ownership stays with caller.
+- `data_check(connection, vault: LoadedVault, *, legacy_fallback=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 802) — Aggregate-only diagnostic; no learner answers, prompts or debug text.
 
 ### Module constants
 
@@ -98,6 +99,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `load_attempt_rows`, `measurement_masses`; statically calls `load_attempt_rows`, `measurement_masses`
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `wholly_unassessed`; statically calls `wholly_unassessed`
 - [[Reference/Modules/learnloop/cli/field|learnloop.cli.field]] — imports `borrowed_repository`, `data_check`, `load_effective_replay_rows`; statically calls `borrowed_repository`, `data_check`, `load_effective_replay_rows`
+- [[Reference/Modules/learnloop/field/claim_attempts|learnloop.field.claim_attempts]] — imports `module`; statically calls `load_rows`
 - [[Reference/Modules/learnloop/field/probability_states|learnloop.field.probability_states]] — imports `borrowed_repository`; statically calls `borrowed_repository`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `fsrs_predicted_retrievability`, `load_effective_replay_rows`, `rebuild_outcome_view`; statically calls `fsrs_predicted_retrievability`, `load_effective_replay_rows`, `rebuild_outcome_view`
 
@@ -142,7 +144,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/cli/field|learnloop.cli.field]], [[Reference/Modules/learnloop/field/probability_states|learnloop.field.probability_states]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]], [[Reference/Modules/learnloop/cli/field|learnloop.cli.field]], [[Reference/Modules/learnloop/field/claim_attempts|learnloop.field.claim_attempts]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -159,6 +161,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_serving_branch_runs_with_zero_denials_and_fields_labels`
 - [tests/test_answer_signal_arms.py](../../../../../../tests/test_answer_signal_arms.py) — direct import
   - `test_the_loader_reads_the_tap_and_the_graders_tone_reading`
+- [tests/test_claim_cards.py](../../../../../../tests/test_claim_cards.py) — direct import
+  - `test_since_lists_later_work_on_the_skill_including_after_the_last_rebuild`
 - [tests/test_daily_plan_composition.py](../../../../../../tests/test_daily_plan_composition.py) — direct import
   - `test_an_empty_stuck_answer_on_a_plan_item_is_done_and_labelled_daily_plan`
 - [tests/test_daily_plan_owner_decisions.py](../../../../../../tests/test_daily_plan_owner_decisions.py) — direct import

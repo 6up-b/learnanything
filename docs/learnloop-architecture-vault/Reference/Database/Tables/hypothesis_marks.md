@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/config/schema.py"
   - "src/learnloop/daily_plan/router_card.py"
   - "src/learnloop/db/stores/hypothesis_marks.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/diagnosis/split/history.py"
-  - "src/learnloop/followup_run/marks.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -98,7 +98,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-None found by exact static reference scan.
+- `src/learnloop/diagnosis/claims.py`
 
 ### Direct SQL writers
 
@@ -113,9 +113,11 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/hypothesis_marks_migration_helpers.py`
 - `tests/test_ad_surprise_kl_script.py`
 - `tests/test_architecture.py`
+- `tests/test_claim_cards.py`
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_followup_fg1c_r1_exposure_independence.py`
 - `tests/test_hypothesis_marks.py`

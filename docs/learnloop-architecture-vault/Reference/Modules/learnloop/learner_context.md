@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner_context.py](../../../../../src/learnloop/learner_context.py) |
-| Source lines | 1747 |
+| Source lines | 1712 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -102,8 +102,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `searchable(self, lo_id: Any) -> bool` (line 864; public) — Whether a request may name this topic by its words (a topic search) or by its raw id: not while a generated name is withheld.
   - `group_ref(self, group_key: Any) -> str` (line 873; public) — A recurrence group's key as shown (:func:`group_alias`).
 - `resolve_scope(vault: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, aliases: Mapping[str, str] | None=None, searchable: Callable[[str], bool] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1007) — The LOs a context is about: named ids, a topic's matches, or every active LO.
-- `retention_risks(vault: Any, repository: Any, los: Iterable[str], *, now: datetime, limit: int=15, unknowns: list[str] | None=None, topic: Callable[[str], Any] | None=None, ref: Callable[[str], Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1552) — Topics whose modelled recall now is below :data:`RETENTION_TARGET`, or due now.
-- `learning_context(vault: Any, repository: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, now: datetime | None=None, limits: ContextLimits | None=None, withheld: Withheld | None=None, alias_key: bytes | None=None, provenance: ProvenanceSource | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1617) — The shared latent-state read model for one scope.
+- `retention_risks(vault: Any, repository: Any, los: Iterable[str], *, now: datetime, limit: int=15, unknowns: list[str] | None=None, topic: Callable[[str], Any] | None=None, ref: Callable[[str], Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1517) — Topics whose modelled recall now is below :data:`RETENTION_TARGET`, or due now.
+- `learning_context(vault: Any, repository: Any, *, learning_object_ids: Sequence[str] | None=None, topic: str | None=None, now: datetime | None=None, limits: ContextLimits | None=None, withheld: Withheld | None=None, alias_key: bytes | None=None, provenance: ProvenanceSource | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1582) — The shared latent-state read model for one scope.
 
 ### Module constants
 
@@ -216,14 +216,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_hypotheses(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1140) — Open hypotheses: the diagnosed causes, then the unresolved causes (each read on its own, so an LO with unresolved causes and no named hypothesis still shows them).
 - `_share_limit(diagnosed: list[dict[str, Any]], unresolved: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1152) — Both kinds under the one ``limit``.
 - `_diagnosed_causes(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1169)
-- `_unresolved_causes(connection: Any, los: set[str], guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1256) — Answers whose cause is not settled, per LO (a count; no answer text).
-- `_recurrence_groups(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1286) — Groups touching the scope's LOs.
-- `_traces(connection: Any, repository: Any, los: set[str], limits: ContextLimits, guard: TextGuard, now_iso: str, config: Any=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1342)
-- `_diagnosis(repository: Any, guard: TextGuard, attempt_id: str, lo_id: Any, item_id: Any, *, hidden: bool, hypotheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1423)
-- `_gaps(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1457)
-- `_gap_words(guard: TextGuard, row: Mapping[str, Any]) -> tuple[GuardedText | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1502) — A gap's words: the pinned answer they are (a diagnosis's or a stuck answer's gap: (b), shown as the attempt records it), else a question the learner asked ((c): the gap's record names the question and the item contract it was asked about, Q10, and the question's item must pass t…
-- `_belief(connection: Any, kind: str, record_id: Any) -> tuple[str, Any, Any] | None` ([source](../../../../../src/learnloop/learner_context.py), line 1517) — ``(record kind, statement, topic)`` of the belief a gap was matched to: a recorded misconception (``durable``), or a candidate in the holding pen or the hypothesis it projects (``candidate``).
-- `_gap_target(connection: Any, guard: TextGuard, kind: Any, target_id: Any) -> tuple[GuardedText | None, str | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1533) — What a gap was matched to: ``(statement, note, topic)``.
+- `_unresolved_causes(connection: Any, los: set[str], guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1221) — Answers whose cause is not settled, per LO (a count; no answer text).
+- `_recurrence_groups(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1251) — Groups touching the scope's LOs.
+- `_traces(connection: Any, repository: Any, los: set[str], limits: ContextLimits, guard: TextGuard, now_iso: str, config: Any=None) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1307)
+- `_diagnosis(repository: Any, guard: TextGuard, attempt_id: str, lo_id: Any, item_id: Any, *, hidden: bool, hypotheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../src/learnloop/learner_context.py), line 1388)
+- `_gaps(connection: Any, los: set[str], limits: ContextLimits, guard: TextGuard, unknowns: list[str]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/learner_context.py), line 1422)
+- `_gap_words(guard: TextGuard, row: Mapping[str, Any]) -> tuple[GuardedText | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1467) — A gap's words: the pinned answer they are (a diagnosis's or a stuck answer's gap: (b), shown as the attempt records it), else a question the learner asked ((c): the gap's record names the question and the item contract it was asked about, Q10, and the question's item must pass t…
+- `_belief(connection: Any, kind: str, record_id: Any) -> tuple[str, Any, Any] | None` ([source](../../../../../src/learnloop/learner_context.py), line 1482) — ``(record kind, statement, topic)`` of the belief a gap was matched to: a recorded misconception (``durable``), or a candidate in the holding pen or the hypothesis it projects (``candidate``).
+- `_gap_target(connection: Any, guard: TextGuard, kind: Any, target_id: Any) -> tuple[GuardedText | None, str | None, str | None]` ([source](../../../../../src/learnloop/learner_context.py), line 1498) — What a gap was matched to: ``(statement, note, topic)``.
 
 ## Who imports or calls it
 
@@ -244,8 +244,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `submitted_facts`; calls `submitted_facts`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/db/attempt_availability|learnloop.db.attempt_availability]] — imports `attempt_time_sql`; calls `attempt_time_sql`
+- [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/db/stores/daily_plans|learnloop.db.stores.daily_plans]] — imports `open_learner_state_hypotheses`; calls `open_learner_state_hypotheses`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `stored_record`, `text_sha256`; calls `stored_record`, `text_sha256`
+- [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `ClaimHead`, `claim_cards`; calls `claim_cards`
 - [[Reference/Modules/learnloop/diagnosis/split/card|learnloop.diagnosis.split.card]] — imports `plain_summary`; calls `plain_summary`
 - [[Reference/Modules/learnloop/diagnosis/split/jobs|learnloop.diagnosis.split.jobs]] — imports `DONE`, `diagnosis_status`; calls `diagnosis_status`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `ANSWER_UNRECORDED`, `PINS_UNREADABLE`, `PROTECTION_UNKNOWN`, `PastWork`, `QUESTION_UNRECORDED`, `SNAPSHOT_UNSETTLED`, `STEM_UNRECORDED`, `WITHHELD_COLD`, `WITHHELD_EXAM`, `WITHHELD_PROBE`, `WITHHELD_RESERVED`, `WITHHELD_SOLUTION_OPEN`, `WITHHELD_UNKNOWN_ITEM`, `WITHHELD_UNREADABLE`, `Withheld`, `attempt_result`, `hypothesis_answers`, `past_work_text`, `protection_issues`, `statement_text`, `withheld_items`; calls `PastWork`, `attempt_result`, `hypothesis_answers`, `past_work_text`, `statement_text`, `withheld_items`
@@ -283,6 +285,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_promoting_a_historical_cause_carries_the_activation_s_frozen_record`
 - [tests/test_capture_tag_activation.py](../../../../../tests/test_capture_tag_activation.py) — direct import
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
+- [tests/test_claim_renderings.py](../../../../../tests/test_claim_renderings.py) — direct import
 - [tests/test_diagnosis_input_provenance.py](../../../../../tests/test_diagnosis_input_provenance.py) — direct import
   - `test_a_generated_topic_named_in_a_misconception_carries_what_it_was_drafted_from`
   - `test_a_joint_grading_s_inputs_reach_what_is_written_from_it`

@@ -97,6 +97,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] — imports `CaptureIntegrityError`, `canonical`, `digest`, `require`; statically calls `CaptureIntegrityError`, `canonical`, `digest`, `require`
 - [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `CaptureIntegrityError`, `require`; statically calls `CaptureIntegrityError`, `require`
 - [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]] — imports `Capture`, `REFERENCE_VERSION`, `canonical`, `digest`, `insert`, `legacy_for_write`, `resolve_references`; statically calls `canonical`, `digest`, `insert`, `legacy_for_write`, `resolve_references`
+- [[Reference/Modules/learnloop/db/stores/packets|learnloop.db.stores.packets]] — imports `packet_detail`; statically calls `packet_detail`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `CaptureIntegrityError`, `REFERENCE_VERSION`, `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`; statically calls `canonical`, `legacy_for_write`, `origin_selections`, `resolve_references`
 - [[Reference/Modules/learnloop/diagnosis/causal_attribution|learnloop.diagnosis.causal_attribution]] — imports `CaptureIntegrityError`; statically calls `CaptureIntegrityError`
 - [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]] — imports `canonical`, `digest`, `origin_selections`, `require`; statically calls `canonical`, `digest`, `origin_selections`, `require`
@@ -126,7 +127,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]], [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]], [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] and 8 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/input_capture|learnloop.ai.input_capture]], [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]], [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]], [[Reference/Modules/learnloop/db/stores/legacy_captures|learnloop.db.stores.legacy_captures]], [[Reference/Modules/learnloop/db/stores/packets|learnloop.db.stores.packets]] and 9 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -151,6 +152,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_capture_transport.py](../../../../../../../tests/test_capture_transport.py) — direct import
   - `test_physical_and_corrected_requests_freeze_before_send`
   - `test_physical_envelope_includes_instructions_outside_input`
+- [tests/test_ep2_packet_manifests.py](../../../../../../../tests/test_ep2_packet_manifests.py) — direct import
 - [tests/test_gap_drafter_capture.py](../../../../../../../tests/test_gap_drafter_capture.py) — direct import
   - `test_draft_capture_precedes_dispatch_and_is_reused_for_publication`
   - `test_stale_partial_draft_is_repaired_without_orphaning_files`

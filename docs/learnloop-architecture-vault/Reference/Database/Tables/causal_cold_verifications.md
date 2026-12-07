@@ -17,10 +17,10 @@ source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/121_causal_probe_coherence.sql"
   - "src/learnloop/db/stores/attempts.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/diagnosis/split/history.py"
   - "src/learnloop/evsi_calibration/live_report.py"
   - "src/learnloop/goals/certification_cold_probe.py"
-  - "src/learnloop/learner_context.py"
   - "src/learnloop/diagnosis/causal_health.py"
   - "src/learnloop/diagnosis/causal_probe_coherence.py"
 tags:
@@ -94,9 +94,9 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/attempts.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/diagnosis/split/history.py`
 - `src/learnloop/evsi_calibration/live_report.py`
-- `src/learnloop/learner_context.py`
 
 ### Direct SQL writers
 
@@ -113,6 +113,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/test_ad_surprise_kl_script.py`
 - `tests/test_certification_cold_probe.py`
 - `tests/test_diagnosis_history_modes.py`

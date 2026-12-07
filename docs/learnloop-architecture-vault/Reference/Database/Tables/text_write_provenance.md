@@ -18,6 +18,7 @@ source_paths:
   - "migrations/205_write_provenance.sql"
   - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/db/stores/legacy_captures.py"
+  - "src/learnloop/db/stores/packets.py"
   - "src/learnloop/db/stores/write_provenance.py"
   - "src/learnloop/db/writer_fence.py"
   - "src/learnloop/learner_context.py"
@@ -99,6 +100,7 @@ None found by exact static reference scan.
 
 - `src/learnloop/db/stores/input_captures.py`
 - `src/learnloop/db/stores/legacy_captures.py`
+- `src/learnloop/db/stores/packets.py`
 - `src/learnloop/db/stores/write_provenance.py`
 
 ### Direct SQL writers

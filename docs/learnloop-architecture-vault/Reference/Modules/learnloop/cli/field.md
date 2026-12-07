@@ -130,6 +130,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_claim_renderings.py](../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_research_arm_states_keep_their_bytes`
 - [tests/test_family_memory_projection.py](../../../../../../tests/test_family_memory_projection.py) — direct import
   - `test_rebuild_and_evaluation_fold_the_same_leak_aware_rows`
 - [tests/test_field_signal_production_paths.py](../../../../../../tests/test_field_signal_production_paths.py) — direct import

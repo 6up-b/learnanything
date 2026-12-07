@@ -47,35 +47,35 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py) |
-| Source lines | 313 |
+| Source lines | 320 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SnapshotParts` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 65) — What a producer knows that the receipt's own fields do not say.
-- `as_of_status(value: Any, issued: str) -> str` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 84) — The validity of a receipt's original ``inputs_as_of`` against its issue time.
-- `binary_distribution(p: float, *, event: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 99) — A binary forecast as named outcomes: ``p`` itself for the event, its complement for the rest.
-- `categorical_distribution(probabilities: Mapping[str, float], *, unit: str, event: str, event_outcomes: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 106) — A forecast over named categories; the binary ``p`` is the sum over ``event_outcomes``.
-- `not_issued_distribution(reason: str, *, unit: str=UNIT_BINARY, event: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 114)
-- `receipt_target(receipt: Any) -> tuple[PredictionTarget | None, list[str], str | None]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 127) — The target the writer can read off the receipt's columns: ``(target, unversioned fields, absent reason)``.
-- `snapshot(receipt: Any, issued: str, recorded_as_of: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 196) — ``versions_json.snapshot`` of one receipt (module docstring).
-- `distribution(receipt: Any) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 209) — ``forecast_json.distribution`` and the reason no forecast was issued (None when one was).
-- `receipt_bodies(receipt: Any, issued: str, recorded_as_of: str) -> tuple[dict[str, Any], dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 222) — The receipt's ``forecast`` and ``versions`` bodies with the snapshot added.
-- `voi_snapshot(*, site: str, forecast: Mapping[str, Any], columns: Mapping[str, Any], forecast_version: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 245) — ``versions_json.snapshot`` of a native ``voi_forecasts`` body (it has no ``inputs_as_of``).
+- `class SnapshotParts` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 69) — What a producer knows that the receipt's own fields do not say.
+- `as_of_status(value: Any, issued: str) -> str` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 90) — The validity of a receipt's original ``inputs_as_of`` against its issue time.
+- `binary_distribution(p: float, *, event: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 105) — A binary forecast as named outcomes: ``p`` itself for the event, its complement for the rest.
+- `categorical_distribution(probabilities: Mapping[str, float], *, unit: str, event: str, event_outcomes: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 112) — A forecast over named categories; the binary ``p`` is the sum over ``event_outcomes``.
+- `not_issued_distribution(reason: str, *, unit: str=UNIT_BINARY, event: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 120)
+- `receipt_target(receipt: Any) -> tuple[PredictionTarget | None, list[str], str | None]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 133) — The target the writer can read off the receipt's columns: ``(target, unversioned fields, absent reason)``.
+- `snapshot(receipt: Any, issued: str, recorded_as_of: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 202) — ``versions_json.snapshot`` of one receipt (module docstring).
+- `distribution(receipt: Any) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 216) — ``forecast_json.distribution`` and the reason no forecast was issued (None when one was).
+- `receipt_bodies(receipt: Any, issued: str, recorded_as_of: str) -> tuple[dict[str, Any], dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 229) — The receipt's ``forecast`` and ``versions`` bodies with the snapshot added.
+- `voi_snapshot(*, site: str, forecast: Mapping[str, Any], columns: Mapping[str, Any], forecast_version: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 252) — ``versions_json.snapshot`` of a native ``voi_forecasts`` body (it has no ``inputs_as_of``).
 
 ### Module constants
 
-- `SNAPSHOT_SCHEMA` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 44)
-- `AS_OF_EXACT` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 48)
-- `AS_OF_UNKNOWN` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 49)
-- `AS_OF_INVALID` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 50)
-- `UNVERSIONED` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 53)
-- `UNIT_BINARY` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 56)
-- `EVENT_OUTCOME` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 57)
-- `NOT_EVENT_OUTCOME` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 58)
-- `_BOUND_COLUMNS` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 60)
+- `SNAPSHOT_SCHEMA` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 48)
+- `AS_OF_EXACT` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 52)
+- `AS_OF_UNKNOWN` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 53)
+- `AS_OF_INVALID` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 54)
+- `UNVERSIONED` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 57)
+- `UNIT_BINARY` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 60)
+- `EVENT_OUTCOME` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 61)
+- `NOT_EVENT_OUTCOME` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 62)
+- `_BOUND_COLUMNS` ([src/learnloop/scheduling/prediction_snapshots.py](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 64)
 
 ### Explicit exports
 
@@ -100,10 +100,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_not_issued_reason(receipt: Any) -> str | None` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 118)
-- `_target_block(receipt: Any, parts: SnapshotParts) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 158)
-- `_cutoff_block(receipt: Any, parts: SnapshotParts, issued: str, recorded_as_of: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 171)
-- `_provenance_block(receipt: Any, parts: SnapshotParts) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 183)
+- `_not_issued_reason(receipt: Any) -> str | None` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 124)
+- `_target_block(receipt: Any, parts: SnapshotParts) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 164)
+- `_cutoff_block(receipt: Any, parts: SnapshotParts, issued: str, recorded_as_of: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 177)
+- `_provenance_block(receipt: Any, parts: SnapshotParts) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/prediction_snapshots.py), line 189)
 
 ## Who imports or calls it
 
@@ -112,7 +112,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]] — imports `SnapshotParts`; statically calls `SnapshotParts`
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `SnapshotParts`, `UNIT_BINARY`, `categorical_distribution`; statically calls `SnapshotParts`, `categorical_distribution`
+- [[Reference/Modules/learnloop/diagnosis/forecast_receipts|learnloop.diagnosis.forecast_receipts]] — imports `SnapshotParts`; statically calls `SnapshotParts`
 - [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]] — imports `SnapshotParts`, `module`; statically calls `receipt_bodies`
+- [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]] — imports `SNAPSHOT_SCHEMA`, `UNVERSIONED`, `binary_distribution`; statically calls `binary_distribution`
 - [[Reference/Modules/learnloop/scheduling/voi_forecasts|learnloop.scheduling.voi_forecasts]] — imports `module`; statically calls `voi_snapshot`
 
 ## Dependencies
@@ -135,7 +137,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]], [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]], [[Reference/Modules/learnloop/scheduling/voi_forecasts|learnloop.scheduling.voi_forecasts]].
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]], [[Reference/Modules/learnloop/diagnosis/forecast_receipts|learnloop.diagnosis.forecast_receipts]], [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]], [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -143,6 +145,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/epp_snapshot_helpers.py](../../../../../../tests/epp_snapshot_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_a_snapshot_names_its_manifest_only_when_stated`
+  - `test_the_router_trace_forecasts_read_as_snapshots_linked_to_the_manifest`
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import
   - `test_a_receipt_round_trips_its_cutoff_target_distribution_and_provenance`
   - `test_a_snapshot_that_cannot_be_built_never_costs_the_receipt`

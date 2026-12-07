@@ -872,6 +872,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_check_inputs.py](../../../../../../tests/test_check_inputs.py) — direct import
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`
+- [tests/test_claim_renderings.py](../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_research_arm_states_keep_their_bytes`
 - [tests/test_cli_append_units.py](../../../../../../tests/test_cli_append_units.py) — direct import
 - [tests/test_cli_attempt.py](../../../../../../tests/test_cli_attempt.py) — direct import
   - `test_cli_show_attempt_includes_evidence_and_surprise`

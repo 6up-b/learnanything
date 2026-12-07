@@ -330,6 +330,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ad_projection_helpers.py](../../../../../../tests/ad_projection_helpers.py) — direct import
 - [tests/approach_map_fakes.py](../../../../../../tests/approach_map_fakes.py) — direct import
 - [tests/check_door_helpers.py](../../../../../../tests/check_door_helpers.py) — direct import
+- [tests/claim_card_helpers.py](../../../../../../tests/claim_card_helpers.py) — direct import
 - [tests/companion_rd3a_helpers.py](../../../../../../tests/companion_rd3a_helpers.py) — direct import
 - [tests/compare_methods_helpers.py](../../../../../../tests/compare_methods_helpers.py) — direct import
 - [tests/compare_sources_keep_helpers.py](../../../../../../tests/compare_sources_keep_helpers.py) — direct import
@@ -505,6 +506,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_try_runs_away_then_job_stays_failed`
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`
+- [tests/test_claim_cards.py](../../../../../../tests/test_claim_cards.py) — direct import
+  - `test_a_part_only_the_card_reads_fails_alone`
+  - `test_since_lists_later_work_on_the_skill_including_after_the_last_rebuild`
+  - `test_the_read_is_a_fixed_handful_whatever_the_number_of_claims`
+- [tests/test_claim_renderings.py](../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_research_arm_states_keep_their_bytes`
 - [tests/test_codex_transport_retired.py](../../../../../../tests/test_codex_transport_retired.py) — direct import
 - [tests/test_collection_dataset.py](../../../../../../tests/test_collection_dataset.py) — direct import
   - `test_export_gives_up_on_a_source_locked_after_its_probe_and_removes_the_export`
@@ -557,6 +564,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_e0_review_round1.py](../../../../../../tests/test_e0_review_round1.py) — direct import
   - `test_f1_service_copy_preparation_never_sends_protected_text`
 - [tests/test_embedding_store.py](../../../../../../tests/test_embedding_store.py) — direct import
+- [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_a_diagnosis_input_reads_through_its_capture_with_no_second_record`
+  - `test_a_model_never_asked_reads_not_sent`
+  - `test_as_recorded_reads_every_payload_exact_and_unchanged_by_later_corrections`
+  - `test_payloads_gone_read_pruned_after_retention_and_missing_inside_it`
+  - `test_the_router_trace_forecasts_read_as_snapshots_linked_to_the_manifest`
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import
   - `test_a_protected_revision_withholds_the_receipts_whose_snapshot_names_it`
   - `test_voi_forecasts_carry_the_snapshot_in_their_own_versions`

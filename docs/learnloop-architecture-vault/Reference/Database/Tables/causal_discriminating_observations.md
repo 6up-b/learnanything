@@ -22,6 +22,7 @@ source_paths:
   - "src/learnloop/diagnosis/causal_factor_deferral.py"
   - "src/learnloop/diagnosis/causal_health.py"
   - "src/learnloop/diagnosis/causal_probe_commissioning.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/diagnosis/scoreboard.py"
 tags:
   - "learnloop/database/table"
@@ -112,6 +113,7 @@ Database triggers:
 
 - `src/learnloop/db/stores/causal.py`
 - `src/learnloop/db/stores/hypothesis_marks.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/evsi_calibration/live_report.py`
 - `src/learnloop/ops/capture_report.py`
 
@@ -132,6 +134,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/diagnosis_journey_helpers.py`
 - `tests/test_causal_p2_acceptance.py`
 - `tests/test_causal_probe_commissioning.py`

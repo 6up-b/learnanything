@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/authoring.py](../../../../../../src/learnloop/followup_run/authoring.py) |
-| Source lines | 345 |
+| Source lines | 351 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,11 +62,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `causes_match_reserved(vault: Any, repository: Repository, hypothesis_ids: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 105) — The owner's ruling of Nov 4, 2026: a cause stops its probe only by reproducing a question still reserved, read by its words.
 - `causes_coverage(vault: Any, repository: Repository, hypothesis_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 121) — For the admission receipt: what each cause's write-time record covers.
 - `build_context(vault: Any, repository: Repository, *, learning_object_id: str, hypotheses: Sequence[Mapping[str, Any]], router_decision: Mapping[str, Any], target_facets: Sequence[str], source_item_id: str | None, measurement_pattern: str | None=None, avoid_phrases: Sequence[str]=()) -> tuple[FollowupProbeContext, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 150) — The prompt's context, and the reference -> hypothesis id map.
-- `request_authored_probe(client: Any, context: FollowupProbeContext, *, rejection_reason: str | None=None, retry_deadline: datetime | None=None, clock: Clock | None=None) -> FollowupProbeAuthored` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 217)
-- `check_structure(authored: FollowupProbeAuthored, refs: Mapping[str, str]) -> dict[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 242) — The original ordered pipeline, including its interleaved terminal checks.
-- `authoring_contract(refs: Mapping[str, str]) -> tuple[Predicate[FollowupProbeAuthored], ...]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 276) — Adapt only the pipeline's retryable failures; terminal failures still raise.
-- `check_output(vault: Any, repository: Repository, authored: FollowupProbeAuthored, *, refs: Mapping[str, str], learning_object_id: str) -> AuthoredProbe` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 298) — Check structure, then protection, before anything is written (§4.1).
-- `resolve_author_client(vault: Any) -> Any | None` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 331) — The route's client, or None when it is not ready (nothing is spent).
+- `request_authored_probe(client: Any, context: FollowupProbeContext, *, rejection_reason: str | None=None, retry_deadline: datetime | None=None, clock: Clock | None=None) -> FollowupProbeAuthored` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 223)
+- `check_structure(authored: FollowupProbeAuthored, refs: Mapping[str, str]) -> dict[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 248) — The original ordered pipeline, including its interleaved terminal checks.
+- `authoring_contract(refs: Mapping[str, str]) -> tuple[Predicate[FollowupProbeAuthored], ...]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 282) — Adapt only the pipeline's retryable failures; terminal failures still raise.
+- `check_output(vault: Any, repository: Repository, authored: FollowupProbeAuthored, *, refs: Mapping[str, str], learning_object_id: str) -> AuthoredProbe` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 304) — Check structure, then protection, before anything is written (§4.1).
+- `resolve_author_client(vault: Any) -> Any | None` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 337) — The route's client, or None when it is not ready (nothing is spent).
 
 ### Module constants
 
@@ -106,7 +106,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_cause_words(hypothesis: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 97) — What the router's card and the author's prompt would show of a cause.
-- `_normalized(text: str) -> str` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 238)
+- `_normalized(text: str) -> str` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 244)
 
 ## Who imports or calls it
 
@@ -128,9 +128,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `execute_structured_operation`; calls `execute_structured_operation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`; calls `SystemClock`
 - [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] — imports `reserved_findings`, `reserved_questions`; calls `reserved_findings`, `reserved_questions`
+- [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/stores/write_provenance|learnloop.db.stores.write_provenance]] — imports `Inputs`, `stored_record`, `text_sha256`; calls `Inputs`, `stored_record`, `text_sha256`
 - [[Reference/Modules/learnloop/diagnosis/ai_contracts|learnloop.diagnosis.ai_contracts]] — imports `FollowupProbeAuthored`, `FollowupProbeContext`, `followup_probe_prompt`; calls `FollowupProbeContext`, `followup_probe_prompt`
+- [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `ClaimHead`, `claim_cards`; calls `claim_cards`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `EXAM_ATTEMPT_TYPES`, `PastWork`, `WITHHELD_EXAM`, `WITHHELD_RESERVED`, `hypothesis_answers`, `withheld_items`; calls `PastWork`, `hypothesis_answers`, `withheld_items`
 
 ### Platform and third-party dependencies
@@ -151,6 +153,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_claim_renderings.py](../../../../../../tests/test_claim_renderings.py) — direct import
 - [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — direct import
   - `test_f7_verify_the_settled_exit_adds_no_question_of_its_own`
 - [tests/test_followup_contract_baseline.py](../../../../../../tests/test_followup_contract_baseline.py) — direct import

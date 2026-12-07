@@ -511,6 +511,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_effective_defaults_golden.py](../../../../../tests/test_effective_defaults_golden.py) — direct import
   - `test_every_tag_has_the_latest_defaults_apart_from_its_label`
   - `test_the_golden_file_reads_back_as_the_effective_config`
+- [tests/test_ep2_packet_manifests.py](../../../../../tests/test_ep2_packet_manifests.py) — direct import
 - [tests/test_evidence_reading_successor.py](../../../../../tests/test_evidence_reading_successor.py) — direct import
   - `test_the_successor_is_one_constant_after_the_grade_channel_fixes`
 - [tests/test_evsi_router_composition.py](../../../../../tests/test_evsi_router_composition.py) — direct import

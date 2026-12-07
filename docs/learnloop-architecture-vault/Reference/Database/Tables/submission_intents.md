@@ -112,6 +112,7 @@ Database triggers:
 ## Tests that define behavior
 
 - `tests/ad_guard_offer_receipts_helpers.py`
+- `tests/claim_card_helpers.py`
 - `tests/test_ad_guard_offer_receipts.py`
 - `tests/test_collection_dataset.py`
 - `tests/test_facet_outcome_view.py`

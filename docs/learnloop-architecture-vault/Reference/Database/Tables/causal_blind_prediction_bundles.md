@@ -21,6 +21,7 @@ source_paths:
   - "src/learnloop/diagnosis/causal_discrimination.py"
   - "src/learnloop/diagnosis/causal_health.py"
   - "src/learnloop/diagnosis/causal_probe_coherence.py"
+  - "src/learnloop/diagnosis/claims.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -96,6 +97,7 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/causal.py`
+- `src/learnloop/diagnosis/claims.py`
 
 ### Direct SQL writers
 
@@ -114,6 +116,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/diagnosis_identity_helpers.py`
 - `tests/test_causal_attribution_p2.py`
 
