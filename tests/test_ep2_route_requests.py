@@ -13,11 +13,15 @@ import pytest
 from tests.ad23_contract_helpers import _deterministic
 from tests.packet_route_helpers import ROUTES, packets, payload_digest, request_bytes, rows, run_route
 
+# The objective routes run at the newest algorithm version, which each stored card records in
+# ``decision.algorithm_version``, so their digests move with every tag; the R2 routes run at a pinned version. Re-pinned
+# at mvp-0.86 (reveal adjudication): that field is the only byte that moved, the models' requests and answers are
+# unchanged, and main without the packet code produces these same digests.
 DIGESTS = {
-    "objective_block": "bf9d0fd982d49296e1b0b0e321e105980e1ca6e98b7a79b225d0e87a3ae120c2",
+    "objective_block": "8321475935c61064297d8cbe68d963ee57ba84c2cb5d6913bee635635d51ecf8",
     "r2_block": "8cdcd53887810c9927930316261822ac5c88708de34bb711dc3a5358e9865e18",
     "r2_restraint": "45a1aaf95ab2a4f009cededa520c86bf78d8a3ea1c67e633b7b3889c7a28c80c",
-    "objective_interrupt": "bed2901e51984f45f1ff75b8198c77bcc8c28d40ab31c141f1235be150321e8b",
+    "objective_interrupt": "e01c7409ba970c8083bd04e2f5d02eef25c2d8bbd48e5c12ddd8ff90f6536fc4",
 }
 
 

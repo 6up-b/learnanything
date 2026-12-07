@@ -14,6 +14,12 @@ tag, kill switch or hand-set constant; no retention change.
   `scheduling/prediction_snapshots.py` (`SnapshotParts.manifest`, written only when stated),
   `diagnosis/forecast_receipts.py` and `diagnosis/split/jobs.py` (the diagnoser's forecasts name its capture).
 
+## 0d. Merging origin/main 034fb46dc7 (mvp-0.86): two route digests re-pinned
+
+| What moved | Why | Proof |
+|---|---|---|
+| `test_ep2_route_requests.py`'s `objective_block` and `objective_interrupt` digests (`bf9d0fd9…e120c2` to `83214759…51ecf8`, `bed2901e…321e8b` to `e01c7409…536fc4`); the R2 routes' digests still match | The objective routes run at `LATEST_ALGORITHM_VERSION`, and every stored card records it in `decision.algorithm_version`. Reveal adjudication's tag moved it from `mvp-0.85` to `mvp-0.86`. That one field is the only byte that differs (once in `objective_block`, in its one card; twice in `objective_interrupt`, in each of its two cards). Both models' requests and answers are byte-identical, and no lesson option's display-only `why`/`reason` reaches a request or a stored payload. The R2 routes run at a pinned version, so they did not move. | The routes' normalized payloads were dumped at the pre-merge tip `cb4c5e1f10` (which gives the old digests), at the merged tip (the new ones) and on a `git archive` export of origin/main `034fb46dc7` with only the two test helpers this route harness needs added (`packet_route_helpers.py`, `claim_card_helpers.py`). Main alone gives the new digests; its dumps are byte-identical to the merged tip's. The pre-merge and merged dumps differ in those two or four lines only. |
+
 ## 0c. Third review (2026-12-07): packets built from their parent as stored
 
 | Finding | Fix | Fail-first / proof |
