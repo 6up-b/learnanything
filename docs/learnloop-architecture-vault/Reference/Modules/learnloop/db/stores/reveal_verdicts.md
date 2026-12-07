@@ -126,7 +126,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `module`; statically calls `decoded_criteria`, `input_for`, `insert_verdict`, `verdict_for_display`, `verdicts_between`, `watermark_of`
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `connection_knowledge`; statically calls `connection_knowledge`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `connection_knowledge`; statically calls `connection_knowledge`
-- [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `attempt_knowledge`, `reads_verdicts`, `stream_rows_for_target`; statically calls `attempt_knowledge`, `reads_verdicts`, `stream_rows_for_target`
+- [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `attempt_knowledge`, `connection_knowledge`, `reads_verdicts`, `stream_rows_for_target`; statically calls `attempt_knowledge`, `connection_knowledge`, `reads_verdicts`, `stream_rows_for_target`
 - [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `connection_knowledge`; statically calls `connection_knowledge`
 - [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `connection_knowledge`; statically calls `connection_knowledge`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/provenance|learnloop.diagnosis.text_gaps.provenance]] — imports `connection_knowledge`; statically calls `connection_knowledge`

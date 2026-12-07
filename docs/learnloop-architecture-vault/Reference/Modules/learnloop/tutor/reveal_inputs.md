@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tutor/reveal_inputs.py](../../../../../../src/learnloop/tutor/reveal_inputs.py) |
-| Source lines | 100 |
+| Source lines | 102 |
 | Owning package | [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Public API
 
 - `shown_text(answer_md: str, citations: list[dict[str, Any]], displayed: str) -> str` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 37) — Everything a tutor reply showed as text: ``displayed`` and each citation's label and chip excerpt.
-- `display_input(vault: Any, repository: Any, event: dict[str, Any], *, draft_md: str | None=None) -> tuple[dict[str, Any], str | None] | None` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 45) — A stored reply's judgment input and the contract it was pinned to; None when the reply is not a judged display (no item, not answered, or a withheld worked answer, which showed nothing).
-- `record_display_input(vault: Any, repository: Any, event_id: str, *, draft_md: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 79) — Record a just-shown reply's judgment input; False when it is not a judged display.
+- `display_input(vault: Any, repository: Any, event: dict[str, Any], *, states_key: Callable[[str, Any], bool], displayed_text: Callable[[str, Any], str], draft_md: str | None=None) -> tuple[dict[str, Any], str | None] | None` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 45) — A stored, shown reply's judgment input and the contract it was pinned to (None with no item or answer); the caller never passes a withheld worked answer, which showed nothing.
+- `record_display_input(vault: Any, repository: Any, event_id: str, *, states_key: Callable[[str, Any], bool], displayed_text: Callable[[str, Any], str], draft_md: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/tutor/reveal_inputs.py), line 79) — Record a just-shown reply's judgment input; False when it is not a judged display.
 
 ### Module constants
 
@@ -90,12 +90,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `record_input`; calls `record_input`
 - [[Reference/Modules/learnloop/learner/assessment_contracts|learnloop.learner.assessment_contracts]] — imports `compile_assessment_contract`; calls `compile_assessment_contract`
-- [[Reference/Modules/learnloop/tutor/reader_modes|learnloop.tutor.reader_modes]] — imports `displayed_text`; calls `displayed_text`
-- [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `answer_withheld`, `states_key`; calls `answer_withheld`, `states_key`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `logging`, `typing`
+- Standard library: `__future__`, `collections`, `logging`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation

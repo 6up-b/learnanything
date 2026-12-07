@@ -255,7 +255,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `items_shown`; statically calls `items_shown`
 - [[Reference/Modules/learnloop/daily_plan/put_off|learnloop.daily_plan.put_off]] — imports `cold_check_due_now`; statically calls `cold_check_due_now`
 - [[Reference/Modules/learnloop/db/stores/practice_index|learnloop.db.stores.practice_index]] — imports `items_shown`; statically calls `items_shown`
-- [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `LIVE`, `NO_VERDICTS`
+- [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `LIVE`
 - [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `Knowledge`, `LIVE`, `NO_VERDICTS`, `VERDICT_OK`, `through`, `verdict_stream_row`; statically calls `through`, `verdict_stream_row`
 - [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `items_shown`, `rows_shown`; statically calls `items_shown`, `rows_shown`
 - [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `items_shown`; statically calls `items_shown`
