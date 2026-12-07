@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py) |
-| Source lines | 471 |
+| Source lines | 499 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -73,24 +73,27 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `insert_partial_receipt(connection: sqlite3.Connection, *, lesson_id: str, seq: int, version: str, session_ended_at: str, receipt: Mapping[str, Any], algorithm_version: str, created_at: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 186) — One boundary's partial receipt; False when the lesson's receipt for that ``seq`` exists (another boundary at the same turn wrote it first: the table's UNIQUE key).
 - `partial_receipts(connection: sqlite3.Connection, lesson_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 200) — A lesson's partial receipts, oldest first, each with ``receipt`` parsed; [] before migration 282.
 - `partial_retention_dues(connection: sqlite3.Connection) -> dict[tuple[str, str], str]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 216) — Every retention check a partial receipt committed, ``(lesson id, node id) -> due`` ({} before migration 282): the checks screened when they are served (``scheduling.lesson_delayed_serve``).
-- `receipt_check_entries(connection: sqlite3.Connection, *, until: str) -> list[tuple[str, str, list[dict[str, Any]]]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 230) — Every receipt written by ``until`` that commits delayed checks, oldest first: ``(lesson id, after, entries)``, ``after`` the instant from which an attempt on an entry's item answers it (the lesson's close for a final receipt, its write for a partial one).
-- `pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 260) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, owner decision 5): every lesson delayed check committed by a receipt written by ``at`` and not yet answered as of ``at`` (no attempt on its item after the lesson closed, known at or before ``at``: RO1's availability predicate, a decisi…
-- `episode_tables_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 331)
-- `insert_episode(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 337) — One episode at its opening; False when its opening action already has one (a recovered action).
-- `close_episode(connection: sqlite3.Connection, episode_id: str, fields: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 351) — Set an open episode's closing fields once; False when it was already closed.
-- `episodes(connection: sqlite3.Connection, lesson_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 363)
-- `insert_interval(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 375) — One activity interval; False when its (lesson, screen session, seq) is already recorded (a resend).
-- `intervals(connection: sqlite3.Connection, lesson_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 387)
-- `delayed_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 403)
-- `insert_delayed_event(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 408) — One event of a check, at most once per kind (the table's UNIQUE key): a retried write is a no-op, False.
-- `delayed_events(connection: sqlite3.Connection, *, lesson_id: str | None=None, item_id: str | None=None, until: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 418) — Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 279.
+- `insert_delayed_screen(connection: sqlite3.Connection, *, lesson_id: str, node_id: str, item_id: str, turn: int, verdict: str, screen: Mapping[str, Any], algorithm_version: str, created_at: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 234) — One screen at serve of a partial receipt's generated check; False when that check has one at that turn.
+- `latest_passing_screen(connection: sqlite3.Connection, lesson_id: str, node_id: str) -> int | None` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 246) — The lesson turn its latest passing screen at serve read, for a partial receipt's generated check; None when it has none (or before migration 282).
+- `receipt_check_entries(connection: sqlite3.Connection, *, until: str) -> list[tuple[str, str, list[dict[str, Any]]]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 258) — Every receipt written by ``until`` that commits delayed checks, oldest first: ``(lesson id, after, entries)``, ``after`` the instant from which an attempt on an entry's item answers it (the lesson's close for a final receipt, its write for a partial one).
+- `pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 288) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, owner decision 5): every lesson delayed check committed by a receipt written by ``at`` and not yet answered as of ``at`` (no attempt on its item after the lesson closed, known at or before ``at``: RO1's availability predicate, a decisi…
+- `episode_tables_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 359)
+- `insert_episode(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 365) — One episode at its opening; False when its opening action already has one (a recovered action).
+- `close_episode(connection: sqlite3.Connection, episode_id: str, fields: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 379) — Set an open episode's closing fields once; False when it was already closed.
+- `episodes(connection: sqlite3.Connection, lesson_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 391)
+- `insert_interval(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 403) — One activity interval; False when its (lesson, screen session, seq) is already recorded (a resend).
+- `intervals(connection: sqlite3.Connection, lesson_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 415)
+- `delayed_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 431)
+- `insert_delayed_event(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 436) — One event of a check, at most once per kind (the table's UNIQUE key): a retried write is a no-op, False.
+- `delayed_events(connection: sqlite3.Connection, *, lesson_id: str | None=None, item_id: str | None=None, until: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 446) — Events in the order they were written (``created_at``, then id), with ``detail`` parsed; [] before 279.
 
 ### Module constants
 
 - `FROM_PARTIAL` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 178)
-- `EPISODE_OPEN_COLUMNS` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 313)
-- `EPISODE_CLOSE_COLUMNS` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 322)
-- `DELAYED_COLUMNS` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 397)
+- `SCREEN_PASSED` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 231)
+- `EPISODE_OPEN_COLUMNS` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 341)
+- `EPISODE_CLOSE_COLUMNS` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 350)
+- `DELAYED_COLUMNS` ([src/learnloop/db/stores/lessons.py](../../../../../../../src/learnloop/db/stores/lessons.py), line 425)
 
 ### Explicit exports
 
@@ -127,7 +130,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `_dumps(value: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 21)
 - `_row(cursor: sqlite3.Cursor, row: Sequence[Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 25)
-- `_generated_ready(connection: sqlite3.Connection, lesson_id: str, entry: Mapping[str, Any], at: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 293) — A generated check's question, commitment and date when it is ready by ``at`` and not missing or exposed by then; else no question (so it is not pending).
+- `_generated_ready(connection: sqlite3.Connection, lesson_id: str, entry: Mapping[str, Any], at: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/lessons.py), line 321) — A generated check's question, commitment and date when it is ready by ``at`` and not missing or exposed by then; else no question (so it is not pending).
 
 ## Who imports or calls it
 
@@ -141,12 +144,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `module`; statically calls `lesson`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; statically calls `delayed_events`, `insert_delayed_event`
-- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `partial_retention_dues`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `latest_passing_screen`, `partial_retention_dues`
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `module`; statically calls `receipt`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `delayed_events`, `module`; statically calls `checks`, `delayed_events`, `lessons_on`, `receipt`, `turns`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `insert_check`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `module`; statically calls `checks`, `episode_tables_present`, `episodes`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `partial_receipts`, `receipt`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `insert_delayed_screen`, `partial_receipts`, `receipt`
 - [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `module`; statically calls `close_episode`, `episode_tables_present`, `episodes`, `insert_episode`, `insert_interval`, `intervals`, `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `append_turn`, `lesson`, `turns`
@@ -192,7 +195,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_grade_forecast.py](../../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
 - [tests/test_lesson_partial_receipts_migration.py](../../../../../../../tests/test_lesson_partial_receipts_migration.py) — direct import
-  - `test_a_partial_receipt_is_append_only_and_one_per_session_end`
+  - `test_a_partial_receipt_is_append_only_and_one_per_turn`
+  - `test_a_screen_at_serve_is_append_only_one_per_turn_and_the_latest_pass_is_read`
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed`
 - [tests/test_te3b_population.py](../../../../../../../tests/test_te3b_population.py) — direct import
@@ -225,7 +229,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_resuming_and_finishing_commits_each_node_once_and_the_close_relists_the_partial_ones`
   - `test_the_receipt_at_the_tag_without_a_boundary_is_the_predecessors_shape`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered`
+  - `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed`
   - `test_feedback_on_an_inline_check_that_states_the_answer_exposes_the_delayed_check`
+  - `test_inline_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold`
+  - `test_probe_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold`
 
 ## Modification guidance
 

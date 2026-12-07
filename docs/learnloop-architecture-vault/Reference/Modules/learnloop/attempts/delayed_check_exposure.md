@@ -120,6 +120,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold`
 
 ## Modification guidance
 

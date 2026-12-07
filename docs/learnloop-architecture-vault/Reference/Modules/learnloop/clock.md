@@ -2436,6 +2436,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
+  - `test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold`
   - `test_written_and_not_screened_until_its_date_and_never_missing_meanwhile`
 - [tests/test_today_headline.py](../../../../../tests/test_today_headline.py) — direct import
   - `test_a_blueprint_lo_with_an_integration_gap_is_learning`

@@ -47,52 +47,49 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py) |
-| Source lines | 271 |
+| Source lines | 269 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 46) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
-- `claim(vault: Any, repository: Any, check: LD.DelayedCheck, content: Any, *, now: str, session_id: str | None, clock: Clock | None, detail: dict[str, Any] | None=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 108) — The serve's claim on a ready check, in the caller's transaction: ``exposed`` (recorded) when its topic was shown since its commitment; ``content_gone`` (nothing recorded: the caller reads it again, settled) when the vault cannot hold its question; else ``served`` with FG1's iden…
-- `publish_claimed(vault: Any, repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 136) — TE8a: the file of a check its job claimed (screened again and served in that transaction), published now rather than at the next build (``_publish``'s served path: read again under both locks).
-- `unpublishable(vault: Any, payload: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 157) — Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or None.
-- `unsettled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 232) — Whether the snapshot's loader could not read some vault file (or saw the vault change while it read).
+- `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 49) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
+- `unpublishable(vault: Any, payload: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 139) — Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or None.
+- `unsettled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 230) — Whether the snapshot's loader could not read some vault file (or saw the vault change while it read).
 
 ### Module constants
 
-- `LOG` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 41)
-- `PUBLISH_PURPOSE` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 43)
-- `_UNREADABLE_SUFFIXES` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 229)
+- `LOG` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 42)
+- `SHOWN_BEFORE_PUBLICATION` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 44)
+- `PUBLISH_PURPOSE` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 46)
+- `_UNREADABLE_SUFFIXES` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 227)
 
 ### Explicit exports
 
 `__all__` declares:
 
-- `claim`
-- `publish_claimed`
 - `publish_due`
 - `unpublishable`
 
 ## Internal implementation anchors
 
-- `_current(repository: Any, check: LD.DelayedCheck) -> LD.DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 84)
-- `_still_ready(repository: Any, check: LD.DelayedCheck | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 88) — Ready and not withdrawn (retired, missing or exposed), as the ledgers read now.
-- `_write_event(repository: Any, check: LD.DelayedCheck, event: str, *, reason: str | None=None, detail: dict[str, Any], clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 98)
-- `_latest_turn(repository: Any, lesson_id: str) -> int` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 143)
-- `_screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 149) — TE8a: the check's job queued to screen it (and claim it on a pass); a job already queued or running is left.
-- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None, clock: Clock | None, at_serve: bool=False) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 178)
-- `_record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 239) — Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault lock, still cannot hold its question; withdraw its identity if it was served and not answered.
+- `_current(repository: Any, check: LD.DelayedCheck) -> LD.DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 87)
+- `_still_ready(repository: Any, check: LD.DelayedCheck | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 91) — Ready and not withdrawn (retired, missing or exposed), as the ledgers read now.
+- `_write_event(repository: Any, check: LD.DelayedCheck, event: str, *, reason: str | None=None, detail: dict[str, Any], clock: Clock | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 101)
+- `_latest_turn(repository: Any, lesson_id: str) -> int` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 111)
+- `_screened_turn(repository: Any, check: LD.DelayedCheck) -> int | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 117)
+- `_moved_since_claim(repository: Any, check: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 124) — TE8a: whether the lesson's latest turn is no longer the one the claim recorded (its latest passing screen's).
+- `_screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 131) — TE8a: the check's job queued to screen it again; a job already queued or running is left as it is.
+- `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None, clock: Clock | None, at_serve: bool=False) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 160)
+- `_record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 237) — Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault lock, still cannot hold its question; withdraw its identity if it was served and not answered.
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `publish_claimed`; statically calls `publish_claimed`
 - [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `publish_due`; statically calls `publish_due`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `claim`; statically calls `claim`
 
 ## Dependencies
 
@@ -101,7 +98,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `SNAPSHOT_UNSETTLED`
 - [[Reference/Modules/learnloop/db/stores/lesson_delayed_sealed|learnloop.db.stores.lesson_delayed_sealed]] — imports `module`; calls `any_sealed`, `sealed_content`
-- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `partial_retention_dues`
+- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `latest_passing_screen`, `partial_retention_dues`
 - [[Reference/Modules/learnloop/followup_serve/delayed_access|learnloop.followup_serve.delayed_access]] — imports `module`; calls `access`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `item_revision`, `withdraw`
 - [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] — imports `register_parked`, `write_parked_file`; calls `register_parked`, `write_parked_file`
@@ -123,13 +120,15 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]], [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]], [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]].
+Static participation evidence comes from [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on`
 
 ## Modification guidance
 

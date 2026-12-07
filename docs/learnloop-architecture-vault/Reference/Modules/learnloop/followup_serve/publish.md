@@ -112,6 +112,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_served_checks_administration_survives_a_moment_its_learning_object_is_unreadable`
   - `test_one_checks_publication_failure_never_stops_today`
   - `test_the_file_step_takes_the_vault_lock_before_its_transaction_and_writes_inside_it`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on`
 
 ## Modification guidance
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/displays.py](../../../../../../src/learnloop/teacher/displays.py) |
-| Source lines | 157 |
+| Source lines | 182 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,10 +58,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `turn_texts(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 44) — Every learner-facing text of a turn, by field (review F3): the message and its choices, a prediction, a check, plan statements (the map) and a close's recap.
 - `displayed_texts(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, extra: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 68) — Everything the lesson displayed to the learner so far (module docstring), and ``extra``.
 - `taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 91) — What the lesson showed, its words and the passages they cited (a later question's answer is measured against them).
-- `screen_inputs(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any], minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 101) — TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited passages and recap, its own check items and the vault items it showed.
-- `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 117) — The lesson's source book: the passages its opening delivered and those its reads added since.
-- `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 128) — The lesson's own check items, by check.
-- `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 135) — TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is appended…
+- `served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 101) — Every probe item the lesson ever put in front of the learner (served, whatever became of it after: answered, or retired unanswered), in id order.
+- `screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any], minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 109) — TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited passages and recap, its own check items and the vault items it showed.
+- `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 140) — The lesson's source book: the passages its opening delivered and those its reads added since.
+- `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 151) — The lesson's own check items, by check.
+- `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 158) — TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is appended…
 
 ### Explicit exports
 
@@ -72,6 +73,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `minted`
 - `screen_exposure`
 - `screen_inputs`
+- `served_probe_items`
 - `stored_turn`
 - `taught`
 - `turn_texts`
