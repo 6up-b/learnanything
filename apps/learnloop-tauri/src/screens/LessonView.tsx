@@ -371,7 +371,11 @@ export function LessonView({
       if (!mounted.current) return;
       if (!opening) {
         setStopped((now) => (mine(now) ? { ...now!, settled: true } : now));
-        if (lessonId) readWhenLive(lessonId);
+        // The lesson read again holds what was sent (journaled, or kept and shown as the latest words).
+        if (lessonId) {
+          setSent(null);
+          readWhenLive(lessonId);
+        }
         return;
       }
       // An opening names the lesson it reserved from the start; whether that lesson was written is the lesson's own
@@ -798,7 +802,8 @@ export function LessonView({
   })();
   const stoppedLine = stopped && !busy ? (
     <div role="status" data-testid="lesson-stopped" style={{ color: COLOR.textDim, margin: "10px 0" }}>
-      {stoppedWords(stopped.input.action, stopped.lessonId, stopped.known, stopped.kept, stopped.settled)}
+      {stoppedWords(stopped.input.action, stopped.lessonId, stopped.known, stopped.kept, stopped.settled,
+                    stoppedAction !== null)}
       {stoppedAction ? (
         <div style={{ marginTop: 10 }}>
           <button type="button" data-testid="lesson-continue" className={windowed ? undefined : "plain-action primary"}

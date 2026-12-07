@@ -118,8 +118,12 @@ export async function settleStep(control: StepControl, pollMs: number = STEP_POL
 /** What the screen says once the learner stopped waiting, by what they had sent, whether the sidecar acknowledged
  *  keeping it (`kept`), and whether the step has ended yet (`settled`; until then what it sent is still finishing). */
 export function stoppedWords(action: LessonTurnInput["action"], lessonId: string | null, known: boolean,
-                             kept = true, settled = true): string {
+                             kept = true, settled = true, owed = true): string {
   const finishing = settled ? "" : " What was already sent is still finishing.";
+  // Ended with nothing owed the teacher (its request finished and its turn is shown): no promise of a Continue.
+  if (settled && !owed && kept && (action === "reply" || action === "answer_prediction")) {
+    return action === "reply" ? "You stopped waiting. Your reply is kept." : "You stopped waiting. Your prediction is kept.";
+  }
   if (action === "answer_check" || action === "answer_probe") {
     return kept ? `You stopped waiting. Your answer is kept.${finishing}`
                 : "You stopped waiting. Your answer wasn't sent; it's still in the box.";
