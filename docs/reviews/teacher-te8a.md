@@ -29,7 +29,9 @@ inference) and the screen of a partial receipt's generated check (when it is ser
 |---|---|---|
 | `lesson_partial_receipts` row (migration 282, RECEIPT): the nodes landed since the lesson's last partial receipt, their committed checks, the exposure record AD's guard judges, the boundary and the lesson's last activity | a desktop boundary, after its operation's response is built: `end_session`, `start_session`, the vault's opening, the desktop's first `get_daily_plan` of a local day (`learnloop_sidecar.lesson_boundaries.at_boundary`, `teacher.service.partial_receipts_at`) | AD's sweep (`adaptive_difficulty.lessons`), the router's pending-check population (`db.stores.lessons.pending_delayed_checks`), the delivery reader (`daily_plan.check_delivery`), the serving build and the TE6 job (`partial_retention_dues`, `delayed_generated.partial_commitment`), the close (`teacher.service._close`), the forecast's allocation (`teacher.checks.cold_reference`) |
 | `test_me_later` commitments and `lesson_delayed_checks` events for those nodes (TE6's kinds) | in the same transaction (a generated check's `ready` and commitment only at its screen) | as TE6 |
-| `screened_at_turn` on a partial receipt's generated check's `ready`, `served` or `exposed` event | at its screen when served | the serving build (`scheduling.lesson_delayed_serve._publish`) |
+| `lesson_delayed_screens` row (migration 282, RECEIPT): one screen at serve of a partial receipt's generated check, the lesson turn it read, its verdict and receipt | at each screen when served (the job, in its write transaction) | the serving build (`scheduling.lesson_delayed_serve._publish`, the latest passing screen's turn) |
+| `screened_at_turn` on `served` | at the serving build's claim | the serving build's file step and its repair of a claimed check |
+| `exposure_identities` on a `check_result` or `probe_result` (and reveal rows, basis `lesson:<id>`) | when the result is journalled, in its transaction (from the tag) | the reveal ledger's readers (`serve_eligibility.check_once_at_attempt`, `attempts.delayed_check_exposure`), the receipt's exposure (`service._receipt_identities`) |
 | the final receipt's re-listed entries, `partial_receipt: <seq>` | at the close | every reader takes them from the partial receipt instead |
 
 ## The flow (code)
@@ -40,8 +42,9 @@ inference) and the screen of a partial receipt's generated check (when it is ser
 | Each lesson | `teacher/open_lessons.py::write_at_boundary` | Refuses without `may_write` (desktop origin, the tag, a writable repository, outside every transaction); every open lesson opened at the tag, each through the writer; an ordinary failure logged by the lesson's id and kind; the fence's refusal ends the loop. |
 | Write | `teacher/service.py::write_partial_receipt` | One `repository.atomic()`: the lesson re-read (open, opened at the tag), its last turn and last activity (`open_lessons.last_activity`), the nodes landed that no partial receipt recorded (`service.landed_nodes`, the close's rule); none: nothing. Then `delayed.commit_checks(..., fixed=<earlier partial checks>, dated_from=<last activity>, with_transfer=False)`, TE6's `at_close(..., exposure=None)` (commitments and events, no screen), the receipt, `store.insert_partial_receipt` (INSERT OR IGNORE on `(lesson_id, seq)`). |
 | Generated check, written | `followup_run/lesson_delayed.py::run` | A check `partial_commitment` names is written and not screened (read again in the seal's transaction, so a receipt written while the author worked counts). Its date's refusal is TE6's for a question not yet written. |
-| Generated check, due | `scheduling/lesson_delayed_serve.py::publish_due` | A written, unscreened check on or after its date: `_screen_again` (its job re-queued only when finished). A ready one: `_publish` claims it only while the lesson's latest turn is its `screened_at_turn`, else `_screen_again`. |
-| Generated check, screened | `followup_run/lesson_delayed.py::_screen_at_serve` → `delayed_generated.screen_at_serve` | On or after its date, one write transaction: `displays.screen_exposure` (TE6's inputs over the journal as it stands, and its latest turn), `screen`; a first pass `ready` (commitment, `screened_at_turn`); a pass of a ready check the serve's `claim` (`served` with the turn) and its file published (`publish_claimed`); a failure `exposed` with the gate. |
+| Generated check, due | `scheduling/lesson_delayed_serve.py::publish_due`, `_publish` | A written, unscreened check on or after its date: `_screen_again` (its job re-queued only when finished). A ready one: `_publish`, the only publisher, claims it only while the lesson's latest turn is its latest passing screen's (`latest_passing_screen`), else `_screen_again`; its file step and the repair of a claimed, unwritten check require the claim's turn still to be the latest (else `exposed`, `lesson_went_on_before_publication`). |
+| Generated check, screened | `followup_run/lesson_delayed.py::_screen_at_serve` → `delayed_generated.screen_at_serve` | On or after its date, one write transaction: `displays.screen_exposure` (TE6's inputs over the journal as it stands, every served probe's question included, and its latest turn), `screen`, the screen recorded with that turn; a first pass `ready` (commitment); a failure `exposed` with the gate. Nothing claimed or published. |
+| Feedback | `service._answer_check`, `probes.record_answer` (`account=service._feedback_account`) | From the tag, the grader's feedback shown with a result goes through `_record_reveals` in the result's transaction; its identities are kept on the result. |
 | Allocation | `delayed.retention_picks(fixed=...)`, `delayed.held_item`, `delayed_checks.reserved_items` | A committed node holds its item (a generated one, its draw's `vault_candidate`), taken before later picks; every unanswered lesson check's item is reserved across lessons in the allocation, `cold_reference`, availability and the dry minutes. |
 | Close | `service._close` | `commit_checks(..., fixed=state.partial_checks())` commits the nodes landed since and the transfer check; the receipt's `delayed_checks` = the partial entries re-listed (with `taught_again_after_commitment`), then the new ones. The close screens none of the partial receipts' checks. |
 | AD | `adaptive_difficulty/lessons.py::lesson_events` | Partial receipts first, then final ones; a node recorded by a partial receipt is listed once, from it. `material_view` withholds a partial node with any withheld partial receipt of its lesson. |
@@ -77,10 +80,11 @@ check items); the lesson service reads its state through it. The screen at serve
 note door a generation job must not reach (`tests/test_notes_never_read.py`), while `scheduling` may not import
 `teacher` at all (an edge from `scheduling.lesson_delayed_serve` to `teacher.delayed_generated` breaks 5 contracts, to
 `teacher.service` 11, among them `frozen-cross-package-cycles`). So the serving build compares turn numbers (a read of
-`lesson_turns`) and asks the job; it never screens. The sealed store keeps its three readers: the job's re-screen claims
-through `scheduling.lesson_delayed_serve.claim` with the content `delayed_generated._screen_and_commit` read. The
-`lesson_delayed_checks` ledger holds one event of each kind per check, so a second passing screen has no `ready` row to
-write its turn on: that screen claims the check in its own transaction instead. Comments avoid the word the
+`lesson_turns`) with its latest passing screen's (`lesson_delayed_screens`) and asks the job; it never screens, and the
+job never publishes. The sealed store keeps its three readers. The `lesson_delayed_checks` ledger (migration 279) holds
+one event of each kind per check and a fixed list of kinds, so the screens at serve are a table of their own in
+migration 282 (one row per check and turn). The probe answer path reaches the lesson service's display accounting by
+an `account` argument (`teacher.probes` is imported by the service, never the reverse). Comments avoid the word the
 stage-comment ratchet reads as a landing (a node is "finished" in comments; `landed` stays the status's value).
 
 ## Fail-first
@@ -92,6 +96,14 @@ checkout):
 |---|---|---|
 | Grader feedback among the displays | `test_teacher_te8a_serve_screen.py::test_feedback_on_an_inline_check_that_states_the_answer_exposes_the_delayed_check` | 1 failed |
 | The serving build's turn comparison | `::test_a_display_after_its_screen_sends_it_back_and_a_given_away_check_is_exposed_never_served` | 1 failed |
+| A second passing screen recorded and read (publication compares the latest, not the first) | `::test_a_second_passing_screen_is_recorded_and_the_serving_build_alone_publishes_it` | 1 failed |
+| The turn comparison after a second screen | `::test_a_turn_after_the_second_passing_screen_holds_publication_and_screens_again` | 1 failed |
+| A claimed, unwritten check never published after its lesson went on | `::test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on` | 1 failed |
+| Inline-check feedback accounted | `::test_inline_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold`, `::test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold` | 2 failed |
+| Probe feedback accounted | `::test_probe_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold` | 1 failed |
+| Served probes' questions among the screen's texts | `::test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered` | 1 failed |
+| Every served probe, whatever its later status (a retired one kept) | the same test | 1 failed |
+| A probe item that cannot be read back fails the screen closed | `::test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed` | 1 failed |
 | No screen when the job writes a partial receipt's question | `::test_a_question_written_after_its_lesson_closed_is_still_screened_only_when_served` | 1 failed |
 | Below the tag, the date's refusal for a written question (no late screen) | `::test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing` | 2 failed |
 | The serving build asks for a written, due check's screen | `::test_phone_only_use_past_its_date_is_screened_and_served_without_a_receipt_or_boundary` | 1 failed |
@@ -113,8 +125,8 @@ checkout):
 ## Tests
 
 `tests/test_teacher_te8a_open_lessons.py` (15), `tests/test_teacher_te8a_boundaries.py` (12),
-`tests/test_teacher_te8a_serve_screen.py` (9 functions, 10 cases), `tests/test_teacher_te8a_sidecar_boundaries.py` (5),
-`tests/test_teacher_te8a_ad_partial_receipts.py` (4), `tests/test_lesson_partial_receipts_migration.py` (2). The spec's
+`tests/test_teacher_te8a_serve_screen.py` (16 functions, 17 cases), `tests/test_teacher_te8a_sidecar_boundaries.py` (5),
+`tests/test_teacher_te8a_ad_partial_receipts.py` (4), `tests/test_lesson_partial_receipts_migration.py` (3). The spec's
 §8.4 rows for D: an open lesson is a resume candidate and only it
 (`test_an_open_lesson_is_a_resume_candidate_and_never_a_new_one`, the finished half in the same test); a resumed
 lesson's partial receipt is never double-counted by AD (`test_a_resumed_and_finished_lesson_gives_ad_one_opportunity_per_
@@ -135,16 +147,18 @@ per lesson) are TE8b's.
    (a session starting with the lesson on screen, a plan built mid-lesson) dates its checks from that moment's last
    activity; the lesson's later steps commit only new nodes. No sitting is inferred.
 4. **A vault check committed by a partial receipt is not screened again.** Its item is reserved, so the lesson never
-   picks or checks with it; a lesson display that gives its answer away is recorded on the reveal ledger
-   (`record_lesson_display`, basis `lesson:<id>`), so a later answer to it is not cold. What remains is the lesson
-   showing the item's question without its answer (the teacher's guard does not hold a pending vault check); the check
-   is then still asked. Screening vault checks at serve would need a door on the ordinary Check once path; not built.
-5. **A screen failure at serve records `exposed`**, whatever the gate (`uncertain` included): the delivery reader counts
-   it as `generated_exposed`, a failure of delivery, never a wrong answer.
-6. **After a check is served** its own lesson's later reveals are not read by TE6's exposure rule while the lesson is
-   open (`topic_exposure` leaves the committing lesson's displays to the screen). A served check whose lesson then
-   gives its answer away before the learner answers is still answered cold. Owner's call if `topic_exposure` should read
-   the committing lesson's reveals after `served`.
+   picks or checks with it; every display that gives its answer away (a teacher turn, a figure, a check's or probe's
+   feedback) is recorded on the reveal ledger (`record_lesson_display`, basis `lesson:<id>`), so a later answer to it is
+   not cold. What remains is the lesson showing the item's question without its answer (the teacher's guard does not
+   hold a pending vault check); the check is then still asked. Screening vault checks at serve would need a door on the
+   ordinary Check once path; not built.
+5. **A screen failure at serve records `exposed`**, whatever the gate (`uncertain` and
+   `displayed_content_unrecoverable` included): the delivery reader counts it as `generated_exposed`, a failure of
+   delivery, never a wrong answer. At a close's screen (a check the close committed) a failure stays TE6's `missing`.
+6. **After a generated check is published** its own open lesson's displays that give its answer away are item-specific
+   reveals (the orchestrator's call), read by `attempts.delayed_check_exposure` (its first read counts the committing
+   lesson's reveals on the check's own item); the committing lesson's displays stay out of its topic-level read only.
+   Displays between a claim and its file never publish it (the turn rule holds to the file).
 7. **A resume candidate's predicted success** is its first LO's (the one it opened on); its minutes and committed check
    in the objective's single offer are a new lesson's (TE8b gives it the remaining nodes as steps).
 8. **A "Not now" on a resume card** counts as a decline of the lesson's LOs (the decline rule is per offered LO), so new

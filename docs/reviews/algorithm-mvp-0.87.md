@@ -4,7 +4,7 @@ The successor of mvp-0.85 for teacher v2 TE8a (spec `docs/specs/spec_teacher_v2.
 row; record `docs/reviews/teacher-te8a.md`). Built while another branch holds mvp-0.86, so it is renumbered at landing
 if that branch lands first: one constant (`OPEN_LESSONS_ALGORITHM_VERSION` in `algorithm_versions.py`, read through
 `open_lessons_on`) last in `SUCCESSOR_CHAIN`, one upgrade row (`ops/upgrades.py`: `idempotent_projection`) and one test
-row (`tests/test_upgrades.py`). Migration 282 (`282_lesson_partial_receipts.sql`; 281 is another branch's).
+row (`tests/test_upgrades.py`). Migration 282 (`282_lesson_partial_receipts.sql`, two tables; 281 is another branch's).
 
 **One tag, not two.** The spec names a teacher successor (AD reads partial receipts) and a router successor (the
 candidate set changes). They are one change point: a resume candidate is the router's half of the same fact a partial
@@ -30,28 +30,46 @@ resume, or resume with no receipts) no vault should hold.
 - **Its landed nodes' delayed retention checks are committed then** (`teacher.delayed.commit_checks` with TE6's draw
   and `delayed_generated.at_close`), **dated from the lesson's last activity** (`dated_from`), retention only: the
   lesson's one transfer check stays its close's. Nothing is screened at a boundary.
+- **One principle protects a check from its commitment to its answer.** Before publication the turn comparison
+  protects a generated check; from publication on (its item exists) the display-time reveal accounting protects it,
+  as it protects any of the lesson's items. There is no third state.
 - **A generated check a partial receipt committed is screened when it is served** (`teacher.delayed_generated`'s TE8a
   paragraph). Its job writes the question and does not screen it, even after the lesson closed. While it waits it is
   neither `missing` nor served, however late (`scheduling.lesson_delayed.waits_for_serve_screen`). On or after its date
   the serving build (`scheduling.lesson_delayed_serve.publish_due`) asks the check's job to screen it (one pending run
   per check: `followup_serve.queue.screen_lesson_delayed_again` re-queues only a finished job). The job
   (`followup_run.lesson_delayed`) screens it in one write transaction against the lesson's journal as it stands
-  (`teacher.displays.screen_exposure`: TE6's screen inputs, everything the lesson displayed to its latest turn): a pass
-  makes it `ready` with `screened_at_turn` (that turn); a failure records `exposed` with the gate (the delivery reader's
-  `generated_exposed`). The build claims a ready check only while the lesson's latest turn in `lesson_turns` is its
-  `screened_at_turn`; otherwise it serves nothing of it and asks the job again, which screens it against the journal
-  as it then stands and, on a pass, claims it in that transaction (`served` records the turn) and publishes its file.
-  No receipt or boundary is needed: the journal alone decides, so a re-screen always finishes (phone-only use
-  included), and a closed lesson's turn no longer moves.
+  (`teacher.displays.screen_exposure`: TE6's screen inputs, everything the lesson displayed to its latest turn) and
+  records the screen with that turn (`lesson_delayed_screens`, migration 282: one row per check and turn, its verdict
+  and receipt). A first pass makes the check `ready` (its commitment); a failure records `exposed` with the gate (the
+  delivery reader's `generated_exposed`). The job never claims or publishes. The serving build is the only publisher:
+  it claims a ready check only while the lesson's latest turn in `lesson_turns` is the turn of its latest passing
+  screen, recording that turn on `served`; otherwise it serves nothing of it and asks the job again, whose next screen
+  is recorded the same way. A claimed check whose file is not written yet (a failure between the claim and the file)
+  is published only while the lesson's turn has not moved; after a move it is recorded `exposed`
+  (`lesson_went_on_before_publication`) and never published. No receipt or boundary is needed: the journal alone
+  decides, so a re-screen always finishes (phone-only use included), and a closed lesson's turn no longer moves.
 - **Everything the lesson displays is screened**: from the tag, a lesson's displayed texts include the grader's
-  feedback on its checks and probes (`teacher.service.displayed_texts`), and its screen counts the probes it put in
-  front of the learner among its own checks (`_delayed_screen`). Both are gated on the lesson row's tag, so a lesson
-  opened below it is screened as before.
+  feedback on its checks and probes (`teacher.displays.displayed_texts`), and its screen counts every probe it ever
+  served (answered or retired since) among its own checks and the question that probe displayed among its texts
+  (`teacher.displays.screen_inputs`: a probe's premise can state another question's answer). A served probe item that
+  cannot be read back fails the screen closed (gate `displayed_content_unrecoverable`: `exposed` at serve, TE6's
+  `missing` at a close's screen). All of this is gated on the lesson row's tag, so a lesson opened below it is screened
+  as before.
+- **Every display after a commitment is accounted.** From the tag, a check's and a probe's grader feedback goes through
+  the display accounting the lesson's teacher turns use (`teacher.service._record_reveals`), in the transaction that
+  journals the result, with its frozen identities kept on the result (`exposure_identities`, read back by the
+  receipt's exposure, never recomputed): an item-specific reveal on every item of the lesson's topics whose answer it
+  overlaps, the lesson's committed vault items and its published, unanswered generated checks included. So a later
+  answer to a vault check whose answer the feedback gave, or to a published generated check, is not cold (the reveal
+  ledger's own rule, `serve_eligibility.check_once_at_attempt`; for a generated check `attempts.delayed_check_exposure`
+  reads an item-specific reveal from its own lesson too).
 - **Exposure is about the check's own question and answer, never its topic** (`attempts.delayed_check_exposure` is
-  TE6's): the lesson's other inline checks on the topic leave a check standing; the close records the fact on each
-  re-listed entry (`taught_again_after_commitment`), deciding nothing. A vault item's check committed by a partial
-  receipt is not screened again: the reservation keeps its item out of every lesson's picks and checks, and a lesson
-  display that gives its answer away is recorded on the reveal ledger, so a later answer to it is not cold.
+  TE6's): the lesson's other inline checks on the topic leave a check standing, and the committing lesson's own
+  displays are left out of the topic-level read only; the close records the fact on each re-listed entry
+  (`taught_again_after_commitment`), deciding nothing. A vault item's check committed by a partial receipt is not
+  screened again: the reservation keeps its item out of every lesson's picks and checks, and every display that gives
+  its answer away is a reveal on it.
 - **Never twice.** A node a partial receipt committed keeps its allocation: its vault item (or, for a generated check,
   its draw's vault candidate) is excluded from every new pick from the start (`retention_picks(fixed=...)`, read by the
   forecast's `cold_reference` and by the next commitment alike), whatever the nodes' order. **And across lessons**
@@ -79,8 +97,9 @@ resume, or resume with no receipts) no vault should hold.
   the card was drawn is taken back in its transaction (an `expired` row, reason `resume_lesson_closed`; nothing
   resumed). Words: "Pick up your lesson on X where you left it."
 
-Below the tag every answer and every stored byte is mvp-0.85's: no partial receipt is written (the writer is gated and
-the table's inserts are fenced), a final receipt carries no `partial_receipt` entry, every reader above meets no
+Below the tag every answer and every stored byte is mvp-0.85's: no partial receipt or screen at serve is written (the
+writers are gated and both tables' inserts are fenced), a check's or probe's result carries no `exposure_identities`
+and its feedback writes no reveal, a lesson's screen inputs are TE6's, a final receipt carries no `partial_receipt` entry, every reader above meets no
 partial row, no item is reserved across lessons (the candidate rule as before), a written generated question whose job
 runs after its date is `missing` (the job's date test, as TE6 built it), the offer prices its check as before, and an
 open lesson's LOs are only left out of the candidates.
@@ -104,7 +123,7 @@ any model call), never written late. Tests: `test_a_vault_check_receipted_days_l
 `Link(mvp-0.87, idempotent_projection)`: only lessons opened after the upgrade write partial receipts, and only at
 boundaries after it; the resume candidate reads the lessons table as it is. No stored receipt, check, forecast,
 commitment or opportunity is reinterpreted, and the rebuild reproduces the same derived rows (AD's opportunities are
-receipts; its replay reads them as recorded). Migration 282 adds one empty table; it is applied by the vault's normal
+receipts; its replay reads them as recorded). Migration 282 adds two empty tables; it is applied by the vault's normal
 migration step before the activation.
 
 ## Both sides, tested
@@ -143,12 +162,13 @@ only, never a row's content:
 SELECT algorithm_version = 'mvp-0.87' AS opened_at_tag, closed_at IS NULL AS open, COUNT(*) FROM lessons
   GROUP BY 1, 2;                                    -- expect no open lesson opened at the tag right after the upgrade
 SELECT COUNT(*) FROM lesson_partial_receipts;       -- expect 0 at the upgrade
+SELECT COUNT(*) FROM lesson_delayed_screens;        -- expect 0 at the upgrade
 SELECT COUNT(*) FROM ad_reading_opportunities WHERE source_table = 'lesson_partial_receipts';   -- expect 0
 SELECT decision_kind, COUNT(*) FROM router_decisions WHERE decision_kind IN ('lesson_suggestion', 'plan_block')
   AND (candidates_json LIKE '%"reason": "resume"%' OR detail_json LIKE '%"reason": "resume"%')
   GROUP BY decision_kind;                           -- decisions that drew a resume candidate since the upgrade
 ```
 
-The four statements were run read-only (`mode=ro`) against a backup-API copy of the head fixture
+The statements were run read-only (`mode=ro`) against a backup-API copy of the head fixture
 (`fixtures/migration_head`, migration 282; script kept outside the checkout): each parses and returns its counts
-(none, 0, 0, none on that fixture). Rename `'mvp-0.87'` if the tag is renumbered at landing.
+(none, 0, 0, 0, none on that fixture). Rename `'mvp-0.87'` if the tag is renumbered at landing.

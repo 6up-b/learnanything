@@ -100,7 +100,7 @@ def taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]:
 
 def served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]:
     """Every probe item the lesson ever put in front of the learner (served, whatever became of it after: answered,
-    or retired by "Teach it anyway"), in id order."""
+    or retired unanswered), in id order."""
 
     served = {str((entry.get("payload") or {}).get("probe_ref")) for entry in turns if entry["action"] == PR.SERVED}
     return sorted({str(p.item_id) for p in PR.probes(turns) if p.item_id and p.ref in served})
