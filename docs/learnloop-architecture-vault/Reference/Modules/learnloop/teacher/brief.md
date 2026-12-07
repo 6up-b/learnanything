@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py) |
-| Source lines | 980 |
+| Source lines | 994 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,17 +63,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `from_dict(cls, value: Mapping[str, Any] | None) -> 'SourceBook'` (line 100; public)
 - `passage_teachable(library: Any, extraction_id: str, span_id: str) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 105) — Whether a delivered passage may still reach the teacher NOW: its reading is in the section library (not left out), its span is not protected, and its section is not withheld (the same protection the brief and ``read_source`` apply when they first deliver it).
 - `revoke_unteachable(library: Any, book: SourceBook) -> set[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 119) — Recompute ``book.revoked`` against the library as it is now; returns the revoked aliases.
-- `protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | None=None) -> dict[str, str] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 151) — The vault's protection state as a lesson relies on it, or None when it cannot be read (fail closed).
-- `resolve_goal(vault: Any, repository: Any, *, entry: str, learning_object_ids: Sequence[str]=(), selection: Mapping[str, Any] | None=None) -> tuple[list[str], dict[str, str], dict[str, Any] | None]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 186) — The lesson's LOs, how each was resolved, and the Reader selection's section (if any).
-- `prerequisite_nodes(vault: Any, goal: Sequence[str], depth: int) -> list[tuple[str, str, int]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 250) — ``(lo, "goal" | "prerequisite", depth)`` for the goal LOs and their closure to ``depth``.
-- `downstream_learning_objects(vault: Any, learning_object_ids: Iterable[str]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 275) — Active LOs whose concept has one of these LOs' concepts as a prerequisite (transfer candidates).
-- `lo_prediction(vault: Any, repository: Any, learning_object_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 289) — The active predictor's predicted unassisted success on the LO, with its interval, in words.
-- `ad_readiness(vault: Any, repository: Any, learning_object_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 317) — Adaptive difficulty's readiness line for the LO when AD serves (its own read-only entry, its own guarded operation); None when AD is off, below its tag or denied (the brief says which).
-- `recap_admissible(vault: Any, repository: Any, lesson_id: str, *, current: Any=_UNREAD, notes_check: NotesCheck | None=None, memo: dict[str, bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 502) — Whether an earlier lesson's recap may enter a brief or a ``read_history`` result NOW.
-- `admitted_recap(vault: Any, repository: Any, lesson_id: str, recap: Any, *, current: Any=_UNREAD, notes_check: NotesCheck | None=None, memo: dict[str, bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 594) — ``{"recap": ...}`` when :func:`recap_admissible`, else the recap left out and said so.
-- `c4_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 776)
-- `deliverable_for(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 780) — The nearest active deliverable whose resolution names one of the lesson's LOs, with its sentence, the resolution's phrase per LO and the path's primaries and alternates (C4, §8.2).
-- `build_brief(vault: Any, repository: Any, *, learning_object_ids: Sequence[str], how: Mapping[str, str], goal_text: str, selection: Mapping[str, Any] | None, driver: str, lesson_id: str | None, constraints: Mapping[str, Any], notes_provider: Any=None, notes_check: NotesCheck | None=None, origin: str | None=None, origin_ref: str | None=None, follow_record: dict[str, Any] | None=None, preference_ref: str | None=None, opens_at: str | None=None, from_check: Mapping[str, Any] | None=None) -> tuple[dict[str, Any], SourceBook]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 828) — ``(the brief, the delivered passages)``.
+- `protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | None=None, *, own_lesson_id: str | None=None) -> dict[str, str] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 151) — The vault's protection state as a lesson relies on it, or None when it cannot be read (fail closed).
+- `resolve_goal(vault: Any, repository: Any, *, entry: str, learning_object_ids: Sequence[str]=(), selection: Mapping[str, Any] | None=None) -> tuple[list[str], dict[str, str], dict[str, Any] | None]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 200) — The lesson's LOs, how each was resolved, and the Reader selection's section (if any).
+- `prerequisite_nodes(vault: Any, goal: Sequence[str], depth: int) -> list[tuple[str, str, int]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 264) — ``(lo, "goal" | "prerequisite", depth)`` for the goal LOs and their closure to ``depth``.
+- `downstream_learning_objects(vault: Any, learning_object_ids: Iterable[str]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 289) — Active LOs whose concept has one of these LOs' concepts as a prerequisite (transfer candidates).
+- `lo_prediction(vault: Any, repository: Any, learning_object_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 303) — The active predictor's predicted unassisted success on the LO, with its interval, in words.
+- `ad_readiness(vault: Any, repository: Any, learning_object_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 331) — Adaptive difficulty's readiness line for the LO when AD serves (its own read-only entry, its own guarded operation); None when AD is off, below its tag or denied (the brief says which).
+- `recap_admissible(vault: Any, repository: Any, lesson_id: str, *, current: Any=_UNREAD, notes_check: NotesCheck | None=None, memo: dict[str, bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 516) — Whether an earlier lesson's recap may enter a brief or a ``read_history`` result NOW.
+- `admitted_recap(vault: Any, repository: Any, lesson_id: str, recap: Any, *, current: Any=_UNREAD, notes_check: NotesCheck | None=None, memo: dict[str, bool] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 608) — ``{"recap": ...}`` when :func:`recap_admissible`, else the recap left out and said so.
+- `c4_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 790)
+- `deliverable_for(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 794) — The nearest active deliverable whose resolution names one of the lesson's LOs, with its sentence, the resolution's phrase per LO and the path's primaries and alternates (C4, §8.2).
+- `build_brief(vault: Any, repository: Any, *, learning_object_ids: Sequence[str], how: Mapping[str, str], goal_text: str, selection: Mapping[str, Any] | None, driver: str, lesson_id: str | None, constraints: Mapping[str, Any], notes_provider: Any=None, notes_check: NotesCheck | None=None, origin: str | None=None, origin_ref: str | None=None, follow_record: dict[str, Any] | None=None, preference_ref: str | None=None, opens_at: str | None=None, from_check: Mapping[str, Any] | None=None) -> tuple[dict[str, Any], SourceBook]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 842) — ``(the brief, the delivered passages)``.
 
 ### Module constants
 
@@ -81,9 +81,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `INTERVAL_Z` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 58)
 - `PROTECTED_SELECTION` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 62)
 - `PROTECTION_VERSION` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 129)
-- `RECAP_OMITTED` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 430)
-- `_UNREAD` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 431)
-- `_GENERATED_WORDS` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 634)
+- `RECAP_OMITTED` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 444)
+- `_UNREAD` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 445)
+- `_GENERATED_WORDS` ([src/learnloop/teacher/brief.py](../../../../../../src/learnloop/teacher/brief.py), line 648)
 
 ### Explicit exports
 
@@ -109,25 +109,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_brief_item_ids(repository: Any, brief: Mapping[str, Any] | None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 132) — The vault items a brief names: its probes, and the items of its history entries (an attempt's, a tutor question's), whose results ``read_history`` may deliver later.
-- `_concept_los(vault: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 229)
-- `_prerequisite_concepts(vault: Any) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 238) — Concept -> its prerequisite concepts (LO declarations and ``prerequisite`` edges).
-- `_retrievability(repository: Any, vault: Any, learning_object_id: str) -> float | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 338)
-- `_misconceptions(repository: Any, learning_object_id: str) -> list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 350)
-- `_attempt_rows(repository: Any, learning_object_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 358)
-- `_submitted(row: Mapping[str, Any]) -> AttemptFacts` ([source](../../../../../../src/learnloop/teacher/brief.py), line 371)
-- `_cold(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 375)
-- `_result_words(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/brief.py), line 379)
-- `_history(vault: Any, repository: Any, learning_object_ids: Sequence[str], withheld: Any, hedges: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 390)
-- `class _Exposure` ([source](../../../../../../src/learnloop/teacher/brief.py), line 435) — What an earlier lesson relied on: its recorded protection, the passages it delivered (its brief's and every read's additions), the vault items it was shown, the earlier lessons whose recaps it was given (``last_lessons``, ``read_history``) and the learner's notes it was given (`…
-- `_lesson_exposure(repository: Any, lesson_id: str) -> _Exposure | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 448) — An earlier lesson's :class:`_Exposure`, or None when its opening cannot be found (fail closed).
-- `_admissible(vault: Any, repository: Any, lesson_id: str, now: Mapping[str, Any], notes_check: NotesCheck | None, memo: dict[str, bool], reads: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 524) — The verdict for ``lesson_id`` and, through ``memo``, every earlier lesson it depends on.
-- `_own_verdict(vault: Any, repository: Any, lesson_id: str, now: Mapping[str, Any], notes_check: NotesCheck | None, reads: dict[str, Any]) -> bool | list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 561) — One lesson's own check: False, True (nothing more to check), or the earlier lessons whose recaps it was given, each of which must still be admissible too.
-- `_last_lessons(vault: Any, repository: Any, learning_object_ids: Sequence[str], exclude: str | None, notes_check: NotesCheck | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 606)
-- `_delayed_result(connection: Any, entry: Mapping[str, Any], lesson_id: str='') -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 641)
-- `_section_refs(vault: Any, library: Any, learning_object_ids: Sequence[str], selection: Mapping[str, Any] | None) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 668)
-- `_whole_entry(library: Any, book: SourceBook, extraction_id: str, section_id: str) -> tuple[dict[str, Any], int] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 680) — One section's model-safe passages and their tokens, registered in ``book.sections`` (None: unreadable or withheld).
-- `_render_sources(library: Any, book: SourceBook, primaries: Sequence[tuple[str, str]], outline_only: Sequence[tuple[str, str]], budget_tokens: int, extras: Sequence[tuple[str, str]]=(), extras_out: list[dict[str, Any]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 702) — Whole sections (model-safe passages) under the budget, else the outline; ``outline_only`` sections (a deliverable's alternates) are listed by title.
-- `_resolution_phrases(resolution: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 815) — The resolution receipt's phrase per LO (C0b's ``learning_objects`` rows).
+- `_concept_los(vault: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 243)
+- `_prerequisite_concepts(vault: Any) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 252) — Concept -> its prerequisite concepts (LO declarations and ``prerequisite`` edges).
+- `_retrievability(repository: Any, vault: Any, learning_object_id: str) -> float | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 352)
+- `_misconceptions(repository: Any, learning_object_id: str) -> list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 364)
+- `_attempt_rows(repository: Any, learning_object_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 372)
+- `_submitted(row: Mapping[str, Any]) -> AttemptFacts` ([source](../../../../../../src/learnloop/teacher/brief.py), line 385)
+- `_cold(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 389)
+- `_result_words(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/brief.py), line 393)
+- `_history(vault: Any, repository: Any, learning_object_ids: Sequence[str], withheld: Any, hedges: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 404)
+- `class _Exposure` ([source](../../../../../../src/learnloop/teacher/brief.py), line 449) — What an earlier lesson relied on: its recorded protection, the passages it delivered (its brief's and every read's additions), the vault items it was shown, the earlier lessons whose recaps it was given (``last_lessons``, ``read_history``) and the learner's notes it was given (`…
+- `_lesson_exposure(repository: Any, lesson_id: str) -> _Exposure | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 462) — An earlier lesson's :class:`_Exposure`, or None when its opening cannot be found (fail closed).
+- `_admissible(vault: Any, repository: Any, lesson_id: str, now: Mapping[str, Any], notes_check: NotesCheck | None, memo: dict[str, bool], reads: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/teacher/brief.py), line 538) — The verdict for ``lesson_id`` and, through ``memo``, every earlier lesson it depends on.
+- `_own_verdict(vault: Any, repository: Any, lesson_id: str, now: Mapping[str, Any], notes_check: NotesCheck | None, reads: dict[str, Any]) -> bool | list[str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 575) — One lesson's own check: False, True (nothing more to check), or the earlier lessons whose recaps it was given, each of which must still be admissible too.
+- `_last_lessons(vault: Any, repository: Any, learning_object_ids: Sequence[str], exclude: str | None, notes_check: NotesCheck | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 620)
+- `_delayed_result(connection: Any, entry: Mapping[str, Any], lesson_id: str='') -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 655)
+- `_section_refs(vault: Any, library: Any, learning_object_ids: Sequence[str], selection: Mapping[str, Any] | None) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 682)
+- `_whole_entry(library: Any, book: SourceBook, extraction_id: str, section_id: str) -> tuple[dict[str, Any], int] | None` ([source](../../../../../../src/learnloop/teacher/brief.py), line 694) — One section's model-safe passages and their tokens, registered in ``book.sections`` (None: unreadable or withheld).
+- `_render_sources(library: Any, book: SourceBook, primaries: Sequence[tuple[str, str]], outline_only: Sequence[tuple[str, str]], budget_tokens: int, extras: Sequence[tuple[str, str]]=(), extras_out: list[dict[str, Any]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 716) — Whole sections (model-safe passages) under the budget, else the outline; ``outline_only`` sections (a deliverable's alternates) are listed by title.
+- `_resolution_phrases(resolution: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/brief.py), line 829) — The resolution receipt's phrase per LO (C0b's ``learning_objects`` rows).
 
 ## Who imports or calls it
 

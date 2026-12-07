@@ -274,6 +274,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_ceiling_binds_and_is_logged`
   - `test_the_decision_logs_the_draw_with_its_exact_propensity`
   - `test_the_seeded_priors_reproduce_one_a_day_and_a_week_long_mute`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_resume_cards_start_after_its_lesson_closed_is_taken_back`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
   - `test_a_resume_cards_start_picks_up_the_open_lesson_and_opens_no_other`
   - `test_an_open_lesson_is_a_resume_candidate_and_never_a_new_one`

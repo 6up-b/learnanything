@@ -139,6 +139,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/data_capture_codex_review_helpers.py`
+- `tests/teacher_te8a_helpers.py`
 - `tests/test_data_capture_a2_measurement.py`
 - `tests/test_data_capture_a6_delayed_pick.py`
 - `tests/test_golden_path_confirm.py`
@@ -146,7 +147,6 @@ Indexes and uniqueness:
 - `tests/test_reader_reconstruct.py`
 - `tests/test_reader_rw6b_landing.py`
 - `tests/test_reading_paths.py`
-- `tests/test_teacher_te8a_open_lessons.py`
 - `tests/intent_fakes.py`
 - `tests/test_commitments.py`
 - `tests/test_daily_loop_reader_retire.py`

@@ -143,7 +143,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `delayed_events`, `module`; statically calls `checks`, `delayed_events`, `lessons_on`, `receipt`, `turns`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `insert_check`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `module`; statically calls `checks`, `episode_tables_present`, `episodes`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `partial_receipts`, `receipt`
+- [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `pending_delayed_checks`; statically calls `pending_delayed_checks`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `lesson`, `partial_receipts`, `receipt`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `module`; statically calls `close_episode`, `episode_tables_present`, `episodes`, `insert_episode`, `insert_interval`, `intervals`, `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `append_turn`, `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] — imports `module`; statically calls `episode_tables_present`, `episodes`, `receipt`
@@ -170,7 +171,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]], [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] and 12 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]], [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] and 13 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -179,6 +180,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/protection_matrix_helpers.py](../../../../../../../tests/protection_matrix_helpers.py) — direct import
 - [tests/teacher_te2_probes_helpers.py](../../../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te2log_receipt_helpers.py](../../../../../../../tests/teacher_te2log_receipt_helpers.py) — direct import
+- [tests/teacher_te8a_helpers.py](../../../../../../../tests/teacher_te8a_helpers.py) — direct import
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
 - [tests/test_lesson_answer_turns.py](../../../../../../../tests/test_lesson_answer_turns.py) — direct import
   - `test_a_retry_of_a_stranded_check_answer_turn_appends_no_second`
@@ -213,7 +215,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
   - `test_the_routers_population_sees_a_generated_check_once_it_is_ready`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
-  - `test_a_write_that_fails_never_fails_its_reader_and_the_next_reader_writes_it`
+  - `test_a_write_that_fails_never_fails_its_boundary_and_the_next_boundary_writes_it`
   - `test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`
   - `test_resuming_and_finishing_commits_each_node_once_and_the_close_relists_the_partial_ones`
   - `test_the_receipt_at_the_tag_without_a_session_end_is_the_predecessors_shape`

@@ -47,27 +47,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py) |
-| Source lines | 190 |
+| Source lines | 231 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SessionEnd` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 53) — A lesson's session that ended: the lesson's last turn in it (``seq``), when it ended and how.
-  - `as_dict(self) -> dict[str, Any]` (line 62; public)
-- `lesson_on(lesson: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 67) — Whether the lesson leaves partial receipts: opened at the open-lessons tag or later, and still open.
-- `last_activity(connection: Any, lesson_id: str) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 80) — The lesson's last turn's ``seq`` and its last journalled activity: that turn, or the lesson screen's last interval in the foreground when it ended later (the learner still on the lesson after their last action).
-- `session_end(connection: Any, lesson_id: str, *, now: str) -> SessionEnd | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 139) — The lesson's session that ended by ``now`` (module docstring), or None (it may still be going on).
-- `notice(vault: Any, repository: Any, *, writer: Callable[..., bool], clock: Clock | None=None, lesson_ids: Iterable[str] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 155) — Write the partial receipt of every open lesson (or of ``lesson_ids``) whose session ended and that landed a node since its last one, by ``writer(vault, repository, lesson_id, clock=...)`` (``teacher.service.write_partial_receipt``, which builds it from the lesson's journal; reac…
+- `class SessionEnd` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 65) — A lesson's session that ended: the lesson's last turn in it (``seq``), when it ended and how.
+  - `as_dict(self) -> dict[str, Any]` (line 74; public)
+- `lesson_on(lesson: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 79) — Whether the lesson leaves partial receipts: opened at the open-lessons tag or later, and still open.
+- `may_write(vault: Any, repository: Any, origin: str | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 87) — Whether a partial receipt may be written now (module docstring): the desktop's origin, at the tag, on a writable repository and outside every other transaction.
+- `last_activity(connection: Any, lesson_id: str) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 102) — The lesson's last turn's ``seq`` and its last journalled activity: that turn, or the lesson screen's last interval in the foreground when it ended later (the learner still on the lesson after their last action).
+- `ended_with_session(session_id: str, ended_at: str) -> EndRule` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 137) — The rule for a desktop app session that just ended: a lesson whose last activity falls inside it ended at its end.
+- `ended_at_open(connection: Any, lesson_id: str, now: str) -> SessionEnd | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 180) — The rule when the desktop opens the vault (module docstring).
+- `write_at_boundary(vault: Any, repository: Any, *, origin: str | None, rule: EndRule, writer: Callable[..., bool], clock: Clock | None=None, lesson_ids: Iterable[str] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 199) — Write, by ``writer(vault, repository, lesson_id, rule=..., origin=..., clock=...)`` (``teacher.service.write_partial_receipt``), the partial receipt of every open lesson (or of ``lesson_ids``) whose session ``rule`` says ended and that landed a node since its last one; returns t…
 
 ### Module constants
 
-- `LOG` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 42)
-- `PARTIAL_RECEIPT_VERSION` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 45)
-- `APP_SESSION_ENDED` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 47)
-- `APP_SESSION_ADOPTED` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 48)
-- `LOCAL_DAY_ENDED` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 49)
+- `LOG` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 49)
+- `PARTIAL_RECEIPT_VERSION` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 52)
+- `APP_SESSION_ENDED` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 54)
+- `APP_SESSION_ADOPTED` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 55)
+- `LOCAL_DAY_ENDED` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 56)
+- `DESKTOP` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 58)
 
 ### Explicit exports
 
@@ -75,27 +78,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `APP_SESSION_ADOPTED`
 - `APP_SESSION_ENDED`
+- `DESKTOP`
 - `LOCAL_DAY_ENDED`
 - `PARTIAL_RECEIPT_VERSION`
 - `SessionEnd`
+- `ended_at_open`
+- `ended_with_session`
 - `last_activity`
 - `lesson_on`
-- `notice`
-- `session_end`
+- `may_write`
+- `write_at_boundary`
 
 ## Internal implementation anchors
 
-- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 75)
-- `_stamp(value: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 100) — An instant in the ledger's own form (``clock.utc_now_iso``'s), so stamps compare as text in SQL too.
-- `_app_session_end(connection: Any, at: str, now: str) -> tuple[str, str, str] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 110) — ``(ended at, how, session id)`` when the desktop app session holding ``at`` has a recorded end by ``now``: its ``ended_at``, or its adoption away from the desktop (the lesson screen is the desktop's).
-- `_local_date(at: str) -> Any` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 134)
+- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 97)
+- `_stamp(value: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 122) — An instant in the ledger's own form (``clock.utc_now_iso``'s), so stamps compare as text in SQL too.
+- `_local_date(at: str) -> Any` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 132)
+- `_holding_session(connection: Any, at: str, now: str) -> tuple[str, str | None, str | None] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 155) — The desktop app session holding ``at``: ``(id, its end, how)``, its end being its ``ended_at`` or its adoption away from the desktop by ``now``, whichever came first (None: still open on the record).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `lesson_on`, `notice`, `session_end`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `lesson_on`, `module`; statically calls `ended_with_session`, `lesson_on`, `may_write`, `write_at_boundary`
+- [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `module`
+- [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `module`
 
 ## Dependencies
 
@@ -116,15 +124,19 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]].
+Static participation evidence comes from [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]], [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]], [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/teacher_te8a_helpers.py](../../../../../../tests/teacher_te8a_helpers.py) — direct import
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_only_the_desktop_writes_a_partial_receipt`
+  - `test_the_boundary_entry_points_never_fail_their_caller`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
   - `test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_its_check`
-  - `test_an_app_session_that_ended_ends_the_lessons_session_at_its_end`
+  - `test_the_end_of_the_app_session_that_held_the_lesson_ends_its_session_at_that_instant`
 
 ## Modification guidance
 

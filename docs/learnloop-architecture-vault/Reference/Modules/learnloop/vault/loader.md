@@ -3743,6 +3743,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_metered_grader_without_the_lessons_settings_is_never_sent`
 - [tests/test_teacher_te8a_ad_partial_receipts.py](../../../../../../tests/test_teacher_te8a_ad_partial_receipts.py) — direct import
   - `test_replay_of_the_recorded_partial_receipts_equals_the_live_and_rebuilt_state`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_resume_cards_start_after_its_lesson_closed_is_taken_back`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
   - `test_a_resume_cards_start_picks_up_the_open_lesson_and_opens_no_other`
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import

@@ -518,7 +518,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `Clock`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/diagnosed_sources|learnloop.teacher.diagnosed_sources]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] — imports `Clock`, `parse_utc`; statically calls `parse_utc`
@@ -2423,13 +2423,17 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
   - `test_a_recorded_exposure_holds_in_the_answers_transaction`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_ready_question_the_resumed_lesson_teaches_again_is_exposed_and_never_served`
+  - `test_the_boundary_entry_points_never_fail_their_caller`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
   - `test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_te6s`
   - `test_a_late_noticed_vault_check_is_one_due_check`
-  - `test_an_app_session_still_going_ends_nothing`
-  - `test_an_app_session_that_ended_ends_the_lessons_session_at_its_end`
+  - `test_an_app_session_still_open_on_the_record_ends_nothing_even_a_day_later`
   - `test_an_open_lesson_is_a_resume_candidate_and_never_a_new_one`
+  - `test_at_open_an_app_session_with_a_recorded_end_ends_the_lessons_session_too`
   - `test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`
+  - `test_the_end_of_the_app_session_that_held_the_lesson_ends_its_session_at_that_instant`
   - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
   - `test_the_lessons_own_later_display_exposes_a_check_its_partial_receipt_screened`
 - [tests/test_today_headline.py](../../../../../tests/test_today_headline.py) — direct import

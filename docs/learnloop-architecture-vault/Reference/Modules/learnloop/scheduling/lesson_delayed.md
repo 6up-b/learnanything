@@ -136,7 +136,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `answer_after`, `checks`, `due_now`, `exposure_since`, `write_event`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `due_items`; statically calls `due_items`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_event`; statically calls `check_of`, `state`, `write_event`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `lifecycle`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `answer_after`, `lifecycle`
 - [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `serve_refusal`; statically calls `serve_refusal`
 
 ## Dependencies
@@ -227,11 +227,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_question_on_fresh_objects_with_a_measurable_key_still_passes`
   - `test_an_uncertain_check_is_in_the_lesson_view_as_missing_with_its_reason`
   - `test_where_the_stand_in_cannot_establish_independence_the_screen_is_uncertain`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_lesson_open_across_its_own_checks_publication_takes_its_next_step`
+  - `test_a_question_written_after_the_resumed_lesson_showed_its_answer_is_screened_out`
+  - `test_a_ready_question_the_resumed_lesson_teaches_again_is_exposed_and_never_served`
+  - `test_a_vault_check_whose_item_the_resumed_lesson_shows_is_exposed_and_retired`
 - [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
-  - `test_a_generated_check_written_while_the_lesson_stays_open_is_screened_by_its_partial_receipt`
+  - `test_a_generated_check_written_before_the_lesson_resumes_is_screened_from_its_partial_receipt`
   - `test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_te6s`
   - `test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_its_check`
-  - `test_a_write_that_fails_never_fails_its_reader_and_the_next_reader_writes_it`
+  - `test_a_write_that_fails_never_fails_its_boundary_and_the_next_boundary_writes_it`
   - `test_the_lessons_own_later_display_exposes_a_check_its_partial_receipt_screened`
 
 ## Modification guidance

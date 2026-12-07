@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/diagnosis/text_gaps/jobs.py"
   - "src/learnloop/diagnosis/text_gaps/sources.py"
+  - "src/learnloop/teacher/delayed_generated.py"
   - "src/learnloop/teacher/diagnosed_sources.py"
-  - "src/learnloop/teacher/open_lessons.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -91,6 +91,7 @@ None found by exact static reference scan.
 
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/diagnosis/text_gaps/sources.py`
+- `src/learnloop/teacher/delayed_generated.py`
 - `src/learnloop/teacher/diagnosed_sources.py`
 - `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop/teacher/summaries.py`
