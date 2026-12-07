@@ -186,16 +186,22 @@ def build_context(
     summary = learning_object.summary
     if summary and reserved_findings(str(summary), reserved):
         summary = ""
+    from learnloop.db.evidence_cutoff import Cutoff
+    from learnloop.diagnosis.claims import ClaimHead, claim_cards
+
     refs: dict[str, str] = {}
     rows: list[dict[str, Any]] = []
-    for index, hypothesis in enumerate(hypotheses):
-        ref = f"H{index + 1}"
-        refs[ref] = str(hypothesis["id"])
+    # The rival causes are read as claim cards (evidence packets §4.2), each under its packet-local name; the
+    # prompt shows what it showed before, never a postdictive claim or the learner's answer.
+    with repository.connection() as connection:
+        claims = claim_cards(connection, Cutoff.current(), [ClaimHead.from_stored(row) for row in hypotheses])
+    for claim in claims:
+        refs[claim.ref] = claim.id
         rows.append({
-            "hypothesis_ref": ref,
-            "statement": str(hypothesis.get("statement") or ""),
-            "cause_scope": str(hypothesis.get("cause_scope") or ""),
-            "target_ref": hypothesis.get("target_ref"),
+            "hypothesis_ref": claim.ref,
+            "statement": str(claim.statement or ""),
+            "cause_scope": str(claim.cause_class or ""),
+            "target_ref": claim.head.target_ref,
         })
     return (
         FollowupProbeContext(

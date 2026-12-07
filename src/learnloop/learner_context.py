@@ -1177,75 +1177,40 @@ def _diagnosed_causes(connection: Any, los: set[str], limits: ContextLimits, gua
         rows = open_learner_state_hypotheses(connection, los)[: limits.hypotheses]
         if not rows:
             return entries
-        ids = [row["id"] for row in rows]
-        heads = {str(row["id"]): dict(row) for row in connection.execute(
-            f"SELECT id, episode_key, version, repair_class_id FROM causal_hypotheses WHERE id IN ({_marks(ids)})", ids)}
-        episode_keys = sorted({str(head["episode_key"]) for head in heads.values()})
+        from learnloop.db.evidence_cutoff import Cutoff
+        from learnloop.diagnosis.claims import ClaimHead, claim_cards
+
         # The answers each episode rests on (the shared leakage rule's input).
-        behind = hypothesis_answers(connection, ids)
-        attempt_ids = sorted({attempt for answers in behind.values() for attempt in answers})
-        feedback: dict[str, list[str]] = {}
-        if attempt_ids and _table(connection, "diagnosis_feedback"):
-            for row in connection.execute(
-                f"SELECT attempt_id, response FROM diagnosis_feedback WHERE attempt_id IN ({_marks(attempt_ids)})",
-                attempt_ids,
-            ):
-                feedback.setdefault(str(row["attempt_id"]), []).append(str(row["response"]))
-        groups: dict[str, int] = {}
-        if _table(connection, "hypothesis_recurrence_groups"):
-            for row in connection.execute(
-                f"SELECT episode_key, class_count FROM hypothesis_recurrence_groups "
-                f"WHERE episode_key IN ({_marks(episode_keys)})", episode_keys,
-            ):
-                groups[str(row["episode_key"])] = int(row["class_count"])
-        verifications: dict[str, list[int]] = {}
-        if _table(connection, "causal_cold_verifications"):
-            for row in connection.execute("SELECT hypothesis_ids_json, success FROM causal_cold_verifications"):
-                for hypothesis_id in _loads(row["hypothesis_ids_json"], []) or []:
-                    verifications.setdefault(str(hypothesis_id), []).append(int(row["success"]))
-        repair_refs = set(ids) | set(episode_keys) | {
-            str(row["promoted_misconception_id"]) for row in rows if row.get("promoted_misconception_id")}
-        repairs: dict[str, list[dict[str, Any]]] = {}
-        if repair_refs and _table(connection, "remediation_episodes"):
-            refs = sorted(repair_refs)
-            for row in connection.execute(
-                f"SELECT id, case_kind, case_ref, state, created_at, completed_at FROM remediation_episodes "
-                f"WHERE case_ref IN ({_marks(refs)}) ORDER BY created_at", refs,
-            ):
-                repairs.setdefault(str(row["case_ref"]), []).append({
-                    "episode_id": row["id"], "state": row["state"], "started_at": row["created_at"],
-                    "completed_at": row["completed_at"]})
-        for row in rows:
-            head = heads.get(str(row["id"])) or {}
-            episode = str(head.get("episode_key") or "")
-            episode_attempts = set(behind.get(str(row["id"]), ()))
-            responses = [response for attempt in episode_attempts for response in feedback.get(attempt, [])]
-            tried = (repairs.get(str(row["id"]), []) + repairs.get(episode, [])
-                     + repairs.get(str(row.get("promoted_misconception_id") or ""), []))
-            outcomes = verifications.get(str(row["id"]), [])
-            statement, note = _statement(guard, "hypothesis", row["id"], row["statement"], STATEMENT_LIMIT,
-                                            answers=episode_attempts | _ids([row["attempt_id"]]),
-                                            los=(row["learning_object_id"],))
+        behind = hypothesis_answers(connection, [row["id"] for row in rows])
+        # Each cause is read as its claim card (evidence packets §4.2): the counts below are the card's legacy
+        # counts (every cold check and response on the episode, whatever it tested) until EP4 renders the case file.
+        for claim in claim_cards(connection, Cutoff.current(), [ClaimHead.from_open_row(row) for row in rows]):
+            head, legacy = claim.head, claim.legacy
+            episode_attempts = set(behind.get(head.id, ()))
+            statement, note = _statement(guard, "hypothesis", head.id, head.statement, STATEMENT_LIMIT,
+                                            answers=episode_attempts | _ids([head.attempt_id]),
+                                            los=(head.learning_object_id,))
             entries.append({
-                "kind": "diagnosed_cause", "learning_object_id": guard.lo_ref(row["learning_object_id"]),
-                "topic": guard.topic(row["learning_object_id"]),
-                "status": row["status"], "since": row["created_at"], "statement": statement,
-                "statement_note": note, "hypothesis_id": row["id"], "attempt_id": row["attempt_id"],
-                "error_event_id": row["error_event_id"],
-                "promoted_misconception_id": row.get("promoted_misconception_id"),
-                "label": "a hypothesis, not a finding" if row["status"] == "candidate" else "validated by evidence",
+                "kind": "diagnosed_cause", "learning_object_id": guard.lo_ref(head.learning_object_id),
+                "topic": guard.topic(head.learning_object_id),
+                "status": head.status, "since": head.created_at, "statement": statement,
+                "statement_note": note, "hypothesis_id": head.id, "attempt_id": head.attempt_id,
+                "error_event_id": head.error_event_id,
+                "promoted_misconception_id": head.promoted_misconception_id,
+                "label": "a hypothesis, not a finding" if head.status == "candidate" else "validated by evidence",
                 "evidence_for": {
-                    "answers_in_episode": len(episode_attempts),
-                    "recurrence_class_count": groups.get(episode, 0),
-                    "learner_confirmed": sum(1 for r in responses if r in ("believed_candidate", "partly")),
-                    "cold_checks_failed": sum(1 for success in outcomes if not success),
+                    "answers_in_episode": legacy.answers_in_episode,
+                    "recurrence_class_count": legacy.recurrence_class_count,
+                    "learner_confirmed": legacy.learner_confirmed,
+                    "cold_checks_failed": legacy.cold_checks_failed,
                 },
                 "evidence_against": {
-                    "learner_disputed": sum(1 for r in responses if r in ("diagnosis_wrong", "slipped",
-                                                                           "not_same_mistake")),
-                    "cold_checks_passed": sum(1 for success in outcomes if success),
+                    "learner_disputed": legacy.learner_disputed,
+                    "cold_checks_passed": legacy.cold_checks_passed,
                 },
-                "repairs_tried": tried,
+                "repairs_tried": [{"episode_id": repair.episode_id, "state": repair.state,
+                                   "started_at": repair.started_at, "completed_at": repair.completed_at}
+                                  for repair in legacy.repairs_tried],
             })
     except Exception:  # noqa: BLE001 - named as unknown
         _LOG.warning("learner context: open hypotheses not read", exc_info=True)

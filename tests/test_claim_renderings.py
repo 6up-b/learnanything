@@ -3,7 +3,8 @@
 Written and run against the renderings as they read their own rows, before any of them read the card: each digest is
 the sha256 of a rendering's output on a fixed vault, and holds unchanged after the move. The renderings: the Decider's
 card and the chat packet (the daily plan's open hypotheses), follow-up authoring (a probe's hypothesis set), the
-diagnoser's context (its typed prior hypotheses, the whole context and its hash), and the research arm's states.
+diagnoser's context (its typed prior hypotheses, the whole context and its hash) and its snapshot export, and the
+research arm's states. (The snapshot export's digest was taken from the pre-move code in a second step.)
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from learnloop.db.connection import connect
 from learnloop.diagnosis.split.context import assemble_diagnosis_context
 from learnloop.diagnosis.split.history import VaultHistoryStore
 from learnloop.diagnosis.split.settings import DiagnosisSettings
+from learnloop.diagnosis.split.snapshot import export_snapshot
 from learnloop.field.probability_prep import prediction_points
 from learnloop.field.probability_states import StateRenderer
 from learnloop.followup_run.authoring import build_context
@@ -32,6 +34,7 @@ DIGESTS = {
     "authoring": "0412f0296663ee56829491301a57005c5df6f741cc13333a4de711bcf97b5009",
     "diagnoser": "449d458af5d4029d2fc48040b1398a6d0759634b612bf7a1d2be2a007695aa9e",
     "research_arm": "f11918efdca63ea1d327d75aeee8bbcabe877aa17852b703e8f9e0ab56c48ac3",
+    "snapshot_export": "17d4715a25dc0972a7fbd425578c4239a283d4bc6bc9edd6f8d9ff68181bc367",
 }
 
 
@@ -90,6 +93,16 @@ def test_the_diagnoser_context_keeps_its_bytes_and_hash(tmp_path):
         assert again.context_hash == assembled.context_hash
         out.append({"prior_hypotheses": assembled.blocks["prior_hypotheses"], "rendered": assembled.rendered()})
     assert digest(out) == DIGESTS["diagnoser"]
+
+
+def test_the_diagnoser_snapshot_export_keeps_its_bytes(tmp_path):
+    paths = build_diagnosis_vault(tmp_path / "vault")
+    vault, repository = seed_history(paths)
+    store = VaultHistoryStore(vault, repository)
+    manifest = export_snapshot(vault, store, _current(vault, store).ref(), tmp_path / "snap")
+    files = {name: (tmp_path / "snap" / name).read_text(encoding="utf-8") for name in sorted(manifest.files)}
+    assert any(name.startswith("hypotheses/") for name in files)
+    assert digest(files) == DIGESTS["snapshot_export"]
 
 
 def test_the_research_arm_states_keep_their_bytes(tmp_path, monkeypatch):
