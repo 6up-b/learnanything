@@ -181,6 +181,11 @@ class SidecarContext:
     # queue_revision bump failed. A host request on that vault pays it, and only
     # that vault's (request_origin.bump_for_host, Codex review F4, Sol verify V3).
     host_bumps_owed: set[Path] = field(default_factory=set, repr=False)
+    # Teacher v2 TE8a: ``(vault root, session id)`` of the app session this desktop process started and has not ended
+    # (a vault opened again in this process does not treat it as a crash leftover), and the local day this process
+    # last reconciled open lessons on its first plan build of a day.
+    desktop_live_session: tuple[str, str] | None = field(default=None, repr=False)
+    lessons_reconciled_on: tuple[str, str] | None = field(default=None, repr=False)
     # Why the bound vault is not served, or None. Set when a reload of it is refused below the oldest supported
     # tag or an activation journal is seen beside its database; it holds until a load succeeds, since the vault
     # still cached here is the one the refusal is about (a journal that goes away has changed the database under
@@ -735,7 +740,9 @@ class SidecarContext:
             from learnloop.teacher import open_lessons as OL
             from learnloop.teacher import service as LS
 
-            LS.partial_receipts_at_open(self.vault, self.repository, origin=OL.DESKTOP)
+            live = self.desktop_live_session
+            LS.partial_receipts_at_open(self.vault, self.repository, origin=OL.DESKTOP,
+                                        live_session_id=live[1] if live and live[0] == str(self.vault.root) else None)
         except Exception:  # noqa: BLE001 - startup maintenance never fails an open
             _LOGGER.warning("lesson partial receipts not written at open", exc_info=True)
 

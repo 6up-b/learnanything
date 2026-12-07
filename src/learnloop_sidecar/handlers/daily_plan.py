@@ -430,12 +430,33 @@ def get_daily_plan(ctx: SidecarContext, params: PlanSessionInput) -> dict[str, A
         return _off(ctx)
     vault, repository, env = required
     view = _current_view(env)
+    _lessons_on_new_day(ctx, vault, repository, env)
     # What comes next, dated (the session's finish reads the same summary). Read on every
     # read of Today, so it follows answers, applied questions, a review and the day's turn as the plan does.
     view["next_practice"] = next_practice_or_none(vault, repository, clock=env.clock)
     _schedule_ad(ctx, env, step=None)
     _schedule_prefetch(ctx, env)
     return versioned(view)
+
+
+def _lessons_on_new_day(ctx: SidecarContext, vault: Any, repository: Any, env: PlanEnv) -> None:
+    """Teacher v2 TE8a: the desktop's own first plan build of a local day (this process, this vault; never the phone's
+    host) is a boundary for the open lessons left since an earlier day, the desktop having stayed open
+    (``teacher.service.partial_receipts_on_new_day``). Never fails the plan."""
+
+    if ctx.request_origin is not None or _secondary(ctx):
+        return
+    day = (str(vault.root), str(env.today()))
+    if ctx.lessons_reconciled_on == day:
+        return
+    try:
+        from learnloop.teacher import open_lessons as OL
+        from learnloop.teacher import service as LS
+
+        LS.partial_receipts_on_new_day(vault, repository, origin=OL.DESKTOP, clock=env.clock)
+        ctx.lessons_reconciled_on = day
+    except Exception:  # noqa: BLE001 - the plan never fails on it; the next build of the day tries again
+        logging.getLogger(__name__).warning("lesson partial receipts not written at the day's first plan build")
 
 
 def _schedule_prefetch(ctx: SidecarContext, env: PlanEnv) -> None:

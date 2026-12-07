@@ -23,10 +23,12 @@ from learnloop_sidecar.request_origin import host_mutation
 from learnloop_sidecar.serving import origin_ineligibility
 
 
-def _lessons_at_session_end(ctx: SidecarContext, vault: Any, repository: Any, ended: list[tuple[str, str]]) -> None:
-    """Teacher v2 TE8a: each desktop app session that just ended is a boundary for the open lessons it held: their
-    partial receipts are written (``teacher.service.partial_receipts_at_session_end``, which refuses any origin but the
-    desktop's). Never fails the session's own operation."""
+def _lessons_at_session_end(ctx: SidecarContext, vault: Any, repository: Any, *,
+                            continuing: tuple[str, ...] = ()) -> None:
+    """Teacher v2 TE8a: a desktop app session ended (or ``start_session`` ended the sessions before it): every open
+    lesson whose holding session has a recorded end writes its partial receipt
+    (``teacher.service.partial_receipts_at_session_end``, which refuses any origin but the desktop's), except the
+    lesson carried into the session that is starting (``continuing``). Never fails the session's own operation."""
 
     import logging
 
@@ -34,14 +36,10 @@ def _lessons_at_session_end(ctx: SidecarContext, vault: Any, repository: Any, en
     from learnloop.teacher import service as LS
 
     origin = OL.DESKTOP if ctx.request_origin is None else None
-    for session_id, ended_at in ended:
-        if not ended_at:
-            continue
-        try:
-            LS.partial_receipts_at_session_end(vault, repository, origin=origin, session_id=session_id,
-                                               ended_at=str(ended_at))
-        except Exception:  # noqa: BLE001 - the next boundary (or the vault's next opening) writes it
-            logging.getLogger(__name__).warning("partial receipts not written for session %s", session_id)
+    try:
+        LS.partial_receipts_at_session_end(vault, repository, origin=origin, continuing=continuing)
+    except Exception:  # noqa: BLE001 - the next boundary (or the vault's next opening) writes it
+        logging.getLogger(__name__).warning("lesson partial receipts not written at a session's end")
 
 
 class SessionStartInput(ParamsModel):
@@ -54,6 +52,9 @@ class SessionStartInput(ParamsModel):
     #: §6.5's "start fresh": the id of the open session another device owns, read from
     #: its ``session_open_elsewhere`` snapshot. A stale id gets that refusal again.
     replace: str | None = None
+    #: Teacher v2 TE8a: the open lesson the desktop carries into this session (the lesson on its screen), which the
+    #: sessions this start ends do not receipt. Absent: none.
+    continuing_lesson_id: str | None = None
 
 
 class SessionIdInput(ParamsModel):
@@ -112,8 +113,6 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
     # processes leave exactly one open session. A session another device owns
     # is never ended silently: ``session_open_elsewhere`` carries its snapshot
     # (the desktop's adopt / start fresh prompt is M2's).
-    with repository.connection() as connection:
-        open_before = [str(row[0]) for row in connection.execute("SELECT id FROM sessions WHERE ended_at IS NULL")]
     with owned_session_errors():
         session_id = repository.start_session_exclusive(
             {
@@ -132,12 +131,12 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
     session_receipts.record_availability(vault, repository, session_id, available_minutes=params.available_minutes,
                                          device=ctx.origin_device_id or "desktop")
     # Teacher v2 TE8a: the sessions this start ended are boundaries for the open lessons they held.
-    if open_before:
-        with repository.connection() as connection:
-            ended = [(str(row[0]), row[1]) for row in connection.execute(
-                f"SELECT id, ended_at FROM sessions WHERE id IN ({','.join('?' for _ in open_before)}) "
-                "AND ended_at IS NOT NULL", open_before)]
-        _lessons_at_session_end(ctx, vault, repository, ended)
+    # Teacher v2 TE8a: a boundary for the lessons held by the sessions this start ended, and by any the phone ended or
+    # adopted since the desktop's last boundary.
+    if ctx.request_origin is None:
+        ctx.desktop_live_session = (str(vault.root), str(session_id))
+    _lessons_at_session_end(ctx, vault, repository,
+                            continuing=(params.continuing_lesson_id,) if params.continuing_lesson_id else ())
     snapshot = session_snapshot(repository, session_id)
     if snapshot is None:
         raise SidecarError("internal", "Session was created but could not be read.")
@@ -268,7 +267,9 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
         )
     session_receipts.record_end(vault, repository, params.session_id, reason=params.end_reason, ended_at=row["ended_at"])
     # Teacher v2 TE8a: the desktop app session's end is a boundary for the open lessons it held.
-    _lessons_at_session_end(ctx, vault, repository, [(str(row["id"]), row["ended_at"])])
+    if ctx.request_origin is None and ctx.desktop_live_session == (str(vault.root), str(row["id"])):
+        ctx.desktop_live_session = None
+    _lessons_at_session_end(ctx, vault, repository)
     counts = repository.session_attempt_counts(params.session_id) or {"attempts_recorded": 0, "items_reviewed": 0}
     from learnloop.learner.session_learning_diff import session_learning_diff
 

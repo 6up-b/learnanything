@@ -211,8 +211,7 @@ def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | N
     if since is None or not check.item_id:
         return None
     return topic_exposure(repository, item_id=check.item_id, learning_object_id=check.learning_object_id,
-                          lesson_id=check.lesson_id, since=since, now=now,
-                          screened_until=((check.events.get(READY) or {}).get("detail") or {}).get("screened_until"))
+                          lesson_id=check.lesson_id, since=since, now=now)
 
 
 def current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None = None,

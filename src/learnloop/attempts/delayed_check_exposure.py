@@ -24,18 +24,13 @@ RETAUGHT_SINCE = "retaught_since"
 
 
 def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str,
-                   now: str, submission: tuple[str | None, str | None] | None = None,
-                   screened_until: str | None = None) -> str | None:
+                   now: str, submission: tuple[str | None, str | None] | None = None) -> str | None:
     """Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
 
     While the committing lesson is open its own displays (reveals with basis ``lesson:<id>``) are the screen's to
     judge, so they are left out of that window; every other reveal on the item or the LO counts, summed over the
     whole window against the house exposure threshold (auto-prime's: two small reveals that together show the
     answer expose it as one large one does). From its close on, the reveal ledger's own admissibility reads the rest.
-
-    ``screened_until`` (teacher v2 TE8a: the check was committed at a partial receipt, its ``ready`` event's record):
-    the screen saw the lesson's displays only up to that session's end, so the lesson's own displays after it count
-    like any other reveal (a later session that teaches the topic again exposes the check).
 
     The check's own self-grade disclosure is no exposure of it. ``submission`` is the answer being judged (its retry
     key and its trace): its own disclosure, exactly that frozen and unchanged trace, is exempt, and any other
@@ -68,14 +63,9 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
                          rule=lambda row: not own(row)).any_shown:
         return ANSWER_SHOWN_SINCE
     lesson_basis = f"lesson:{lesson_id}"
-
-    def screened(row: Any) -> bool:
-        if (row.get("basis") or "") != lesson_basis:
-            return False
-        return screened_until is None or str(row.get("created_at") or "") <= str(screened_until)
-
     during = read_answer_shown(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
-                               since=since, until=lesson_end, rule=lambda row: not screened(row) and not own(row))
+                               since=since, until=lesson_end,
+                               rule=lambda row: (row.get("basis") or "") != lesson_basis and not own(row))
     if during.reaches(AUTO_PRIME_REVEAL_THRESHOLD):
         return ANSWER_SHOWN_SINCE
     if closed is not None and closed < now:
@@ -85,17 +75,10 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
         if not verdict.admissible:
             return ANSWER_SHOWN_SINCE
     with repository.connection() as connection:
-        if screened_until is None:
-            retaught = connection.execute(
-                "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
-                "AND created_at <= ? LIMIT 1",
-                (learning_object_id, lesson_id, since, now)).fetchone()
-        else:
-            # TE8a: the committing lesson's own inline checks after the screen teach the topic again, as another's do.
-            retaught = connection.execute(
-                "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND created_at > ? AND created_at <= ? "
-                "AND (lesson_id != ? OR created_at > ?) LIMIT 1",
-                (learning_object_id, since, now, lesson_id, str(screened_until))).fetchone()
+        retaught = connection.execute(
+            "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
+            "AND created_at <= ? LIMIT 1",
+            (learning_object_id, lesson_id, since, now)).fetchone()
     return RETAUGHT_SINCE if retaught else None
 
 
@@ -124,8 +107,7 @@ def answer_exposure(repository: Any, item_id: str, *, at: str,
         else:
             since = str((events.get("committed") or ready)["created_at"])
             why = topic_exposure(repository, item_id=item_id, learning_object_id=str(ready["learning_object_id"]),
-                                 lesson_id=lesson_id, since=since, now=at, submission=submission,
-                                 screened_until=(ready.get("detail") or {}).get("screened_until"))
+                                 lesson_id=lesson_id, since=since, now=at, submission=submission)
         if why is None:
             return None
         return {"lesson_id": lesson_id, "node_id": node_id, "purpose": purpose,
