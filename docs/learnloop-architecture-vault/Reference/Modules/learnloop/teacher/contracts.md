@@ -95,6 +95,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `ActionRequestV1`, `CreateGoalLo`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `READ_ACTIONS`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `CheckV1`
+- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `CreateGoalLo`, `READ_ACTIONS`, `TeacherTurnV1`, `TeacherTurnV2`, `capabilities`, `parse_turn`; statically calls `capabilities`, `parse_turn`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `TeacherTurnEpisodesV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `lesson_capabilities`; statically calls `lesson_capabilities`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ActionRequestV1`, `Capabilities`, `CheckV1`, `CreateGoalLo`, `READ_ACTIONS`, `RECEIPT_VERSION`, `TURN_VERSION`, `TeacherTurnV1`, `TeacherTurnV2`, `capabilities`, `lesson_capabilities`, `parse_turn`; statically calls `ActionRequestV1`, `CreateGoalLo`, `capabilities`, `lesson_capabilities`, `parse_turn`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `CreateGoalLo`, `TeacherTurnEpisodesV1`, `TeacherTurnTE2EpisodesV1`, `TeacherTurnTE2V1`, `TeacherTurnTE2VisualsEpisodesV1`, `TeacherTurnTE2VisualsV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `TeacherTurnVisualsV1`
@@ -123,7 +124,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/figures/prefetch|learnloop.figures.prefetch]], [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]], [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]], [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]], [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] and 3 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/figures/prefetch|learnloop.figures.prefetch]], [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]], [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]], [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]], [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

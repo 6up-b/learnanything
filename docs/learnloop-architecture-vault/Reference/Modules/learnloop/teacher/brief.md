@@ -137,6 +137,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `admitted_recap`, `passage_teachable`, `protection_state`; statically calls `admitted_recap`, `passage_teachable`, `protection_state`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `SourceBook`, `lo_prediction`; statically calls `lo_prediction`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `downstream_learning_objects`; statically calls `downstream_learning_objects`
+- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `SourceBook`
 - [[Reference/Modules/learnloop/teacher/guards|learnloop.teacher.guards]] — imports `SourceBook`
 - [[Reference/Modules/learnloop/teacher/notes|learnloop.teacher.notes]] — imports `STEM_CHARS`, `c4_active`; statically calls `c4_active`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `LessonRefused`, `SourceBook`, `build_brief`, `lo_prediction`, `passage_teachable`, `protection_state`, `resolve_goal`, `revoke_unteachable`; statically calls `build_brief`, `lo_prediction`, `passage_teachable`, `protection_state`, `resolve_goal`, `revoke_unteachable`
@@ -180,7 +181,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]], [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]], [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]], [[Reference/Modules/learnloop/teacher/guards|learnloop.teacher.guards]], [[Reference/Modules/learnloop/teacher/notes|learnloop.teacher.notes]] and 3 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]], [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]], [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]], [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]], [[Reference/Modules/learnloop/teacher/guards|learnloop.teacher.guards]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

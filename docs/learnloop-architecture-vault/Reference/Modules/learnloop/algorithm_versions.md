@@ -281,8 +281,8 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `LESSON_WEIGHT_CURVE_VERSIONS`, `delayed_generated_on`, `retention_forecast_shares_allocation`; statically calls `delayed_generated_on`, `retention_forecast_shares_allocation`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `forecast_scoring_fixed`; statically calls `forecast_scoring_fixed`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `delayed_generated_on`; statically calls `delayed_generated_on`
+- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `open_lessons_on`; statically calls `open_lessons_on`
 - [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] — imports `open_lessons_on`; statically calls `open_lessons_on`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `open_lessons_on`; statically calls `open_lessons_on`
 - [[Reference/Modules/learnloop/version_floor|learnloop.version_floor]] — imports `LATEST_ALGORITHM_VERSION`, `OLDEST_SUPPORTED`, `RECURRENCE_GROUP_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `probe_router_on`; statically calls `probe_router_on`
 - [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `not_right_now_on`; statically calls `not_right_now_on`

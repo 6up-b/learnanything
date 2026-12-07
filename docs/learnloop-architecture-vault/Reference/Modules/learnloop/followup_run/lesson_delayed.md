@@ -111,7 +111,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `publish_claimed`; calls `publish_claimed`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `taught_facets`; calls `taught_facets`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; calls `check_of`, `exposure_of`, `lesson_receipt`, `parse_key`, `partial_commitment`, `past`, `receipt_entry`, `refuse`, `screen_and_commit`, `screen_at_serve`, `write_event`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `screen_exposure`; calls `screen_exposure`
+- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `screen_exposure`; calls `screen_exposure`
 
 ### Platform and third-party dependencies
 
