@@ -108,7 +108,9 @@ export const STAGE_CHANGES: Record<string, Behaviour[]> = {
     {
       behaviour: 'TopTab gains "underhood"',
       kind: "shared",
-      evidence: [/\| "errors" \| "settings" \| "underhood";/],
+      // The Lessons place later added its own member after it ("lessons", also a type: classic reaches that tab only
+      // from the palette, and no classic tab, key or screen sets it).
+      evidence: [/\| "errors" \| "settings" \| "underhood"(?: \| "lessons")?;/],
       reason: "a type: no tab, key or screen of classic sets it"
     }
   ],
