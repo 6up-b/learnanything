@@ -157,7 +157,12 @@ the tag on its recorded rows (regenerated with `DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1
 alone); `tests/goldens/placement_stored_misses.json` the tag in the placement report's manifest (regenerated with
 `LEARNLOOP_WRITE_GOLDEN=1`; the tag is its only difference). `tests/test_ep2_route_requests.py`'s `objective_block` and `objective_interrupt` digests were
 re-pinned by hand (that test has no writer): the routes' normalized payloads, dumped from that test on main `a60fd8ead7`
-and on the merge, are equal once the stored cards' `decision.algorithm_version` (once and twice) reads mvp-0.86.
+and on the merge, are equal once the stored cards' `decision.algorithm_version` (once and twice) reads mvp-0.86. `tests/goldens/grade_application/history.json` moved
+by eleven lines of hashes only (three diagnosis input capture records' ids and their four grading/text/transport capture
+rows, a paid regrade's cache key): their inputs hold the head tag raw, while the record shows it as `<head tag>`.
+Regenerated with `GRADE_APPLICATION_GOLDEN_WRITE=1`; on a `git archive` export of main `a60fd8ead7` with only its head
+tag's constant renamed to mvp-0.87, the test's `GRADE_APPLICATION_GOLDEN_ACTUAL` output is byte-identical to this
+branch's.
 
 ## Owner-copy procedure (counts only, read-only)
 
