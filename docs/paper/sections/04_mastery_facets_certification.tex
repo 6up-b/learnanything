@@ -89,9 +89,10 @@ d_{\text{fam}} = \clamp\!\Bigl(D(0.50, M_{\text{item}}) \cdot D(0.70, M_{\text{s
 When an error occurs, \code{event_local_severity_from_attempts} computes bounded severity $s \in [0,1]$ from taxonomy base $s_{\text{base}}$ (default $0.5$), score shortfall $0.12(1-y)$, expectedness $0.10\hat y$, coverage $0.08 c_{\text{eff}}$, recent repeat failures ($\min(0.25, 0.15 n_{\text{item}}) + \min(0.20, 0.10 n_{\text{facet}}) + \min(0.10, 0.05 n_{\text{err}})$), \code{dont_know} ($+0.05$), failed-facet coverage ($+0.08\sum_{o_f < 0.4} c_f$), minus hints ($-0.04 h$) and bad-item suspicion mitigation ($-\min(0.20\psi_{\text{bad}}, 0.20)$). Error sharpening and the live mastery observation weight (\code{resolve_error_impact}, \code{local_severity_gain} $g_{\text{loc}}$ default $0.8$, \code{max_error_sharpening = 3.0}) are:
 \begin{equation}
 \label{eq:error-sharpening}
-\gamma_{\text{sharp}} = \clamp\!\bigl(1 + g_{\text{loc}}\, s_{\max}\, c_{\text{LO}},\, 1.0,\, 3.0\bigr)\ (1 \text{ without an error or with } s_{\max} \le 0), \qquad
-w = c_{\text{LO}} \cdot \clamp\!\bigl(g_{\text{conf}} h_{\text{mastery}} m_{\text{type}}, 0, 1\bigr) \cdot \gamma_{\text{sharp}} \cdot d_{\text{fam}}.
+\gamma_{\text{sharp}} = \clamp\!\bigl(1 + g_{\text{loc}}\, s_{\max}\, c_{\text{LO}},\, 1.0,\, 3.0\bigr), \qquad
+w = c_{\text{LO}} \cdot \clamp\!\bigl(g_{\text{conf}} h_{\text{mastery}} m_{\text{type}}, 0, 1\bigr) \cdot \gamma_{\text{sharp}} \cdot d_{\text{fam}},
 \end{equation}
+with $\gamma_{\text{sharp}} = 1$ when no error type was recorded or $s_{\max} \le 0$.
 Item quality suspicion $\psi \in [0,1]$ (\code{practice_item_quality_state}, \code{DERIVED}) updates additively by $\Delta\psi = 0.08\Ind[g_{\text{conf}} < 0.5] + 0.08\Ind[\text{assessment\_side\_error}] + 0.06\Ind[y \le 0.40 \land n_{\text{recent\_fail}} \ge 1] + 0.06\Ind[y \le 0.40 \land \sigma(\mu_{\text{prior}}) \ge 0.75] - 0.04\Ind[y \ge 0.90]$, flagging items for review when $\psi \ge 0.65$ and $\text{evidence\_count} \ge 3$.
 
 \subsection{Canonical Facet\texorpdfstring{$\times$}{x}Capability Beliefs, Blueprints, and Facet Uncertainty}

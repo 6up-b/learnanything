@@ -37,7 +37,7 @@ For item $i$ with normalized own facet weights $w_{i,f}$ and (in the subject vie
 where warmth is $w_t = \exp(-\Delta h / 6.0)$ if any visible LO exposure occurred strictly before serve ($0$ otherwise), $z_{\text{origin}} = \Ind[\text{not canonical textbook exercise}]$, and $z_{\text{panel}} = \logit(\hat p_{\text{parent}}) - \logit(\hat p_{\text{variant}})$ using Laplace-smoothed solver-panel rates $\hat p = (\text{agree} + 0.5)/(\text{total} + 1.0)$ clipped to $[0.001, 0.999]$. At \algtag{mvp-0.83}+, $z_{\text{llm}}$ is neither computed at serve nor read on replay (even from historical frozen \code{item_serve_inputs} rows). Predictions evaluate missing coordinates virtually (\code{Bank.virtual}) without mutating the bank.
 
 \paragraph{Graded-response likelihood and predictive quantities.}
-Integrating out an i.i.d.\ item residual $\varepsilon \sim \mathcal{N}(0, \tau_0^2)$ yields total logit $\eta = \eta_e - a\varepsilon \sim \mathcal{N}(m, v_e + a^2\tau_0^2)$ where $m = \tilde u^\top \mu_\xi$ and $v_e = \tilde u^\top S_\xi \tilde u$. AD updates \emph{only} on the first graded attempt per surface group (D10; repeats stay FSRS's, and \code{adaptive_difficulty/memory.py} is explicitly unused). Eligible outcomes map to $Y \in \{0, 1, 2, \text{CENSORED}\}$: stuck/early-help $\mapsto 0$; unassisted $y \ge 0.8 \mapsto 2$; $y \ge 0.40$ unassisted or $y \ge 0.8$ with post-work help $\mapsto 1$; bound primed or unknown help timing with $y \ge 0.8 \mapsto \text{CENSORED}$; else $0$. With guess floor $g$, lapse $\lambda = 0.02$, and $s_g = 1 - g - \lambda$, the graded-response likelihood \citep{samejima1969estimation} (\code{model.py:category_likelihood}) is
+Integrating out an i.i.d.\ item residual $\varepsilon \sim \mathcal{N}(0, \tau_0^2)$ yields total logit $\eta = \eta_e - a\varepsilon \sim \mathcal{N}(m, v_e + a^2\tau_0^2)$ where $m = \tilde u^\top \mu_\xi$ and $v_e = \tilde u^\top S_\xi \tilde u$. AD updates \emph{only} on the first graded attempt per surface group (D10; repeats stay FSRS's, and \code{adaptive_difficulty/memory.py} is explicitly unused). Eligible outcomes (types \code{independent_attempt}, \code{open_text}, \code{diagnostic_probe}, \code{exam_attempt}, \code{hinted_attempt}, \code{dont_know}; not held, not wholly unassessed, nonzero mass) map to $Y \in \{0, 1, 2, \text{CENSORED}\}$ (\code{outcomes.category}): a pre-exposed answer is excluded; a primed answer is $\text{CENSORED}$ when it answers a bound presentation (whatever its score) and excluded otherwise; stuck or help before work $\mapsto 0$; unassisted $y \ge 0.8 \mapsto 2$; $y \ge 0.8$ with help after work only $\mapsto 1$; $y \ge 0.8$ with unknown help timing $\mapsto \text{CENSORED}$; unassisted $y \ge 0.40 \mapsto 1$; else $0$. With guess floor $g$, lapse $\lambda = 0.02$, and $s_g = 1 - g - \lambda$, the graded-response likelihood \citep{samejima1969estimation} (\code{model.py:category_likelihood}) is
 \begin{equation}
 \label{eq:ad-likelihood}
 \begin{aligned}
@@ -48,7 +48,7 @@ P(Y = 0 \mid \eta) &= 1 - P(Y \ge 1 \mid \eta), \\
 P(Y = \text{CENSORED} \mid \eta) &= 1 - P(Y = 2 \mid \eta).
 \end{aligned}
 \end{equation}
-Expected success, exact band probability for $[b_{\text{lo}}, b_{\text{hi}}]$ via bisected inverse $F_x^{-1}$ of $F_x(\eta_e) = g + s_g\sum_{r=1}^{32} w_r \sigma(\eta_e - a\tau_0 x_r)$, and cell mutual information $I_c = I(\theta_c; Y \mid x)$ (with $\theta_c = G_j + \psi_{j,k} + F_f + E_{f,k}$ at warmth $0$, via nested $24\times 24$ Gauss--Hermite quadrature) are averaged across grid weights $W(\xi) \propto \exp(\log W_\xi)$:
+Expected success, exact band probability for $[b_{\text{lo}}, b_{\text{hi}}]$ via bisected inverse $F_x^{-1}$ of $F_x(\eta_e) = g + s_g\sum_{r=1}^{32} w_r \sigma(\eta_e - a\tau_0 x_r)$, and cell mutual information $I_c = I(\theta_c; Y \mid x)$ (with $\theta_c = G_j + \psi_{j,k} + F_f + E_{f,k}$ at warmth $0$, via nested $24\times 24$ Gauss--Hermite quadrature) are averaged across grid weights $W(\xi) \propto \exp(\log W_\xi)$; $F_x^{-1}(b) = \mp\infty$ outside $F_x$'s range $(g, 1-\lambda)$, and $\Phi$ is evaluated through the Numerical Recipes Chebyshev fit of $\operatorname{erfc}$ (fractional error below $1.2\times 10^{-7}$; \code{model.normal_cdf}):
 \begin{equation}
 \label{eq:ad-predictions}
 \begin{aligned}
@@ -65,7 +65,7 @@ m' = m + r(\mu_\eta - m), \qquad
 v' = \max\!\bigl(v_e(1 - r) + r^2\sigma_\eta^2,\, 0\bigr), \qquad
 \log W_\xi \leftarrow \log W_\xi + \ln z_\xi,
 \end{equation}
-followed by rank-one back-projection Eq.~\eqref{eq:adf-backproj}. From \algtag{mvp-0.71}, per-attempt trace records chain-rule mixture KL $\KL_{\text{total}} = \sum_\xi W'_\xi \ln(W'_\xi/W_\xi) + \sum_\xi W'_\xi \KL_\xi$.
+followed by the rank-one gains of Eq.~\eqref{eq:adf-backproj} along $k = S_\xi\tilde u$ (\code{Bank.update} has its own implementation: the category likelihood is floored at $10^{-300}$, rows with $v_e \le 10^{-14}$ are left unchanged, and the covariance is not re-symmetrized). From \algtag{mvp-0.71}, per-attempt trace records chain-rule mixture KL $\KL_{\text{total}} = \sum_\xi W'_\xi \ln(W'_\xi/W_\xi) + \sum_\xi W'_\xi \KL_\xi$.
 
 \subsection{Dynamics: Drift, Practice Learning, Reading/Lesson Doses, Claims, and Coupling}
 
@@ -79,8 +79,8 @@ followed by rank-one back-projection Eq.~\eqref{eq:adf-backproj}. From \algtag{m
   n_{\kappa,f} \leftarrow n_{\kappa,f} + D_f,
   \end{equation}
   and similarly with \code{lesson:\{landed,taught\}:\{1,2\}} for TE3a closed lesson nodes ($D_f = 1.0$ on every visible LO facet) and $F_f \leftarrow F_f + \lambda_v D_f$ for self-check verdicts. Every graded non-skip, non-self-report attempt resets all dose windows $n_{\kappa,f} \leftarrow 0$ on its facets.
-  \item \textbf{Learner claims}: Only \code{init_wizard} and \code{tutor_gap_declaration} (unsuperseded) shift unobserved subject/facet means via $\ell = \logit(\clip(L_{\text{claim}}, 0.01, 0.99))$ while flooring variances at $\sigma_G^2$ or $(3 - \sigma_G^2)/2$ (never shrinking variance).
-  \item \textbf{Relatedness coupling (off by default)}: When \code{learned_coupling = True} with an adopted \code{ad_coupling_versions} proposal, symmetrized partner weights $C_{LM} = \frac{1}{2}(c_{L\to M} + c_{M\to L})$ (top 3 partners) initialize newly created topic coordinates by prior regression with correlation $\rho = \chi_C^2\min(1, \sum C_{LM})$, preserving exact marginal prior variance $v_0 = (3 - \sigma_G^2)/2$.
+  \item \textbf{Learner claims}: Only global \code{init_wizard} and \code{tutor_gap_declaration} claims (unsuperseded) are read. With $\ell = \logit(\clip(L_{\text{claim}}, 0.01, 0.99))$, a global claim sets an unobserved subject's mean $G_j \leftarrow \ell$ and floors its variance at $\sigma_G^2$; a gap declaration sets each unobserved facet of its LOs to $F_f \leftarrow \ell - \mu_{G_j}$ and floors its variance at $(3 - \sigma_G^2)/2$ (\code{_apply_claim}, \code{Bank.reanchor_mean}; never shrinking variance).
+  \item \textbf{Relatedness coupling (off by default)}: When \code{learned_coupling = True} with an adopted \code{ad_coupling_versions} proposal, symmetrized partner weights $C_{LM} = \frac{1}{2}(c_{L\to M} + c_{M\to L})$ (top 3 partners) initialize newly created topic coordinates by prior regression with correlation $\rho = \chi_C^2\min(1, \sum C_{LM})$, preserving exact marginal prior variance $v_0 = (3 - \sigma_G^2)/2$. \textit{(Not verified for this paper: the coupling regression was not checked line by line against \code{relatedness.py}; it is off by default.)}
 \end{itemize}
 
 \subsection{Banded Selection Policy, Commissioning, and Reading Dose Offers}
@@ -106,7 +106,7 @@ Beside in-process AD, \code{outside.py} and \code{history_forecast.py} run backg
 \label{eq:ad-scoring}
 \ell_{\text{log}}(p, y) = -\bigl(y\ln q + (1 - y)\ln(1 - q)\bigr), \qquad q = \clip(p, 0.005, 0.995), \qquad \ell_{\text{Brier}}(p, y) = (p - y)^2.
 \end{equation}
-Per model/prompt version, \code{scoring.calibration_slopes} fits a hierarchical logistic calibration slope $y \sim \mathrm{Bernoulli}(\sigma(a + b\logit(q)))$ by Armijo-backtracking Newton MAP (\code{FIT_TOLERANCE = 1e-8}, \code{FIT_ARMIJO = 1e-4}) with Laplace SDs, pooling versions under seeded prior $a \sim \mathcal{N}(0, 1)$, $b \sim \mathcal{N}(1, 0.5^2)$ and shrinking each version toward the population MAP.
+For the history report (read-only, deciding nothing), per model/prompt version, \code{scoring.calibration_slopes} fits a hierarchical logistic calibration slope $y \sim \mathrm{Bernoulli}(\sigma(a + b\logit(q)))$ by Armijo-backtracking Newton MAP (\code{FIT_TOLERANCE = 1e-8}, \code{FIT_ARMIJO = 1e-4}) with Laplace SDs, pooling versions under seeded prior $a \sim \mathcal{N}(0, 1)$, $b \sim \mathcal{N}(1, 0.5^2)$ and shrinking each version toward the population MAP.
 
 To compare forecasters continuously without peeking bias, \code{monitoring.confidence_sequence} (\code{src/learnloop/adaptive_difficulty/monitoring.py}) implements the two-sided normal-mixture anytime-valid confidence sequence of \citet{howard2021time} and \citet{choe2023comparing} over paired log-loss differences $d_i = \ell_{\text{log}}(p_{1,i}, y_i) - \ell_{\text{log}}(p_{2,i}, y_i)$ using each increment's predictable range $[a_i, b_i] = \operatorname{sort}(\ell_{\text{log}}(p_{1,i}, 0) - \ell_{\text{log}}(p_{2,i}, 0),\, \ell_{\text{log}}(p_{1,i}, 1) - \ell_{\text{log}}(p_{2,i}, 1))$:
 \begin{equation}
@@ -118,7 +118,7 @@ V_n = \sum_{i=1}^n \left(\frac{b_i - a_i}{2}\right)^2, \qquad
 \label{eq:confidence-sequence-half}
 \text{half\_width}_n = \frac{1}{n}\sqrt{2(V_n + \rho)\ln\!\left(\frac{\sqrt{(V_n + \rho)/\rho}}{\alpha}\right)},
 \end{equation}
-with $\alpha = 0.05$ and $n_0 = \code{CS_N0} = 200$. Auto-flags (\code{FLAG_SWITCHES}) recommend—never automatically flip—kill switches when a sequence excludes zero against the live arm, band-region error exceeds $0.05$ twice consecutively, realized success over 200 selections leaves $[0.60, 0.88]$, or dose dismissals exceed $80\%$ over 30 deliveries.
+with $\alpha = 0.05$ and $n_0 = \code{CS_N0} = 200$. Auto-flags (\code{FLAG_SWITCHES}) recommend—never automatically flip—kill switches when a sequence excludes zero against the live arm, band-region error exceeds $0.05$ twice consecutively, realized success over 200 selections leaves $[0.60, 0.88]$, or at least $80\%$ of the last 30 delivered dose offers were dismissed (or the cue density was lowered three times in 14 days).
 
 \paragraph{Persistence and replay.}
 Live serving does \emph{not} load full covariances from \code{ad_state} (which stores only marginal means and diagonal variances); instead \code{replay.snapshot()} replays events in memory in deterministic order \code{(at_days, kind_prec, tie_key)} (with \algtag{mvp-0.65} application sequence breaking same-second ties), cached by SHA-256 \code{events_fingerprint} and verified by float64 \code{state_hash}.
