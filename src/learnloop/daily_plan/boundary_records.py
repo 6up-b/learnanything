@@ -29,8 +29,6 @@ import re
 from typing import Any
 
 from learnloop import provenance
-from learnloop.db.evidence_cutoff import Cutoff
-from learnloop.db.stores import packets
 from learnloop.provenance import DecisionRecord, ref
 
 PLAN_BLOCK = "plan_block"
@@ -47,9 +45,6 @@ _DECIDED_BY = {"llm": "router_llm", "decider": "router_decider", "numeric": "num
 #: The exception class at the head of a component's error ("TimeoutError: ..."), never what follows it.
 _ERROR_TYPE = re.compile(r"(?:^|: )([A-Z][A-Za-z0-9_]{0,79})(?::|$)")
 _NOT_CODE = re.compile(r"[^A-Za-z0-9_.:/@+#=\-]")
-#: The router's two models read the learner's evidence as it stands at the decision (spec §5.2, ``Cutoff.current()``
-#: at the decision's commit version); a manifest names the preset and its serialization's hash.
-_CURRENT_CUTOFF = {"preset": Cutoff.current().preset, "sha256": packets.sha256(Cutoff.current().to_json())}
 
 
 def wall_now() -> str:
@@ -296,7 +291,7 @@ def component_records(block: DecisionRecord, router: Mapping[str, Any], mixture:
         if model is None and _code(route_models.get(name)):
             model, model_basis = _code(route_models.get(name)), "route_at_decision"
         asked = name in {"llm", "decider"}
-        answer = _answer(
+        records.append(_answer(
             name, status=status, raw=raw, chosen_ref=favoured, block=block, distribution=distribution,
             facts={"latency_ms": _number(summary.get("latency_ms")), "cost_usd": _number(summary.get("cost_usd")),
                    "subscription": summary.get("subscription") if isinstance(summary.get("subscription"), bool)
@@ -307,16 +302,7 @@ def component_records(block: DecisionRecord, router: Mapping[str, Any], mixture:
                    "provider_basis": ("answer" if provider else "not_stored") if asked else None},
             versions={"model": model, "provider": provider},
             error_type=_error_type(summary.get("error")) if status in {"failed", "timeout"} else None,
-        )
-        packet = packets.router_packet(name, answer=answer, router=router, cutoff=_CURRENT_CUTOFF) if asked else None
-        stages = (packet.facts.get("stages") or {}) if packet is not None else {}
-        if packet is not None and (stages.get("offered") or stages.get("sent")):
-            # What this model was shown (evidence packets EP2), under the answer it fed. Only a call with a packet
-            # takes its record id early, so every other record's id is drawn as before.
-            answer = replace(answer, id=provenance.new_record_id())
-            records += [answer, replace(packet, parent_id=answer.id)]
-        else:
-            records.append(answer)
+        ))
     if mixture.get("staged_ref") is not None:
         records.append(_answer(
             "staged", status="chosen", raw="answered", chosen_ref=mixture.get("staged_ref"), block=block,

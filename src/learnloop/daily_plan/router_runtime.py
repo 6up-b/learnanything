@@ -124,6 +124,13 @@ class ComponentResult:
     error: str | None = None
     request_payload: dict[str, Any] | None = None
     response_payload: dict[str, Any] | None = None
+    #: Each request the call actually put to its transport (evidence packets EP2), in order: its ordinal (0, or a
+    #: correction's), what it corrects, the exact text sent (hashed only after the decision, never on this path) and
+    #: what came of it: ``pending``, ``refused`` (the daily guard, before sending), ``failed`` or ``answered``. The
+    #: request payload above is what was prepared; only this says what was sent.
+    attempts: list[dict[str, Any]] = field(default_factory=list)
+    #: Why nothing was sent although a request was prepared (``unreachable``), or None.
+    refused: str | None = None
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -641,6 +648,7 @@ def call_decider(
         reachable, message = probe(client)
         if not reachable:
             result.status, result.error = UNREACHABLE, message[:200]
+            result.refused = UNREACHABLE
             return result, None
     estimate_cost = getattr(client, "estimated_cost", None)
     usd = 0.0
@@ -648,6 +656,8 @@ def call_decider(
         from learnloop.ai.providers.decider import estimate_input_tokens
 
         usd = float(estimate_cost(estimate_input_tokens(body)))
+    attempt = {"ordinal": 0, "correcting": None, "body": body, "state": "pending"}
+    result.attempts.append(attempt)
     try:
         # The request is admitted by the router's daily guard in its start
         # receipt (RouterSpend.metered, around the job): a refusal sends nothing.
@@ -658,6 +668,7 @@ def call_decider(
                 decided = client.decide(request.state, questions, purpose=purpose)
     except SpendRefused as exc:
         result.status, result.error = SPEND, str(exc)
+        attempt["state"] = "refused"
         result.latency_ms = _ms(started)
         return result, None
     except Exception as exc:  # noqa: BLE001 - every failure is a fallback (G7)
@@ -665,8 +676,11 @@ def call_decider(
             TIMEOUT if isinstance(exc, TimeoutError) else FAILED
         )
         result.error = f"{type(exc).__name__}: {str(exc)[:200]}"
+        # An answer that failed its parse was still answered by the model; anything else is a send with no answer.
+        attempt["state"] = "answered" if result.status == INVALID else "failed"
         result.latency_ms = _ms(started)
         return result, None
+    attempt["state"] = "answered"
     result.latency_ms = _ms(started)
     result.cost_usd = float(decided.cost) if decided.cost is not None else usd
     result.model = decided.model or result.model
@@ -718,7 +732,9 @@ def call_llm(
     )
     from learnloop.ai.errors import AITurnTimeout
     from learnloop.ai.execution import active_request_gate
-    from learnloop.ai.structured_contracts import Attempt, LastAnswer, RecoveryAllowance, checked_structured_call
+    from learnloop.ai.structured_contracts import (
+        Attempt, ContractRejected, LastAnswer, RecoveryAllowance, checked_structured_call,
+    )
     from learnloop.daily_plan.router_answer_contracts import answer_contract, answer_failure, readmission
 
     total_usd = 0.0
@@ -734,16 +750,34 @@ def call_llm(
                 raise AITurnTimeout("no time left in the budget")
             usd = 0.0 if result.subscription else request_estimate_usd(
                 vault.config, client, purpose=purpose, prompt=attempt.prompt, budget=retry.budget)
+            # The text actually put to the transport for this attempt (a correction's differs from the first).
+            sent = {"ordinal": attempt.ordinal, "correcting": attempt.correcting, "text": attempt.prompt,
+                    "state": "pending"}
+            result.attempts.append(sent)
             try:
                 with call_labels(judge="llm", question_set_version=request.llm_schema_version, state_hash=card_hash), \
                         retry.receipts(), generation_limit(retry.budget), \
                         requested_reasoning_effort(reasoning_effort(vault.config, "router_llm")):
-                    return execute_structured_operation(
+                    answered = execute_structured_operation(
                         client, purpose=purpose, prompt=attempt.prompt, result_model=model_type,
                         timeout_seconds=deadline_left, isolated=bool(_supports_isolation(client)), check=check)
+                sent["state"] = "answered"
+                return answered
             except AIOutputTruncated:
+                sent["state"] = "failed"
                 if not retry.after_truncation():
                     raise
+            except SpendRefused:
+                sent["state"] = "refused"
+                raise
+            except ContractRejected:
+                # The model answered; the contract rejected the answer (a correction may follow, or this answer may
+                # be the one kept as the call's last).
+                sent["state"] = "rejected"
+                raise
+            except Exception:
+                sent["state"] = "failed"
+                raise
             finally:
                 total_usd += usd
 

@@ -359,6 +359,28 @@ def _card_fields(card: _Card) -> dict[str, Any]:
     return {"card_version": card.version, "card_hash": card.card_hash, "card": card.payload}
 
 
+def _packet_inputs(results: Mapping[str, ComponentResult], card: _Card, *, llm_card: Mapping[str, Any] | None = None,
+                   extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """What each model call of the decision was shown and what reached its transport (evidence packets EP2,
+    ``db.stores.packets.call_inputs``), computed here: after the decision took its answers, before the block's write
+    opens, so no hashing sits ahead of a request or inside the write. ``llm_card``: the action model's own frozen
+    state on the objective block path; ``extra``: what a follow-up's LLM state added to the card (its counts)."""
+
+    from learnloop.db.stores.packets import call_inputs, policy_card_inputs
+
+    shown = card.payload if card.payload is not None else {"error": card.error}
+    own = policy_card_inputs(llm_card, card=llm_card.get("card")) if isinstance(llm_card, Mapping) else None
+    added = {name: dict(counts) for name, counts in (extra or {}).items() if counts}
+    out = {}
+    for name in (DECIDER, LLM):
+        result = results.get(name)
+        if result is None:
+            continue
+        out[name] = call_inputs(name, result, card=shown, llm_card=own if name == LLM else None,
+                                extra=added if name == LLM else None)
+    return {"packet_inputs": out} if out else {}
+
+
 @dataclass
 class _NoModels:
     """A decision no model is asked about: the prefetch's shape with no job (data capture A5)."""
@@ -610,6 +632,8 @@ class RouterChooser:
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
+            # What each model call was shown and what reached its transport (evidence packets EP2).
+            **_packet_inputs(results, card),
         )
         if context_vector is not None:
             record["context_vector"] = context_vector
@@ -776,6 +800,8 @@ class RestraintGate:
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
+            # What each model call was shown and what reached its transport (evidence packets EP2).
+            **_packet_inputs(results, card),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
         return RestraintOutcome(drawn.chosen, drawn.logged_propensity(probe_router_fixes_on(config.algorithms.algorithm_version)), base, why=why)
@@ -959,6 +985,8 @@ class FollowupGate(RestraintGate):
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
+            # What each model call was shown and what reached its transport (evidence packets EP2).
+            **_packet_inputs(results, card),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
         return RestraintOutcome(drawn.chosen, drawn.logged_propensity(probe_router_fixes_on(config.algorithms.algorithm_version)), base, why=why,
