@@ -214,7 +214,10 @@ def test_a_screen_owed_after_a_brief_resume_is_done_at_the_next_boundary_and_nev
     assert lesson.rows("SELECT state, last_error FROM followup_generation_jobs WHERE kind = 'lesson_delayed'") == [
         ("queued", "screening_owed")]
     next_day(lesson, 6)  # the learner left; the check's date passes while its screen is owed
-    assert LD.state(lesson.repository, check, now=utc_now_iso(lesson.clock()))["state"] == LD.BEING_WRITTEN
+    [entry] = partials(lesson)[0]["receipt"]["delayed_checks"]
+    assert entry["due"] < utc_now_iso(lesson.clock())[:10]
+    assert LD.state(lesson.repository, check, due=entry["due"],
+                    now=utc_now_iso(lesson.clock()))["state"] == LD.BEING_WRITTEN
     at_open(lesson)
     check = lesson.check("n1")
     assert LD.READY in check.events
