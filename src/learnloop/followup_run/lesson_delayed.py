@@ -11,6 +11,10 @@ run. FG1's output checks admit it (``admission.gated_item``: an ordinary mode an
 sealed (``db.stores.lesson_delayed_sealed``), never published as a practice item: its serve step publishes it when
 the check is served. When the lesson has closed, the teacher's screen runs at once.
 
+Teacher v2 TE8a: a check a partial receipt committed is screened only when it is served. The job writes its question
+and stops; on or after the check's date the serving build queues the job again (``scheduling.lesson_delayed_serve``),
+and it screens the question against the lesson's journal as it stands, in one transaction.
+
 While the plan route is down (no ready client, or only a metered one) or protection cannot be read, nothing is sent:
 the job is parked (:class:`Parked`) and tried again later, until the check's date, without spending a run.
 """
@@ -134,17 +138,10 @@ def _exposure(vault: Any, receipt: Any) -> Any:
 
 
 def _closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
-    """The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
-
-    Teacher v2 TE8a: while the lesson is open, the partial receipt that committed the node's check and its entry (its
-    date, and ``snapshot_seq``: the screen reads that receipt's inputs only while the lesson has shown nothing since,
-    ``delayed_generated.screen_and_commit``). Once the lesson closes, its final receipt (which re-lists the entry, with
-    the whole lesson's screen inputs)."""
+    """The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open."""
 
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id)
-    if lesson and not lesson.get("closed_at"):
-        return DG.partial_entry(repository, lesson_id, node_id) or (None, None)
     receipt = DG.lesson_receipt(repository, lesson_id) if lesson and lesson.get("closed_at") else None
     return receipt, (DG.receipt_entry(repository, lesson_id, node_id) if receipt is not None else None)
 
@@ -163,21 +160,24 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         return
     lesson_id, node_id, _purpose = key
     check = DG.check_of(repository, lesson_id, node_id)
+    partial = DG.partial_commitment(repository, lesson_id, node_id)
+    if check is not None and partial is not None and check.item_id:
+        # Teacher v2 TE8a: written, and committed by a partial receipt: screened only when it is served.
+        _screen_at_serve(vault, repository, check, partial, clock=clock)
+        return
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN:
         return
-    entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
+    entry_receipt, entry = _closed_entry(repository, lesson_id, node_id) if partial is None else (None, partial)
     due = str(entry["due"]) if entry and entry.get("due") else None
     now = utc_now_iso(clock)
-    if due is not None and DG.past(due, now) and not check.item_id:
+    if due is not None and DG.past(due, now):
         DG.refuse(vault, repository, job, str(job.get("last_error") or "not_written_by_its_date"), clock=clock)
         return
     if check.item_id:
         # Admitted before the close; the close screens it, or (closed since) it is screened here.
         if entry is not None:
-            screened = DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                                            due=due or "", dated_by=entry.get("dated_by"), clock=clock,
-                                            snapshot_seq=entry.get("snapshot_seq"))
-            _owed(screened, clock=clock, wait_seconds=wait_seconds)
+            DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
+                                 due=due or "", dated_by=entry.get("dated_by"), clock=clock)
         return
 
     def wait(reason: str) -> None:
@@ -247,29 +247,36 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
                                "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed",
                                "sealed": True},
                        clock=clock)
-        entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
+        # TE8a: a check a partial receipt committed (read in this transaction too) is not screened when written.
+        entry_receipt, entry = ((None, None) if DG.partial_commitment(repository, lesson_id, node_id) is not None
+                                else _closed_entry(repository, lesson_id, node_id))
     if entry is not None:
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
-        screened = DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                                        due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock,
-                                        snapshot_seq=entry.get("snapshot_seq"))
-        _owed(screened, clock=clock, wait_seconds=wait_seconds)
+        DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
+                             due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
 
 
-#: Teacher v2 TE8a: why a written question's job waits: its screening is owed (its lesson showed something after the
-#: newest partial receipt's screen inputs), and the job is not done until it is screened.
-SCREENING_OWED = "screening_owed"
+def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str, Any], *,
+                     clock: Clock | None) -> None:
+    """Teacher v2 TE8a: on or after its date (the serving build queued this run), the check a partial receipt committed
+    is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between
+    the read and the verdict (``delayed_generated.screen_at_serve``). A check screened again and claimed has its file
+    published at once (``scheduling.lesson_delayed_serve.publish_claimed``). Before its date nothing happens. It needs
+    no receipt or boundary: the journal alone decides, so a run always finishes."""
 
+    from learnloop.scheduling.lesson_delayed_serve import publish_claimed
+    from learnloop.teacher.service import screen_exposure
 
-def _owed(state: str, *, clock: Clock | None, wait_seconds: float) -> None:
-    """TE8a: a question written whose screen could not run from current inputs stays owed, durably: the job parks (its
-    run given back) and tries again, and meanwhile the lesson's next step or the next desktop boundary may screen it
-    (``teacher.service.settle_partial_checks``). No due date ends it: a question written on time is never reported
-    missing because its screening waited."""
-
-    if state == DG.BEING_WRITTEN:
-        raise Parked(SCREENING_OWED, _iso_after(clock, wait_seconds))
+    due = str(entry.get("due") or "")
+    if not due or due[:10] > utc_now_iso(clock)[:10]:
+        return
+    with repository.atomic():
+        exposure, turn = screen_exposure(vault, repository, check.lesson_id)
+        screened = DG.screen_at_serve(vault, repository, check, exposure=exposure, turn=turn, due=due,
+                                      dated_by=entry.get("dated_by"), clock=clock)
+    if screened == DG.SERVED:
+        publish_claimed(vault, repository, check, clock=clock)
 
 
 def _server_named(checked: Any, job_id: str) -> Any:

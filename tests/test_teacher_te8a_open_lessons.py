@@ -1,12 +1,12 @@
 """Teacher v2 TE8a: open lessons leave partial records and are offered to pick up (spec_teacher_v2 §8.3 D, §7.2 step
 1, §8.4's last row).
 
-A lesson opened at the open-lessons tag and left open writes a partial receipt at a desktop session boundary (the app
-session that held it ended, or the desktop opened the vault after the session ended); it records the nodes that landed
-and commits their delayed retention checks then, dated from the session's end. Resuming and finishing never commits or
-counts a node twice. An open lesson is a ``resume`` lesson candidate and never a new one. Below the tag, and for a
-lesson opened below it, nothing of this exists. The review's findings have their own file
-(``test_teacher_te8a_boundaries.py``).
+A lesson opened at the open-lessons tag and left open writes a partial receipt at a desktop boundary when a node landed
+that no partial receipt recorded; it records those nodes and commits their delayed retention checks then, dated from
+the lesson's last activity. Resuming and finishing never commits or counts a node twice. An open lesson is a ``resume``
+lesson candidate and never a new one. Below the tag, and for a lesson opened below it, nothing of this exists. Who
+writes and when has its own file (``test_teacher_te8a_boundaries.py``), and the screen of a generated check when it is
+served another (``test_teacher_te8a_serve_screen.py``).
 
 Every model is a fake (``TeacherFake``, ``DelayedAuthor``); no network.
 """
@@ -29,7 +29,7 @@ from tests.teacher_fakes import close_turn, landed_turn, plan_turn
 from tests.teacher_te1b_suggestions_helpers import shown  # noqa: F401 - the card's draw, shown (a fixture)
 from tests.teacher_te6_helpers import T0, DelayedLesson
 from tests.teacher_te8a_helpers import (
-    BEFORE, at_open, commitments, final_receipt, next_day, open_lesson, partials,
+    BEFORE, boundary, commitments, final_receipt, next_day, open_lesson, partials,
 )
 
 
@@ -40,19 +40,17 @@ def test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     landed_at = lesson.rows("SELECT MAX(created_at) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))[0][0]
-    # The same day nothing has ended: the learner may still be on the lesson.
-    assert at_open(lesson) == []
-    assert partials(lesson) == [] and commitments(lesson) == []
-
-    next_day(lesson)
-    assert at_open(lesson) == [lesson.lesson_id]
-    # A second boundary for the same end writes nothing more.
-    assert at_open(lesson) == []
+    [last_seq] = lesson.rows("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))[0]
+    assert boundary(lesson, OL.AT_SESSION_END) == [lesson.lesson_id]
+    # A second boundary with nothing new landed writes nothing more.
+    assert boundary(lesson) == []
     [partial] = partials(lesson)
     receipt = partial["receipt"]
-    assert partial["session_ended_at"] == landed_at and receipt["session"]["how"] == OL.LOCAL_DAY_ENDED
+    assert partial["seq"] == last_seq and partial["session_ended_at"] == landed_at
+    assert receipt["boundary"] == OL.AT_SESSION_END and receipt["ended_at"] == landed_at
     assert [(n["id"], n["lo_id"], n["status"]) for n in receipt["nodes"]] == [("n1", "lo_eigen", "landed")]
-    # Its retention check is committed now, dated from the session's end; the transfer check waits for the close.
+    # Its retention check is committed now, dated from the lesson's last activity; the transfer check waits for the
+    # close.
     [entry] = receipt["delayed_checks"]
     assert entry["purpose"] == "retention" and entry["node_id"] == "n1" and entry["source"] == "vault"
     assert entry["state"] == LD.READY and entry["commitment_id"]
@@ -65,44 +63,40 @@ def test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_
     assert lesson.rows("SELECT closed_at FROM lessons WHERE id = ?", (lesson.lesson_id,)) == [(None,)]
 
 
-def test_a_session_that_landed_nothing_new_writes_none(tmp_path, monkeypatch):
+def test_a_boundary_writes_only_when_a_node_landed_since_the_last_receipt(tmp_path, monkeypatch):
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[{"message": "First, a picture of it."}])
-    next_day(lesson)
-    assert at_open(lesson) == []
+    assert boundary(lesson) == []
     lesson.act("reply", {"text": "OK."}, turns=[landed_turn("n1")])
     assert partials(lesson) == []
-    next_day(lesson)
-    assert at_open(lesson) == [lesson.lesson_id]
+    assert boundary(lesson, OL.AT_SESSION_START) == [lesson.lesson_id]
     assert [n["id"] for n in partials(lesson)[0]["receipt"]["nodes"]] == ["n1"]
-    next_day(lesson)
-    assert at_open(lesson) == []  # nothing landed since
+    lesson.act("reply", {"text": "Mm."}, turns=[{"message": "One more picture."}])
+    assert boundary(lesson, OL.AT_NEW_DAY) == []  # a turn, but nothing landed since
     assert len(partials(lesson)) == 1
 
 
 def test_a_write_that_fails_never_fails_its_boundary_and_the_next_boundary_writes_it(tmp_path, monkeypatch):
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
 
     def broken(*args, **kwargs):
         raise RuntimeError("the disk is full")
 
     with monkeypatch.context() as patch:
         patch.setattr(store, "insert_partial_receipt", broken)
-        assert at_open(lesson) == []
+        assert boundary(lesson) == []
     # Rolled back whole: no commitment without its receipt.
     assert partials(lesson) == [] and commitments(lesson) == [] and LD.READY not in lesson.check("n1").events
-    assert at_open(lesson) == [lesson.lesson_id]
+    assert boundary(lesson) == [lesson.lesson_id]
     assert [n["id"] for n in partials(lesson)[0]["receipt"]["nodes"]] == ["n1"]
 
 
 def test_nothing_is_written_inside_another_transaction(tmp_path, monkeypatch):
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
     with lesson.repository.atomic():
-        assert at_open(lesson) == []
+        assert boundary(lesson) == []
     assert partials(lesson) == []
 
 
@@ -113,7 +107,7 @@ def _resumed_and_finished(tmp_path, monkeypatch, *, arm: str = "vault") -> Delay
     lesson = open_lesson(tmp_path, monkeypatch, arm=arm)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     next_day(lesson)
-    at_open(lesson)  # the desktop opened the next day: session 1's partial receipt
+    boundary(lesson)  # the desktop opened the next day: session 1's partial receipt
     lesson.act("reply", {"text": "I'm back."}, turns=[landed_turn("n2")])
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
     return lesson
@@ -173,7 +167,7 @@ def test_a_partial_receipts_check_answered_before_the_close_keeps_its_place_in_t
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     next_day(lesson)
-    at_open(lesson)
+    boundary(lesson)
     [(_key, first)] = commitments(lesson)
     answer_check(lesson, first, lesson.clock())
     lesson.act("reply", {"text": "Back."}, turns=[landed_turn("n2")])
@@ -196,7 +190,7 @@ def test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_fi
     answer_check(lesson, "pi_eig_3", lesson.clock())
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     next_day(lesson)
-    at_open(lesson)
+    boundary(lesson)
     lesson.act("reply", {"text": "I'm back."}, turns=[landed_turn("n2")])
     lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
     assert len(partials(lesson)) == 1
@@ -213,62 +207,18 @@ def test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_fi
     assert sorted(resolved) == sorted(forecasts) and len(forecasts) == 2
 
 
-# -- generated checks committed at a partial receipt -----------------------------------------------------------------
+# -- a boundary days after the lesson was left ------------------------------------------------------------------------
 
 
-def test_a_generated_check_written_before_the_lesson_resumes_is_screened_from_its_partial_receipt(tmp_path,
-                                                                                                  monkeypatch):
-    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
-    at_open(lesson)
-    [partial] = partials(lesson)
-    [entry] = partial["receipt"]["delayed_checks"]
-    assert entry["source"] == "generated" and entry["state"] == LD.BEING_WRITTEN
-    assert partial["receipt"]["delayed_screen"]["texts"]
-    lesson.run_jobs()
-    check = lesson.check("n1")
-    # Ready while the lesson is open and has shown nothing since: screened against everything it displayed, and from
-    # then the lesson's own later displays count as exposure.
-    assert LD.READY in check.events and check.due == entry["due"]
-    assert check.events[LD.READY]["detail"]["screened_until"] >= partial["session_ended_at"]
-
-
-def test_the_lessons_own_later_display_exposes_a_check_only_by_its_own_answer(tmp_path, monkeypatch):
-    """Exposure is about this check's question and answer, never its topic: the lesson's own displays of other items on
-    the topic, before or after the screen, leave it standing; a display of its own answer exposes it."""
-
-    from learnloop.attempts.reveal_ledger import record_reveal_strict
-    from tests.teacher_te6_helpers import due_clock
-
-    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    record_reveal_strict(lesson.repository, practice_item_id="pi_eig_3", source_kind="tutor_answer", amount=1.0,
-                         learning_object_id="lo_eigen", basis=f"lesson:{lesson.lesson_id}", clock=lesson.clock())
-    lesson.act("reply", {"text": "Mm."}, turns=[{"message": "One more picture of it."}])
-    next_day(lesson)
-    at_open(lesson)
-    lesson.run_jobs()
-    check = lesson.check("n1")
-    assert LD.READY in check.events
-    assert LD.exposure_since(lesson.repository, check, now=utc_now_iso(due_clock(check))) is None
-    record_reveal_strict(lesson.repository, practice_item_id="pi_eig_2", source_kind="tutor_answer", amount=1.0,
-                         learning_object_id="lo_eigen", basis=f"lesson:{lesson.lesson_id}", clock=lesson.clock())
-    assert LD.exposure_since(lesson.repository, check, now=utc_now_iso(due_clock(check))) is None
-    record_reveal_strict(lesson.repository, practice_item_id=check.item_id, source_kind="tutor_answer", amount=1.0,
-                         learning_object_id="lo_eigen", basis=f"lesson:{lesson.lesson_id}", clock=lesson.clock())
-    assert LD.exposure_since(lesson.repository, check, now=utc_now_iso(due_clock(check))) == "answer_shown_since"
-
-
-def test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_te6s(tmp_path, monkeypatch):
-    """The learner left on day 0 and the desktop opened again on day 8: the checks are dated from the session's end, so
-    their date has passed. A generated one whose question could not be written by its date is missing, with TE6's
-    reason, never written late."""
+def test_a_boundary_days_later_dates_its_checks_in_the_past_and_they_behave_as_te6s(tmp_path, monkeypatch):
+    """The learner left on day 0 and the desktop opened again on day 8: the checks are dated from the lesson's last
+    activity, so their date has passed. A generated one whose question could not be written by its date is missing,
+    with TE6's reason, never written late."""
 
     lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     next_day(lesson, 8)
-    at_open(lesson)
+    boundary(lesson)
     [entry] = partials(lesson)[0]["receipt"]["delayed_checks"]
     assert entry["due"] < utc_now_iso(lesson.clock())[:10]
     lesson.run_jobs()
@@ -277,13 +227,13 @@ def test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_
     assert lesson.delayed_author.calls == 0
 
 
-def test_a_late_noticed_vault_check_is_one_due_check(tmp_path, monkeypatch):
+def test_a_vault_check_receipted_days_later_is_one_due_check(tmp_path, monkeypatch):
     from learnloop.scheduling.intent.resolution import load_snapshots
 
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     next_day(lesson, 8)
-    at_open(lesson)
+    boundary(lesson)
     [entry] = partials(lesson)[0]["receipt"]["delayed_checks"]
     assert entry["due"] < utc_now_iso(lesson.clock())[:10]
     with lesson.repository.connection() as connection:
@@ -358,7 +308,7 @@ def test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out(tmp_pa
     next_day(lesson)
     lesson.act("reply", {"text": "Back."}, turns=[landed_turn("n2")])
     next_day(lesson)
-    assert at_open(lesson) == []
+    assert boundary(lesson) == []
     assert partials(lesson) == [] and commitments(lesson) == []
     candidates, excluded = LSS.build_candidates(lesson.vault(), lesson.repository, now_iso=utc_now_iso(lesson.clock()))
     assert all(c.reason != "resume" and c.lesson_id is None for c in candidates)
@@ -378,13 +328,13 @@ def test_a_lesson_opened_below_the_tag_keeps_its_predecessors_record_after_the_u
     set_algorithm_version(lesson.paths, OPEN_LESSONS_ALGORITHM_VERSION)
     assert lesson.vault().config.algorithms.algorithm_version == OPEN_LESSONS_ALGORITHM_VERSION
     next_day(lesson)
-    assert at_open(lesson) == []
+    assert boundary(lesson) == []
     assert partials(lesson) == []
 
 
-def test_the_receipt_at_the_tag_without_a_session_end_is_the_predecessors_shape(tmp_path, monkeypatch):
-    """One session, closed the same day: the close writes the receipt the predecessor wrote (no partial receipt, no
-    re-listed entry), so a lesson finished in one sitting is recorded as before."""
+def test_the_receipt_at_the_tag_without_a_boundary_is_the_predecessors_shape(tmp_path, monkeypatch):
+    """A lesson closed with no boundary while it was open: the close writes the receipt the predecessor wrote (no
+    partial receipt, no re-listed entry), so a lesson finished in one sitting is recorded as before."""
 
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])

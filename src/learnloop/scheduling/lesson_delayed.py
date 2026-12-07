@@ -198,16 +198,16 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
         answer = answer_after(repository, check.item_id, check.ready_at, until=now, known=known)
         if answer is not None:
             out.update(state=ANSWERED, **answer)
-    if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now) and not screening_owed(check):
+    if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now) \
+            and not waits_for_serve_screen(check):
         out.update(state=MISSING, reason=NOT_WRITTEN_BY_ITS_DATE)
     return out
 
 
-def screening_owed(check: DelayedCheck) -> bool:
-    """Teacher v2 TE8a: a question written (admitted) and not yet screened, committed at the open-lessons tag: its
-    screening is owed (the lesson went on after the partial receipt that committed it) and is done by the lesson's next
-    step, its next desktop boundary or the job's own retry. Never ``missing`` for that alone, however late; below the
-    tag, TE6's reading exactly."""
+def waits_for_serve_screen(check: DelayedCheck) -> bool:
+    """Teacher v2 TE8a: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen
+    its serve asks for (``scheduling.lesson_delayed_serve``): never ``missing`` for that alone, however late, and never
+    served before it. Below the tag, TE6's reading exactly."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
@@ -346,5 +346,5 @@ __all__ = [
     "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "SERVED", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
     "check_of", "checks", "current_state", "due_items", "due_now", "lifecycle", "record_exposures",
-    "exposure_since", "past", "serve_refusal", "state", "write_event",
+    "exposure_since", "past", "serve_refusal", "state", "waits_for_serve_screen", "write_event",
 ]

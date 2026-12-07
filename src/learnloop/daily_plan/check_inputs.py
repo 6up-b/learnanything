@@ -160,9 +160,9 @@ def check_sensors(vault: Any, repository: Any, learning_object_id: str, *, purpo
 
 def _generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]:
     """Teacher v2 TE8a: what the offer prices about a generated question, said explicitly (at the open-lessons tag; {}
-    below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), and that regime
-    is pooled apart and credited nothing here (``check_delivery.statistics`` reads the vault regime alone), so the
-    vault posterior above is seeded at no availability rather than borrowing a reserved item's."""
+    below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), a regime this
+    offer does not price, so the offer prices no check at all (``lesson_offer.typed_checks``); the delivery statistics
+    above stay recorded, unused for it."""
 
     from learnloop.algorithm_versions import delayed_generated_on, open_lessons_on
 

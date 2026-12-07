@@ -181,10 +181,8 @@ class SidecarContext:
     # queue_revision bump failed. A host request on that vault pays it, and only
     # that vault's (request_origin.bump_for_host, Codex review F4, Sol verify V3).
     host_bumps_owed: set[Path] = field(default_factory=set, repr=False)
-    # Teacher v2 TE8a: ``(vault root, session id)`` of the app session this desktop process started and has not ended
-    # (a vault opened again in this process does not treat it as a crash leftover), and the local day this process
-    # last reconciled open lessons on its first plan build of a day.
-    desktop_live_session: tuple[str, str] | None = field(default=None, repr=False)
+    # Teacher v2 TE8a: ``(vault root, local day)`` of this process's last plan build that was a new day's first (a
+    # boundary for open lessons, ``lesson_boundaries``).
     lessons_reconciled_on: tuple[str, str] | None = field(default=None, repr=False)
     # Why the bound vault is not served, or None. Set when a reload of it is refused below the oldest supported
     # tag or an activation journal is seen beside its database; it holds until a load succeeds, since the vault
@@ -347,9 +345,6 @@ class SidecarContext:
             self.settle_followup_workflows_when_off()
             # A previous process may have left queued or leased jobs; resume.
             self.resume_post_attempt_jobs()
-            # Teacher v2 TE8a: the desktop opened the vault, a session boundary for every open lesson (no lesson
-            # screen of this process is active yet): their partial receipts (never fails the open).
-            self._lessons_at_open()
             # ... and imported exercises' key checks it never committed
             # (canonical sources, Codex review F5).
             self.recover_import_key_checks()
@@ -379,6 +374,10 @@ class SidecarContext:
                 self.ingest_jobs.resume_book_preparation()
             except Exception:  # noqa: BLE001 - never block opening the library
                 _LOGGER.warning("could not resume a book's queued preparation", exc_info=True)
+            # Teacher v2 TE8a: the desktop opened the vault, a boundary for its open lessons, once the open is done.
+            from learnloop_sidecar.lesson_boundaries import at_boundary
+
+            at_boundary(self, self.vault, self.repository, "open")
 
     def load_secondary(self, vault_path: str | Path, *, bind_ingest: bool = False) -> None:
         """Attach to a vault another process is primary for, writing nothing while attaching.
@@ -728,23 +727,6 @@ class SidecarContext:
             recover_pending_workflows(self.vault, self.repository)
         except Exception:  # noqa: BLE001 - startup maintenance never fails an open
             _LOGGER.warning("follow-up workflows not settled", exc_info=True)
-
-    def _lessons_at_open(self) -> None:
-        """Teacher v2 TE8a: the desktop opened its vault: the open lessons whose session ended leave their partial
-        receipts (``teacher.service.partial_receipts_at_open``; the primary desktop context only: a secondary host's
-        request origin is a phone's). Never fails an open."""
-
-        if self.vault is None or self.repository is None or self.secondary or self.request_origin is not None:
-            return
-        try:
-            from learnloop.teacher import open_lessons as OL
-            from learnloop.teacher import service as LS
-
-            live = self.desktop_live_session
-            LS.partial_receipts_at_open(self.vault, self.repository, origin=OL.DESKTOP,
-                                        live_session_id=live[1] if live and live[0] == str(self.vault.root) else None)
-        except Exception:  # noqa: BLE001 - startup maintenance never fails an open
-            _LOGGER.warning("lesson partial receipts not written at open", exc_info=True)
 
     def resume_post_attempt_jobs(self) -> None:
         """Wake the worker when the durable queue holds unfinished jobs."""

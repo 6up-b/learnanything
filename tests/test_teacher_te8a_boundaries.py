@@ -1,13 +1,10 @@
-"""Teacher v2 TE8a: who writes a partial receipt and when, and what the lesson does after it (the adversarial review's
-findings, one test each; spec_teacher_v2 §8.3 D, §7.2).
+"""Teacher v2 TE8a: who writes a partial receipt and when, and what the lesson does after it (spec_teacher_v2 §8.3 D,
+§7.2).
 
-* One writer, at a real boundary: a step after midnight inside one sitting writes nothing; only the desktop's origin,
-  on a writable repository, writes.
-* A check a partial receipt committed is never served cold after the same lesson went on to give it away: a generated
-  question written after the lesson resumed is screened against all of it; a vault item's check whose item the lesson
-  shows is exposed and its Check once retired.
+* One writer, at a desktop boundary: a step (after midnight or otherwise) writes nothing; only the desktop's origin, on
+  a writable repository, writes; a boundary while the learner is still in the lesson writes a harmless receipt.
 * The allocation never gives a new node an item an earlier commitment of the lesson holds; no two lessons commit one
-  pending item.
+  pending item; availability and the dry minutes leave out the items other checks wait on.
 * The lesson's own published check does not end it; a resume card whose lesson closed is taken back.
 
 Every model is a fake; no network.
@@ -17,17 +14,21 @@ from __future__ import annotations
 
 import pytest
 
+from learnloop.clock import utc_now_iso
+from learnloop.db.stores import lessons as store
 from learnloop.scheduling import lesson_delayed as LD
 from learnloop.teacher import open_lessons as OL
 from learnloop.teacher import service as S
 from learnloop.vault.loader import load_vault
 from tests.teacher_fakes import check_turn, close_turn, landed_turn, plan_turn
 from tests.teacher_te1b_suggestions_helpers import shown  # noqa: F401 - the card's draw, shown (a fixture)
-from tests.teacher_te6_helpers import KEY, answer_check, due_clock, serve_today
-from tests.teacher_te8a_helpers import at_open, commitments, next_day, open_lesson, partials
+from tests.teacher_te6_helpers import answer_check
+from tests.teacher_te8a_helpers import (
+    BEFORE, boundary, commitments, final_receipt, jobs_on_its_date, next_day, open_lesson, partials, serve_on_its_date,
+)
 
 
-# -- one writer, at a real boundary -----------------------------------------------------------------------------------
+# -- one writer, at a desktop boundary --------------------------------------------------------------------------------
 
 
 def test_a_step_after_midnight_inside_one_sitting_writes_no_partial_receipt(tmp_path, monkeypatch):
@@ -44,55 +45,56 @@ def test_only_the_desktop_writes_a_partial_receipt(tmp_path, monkeypatch):
 
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
     # A phone or other remote request (no desktop origin), at the boundary and at the writer itself.
-    assert at_open(lesson, origin=None) == []
-    assert S.write_partial_receipt(lesson.vault(), lesson.repository, lesson.lesson_id, boundary=OL.Boundary(OL.AT_OPEN),
+    assert boundary(lesson, origin=None) == []
+    assert S.write_partial_receipt(lesson.vault(), lesson.repository, lesson.lesson_id, boundary=OL.AT_OPEN,
                                    origin="phone", clock=lesson.clock()) is False
     # A read-only repository.
     read_only = Repository.attach(lesson.repository.sqlite_path, read_only=True)
-    assert S.partial_receipts_at_open(lesson.vault(), read_only, origin=OL.DESKTOP, clock=lesson.clock()) == []
+    assert S.partial_receipts_at(lesson.vault(), read_only, boundary=OL.AT_OPEN, origin=OL.DESKTOP,
+                                 clock=lesson.clock()) == []
     assert partials(lesson) == [] and commitments(lesson) == []
-    assert at_open(lesson) == [lesson.lesson_id]
+    assert boundary(lesson) == [lesson.lesson_id]
 
 
-# -- a check the lesson gives away after its partial receipt ----------------------------------------------------------
-
-
-def _committed_generated(tmp_path, monkeypatch):
-    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
-    at_open(lesson)
-    return lesson
-
-
-def test_a_question_written_after_the_resumed_lesson_showed_its_answer_is_screened_out(tmp_path, monkeypatch):
-    lesson = _committed_generated(tmp_path, monkeypatch)
-    lesson.act("reply", {"text": "Remind me?"}, turns=[{"message": f"Keep this one in mind: {KEY}."}])
-    lesson.run_jobs()
-    check = lesson.check("n1")
-    # Written after the lesson moved on: the partial receipt's inputs never saw that turn, so nothing screens from them.
-    assert LD.ADMITTED in check.events and LD.READY not in check.events
-    lesson.act("reply", {"text": "OK."}, turns=[{"message": "Good."}])
-    check = lesson.check("n1")
-    assert LD.MISSING in check.events and LD.READY not in check.events
-    assert check.events[LD.MISSING]["reason"] in ("answer_shown", "restates_lesson", "same_as_lesson_check")
-
-
-def test_a_vault_check_whose_item_the_resumed_lesson_shows_is_exposed_and_retired(tmp_path, monkeypatch):
-    from learnloop.curriculum import commitments as CM
+def test_a_receipt_while_the_learner_is_still_in_the_lesson_is_harmless(tmp_path, monkeypatch):
+    """A boundary in the middle of a sitting (the learner goes on): the next receipt and the close commit only the nodes
+    landed since, so each node has one commitment and readers count each check once."""
 
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
-    at_open(lesson)
-    [entry] = partials(lesson)[0]["receipt"]["delayed_checks"]
-    prompt = lesson.vault().practice_items[entry["item_id"]].prompt
-    lesson.act("reply", {"text": "Show me one."}, turns=[{"message": f"Try this one: {prompt}"}])
-    check = lesson.check("n1")
-    assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["source"] == LD.VAULT
-    assert CM.resolve_disposition(lesson.repository, entry["commitment_id"]) != "one_check_pending"
+    assert boundary(lesson, OL.AT_SESSION_START) == [lesson.lesson_id]
+    lesson.act("reply", {"text": "Go on."}, turns=[landed_turn("n2")])
+    assert boundary(lesson, OL.AT_NEW_DAY) == [lesson.lesson_id]
+    lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
+    assert [[n["id"] for n in p["receipt"]["nodes"]] for p in partials(lesson)] == [["n1"], ["n2"]]
+    keys = [key for key, _item in commitments(lesson) if ":retention:" in key]
+    assert sorted(keys) == sorted(f"lesson:{lesson.lesson_id}:retention:{node}" for node in ("n1", "n2"))
+    retention = [e for e in final_receipt(lesson)["delayed_checks"] if e["purpose"] == "retention"]
+    assert all(e.get(store.FROM_PARTIAL) for e in retention)
+
+
+def test_the_writer_fence_stops_a_boundary_at_once(tmp_path, monkeypatch):
+    """Two open lessons; the fence refuses the first write: the boundary writes nothing more (the refusal is not an
+    ordinary failure to log and step past)."""
+
+    from learnloop.db import writer_fence
+    from tests.teacher_fakes import TeacherFake, clients
+
+    lesson = open_lesson(tmp_path, monkeypatch)
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    S.open_lesson(lesson.vault(), lesson.repository, entry="learning_object", learning_object_ids=["lo_eigen"],
+                  clients=clients(TeacherFake([plan_turn])), clock=lesson.clock())
+    calls = []
+
+    def refused(*args, **kwargs):
+        calls.append(args[2])
+        raise writer_fence.WriterFenceRefusal("upgraded")
+
+    monkeypatch.setattr(S, "write_partial_receipt", refused)
+    with pytest.raises(writer_fence.WriterFenceRefusal):
+        boundary(lesson)
+    assert len(calls) == 1
 
 
 # -- the allocation ---------------------------------------------------------------------------------------------------
@@ -122,7 +124,7 @@ def test_a_right_answer_landing_then_a_forecast_landing_never_commit_one_item_tw
     lesson.act("answer_check", {"answer": "The eigenvalues solve det(A - tI) = 0."}, turns=[{"message": "Right."}],
                right=True)
     next_day(lesson)
-    at_open(lesson)
+    boundary(lesson)
     [(key, first)] = commitments(lesson)
     assert key.endswith(":retention:n1")
     lesson.act("reply", {"text": "Back."}, turns=[landed_turn("n2")])
@@ -140,7 +142,7 @@ def test_two_lessons_on_one_topic_never_commit_the_same_pending_item(tmp_path, m
     first = open_lesson(tmp_path, monkeypatch)
     first.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     next_day(first)
-    at_open(first)
+    boundary(first)
     [(_key, held)] = commitments(first)
     for item in ("pi_eig_1", "pi_eig_2", "pi_eig_3"):
         if item != held:
@@ -160,10 +162,13 @@ def test_two_lessons_on_one_topic_never_commit_the_same_pending_item(tmp_path, m
 
 
 def test_a_lesson_open_across_its_own_checks_publication_takes_its_next_step(tmp_path, monkeypatch):
-    lesson = _committed_generated(tmp_path, monkeypatch)
+    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    boundary(lesson)
     lesson.run_jobs()
-    check = lesson.check("n1")
-    serve_today(lesson, due_clock(check))
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    serve_on_its_date(lesson, hours=2)
     assert LD.SERVED in lesson.check("n1").events  # published: held as an exam item is
     next_day(lesson, 10)
     view = lesson.act("reply", {"text": "I'm back."}, turns=[{"message": "Welcome back; next, the polynomial."}])
@@ -199,18 +204,69 @@ def test_a_resume_cards_start_after_its_lesson_closed_is_taken_back(tmp_path, sh
     assert rows == [("expired", None)]
 
 
-def test_the_boundary_entry_points_never_fail_their_caller(tmp_path, monkeypatch):
-    lesson = open_lesson(tmp_path, monkeypatch)
+# -- availability ------------------------------------------------------------------------------------------------------
+
+
+def _only_item_held(tmp_path, monkeypatch, version=None):
+    lesson = open_lesson(tmp_path, monkeypatch, version=version)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    next_day(lesson)
+    if version is None:
+        boundary(lesson)
+    else:
+        lesson.act("reply", {"text": "Thanks."}, turns=[close_turn()])
+    [(_key, held)] = [(key, item) for key, item in commitments(lesson) if ":retention:" in key]
+    for item in ("pi_eig_1", "pi_eig_2", "pi_eig_3"):
+        if item != held:
+            answer_check(lesson, item, lesson.clock())
+    return lesson, held
 
-    def broken(*args, **kwargs):
-        raise RuntimeError("no")
 
-    monkeypatch.setattr(S, "load_state", broken)
-    assert S.partial_receipts_at_open(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
-                                      clock=lesson.clock()) == []
-    assert S.partial_receipts_at_session_end(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
-                                             clock=lesson.clock()) == []
-    assert S.partial_receipts_on_new_day(lesson.vault(), lesson.repository, origin=OL.DESKTOP,
-                                         clock=lesson.clock()) == []
+def test_availability_and_the_dry_minutes_leave_out_an_item_another_check_waits_on(tmp_path, monkeypatch):
+    from learnloop.daily_plan import check_inputs as CI
+
+    lesson, held = _only_item_held(tmp_path, monkeypatch)
+    vault, now = lesson.vault(), utc_now_iso(lesson.clock())
+    assert CI.eligible_now(vault, lesson.repository, "lo_eigen") is False
+    minutes = CI.dry_check_minutes(vault, lesson.repository, "lo_eigen", as_of=now)
+    assert minutes.item_id is None and minutes.basis == CI.UNKNOWN_ITEM_ESTIMATE
+    sensors = CI.check_sensors(vault, lesson.repository, "lo_eigen", purpose="retention", ordinal=0, now_iso=now,
+                               trials=None)
+    assert sensors["generated"] == {"would_generate": True, "priced": False}
+
+
+def test_below_the_tag_availability_reads_as_before(tmp_path, monkeypatch):
+    from learnloop.daily_plan import check_inputs as CI
+
+    lesson, held = _only_item_held(tmp_path, monkeypatch, version=BEFORE)
+    vault = lesson.vault()
+    assert CI.eligible_now(vault, lesson.repository, "lo_eigen") is True
+    sensors = CI.check_sensors(vault, lesson.repository, "lo_eigen", purpose="retention", ordinal=0,
+                               now_iso=utc_now_iso(lesson.clock()), trials=None)
+    assert "generated" not in sensors
+
+
+def test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics(tmp_path, monkeypatch):
+    """The only vault item on the topic is held by another lesson's check, and the delivery record has a past success:
+    availability is false and generated checks are not priced, so the offer prices no check at all (not one at the
+    historical delivery rate); the statistics stay on the record. Below the tag the record has no such field and its
+    check is priced as before."""
+
+    from types import SimpleNamespace
+
+    from learnloop.daily_plan import check_inputs as CI
+    from learnloop.daily_plan import lesson_offer as LO
+
+    lesson, _held = _only_item_held(tmp_path, monkeypatch)
+    sensors = CI.check_sensors(lesson.vault(), lesson.repository, "lo_eigen", purpose="retention", ordinal=0,
+                               now_iso=utc_now_iso(lesson.clock()), trials=None)
+    sensors["delivery"].update(alpha=1.0, beta=1.0)  # one historical success: a positive delivery posterior
+    record = {"learning_object_id": "lo_eigen", "checks": [{**sensors, "lo": "lo_eigen", "days": 3.0}]}
+    candidate = SimpleNamespace(annotations={"lesson_offer": record}, learning_object_ids=("lo_eigen",),
+                                est_minutes=10.0)
+    inputs = LO.action_inputs(candidate)
+    assert inputs["typed_checks"] == () and inputs["checks"] == ()
+    assert LO.card(candidate)["checks"][0]["delivery"]["alpha"] == 1.0
+    below = {**record, "checks": [{k: v for k, v in record["checks"][0].items() if k != "generated"}]}
+    priced = LO.action_inputs(SimpleNamespace(annotations={"lesson_offer": below}, learning_object_ids=("lo_eigen",),
+                                              est_minutes=10.0))
+    assert len(priced["typed_checks"]) == 1

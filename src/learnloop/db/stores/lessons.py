@@ -213,6 +213,20 @@ def partial_receipts(connection: sqlite3.Connection, lesson_id: str) -> list[dic
     return out
 
 
+def partial_retention_dues(connection: sqlite3.Connection) -> dict[tuple[str, str], str]:
+    """Every retention check a partial receipt committed, ``(lesson id, node id) -> due`` ({} before migration 282):
+    the checks screened when they are served (``scheduling.lesson_delayed_serve``)."""
+
+    if not partial_present(connection):
+        return {}
+    out: dict[tuple[str, str], str] = {}
+    for lesson_id, raw in connection.execute("SELECT lesson_id, receipt_json FROM lesson_partial_receipts ORDER BY seq"):
+        for entry in json.loads(raw or "{}").get("delayed_checks") or ():
+            if entry.get("purpose") == "retention" and entry.get("node_id") and entry.get("due"):
+                out.setdefault((str(lesson_id), str(entry["node_id"])), str(entry["due"]))
+    return out
+
+
 def receipt_check_entries(connection: sqlite3.Connection, *, until: str) -> list[tuple[str, str, list[dict[str, Any]]]]:
     """Every receipt written by ``until`` that commits delayed checks, oldest first: ``(lesson id, after, entries)``,
     ``after`` the instant from which an attempt on an entry's item answers it (the lesson's close for a final

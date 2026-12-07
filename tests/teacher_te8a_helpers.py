@@ -1,18 +1,22 @@
 """Shared by the teacher v2 TE8a tests (open lessons): a lesson on ``lo_eigen`` with the vault-or-generated draw pinned,
-the desktop's boundaries, and readers of what a lesson committed."""
+the desktop's boundaries, the serving build on a check's date, and readers of what a lesson committed."""
 
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
+from types import SimpleNamespace
 from typing import Any
 
 from learnloop.algorithm_versions import OPEN_LESSONS_ALGORITHM_VERSION, SUCCESSOR_CHAIN
+from learnloop.clock import FrozenClock
 from learnloop.db.stores import lessons as store
+from learnloop.followup_run.jobs import process_next_job
 from learnloop.teacher import open_lessons as OL
 from learnloop.teacher import service as S
 
 from tests.teacher_fakes import plan_turn
-from tests.teacher_te6_helpers import DelayedLesson, force_arm
+from tests.teacher_te6_helpers import DelayedLesson, force_arm, serve_today
 
 #: The tag before open lessons.
 BEFORE = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(OPEN_LESSONS_ALGORITHM_VERSION) - 1]
@@ -24,10 +28,12 @@ def open_lesson(tmp_path: Any, monkeypatch: Any, *, arm: str = "vault", version:
     return DelayedLesson(tmp_path, [plan_turn], **kwargs)
 
 
-def at_open(lesson: DelayedLesson, *, clock: Any = None, origin: str | None = OL.DESKTOP) -> list[str]:
-    """The desktop opening the vault: the boundary that writes the partial receipts of lessons whose session ended."""
+def boundary(lesson: DelayedLesson, kind: str = OL.AT_OPEN, *, clock: Any = None,
+             origin: str | None = OL.DESKTOP) -> list[str]:
+    """A desktop boundary (the vault opened, by default): the partial receipts of the open lessons that landed a node."""
 
-    return S.partial_receipts_at_open(lesson.vault(), lesson.repository, origin=origin, clock=clock or lesson.clock())
+    return S.partial_receipts_at(lesson.vault(), lesson.repository, boundary=kind, origin=origin,
+                                 clock=clock or lesson.clock())
 
 
 def partials(lesson: DelayedLesson) -> list[dict]:
@@ -57,3 +63,34 @@ def commitments(lesson: DelayedLesson) -> list[tuple[str, str]]:
 
 def next_day(lesson: DelayedLesson, days: int = 1) -> None:
     lesson.days += days
+
+
+def partial_due(lesson: DelayedLesson, node: str = "n1") -> str:
+    """The date a partial receipt gave the node's retention check."""
+
+    return next(entry["due"] for partial in partials(lesson) for entry in partial["receipt"]["delayed_checks"]
+                if entry.get("purpose") == "retention" and entry.get("node_id") == node)
+
+
+def on_its_date(lesson: DelayedLesson, node: str = "n1", *, hours: int = 0) -> FrozenClock:
+    """Noon (and ``hours`` more) on the date a partial receipt gave the node's check."""
+
+    day = datetime.fromisoformat(f"{partial_due(lesson, node)}T12:00:00+00:00")
+    return FrozenClock(day + timedelta(hours=hours))
+
+
+def serve_on_its_date(lesson: DelayedLesson, node: str = "n1", *, hours: int = 0) -> list[Any]:
+    """Today's serving build on the check's date (it asks the job to screen a written, unscreened check)."""
+
+    return serve_today(lesson, on_its_date(lesson, node, hours=hours))
+
+
+def jobs_on_its_date(lesson: DelayedLesson, node: str = "n1", *, hours: int = 0) -> list[Any]:
+    """The worker's runs on the check's date (the screen at serve runs only from then)."""
+
+    clock = on_its_date(lesson, node, hours=hours)
+    outcomes = []
+    while (outcome := process_next_job(lesson.vault(), lesson.repository, owner="test",
+                                       clients=SimpleNamespace(author=lesson.delayed_author), clock=clock)):
+        outcomes.append(outcome)
+    return outcomes

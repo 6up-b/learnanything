@@ -34,6 +34,16 @@ visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answere
 5. **Fail honestly:** a question still not written at the date (route down, refusals, a failed screen) is ``missing``
    with its reason, and the commitment stays on the lesson's record.
 
+**Teacher v2 TE8a (from the open-lessons tag): a check a partial receipt committed is screened when it is served.**
+Its lesson may go on after the receipt, so no screen before the check's date can know what the lesson will show. The
+job writes its question and does not screen it (:func:`partial_commitment`). On or after its date the serving build
+asks for the screen (``scheduling.lesson_delayed_serve``), and the job runs it in one write transaction
+(``followup_run.lesson_delayed``): the lesson's whole journal as it stands (``teacher.service.screen_exposure``) and
+:func:`screen`. A pass makes it ``ready`` with the lesson's latest turn (``screened_at_turn``), and the serving build
+claims it only while that turn is still the latest; a display after the screen sends it back to the job, which screens
+it again and on a pass claims it itself, in that transaction. A failure records ``exposed`` with the gate. While it
+waits for its screen the check is neither ``missing`` nor served (``scheduling.lesson_delayed.waits_for_serve_screen``).
+
 Transfer checks stay the vault picker's (TE6b generates them).
 """
 
@@ -56,6 +66,7 @@ from learnloop.scheduling.lesson_delayed import (
     MISSING,
     PURPOSE,
     READY,
+    SERVED,
     STATES,
     VAULT,
     DelayedCheck,
@@ -115,15 +126,12 @@ def commit_at_landing(vault: Any, repository: Any, *, lesson_id: str, node_id: s
 
 
 def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[dict[str, Any]],
-             exposure: "Exposure", clock: Clock | None = None, screened_until: str | None = None) -> list[str]:
+             exposure: "Exposure | None", clock: Clock | None = None) -> list[str]:
     """The close's part (in its transaction): each retention entry of the receipt (``teacher.delayed.commit_checks``)
     gets its commitment and events. A vault item's check is ``ready`` now; a generated one is screened now if its
     question was admitted, else it stays ``being_written`` and the job screens it when it lands. The entries are
-    updated in place with each check's state; returns warnings for the receipt.
-
-    ``screened_until`` (teacher v2 TE8a): a partial receipt's session end, when the lesson stays open: ``exposure``
-    is what the lesson displayed by then, and the instant is recorded on the ``ready`` event, so the lesson's own
-    later displays count as exposure of the check (``attempts.delayed_check_exposure.topic_exposure``)."""
+    updated in place with each check's state; returns warnings for the receipt. ``exposure`` None (TE8a, a partial
+    receipt): a generated check is screened when it is served, never here."""
 
     from learnloop.followup_serve import queue
 
@@ -140,16 +148,15 @@ def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[d
         if source == VAULT:
             _write(repository, vault, lesson_id=lesson_id, node_id=node, learning_object_id=lo, event=READY,
                    source=VAULT, item_id=entry.get("item_id"), commitment_id=entry.get("commitment_id"),
-                   due=entry.get("due"), detail={"dated_by": entry.get("dated_by"),
-                                                 **_screened(screened_until)}, clock=clock)
+                   due=entry.get("due"), detail={"dated_by": entry.get("dated_by")}, clock=clock)
             entry["state"] = READY
             continue
         queue.enqueue_lesson_delayed(repository, lesson_id, node, clock=clock)
         check = check_of(repository, lesson_id, node)
         assert check is not None
-        if ADMITTED in check.events and not ({READY, MISSING, EXPOSED} & set(check.events)):
+        if exposure is not None and ADMITTED in check.events and not ({READY, MISSING, EXPOSED} & set(check.events)):
             screen_and_commit(vault, repository, check, exposure=exposure, due=str(entry["due"]),
-                              dated_by=entry.get("dated_by"), clock=clock, screened_until=screened_until)
+                              dated_by=entry.get("dated_by"), clock=clock)
             check = check_of(repository, lesson_id, node)
             assert check is not None
         shown = state(repository, check, due=entry.get("due"))
@@ -260,17 +267,10 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
 
 
 def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str,
-                      dated_by: Any = None, clock: Clock | None = None, screened_until: str | None = None,
-                      snapshot_seq: int | None = None) -> str:
+                      dated_by: Any = None, clock: Clock | None = None) -> str:
     """Screen the admitted question, read from its seal (this screen is one of the sealed store's three readers); on a
     pass its Check once commitment and ``ready``, else the check is ``missing`` with the gate and the question stays
-    sealed for good (only a ``ready`` check is ever served). Returns the state. ``screened_until``: :func:`at_close`'s
-    (a lesson still open, screened against everything it displayed by then).
-
-    ``snapshot_seq`` (TE8a: the job screening from a partial receipt's inputs): the screen runs only while the lesson,
-    read under the write lock, is open with no turn after that one, so ``exposure`` is everything it displayed up to the
-    moment the question becomes ready; otherwise the question stays admitted and the lesson's own process screens it
-    against all of its displays (``teacher.service.settle_partial_checks``)."""
+    sealed for good (only a ``ready`` check is ever served). Returns the state."""
 
     with repository.atomic():
         # Read again under the write lock: a caller's check may be stale (a job retried across the close read it as
@@ -278,50 +278,29 @@ def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expos
         current = check_of(repository, check.lesson_id, check.node_id, check.purpose)
         if current is None or {READY, MISSING, EXPOSED} & set(current.events):
             return current.recorded_state()[0] if current is not None else MISSING
-        if snapshot_seq is not None:
-            if _shown_since(repository, check.lesson_id, snapshot_seq):
-                return current.recorded_state()[0]
-            from learnloop.clock import utc_now_iso
-
-            # The lesson's later displays count as this check's exposure from the moment it is screened.
-            screened_until = screened_until or utc_now_iso(clock)
         return _screen_and_commit(vault, repository, current, exposure=exposure, due=due, dated_by=dated_by,
-                                  clock=clock, screened_until=screened_until)
+                                  clock=clock)
 
 
-def _shown_since(repository: Any, lesson_id: str, seq: int) -> bool:
-    """Whether the lesson is closed, or has a turn after ``seq`` (it may have shown something the inputs never saw)."""
-
-    with repository.connection() as connection:
-        lesson = store.lesson(connection, lesson_id)
-        row = connection.execute("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson_id,)).fetchone()
-    return lesson is None or lesson.get("closed_at") is not None or int(row[0] or 0) > int(seq)
-
-
-def _screened(screened_until: str | None) -> dict[str, str]:
-    """The ``ready`` event's record of a screen made while the lesson stayed open (TE8a); {} otherwise."""
-
-    return {"screened_until": str(screened_until)} if screened_until else {}
-
-
-def expose_if_given_away(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure,
-                         reason: str, clock: Clock | None = None) -> bool:
-    """Teacher v2 TE8a: a ready, unanswered generated check screened again against what its lesson has displayed since
-    (the lesson stayed open after the partial receipt that committed it); one the lesson has given away is recorded
-    ``exposed`` with ``reason`` (TE6's terminal state: never served cold, an answer to it not cold). True when exposed.
-    The screen is this module's one reader of the seal (:func:`_screen_and_commit`)."""
+def screen_at_serve(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, turn: int, due: str,
+                    dated_by: Any = None, clock: Clock | None = None) -> str:
+    """TE8a: a check a partial receipt committed, screened when it is served (module docstring), in the caller's write
+    transaction: ``exposure`` is everything its lesson displayed up to its latest turn ``turn``. On a first pass its
+    commitment and ``ready``, recording ``screened_at_turn`` (the serving build claims it while that turn is the
+    lesson's latest); on a pass of a check already ready (screened again) the serve's claim
+    (``scheduling.lesson_delayed_serve.claim``), recording this screen's turn; on a failure ``exposed`` with the gate.
+    Returns the state (``served`` once claimed)."""
 
     with repository.atomic():
         current = check_of(repository, check.lesson_id, check.node_id, check.purpose)
-        if current is None or current.recorded_state()[0] != READY or EXPOSED in current.events:
-            return False
-        return _screen_and_commit(vault, repository, current, exposure=exposure, due=str(current.due or ""),
-                                  dated_by=None, clock=clock, rescreen_reason=reason) == EXPOSED
+        if current is None or {MISSING, EXPOSED, SERVED} & set(current.events):
+            return current.recorded_state()[0] if current is not None else MISSING
+        return _screen_and_commit(vault, repository, current, exposure=exposure, due=due, dated_by=dated_by,
+                                  clock=clock, at_turn=turn)
 
 
 def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str,
-                       dated_by: Any, clock: Clock | None, screened_until: str | None = None,
-                       rescreen_reason: str | None = None) -> str:
+                       dated_by: Any, clock: Clock | None, at_turn: int | None = None) -> str:
     from learnloop.curriculum import commitments as C
     from learnloop.db.stores import lesson_delayed_sealed as sealed
     from learnloop.teacher.delayed import DEPTH_PRESET, VIA
@@ -330,18 +309,6 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
     item_id = check.item_id
     with repository.connection() as connection:
         content = sealed.sealed_content(connection, str(item_id)) if item_id else None
-    if rescreen_reason is not None:
-        # A ready check screened again (``expose_if_given_away``): exposed or left as it was, never re-committed.
-        if content is None:
-            return READY
-        gate, receipt = screen(PracticeItem.model_validate(content["payload"]), exposure)
-        if gate is None:
-            return READY
-        _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
-               learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=check.item_id,
-               commitment_id=check.commitment_id, due=check.due, reason=rescreen_reason,
-               detail={"screen": receipt, "at": "lesson"}, clock=clock)
-        return EXPOSED
     if content is None:
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item_id,
@@ -349,11 +316,23 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
         return MISSING
     item = PracticeItem.model_validate(content["payload"])
     gate, receipt = screen(item, exposure)
+    # TE8a: a screen when served records the lesson's latest turn it read; TE6's screens record as they always have.
+    turn = {} if at_turn is None else {"screened_at_turn": int(at_turn)}
+    if gate is not None and at_turn is not None:
+        _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
+               learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=item.id,
+               commitment_id=check.commitment_id, due=check.due, reason=gate,
+               detail={"screen": receipt, "at": "serve", **turn}, clock=clock)
+        return EXPOSED
     if gate is not None:
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
                reason=gate, detail={"screen": receipt}, clock=clock)
         return MISSING
+    if READY in check.events:
+        # Screened again (its lesson showed something after its first screen): claimed now, in this transaction, so
+        # this screen's turn is the one it is served at.
+        return _claim(vault, repository, check, content, turn=turn, clock=clock)
     with repository.atomic():
         commitment = C.create_commitment(
             repository, action="test_me_later",
@@ -366,9 +345,22 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
             clock=clock)
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=READY, source=GENERATED, item_id=item.id,
-               commitment_id=commitment.id, due=due,
-               detail={"screen": receipt, "dated_by": dated_by, **_screened(screened_until)}, clock=clock)
+               commitment_id=commitment.id, due=due, detail={"screen": receipt, "dated_by": dated_by, **turn},
+               clock=clock)
     return READY
+
+
+def _claim(vault: Any, repository: Any, check: DelayedCheck, content: Mapping[str, Any], *, turn: dict[str, int],
+           clock: Clock | None) -> str:
+    """The serve's claim on a ready check, in the screen's transaction (TE8a); the check's state after it."""
+
+    from learnloop.clock import utc_now_iso
+    from learnloop.scheduling.lesson_delayed_serve import claim
+
+    claimed = claim(vault, repository, check, content, now=utc_now_iso(clock), session_id=None, detail=turn,
+                    clock=clock)
+    # Not claimed (its content cannot be published now): ready, and the serving build reads why.
+    return claimed if claimed in (SERVED, EXPOSED) else READY
 
 
 # =============================================================================
@@ -421,29 +413,20 @@ def receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, An
     return _receipt_entry(repository, lesson_id, node_id)
 
 
-def partial_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any], dict[str, Any]] | None:
-    """Teacher v2 TE8a: for an open lesson's node whose retention check a partial receipt committed, the newest partial
-    receipt with screen inputs (``delayed_screen``) and the node's entry with ``snapshot_seq``: the lesson's last turn
-    those inputs saw (:func:`screen_and_commit` screens from them only while the lesson has shown nothing since, so a
-    later boundary's receipt makes an owed screen current); None when no partial receipt committed it."""
+def partial_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None:
+    """TE8a: the node's retention entry (its date) when a partial receipt committed its check, else None: such a check
+    is screened when it is served, never when its question is written or its lesson closes."""
 
     with repository.connection() as connection:
         partials = store.partial_receipts(connection, lesson_id)
-    committed = next((entry for partial in partials for entry in partial["receipt"].get("delayed_checks") or ()
-                      if entry.get("purpose") == PURPOSE and str(entry.get("node_id")) == str(node_id)), None)
-    screens = [partial for partial in partials if partial["receipt"].get("delayed_screen")]
-    if committed is None or not screens:
-        return None
-    newest = screens[-1]
-    return newest["receipt"], {**committed, "snapshot_seq": int(newest["seq"])}
+    return next((dict(entry) for partial in partials for entry in partial["receipt"].get("delayed_checks") or ()
+                 if entry.get("purpose") == PURPOSE and str(entry.get("node_id")) == str(node_id)), None)
 
 
 __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
     "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
-    "REVEAL_JUDGE", "SCREEN_VERSION", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
-    "commit_at_landing", "expose_if_given_away", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_entry",
-    "past", "receipt_entry",
-    "refuse", "screen",
-    "screen_and_commit", "source_draw", "state", "write_event",
+    "REVEAL_JUDGE", "SCREEN_VERSION", "SERVED", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
+    "commit_at_landing", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_commitment", "past",
+    "receipt_entry", "refuse", "screen", "screen_and_commit", "screen_at_serve", "source_draw", "state", "write_event",
 ]

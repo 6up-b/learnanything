@@ -17,6 +17,15 @@ is recorded ``missing`` with :data:`~learnloop.scheduling.lesson_delayed.CONTENT
 the vault, made holding the vault lock, agrees; a file that could not be read for a moment leaves the check as it was
 (served or not) for the next build. The vault lock is always taken before the database's write lock. One check's
 failure is logged by its id and kind and never stops the build.
+
+**Teacher v2 TE8a: a check a partial receipt committed is screened when it is served.** Its lesson may still be going
+on, and what it shows can give the question away. Such a check is claimed here only while it is ready and its lesson's
+latest turn (``lesson_turns``) is the one its screen read (``screened_at_turn`` on its ``ready`` event); otherwise, and
+whenever such a check is due with its question written and not screened, this build serves nothing of it and asks the
+check's job to screen it again (one pending run per check: a queued or running job is not queued twice). The job
+screens it against the lesson's whole journal and claims it in that transaction (:func:`claim`;
+``followup_run.lesson_delayed``), so a re-screen always finishes from the journal alone and the next build publishes
+its file. While it waits the check is neither missing nor served.
 """
 
 from __future__ import annotations
@@ -41,18 +50,30 @@ def publish_due(vault: Any, repository: Any, *, session_id: str | None = None,
 
     from learnloop.db.stores import lesson_delayed_sealed as sealed
 
+    from learnloop.db.stores import lessons as lesson_store
+
     with repository.connection() as connection:
         if not sealed.any_sealed(connection):
             return []
+        at_serve = lesson_store.partial_retention_dues(connection)
     now = utc_now_iso(clock)
     published: list[str] = []
     for check in LD.checks(repository).values():
-        if check.source != LD.GENERATED or not check.item_id or check.recorded_state()[0] != LD.READY:
+        if check.source != LD.GENERATED or not check.item_id:
+            continue
+        due = at_serve.get((check.lesson_id, check.node_id))
+        if due is not None and check.recorded_state()[0] == LD.BEING_WRITTEN:
+            # TE8a: written, due and not screened: its job screens it now.
+            if str(due)[:10] <= now[:10]:
+                _screen_again(repository, check, clock=clock)
+            continue
+        if check.recorded_state()[0] != LD.READY:
             continue
         if LD.SERVED not in check.events and not LD.due_now(check, now):
             continue
         try:
-            if _publish(vault, repository, check, now=now, session_id=session_id, clock=clock):
+            if _publish(vault, repository, check, now=now, session_id=session_id, clock=clock,
+                        at_serve=due is not None):
                 published.append(check.item_id)
         except Exception as failure:  # noqa: BLE001 - one check never stops Today
             # Its id and the failure's kind only: a failure's message may quote the sealed question.
@@ -84,6 +105,55 @@ def _write_event(repository: Any, check: LD.DelayedCheck, event: str, *, reason:
                           detail=detail, clock=clock)
 
 
+def claim(vault: Any, repository: Any, check: LD.DelayedCheck, content: Any, *, now: str, session_id: str | None,
+          clock: Clock | None, detail: dict[str, Any] | None = None) -> str | None:
+    """The serve's claim on a ready check, in the caller's transaction: ``exposed`` (recorded) when its topic was shown
+    since its commitment; ``content_gone`` (nothing recorded: the caller reads it again, settled) when the vault cannot
+    hold its question; else ``served`` with FG1's identity registered, or None (no content, or a racing build claimed
+    it first). ``content`` is the sealed content its caller read (``_publish``, or TE8a's screen at serve)."""
+
+    from learnloop.followup_serve import identity
+    from learnloop.followup_serve.publish import register_parked
+
+    why = LD.exposure_since(repository, check, now=now)
+    if why is not None:
+        _write_event(repository, check, LD.EXPOSED, reason=why, detail={"at": "serve"}, clock=clock)
+        return LD.EXPOSED
+    if content is None:
+        return None
+    payload = content["payload"]
+    if unpublishable(vault, payload) is not None:
+        return LD.CONTENT_GONE
+    # The event first: a second build racing this one finds it written and publishes nothing twice.
+    if not _write_event(repository, check, LD.SERVED, detail={"session_id": session_id, **(detail or {})},
+                        clock=clock):
+        return None
+    register_parked(repository, family=content["family"], revision=identity.item_revision(payload),
+                    source=identity.LESSON_DELAYED_SOURCE, clock=clock)
+    return LD.SERVED
+
+
+def publish_claimed(vault: Any, repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> bool:
+    """TE8a: the file of a check its job claimed (screened again and served in that transaction), published now rather
+    than at the next build (``_publish``'s served path: read again under both locks)."""
+
+    return _publish(vault, repository, check, now=utc_now_iso(clock), session_id=None, clock=clock)
+
+
+def _latest_turn(repository: Any, lesson_id: str) -> int:
+    with repository.connection() as connection:
+        row = connection.execute("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson_id,)).fetchone()
+    return int(row[0] or 0)
+
+
+def _screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None:
+    """TE8a: the check's job queued to screen it (and claim it on a pass); a job already queued or running is left."""
+
+    from learnloop.followup_serve import queue
+
+    queue.screen_lesson_delayed_again(repository, check.lesson_id, check.node_id, clock=clock)
+
+
 def unpublishable(vault: Any, payload: dict[str, Any]) -> str | None:
     """Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or
     None. A kind, never the validator's message, which may quote the question."""
@@ -106,10 +176,9 @@ def unpublishable(vault: Any, payload: dict[str, Any]) -> str | None:
 
 
 def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None,
-             clock: Clock | None) -> bool:
+             clock: Clock | None, at_serve: bool = False) -> bool:
     from learnloop.db.stores import lesson_delayed_sealed as sealed
-    from learnloop.followup_serve import identity
-    from learnloop.followup_serve.publish import register_parked, write_parked_file
+    from learnloop.followup_serve.publish import write_parked_file
 
     item_id = str(check.item_id)
     with repository.atomic():
@@ -121,23 +190,23 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
         if served:
             if item_id in vault.practice_items or LD.answer_after(repository, item_id, current.ready_at) is not None:
                 return False
-        else:
-            why = LD.exposure_since(repository, current, now=now)
-            if why is not None:
-                _write_event(repository, current, LD.EXPOSED, reason=why, detail={"at": "serve"}, clock=clock)
-                return False
+        elif at_serve and _latest_turn(repository, current.lesson_id) != \
+                (current.events[LD.READY].get("detail") or {}).get("screened_at_turn"):
+            # TE8a: its lesson showed something after its screen: screened again before anything is served.
+            _screen_again(repository, current, clock=clock)
+            return False
         with repository.connection() as connection:
             content = sealed.sealed_content(connection, item_id)
-        if content is None:
-            return False
-        payload = content["payload"]
-        problem = unpublishable(vault, payload)
-        if problem is None and not served:
-            # The event first: a second build racing this one finds it written and publishes nothing twice.
-            if not _write_event(repository, current, LD.SERVED, detail={"session_id": session_id}, clock=clock):
+        if served:
+            if content is None:
                 return False
-            register_parked(repository, family=content["family"], revision=identity.item_revision(payload),
-                            source=identity.LESSON_DELAYED_SOURCE, clock=clock)
+            problem = unpublishable(vault, content["payload"])
+        else:
+            claimed = claim(vault, repository, current, content, now=now, session_id=session_id, clock=clock)
+            if claimed not in (LD.SERVED, LD.CONTENT_GONE):
+                return False
+            problem = unpublishable(vault, content["payload"]) if claimed == LD.CONTENT_GONE else None
+        payload = content["payload"]
     if problem is not None:
         _record_content_gone(vault, repository, check, payload, clock=clock)
         return False
@@ -199,4 +268,4 @@ def _record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, pa
                          detail={"at": "serve", "problem": problem}, clock=clock)
 
 
-__all__ = ["publish_due", "unpublishable"]
+__all__ = ["claim", "publish_claimed", "publish_due", "unpublishable"]
