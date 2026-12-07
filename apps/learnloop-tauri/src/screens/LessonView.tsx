@@ -76,7 +76,9 @@ export type LessonEntry =
       preferenceId?: string;
       /** A lesson opened from a diagnostic check: its episode, so the brief carries what the check found. */
       probeEpisodeId?: string }
-  | { kind: "resume"; lessonId: string }
+  /** `readOnly`: opened with lessons switched off (the Lessons place's open lessons): it is read and may be closed,
+   *  nothing is sent to the teacher (no resume, no reply, no answer, no stop). */
+  | { kind: "resume"; lessonId: string; readOnly?: boolean }
   /** Teacher TE2: start from what the learner types. */
   | { kind: "typed" };
 
@@ -141,6 +143,9 @@ export function delayedCheckWords(check: Pick<LessonDelayedCheckDto, "purpose" |
         : `A cold check is set. Answer it on your own${newSituation}.`;
   }
 }
+
+/** A lesson opened with lessons switched off: it can be read and closed, nothing more. */
+export const READ_ONLY_LINE = "Lessons are switched off: you can read this lesson or close it.";
 
 /** The close card's line when its lesson set no later cold check. */
 export const NO_LATER_CHECK = "No later cold check could be set this time.";
@@ -333,8 +338,8 @@ export function LessonView({
       void api.lessonView({ lessonId: entry.lessonId, ...framed }).then((next) => {
         if (cancelled) return;
         setView(next);
-        // A reply saved before a restart still waits for the teacher: Continue answers it.
-        if (next.awaitingTeacher && !next.closed) void run({ action: "resume", lessonId: entry.lessonId });
+        // A reply saved before a restart still waits for the teacher: Continue answers it (never with lessons off).
+        if (next.awaitingTeacher && !next.closed && !entry.readOnly) void run({ action: "resume", lessonId: entry.lessonId });
       }).catch((error: unknown) => onError(getCommandError(error)?.message ?? String(error)));
     } else {
       void run({ action: "open", entry: entry.entry, learningObjectIds: entry.learningObjectIds ?? [],
@@ -476,6 +481,19 @@ export function LessonView({
     if (!lessonId) return;
     await run({ action: "stop", lessonId });
   }, [lessonId, run]);
+  // With lessons switched off a lesson is only read, and closed with the lesson's own close (no teacher call, its
+  // delayed checks committed), as Today's "Close it" does: stop asks the teacher for a recap and is refused then.
+  const readOnly = entry.kind === "resume" && entry.readOnly === true;
+  const closeIt = useCallback(async () => {
+    if (!lessonId) return;
+    await run({ action: "close", lessonId });
+  }, [lessonId, run]);
+  const endButton = (className?: string) => readOnly
+    ? <button type="button" className={className} data-testid="lesson-close-it" onClick={() => void closeIt()} disabled={busy}>Close the lesson</button>
+    : <button type="button" className={className} onClick={() => void stop()} disabled={busy}>Stop the lesson</button>;
+  const readOnlyLine = readOnly && view && !view.closed ? (
+    <div role="status" data-testid="lesson-read-only" style={{ color: COLOR.textDim, margin: "10px 0" }}>{READ_ONLY_LINE}</div>
+  ) : null;
 
   /** Ruling R1: a lesson ended by a protection change restarts as a fresh lesson with a fresh brief. */
   const startFresh = useCallback(async () => {
@@ -658,15 +676,13 @@ export function LessonView({
           <span className="ls-title">Lesson{heading ? ` · ${heading}` : ""}</span>
           {step ? <span className="ls-step" data-testid="lesson-step">{stepWords(step)}</span> : null}
           <span style={{ flex: 1 }} />
-          {view && !closed && onQuickCheck && view.feed.length <= 2 ? (
+          {view && !closed && !readOnly && onQuickCheck && view.feed.length <= 2 ? (
             <button type="button" className="ls-quiet" data-testid="lesson-quick-check" disabled={busy}
                     onClick={() => onQuickCheck(view.quickCheck.learningObjectIds)}>
               Check what I already know first
             </button>
           ) : null}
-          {view && !closed ? (
-            <button type="button" className="ls-quiet" onClick={() => void stop()} disabled={busy}>Stop the lesson</button>
-          ) : null}
+          {view && !closed ? endButton("ls-quiet") : null}
         </div>
         {step && current ? (
           <div className="ls-strip" data-testid="lesson-strip">
@@ -696,12 +712,12 @@ export function LessonView({
                 </div>
               ) : null}
               {startFreshAction}
-              {probeSections}
+              {readOnly ? readOnlyLine : probeSections}
               {waitLine}
               {unavailable ? (
                 <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
                   {unavailable}
-                  {retry ? (
+                  {retry && !readOnly ? (
                     <div style={{ marginTop: 10 }}>
                       <button type="button" className="plain-action primary" data-testid="lesson-retry" disabled={busy}
                               onClick={() => void run(retry)}>
@@ -711,7 +727,7 @@ export function LessonView({
                   ) : null}
                 </div>
               ) : null}
-              {view && !closed && openCheck && checkOpen ? (
+              {view && !closed && !readOnly && openCheck && checkOpen ? (
                 <section data-testid="lesson-check-answer" style={{ marginTop: 6 }}>
                   {openCheck.form === "choices" ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -745,7 +761,7 @@ export function LessonView({
                   </div>
                 </section>
               ) : null}
-              {predicting && view?.openPrediction ? (
+              {predicting && !readOnly && view?.openPrediction ? (
                 <section data-testid="lesson-prediction-answer" className="ls-row" style={{ marginTop: 0 }}>
                   <input aria-label="Your prediction" value={predictionAnswer} onChange={(e) => setPredictionAnswer(e.target.value)}
                          style={{ flex: 1, width: "auto" }} />
@@ -755,7 +771,7 @@ export function LessonView({
                   </button>
                 </section>
               ) : null}
-              {view && !closed && !probeOpen && !probeWaiting ? (
+              {view && !closed && !readOnly && !probeOpen && !probeWaiting ? (
                 <section className="ls-reply">
                   <textarea aria-label="Reply to the teacher"
                             placeholder={openCheck ? "Ask for help with the check…" : "Reply, or ask about this step…"}
@@ -805,15 +821,13 @@ export function LessonView({
       <div {...look.bar}>
         <span className="ll-heading">{heading ?? "Lesson"}</span>
         <span style={{ flex: 1 }} />
-        {view && !view.closed && onQuickCheck && view.feed.length <= 2 ? (
+        {view && !view.closed && !readOnly && onQuickCheck && view.feed.length <= 2 ? (
           <button type="button" data-testid="lesson-quick-check" disabled={busy}
                   onClick={() => onQuickCheck(view.quickCheck.learningObjectIds)}>
             Check what I already know first
           </button>
         ) : null}
-        {view && !view.closed ? (
-          <button type="button" onClick={() => void stop()} disabled={busy}>Stop the lesson</button>
-        ) : null}
+        {view && !view.closed ? endButton() : null}
         {onClose ? <button type="button" onClick={() => onClose(Boolean(view && !view.closed))}>Close</button> : null}
       </div>
       <div {...look.body}>
@@ -831,12 +845,12 @@ export function LessonView({
             </div>
           ) : null}
           {startFreshAction}
-          {probeSections}
+          {readOnly ? readOnlyLine : probeSections}
           {waitLine}
           {unavailable ? (
             <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
               {unavailable}
-              {retry ? (
+              {retry && !readOnly ? (
                 <div style={{ marginTop: 6 }}>
                   <button type="button" data-testid="lesson-retry" disabled={busy} onClick={() => void run(retry)}>
                     Try again
@@ -845,7 +859,7 @@ export function LessonView({
               ) : null}
             </div>
           ) : null}
-          {view && !view.closed && openCheck && checkOpen ? (
+          {view && !view.closed && !readOnly && openCheck && checkOpen ? (
             <section data-testid="lesson-check-answer" style={{ borderTop: `1px solid ${COLOR.border}`, paddingTop: 10, marginTop: 10 }}>
               {openCheck.form === "choices" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -875,7 +889,7 @@ export function LessonView({
               </button>
             </section>
           ) : null}
-          {view && !view.closed && view.openPrediction ? (
+          {view && !view.closed && !readOnly && view.openPrediction ? (
             <section data-testid="lesson-prediction-answer" style={{ marginTop: 10 }}>
               <input aria-label="Your prediction" value={predictionAnswer} onChange={(e) => setPredictionAnswer(e.target.value)}
                      style={{ width: "100%" }} />
@@ -884,7 +898,7 @@ export function LessonView({
               </button>
             </section>
           ) : null}
-          {view && !view.closed && !probeOpen && !probeWaiting ? (
+          {view && !view.closed && !readOnly && !probeOpen && !probeWaiting ? (
             <section style={{ marginTop: 14 }}>
               <textarea aria-label="Reply to the teacher" placeholder={openCheck ? "ask for help with the check…" : "reply…"}
                         value={reply} onChange={(e) => setReply(e.target.value)} style={{ width: "100%", minHeight: 50 }} />

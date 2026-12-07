@@ -147,6 +147,44 @@ describe("a lesson left open on the desktop", () => {
     expect(named.textContent).toContain("Dot product");
   });
 
+  it("reads the line again on the queue's invalidation, neutral until the new read answers", async () => {
+    const { invalidate } = await import("@desktop/api/queryCache");
+    const { TAG } = await import("@desktop/api/queryTags");
+    const { phone } = await import("../api/phone");
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [OPEN] };
+    render(<App />);
+    expect((await screen.findByTestId("open-lesson")).textContent).toContain("Dot product");
+    // A check begun on the desktop now covers the topic; the re-read is still on its way.
+    let answer!: (value: { lessons: { title: string | null; held: boolean }[] }) => void;
+    const spy = vi.spyOn(phone, "lessonOpenLessons").mockReturnValueOnce(new Promise((done) => { answer = done; }));
+    invalidate({ tags: [TAG.queue] });
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    const pending = screen.getByTestId("open-lesson");
+    expect(pending.textContent).toBe("A lesson is open · continue it on your desktop.");
+    expect(pending.textContent).not.toContain("Dot product");
+    answer({ lessons: [{ title: null, held: true }] });
+    await waitFor(() => expect(screen.getByTestId("open-lesson").dataset.held).toBe("true"));
+    expect(screen.getByTestId("open-lesson").textContent).not.toContain("Dot product");
+    spy.mockRestore();
+  });
+
+  it("reads the line again when the page comes back to the foreground, neutral while it reads", async () => {
+    const { phone } = await import("../api/phone");
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [OPEN] };
+    render(<App />);
+    expect((await screen.findByTestId("open-lesson")).textContent).toContain("Dot product");
+    let answer!: (value: { lessons: { title: string | null; held: boolean }[] }) => void;
+    const spy = vi.spyOn(phone, "lessonOpenLessons").mockReturnValueOnce(new Promise((done) => { answer = done; }));
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(screen.getByTestId("open-lesson").textContent).toBe("A lesson is open · continue it on your desktop.");
+    answer({ lessons: [OPEN] });
+    await waitFor(() => expect(screen.getByTestId("open-lesson").textContent).toContain("Dot product"));
+    spy.mockRestore();
+  });
+
   it("shows nothing with no open lesson, or when the read fails", async () => {
     answers.get_daily_plan = reply();
     answers["lesson.open_lessons"] = { version: 1, lessons: [] };

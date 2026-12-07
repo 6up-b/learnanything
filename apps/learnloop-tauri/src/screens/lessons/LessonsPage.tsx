@@ -6,7 +6,8 @@
 // when it was last used; and for a finished lesson the close card's own sentence for its later cold check, so the row
 // never promises a check the card does not. A lesson on a topic a begun check covers names nothing and has no action
 // until the check is done. With lessons switched off the list is the open lessons only (lesson.open_lessons), each
-// still readable and closable. A read that fails shows the empty page's words, never an error over the tab.
+// still readable and closable (opened read only: no teacher call, the lesson's own close). A read that fails says so,
+// with Retry.
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { LessonLaterCheckDto, LessonSummaryDto, OpenLessonDto } from "../../api/dto";
@@ -18,6 +19,7 @@ import { dayWords, stepWords } from "./lessonWords";
 export const LESSONS_TITLE = "Your lessons";
 export const LESSONS_EMPTY = "No lessons yet. Press “Teach me this” after a miss, or learn something new.";
 export const LESSONS_OFF = "Lessons are switched off. You can still read or close a lesson.";
+export const LESSONS_FAILED = "Your lessons couldn't be read just now.";
 export const HELD_ROW_NAME = "A lesson on a topic a check is waiting on";
 export const HELD_ROW_LINE = "shown after the check";
 export const LEARN_SOMETHING_NEW = "Learn something new ▸";
@@ -73,15 +75,19 @@ export function LessonsPage({
   onOpenLesson: (entry: LessonEntry) => void;
 }) {
   const [rows, setRows] = useState<Row[] | null>(null);
+  // A read that failed is said as one, with Retry: never the empty page's words over lessons that exist.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (lessonShown) return;
     let cancelled = false;
     const read = lessonsOn
       ? api.lessonList({}).then((result) => result.lessons ?? [])
       : api.lessonOpenLessons().then((result) => (result.lessons ?? []).map(fromOpenLesson));
-    read.then((next) => { if (!cancelled) setRows(next); }).catch(() => { if (!cancelled) setRows([]); });
+    read.then((next) => { if (!cancelled) { setRows(next); setFailed(false); } })
+      .catch(() => { if (!cancelled) { setRows(null); setFailed(true); } });
     return () => { cancelled = true; };
-  }, [lessonsOn, lessonShown]);
+  }, [lessonsOn, lessonShown, attempt]);
 
   const open = (rows ?? []).filter((row) => !row.closed);
   const finished = (rows ?? []).filter((row) => row.closed);
@@ -92,6 +98,14 @@ export function LessonsPage({
                     maxWidth: 860, width: "100%", alignSelf: "center", boxSizing: "border-box", fontFamily: FONT_MONO }}>
         <h2 style={{ fontSize: 15, fontWeight: 400, color: COLOR.text, margin: 0 }}>{LESSONS_TITLE}</h2>
         {!lessonsOn ? <div data-testid="lessons-off" style={{ color: COLOR.textDim, fontSize: 13 }}>{LESSONS_OFF}</div> : null}
+        {failed ? (
+          <div data-testid="lessons-failed" role="status" style={{ color: COLOR.textDim, fontSize: 13 }}>
+            {LESSONS_FAILED}{" "}
+            <button type="button" className="plain-action" data-testid="lessons-retry" onClick={() => setAttempt((n) => n + 1)}>
+              Retry
+            </button>
+          </div>
+        ) : null}
         {rows !== null && rows.length === 0 && lessonsOn ? (
           <div data-testid="lessons-empty" style={{ color: COLOR.textDim, fontSize: 13 }}>{LESSONS_EMPTY}</div>
         ) : null}
@@ -102,7 +116,8 @@ export function LessonsPage({
               {open.map((row) => (
                 <LessonRow key={row.lessonId} row={row} line={openRowWords(row)}
                            action={row.readOnly ? "Open" : "Continue"} primary={row.lessonId === firstOpen}
-                           onAct={() => onOpenLesson({ kind: "resume", lessonId: row.lessonId })} />
+                           onAct={() => onOpenLesson({ kind: "resume", lessonId: row.lessonId,
+                                                       ...(row.readOnly ? { readOnly: true } : {}) })} />
               ))}
             </div>
           </>

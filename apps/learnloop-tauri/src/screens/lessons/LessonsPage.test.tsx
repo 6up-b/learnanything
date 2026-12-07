@@ -6,7 +6,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { LessonSummaryDto, OpenLessonDto } from "../../api/dto";
 import { findJargon } from "../../copy/denyList";
 import {
-  HELD_ROW_LINE, HELD_ROW_NAME, LESSONS_EMPTY, LESSONS_OFF, LessonsPage, NO_LATER_CHECK, finishedRowWords, openRowWords
+  HELD_ROW_LINE, HELD_ROW_NAME, LESSONS_EMPTY, LESSONS_FAILED, LESSONS_OFF, LessonsPage, NO_LATER_CHECK, finishedRowWords,
+  openRowWords
 } from "./LessonsPage";
 import { dayWords } from "./lessonWords";
 
@@ -113,12 +114,13 @@ it("with lessons switched off lists the open lessons only, to read or close, and
   expect(row.textContent).toContain("step 2 of 3");
   expect(within(row).getByRole("button").textContent).toBe("Open");
   fireEvent.click(within(row).getByRole("button"));
-  expect(onOpenLesson).toHaveBeenCalledWith({ kind: "resume", lessonId: "les_dot" });
+  // Opened read only: the lesson is read and may be closed, nothing is sent to the teacher.
+  expect(onOpenLesson).toHaveBeenCalledWith({ kind: "resume", lessonId: "les_dot", readOnly: true });
   expect(screen.queryByTestId("lessons-learn-new")).toBeNull();
   expect(findJargon(LESSONS_OFF)).toEqual([]);
 });
 
-it("reads the list again when a lesson shown over it closes, and a failed read shows the empty words", async () => {
+it("reads the list again when a lesson shown over it closes; a failed read says so with Retry, never the empty words", async () => {
   api.lessonList.mockResolvedValueOnce({ lessons: [DOT] });
   const onOpenLesson = vi.fn();
   let rerender!: (ui: ReactElement) => void;
@@ -129,5 +131,12 @@ it("reads the list again when a lesson shown over it closes, and a failed read s
   api.lessonList.mockRejectedValueOnce(new Error("sidecar down"));
   await act(async () => { rerender(<LessonsPage lessonsOn lessonShown={false} onOpenLesson={onOpenLesson} />); });
   expect(api.lessonList).toHaveBeenCalledTimes(2);
-  expect(screen.getByTestId("lessons-empty")).toBeTruthy();
+  expect(screen.queryByTestId("lessons-empty")).toBeNull();
+  expect(screen.getByTestId("lessons-failed").textContent).toContain(LESSONS_FAILED);
+  expect(findJargon(LESSONS_FAILED)).toEqual([]);
+  api.lessonList.mockResolvedValueOnce({ lessons: [DOT] });
+  await act(async () => { fireEvent.click(screen.getByTestId("lessons-retry")); });
+  expect(api.lessonList).toHaveBeenCalledTimes(3);
+  expect(screen.queryByTestId("lessons-failed")).toBeNull();
+  expect(screen.getAllByTestId("lessons-row")).toHaveLength(1);
 });
