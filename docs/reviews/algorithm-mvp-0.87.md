@@ -150,7 +150,8 @@ The nine identity pins whose input carries the init config's tag moved with it, 
 No other pin moved. `tests/goldens/effective_defaults.toml` shows the new `algorithm_version` line;
 `tests/cli_surface.json` the new `upgrade --to` default (that line only); `tests/fixtures/diagnosis_journey_golden.json`
 the tag on its recorded rows (regenerated with `DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`; every changed line is the tag
-alone).
+alone); `tests/goldens/placement_stored_misses.json` the tag in the placement report's manifest (regenerated with
+`LEARNLOOP_WRITE_GOLDEN=1`; the tag is its only difference).
 
 ## Owner-copy procedure (counts only, read-only)
 
