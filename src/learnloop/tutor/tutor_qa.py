@@ -1408,7 +1408,8 @@ def ask_question(
         # reads the same.
         from learnloop.tutor.reveal_inputs import record_display_input
 
-        record_display_input(vault, repository, event_id, draft_md=learner_draft_md, clock=clock)
+        record_display_input(vault, repository, event_id, states_key=states_key,
+                             displayed_text=reader_modes.displayed_text, draft_md=learner_draft_md, clock=clock)
 
     # The question join. A question asked INSIDE a repair episode is causal
     # evidence in its own right, and until now it was only ever a hint debit.

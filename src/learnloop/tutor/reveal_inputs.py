@@ -12,12 +12,12 @@ exactly (and the learner's own work did not): such a display stays a reveal what
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.stores.reveal_verdicts import record_input
 from learnloop.learner.assessment_contracts import compile_assessment_contract
-from learnloop.tutor.reader_modes import displayed_text
 
 LOG = logging.getLogger(__name__)
 
@@ -42,14 +42,14 @@ def shown_text(answer_md: str, citations: list[dict[str, Any]], displayed: str) 
     return "\n\n".join(part for part in parts if part.strip())
 
 
-def display_input(vault: Any, repository: Any, event: dict[str, Any], *,
+def display_input(vault: Any, repository: Any, event: dict[str, Any], *, states_key: Callable[[str, Any], bool],
+                  displayed_text: Callable[[str, Any], str],
                   draft_md: str | None = None) -> tuple[dict[str, Any], str | None] | None:
-    """A stored reply's judgment input and the contract it was pinned to; None when the reply is not a judged display
-    (no item, not answered, or a withheld worked answer, which showed nothing)."""
+    """A stored, shown reply's judgment input and the contract it was pinned to (None with no item or answer); the
+    caller never passes a withheld worked answer, which showed nothing. The caller hands in the tutor's own exact-key
+    test (``tutor_qa.states_key``) and what a Reader answer displays (``reader_modes.displayed_text``)."""
 
-    from learnloop.tutor.tutor_qa import answer_withheld, states_key
-
-    if not event.get("practice_item_id") or event.get("answer_status") != "answered" or answer_withheld(event):
+    if not event.get("practice_item_id") or event.get("answer_status") != "answered":
         return None
     answer_md = str(event.get("answer_md") or "")
     if not answer_md.strip():
@@ -76,13 +76,15 @@ def display_input(vault: Any, repository: Any, event: dict[str, Any], *,
     }, contract_id
 
 
-def record_display_input(vault: Any, repository: Any, event_id: str, *, draft_md: str | None = None,
+def record_display_input(vault: Any, repository: Any, event_id: str, *, states_key: Callable[[str, Any], bool],
+                         displayed_text: Callable[[str, Any], str], draft_md: str | None = None,
                          clock: Clock | None = None) -> bool:
     """Record a just-shown reply's judgment input; False when it is not a judged display. A failure is logged: the
     display then has no input, and its verdict is no answer (the count decides), never a judgment on less."""
 
     event = repository.question_event(event_id)
-    built = display_input(vault, repository, event, draft_md=draft_md) if event is not None else None
+    built = (display_input(vault, repository, event, states_key=states_key, displayed_text=displayed_text,
+                           draft_md=draft_md) if event is not None else None)
     if built is None:
         return False
     payload, contract_id = built

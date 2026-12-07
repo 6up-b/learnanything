@@ -434,7 +434,8 @@ def load_interaction_signals(
         return [dict(zip(names, row, strict=True)) for row in cursor]
 
     questions = _link_practice_questions(connection, rows("question_events"))
-    if knowledge_for(vault.config.algorithms.algorithm_version).reads:
+    if knowledge_for(getattr(getattr(getattr(vault, "config", None), "algorithms", None), "algorithm_version",
+                             None)).reads:
         known = watermarks(connection)
         verdicts = {str(row[0]): (bool(row[1]), int(row[2]), known) for row in connection.execute(
             "SELECT display_id, gave_away_answer, seq FROM reveal_verdicts WHERE status = 'ok' AND key_stated = 0 "

@@ -438,15 +438,17 @@ class QuestionStoreMixin:
         every verdict, or, as of ``attempt_id``, those that attempt recorded knowing."""
 
         from learnloop.db import writer_fence
-        from learnloop.db.stores.reveal_verdicts import attempt_knowledge, reads_verdicts
-        from learnloop.serve_eligibility import LIVE, NO_VERDICTS
+        from learnloop.db.stores.reveal_verdicts import attempt_knowledge, connection_knowledge, reads_verdicts
+        from learnloop.serve_eligibility import LIVE
 
-        tags = getattr(self, "_writer_tags", None) or writer_fence.binding(self.sqlite_path)
-        if not reads_verdicts(tags):
-            return NO_VERDICTS
-        if attempt_id is None:
-            return LIVE
+        tags = getattr(self, "_writer_tags", None)
+        path = getattr(self, "sqlite_path", None)
         with self.connection() as connection:
+            # A view borrowing another's connection has no path of its own: the connection's database names the vault.
+            reads = (reads_verdicts(tags or writer_fence.binding(path)) if tags or path is not None
+                     else connection_knowledge(connection).reads)
+            if not reads or attempt_id is None:
+                return LIVE if reads else attempt_knowledge(connection, None, reads=False)
             return attempt_knowledge(connection, attempt_id, reads=True)
 
     def reveal_events_for_target(

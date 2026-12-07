@@ -145,9 +145,11 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
                                    practice_item_id=item_id)
     if stored is not None:
         return stored
-    payload = (recorded or {}).get("input") or {}
+    if recorded is None:
+        return _store_no_input(vault, repository, event, clock=clock)
+    payload = recorded.get("input") or {}
     judged = _judgment_input(payload)
-    digest = RJ.input_hash(judged) if recorded is not None else str(content_key({"no_input": event_id}))
+    digest = RJ.input_hash(judged)
     claim_key = f"{CLAIM_TASK}:{event_id}:{item_id}"
     # One owner per execution: a second job on this display while this one's lease lives is refused.
     owner = f"{owner}:{new_ulid()}"
@@ -163,8 +165,7 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
             release_claim(repository.connection(), claim_key=claim_key, owner=owner, epoch=epoch, now=utc_now_iso())
 
     try:
-        outcome = (RJ.Judgment(NO_INPUT, digest) if recorded is None
-                   else _ask(vault, repository, judged, event_id, client_factory, envelope))
+        outcome = _ask(vault, repository, judged, event_id, client_factory, envelope)
     except (AIInterrupted, SpendDeferred):
         release()
         raise
@@ -176,7 +177,7 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
         verdict_id = store.insert_verdict(connection, {
             "display_kind": DISPLAY_KIND, "display_id": event_id, "practice_item_id": item_id,
             "learning_object_id": getattr(item, "learning_object_id", None) if item is not None else None,
-            "contract_version_id": (recorded or {}).get("contract_version_id"), "attempt_id": event.get("attempt_id"),
+            "contract_version_id": recorded.get("contract_version_id"), "attempt_id": event.get("attempt_id"),
             "basis": f"tutor_qa:{event.get('context')}", "shown_hash": content_key(judged.shown),
             "input_hash": digest, "displayed_at": _displayed_at(repository, event), "status": outcome.status,
             "gave_away_answer": outcome.gave_away, "criteria": outcome.criteria,
@@ -188,6 +189,31 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
         complete_claim(connection, claim_key=claim_key, owner=owner, epoch=epoch, judgment_id=verdict_id,
                        now=utc_now_iso())
         return store.verdict_for_display(connection, display_kind=DISPLAY_KIND, display_id=event_id,
+                                         practice_item_id=item_id)
+
+
+def _store_no_input(vault: Any, repository: Any, event: dict[str, Any], *, clock: Clock | None) -> dict[str, Any] | None:
+    """A display with no recorded input: its ``no_input`` verdict, asking nothing and claiming nothing (two writers of
+    the same row meet the table's identity guard, and the second keeps the first's)."""
+
+    import sqlite3
+
+    item_id = str(event["practice_item_id"])
+    item = vault.practice_items.get(item_id)
+    try:
+        with repository.atomic():
+            store.insert_verdict(repository.connection(), {
+                "display_kind": DISPLAY_KIND, "display_id": str(event["id"]), "practice_item_id": item_id,
+                "learning_object_id": getattr(item, "learning_object_id", None) if item is not None else None,
+                "attempt_id": event.get("attempt_id"), "basis": f"tutor_qa:{event.get('context')}",
+                "shown_hash": content_key(""), "input_hash": str(content_key({"no_input": str(event["id"])})),
+                "displayed_at": _displayed_at(repository, event), "status": NO_INPUT, "criteria": [],
+                "judgment_ids": [], "question_set_version": RJ.QUESTION_SET_VERSION, "known_at": utc_now_iso(clock),
+            })
+    except sqlite3.IntegrityError:
+        pass
+    with repository.connection() as connection:
+        return store.verdict_for_display(connection, display_kind=DISPLAY_KIND, display_id=str(event["id"]),
                                          practice_item_id=item_id)
 
 
