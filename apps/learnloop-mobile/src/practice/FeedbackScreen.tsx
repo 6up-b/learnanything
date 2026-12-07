@@ -293,9 +293,9 @@ export function FeedbackScreen({
       {choosing ? <Waiting testId="choosing-wait" line={WAITING_COPY.choosingNext} /> : null}
       <div className="actions">
         <button className="primary block" type="button" disabled={choosing} onClick={onNext}>Next</button>
-        {somethingElse && missed && !followupHeld ? (
-          // After a miss, while the plan serves and no question of this miss waits: the request is logged here and the
-          // lesson waits on the desktop.
+        {somethingElse && missed && !followupHeld && !feedback.assessmentHold ? (
+          // After a miss, while the plan serves, no question of this miss waits and no exam holds the answer: the request
+          // is logged here and the lesson waits on the desktop.
           <TeachMeOnPhone sessionId={somethingElse.sessionId} attemptId={attemptId} learningObjectId={feedback.learningObjectId}
                           title={feedback.learningObjectTitle} onError={onError} />
         ) : null}

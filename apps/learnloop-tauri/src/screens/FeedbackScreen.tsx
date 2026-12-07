@@ -2574,8 +2574,9 @@ export function FeedbackScreen({
       }
     }
     // "Teach me this ▸" sits beside the one step, never in its place, wherever that step shows and a lesson may open: a
-    // miss (a stuck answer too, because it missed), not held, no follow-up question waiting on this topic, no check open.
-    const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused
+    // miss (a stuck answer too, because it missed), not held, no follow-up question waiting on this topic, no check open,
+    // and no exam holding the answer (an exam answer before its release is offered no help of any kind).
+    const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused && !f.assessmentHold
       ? { label: TEACH_ME_LABEL, busy: teaching, onRun: () => void teachMe(f) }
       : null;
     // why? ▸ on the one sentence: the possible causes, what was already

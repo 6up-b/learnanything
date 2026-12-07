@@ -81,7 +81,8 @@ it.each([
   ["a right answer", { rubricScore: 4, correctness: 1 }, {}],
   ["an answer held for review", { heldForReview: true }, {}],
   ["while a check is open", {}, { lessonsRefused: true }],
-  ["where lessons can't open", {}, { onStartLesson: undefined }],
+  ["where lessons can't open (lessons switched off)", {}, { onStartLesson: undefined }],
+  ["an exam answer held until its release", { assessmentHold: { kind: "exam" } }, {}],
 ])("is not offered on %s", async (_name, over, props) => {
   bundle = { ...FEEDBACK, ...over } as FeedbackBundle;
   show(props);
@@ -90,3 +91,11 @@ it.each([
   expect(screen.queryByTestId("feedback-teach-me")).toBeNull();
 });
 
+
+it("is offered on a lesson's later check once it is answered: its hold ends with the answer, as all help comes back", async () => {
+  bundle = { ...FEEDBACK, assessmentHold: null,
+             coldCheckResult: { passed: false, outcome: "cold_failure", claim: "unmeasured", claimDowngradedReason: null,
+                                caseKind: null, caseRef: null } } as unknown as FeedbackBundle;
+  show();
+  expect(await screen.findByTestId("feedback-teach-me")).toBeTruthy();
+});

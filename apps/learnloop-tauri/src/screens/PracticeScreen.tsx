@@ -2207,10 +2207,11 @@ export function PracticeScreen({
                 <Pill tone="amber">I'm stuck</Pill> {STUCK_PROMPT_TEXT}.{" "}
                 <Faint>
                   {/* The way from stuck to being taught is the feedback's "Teach me this ▸" (shown there for an answer
-                      that missed, never because it was stuck), so the banner names it only while lessons can open. */}
+                      that missed, never because it was stuck), so the banner names it only while lessons can open and
+                      no assessment holds the item. */}
                   {probeActive
                     ? "An empty answer is fine."
-                    : algoConfig().lessons
+                    : algoConfig().lessons && assessmentHold === null
                       ? STUCK_TO_TEACH_LINE
                       : "An empty answer is fine: Submit takes you to the feedback."}
                 </Faint>{" "}

@@ -41,12 +41,12 @@ const OPTIONS = {
   ]
 };
 
-async function toFeedback(flag: boolean, score = "3 / 4") {
+async function toFeedback(flag: boolean, score = "3 / 4", options: unknown = OPTIONS) {
   // As the real host: every plan reply says it, the read's and the step's.
   const line = flag ? { somethingElse: true } : {};
   answers.get_daily_plan = reply(line);
   answers.next_plan_item = reply({ step: itemStep(), ...line });
-  answers.plan_something_else_options = OPTIONS;
+  answers.plan_something_else_options = options;
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "Begin" }));
   await screen.findByText("Define it.");
@@ -209,12 +209,30 @@ describe("Teach me this on the phone's feedback", () => {
     expect(sent.params.preferenceId).toBeTruthy();
   });
 
-  it("logs nothing where the plan offers no lesson on this topic, and still says where lessons are", async () => {
+  it("is not offered where the plan offers no lesson on this topic, and logs nothing", async () => {
     answers.get_feedback = { ...feedback(), learningObjectId: "lo_other" };
     await toFeedback(true);
-    fireEvent.click(await screen.findByTestId("teach-me"));
-    expect((await screen.findByTestId("teach-me-saved")).textContent).toBe("Topic i1 is a lesson, and lessons wait on the desktop.");
+    await screen.findByTestId("something-else-link");
+    await waitFor(() => expect(called("plan_something_else_options").length).toBeGreaterThan(0));
+    expect(screen.queryByTestId("teach-me")).toBeNull();
     expect(called("plan_something_else")).toEqual([]);
+  });
+
+  it("is not offered with lessons switched off (the plan offers no lesson at all)", async () => {
+    answers.get_feedback = { ...feedback(), learningObjectId: "lo" };
+    await toFeedback(true, "3 / 4", { ...OPTIONS, options: OPTIONS.options.filter((option) => option.kind !== "lesson") });
+    await screen.findByTestId("something-else-link");
+    await waitFor(() => expect(called("plan_something_else_options").length).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByTestId("teach-me")).toBeNull();
+  });
+
+  it("is not offered on an exam answer held until its release", async () => {
+    answers.get_feedback = { ...feedback(), learningObjectId: "lo", assessmentHold: { kind: "exam" } };
+    await toFeedback(true);
+    await screen.findByTestId("something-else-link");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByTestId("teach-me")).toBeNull();
   });
 
   it("is not offered on a right answer, or where the plan doesn't serve", async () => {
