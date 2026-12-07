@@ -56,6 +56,7 @@ from learnloop.db.repositories import Repository
 from learnloop.diagnosis.probes import facet_conditional_distribution
 from learnloop.scheduling import forecast_receipts as FR
 from learnloop.scheduling import voi_forecasts as VF
+from learnloop.scheduling.prediction_snapshots import SnapshotParts
 
 logger = logging.getLogger(__name__)
 
@@ -202,12 +203,18 @@ def diagnosis_receipts(
     record: Mapping[str, Any] | None,
     seen_attempt_ids: Sequence[str] = (),
     inputs_as_of: str | None = None,
+    manifest: Mapping[str, Any] | None = None,
 ) -> list[FR.ForecastReceipt]:
     """The receipts one completed diagnosis states (pure; no database).
 
     ``seen_attempt_ids``: the attempts created at or after the diagnosed one
     that are visible to the receipt's transaction (never its observation).
+    ``manifest``: the diagnoser's recorded input (its frozen capture), named in
+    each receipt's prediction snapshot (evidence packets EP2); None leaves the
+    receipts' bytes as they were.
     """
+
+    parts = SnapshotParts(manifest=dict(manifest)) if manifest else None
 
     proposal = values.get("proposal") or {}
     if values.get("status") != "completed" or not isinstance(proposal, Mapping):
@@ -313,6 +320,7 @@ def diagnosis_receipts(
                     "next_observation_rule": NEXT_OBSERVATION_RULE,
                 },
                 inputs_as_of=inputs_as_of,
+                snapshot=parts,
                 p=float(body["predicted_outcomes"]["pass"]),
                 columns={
                     "decision_ref": diagnosis_id,
@@ -345,12 +353,14 @@ def record_diagnosis_forecasts(
     record: Mapping[str, Any] | None,
     inputs_as_of: str | None = None,
     clock: Clock | None = None,
+    capture_id: str | None = None,
 ) -> list[str]:
     """Write a persisted diagnosis's receipts in ITS transaction. Never raises.
 
     Call it inside the diagnosis's ``repository.atomic()`` block, after its
     row: the visible attempts are read there, so the receipt names exactly
-    the attempts it was written after.
+    the attempts it was written after. ``capture_id``: the diagnoser's frozen
+    input capture, the receipts' manifest reference (evidence packets EP2).
     """
 
     try:
@@ -364,6 +374,7 @@ def record_diagnosis_forecasts(
         receipts = diagnosis_receipts(
             vault, diagnosis_id=diagnosis_id, attempt=attempt, values=values, record=record,
             seen_attempt_ids=seen, inputs_as_of=inputs_as_of,
+            manifest={"detail_table": "diagnosis_input_captures", "detail_id": capture_id} if capture_id else None,
         )
     except Exception:  # noqa: BLE001 - a receipt must never break its decision
         logger.warning("diagnosis forecast not built (diagnosis=%s)", diagnosis_id, exc_info=True)

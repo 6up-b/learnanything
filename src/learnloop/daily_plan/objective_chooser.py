@@ -732,6 +732,11 @@ def _policy_request(vault: Any, repository: Any, entry: Prefetch) -> rq.PolicyRe
         state=json.dumps(card["state"], sort_keys=True, ensure_ascii=False, default=str),
         evidence=tuple(card["evidence_ids"]))
     entry.material["policy_card"] = {key: card[key] for key in ("evidence_ids", "left_out", "bytes", "items")}
+    # What the builder kept and cut, for the call's packet manifest (evidence packets EP2): read from the frozen state,
+    # never from the request.
+    from learnloop.db.stores.packets import policy_card_inputs
+
+    entry.material["policy_card"]["packet"] = policy_card_inputs(card["state"], card=card["state"].get("card"))
     if card.get("statements"):
         entry.material["policy_card"]["statements"] = {
             "card": card["state"]["card"], "entries": card["statements"],
@@ -1046,6 +1051,8 @@ class ObjectiveChooser(RouterChooser):
             latency_ms=max(latencies) if latencies else None,
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=payloads,
+            # The action model's card as its builder kept and cut it, for the call's packet manifest (EP2).
+            **({"packet_inputs": {"llm": policy_card["packet"]}} if policy_card.get("packet") else {}),
             objective_trace=trace,
             **_card_fields(card),
         )

@@ -70828,6 +70828,10 @@
 },
 "source": null
 },
+"manifest": {
+"detail_id": "<id:70>",
+"detail_table": "diagnosis_input_captures"
+},
 "provenance": {
 "forecaster": "diagnoser_causal_class",
 "forecaster_version": "diagnoser_causal_class_v1",
@@ -82835,6 +82839,10 @@
 "status": "exact"
 },
 "source": null
+},
+"manifest": {
+"detail_id": "<id:220>",
+"detail_table": "diagnosis_input_captures"
 },
 "provenance": {
 "forecaster": "diagnoser_causal_class",
@@ -95375,6 +95383,10 @@
 "status": "exact"
 },
 "source": null
+},
+"manifest": {
+"detail_id": "<id:344>",
+"detail_table": "diagnosis_input_captures"
 },
 "provenance": {
 "forecaster": "diagnoser_causal_class",
