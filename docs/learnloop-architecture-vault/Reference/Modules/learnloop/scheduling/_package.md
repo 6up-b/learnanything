@@ -97,8 +97,8 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/scheduling/intent_planner|learnloop.scheduling.intent_planner]] | [[Reference/Modules/learnloop/scheduling/intent_planner#^module-purpose|purpose]] | `EVALUATION` | 1 | 1 |
 | [[Reference/Modules/learnloop/scheduling/interleaving|learnloop.scheduling.interleaving]] | [[Reference/Modules/learnloop/scheduling/interleaving#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/scheduling/kinship_feature|learnloop.scheduling.kinship_feature]] | [[Reference/Modules/learnloop/scheduling/kinship_feature#^module-purpose|purpose]] | `DORMANT` | 1 | 0 |
-| [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] | [[Reference/Modules/learnloop/scheduling/lesson_delayed#^module-purpose|purpose]] | `ACTIVE` | 8 | 17 |
-| [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] | [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
+| [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] | [[Reference/Modules/learnloop/scheduling/lesson_delayed#^module-purpose|purpose]] | `ACTIVE` | 8 | 20 |
+| [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] | [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/scheduling/open_world_gate|learnloop.scheduling.open_world_gate]] | [[Reference/Modules/learnloop/scheduling/open_world_gate#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]] | [[Reference/Modules/learnloop/scheduling/prediction_snapshots#^module-purpose|purpose]] | `ACTIVE` | 6 | 4 |
 | [[Reference/Modules/learnloop/scheduling/randomization_layer|learnloop.scheduling.randomization_layer]] | [[Reference/Modules/learnloop/scheduling/randomization_layer#^module-purpose|purpose]] | `ACTIVE` | 5 | 4 |
@@ -123,14 +123,14 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 41 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 42 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 26 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 14 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 14 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 13 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 13 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 11 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 8 static module edges
-- [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 7 static module edges
+- [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 8 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 7 static module edges
 - [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 5 static module edges
 - [[Reference/Modules/learnloop/params/_package|learnloop.params]] — 5 static module edges
@@ -187,11 +187,11 @@ flowchart LR
     n_learnloop_substrate["learnloop.substrate"]
     n_learnloop_daily_plan["learnloop.daily_plan"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
-    n_learnloop_vault["learnloop.vault"]
     n_learnloop_db_stores["learnloop.db.stores"]
+    n_learnloop_vault["learnloop.vault"]
     n_learnloop_evsi_calibration["learnloop.evsi_calibration"]
     n_learnloop -->|2| center
-    center -->|41| n_learnloop
+    center -->|42| n_learnloop
     center -->|26| n_learnloop_db
     n_learnloop_diagnosis -->|10| center
     center -->|11| n_learnloop_diagnosis
@@ -200,8 +200,8 @@ flowchart LR
     center -->|13| n_learnloop_substrate
     n_learnloop_daily_plan -->|16| center
     n_learnloop_sidecar_handlers -->|15| center
+    center -->|14| n_learnloop_db_stores
     center -->|14| n_learnloop_vault
-    center -->|13| n_learnloop_db_stores
     n_learnloop_evsi_calibration -->|10| center
 ```
 
