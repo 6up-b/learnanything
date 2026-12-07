@@ -104,7 +104,7 @@ def test_a_decider_input_limit_rejection_reads_attempted_and_failed_with_no_sent
     assert (operations["state"], operations["outcome"], operations["produced_by"]) == ("attempted", "failed", None)
     payloads = _read(env, decider["id"])["packets"][0]["payloads"]
     assert payloads["request"]["state"] not in (packets.NOT_SENT, "exact")
-    assert payloads["response"]["state"] == packets.NOT_SENT
+    assert payloads["response"]["state"] == packets.NO_ANSWER
     assert "sent" not in json.dumps(operations)
 
 
@@ -137,8 +137,10 @@ def _surrogate_runtime(**kwargs):
 def test_an_unencodable_answer_drops_only_that_calls_packet(tmp_path, monkeypatch, route):
     _deterministic(monkeypatch)
     env = run_route(tmp_path, route, runtime_factory=_surrogate_runtime)
-    # The learner's action went through: the plan served, and the Decider's answer was taken.
-    assert rows(env, "SELECT id FROM planned_blocks") or rows(env, "SELECT id FROM practice_attempts")
+    # The learner's action went through and the decision is the chooser's, not the rule's fallback after an error.
+    kind = "plan_interrupt" if route == "r2_restraint" else "plan_block"
+    decided = rows(env, "SELECT status, rule FROM decision_records WHERE kind = ?", (kind,))
+    assert decided and all(row["rule"] != "chooser_error" and row["status"] != "fallback" for row in decided)
     found = packet_rows(env)
     assert found and all(record["decided_by"] == "router_llm" for record in found)
     assert rows(env, "SELECT id FROM decision_records WHERE kind = 'model_answer' AND decided_by = 'router_decider'")

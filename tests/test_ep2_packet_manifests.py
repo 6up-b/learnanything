@@ -59,15 +59,18 @@ def test_each_routed_model_call_records_what_it_was_shown_under_the_answer_it_fe
         # The packet's id is its answer's, derived: nothing drawn from the records' id stream.
         assert record["id"] == packets.packet_id(parent["id"])
         assert record["detail_table"] == "router_decisions" and record["detail_id"] == parent["detail_id"]
-        assert core["dispatch"]["state"] == packets.ANSWERED and core["cutoff"]["preset"] == "current"
-        assert json.loads(record["facts_json"]) == {"call": core["call"], "dispatch": "answered", "core": "versions"}
-        # The dispatched bytes match the recorded hash.
+        known = core["operations"]
+        assert (known["state"], known["outcome"]) == (packets.ATTEMPTED, "answered")
+        assert core["cutoff"]["preset"] == "current"
+        assert json.loads(record["facts_json"]) == {"call": core["call"], "operations": "attempted",
+                                                    "core": "versions"}
+        # The stored request is the prepared prompt of the operation that answered.
         stored = rows(env, "SELECT content_json, content_text FROM router_decision_payloads "
                            "WHERE decision_id = ? AND kind = ?", (record["detail_id"], core["request"]["kind"]))[0]
-        sent = stored["content_text"] if stored["content_text"] is not None else packets.canonical(
+        prepared = stored["content_text"] if stored["content_text"] is not None else packets.canonical(
             json.loads(stored["content_json"]))
-        assert packets.sha256(sent) == core["request"]["sha256"] == core["dispatch"]["attempts"][0]["sha256"]
-        assert core["dispatch"]["produced_by"] == 0
+        assert packets.sha256(prepared) == core["request"]["sha256"] == known["operations"][0]["prepared"]["sha256"]
+        assert known["produced_by"] == 0
     llm = next(_core(record) for record in records if record["decided_by"] == "router_llm")
     # On the objective block path the action model reads its own card: its history sections, inventoried.
     assert llm["inventory"]["source"] == "objective_card" and llm["inventory"]["sections"]
@@ -134,29 +137,30 @@ def test_the_decider_cards_counts_are_taken_before_the_trim_with_its_removal_eve
                                                     "section_removed": False}
 
 
-# -- dispatch: what reached the transport ----------------------------------------------------------------------
+# -- operations: what the router layer saw ---------------------------------------------------------------------
 
 
-def test_a_refused_call_reads_not_sent_and_keeps_its_prepared_request(tmp_path):
-    def unreachable(**kwargs):
+def test_a_refusal_before_any_operation_reads_not_sent_and_one_inside_does_not(tmp_path):
+    def refusing(**kwargs):
         runtime = fake_runtime(decider=FakeDecider(), llm=FakeLLM(answer=policy_answer, error=SpendRefused("cap")))
         runtime.models.decider_reachable = lambda client: (False, "down")
         return runtime
 
-    env = run_route(tmp_path, "objective_block", runtime_factory=unreachable)
+    env = run_route(tmp_path, "objective_block", runtime_factory=refusing)
     found = {record["decided_by"]: record for record in packet_rows(env)}
-    decider, llm = _core(found["router_decider"]), _core(found["router_llm"])
-    assert (decider["dispatch"]["state"], decider["dispatch"]["reason"], decider["dispatch"]["attempts"]) == (
-        packets.REFUSED, "unreachable", [])
-    assert (llm["dispatch"]["state"], llm["dispatch"]["reason"]) == (packets.REFUSED, "budget")
-    assert [attempt["state"] for attempt in llm["dispatch"]["attempts"]] == ["refused"]
-    for record in found.values():
-        read = _read(env, record["id"], retention_days=365)["packets"][0]["payloads"]
-        assert read["request"]["state"] == packets.NOT_SENT and read["response"]["state"] == packets.NOT_SENT
-        assert read["request"]["prepared"]["state"] == packets.EXACT
+    decider, llm = _core(found["router_decider"])["operations"], _core(found["router_llm"])["operations"]
+    assert (decider["state"], decider["reason"], decider["operations"]) == (packets.NOT_ATTEMPTED, "unreachable", [])
+    read = _read(env, found["router_decider"]["id"], retention_days=365)["packets"][0]["payloads"]
+    assert read["request"]["state"] == packets.NOT_SENT and read["request"]["prepared"]["state"] == packets.PREPARED
+    # The daily guard refused inside the operation: whether the provider had sent anything first is not seen.
+    assert (llm["state"], llm["outcome"], [op["refusal"] for op in llm["operations"]]) == (
+        packets.ATTEMPTED, "failed", ["budget"])
+    read = _read(env, found["router_llm"]["id"], retention_days=365)["packets"][0]["payloads"]
+    assert read["request"]["state"] == packets.PREPARED and read["request"]["answered"] is False
+    assert read["response"]["state"] == packets.NO_ANSWER
 
 
-def test_a_corrected_answer_names_the_attempt_that_produced_it(tmp_path):
+def test_a_corrected_answer_names_the_operation_that_produced_it(tmp_path):
     calls = []
 
     def answer(request):
@@ -172,29 +176,31 @@ def test_a_corrected_answer_names_the_attempt_that_produced_it(tmp_path):
 
     env = run_route(tmp_path, "objective_block", runtime_factory=corrected)
     llm = next(record for record in packet_rows(env) if record["decided_by"] == "router_llm"
-               and len(_core(record)["dispatch"]["attempts"]) > 1)
-    sent = _core(llm)["dispatch"]
-    assert [(a["ordinal"], a["state"]) for a in sent["attempts"]] == [(0, "rejected"), (1, "answered")]
-    assert sent["attempts"][1]["correcting"] and sent["produced_by"] == 1
-    assert sent["attempts"][0]["sha256"] != sent["attempts"][1]["sha256"]
+               and len(_core(record)["operations"]["operations"]) > 1)
+    known = _core(llm)["operations"]
+    assert [(op["ordinal"], op["outcome"]) for op in known["operations"]] == [(0, "rejected"), (1, "answered")]
+    assert known["operations"][1]["correcting"] and known["produced_by"] == 1
+    assert known["operations"][0]["prepared"]["sha256"] != known["operations"][1]["prepared"]["sha256"]
     request = _read(env, llm["id"], retention_days=365)["packets"][0]["payloads"]["request"]
-    # The stored request is the first attempt's; the answer came from the correction, whose text no store keeps.
-    assert (request["state"], request["reason"], request["attempt"], request["retained_attempt"]) == (
-        packets.MISSING, "producing_attempt_not_retained", 1, 0)
-    assert request["retained"]["state"] == packets.EXACT
+    # The stored request is the first operation's prompt; the answer came from the correction, whose prompt no store
+    # keeps.
+    assert (request["state"], request["reason"], request["operation"], request["retained_operation"]) == (
+        packets.MISSING, "operation_prompt_not_retained", 1, 0)
+    assert request["retained"]["state"] == packets.PREPARED
 
 
 # -- reading back ----------------------------------------------------------------------------------------------
 
 
-def test_as_recorded_reads_every_payload_exact_and_unchanged_by_later_corrections(routed):
+def test_as_recorded_reads_every_payload_and_is_unchanged_by_later_corrections(routed):
     env = routed
     decision = packet_rows(env)[0]["detail_id"]
     before = _read(env, decision, retention_days=365)
     assert len(before["packets"]) == 2
     for packet in before["packets"]:
-        assert packet["summary"] == packets.EXACT and packet["manifest"] == packets.MANIFEST_VERSION
-        assert {payload["state"] for payload in packet["payloads"].values()} == {packets.EXACT}
+        assert packet["summary"] == packets.STORED and packet["manifest"] == packets.MANIFEST_VERSION
+        assert (packet["payloads"]["request"]["state"], packet["payloads"]["response"]["state"]) == (
+            packets.PREPARED, packets.STORED)
     with closing(connect(env.repository.sqlite_path)) as connection:
         connection.execute("UPDATE practice_attempts SET correctness = 1.0 - coalesce(correctness, 0)")
         connection.execute("UPDATE practice_attempts SET manual_review_reason = 'held_for_review'")
@@ -208,26 +214,28 @@ def test_as_recorded_reads_every_payload_exact_and_unchanged_by_later_correction
 
 
 def test_retention_prunes_only_bytes_and_the_manifest_core_stays(tmp_path):
-    def refused_llm(**kwargs):
-        return fake_runtime(decider=FakeDecider(), llm=FakeLLM(answer=policy_answer, error=SpendRefused("cap")))
+    def unreachable_decider(**kwargs):
+        runtime = fake_runtime(decider=FakeDecider(), llm=FakeLLM(answer=policy_answer))
+        runtime.models.decider_reachable = lambda client: (False, "down")
+        return runtime
 
-    env = run_route(tmp_path, "objective_block", runtime_factory=refused_llm)
+    env = run_route(tmp_path, "objective_block", runtime_factory=unreachable_decider)
     found = {record["decided_by"]: record for record in packet_rows(env)}
-    decision = found["router_decider"]["detail_id"]
+    decision = found["router_llm"]["detail_id"]
     with closing(connect(env.repository.sqlite_path)) as connection:
         prune_router_payloads(connection, before="9999-01-01T00:00:00Z")
         connection.commit()
     later = datetime.now(UTC) + timedelta(days=400)
     inside = {packet["decided_by"]: packet for packet in _read(env, decision, retention_days=365)["packets"]}
     after = {packet["decided_by"]: packet for packet in _read(env, decision, retention_days=365, now=later)["packets"]}
-    assert (after["router_decider"]["payloads"]["request"]["state"],
-            after["router_decider"]["payloads"]["response"]["state"]) == (packets.PRUNED, packets.PRUNED)
-    assert (inside["router_decider"]["payloads"]["request"]["state"],
-            inside["router_decider"]["payloads"]["request"]["reason"]) == (packets.MISSING, "not_stored")
-    # A call never sent stays not_sent after the window too.
-    assert after["router_llm"]["payloads"]["request"]["state"] == packets.NOT_SENT
+    assert (after["router_llm"]["payloads"]["request"]["state"],
+            after["router_llm"]["payloads"]["response"]["state"]) == (packets.PRUNED, packets.PRUNED)
+    assert (inside["router_llm"]["payloads"]["request"]["state"],
+            inside["router_llm"]["payloads"]["request"]["reason"]) == (packets.MISSING, "not_stored")
+    # A call no operation was started for stays not_sent after the window too.
+    assert after["router_decider"]["payloads"]["request"]["state"] == packets.NOT_SENT
     # A manifest whose facts retention cleared keeps its whole core.
-    record = found["router_decider"]
+    record = found["router_llm"]
     with closing(connect(env.repository.sqlite_path)) as connection:
         old_id = provenance.write(connection, provenance.DecisionRecord(
             kind="packet", status="chosen", decided_by=record["decided_by"], facts=json.loads(record["facts_json"]),
@@ -237,7 +245,7 @@ def test_retention_prunes_only_bytes_and_the_manifest_core_stays(tmp_path):
     assert prune_old_decision_payloads(env.repository, retention_days=365) >= 1
     read = _read(env, old_id)["packets"][0]
     assert read["summary"] == packets.PRUNED and read["core"] == _core(record)
-    assert read["core"]["inventory"]["kept"] and read["core"]["dispatch"]["attempts"]
+    assert read["core"]["inventory"]["kept"] and read["core"]["operations"]["operations"]
     assert read["payloads"]["request"]["state"] == packets.PRUNED
 
 

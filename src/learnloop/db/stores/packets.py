@@ -1,34 +1,41 @@
 """What a model was shown: the packet manifest and its read-back (evidence packets §7.3, step EP2; the audit's P1).
 
 A model call that informs a decision gets one ``packet`` decision record (``learnloop.provenance``), a child of the
-``model_answer`` it fed. Its **core** says:
+record that holds the call's answer (a ``model_answer``, or a workflow follow-up's ``followup_gate``). Its **core**
+says what the router layer saw, and no more:
 
-* **dispatch**: what reached the transport, as the call itself recorded it (``router_runtime.ComponentResult``): the
-  state (``prepared``: a request was built and never sent; ``refused``: the reachability probe or the daily guard
-  stopped it before sending; ``dispatched``: sent, no answer; ``answered``; ``answered_late``: answered, but after
-  the decision took its answers), the reason of a refusal, every attempt actually sent (its ordinal, what a
-  correction corrected, the sha256 and size of the exact text sent, its outcome) and which attempt produced the
-  retained response;
+* **operations**: each operation the router started for the call (a call into the provider: the provider may make
+  any number of physical requests for it, repair its JSON internally, retry, or reject the input before sending; the
+  router sees none of that). The state is ``not_attempted`` (refused before any operation started: the reachability
+  probe, a route not ready; with the reason), ``attempted`` (with the last operation's outcome: ``answered``,
+  ``rejected`` by the contract, ``failed``, or ``pending`` when the decision took its answers while it was still out)
+  or ``unknown``. Each operation keeps its ordinal (0, or a contract correction's), what it corrected, its outcome and
+  the sha256 and size of the prompt the router **prepared** for it; ``produced_by`` names the operation whose answer
+  was kept. Whether the provider repaired or retried inside an operation is not observed (``provider_repair``);
 * **inventory**: per section of what the model read, rows offered to the builder, kept, removed by the builder (with
   its own removal events, rows removed apart from excerpts stripped, a section removed whole still listed with kept
   0) and, where a source query stopped at its row limit, a flag (its unreturned rows were never counted); each kept
-  row's id and the first 16 hex of its content's sha256; the text blocks of the dispatched state; or
-  ``unavailable`` with the reason;
-* the prepared request's, the dispatched attempts' and the response's hashes and sizes; the builder's and the prompt's
-  versions; the cutoff it was built under.
+  row's id (a topic's mapping key where the row is keyed by it) and the first 16 hex of its content's sha256; the
+  text blocks of the prepared state; or ``unavailable`` with the reason;
+* the prepared request's and the kept response's hashes and sizes; the builder's and the prompt's versions; the
+  cutoff it was built under.
 
 The core is kept in the record's ``versions_json``, which retention never touches (migration 254 lets retention
 replace only ``facts_json`` and ``alternatives_json``); ``facts_json`` carries a short summary. So under today's
 retention (``router.payload_retention_days``; the owner's Q7 is open) only payload bytes go: the manifest stays.
 
 Everything heavy (hashing, inventories) is computed after the decision has taken its answers and before the block's
-write opens (:func:`call_inputs`, called where the decision's record is assembled); the writer only attaches ids. A
-packet's id is derived from its model answer's (``<answer id>:packet``), so it draws nothing from the decision records'
-id stream and every other record keeps its id and order.
+write opens (:func:`call_inputs`, called where the decision's record is assembled, each call guarded whole); inside the
+write the packet record is built from those inputs, validated and serialized. A packet's id is derived from its
+parent's (``<answer id>:packet``; ``<gate id>:packet:<call>`` under a workflow's gate record), so it draws nothing from
+the decision records' id stream and every other record keeps its id and order.
 
-:func:`as_recorded` reads a decision's manifests back with each payload ``exact``, ``pruned``, ``missing`` (with the
-reason) or ``not_sent``. **No payload store is added**: the bytes stay in ``router_decision_payloads``; the diagnosis
-family's frozen capture (``diagnosis_input_captures``) is that family's manifest (D8) and is read through
+:func:`as_recorded` reads a decision's manifests back. The request is the operation's **prepared** prompt, never
+claimed as the bytes that went over the wire: ``prepared`` (the stored bytes are the prepared prompt of the operation
+whose answer was kept, or of the last operation when none answered), ``pruned``, ``missing`` (with the reason),
+``not_sent`` (only for ``not_attempted``) or ``unknown``. The response: ``stored``, ``pruned``, ``missing`` or
+``no_answer``. **No payload store is added**: the bytes stay in ``router_decision_payloads``; the diagnosis family's
+frozen capture (``diagnosis_input_captures``) is that family's manifest (D8) and is read through
 ``input_captures.packet_detail``.
 """
 
@@ -37,6 +44,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any
@@ -45,21 +53,25 @@ from learnloop import provenance
 from learnloop.provenance import DecisionRecord
 
 KIND = "packet"
-MANIFEST_VERSION = "packet_manifest/2"
+MANIFEST_VERSION = "packet_manifest/3"
 
-EXACT = "exact"
+#: Read-back states of a payload.
+STORED = "stored"
+PREPARED = "prepared"
 PRUNED = "pruned"
 MISSING = "missing"
 NOT_SENT = "not_sent"
-STATES = (EXACT, PRUNED, MISSING, NOT_SENT)
-
-PREPARED = "prepared"
-REFUSED = "refused"
-DISPATCHED = "dispatched"
-ANSWERED = "answered"
-ANSWERED_LATE = "answered_late"
 UNKNOWN = "unknown"
-DISPATCH_STATES = (PREPARED, REFUSED, DISPATCHED, ANSWERED, ANSWERED_LATE, UNKNOWN)
+NO_ANSWER = "no_answer"
+STATES = (STORED, PREPARED, PRUNED, MISSING, NOT_SENT, UNKNOWN, NO_ANSWER)
+
+#: What the router layer knows of a call.
+NOT_ATTEMPTED = "not_attempted"
+ATTEMPTED = "attempted"
+OPERATION_STATES = (NOT_ATTEMPTED, ATTEMPTED, UNKNOWN)
+#: Said of every operation: the router never sees the provider's own requests.
+CAVEAT = "provider_may_repair_or_retry_internally"
+NOT_OBSERVED = "not_observed"
 
 ROUTER_PAYLOADS = "router_decision_payloads"
 ROUTER_DECISIONS = "router_decisions"
@@ -88,7 +100,7 @@ def payload_hash(content_json: Any, content_text: Any) -> str:
     return sha256(canonical({"json": content_json, "text": content_text}))
 
 
-def dispatched(payload: Mapping[str, Any]) -> str:
+def prepared_text(payload: Mapping[str, Any]) -> str:
     """The bytes a router payload stands for: its text, else its JSON body, canonical."""
 
     text = payload.get("text")
@@ -107,8 +119,9 @@ def _row_id(row: Any) -> str | None:
     return None
 
 
-def _kept_rows(rows: Sequence[Any]) -> list[dict[str, Any]]:
-    return [{"id": _row_id(row), "sha256": sha256(canonical(row))[:16]} for row in rows]
+def _kept_rows(rows: Sequence[tuple[str | None, Any]]) -> list[dict[str, Any]]:
+    return [{"id": provenance.ref(key) if key is not None else _row_id(row), "sha256": sha256(canonical(row))[:16]}
+            for key, row in rows]
 
 
 def _name(path: str) -> str:
@@ -118,27 +131,28 @@ def _name(path: str) -> str:
 # -- inventories ------------------------------------------------------------------------------------------------
 
 
-def card_sections(card: Mapping[str, Any]) -> dict[str, list[Any]]:
-    """The Decider card's rows by section: every top-level list; the learning objects (keyed by topic); each list
-    under ``evidence_sections`` and each list one level inside a section that is a mapping (the Reader's); every
-    topic's rows of a topic-keyed list (``confidence_7d``) as one section."""
+def card_sections(card: Mapping[str, Any]) -> dict[str, list[tuple[str | None, Any]]]:
+    """The Decider card's rows by section, each as ``(key, row)``: every top-level list (no key: the row names
+    itself); the learning objects, keyed by their topic id (their rows carry none); each list under
+    ``evidence_sections`` and each list one level inside a section that is a mapping (the Reader's); every topic's
+    rows of a topic-keyed list (``confidence_7d``) as one section."""
 
-    out: dict[str, list[Any]] = {}
+    out: dict[str, list[tuple[str | None, Any]]] = {}
     for key, value in card.items():
         if isinstance(value, list):
-            out[str(key)] = list(value)
+            out[str(key)] = [(None, row) for row in value]
         elif key == "learning_objects" and isinstance(value, Mapping):
-            out["learning_objects"] = [value[name] for name in sorted(value)]
+            out["learning_objects"] = [(str(name), value[name]) for name in sorted(value)]
         elif key in _KEYED_LISTS and isinstance(value, Mapping):
-            out[str(key)] = [row for name in sorted(value) for row in (value[name] or ())]
+            out[str(key)] = [(None, row) for name in sorted(value) for row in (value[name] or ())]
         elif key == "evidence_sections" and isinstance(value, Mapping):
             for name, entries in value.items():
                 if isinstance(entries, list):
-                    out[f"evidence_sections.{name}"] = list(entries)
+                    out[f"evidence_sections.{name}"] = [(None, row) for row in entries]
                 elif isinstance(entries, Mapping):
                     for inner, rows in entries.items():
                         if isinstance(rows, list):
-                            out[f"evidence_sections.{name}.{inner}"] = list(rows)
+                            out[f"evidence_sections.{name}.{inner}"] = [(None, row) for row in rows]
     return out
 
 
@@ -165,8 +179,8 @@ def card_inventory(offered: Mapping[str, int], kept: Mapping[str, Any], *,
 
 
 def text_blocks(text: str) -> dict[str, int]:
-    """The dispatched state's text blocks: each ``# heading``'s non-empty lines, in order (a repeated heading is
-    numbered). What the model read, as sent."""
+    """The prepared state's text blocks: each ``# heading``'s non-empty lines, in order (a repeated heading is
+    numbered)."""
 
     blocks: dict[str, int] = {}
     current = "head"
@@ -222,30 +236,30 @@ def policy_card_inputs(state: Mapping[str, Any], *, card: Any) -> dict[str, Any]
         sections[_name(f"history.{name}")] = {
             "offered": len(rows) + cut, "kept": len(rows), "rows_removed": cut, "section_removed": cut > 0 and not rows,
             "rule": "oldest_first_within_section" if cut else None, "source_limit_reached": name in limited}
-        kept[_name(f"history.{name}")] = _kept_rows(rows)
+        kept[_name(f"history.{name}")] = _kept_rows([(None, row) for row in rows])
     return {"builder": provenance.ref(card), "sections": sections, "kept": kept, "state": _digest(canonical(state))}
 
 
 def call_inputs(name: str, result: Any, *, card: Mapping[str, Any] | None, llm_card: Mapping[str, Any] | None = None,
                 extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """What one routed model call's packet records, computed after the decision took its answers and before the block's
-    write: its dispatch, its inventory and its payloads' hashes. ``card``: the Decider card's stored payload (its JSON,
-    text and the builder's inventory), which every text state on the router's routes carries; ``llm_card``: the
+    write: its operations, its inventory and its payloads' hashes. ``card``: the Decider card's stored payload (its
+    JSON, text and the builder's inventory), which every text state on the router's routes carries; ``llm_card``: the
     action model's own card on the objective block path (:func:`policy_card_inputs`), which replaces the card there;
     ``extra``: the counts a builder reports for what it added to the state (the learner's statements and the miss
-    causes on a follow-up's request)."""
+    causes on a follow-up's request). It may raise: its caller guards each call whole."""
 
     request, response = getattr(result, "request_payload", None), getattr(result, "response_payload", None)
-    inputs: dict[str, Any] = {"call": name, "dispatch": dispatch(result)}
+    inputs: dict[str, Any] = {"call": name, "operations": operations(result)}
     if isinstance(request, Mapping):
         inputs["request"] = {"kind": f"{name}_request", "content_hash": payload_hash(request.get("json"),
                                                                                      request.get("text")),
-                             **_digest(dispatched(request))}
+                             **_digest(prepared_text(request))}
         inputs["prompt"] = provenance.ref(request.get("format_version"))
     if isinstance(response, Mapping):
         inputs["response"] = {"kind": f"{name}_response", "content_hash": payload_hash(response.get("json"),
                                                                                        response.get("text")),
-                              **_digest(dispatched(response))}
+                              **_digest(prepared_text(response))}
     if name == "llm" and llm_card is not None:
         inputs["inventory"] = {"source": "objective_card", "builder": llm_card.get("builder"),
                                "sections": dict(llm_card.get("sections") or {}), "kept": dict(llm_card.get("kept") or {}),
@@ -280,65 +294,69 @@ def call_inputs(name: str, result: Any, *, card: Mapping[str, Any] | None, llm_c
     return inputs
 
 
-def dispatch(result: Any) -> dict[str, Any]:
-    """What reached the transport, from the call's own attempts (``ComponentResult.attempts``): never inferred from a
-    prepared request. The answered/late split is the writer's (it knows whether the decision took the answer)."""
+def operations(result: Any) -> dict[str, Any]:
+    """What the router layer knows of a call, from its own operations (``ComponentResult.operations``): never what a
+    provider sent. ``not_attempted`` only for a refusal before any operation started; ``unknown`` where nothing says
+    either way (a call with no record of an operation and no refusal)."""
 
-    attempts = []
-    for entry in getattr(result, "attempts", None) or ():
-        sent = entry.get("text") if isinstance(entry.get("text"), str) else canonical(entry.get("body"))
-        attempts.append({"ordinal": int(entry.get("ordinal") or 0), "correcting": provenance.ref(entry.get("correcting")),
-                         "state": provenance.ref(entry.get("state")), **_digest(sent)})
-    states = [entry["state"] for entry in attempts]
-    produced = next((index for index in range(len(attempts) - 1, -1, -1) if states[index] == "answered"), None)
+    entries = []
+    for entry in list(getattr(result, "operations", None) or ()):
+        prompt = entry.get("text") if isinstance(entry.get("text"), str) else canonical(entry.get("body"))
+        entries.append({"ordinal": int(entry.get("ordinal") or 0),
+                        "correcting": provenance.ref(entry.get("correcting")),
+                        "outcome": provenance.ref(entry.get("outcome")), "refusal": provenance.ref(entry.get("refusal")),
+                        "prepared": _digest(prompt)})
+    outcomes = [entry["outcome"] for entry in entries]
+    produced = next((index for index in range(len(entries) - 1, -1, -1) if outcomes[index] == "answered"), None)
     if produced is None and getattr(result, "response_payload", None) is not None:
         # A call that kept an answer its contract rejected (the correction failed): the latest rejected answer.
-        produced = next((index for index in range(len(attempts) - 1, -1, -1) if states[index] == "rejected"), None)
-    if not attempts:
-        refused = getattr(result, "refused", None)
-        state = REFUSED if refused else (PREPARED if getattr(result, "request_payload", None) is not None else UNKNOWN)
-        reason = provenance.ref(refused) if refused else None
-    elif all(value == "refused" for value in states):
-        state, reason = REFUSED, "budget"
-    elif produced is not None:
-        state, reason = ANSWERED, None
+        produced = next((index for index in range(len(entries) - 1, -1, -1) if outcomes[index] == "rejected"), None)
+    refused = getattr(result, "refused", None)
+    if entries:
+        state, reason, outcome = ATTEMPTED, None, outcomes[-1]
+    elif refused:
+        state, reason, outcome = NOT_ATTEMPTED, provenance.ref(refused), None
     else:
-        state, reason = DISPATCHED, None
-    return {"state": state, "reason": reason, "attempts": attempts, "produced_by": produced}
+        state, reason, outcome = UNKNOWN, None, None
+    return {"state": state, "reason": reason, "outcome": outcome, "operations": entries, "produced_by": produced,
+            "caveat": CAVEAT, "provider_repair": NOT_OBSERVED}
 
 
 # -- the record -------------------------------------------------------------------------------------------------
 
 
-def packet_id(answer_id: str) -> str:
-    """A packet's id, derived from its model answer's: no draw from the decision records' id stream."""
+def packet_id(parent_id: str, call: str | None = None) -> str:
+    """A packet's id, derived from its parent record's: ``<answer id>:packet`` under a model answer (one call each),
+    ``<gate id>:packet:<call>`` under a record that holds both calls. No draw from the decision records' id stream."""
 
-    return f"{answer_id}:packet"
+    return f"{parent_id}:packet" if call is None else f"{parent_id}:packet:{call}"
 
 
-def router_packet(answer: DecisionRecord, router: Mapping[str, Any], *, cutoff: Mapping[str, Any]) -> DecisionRecord | None:
-    """The ``packet`` record under one written ``model_answer`` (``answer.id`` set), from the call's inputs the
-    decision's record carries (``packet_inputs``, :func:`call_inputs`). None for a component that is not a model call
-    or a decision whose record carries none (a record from before this step)."""
+def router_packet(parent: DecisionRecord, router: Mapping[str, Any], *, cutoff: Mapping[str, Any],
+                  call: str | None = None) -> DecisionRecord | None:
+    """The ``packet`` record of one routed model call under its written parent (``parent.id`` set), from the call's
+    inputs the decision's record carries (``packet_inputs``, :func:`call_inputs`). The call is the parent's
+    ``component`` (a model answer) or ``call`` (a gate record, which holds both). None for a component that is not a
+    model call or a record carrying no inputs for it."""
 
-    name = (answer.facts or {}).get("component")
+    name = call if call is not None else (parent.facts or {}).get("component")
     inputs = ((router.get("packet_inputs") or {}).get(name)) if name in ("decider", "llm") else None
-    if not isinstance(inputs, Mapping) or not answer.id:
+    if not isinstance(inputs, Mapping) or not parent.id:
         return None
-    sent = dict(inputs.get("dispatch") or {})
-    if sent.get("state") == ANSWERED and answer.status != "chosen":
-        # The model answered, but the decision had already taken its answers (or discarded them).
-        sent["state"] = ANSWERED_LATE
-    core = {"call": name, "dispatch": sent, "inventory": dict(inputs.get("inventory") or {}),
+    known = dict(inputs.get("operations") or {})
+    if call is None:
+        # Under a model answer: whether the decision took the answer (an answer can come back after it did).
+        known["answer_taken"] = parent.status == "chosen"
+    core = {"call": name, "operations": known, "inventory": dict(inputs.get("inventory") or {}),
             "request": inputs.get("request"), "response": inputs.get("response"),
             "prompt": inputs.get("prompt"), "cutoff": dict(cutoff)}
     return DecisionRecord(
-        kind=KIND, status=answer.status, subject_kind=answer.subject_kind, subject_id=answer.subject_id,
-        decided_by=answer.decided_by, rule=MANIFEST_VERSION,
-        facts={"call": name, "dispatch": sent.get("state"), "core": "versions"},
+        kind=KIND, status=parent.status, subject_kind=parent.subject_kind, subject_id=parent.subject_id,
+        decided_by="router_decider" if name == "decider" else "router_llm", rule=MANIFEST_VERSION,
+        facts={"call": name, "operations": known.get("state"), "core": "versions"},
         versions={"manifest": MANIFEST_VERSION, "core": core},
-        detail_table=answer.detail_table, detail_id=answer.detail_id, parent_id=answer.id,
-        trace_id=answer.trace_id, created_at=answer.created_at, id=packet_id(answer.id))
+        detail_table=parent.detail_table, detail_id=parent.detail_id, parent_id=parent.id,
+        trace_id=parent.trace_id, created_at=parent.created_at, id=packet_id(parent.id, call))
 
 
 @lru_cache(maxsize=1)
@@ -357,31 +375,35 @@ def router_cutoff() -> dict[str, Any]:
     return dict(_router_cutoff())
 
 
-def write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None, *,
-                       cutoff: Mapping[str, Any] | None = None) -> None:
+def _write_packet(connection: Any, parent: DecisionRecord, router: Mapping[str, Any], call: str | None) -> None:
+    try:
+        packet = router_packet(parent, router, cutoff=router_cutoff(), call=call)
+    except Exception as exc:  # noqa: BLE001 - a manifest never changes the decision it describes
+        provenance.LOG.warning("packet manifest not built (trace %s): %s", parent.trace_id, type(exc).__name__)
+        return
+    if packet is not None:
+        provenance.write(connection, packet)
+
+
+def write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None) -> None:
     """Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each
     routed model answer, its packet. A packet that cannot be built or written is logged and dropped: it never changes
     a record or the learner's action."""
 
-    named = cutoff
     for record in records:
         written = provenance.write(connection, record)
         if written is None or record.kind != "model_answer" or not router or not router.get("packet_inputs"):
             continue
-        try:
-            named = named if named is not None else router_cutoff()
-            packet = router_packet(_with_id(record, written), router, cutoff=named)
-        except Exception as exc:  # noqa: BLE001 - a manifest never changes the decision it describes
-            provenance.LOG.warning("packet manifest not built (trace %s): %s", record.trace_id, type(exc).__name__)
-            continue
-        if packet is not None:
-            provenance.write(connection, packet)
+        _write_packet(connection, replace(record, id=written), router, None)
 
 
-def _with_id(record: DecisionRecord, record_id: str) -> DecisionRecord:
-    from dataclasses import replace
+def write_under(connection: Any, parent: DecisionRecord, router: Mapping[str, Any] | None) -> None:
+    """Each routed call's packet under a written record that holds the decision's calls together (a workflow
+    follow-up's ``followup_gate``, which writes no model answers), after it; logged and dropped on failure."""
 
-    return replace(record, id=record_id)
+    for call in ("decider", "llm"):
+        if router and (router.get("packet_inputs") or {}).get(call) and parent.id:
+            _write_packet(connection, parent, router, call)
 
 
 # -- reading it back --------------------------------------------------------------------------------------------
@@ -395,8 +417,9 @@ def _decode(raw: Any, default: Any) -> Any:
 
 
 def _records(connection: Any, decision_id: str) -> list[dict[str, Any]]:
-    """The packet records of ``decision_id``: a packet record itself, the children of a record (a ``model_answer``),
-    the grandchildren of a ``plan_block`` or ``plan_interrupt``, or every packet hanging from a router decision row."""
+    """The packet records of ``decision_id``: a packet record itself, the children of a record (a ``model_answer`` or a
+    gate record), the grandchildren of a ``plan_block`` or ``plan_interrupt``, or every packet hanging from a router
+    decision row."""
 
     rows = connection.execute(
         """SELECT * FROM decision_records WHERE kind = ? AND (
@@ -428,8 +451,9 @@ def _stored(connection: Any, decision: str | None, kind: str) -> tuple[Any, ...]
         "WHERE decision_id = ? AND kind = ? ORDER BY created_at, id LIMIT 1", (decision, kind)).fetchone()
 
 
-def _bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, Any], *, old: bool) -> dict[str, Any]:
-    """Whether the bytes a manifest names are still stored and are the ones it hashed."""
+def _bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, Any], *, old: bool,
+                 present: str) -> dict[str, Any]:
+    """Whether the bytes a manifest names are still stored and are the ones it hashed (``present`` when they are)."""
 
     row = _stored(connection, decision, str(recorded.get("kind")))
     if row is None:
@@ -438,35 +462,39 @@ def _bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, A
     actual = payload_hash(_decode(row[1], None) if row[1] is not None else None, row[2])
     if actual != recorded.get("content_hash") or row[0] != recorded.get("content_hash"):
         return {"state": MISSING, "reason": "hash_mismatch"}
-    return {"state": EXACT}
+    return {"state": present}
 
 
 def _request_state(connection: Any, decision: str | None, core: Mapping[str, Any], *, old: bool) -> dict[str, Any]:
-    sent = core.get("dispatch") or {}
+    known = core.get("operations") or {}
     request = core.get("request")
-    prepared = _bytes_state(connection, decision, request, old=old) if isinstance(request, Mapping) else None
-    if sent.get("state") not in (DISPATCHED, ANSWERED, ANSWERED_LATE):
-        return {"state": NOT_SENT, "dispatch": sent.get("state"), "reason": sent.get("reason"), "prepared": prepared}
-    attempts = list(sent.get("attempts") or ())
-    produced = sent.get("produced_by")
-    target = attempts[produced] if isinstance(produced, int) and 0 <= produced < len(attempts) else (
-        attempts[-1] if attempts else None)
-    if prepared is None or target is None:
-        return {"state": MISSING, "reason": "no_request_recorded", "attempt": produced}
-    if target.get("sha256") != request.get("sha256"):
-        # The answer came from a correction whose text no store kept; the stored request is the first attempt's.
-        first = next((index for index, entry in enumerate(attempts) if entry.get("sha256") == request.get("sha256")),
-                     None)
-        return {"state": MISSING, "reason": "producing_attempt_not_retained", "attempt": produced,
-                "retained_attempt": first, "retained": prepared}
-    return {**prepared, "attempt": produced}
+    prepared = (_bytes_state(connection, decision, request, old=old, present=PREPARED)
+                if isinstance(request, Mapping) else None)
+    if known.get("state") == NOT_ATTEMPTED:
+        return {"state": NOT_SENT, "reason": known.get("reason"), "prepared": prepared}
+    if known.get("state") != ATTEMPTED:
+        return {"state": UNKNOWN, "prepared": prepared}
+    entries = list(known.get("operations") or ())
+    produced = known.get("produced_by")
+    index = produced if isinstance(produced, int) and 0 <= produced < len(entries) else len(entries) - 1
+    base = {"operation": index, "answered": produced is not None, "caveat": CAVEAT}
+    if prepared is None:
+        return {"state": MISSING, "reason": "not_recorded_at_decision", **base}
+    if (entries[index].get("prepared") or {}).get("sha256") != request.get("sha256"):
+        # The operation that matters was a correction, whose prepared prompt no store keeps; the stored request is the
+        # first operation's.
+        first = next((number for number, entry in enumerate(entries)
+                      if (entry.get("prepared") or {}).get("sha256") == request.get("sha256")), None)
+        return {"state": MISSING, "reason": "operation_prompt_not_retained", "retained_operation": first,
+                "retained": prepared, **base}
+    return {**prepared, **base}
 
 
 def as_recorded(connection: Any, decision_id: str, *, retention_days: int | None = None,
                 now: datetime | None = None) -> dict[str, Any]:
     """What a recorded decision was shown, with each payload's state (module docstring). ``decision_id``: a router
-    decision row, a ``plan_block`` / ``plan_interrupt`` or ``model_answer`` record, a ``packet`` record, a diagnosis
-    record (its captures through ``text_write_provenance``) or a capture id. ``retention_days``:
+    decision row, a ``plan_block`` / ``plan_interrupt``, ``model_answer`` or gate record, a ``packet`` record, a
+    diagnosis record (its captures through ``text_write_provenance``) or a capture id. ``retention_days``:
     ``router.payload_retention_days``, to tell a pruned payload from a missing one."""
 
     out: dict[str, Any] = {"decision": decision_id, "packets": [], "captures": []}
@@ -476,20 +504,21 @@ def as_recorded(connection: Any, decision_id: str, *, retention_days: int | None
         core = versions.get("core") or {}
         old = facts == _PRUNED_FACTS or _older_than(record["created_at"], retention_days, now)
         decision = record["detail_id"] if record["detail_table"] == ROUTER_DECISIONS else None
-        sent = core.get("dispatch") or {}
+        known = core.get("operations") or {}
         response = core.get("response")
-        payloads = {
-            "request": _request_state(connection, decision, core, old=old),
-            "response": (_bytes_state(connection, decision, response, old=old) if isinstance(response, Mapping)
-                         else {"state": NOT_SENT if sent.get("state") not in (ANSWERED, ANSWERED_LATE) else MISSING,
-                               **({"reason": "no_response_recorded"}
-                                  if sent.get("state") in (ANSWERED, ANSWERED_LATE) else {})}),
-        }
+        answered = known.get("produced_by") is not None
+        if isinstance(response, Mapping):
+            response_state = _bytes_state(connection, decision, response, old=old, present=STORED)
+        elif answered:
+            response_state = {"state": MISSING, "reason": "no_response_recorded"}
+        else:
+            response_state = {"state": UNKNOWN if known.get("state") == UNKNOWN else NO_ANSWER}
         out["packets"].append({
             "record_id": record["id"], "parent_id": record["parent_id"], "status": record["status"],
             "decided_by": record["decided_by"], "created_at": record["created_at"],
-            "summary": PRUNED if facts == _PRUNED_FACTS else EXACT, "core": core, "manifest": versions.get("manifest"),
-            "detail_table": record["detail_table"], "detail_id": record["detail_id"], "payloads": payloads})
+            "summary": PRUNED if facts == _PRUNED_FACTS else STORED, "core": core, "manifest": versions.get("manifest"),
+            "detail_table": record["detail_table"], "detail_id": record["detail_id"],
+            "payloads": {"request": _request_state(connection, decision, core, old=old), "response": response_state}})
     for capture_id in _captures(connection, str(decision_id)):
         from learnloop.db.stores.input_captures import packet_detail
 
@@ -521,9 +550,9 @@ def _captures(connection: Any, decision_id: str) -> list[str]:
 
 
 __all__ = [
-    "ANSWERED", "ANSWERED_LATE", "CAPTURES", "DISPATCHED", "DISPATCH_STATES", "EXACT", "KIND", "MANIFEST_VERSION",
-    "MISSING", "NOT_SENT", "PREPARED", "PRUNED", "REFUSED", "ROUTER_DECISIONS", "ROUTER_PAYLOADS", "STATES", "UNKNOWN",
-    "as_recorded", "call_inputs", "canonical", "card_inventory", "card_sections", "dispatch", "dispatched",
-    "packet_id", "payload_hash", "policy_card_inputs", "router_cutoff", "router_packet", "sha256", "text_blocks",
-    "write_with_packets",
+    "ATTEMPTED", "CAPTURES", "CAVEAT", "KIND", "MANIFEST_VERSION", "MISSING", "NOT_ATTEMPTED", "NOT_OBSERVED",
+    "NOT_SENT", "NO_ANSWER", "OPERATION_STATES", "PREPARED", "PRUNED", "ROUTER_DECISIONS", "ROUTER_PAYLOADS", "STATES",
+    "STORED", "UNKNOWN", "as_recorded", "call_inputs", "canonical", "card_inventory", "card_sections", "operations",
+    "packet_id", "payload_hash", "policy_card_inputs", "prepared_text", "router_cutoff", "router_packet", "sha256",
+    "text_blocks", "write_under", "write_with_packets",
 ]
