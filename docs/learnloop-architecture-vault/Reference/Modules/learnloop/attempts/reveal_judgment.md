@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_judgment.py](../../../../../../src/learnloop/attempts/reveal_judgment.py) |
-| Source lines | 265 |
+| Source lines | 247 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,8 +62,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `input_hash(judged: JudgmentInput) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 134) — The judged input's identity: the request it sends, under its question set (an input no request can carry, with no rubric or more criteria than a request takes, by its fields).
 - `decode(judged: JudgmentInput, result: Any, questions: Mapping[str, ChoiceQuestion], decoding: Mapping[str, Mapping[str, Any]]) -> tuple[bool, list[dict[str, Any]], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 146) — ``(gave_away, criteria, answers)`` from a response, or :class:`InvalidJudgment`.
 - `judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str, route: str) -> Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 178) — Ask the Decider (``client``) once, and once more if the response breaks the contract.
-- `criteria_of(contract: Mapping[str, Any]) -> tuple[tuple[str, str], ...]` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 224) — A compiled assessment contract's criteria as ``(id, description)``.
-- `shown_text(answer_md: str, citations: Sequence[Mapping[str, Any]], displayed: str) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_judgment.py), line 231) — Everything a tutor reply showed as text: ``displayed`` (the reply, or a bound Reader answer's explanation, excerpt and bridge) and each citation's label and chip excerpt, never a cited passage's undisplayed rest.
 
 ### Module constants
 
@@ -96,13 +94,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `TASK`
 - `TOO_MANY_CRITERIA`
 - `UNAVAILABLE`
-- `criteria_of`
 - `decode`
 - `input_hash`
 - `judge`
 - `passages`
 - `request`
-- `shown_text`
 
 ## Internal implementation anchors
 
@@ -113,7 +109,7 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `module`; statically calls `Judgment`, `JudgmentInput`, `criteria_of`, `input_hash`, `judge`, `shown_text`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `module`; statically calls `Judgment`, `JudgmentInput`, `input_hash`, `judge`
 
 ## Dependencies
 

@@ -66,7 +66,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/field/evaluation|learnloop.field.evaluation]] | [[Reference/Modules/learnloop/field/evaluation#^module-purpose|purpose]] | `ACTIVE` | 5 | 8 |
 | [[Reference/Modules/learnloop/field/item_content|learnloop.field.item_content]] | [[Reference/Modules/learnloop/field/item_content#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/field/memory|learnloop.field.memory]] | [[Reference/Modules/learnloop/field/memory#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
-| [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] | [[Reference/Modules/learnloop/field/outcomes#^module-purpose|purpose]] | `ACTIVE` | 6 | 20 |
+| [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] | [[Reference/Modules/learnloop/field/outcomes#^module-purpose|purpose]] | `ACTIVE` | 6 | 21 |
 | [[Reference/Modules/learnloop/field/predictors|learnloop.field.predictors]] | [[Reference/Modules/learnloop/field/predictors#^module-purpose|purpose]] | `ACTIVE` | 8 | 11 |
 | [[Reference/Modules/learnloop/field/priors|learnloop.field.priors]] | [[Reference/Modules/learnloop/field/priors#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/field/probability_arms|learnloop.field.probability_arms]] | [[Reference/Modules/learnloop/field/probability_arms#^module-purpose|purpose]] | `ACTIVE` | 5 | 3 |
@@ -84,7 +84,7 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 12 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 10 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 9 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 10 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 6 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 6 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 5 static module edges
@@ -124,7 +124,7 @@ flowchart LR
     n_learnloop_cli -->|17| center
     center -->|12| n_learnloop_ai
     center -->|10| n_learnloop
-    center -->|9| n_learnloop_db_stores
+    center -->|10| n_learnloop_db_stores
     n_learnloop_placement -->|8| center
     n_learnloop_adaptive_difficulty -->|7| center
     center -->|6| n_learnloop_attempts

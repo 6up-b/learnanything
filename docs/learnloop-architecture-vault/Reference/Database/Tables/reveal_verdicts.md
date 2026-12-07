@@ -21,9 +21,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/serve_inputs.py"
   - "src/learnloop/algorithm_versions.py"
   - "src/learnloop/attempts/coldness_receipt.py"
+  - "src/learnloop/attempts/reveal_decisions.py"
   - "src/learnloop/attempts/reveal_verdict_job.py"
-  - "src/learnloop/db/stores/questions.py"
-  - "src/learnloop/db/stores/reveal_verdicts.py"
+  - "src/learnloop/daily_plan/objective_inputs.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -57,6 +57,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | Column | SQLite type | Required | Default | Key | Operational reading |
 |---|---|---:|---|---|---|
 | `id` | `TEXT` | yes | — | PRIMARY KEY | Stored value |
+| `seq` | `INTEGER` | yes | — | — | Stored value |
 | `display_kind` | `TEXT` | yes | — | — | Stored value |
 | `display_id` | `TEXT` | yes | — | — | Application-validated soft reference |
 | `practice_item_id` | `TEXT` | yes | — | — | Application-validated soft reference |
@@ -70,6 +71,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `status` | `TEXT` | yes | — | — | Stored value |
 | `gave_away_answer` | `INTEGER` | no | — | — | Stored value |
 | `shows_any` | `INTEGER` | yes | `0` | — | Stored value |
+| `key_stated` | `INTEGER` | yes | `0` | — | Stored value |
 | `criteria_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
 | `judgment_ids_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
 | `model` | `TEXT` | no | — | — | Stored value |
@@ -85,7 +87,8 @@ Indexes and uniqueness:
 
 - `idx_reveal_verdicts_learning_object` on `learning_object_id`, `displayed_at`.
 - `idx_reveal_verdicts_item` on `practice_item_id`, `displayed_at`.
-- `sqlite_autoindex_reveal_verdicts_2` on `display_kind`, `display_id`, `practice_item_id` (unique).
+- `sqlite_autoindex_reveal_verdicts_3` on `display_kind`, `display_id`, `practice_item_id` (unique).
+- `sqlite_autoindex_reveal_verdicts_2` on `seq` (unique).
 - `sqlite_autoindex_reveal_verdicts_1` on `id` (unique).
 
 Database triggers:
@@ -99,6 +102,7 @@ Database triggers:
 
 ### Repository access surface
 
+- `Repository.reveal_knowledge()`
 - `Repository.reveal_verdict_rows_for_target()`
 
 ### Direct SQL readers
@@ -106,6 +110,7 @@ Database triggers:
 - `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/field/signals.py`
 - `src/learnloop/serve_eligibility.py`
+- `src/learnloop/substrate/intervention_outcomes.py`
 
 ### Direct SQL writers
 
@@ -123,6 +128,7 @@ None found by exact static reference scan.
 - `tests/identity_pins_helpers.py`
 - `tests/reveal_verdicts_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_reveal_verdict_knowledge.py`
 - `tests/test_reveal_verdicts.py`
 - `tests/test_reveal_verdicts_migration.py`
 
@@ -143,6 +149,7 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 ```sql
 CREATE TABLE reveal_verdicts (
   id TEXT PRIMARY KEY NOT NULL,
+  seq INTEGER NOT NULL UNIQUE CHECK (seq > 0),
   display_kind TEXT NOT NULL CHECK (display_kind IN ('tutor_answer')),
   display_id TEXT NOT NULL,
   practice_item_id TEXT NOT NULL,
@@ -154,9 +161,10 @@ CREATE TABLE reveal_verdicts (
   input_hash TEXT NOT NULL,
   displayed_at TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN (
-    'ok', 'unavailable', 'refused', 'failed', 'invalid', 'no_rubric', 'too_many_criteria')),
+    'ok', 'unavailable', 'refused', 'failed', 'invalid', 'no_rubric', 'too_many_criteria', 'no_input')),
   gave_away_answer INTEGER CHECK (gave_away_answer IS NULL OR gave_away_answer IN (0, 1)),
   shows_any INTEGER NOT NULL DEFAULT 0 CHECK (shows_any IN (0, 1)),
+  key_stated INTEGER NOT NULL DEFAULT 0 CHECK (key_stated IN (0, 1)),
   criteria_json TEXT NOT NULL CHECK (json_valid(criteria_json) AND json_type(criteria_json) = 'array'),
   judgment_ids_json TEXT NOT NULL CHECK (json_valid(judgment_ids_json) AND json_type(judgment_ids_json) = 'array'),
   model TEXT,

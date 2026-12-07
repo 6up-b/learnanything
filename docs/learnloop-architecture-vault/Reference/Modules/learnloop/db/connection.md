@@ -911,13 +911,18 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_migration_154_adds_the_ledger_and_the_question_event_columns`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_below_the_tag_an_unmigrated_read_only_database_reads_as_before`
+  - `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`
+  - `test_the_lesson_weight_read_applies_what_each_attempt_knew`
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
-  - `test_a_read_bounded_before_the_verdict_was_known_reads_the_count`
+  - `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`
+  - `test_a_read_as_of_a_watermark_below_the_verdict_reads_the_count`
   - `test_a_shown_reply_is_judged_off_the_reply_and_an_open_one_at_the_next_open`
   - `test_below_the_tag_nothing_is_judged`
   - `test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime`
   - `test_partly_revealed_criteria_prime_nothing_and_hold_nothing`
-  - `test_the_field_signal_leak_flag_follows_gave_away_answer`
+  - `test_the_field_signal_leak_flag_follows_gave_away_answer_known_to_the_linked_attempt`
   - `test_the_twin_lists_a_stand_in_under_the_verdicts_id`
 - [tests/test_reveal_verdicts_migration.py](../../../../../../tests/test_reveal_verdicts_migration.py) — direct import
   - `test_a_verdict_is_written_once_and_never_changed`

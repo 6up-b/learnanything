@@ -105,7 +105,7 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop/_package|learnloop]] — 33 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 28 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 26 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 6 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 7 static module edges
 - [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 6 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 5 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 5 static module edges
@@ -121,10 +121,10 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 28 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 19 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 18 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 17 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 16 static module edges
 - [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 14 static module edges
+- [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 10 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 9 static module edges
-- [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 9 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 8 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 7 static module edges
 - [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] — 7 static module edges
@@ -166,8 +166,8 @@ flowchart LR
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_goals["learnloop.goals"]
-    n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_tutor["learnloop.tutor"]
+    n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop -->|3| center
     center -->|33| n_learnloop
     center -->|28| n_learnloop_db
@@ -177,14 +177,14 @@ flowchart LR
     center -->|5| n_learnloop_substrate
     n_learnloop_diagnosis -->|18| center
     center -->|5| n_learnloop_diagnosis
-    n_learnloop_attempts -->|17| center
+    n_learnloop_attempts -->|16| center
     center -->|5| n_learnloop_attempts
     n_learnloop_goals -->|14| center
     center -->|6| n_learnloop_goals
+    n_learnloop_tutor -->|10| center
+    center -->|1| n_learnloop_tutor
     n_learnloop_content_authoring -->|9| center
     center -->|1| n_learnloop_content_authoring
-    n_learnloop_tutor -->|9| center
-    center -->|1| n_learnloop_tutor
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

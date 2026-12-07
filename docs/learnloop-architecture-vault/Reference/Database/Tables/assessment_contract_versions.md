@@ -28,7 +28,6 @@ source_paths:
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/input_capture.py"
   - "src/learnloop/attempts/measurement_corrections.py"
-  - "src/learnloop/attempts/reveal_verdict_job.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -123,11 +122,11 @@ Indexes and uniqueness:
 - `src/learnloop/attempts/attempts.py`
 - `src/learnloop/attempts/input_capture.py`
 - `src/learnloop/attempts/measurement_corrections.py`
-- `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/learner/assessment_contracts.py`
 - `src/learnloop/learner/calibration.py`
 - `src/learnloop/substrate/compat/activity_backfill.py`
+- `src/learnloop/tutor/reveal_inputs.py`
 - `src/learnloop_sidecar/handlers/serializers.py`
 - `src/learnloop_sidecar/handlers/workbench.py`
 

@@ -22,7 +22,8 @@ source_paths:
   - "src/learnloop/db/connection.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/input_captures.py"
-  - "src/learnloop/db/writer_fence.py"
+  - "src/learnloop/db/stores/questions.py"
+  - "src/learnloop/db/stores/reveal_verdicts.py"
   - "src/learnloop/projects/experiment_store.py"
 tags:
   - "learnloop/database/table"
@@ -78,6 +79,7 @@ Database triggers:
 
 - `Repository._connect()`
 - `Repository._initialize()`
+- `Repository.reveal_knowledge()`
 
 ### Direct SQL readers
 

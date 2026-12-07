@@ -47,19 +47,21 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/reveal_judgments.py](../../../../../src/learnloop_sidecar/reveal_judgments.py) |
-| Source lines | 95 |
+| Source lines | 129 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `start(ctx: Any, vault: Any, repository: Any, event_id: str, *, draft_md: str | None=None) -> None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 45) — Judge one shown reply in the background (at the tag, on a practice item; else nothing).
-- `sweep_at_open(ctx: Any) -> None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 69) — At a vault's open: judge, in the background, the displays never judged whose window is still open.
+- `start(ctx: Any, vault: Any, repository: Any, event_id: str) -> None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 60) — Judge one shown reply in the background from its recorded input (at the tag, on a practice item; else nothing).
+- `sweep_at_open(ctx: Any) -> None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 88) — At a vault's open: judge, in the background, the displays never judged whose window is still open.
 
 ### Module constants
 
-- `LOG` ([src/learnloop_sidecar/reveal_judgments.py](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 18)
+- `LOG` ([src/learnloop_sidecar/reveal_judgments.py](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 21)
+- `_SWEEPING` ([src/learnloop_sidecar/reveal_judgments.py](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 24)
+- `_SWEEPING_LOCK` ([src/learnloop_sidecar/reveal_judgments.py](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 25)
 
 ### Explicit exports
 
@@ -70,9 +72,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_factory(ctx: Any, vault: Any) -> Callable[[], Any] | None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 21)
-- `_owner(ctx: Any) -> str` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 26)
-- `_run(ctx: Any, name: str, job: Callable[[Callable[[], bool]], None]) -> None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 36)
+- `_factory(ctx: Any, vault: Any) -> Callable[[], Any] | None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 28)
+- `_envelope(vault: Any, repository: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 33) — The shared, durable daily envelope every reveal judgment is admitted under (the service's).
+- `_owner(ctx: Any) -> str` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 41)
+- `_run(ctx: Any, name: str, job: Callable[[Callable[[], bool]], None]) -> None` ([source](../../../../../src/learnloop_sidecar/reveal_judgments.py), line 51)
 
 ## Who imports or calls it
 
@@ -86,14 +89,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `judge_display`, `judged_here`, `open_displays`, `sweep`; calls `judge_display`, `judged_here`, `open_displays`, `sweep`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `SpendDeferred`, `judge_display`, `judged_here`, `open_displays`, `sweep`; calls `judge_display`, `judged_here`, `open_displays`, `sweep`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
+- [[Reference/Modules/learnloop/source_retrieval/service_spend|learnloop.source_retrieval.service_spend]] — imports `daily_envelope`; calls `daily_envelope`
 - [[Reference/Modules/learnloop_sidecar/background_jobs|learnloop_sidecar.background_jobs]] — imports `background_jobs`; calls `background_jobs`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `logging`, `typing`
+- Standard library: `__future__`, `collections`, `logging`, `threading`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -109,20 +113,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/ad1_attempt_columns_helpers.py](../../../../../tests/ad1_attempt_columns_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/assessment_hold_helpers.py](../../../../../tests/assessment_hold_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/capture_desktop_helpers.py](../../../../../tests/capture_desktop_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/check_door_helpers.py](../../../../../tests/check_door_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/daily_plan_kill_switch_helpers.py](../../../../../tests/daily_plan_kill_switch_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/device_eligibility_helpers.py](../../../../../tests/device_eligibility_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/facet_reword_paths_helpers.py](../../../../../tests/facet_reword_paths_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/figures_help_helpers.py](../../../../../tests/figures_help_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/followup_fg1d_probe_shadow_helpers.py](../../../../../tests/followup_fg1d_probe_shadow_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/followup_journey_helpers.py](../../../../../tests/followup_journey_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/graph_editor_reads_helpers.py](../../../../../tests/graph_editor_reads_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
-- [tests/hint_h2a_review_helpers.py](../../../../../tests/hint_h2a_review_helpers.py) — imports consumer [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]]
+- [tests/test_reveal_verdict_knowledge.py](../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_reload_during_a_sweep_starts_no_second_sweep`
 
 ## Modification guidance
 
