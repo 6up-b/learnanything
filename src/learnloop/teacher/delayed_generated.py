@@ -304,8 +304,24 @@ def _screened(screened_until: str | None) -> dict[str, str]:
     return {"screened_until": str(screened_until)} if screened_until else {}
 
 
+def expose_if_given_away(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure,
+                         reason: str, clock: Clock | None = None) -> bool:
+    """Teacher v2 TE8a: a ready, unanswered generated check screened again against what its lesson has displayed since
+    (the lesson stayed open after the partial receipt that committed it); one the lesson has given away is recorded
+    ``exposed`` with ``reason`` (TE6's terminal state: never served cold, an answer to it not cold). True when exposed.
+    The screen is this module's one reader of the seal (:func:`_screen_and_commit`)."""
+
+    with repository.atomic():
+        current = check_of(repository, check.lesson_id, check.node_id, check.purpose)
+        if current is None or current.recorded_state()[0] != READY or EXPOSED in current.events:
+            return False
+        return _screen_and_commit(vault, repository, current, exposure=exposure, due=str(current.due or ""),
+                                  dated_by=None, clock=clock, rescreen_reason=reason) == EXPOSED
+
+
 def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str,
-                       dated_by: Any, clock: Clock | None, screened_until: str | None = None) -> str:
+                       dated_by: Any, clock: Clock | None, screened_until: str | None = None,
+                       rescreen_reason: str | None = None) -> str:
     from learnloop.curriculum import commitments as C
     from learnloop.db.stores import lesson_delayed_sealed as sealed
     from learnloop.teacher.delayed import DEPTH_PRESET, VIA
@@ -314,6 +330,18 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
     item_id = check.item_id
     with repository.connection() as connection:
         content = sealed.sealed_content(connection, str(item_id)) if item_id else None
+    if rescreen_reason is not None:
+        # A ready check screened again (``expose_if_given_away``): exposed or left as it was, never re-committed.
+        if content is None:
+            return READY
+        gate, receipt = screen(PracticeItem.model_validate(content["payload"]), exposure)
+        if gate is None:
+            return READY
+        _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
+               learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=check.item_id,
+               commitment_id=check.commitment_id, due=check.due, reason=rescreen_reason,
+               detail={"screen": receipt, "at": "lesson"}, clock=clock)
+        return EXPOSED
     if content is None:
         _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item_id,
@@ -411,7 +439,8 @@ __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
     "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
     "REVEAL_JUDGE", "SCREEN_VERSION", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
-    "commit_at_landing", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_entry", "past", "receipt_entry",
+    "commit_at_landing", "expose_if_given_away", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_entry",
+    "past", "receipt_entry",
     "refuse", "screen",
     "screen_and_commit", "source_draw", "state", "write_event",
 ]

@@ -3564,11 +3564,9 @@ def settle_partial_checks(vault: Any, repository: Any, state: LessonState, *, cl
     Run after each lesson step, at the close and at each boundary. Below the tag (no partial receipt) nothing."""
 
     from learnloop.curriculum import commitments as CM
-    from learnloop.db.stores import lesson_delayed_sealed as sealed
     from learnloop.scheduling import lesson_delayed as LD
     from learnloop.teacher import delayed as D
     from learnloop.vault.loader import load_vault
-    from learnloop.vault.models import PracticeItem
 
     entries = state.partial_checks()
     if state.closed or not entries:
@@ -3594,16 +3592,7 @@ def settle_partial_checks(vault: Any, repository: Any, state: LessonState, *, cl
                 continue
             if LD.answer_after(repository, check.item_id, check.ready_at) is not None:
                 continue
-            with repository.connection() as connection:
-                content = sealed.sealed_content(connection, str(check.item_id))
-            if content is None:
-                continue
-            gate, receipt = DG.screen(PracticeItem.model_validate(content["payload"]), exposure)
-            if gate is not None:
-                DG.write_event(repository, algorithm_version=version, lesson_id=state.lesson_id, node_id=node,
-                               learning_object_id=check.learning_object_id, event=LD.EXPOSED, source=DG.GENERATED,
-                               item_id=check.item_id, commitment_id=check.commitment_id, due=check.due,
-                               reason=EXPOSED_IN_LESSON, detail={"screen": receipt, "at": "lesson"}, clock=clock)
+            DG.expose_if_given_away(loaded, repository, check, exposure=exposure, reason=EXPOSED_IN_LESSON, clock=clock)
             continue
         item, commitment = entry.get("item_id"), entry.get("commitment_id")
         if not item or not commitment or recorded != LD.READY or (item not in shown and item not in revealed):
