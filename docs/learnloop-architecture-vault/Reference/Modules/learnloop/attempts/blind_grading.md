@@ -214,6 +214,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_required_method_grading.py](../../../../../../tests/test_required_method_grading.py) — direct import
   - `test_a_quoted_wrong_step_in_the_method_still_counts`
   - `test_the_prompt_carries_the_required_method_and_names_v2`
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_grading_requests_are_unchanged_by_a_verdict`
 - [tests/test_route_rules_in_grader.py](../../../../../../tests/test_route_rules_in_grader.py) — direct import
   - `test_the_prompt_carries_the_rules_and_names_them`
 - [tests/test_teach_back.py](../../../../../../tests/test_teach_back.py) — direct import

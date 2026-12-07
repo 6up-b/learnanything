@@ -422,6 +422,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_220_on_the_durability_lane`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_migration_154_adds_the_ledger_and_the_question_event_columns`
+- [tests/test_reveal_verdicts_migration.py](../../../../../../tests/test_reveal_verdicts_migration.py) — direct import
+  - `test_a_verdict_is_written_once_and_never_changed`
+  - `test_migration_adds_only_the_verdicts_and_writes_nothing`
 - [tests/test_ro1_availability.py](../../../../../../tests/test_ro1_availability.py) — direct import
   - `test_244_adds_exactly_its_columns_and_changes_nothing_else`
   - `test_244_is_the_head_and_the_head_fixture_holds_its_empty_columns`

@@ -1133,6 +1133,13 @@ EXAM_STRATA_RETIRED_ALGORITHM_VERSION = "mvp-0.84"
 # before keep v4 as written; the outcomes are re-derived by a whole-vault rebuild. One constant: renumbering the tag
 # is this line. The successor of mvp-0.84.
 OWN_DISCLOSURE_ALGORITHM_VERSION = "mvp-0.85"
+# Reveal adjudication (docs/reviews/algorithm-mvp-0.86.md): after a tutor reply bound to a practice item is shown, the
+# Decider judges it against the question's rubric (per criterion revealed, partly revealed or not, with the quote, and
+# whether it gave the answer away), stored once in reveal_verdicts; every reader of "was this answer shown" reads a
+# display's verdict where one is known and its ledger rows where none is (partly revealed criteria move nothing). The
+# reply's own count is measured with the short-key-aware span measure. Nothing stored is rewritten; the job judges
+# displays whose window is still open. One constant: renumbering the tag is this line. The successor of mvp-0.85.
+REVEAL_VERDICT_ALGORITHM_VERSION = "mvp-0.86"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1217,6 +1224,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
+    REVEAL_VERDICT_ALGORITHM_VERSION,
 )
 
 
@@ -1437,6 +1445,17 @@ def own_disclosure_exempt(algorithm_version: str | None) -> bool:
     and trace (the own-disclosure tag); below it, the predecessor's readings exactly. Takes the vault's tag."""
 
     return algorithm_version in OWN_DISCLOSURE_VERSIONS
+
+
+REVEAL_VERDICT_VERSIONS: frozenset[str] = successors_from(REVEAL_VERDICT_ALGORITHM_VERSION)
+
+
+def reveal_verdicts_judged(algorithm_version: str | None) -> bool:
+    """A shown tutor reply on a practice item is judged by the Decider and its verdict read by "was this answer shown",
+    and the reply's count uses the span measure (the reveal adjudication's tag); below it no display is judged, so
+    every reader is the predecessor's exactly. Takes the vault's tag."""
+
+    return algorithm_version in REVEAL_VERDICT_VERSIONS
 
 
 # Versions where surprise is scored from AD's forecast probability directly and a delayed check's tie draw is seeded

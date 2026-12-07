@@ -138,6 +138,7 @@ Indexes and uniqueness:
 - `tests/test_replay_keeps_diagnosis_ids.py`
 - `tests/test_stuck_prompt_replay.py`
 - `tests/test_table_roles.py`
+- `tests/reveal_verdict_fakes.py`
 - `tests/test_causal_attribution_exhibit.py`
 - `tests/test_causal_attribution_p0.py`
 - `tests/test_causal_attribution_p2.py`
@@ -145,7 +146,6 @@ Indexes and uniqueness:
 - `tests/test_causal_p2_acceptance.py`
 - `tests/test_causal_repair_mapping_p2.py`
 - `tests/test_causal_shadow_selection.py`
-- `tests/test_deferred_regrade.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

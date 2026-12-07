@@ -202,6 +202,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_field_projection_and_timeline_read_unverified_criteria_the_same_way`
 - [tests/test_rebuild_orchestrator.py](../../../../../../tests/test_rebuild_orchestrator.py) — direct import
   - `test_golden_projection_survives_one_umbrella_rebuild_exactly_and_stale_rows_clear`
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_the_field_signal_leak_flag_follows_gave_away_answer_known_to_the_linked_attempt`
 - [tests/test_same_second_order.py](../../../../../../tests/test_same_second_order.py) — direct import
   - `test_the_field_fsrs_history_chains_a_tie_in_the_ledgers_order`
 - [tests/test_stuck_prompt.py](../../../../../../tests/test_stuck_prompt.py) — direct import

@@ -419,6 +419,38 @@ class QuestionStoreMixin:
             rows = connection.execute(query, parameters).fetchall()
         return [dict(row) for row in rows]
 
+    def reveal_verdict_rows_for_target(
+        self, *, practice_item_id: str | None = None, learning_object_id: str | None = None,
+        watermark: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """The ``ok`` reveal verdicts on this item OR anywhere in this learning object, at or below ``watermark`` (None:
+        every one), as rows of the ledger's stream, for the one read beside :meth:`reveal_events_for_target`."""
+
+        from learnloop.db.stores.reveal_verdicts import stream_rows_for_target
+
+        with self.connection() as connection:
+            return stream_rows_for_target(connection, practice_item_id=practice_item_id,
+                                          learning_object_id=learning_object_id, watermark=watermark)
+
+    def reveal_knowledge(self, *, attempt_id: str | None = None) -> Any:
+        """What a read through this repository may know of the reveal verdicts (``serve_eligibility.Knowledge``):
+        none below the tag of the vault it works for (its writer binding, else the config this process loaded), else
+        every verdict, or, as of ``attempt_id``, those that attempt recorded knowing."""
+
+        from learnloop.db import writer_fence
+        from learnloop.db.stores.reveal_verdicts import attempt_knowledge, connection_knowledge, reads_verdicts
+        from learnloop.serve_eligibility import LIVE
+
+        tags = getattr(self, "_writer_tags", None)
+        path = getattr(self, "sqlite_path", None)
+        with self.connection() as connection:
+            # A view borrowing another's connection has no path of its own: the connection's database names the vault.
+            reads = (reads_verdicts(tags or writer_fence.binding(path)) if tags or path is not None
+                     else connection_knowledge(connection).reads)
+            if not reads or attempt_id is None:
+                return LIVE if reads else attempt_knowledge(connection, None, reads=False)
+            return attempt_knowledge(connection, attempt_id, reads=True)
+
     def reveal_events_for_target(
         self,
         *,

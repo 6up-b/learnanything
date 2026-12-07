@@ -214,7 +214,7 @@ One question to start, because it is the one Part B can't answer from rows:
 
 ### 6.4 What it is not
 
-- **Not evidence.** A judgment moves no weight, mastery, schedule or certification. It is a label for another model to read.
+- **Not evidence.** A judgment moves no weight, mastery, schedule or certification. It is a label for another model to read. One annotation is the exception, under its own tag: the reveal verdict (§6.7).
 - **Not a filter on the grader's or the diagnoser's inputs** in this spec.
 - **Not the diagnoser's question.** The diagnoser's `fits` / `contradicts` / `silent` (`spec_learner_input_after_miss_v1.md` §7) is about the learner's stated reason or mark; this asks about an answer. EP6 pairs the two only where a declared label mapping says they ask the same thing, and gives `silent` and `cannot tell` an explicit treatment.
 - **Not a second decider.** Which block to study stays the router's.
@@ -228,6 +228,15 @@ One question to start, because it is the one Part B can't answer from rows:
 ### 6.6 Later judgments, only after 6.5's report
 
 "Is this the same mistake as that one" (recurrence asks only the LLM today), and "which of these earlier answers is most like the current question". Each is one more question type on the same harness.
+
+### 6.7 The one annotation that decides: the reveal verdict (`mvp-0.86`)
+
+Added with the reveal adjudication's first stage ([design](../reviews/reveal-adjudication-design.md), [record](../reviews/algorithm-mvp-0.86.md)). After help is shown (stage 1: a tutor reply bound to a practice item), the Decider judges what the learner saw against the question as presented: per rubric criterion revealed, partly revealed or not, with the shown passage that proves it, and whether the help gave the answer away. Unlike the labels above, this verdict is evidence for one fact the packet already holds, `reveal_events` ("each time the answer or part of it was shown"), and it decides:
+
+- **What it moves.** Priming at submit (the help gave the answer away, or the criteria judged fully revealed in the window together cover the rubric), and the strict "was any part shown" readers (a cold check's hold, a delayed check's own item, a production's independence, the coldness receipt; a display counts when its verdict gave the answer away or fully revealed a criterion). A criterion judged only partly revealed is recorded and quoted and moves nothing (owner, 2026-12-06). Grading never sees it.
+- **Part D's mechanics, kept.** Judged off the decision's path, after the display; claimed once through `judgment_work_claims`; the distributions in `judgment_ledger`; a missing verdict (pending, or the Decider gave no answer) leaves the word count deciding, as `not judged` leaves a row unlabelled. Stored in its own append-only table, `reveal_verdicts` (migration 281), so the readers find it by item, topic and time.
+- **§7's two reads.** A decision taken at an instant reads the verdicts known by then (`known_at`), "what LearnLoop knew when it decided"; a live read takes every verdict, "what LearnLoop now believes". A verdict that arrives after an attempt was submitted changes nothing about that attempt (its recorded `primed` stands; a rebuild is byte-equal) and is shown in its feedback marked as having arrived after.
+- **EP0's attempt facts** gain the verdict beside the reveal rows when that step is built; until then the attempt's debug payload names the verdicts in force at its submit (`reveal_verdict_ids`, `reveal_primed_by`).
 
 ## 7. Part E: time. Two axes, named reads
 

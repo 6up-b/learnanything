@@ -516,7 +516,8 @@ def sql_total(env: SimpleNamespace) -> Any:
                             values = {"bound": value} if routine else {"until": value, "bound": value}
                         else:
                             with closing(_connection_raw(env)) as connection:
-                                common = {"items": [item], "since": since, **link}
+                                common = {"items": [item], "since": since, **link,
+                                          **({"knowledge": se.LIVE} if hasattr(se, "LIVE") else {})}
                                 if routine:
                                     values = {"bound": twin(connection, **common, bound=until, routine_from=covered,
                                                             routine_by_coverage_only=True)}

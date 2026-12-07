@@ -107,7 +107,9 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]] — imports `Clock`
 - [[Reference/Modules/learnloop/attempts/reactions|learnloop.attempts.reactions]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
+- [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/attempts/surprise|learnloop.attempts.surprise]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]] — imports `Clock`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `SystemClock`; statically calls `SystemClock`
@@ -527,6 +529,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/tutor/durable_promotion|learnloop.tutor.durable_promotion]] — imports `Clock`
 - [[Reference/Modules/learnloop/tutor/promotions|learnloop.tutor.promotions]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/tutor/question_signal|learnloop.tutor.question_signal]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
+- [[Reference/Modules/learnloop/tutor/reveal_inputs|learnloop.tutor.reveal_inputs]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/tutor/teach_back|learnloop.tutor.teach_back]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/vault/copy_locators|learnloop.vault.copy_locators]] — imports `Clock`
@@ -587,7 +590,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] and 483 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] and 486 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -688,6 +691,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/regrade_contract_upgrade_helpers.py](../../../../../tests/regrade_contract_upgrade_helpers.py) — direct import
 - [tests/remediation_cold_retry_helpers.py](../../../../../tests/remediation_cold_retry_helpers.py) — direct import
 - [tests/required_method_grading_helpers.py](../../../../../tests/required_method_grading_helpers.py) — direct import
+- [tests/reveal_verdict_fakes.py](../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/revision_refresh_helpers.py](../../../../../tests/revision_refresh_helpers.py) — direct import
 - [tests/ro1_availability_reads_helpers.py](../../../../../tests/ro1_availability_reads_helpers.py) — direct import
 - [tests/ro1_interval_factor_helpers.py](../../../../../tests/ro1_interval_factor_helpers.py) — direct import
@@ -2039,6 +2043,19 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reveals_accumulate_across_channels`
   - `test_reveals_before_the_last_attempt_do_not_prime_the_next_one`
 - [tests/test_reveal_read_identity.py](../../../../../tests/test_reveal_read_identity.py) — direct import
+- [tests/test_reveal_verdict_knowledge.py](../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_a_historical_independence_read_never_uses_a_later_verdict`
+  - `test_a_rebuild_keeps_every_attempts_decision_facts_and_a_late_verdict_moves_no_table`
+  - `test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it`
+  - `test_a_verdict_stored_in_the_submits_second_but_after_it_is_not_what_the_attempt_knew`
+  - `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`
+- [tests/test_reveal_verdicts.py](../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_a_display_window_in_the_past_still_reads_a_verdict_known_now`
+  - `test_adaptive_difficultys_serve_inputs_read_the_verdicts_known_at_the_serve`
+  - `test_not_right_now_reads_coldness_through_the_same_decision`
+  - `test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime`
+  - `test_partly_revealed_criteria_prime_nothing_and_hold_nothing`
+  - `test_shared_vocabulary_above_the_cutoff_primes_nothing_and_holds_no_cold_check_once_judged_not_revealed`
 - [tests/test_review_log.py](../../../../../tests/test_review_log.py) — direct import
 - [tests/test_ro0_codex_review.py](../../../../../tests/test_ro0_codex_review.py) — direct import
   - `test_f1_a_refused_disclosure_write_leaves_the_question_and_warns`

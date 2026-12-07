@@ -24,7 +24,8 @@ RETAUGHT_SINCE = "retaught_since"
 
 
 def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str,
-                   now: str, submission: tuple[str | None, str | None] | None = None) -> str | None:
+                   now: str, submission: tuple[str | None, str | None] | None = None,
+                   knowledge: Any = None) -> str | None:
     """Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
 
     While the committing lesson is open its own displays (reveals with basis ``lesson:<id>``) are the screen's to
@@ -39,7 +40,10 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
 
     A reveal on the check's own item counts however small and however long ago within the window: a routine
     display's coverage ends after about a day, which suits a sibling's key seen on the LO, but this question's own
-    key stays seen, and an edited answer sent two days after it was shown is not cold."""
+    key stays seen, and an edited answer sent two days after it was shown is not cold.
+
+    ``knowledge`` is what the deciding answer knew of the reveal verdicts (its draft's watermark), so the answer's
+    record states exactly what decided it; a serving door passes none and reads every verdict known now."""
 
     from learnloop.serve_eligibility import (
         AUTO_PRIME_REVEAL_THRESHOLD,
@@ -60,18 +64,19 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
     closed = str(row[0]) if row and row[0] else None
     lesson_end = min(closed, now) if closed else now
     if read_answer_shown(repository, practice_item_id=item_id, since=since, until=now,
-                         rule=lambda row: not own(row)).any_shown:
+                         rule=lambda row: not own(row), knowledge=knowledge).any_shown:
         return ANSWER_SHOWN_SINCE
     lesson_basis = f"lesson:{lesson_id}"
     during = read_answer_shown(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
                                since=since, until=lesson_end,
-                               rule=lambda row: (row.get("basis") or "") != lesson_basis and not own(row))
+                               rule=lambda row: (row.get("basis") or "") != lesson_basis and not own(row),
+                               knowledge=knowledge)
     if during.reaches(AUTO_PRIME_REVEAL_THRESHOLD):
         return ANSWER_SHOWN_SINCE
     if closed is not None and closed < now:
         verdict = production_admissibility(repository, practice_item_id=item_id,
                                            learning_object_id=learning_object_id, produced_at=now,
-                                           since=max(closed, since), exempt=own)
+                                           since=max(closed, since), exempt=own, knowledge=knowledge)
         if not verdict.admissible:
             return ANSWER_SHOWN_SINCE
     with repository.connection() as connection:
@@ -83,10 +88,12 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
 
 
 def answer_exposure(repository: Any, item_id: str, *, at: str,
-                    submission: tuple[str | None, str | None] | None = None) -> dict[str, Any] | None:
+                    submission: tuple[str | None, str | None] | None = None,
+                    knowledge: Any = None) -> dict[str, Any] | None:
     """An answer to a ready generated delayed check, at ``at``: the check and why the answer is not cold, or None (not
     such a check, or cold). Asked in the answer's transaction, so an exposure between opening the check and
-    submitting it counts. ``submission``: the answer's retry key and trace (its own self-grade disclosure).
+    submitting it counts. ``submission``: the answer's retry key and trace (its own self-grade disclosure);
+    ``knowledge``: the verdicts the answer decides by (:func:`topic_exposure`).
 
     An ``exposed`` already recorded (by a door, the worker or the serve) is terminal: the answer is not cold whatever
     the reveal ledger reads now (a sibling's display that exposed it may have ended its coverage since)."""
@@ -107,7 +114,8 @@ def answer_exposure(repository: Any, item_id: str, *, at: str,
         else:
             since = str((events.get("committed") or ready)["created_at"])
             why = topic_exposure(repository, item_id=item_id, learning_object_id=str(ready["learning_object_id"]),
-                                 lesson_id=lesson_id, since=since, now=at, submission=submission)
+                                 lesson_id=lesson_id, since=since, now=at, submission=submission,
+                                 knowledge=knowledge)
         if why is None:
             return None
         return {"lesson_id": lesson_id, "node_id": node_id, "purpose": purpose,
@@ -132,14 +140,17 @@ def record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt
 
 def for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None = None) -> dict[str, Any] | None:
     """``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the
-    vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead."""
+    vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead. It reads the
+    verdicts at or below the draft's watermark, the one the attempt records."""
 
     from learnloop.algorithm_versions import delayed_generated_on
+    from learnloop.attempts.reveal_decisions import decision_knowledge
 
     if attempt.replace_existing or not delayed_generated_on(vault.config.algorithms.algorithm_version):
         return None
     return answer_exposure(repository, attempt.draft.practice_item_id, at=utc_now_iso(clock),
-                           submission=(attempt.draft.submission_id, attempt.draft.learner_answer_md))
+                           submission=(attempt.draft.submission_id, attempt.draft.learner_answer_md),
+                           knowledge=decision_knowledge(repository, attempt.draft))
 
 
 def primed_if_exposed(vault: Any, repository: Any, attempt: Any, *,

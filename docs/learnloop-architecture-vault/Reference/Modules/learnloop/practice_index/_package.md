@@ -80,7 +80,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 20 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 17 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 15 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 11 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 12 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 3 static module edges
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 2 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 1 static module edge
@@ -127,7 +127,7 @@ flowchart LR
     n_learnloop_instructional -->|17| center
     center -->|15| n_learnloop
     n_learnloop_cli -->|13| center
-    center -->|11| n_learnloop_db_stores
+    center -->|12| n_learnloop_db_stores
     n_learnloop_adaptive_difficulty -->|7| center
     n_learnloop_figures -->|6| center
 ```

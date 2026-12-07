@@ -48,30 +48,32 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/model_calls.py](../../../../../../../src/learnloop/db/stores/model_calls.py) |
-| Source lines | 240 |
+| Source lines | 259 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `annotate_started_receipt(connection: Any, call_id: str, notes: dict[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 20) — Attach request metadata before send, in the decision writer's transaction.
-- `finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 31) — Finalize a started receipt on the caller's connection (the caller owns the transaction).
-- `insert_checkpoint(connection: Any, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 50) — Write a checkpoint once on the caller's connection (the caller owns the transaction).
-- `update_checkpoint(connection: Any, cache_key: str, *, expected: Any, result: Any) -> bool` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 59) — Replace one checkpoint's answer while it is still ``expected`` (the stored text, compared as :func:`delete_checkpoint` compares it), on the caller's connection: a change another process made first is never overwritten.
-- `checkpoints_under(connection: Any, prefix: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 71) — Every checkpoint whose key starts with ``prefix``, oldest first.
-- `delete_checkpoint(connection: Any, cache_key: str, *, result: Any=None) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 81) — Delete one checkpoint on the caller's connection (the caller owns the transaction).
-- `class ModelCallStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 95)
-  - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 96; public)
-  - `model_call_roots_since(self, *, owner_kind: str, since: str) -> int` (line 133; public) — Logical model calls (root receipts) of one owner kind started at or after ``since`` -- failed and unfinished calls included, since a receipt is written before its request is sent.
-  - `model_call_times(self, *, owner_kind: str, owner_id: str) -> list[dict[str, Any]]` (line 146; public) — When each of one owner's model calls was sent and, once it finished, ended: ``id``, ``status``, ``started_at``, ``finished_at``, oldest first.
-  - `model_call_spend_rows(self, *, started_since: str | None=None, owner_kind: str | None=None, owner_ids: Any=None) -> list[dict[str, Any]]` (line 159; public) — Usage rows for spend accounting: every receipt (usage lands on the innermost one), optionally since an ISO time and for some owners.
-  - `model_route_receipts(self) -> list[dict[str, Any]]` (line 190; public) — Root receipts, oldest first, for the doctor's route health.
-  - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 208; public)
-  - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 213; public)
-  - `model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]` (line 220; public)
-  - `update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool` (line 224; public)
-  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 229; public) — Delete a checkpoint whose stored result no longer validates, or whose answer the quality gates rejected.
+- `root_calls(connection: Any, *, owner_kind: str, owner_id: str, question_set_version: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 20) — Logical model calls (root receipts) one owner made under one question set, failed and unfinished ones included: a receipt is written before its request is sent, so each is a call that may have been paid for.
+- `annotate_started_receipt(connection: Any, call_id: str, notes: dict[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 32) — Attach request metadata before send, in the decision writer's transaction.
+- `finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 43) — Finalize a started receipt on the caller's connection (the caller owns the transaction).
+- `insert_checkpoint(connection: Any, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 62) — Write a checkpoint once on the caller's connection (the caller owns the transaction).
+- `update_checkpoint(connection: Any, cache_key: str, *, expected: Any, result: Any) -> bool` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 71) — Replace one checkpoint's answer while it is still ``expected`` (the stored text, compared as :func:`delete_checkpoint` compares it), on the caller's connection: a change another process made first is never overwritten.
+- `checkpoints_under(connection: Any, prefix: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 83) — Every checkpoint whose key starts with ``prefix``, oldest first.
+- `delete_checkpoint(connection: Any, cache_key: str, *, result: Any=None) -> None` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 93) — Delete one checkpoint on the caller's connection (the caller owns the transaction).
+- `class ModelCallStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/model_calls.py), line 107)
+  - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 108; public)
+  - `model_call_roots_since(self, *, owner_kind: str, since: str) -> int` (line 145; public) — Logical model calls (root receipts) of one owner kind started at or after ``since`` -- failed and unfinished calls included, since a receipt is written before its request is sent.
+  - `model_call_roots_for(self, *, owner_kind: str, owner_id: str, question_set_version: str) -> int` (line 158; public) — :func:`root_calls` in a connection of its own.
+  - `model_call_times(self, *, owner_kind: str, owner_id: str) -> list[dict[str, Any]]` (line 165; public) — When each of one owner's model calls was sent and, once it finished, ended: ``id``, ``status``, ``started_at``, ``finished_at``, oldest first.
+  - `model_call_spend_rows(self, *, started_since: str | None=None, owner_kind: str | None=None, owner_ids: Any=None) -> list[dict[str, Any]]` (line 178; public) — Usage rows for spend accounting: every receipt (usage lands on the innermost one), optionally since an ISO time and for some owners.
+  - `model_route_receipts(self) -> list[dict[str, Any]]` (line 209; public) — Root receipts, oldest first, for the doctor's route health.
+  - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 227; public)
+  - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 232; public)
+  - `model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]` (line 239; public)
+  - `update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool` (line 243; public)
+  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 248; public) — Delete a checkpoint whose stored result no longer validates, or whose answer the quality gates rejected.
 
 ### Module constants
 
@@ -89,6 +91,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]] — imports `delete_checkpoint`, `insert_checkpoint`; statically calls `delete_checkpoint`, `insert_checkpoint`
 - [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `checkpoints_under`, `update_checkpoint`; statically calls `checkpoints_under`, `update_checkpoint`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `root_calls`; statically calls `root_calls`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `ModelCallStoreMixin`
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `insert_checkpoint`; statically calls `insert_checkpoint`
 - [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]] — imports `delete_checkpoint`, `finish_receipt`, `insert_checkpoint`; statically calls `delete_checkpoint`, `finish_receipt`, `insert_checkpoint`
@@ -114,7 +117,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]], [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]], [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]], [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]], [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]], [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]], [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

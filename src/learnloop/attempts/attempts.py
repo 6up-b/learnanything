@@ -21,6 +21,8 @@ from learnloop.ai.spend import SpendLimitExceeded
 from learnloop.attempts.ai_contracts import GRADING_PROMPT_VERSION, GradingProposal
 from learnloop.attempts.given_points import given_points_as_evidence
 from learnloop.attempts.lifecycle_inputs import application_required_facets, recorded_for_replay
+from learnloop.attempts.reveal_decisions import decision_knowledge, payload_reveal_facts, record_attempt_knowledge
+from learnloop.attempts.reveal_decisions import replayed_reveal_facts, stamp_watermark
 from learnloop.db.attempt_lifecycle_inputs import LifecycleInputs
 from learnloop.db.mastery_seed_inputs import MasterySeedInputs
 from learnloop.learner.mastery_seed import attempt_seed_capture
@@ -243,6 +245,11 @@ class AttemptDraft:
     # primed because we caught a reveal?" is answerable from the attempt's debug
     # payload alone.
     auto_primed_reveal_total: float | None = None
+    # The reveal verdicts in force on submit's window, whether they (not the count) gave the answer, and the verdict
+    # watermark the submission decided by (``attempts.reveal_decisions``).
+    reveal_verdict_ids: tuple[str, ...] = ()
+    reveal_given: bool = False
+    reveal_watermark: int | None = None
     # Canonical sources S1 (mvp-0.18, C3): the served item's answer-key status
     # when the attempt was made (``practice_attempts.reference_status``). None
     # derives it at attempt time from the item's effective key status; replay
@@ -1383,6 +1390,7 @@ def replay_existing_attempt(
             if attempt.get("primed")
             else None
         ),
+        **replayed_reveal_facts(repository.attempt_debug_payload(attempt["id"]) or {}),
     )
     error_type = attempt.get("error_type")
     blind_record = repository.latest_blind_grade_record(attempt["id"])
@@ -2434,6 +2442,7 @@ def submit_eligibility_inputs(
     auto_primed: bool = False,
     hints_used: int = 0,
     attempt_type: str | None = None,
+    knowledge: serve_eligibility.Knowledge | None = None,
 ) -> serve_eligibility.EligibilityInputs:
     """The eligibility decision's inputs for a submission (the shell around
     ``serve_eligibility``): the ledger, the item's last attempt and its open
@@ -2453,6 +2462,7 @@ def submit_eligibility_inputs(
         auto_primed=auto_primed,
         hints_used=hints_used,
         attempt_type=attempt_type,
+        knowledge=knowledge,
     )
 
 
@@ -2528,17 +2538,16 @@ def auto_primed_draft(
     Best-effort by construction: a ledger read failure must not block a
     submission, so it degrades to "no evidence of a reveal" and logs."""
 
+    draft = stamp_watermark(repository, draft)
     if draft.primed:
         return draft, 0.0
     try:
-        total = reveal_total_for_submission(
-            repository,
-            draft.practice_item_id,
-            until=utc_now_iso(clock) if window_bounded else None,
-            clock=clock,
-            submission_id=draft.submission_id,
-            learner_answer_md=draft.learner_answer_md,
-        )
+        at = utc_now_iso(clock)
+        exposure = serve_eligibility.submit_exposure(submit_eligibility_inputs(
+            repository, draft.practice_item_id, at=at, window_until=at if window_bounded else None,
+            submission_id=draft.submission_id, learner_answer_md=draft.learner_answer_md,
+            knowledge=decision_knowledge(repository, draft)))
+        total = exposure.total
     except Exception:  # pragma: no cover - defensive
         logging.getLogger(__name__).warning(
             "reveal ledger read failed for %s; not auto-priming",
@@ -2546,7 +2555,9 @@ def auto_primed_draft(
             exc_info=True,
         )
         return draft, 0.0
-    if total < AUTO_PRIME_REVEAL_THRESHOLD:
+    if exposure.verdict_ids:
+        draft = replace(draft, reveal_verdict_ids=exposure.verdict_ids, reveal_given=exposure.given)
+    if not exposure.given and total < AUTO_PRIME_REVEAL_THRESHOLD:
         return draft, total
     return replace(draft, primed=True, auto_primed_reveal_total=total), total
 
@@ -2584,6 +2595,7 @@ def submit_decision(
         auto_primed=draft.auto_primed_reveal_total is not None,
         hints_used=draft.hints_used,
         attempt_type=draft.attempt_type,
+        knowledge=decision_knowledge(repository, draft),
     )
     inputs = serve_eligibility.with_pending_writes(inputs, retimed)
     # Codex review F4: worked help taken first (a shown level 4-5 rung, which
@@ -3168,6 +3180,8 @@ def _apply_attempt_in_transaction(
         replace_existing=attempt.replace_existing,
         write_facet_uncertainty=canonical_facet_uncertainty_on(vault),
     )
+    if not attempt.replace_existing:
+        record_attempt_knowledge(repository, application.result.attempt_id, attempt.draft, clock=clock)
     _dual_write_grade_channel(vault, repository, attempt, application, clock=clock)
     # Teacher TE2: a lesson probe's class and interpretation, before the projection below reads them.
     _record_lesson_probe(vault, repository, attempt, application, clock=clock)
@@ -5341,6 +5355,8 @@ def _debug_payload(
         # this item since its last attempt. This is the audit trail for "why is
         # an attempt the learner submitted as unassisted recorded as primed?".
         "auto_primed_reveal_total": draft.auto_primed_reveal_total,
+        # What decided it where reveal verdicts were in force (carried verbatim by a replay).
+        **payload_reveal_facts(draft),
         "priming_b_offset": config.mastery.irt.priming_b_offset if draft.primed else None,
         "fsrs_weights_fitted": fsrs_weights_fitted,
         # What this attempt was derived under, for doctor: off, the payload is the predecessor's.

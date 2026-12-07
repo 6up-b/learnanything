@@ -80,12 +80,21 @@ def pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connec
 
     from contextlib import closing
 
-    from learnloop.serve_eligibility import EligibilityInputs, RevealRow, submit_exposure
+    from learnloop.db.stores.reveal_verdicts import knowledge_for
+    from learnloop.serve_eligibility import EligibilityInputs, RevealRow, submit_exposure, verdict_stream_row
 
     def read(conn: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         reveals = [row for row in view.reveals(conn)
                    if str(row.get("practice_item_id") or "") == str(item.id)
                    or str(row.get("learning_object_id") or "") == str(item.learning_object_id)]
+        # At the reveal adjudication's tag, the displays' reveal verdicts the view keeps, beside its rows: a serve
+        # reads live (the serve-input row it records is never re-derived). Below it the table is not read.
+        version = getattr(getattr(getattr(view, "vault", None), "config", None), "algorithms", None)
+        if knowledge_for(getattr(version, "algorithm_version", None)).reads:
+            reveals += [verdict_stream_row(row) for row in view.rows(conn, "reveal_verdicts", "status = 'ok'",
+                                                                     order="displayed_at, seq")
+                        if str(row.get("practice_item_id") or "") == str(item.id)
+                        or str(row.get("learning_object_id") or "") == str(item.learning_object_id)]
         attempts = [row for row in view.attempts(conn)
                     if str(row.get("practice_item_id")) == str(item.id) and _before(row.get("created_at"), served_at)]
         return reveals, attempts

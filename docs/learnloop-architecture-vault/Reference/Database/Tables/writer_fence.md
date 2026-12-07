@@ -22,7 +22,8 @@ source_paths:
   - "src/learnloop/db/connection.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/input_captures.py"
-  - "src/learnloop/db/writer_fence.py"
+  - "src/learnloop/db/stores/questions.py"
+  - "src/learnloop/db/stores/reveal_verdicts.py"
   - "src/learnloop/projects/experiment_store.py"
 tags:
   - "learnloop/database/table"
@@ -47,7 +48,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/275_writer_fence.sql`.
-- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`, `280_diagnosis_input_captures.sql`.
+- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`, `280_diagnosis_input_captures.sql`, `281_reveal_verdicts.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -78,6 +79,7 @@ Database triggers:
 
 - `Repository._connect()`
 - `Repository._initialize()`
+- `Repository.reveal_knowledge()`
 
 ### Direct SQL readers
 
@@ -99,6 +101,7 @@ None found by exact static reference scan.
 
 - `tests/connection_reuse.py`
 - `tests/helpers.py`
+- `tests/reveal_verdicts_migration_helpers.py`
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_connection_reuse.py`

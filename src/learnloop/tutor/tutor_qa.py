@@ -95,6 +95,7 @@ from learnloop.tutor.ai_contracts import (
 from learnloop.router_objective import question_state
 from learnloop.tutor import reader_modes
 from learnloop.config.schema import TutorQAConfig
+from learnloop.algorithm_versions import reveal_verdicts_judged
 from learnloop.data_capture.gates import objective_receipts_on
 from learnloop.db.repositories import Repository
 from learnloop.ids import new_ulid
@@ -1333,19 +1334,26 @@ def ask_question(
     else:
         hint_equivalent = item is not None and (
             answer.question_type in HINT_EQUIVALENT_TYPES)
+    measured = (reader_modes.displayed_text(answer.answer_md, reader_view, excerpt=False)
+                if bound_item is not None else answer.answer_md)
     leak_overlap = (
         # A bound Reader answer shows its bridge too, scored with the
         # explanation; the excerpt is debited once, with the passages it
         # opens, as a source review below (Codex re-review F11).
-        answer_leak_overlap(reader_modes.displayed_text(answer.answer_md, reader_view, excerpt=False)
-                            if bound_item is not None else answer.answer_md, item.expected_answer)
+        answer_leak_overlap(measured, item.expected_answer)
         if item is not None
         else 0.0
     )
+    # The guard before the text is shown reads the measure it always read.
+    guard_suspected = leak_overlap >= _LEAK_OVERLAP_THRESHOLD
+    if item is not None and reveal_verdicts_judged(vault.config.algorithms.algorithm_version):
+        # The count the ledger keeps uses the span measure hints use: a short key ("2/13") stated outright has too
+        # few content tokens for the token share and would read as nothing shown.
+        leak_overlap = span_answer_overlap(measured, item.expected_answer)
     leak_suspected = leak_overlap >= _LEAK_OVERLAP_THRESHOLD
     withhold = worked_help_check is not None and item is not None
     withheld = _worked_help_leaks(worked_help_check, answer.answer_md, item) if withhold and worked_help_check else []
-    if leak_suspected and withhold and "answer_overlap" not in withheld:
+    if guard_suspected and withhold and "answer_overlap" not in withheld:
         withheld = [*withheld, "answer_overlap"]
     if withheld:
         # Codex review F2 (K9): worked help is the learner's to take, never
@@ -1395,6 +1403,13 @@ def ask_question(
                          event_id=event_id, attempt_id=attempt_id, bound_item=bound_item, citations=citations,
                          reader_view=reader_view, source_span_provider=source_span_provider,
                          measure_citations=_shown_citation_overlap, measure_span=span_answer_overlap, clock=clock)
+    if item is not None and not withheld and reveal_verdicts_judged(vault.config.algorithms.algorithm_version):
+        # What the reveal judgment will read, recorded as shown (the draft included), so a judgment after a restart
+        # reads the same.
+        from learnloop.tutor.reveal_inputs import record_display_input
+
+        record_display_input(vault, repository, event_id, states_key=states_key,
+                             displayed_text=reader_modes.displayed_text, draft_md=learner_draft_md, clock=clock)
 
     # The question join. A question asked INSIDE a repair episode is causal
     # evidence in its own right, and until now it was only ever a hint debit.
@@ -1744,6 +1759,20 @@ def span_answer_overlap(text: str, expected_answer: str | dict[str, Any]) -> flo
         if span_tokens[start:start + width] == expected_tokens:
             return 1.0
     return overlap
+
+
+def states_key(text: str, expected_answer: str | dict[str, Any]) -> bool:
+    """Whether ``text`` states the expected answer unambiguously: its normalized key, twelve characters or more, as a
+    substring. A shorter key is never stated by this test: whether ``10`` in "take 10 seconds" or "the answer is 0"
+    gives the answer away is the reveal judgment's to decide, and the word count's while it is pending."""
+
+    expected_text = (
+        expected_answer if isinstance(expected_answer, str) else json.dumps(expected_answer, sort_keys=True)
+    )
+    expected_norm, text_norm = _normalize(expected_text), _normalize(text)
+    if not expected_norm or not text_norm:
+        return False
+    return len(expected_norm) >= 12 and expected_norm in text_norm
 
 
 def span_answer_measurable(expected_answer: str | dict[str, Any]) -> bool:

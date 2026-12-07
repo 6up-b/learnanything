@@ -114,6 +114,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]] — imports `ReviewSpend`; statically calls `ReviewSpend`
 - [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]] — imports `ReviewSpend`, `RouteInfo`; statically calls `ReviewSpend`, `RouteInfo`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `RouteInfo`; statically calls `RouteInfo`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/spend|learnloop.diagnosis.offline_review.spend]] — imports `module`
@@ -140,7 +141,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]], [[Reference/Modules/learnloop/diagnosis/offline_review/spend|learnloop.diagnosis.offline_review.spend]], [[Reference/Modules/learnloop/field/decider|learnloop.field.decider]], [[Reference/Modules/learnloop/ops/contamination/decider|learnloop.ops.contamination.decider]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]], [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]], [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]], [[Reference/Modules/learnloop/diagnosis/offline_review/spend|learnloop.diagnosis.offline_review.spend]], [[Reference/Modules/learnloop/field/decider|learnloop.field.decider]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

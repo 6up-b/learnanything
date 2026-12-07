@@ -75,7 +75,7 @@ For system intent, use [[Learning System]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 20 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 19 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 20 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 19 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 17 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 14 static module edges
@@ -127,7 +127,7 @@ flowchart LR
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_cli["learnloop.cli"]
     center -->|20| n_learnloop_ai
-    center -->|19| n_learnloop_db_stores
+    center -->|20| n_learnloop_db_stores
     center -->|19| n_learnloop_vault
     center -->|17| n_learnloop_db
     n_learnloop -->|1| center
