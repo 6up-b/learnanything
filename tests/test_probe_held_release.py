@@ -81,8 +81,8 @@ def _release(vault, repository, attempt_id, *, fraction=1.0, when=LATER, adjudic
 
 
 def test_the_tag():
-    assert AT == "mvp-0.79" == SUCCESSOR_CHAIN[-7] and SUCCESSOR_CHAIN[-8] == BEFORE == "mvp-0.78"
-    assert SUCCESSOR_CHAIN[-1] == "mvp-0.85"
+    assert AT == "mvp-0.79" == SUCCESSOR_CHAIN[-8] and SUCCESSOR_CHAIN[-9] == BEFORE == "mvp-0.78"
+    assert SUCCESSOR_CHAIN[-1] == "mvp-0.87"
 
 
     assert revised_probe_readings_on(_config(AT)) and not revised_probe_readings_on(_config(BEFORE))

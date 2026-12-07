@@ -22,6 +22,7 @@ from learnloop.clock import FrozenClock, utc_now_iso
 from learnloop.db.stores import lessons as store
 from learnloop.scheduling import lesson_delayed as LD
 from learnloop.teacher import open_lessons as OL
+from learnloop.teacher import service as S
 from learnloop.vault.loader import load_vault
 from tests.teacher_fakes import close_turn, landed_turn, plan_turn
 from tests.teacher_te1b_suggestions_helpers import shown  # noqa: F401 - the card's draw, shown (a fixture)
@@ -74,14 +75,14 @@ def test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     landed_at = lesson.rows("SELECT MAX(created_at) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))[0][0]
     # The same day nothing has ended: the learner may still be on the lesson.
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
     assert _partials(lesson) == [] and _commitments(lesson) == []
 
     _next_day(lesson)
     clock = lesson.clock()
-    assert OL.notice(lesson.vault(), lesson.repository, clock=clock) == [lesson.lesson_id]
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=clock) == [lesson.lesson_id]
     # A second reader noticing the same end writes nothing more.
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
     [partial] = _partials(lesson)
     receipt = partial["receipt"]
     assert partial["session_ended_at"] == landed_at and receipt["session"]["how"] == OL.LOCAL_DAY_ENDED
@@ -103,14 +104,14 @@ def test_a_session_that_landed_nothing_new_writes_none(tmp_path, monkeypatch):
     lesson = _lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[{"message": "First, a picture of it."}])
     _next_day(lesson)
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
     lesson.act("reply", {"text": "OK."}, turns=[landed_turn("n1")])  # the action notices first: still nothing
     assert _partials(lesson) == []
     _next_day(lesson)
     lesson.act("reply", {"text": "Back again."}, turns=[{"message": "Welcome back."}])
     assert [n["id"] for n in _partials(lesson)[0]["receipt"]["nodes"]] == ["n1"]
     _next_day(lesson)
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []  # nothing landed since
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []  # nothing landed since
     assert len(_partials(lesson)) == 1
 
 
@@ -124,7 +125,7 @@ def test_an_app_session_that_ended_ends_the_lessons_session_at_its_end(tmp_path,
             "INSERT INTO sessions(id, started_at, ended_at, updated_at) VALUES ('ses_1', ?, ?, ?)",
             (started, ended, ended))
     # The same local day: the app session's recorded end is the session's.
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == [lesson.lesson_id]
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == [lesson.lesson_id]
     [partial] = _partials(lesson)
     assert partial["session_ended_at"] == ended
     assert partial["receipt"]["session"] == {"ended_at": ended, "how": OL.APP_SESSION_ENDED,
@@ -139,7 +140,7 @@ def test_an_app_session_still_going_ends_nothing(tmp_path, monkeypatch):
         lesson.repository.connection().execute(
             "INSERT INTO sessions(id, started_at, updated_at) VALUES ('ses_1', ?, ?)", (started, started))
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
 
 
 def test_a_write_that_fails_never_fails_its_reader_and_the_next_reader_writes_it(tmp_path, monkeypatch):
@@ -157,7 +158,7 @@ def test_a_write_that_fails_never_fails_its_reader_and_the_next_reader_writes_it
     # Rolled back whole: no commitment without its receipt.
     assert _commitments(lesson) == [] and LD.READY not in lesson.check("n1").events
     _next_day(lesson)
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == [lesson.lesson_id]
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == [lesson.lesson_id]
     assert [n["id"] for n in _partials(lesson)[0]["receipt"]["nodes"]] == ["n1"]
 
 
@@ -166,7 +167,7 @@ def test_nothing_is_written_inside_another_transaction(tmp_path, monkeypatch):
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     _next_day(lesson)
     with lesson.repository.atomic():
-        assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+        assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
     assert _partials(lesson) == []
 
 
@@ -236,7 +237,7 @@ def test_a_partial_receipts_check_answered_before_the_close_keeps_its_place_in_t
     lesson = _lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     _next_day(lesson)
-    OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock())
+    S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock())
     [(_key, first)] = _commitments(lesson)
     answer_check(lesson, first, lesson.clock())
     lesson.act("reply", {"text": "Back."}, turns=[landed_turn("n2")])
@@ -285,7 +286,7 @@ def test_a_generated_check_written_while_the_lesson_stays_open_is_screened_by_it
     lesson = _lesson(tmp_path, monkeypatch, arm="generated")
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     _next_day(lesson)
-    OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock())
+    S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock())
     [partial] = _partials(lesson)
     [entry] = partial["receipt"]["delayed_checks"]
     assert entry["source"] == "generated" and entry["state"] == LD.BEING_WRITTEN
@@ -311,7 +312,7 @@ def test_the_lessons_own_later_display_exposes_a_check_its_partial_receipt_scree
                          learning_object_id="lo_eigen", basis=f"lesson:{lesson.lesson_id}", clock=lesson.clock())
     lesson.act("reply", {"text": "Mm."}, turns=[{"message": "One more picture of it."}])
     _next_day(lesson)
-    OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock())
+    S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock())
     lesson.run_jobs()
     check = lesson.check("n1")
     assert LD.READY in check.events
@@ -330,7 +331,7 @@ def test_a_late_noticed_session_dates_its_checks_in_the_past_and_they_behave_as_
     lesson = _lesson(tmp_path, monkeypatch, arm="generated")
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     _next_day(lesson, 8)
-    OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock())
+    S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock())
     [entry] = _partials(lesson)[0]["receipt"]["delayed_checks"]
     assert entry["due"] < utc_now_iso(lesson.clock())[:10]
     lesson.run_jobs()
@@ -345,7 +346,7 @@ def test_a_late_noticed_vault_check_is_one_due_check(tmp_path, monkeypatch):
     lesson = _lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     _next_day(lesson, 8)
-    OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock())
+    S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock())
     [entry] = _partials(lesson)[0]["receipt"]["delayed_checks"]
     assert entry["due"] < utc_now_iso(lesson.clock())[:10]
     with lesson.repository.connection() as connection:
@@ -420,7 +421,7 @@ def test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out(tmp_pa
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     _next_day(lesson)
     lesson.act("reply", {"text": "Back."}, turns=[landed_turn("n2")])
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
     assert _partials(lesson) == [] and _commitments(lesson) == []
     candidates, excluded = LSS.build_candidates(lesson.vault(), lesson.repository, now_iso=utc_now_iso(lesson.clock()))
     assert all(c.reason != "resume" and c.lesson_id is None for c in candidates)
@@ -440,7 +441,7 @@ def test_a_lesson_opened_below_the_tag_keeps_its_predecessors_record_after_the_u
     set_algorithm_version(lesson.paths, OPEN_LESSONS_ALGORITHM_VERSION)
     assert lesson.vault().config.algorithms.algorithm_version == OPEN_LESSONS_ALGORITHM_VERSION
     _next_day(lesson)
-    assert OL.notice(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
+    assert S.notice_open_lessons(lesson.vault(), lesson.repository, clock=lesson.clock()) == []
     assert _partials(lesson) == []
 
 

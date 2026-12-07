@@ -120,7 +120,9 @@ _SOURCE_TABLES = ("reader_section_progress", "source_exposure_events", "question
                   "reader_authored_questions", "interaction_events", "judgment_ledger", "reader_observations",
                   "practice_attempts", "salience_projections",
                   # Teacher TE3a: a lesson's receipt (listed), and its checks and turns (never).
-                  "lesson_receipts", "lesson_checks", "lesson_turns")
+                  "lesson_receipts", "lesson_checks", "lesson_turns",
+                  # Teacher v2 TE8a: an open lesson's partial receipt (its finished nodes only).
+                  "lesson_partial_receipts")
 _MAGNITUDES = ("dwell_ms", "dwell_seconds", "active_seconds", "idle_seconds", "scroll_depth", "scroll_count",
                "highlight_count", "revisit_count", "outcome_class", "response_md", "answer_md", "answer_text",
                "visibility_ms", "payload_json")
@@ -149,6 +151,8 @@ _LISTED = {
     # Teacher TE3a (spec_teacher_v1 rev 5 §14.2; Q5's amendment to A12 limit 1 and D20): a closed lesson's node.
     ("lesson", "landed", "lesson_receipts"),
     ("lesson", "taught", "lesson_receipts"),
+    # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): a node an open lesson's session finished, from its partial receipt.
+    ("lesson", "landed", "lesson_partial_receipts"),
 }
 _KINDS = ("reading", "reader_tutor_exchange", "worked_example", "in_passage_question", "lesson")
 _CANDIDATES = sorted({(kind, subkind, table)
