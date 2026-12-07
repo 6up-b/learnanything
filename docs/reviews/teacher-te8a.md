@@ -11,9 +11,10 @@ candidates).
 
 ## What a learner sees
 
-- Nothing new while learning. When they come back another day (or after their app session ended), the lesson they
-  left open is still open, and the steps that landed already have their later checks committed, dated from when they
-  left: those checks appear in Today on their date as any Check once does.
+- Nothing new while learning, past midnight included. When their practice session ends, or the app is opened again
+  after they left, the lesson they left open is still open, and the steps that landed already have their later checks
+  committed, dated from when they left: those checks appear in Today on their date as any Check once does. If the
+  lesson, picked up again, shows what such a check asks, the check is withdrawn rather than asked cold.
 - Today and the plan can offer the open lesson: "Pick up your lesson on X where you left it." Start opens that lesson
   (the screen shows it); never a second lesson on the same topics. An open lesson's topics are never offered as a new
   lesson.
@@ -25,7 +26,7 @@ candidates).
 
 | Written | When | Read by |
 |---|---|---|
-| `lesson_partial_receipts` row (migration 282, RECEIPT): the session's landed nodes, their committed checks, the exposure record AD's guard judges, the screen inputs of a generated check still being written | the first reader that notices a session ended (`teacher.service.notice_open_lessons`: `lesson.turn`, `lesson.open_lessons`, `lesson.activity`) | AD's sweep (`adaptive_difficulty.lessons`), the router's pending-check population (`db.stores.lessons.pending_delayed_checks`), the delivery reader (`daily_plan.check_delivery`), the TE6 job (`followup_run.lesson_delayed`), the close (`teacher.service._close`), the forecast's allocation (`teacher.checks.cold_reference`) |
+| `lesson_partial_receipts` row (migration 282, RECEIPT): the session's landed nodes, their committed checks, the exposure record AD's guard judges, the screen inputs of a generated check still being written | a desktop session boundary (since the review fix round): the desktop's `end_session`, the sessions its `start_session` ends, its vault open (`service.partial_receipts_at_session_end`, `service.partial_receipts_at_open`) | AD's sweep (`adaptive_difficulty.lessons`), the router's pending-check population (`db.stores.lessons.pending_delayed_checks`), the delivery reader (`daily_plan.check_delivery`), the TE6 job (`followup_run.lesson_delayed`), the close (`teacher.service._close`), the forecast's allocation (`teacher.checks.cold_reference`) |
 | `test_me_later` commitments and `lesson_delayed_checks` events for those nodes (TE6's, unchanged in kind) | in the same transaction | as TE6 |
 | `ready` event detail `screened_until` (a generated check screened while the lesson stays open) | at the screen | `attempts.delayed_check_exposure.topic_exposure` |
 | the final receipt's re-listed entries, `partial_receipt: <seq>` | at the close | every reader takes them from the partial receipt instead |
@@ -36,7 +37,7 @@ candidates).
 |---|---|---|
 | Session end | `teacher/open_lessons.py::session_end` | The lesson's last turn's `seq` and its last activity (that turn, or a later foreground screen interval). (a) A desktop app session holding that instant with a recorded end by now (`sessions.ended_at`, or an `adopt` handoff from the desktop): ended then. (b) Else the activity's local day is earlier than today's: ended at the activity. Else none. |
 | Write | `teacher/service.py::write_partial_receipt` | One `repository.atomic()`: the lesson re-read (open, opened at the tag), the end re-read, no partial receipt at or past this `seq`, the nodes landed since the last one (`service.landed_nodes`, the close's rule); none: nothing. Then `delayed.commit_checks(..., fixed=<earlier partial nodes>, dated_from=<end>, with_transfer=False)`, TE6's `at_close(..., screened_until=<end>)`, the receipt, `store.insert_partial_receipt` (INSERT OR IGNORE on `(lesson_id, seq)`). |
-| Notice | `open_lessons.notice`, called with the writer by `service.notice_open_lessons` | Skips below the tag, inside another transaction and on a read-only repository; each lesson's failure is logged by its id and kind and left for the next reader (the writer fence's refusal is a `BaseException` and is never caught). |
+| Boundary | `open_lessons.write_at_boundary`, called with the writer by the two service entry points | Refuses without `open_lessons.may_write` (desktop origin, the tag, a writable repository, outside every transaction); each lesson's failure is logged by its id and kind and left for the next boundary (the writer fence's refusal is a `BaseException` and is never caught). |
 | Allocation | `delayed.retention_picks(fixed=...)`, `delayed.held_item` | A committed node holds its item (a generated one, its draw's `vault_candidate`), taken before later picks; read by `cold_reference` and every later commitment. |
 | Close | `service._close` | `commit_checks(..., fixed=state.partial_checks())` commits the nodes landed since and the transfer check (its LOs include the partial nodes'; it avoids their items, presentations and lineage); the receipt's `delayed_checks` = the partial entries re-listed, then the new ones. |
 | AD | `adaptive_difficulty/lessons.py::lesson_events` | Partial receipts first, then final ones; a node recorded by a partial receipt is listed once, from it. `material_view` withholds a partial node with any withheld partial receipt of its lesson. |
@@ -46,9 +47,14 @@ candidates).
 
 ## Sidecar methods and DTOs touched (for the merge with the lessons UX branch)
 
-- `lesson.turn`: no shape change; before its action it writes the lesson's partial receipt if a session ended.
-- `lesson.open_lessons`: no shape change; writes any open lesson's partial receipt first (its own short write).
-- `lesson.activity`: no shape change; writes that lesson's partial receipt before recording the intervals.
+- `lesson.turn`: no shape change; never writes a partial receipt; after its step it settles the checks the lesson's
+  partial receipts committed (exposure, a waiting question's screen).
+- `lesson.open_lessons`, `lesson.activity`: unchanged from the branch point (observational).
+- `end_session`, `start_session`: no shape change; each writes the partial receipts of the open lessons the ending
+  session held (desktop origin only; never fails the session's own operation).
+- The desktop context's vault open (`SidecarContext.load` maintenance): writes the partial receipts of lessons whose
+  session ended (never fails the open).
+- A resume card's Start whose lesson closed since: refused `not_found` (the card taken back).
 - Today's suggestion card (`lesson.suggestion`) and a plan block's offer card (`offer_card_view`): each candidate
   entry gains an optional `lesson_id` (only on a `resume` candidate; absent on every other), and `reason` may be
   `resume` with its `why` words. `lesson.suggestion_respond`'s `lesson.lesson_id` is the open lesson for a resume.
@@ -57,7 +63,7 @@ candidates).
 
 ## Structure
 
-`teacher/open_lessons.py` holds what needs no lesson state (when a session ended, the notice loop); the writer that
+`teacher/open_lessons.py` holds what needs no lesson state (when a session ended, the authority check, the boundary loop); the writer that
 builds the receipt from the lesson's journal lives in `teacher/service.py` and is passed to the loop, so the two modules
 form no import cycle (the structure ratchet's cycle count stays 221). The writer was first written in
 `open_lessons.py` and moved by a script (a pure move with the service's own names). Comments avoid the word the
@@ -116,7 +122,7 @@ check should be the remaining nodes', not one retention check on the first LO.
 
 ## Open
 
-- Ledger **TE8a-1** (below): a vault item another lesson committed can be committed again by a later lesson.
+- Ledger **TE8a-1**: fixed in the review fix round (below).
 - `tests/test_migrations.py::test_the_migration_files_are_contiguous_from_the_oldest_to_the_head` fails on this
   branch alone (281 is another branch's); it passes once that branch lands or 282 is renumbered.
 
@@ -125,3 +131,44 @@ check should be the remaining nodes', not one retention check on the first LO.
 The full suite (the orchestrator's, at landing); the desktop with a resume card (no TS changed); an owner copy (the
 procedure's commands were checked on the head fixture only); vitest and typecheck (no TS change); mobile (no DTO on
 the phone changed).
+
+## Review fix round (2026-12-07)
+
+The adversarial review of `749bc7056d` (five blockers, one major, one minor) and the orchestrator's six rulings. Each
+finding has a test in `tests/test_teacher_te8a_boundaries.py` that fails with its fix reverted (each revert applied to
+the source alone, the test run, the file restored from git; script kept outside the checkout):
+
+| Finding (ruling) | Fix | Fail-first (fix reverted) |
+|---|---|---|
+| Midnight inside a sitting committed a receipt (1) | One writer at a real boundary: the desktop's `end_session`, the sessions its `start_session` ends, its vault open (`handlers/sessions.py::_lessons_at_session_end`, `context.py::_lessons_at_open`); `lesson.turn` writes none | `test_a_step_after_midnight_inside_one_sitting_writes_no_partial_receipt`: a step noticing first, 1 failed |
+| A remote read could commit (1) | `lesson.open_lessons` and `lesson.activity` are observational again (their handlers match the branch point); the writer itself refuses any origin but the desktop's, a read-only repository and a surrounding transaction (`open_lessons.may_write`) | `test_only_the_desktop_writes_a_partial_receipt`: authority ignoring origin and read-only, 1 failed |
+| Resumed teaching exposed a pending generated check (2) | The job screens from a partial receipt's inputs only while the lesson has no turn after it (read under the write lock), else leaves the question admitted; `service.settle_partial_checks` screens it against all displays after each step, at the close and at each boundary; a ready one given away is exposed; the lesson's own inline checks after `screened_until` re-teach the topic in `topic_exposure` | `test_a_question_written_after_the_resumed_lesson_showed_its_answer_is_screened_out` (deferral removed, 1 failed); `test_a_ready_question_the_resumed_lesson_teaches_again_is_exposed_and_never_served` (same-lesson re-teaching ignored, 1 failed) |
+| Vault checks likewise (2) | A vault check whose item the resumed lesson shows or reveals is exposed and its Check once retired | `test_a_vault_check_whose_item_the_resumed_lesson_shows_is_exposed_and_retired`, 1 failed |
+| Two nodes in one lesson could commit one item (3) | Every held item is excluded from every new pick from the start | `test_a_held_item_is_out_of_a_new_nodes_pick_even_when_its_node_is_not_among_the_nodes`, 1 failed. The service-level `test_a_right_answer_landing_then_a_forecast_landing_never_commit_one_item_twice` is also guarded by the TE8a-1 reservation, so it fails only with both fixes reverted |
+| TE8a-1: two lessons could commit one pending item (4) | `delayed.reserved_check_items` (every unanswered lesson check's item, any lesson; empty below the tag), excluded by id in `commit_checks` and `cold_reference` | `test_two_lessons_on_one_topic_never_commit_the_same_pending_item`, 1 failed |
+| The lesson's own due check ended it (5) | `brief.protection_state(own_lesson_id=...)` leaves the lesson's own delayed-check items out of both digests; they stay withheld | `test_a_lesson_open_across_its_own_checks_publication_takes_its_next_step`, 1 failed |
+| A stale resume card resumed a closed lesson (6) | `respond` checks `lesson_open` in its transaction; a stale card gets an `expired` row (`resume_lesson_closed`), an offer's block ends withdrawn, and the Start is refused `not_found` | `test_a_resume_cards_start_after_its_lesson_closed_is_taken_back`, 1 failed |
+
+**Where and when a partial receipt is now written.** Only by `teacher.service.write_partial_receipt`, reached from:
+the desktop's `end_session` (the ended session) and `start_session` (each session it ended), both through
+`handlers/sessions.py::_lessons_at_session_end` with the desktop origin (a phone request passes none and is refused at
+the writer); and the desktop context's vault open (`context.py::_lessons_at_open`, inside the open's maintenance, the
+primary context only). A session the phone adopted away is acted on at the desktop's next boundary. A lesson whose
+holding app session is still open on the record (a same-day crash) waits for its record to end or for a later day.
+
+**Found on the way.** The lesson's own exam-question guard already keeps a ready (sealed) check's key out of the
+teacher's words, so a resumed lesson cannot quote the answer verbatim; what gives a ready check away is the teaching
+itself (an inline check, a reveal), which the exposure reading now counts.
+
+**Judgment calls (for the owner), added.** (8) A crash on the same day leaves its session open on the record, so the
+lesson's partial receipt waits for a later day (the local-day rule at the next vault open) or the record's end;
+nothing guesses that a session ended. (9) A phone adopting the session writes nothing; the desktop's next boundary
+does. (10) A vault check exposed in its lesson is retired (no Check once), recorded `exposed` in the delayed-check
+ledger; the delivery reader counts its retired commitment as a failure, as it counts any stopped check.
+
+**Owner questions still open** (behaviour kept): lessons opened before the tag get no partial receipts; a declined
+resume card mutes new lessons on its topics too.
+
+**Rule slips in this round.** The service writer's rework, `settle_partial_checks` and the job's deferral were written
+by Python scripts (the edits were pure insertions and renames); the rest with the Edit tool. The round was interrupted
+once by the tool-safety classifier giving no verdict; nothing was half-applied (the work was committed on resume).
