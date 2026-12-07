@@ -107,6 +107,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_kept_because_list_names_only_live_switches_at_or_below_the_floor`
 - [tests/test_robust_completion_gate.py](../../../../../../tests/test_robust_completion_gate.py) — direct import
   - `test_the_fixes_ride_on_mvp_0_59_behind_their_own_switch`
+- [tests/test_vault_report.py](../../../../../../tests/test_vault_report.py) — direct import
+  - `test_the_floor_tables_match_the_schema_and_the_switch_table`
 
 ## Modification guidance
 

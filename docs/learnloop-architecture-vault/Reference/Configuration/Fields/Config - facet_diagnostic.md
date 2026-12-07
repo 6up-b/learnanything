@@ -23,6 +23,7 @@ source_paths:
   - "tests/test_recall_coverage_interventions.py"
   - "tests/test_retired_config_identities.py"
   - "tests/test_teach_back.py"
+  - "tests/test_vault_report.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/facet-diagnostic"
@@ -62,6 +63,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/test_recall_coverage_interventions.py`
 - `tests/test_retired_config_identities.py`
 - `tests/test_teach_back.py`
+- `tests/test_vault_report.py`
 
 ## Extension and modification guidance
 
