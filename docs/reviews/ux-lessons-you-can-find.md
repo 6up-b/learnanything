@@ -124,11 +124,18 @@ this topic it logs nothing and says *… is a lesson, and lessons wait on the de
 
 ## Verification
 
-- pytest: the new and edited files (`test_lesson_list_positions.py` 4, `test_ih3_teach_me_this.py` 8,
-  `test_lesson_step_jobs.py` 11, the phone contract, allowlist and TE2 pins) and the targeted gate (affected tests
-  against `cf8a42b4a1`, chunks of 100 at -n 4, `-m "not arc_close"`, behind the suite lock): counts in the hand-back.
-- vitest (desktop): the offer, lessons, feedback, practice, lesson screen, desk lesson window, shell and nav files;
-  (phone): all 46 files, 483 tests. Typecheck and both frontend builds pass.
+- pytest: the new files (`test_lesson_list_positions.py` 4, `test_ih3_teach_me_this.py` 8, `test_lesson_step_jobs.py`
+  11) and the targeted gate: the 801 test files `scripts/affected_tests.py` names against `cf8a42b4a1` with the named
+  extras (identity pins, retired config identities, architecture, test layout, effective defaults, CLI help, structure
+  ratchets, the phone contract, allowlist, door census, desktop RPC contract), 806 files in nine chunks at -n 4,
+  `-m "not arc_close"`, behind the suite lock: 15,570 passed, 3 failed, 46 skipped, 3 xfailed. The three failures were
+  this branch's and are fixed: the phone allowlist digest pin (B10.digest, bumped on purpose for B5), the notes' import
+  fence (the summaries had come to import the teacher service; the merge moved into the `lesson.list` handler), and the
+  mobile RPC test's milestone set (LF named). Rerun after the fixes with the lesson-list and RD9a files: 487 passed.
+- ruff, lint-imports (56 contracts kept), the gate partition, and the four vault validators pass; the references are
+  regenerated and a second run changes nothing (the desktop validator's counts name the five new modules).
+- vitest (desktop): 102 files over the touched areas, 1,548 tests; (phone): all 46 files, 483 tests. Typecheck and both
+  frontend builds pass. `app/classicIsBase.test.ts`'s TopTab evidence allows the Lessons place's own type member.
 - The desk harness (headless Chromium, 127.0.0.1, private HOME): `--only lessonscreen,lesson`, 19 checks pass.
   Screenshots (invented content, under the implementer's cache): *lessonscreen-wide* (1600 px: bar, strip, two teacher
   turns in Literata with display math, a *› you wrote* panel, the amber *Predict* with *Say it* the one primary, the
