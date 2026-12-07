@@ -170,11 +170,14 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
     ``fixed`` (teacher v2 TE8a): the nodes whose checks a partial receipt already committed, each with the vault item
     it holds (its committed item, or a generated check's would-be vault pick recorded in its draw; None: none). Such
     a node is not picked again: its item is the one it holds, taken before any later node's pick, so an answer to that
-    item since (which drops it from the candidates) never moves a later node's allocation. Its receipt is
+    item since (which drops it from the candidates) never moves a later node's allocation. Every held item is excluded
+    from every new pick, including a held node that is not among ``nodes`` or comes after a new one. Its receipt is
     ``{"fixed": True}``. Empty, this is the allocation as it always was."""
 
-    used = set(exclude)
     held = dict(fixed or {})
+    # Every held item is out of every new pick from the start, whatever the landing order or the nodes given: a node
+    # landed by a right answer alone sorts after the forecast ones, and a forecast's nodes are only those before it.
+    used = set(exclude) | {str(item_id) for item_id in held.values() if item_id}
     out: list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]] = []
     for node in nodes:
         lo = node.get("lo_id")
@@ -182,8 +185,6 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
             continue
         if str(node.get("id")) in held:
             item_id = held[str(node.get("id"))]
-            if item_id:
-                used.add(str(item_id))
             out.append((node, str(lo), vault.practice_items.get(str(item_id)) if item_id else None, {"fixed": True}))
             continue
         item, receipt = pick_with_receipt(vault, repository, candidates(
@@ -194,6 +195,22 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
             used.add(item.id)
         out.append((node, str(lo), item, receipt))
     return out
+
+
+def reserved_check_items(vault: Any, repository: Any, *, at: str | None = None) -> frozenset[str]:
+    """Teacher v2 TE8a: every item an unanswered lesson check is committed on, whichever lesson committed it (a final
+    receipt's or a partial receipt's, ``db.stores.lessons.pending_delayed_checks``), as of ``at`` (default now). The
+    allocation and the forecast's reference never pick one for another check, so two lessons never commit one pending
+    item and one answer never settles two checks. Empty below the open-lessons tag (the candidate rule as before)."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+    from learnloop.db.stores.lessons import pending_delayed_checks
+
+    if not open_lessons_on(vault.config.algorithms.algorithm_version):
+        return frozenset()
+    with repository.connection() as connection:
+        rows = pending_delayed_checks(connection, at=at or utc_now_iso(), config=vault.config)
+    return frozenset(str(row["item_id"]) for row in rows if row.get("item_id"))
 
 
 def held_item(entry: Mapping[str, Any]) -> str | None:
@@ -242,6 +259,8 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     shown_vault = [vault.practice_items[i] for i in sorted(used) if i in vault.practice_items]
     shown_lineage: set[str] = set().union(*(lineage(item) for item in shown_vault)) if shown_vault else set()
     shown_presentations = {p for p in (presentation(item) for item in shown_vault) if p}
+    # TE8a: an item another check is committed on and still waits on is no candidate (by id: its lineage stays open).
+    used |= reserved_check_items(vault, repository, at=utc_now_iso(clock))
     fixed_entries = {str(node_id): dict(entry) for node_id, entry in (fixed or {}).items()}
     held = {node_id: held_item(entry) for node_id, entry in fixed_entries.items()}
     held_items: list[Any] = []

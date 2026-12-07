@@ -143,6 +143,8 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
     lineage: set[str] = set().union(*(D.lineage(i) for i in shown)) if shown else set()
     withheld = withheld_items(vault, repository)
     attempted, revealed = D._attempted(repository), D._revealed(repository, lesson_id)
+    # TE8a: the items unanswered lesson checks are committed on are no candidates (by id; empty below the tag).
+    exclude = [*exclude, *sorted(D.reserved_check_items(vault, repository) - set(exclude))]
     pick: dict[str, Any] | None = None
     if retention_forecast_shares_allocation(vault.config.algorithms.algorithm_version):
         nodes = [*(node for node in prior_nodes if node.get("lo_id") == learning_object_id and node.get("id") != node_id),
