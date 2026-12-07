@@ -222,6 +222,15 @@ def open_lesson_learning_objects(connection: sqlite3.Connection) -> set[str]:
     return out
 
 
+def open_lessons(connection: sqlite3.Connection) -> list[tuple[str, list[str]]]:
+    """Teacher v2 TE8a: every lesson still open, oldest first: ``(lesson id, its LOs)``."""
+
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lessons'").fetchone() is None:
+        return []
+    return [(str(lesson_id), [str(lo) for lo in json.loads(raw or "[]")]) for lesson_id, raw in connection.execute(
+        "SELECT id, learning_object_ids_json FROM lessons WHERE closed_at IS NULL ORDER BY opened_at, id")]
+
+
 def last_lesson_opened_by_learning_object(connection: sqlite3.Connection) -> dict[str, str]:
     """Per LO, when the latest lesson on it opened."""
 

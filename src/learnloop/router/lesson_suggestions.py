@@ -91,7 +91,11 @@ SURFACE = "today_card"
 CANDIDATE_KIND = "instruct_lesson"
 #: The day's draw showed no card.
 NO_SUGGESTION = "no_suggestion"
-REASONS: tuple[str, ...] = ("new_goal", "cold_failing", "below_band", "cold_missed")
+REASONS: tuple[str, ...] = ("new_goal", "cold_failing", "below_band", "cold_missed", "resume")
+#: Teacher v2 TE8a (spec_teacher_v2 §8.3 D): an open lesson offered to pick up where it was left, never as a new one.
+#: The acceptance model reads it at the reference context (no term of its own, as ``new_goal``): TE8b adds the
+#: continuation term, seeded at no effect, so a resume card's responses then inform it without moving older posteriors.
+RESUME = "resume"
 #: The reasons that say a cold check on the topic didn't come out right, read by one effect, ``reason_cold_failing``
 #: (the owner's decision 4, spec_instruct_handoff_v1 §8). ``cold_missed`` replaced ``cold_failing``'s candidacy rule (any
 #: missed check since the last lesson, not the two latest) and its wording (the miss's date: "On Nov 3, a check on it wasn't
@@ -226,6 +230,8 @@ class Candidate:
     #: ``cold_missed``: when the latest missed cold check since the topic's last lesson was made (its ``created_at``), so
     #: the reason's words can say what happened and when. Read only for the words, never by the model.
     missed_at: str | None = None
+    #: ``resume`` (TE8a): the open lesson a Start picks up (never a new lesson).
+    lesson_id: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         out = {"ref": self.ref, "kind": CANDIDATE_KIND, "learning_object_ids": list(self.learning_object_ids),
@@ -237,6 +243,8 @@ class Candidate:
             out["band"] = dict(self.band)
         if self.missed_at is not None:
             out["missed_at"] = str(self.missed_at)
+        if self.lesson_id is not None:
+            out["lesson_id"] = str(self.lesson_id)
         return out
 
     @classmethod
@@ -249,11 +257,18 @@ class Candidate:
                    predicted_success=None if p is None else float(p),
                    days_since_decline=None if d is None else float(d), title=str(value.get("title") or ""),
                    band=dict(band) if isinstance(band, Mapping) else None,
-                   missed_at=None if value.get("missed_at") is None else str(value["missed_at"]))
+                   missed_at=None if value.get("missed_at") is None else str(value["missed_at"]),
+                   lesson_id=None if value.get("lesson_id") is None else str(value["lesson_id"]))
 
 
 def lesson_ref(learning_object_id: str) -> str:
     return f"lesson:{learning_object_id}"
+
+
+def resume_ref(lesson_id: str) -> str:
+    """TE8a: a resume candidate's ref (one per open lesson, never an LO's new-lesson ref)."""
+
+    return f"resume:{lesson_id}"
 
 
 def decline_shape(days: float | None, recovery_days: float) -> float:
