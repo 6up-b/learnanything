@@ -7,7 +7,8 @@ no model call.
 **Status (2026-12-06).** Stage 0 is built ([reveal-read-stage0.md](reveal-read-stage0.md)). The owner answered
 questions 1 to 3 (§6, marked there); where the answers differ from the recommendations below, the answers rule.
 Stage 1a, the backend of stage 1 (everything but the feedback screens), is built as `mvp-0.86` with migration 281
-([algorithm-mvp-0.86.md](algorithm-mvp-0.86.md)); stage 1b (the screens) and stages 2 to 8 are not built.
+([algorithm-mvp-0.86.md](algorithm-mvp-0.86.md)), with its review's fix round (2026-12-07: knowledge by sequence and the
+exact-key floor, §2.4 amended); stage 1b (the screens) and stages 2 to 8 are not built.
 
 **The owner's direction (2026-11-18, restated 2026-12-03).** The Decider (the cheap decision model), not token overlap,
 judges whether help showed the learner a step they were meant to produce: tutor replies (clarification, verification,
@@ -288,6 +289,14 @@ exactly as today. A verdict that finds a reveal in a display that wrote no row a
 This keeps today's two tiers and gives each a meaning in place of a number: "any part of the answer was shown" for the
 strict readers, "the answer was given" for priming. Nothing is summed against a cutoff once every display on the item is
 judged.
+
+**Amended at stage 1's review (2026-12-07, the orchestrator's rulings).** (1) What a read knows is ordered by the
+verdicts' sequence, never by `known_at`: every decision records the largest verdict sequence it saw (its watermark) with
+the verdicts that decided it, a read of a recorded decision applies only verdicts at or below its watermark, a live
+read applies all, a read below the tag none; the display window stays a time bound of its own. (2) An exact-key floor:
+a display whose shown text states the item's key exactly (the lexical guard's exact tests, the short-key span test
+included) stays a reveal by its own rows whatever the verdict says, unless the learner's own work before it stated the
+key; a verdict replaces only rows that are not such a statement. (3) Partly revealed stays recorded only (owner, Q1).
 
 **The cutoffs that stay.** Every "before show" guard in 1.2 stays lexical, with its 0.8 (the earlier rule; a model at
 show time is the hot path the rules exclude). The worked-help withhold (`tutor_qa.py:1346-1360`) keeps reading

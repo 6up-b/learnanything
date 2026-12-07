@@ -8,10 +8,18 @@ questions 1 to 3, which replace its recommendations where they differ (design §
 **In one paragraph.** After a tutor reply bound to a practice item is shown, a job asks the Decider whether it gave
 part of the answer away: per rubric criterion of the question as presented, revealed, partly revealed or not, with the
 shown passage that proves it, and whether it gave the answer away. The verdict is stored once (`reveal_verdicts`,
-migration 281). Every reader of "was this answer shown" reads a display's verdict where one is known by its instant and
-the word count's ledger rows where none is (pending, or the Decider gave no answer). A criterion judged only partly
-revealed is recorded and quoted and decides nothing. A verdict that arrives after a submit changes nothing about that
-attempt. The reply's own count now sees a stated short key (RA-DESIGN-1).
+migration 281). Every reader of "was this answer shown" reads a display's verdict where the read may know it and the
+word count's ledger rows where it may not (pending, or the Decider gave no answer). What a read may know is ordered by
+the verdicts' sequence, never by a clock: a live read knows every verdict, a read of a recorded decision (an attempt,
+replayed or judged as of itself) those at or below the watermark the decision recorded, a read below the tag none (and
+the verdicts' table is never named). A display whose shown text states the key exactly stays a reveal whatever the
+verdict says. A criterion judged only partly revealed is recorded and quoted and decides nothing. A verdict that
+arrives after a submit changes nothing about that attempt. The reply's own count now sees a stated short key
+(RA-DESIGN-1).
+
+**Review fix round (2026-12-07).** The adversarial review of `4063efdaf9` said do not land (five blockers, five
+majors). Each is fixed below, under the orchestrator's rulings; the section "The review's findings" lists them with
+their fail-first tests. Where this record's earlier text and that section disagree, that section holds.
 
 ## The owner's answers, as built
 
@@ -39,13 +47,15 @@ classifies it `PROTECTED`). One row per judged display and item (UNIQUE `display
 
 | Column | Meaning |
 |---|---|
+| `seq` | the verdict's sequence: one more than the largest, assigned in the inserting statement under its transaction's write lock (the order verdicts committed in); what a decision knew is the largest `seq` it saw |
 | `display_kind`, `display_id` | `tutor_answer` and the question event (the display identity that already existed) |
 | `practice_item_id`, `learning_object_id`, `attempt_id`, `basis` | as the reply's `tutor_answer` ledger row carries them (so a stand-in row falls in every reader's window and rule exactly as that row would) |
 | `contract_version_id` | the assessment contract the reply was pinned to (`question_events.assessment_contract_version_id`); NULL when it pinned none and the item as it is was judged |
 | `shown_hash`, `input_hash` | the shown text's and the whole request's identity (`reveal-judgment-v1`) |
 | `displayed_at` | when the help was shown: the reply's `tutor_answer` row's instant, else its `answered_at` (readers' windows place the verdict here) |
-| `known_at` | when the verdict was stored (what a decision at an instant could have known) |
-| `status` | `ok`, or a "no answer": `unavailable`, `refused`, `failed`, `invalid` (a tie or a broken response after the one re-ask), `no_rubric`, `too_many_criteria` |
+| `known_at` | when the verdict was stored, for reports only (a one-second stamp orders nothing) |
+| `status` | `ok`, or a "no answer": `unavailable`, `failed`, `invalid` (a tie or a broken response after the one re-ask), `no_rubric`, `too_many_criteria`, `no_input` (no judgment input recorded at display time); `refused` is in the CHECK but a spend refusal now stores nothing (the display waits) |
+| `key_stated` | the shown text states the item's key exactly and the learner's own work did not: the display stays a reveal by its ledger rows whatever the verdict says |
 | `gave_away_answer`, `shows_any` | the overall answer (NULL unless `ok`); `shows_any` = `ok` and (gave away or any criterion revealed) |
 | `criteria_json` | `[{criterion_id, revealed: "true"\|"partial"\|"false", quote, start, end}]`, offsets into the shown text |
 | `judgment_ids_json`, `model`, `question_set_version`, `latency_ms` | the `judgment_ledger` rows (one per question, the whole distribution in `rationale`; one naming the status when the Decider was asked and gave no answer), the model, the question set, the request's own time |
@@ -59,30 +69,54 @@ draft the Ask request carried, when the job runs from the request). Never the co
 question, a tie is no answer; a broken response is asked once more inside one admission (two calls at most), then
 `invalid`. Registered with the identity pins (`RA1`: prompt, request, input hash).
 
+**The input, recorded at display time** (`tutor/reveal_inputs.py`, `reveal_judgment_inputs`): right after the reply is
+stored (at the tag, not withheld), the exact input above, the draft included, and `key_stated`. The immediate job and
+the sweep judge that record, with the same input hash; a display without one (shown before the upgrade, or whose record
+failed) gets `no_input` and the count decides.
+
+**What each decision knew** (`reveal_watermarks`, `attempts/reveal_decisions.py`): a submission stamps the largest
+verdict `seq` when it begins and decides with exactly the verdicts at or below it; the watermark and the verdicts
+applied are written in the attempt's transaction (no row when no verdict existed yet: an attempt without one knows
+none, as an attempt before the tag) and on its debug payload (`reveal_watermark`, `reveal_verdict_ids`,
+`reveal_primed_by`, `reveal_given`), which a replay carries forward verbatim.
+
 **The job** (`attempts/reveal_verdict_job.py`, started by `learnloop_sidecar/reveal_judgments.py`): queued by
 `ask_tutor_question` right after the reply is stored and returned, on the context's background jobs (never the reply's
-path; a close cancels its request and joins it, bounded). Claimed once in `judgment_work_claims` (lease 900 s, a
-guardrail longer than any request); a stored verdict is never asked again; a cancellation stores nothing and releases
-the claim. Admission and receipts as every Decider call (`ask_decider`; receipts' owner kind `reveal_judgment`), at the
-request's own timeout. The sweep at a vault's open judges displays never judged whose window is still open. A withheld
-worked answer showed nothing and is never judged. Below the tag nothing is judged and the sweep finds nothing.
+path; a close cancels its request and joins it, bounded). Each execution claims the display in `judgment_work_claims`
+under an owner of its own (lease 900 s, a guardrail longer than any request), so a second execution while a lease lives
+is refused; one sweep at a time per database in a sidecar process. A stored verdict is never asked again; a
+cancellation stores nothing and releases the claim. Every request is admitted under the service's shared, durable
+daily envelope (`source_retrieval.service_spend.daily_envelope`, the one every worker and process reserves in), handed
+in by the sidecar's worker; when it refuses, nothing is stored, the claim is released and the sweep stops (the rest wait
+for the next open). Receipts as every Decider call (`ask_decider`; owner kind `reveal_judgment`), at the request's own
+timeout. The sweep at a vault's open judges displays never judged whose window is still open: no attempt on the item at
+or after the display's instant (an attempt in the display's second took it into its own window, the read's `(since,
+until]` convention). A withheld worked answer showed nothing and is never judged. Below the tag nothing is judged and
+the sweep finds nothing.
 
 ## What reads the verdict, and what each does
 
-All through the one read (`serve_eligibility`): its "reveal verdicts" section turns stored verdicts into rows of the
-ledger's stream; `answer_shown` applies those known by its `until` (none: a live read, every verdict); the SQL twin reads
-a derived ledger with the verdicts known by the window's `until` (else `bound`) applied, and runs the statement it
-always ran while the database holds no `ok` verdict. No reader changed except the three the brief names (AD's serve
-inputs; the coldness receipt's hard or soft; the field signal).
+All through the one read (`serve_eligibility`), which takes two bounds: the display window (`since`, `until`: times,
+as before) and the knowledge (`Knowledge`: `NO_VERDICTS` below the tag, `LIVE`, or `through(watermark)`). No caller
+passes a time as knowledge. The Python read loads only the verdict rows its knowledge admits; the SQL twin takes
+knowledge as a required keyword (each caller passes `connection_knowledge`, the vault's tag by the writer binding, or an
+attempt's) and runs the ledger-only statement when it reads none or the database holds no `ok` verdict;
+`shown_before_sql` anchors each outer attempt to its own watermark. Reads as of an attempt (its own watermark):
+`check_once_at_attempt`, the coldness receipt's final stage, `production_admissibility` given a `production_id` (field
+memory, placement, probe observations), the lesson-weight replay, the tutor context's "revealed before", the field
+signal's leak flag (the question's linked attempt; none linked, the 0.8 flag), the intervention outcomes. Live reads:
+serving, submit (by the watermark it stamps), the delayed check's topic read (its display bound the lesson's end), AD's
+serve inputs (recorded with the serve, never re-derived).
 
-| Decision (reader) | `ok` verdict known by the reader's instant | partly revealed only | pending / no answer |
+| Decision (reader) | `ok` verdict the read may know (a key-stated display aside: its rows decide) | partly revealed only | pending / no answer |
 |---|---|---|---|
 | Priming at submit (`submit_exposure` via `auto_primed_draft`, `submit_decision`), a "Check once" with standing exposure, probe and quick-check offers | primed when a verdict in the window gave the answer away or the window's fully revealed criteria on the item cover a rubric judged there; the display's own rows no longer sum | the display's rows drop out; nothing primes from it | its rows sum against 0.35, as before |
 | Cold check holds (`cold_task_holds`), the scheduler's deferral, "Not right now"'s refusal (`cold_check_due_now`) | a stand-in row at `displayed_at` holds for the cold delay when it gave the answer away or fully revealed a criterion; a verdict that showed nothing holds nothing | holds nothing | any row, as before |
 | A delayed check's own item and topic (`topic_exposure`), independence of a production (`production_admissibility`), text-gap provenance, the tutor context's "revealed before", the routine serving exclusions, practice search, RO5, readiness checks, exam protection, serve-time exposure, the Reader follow-ups, the delayed-check pickers, the lesson-weight replay (`shown_before_sql`) | as the two rows above, by the reader's question (any shown, or given) | nothing | as before |
 | Coldness receipt, `answer_leakage` (`read_answer_shown` rows) | fails on a stand-in (its event id is the verdict's) | passes for that display | any row |
 | Coldness receipt, the tutor question on the cold item | hard when the verdict gave the answer away (`tutor_answer_gave_away_on_cold_item`), else soft | soft | the stored 0.8 flag |
-| Field signal's leak flag | `gave_away_answer`, when known before the attempt the question is linked to (no linked attempt: when known) | no leak | the stored 0.8 flag |
+| Field signal's leak flag | `gave_away_answer`, when the attempt the question is linked to recorded knowing it | no leak | the stored 0.8 flag |
+| Intervention outcomes (`exposure_evidence`, `outcome_for`) | as the strict readers, as of the answer | nothing | any row |
 | AD's serve inputs (`pre_exposed`) | read through AD's material view, known by the serve | as priming | as before |
 | Feedback (`feedback_bundle.helpReveals`) | each verdict on a reply in the attempt's window, per criterion with its quote, `inForceAtSubmit` / `arrivedAfterSubmit` | listed, quoted | a no-answer verdict is listed with its status; a pending display is not listed |
 
@@ -93,23 +127,52 @@ verdict are unchanged. `auto_primed_reveal_total` stays the count's total (0.0 w
 **Left reading the count** (stage 0's twelve "left" readers, unchanged): the router card's and the variant's display
 counts, `question_events.reveal_state_json`, router outcomes, AD's warmth and receipts through its material view's raw
 rows, AD's history card, an attempt's facts, recognition cues, the hint report, the lesson receipt, a repair episode's
-spend, the scheduler's lookup by id; and the intervention outcomes (a report-class replay whose window is a rule with
-no instant to bound what was known; it would need a per-answer cutoff: ledger RA-S1-1). Each still reads the ledger's rows, so a display
+spend, the scheduler's lookup by id. Each still reads the ledger's rows, so a display
 judged "not revealed" still warms its learning object and still counts as a display on the router card.
 
 **Where I took the reading that keeps more answers cold** (the owner: where there is a choice, take it):
 
-1. A display whose verdict found only partial criteria loses its count rows entirely (even when the count had seen the
-   whole key verbatim): it neither primes nor holds nor fails a receipt.
+1. A display whose verdict found only partial criteria loses its count rows entirely: it neither primes nor holds nor
+   fails a receipt. The exception (the review's third blocker, the orchestrator's ruling 2): a display whose shown text
+   states the key exactly keeps its rows whatever the verdict says, unless the learner's own work before it stated the
+   key (a restatement).
 2. A criterion judged partly revealed in one display and fully revealed in none never counts toward coverage; coverage
    needs every criterion of a judged rubric fully revealed somewhere in the window.
 3. The coldness receipt's tutor question on the cold item is soft when the verdict says it did not give the answer away,
-   even when the 0.8 flag is set; the field signal's leak flag likewise.
+   even when the 0.8 flag is set; the field signal's leak flag likewise (a key-stated display aside).
 4. A display whose verdict says nothing was shown holds no cold check, though its count row would have.
 5. A judged reply's chip and excerpt `source_review` rows drop with its `tutor_answer` row (the judgment saw them).
 
 Readings that keep fewer answers cold, by the rules rather than by choice: RA-DESIGN-1's count (a stated short key now
 writes a row while pending); a paraphrased solution the count missed now primes once judged.
+
+## The review's findings (fix round of 2026-12-07)
+
+Each fix's tests failed on the reviewed tip `4063efdaf9` (its `src` and `migrations` exported ahead of the worktree on
+the path; 23 of the 55 tests then in the two files failed), except where said.
+
+| Finding | Fix | Fail-first test(s) |
+|---|---|---|
+| B1: historical independence reads applied future verdicts (`production_admissibility` had no knowledge bound; field memory, placement) | knowledge is a bound of its own; a production that is an attempt is read as of its watermark | `test_a_historical_independence_read_never_uses_a_later_verdict` |
+| B2: one-second stamps (and clock rollback) cannot order a submit and a verdict; lesson-weight's strict `<`; the sweep's same-second window | the verdicts' `seq` and each attempt's recorded watermark decide; no clock comparison decides knowledge; the sweep closes a window at an attempt in the display's second | `test_a_verdict_stored_in_the_submits_second_but_after_it_is_not_what_the_attempt_knew`, `..._before_it_decides_the_attempt`, `test_the_lesson_weight_read_applies_what_each_attempt_knew`, `test_the_sweep_counts_a_window_closed_by_an_attempt_in_the_displays_second` |
+| B3: a partial or negative verdict erased an exact statement of the key | `key_stated` floor (`tutor_qa.states_key`: the normalized key of twelve characters or more as a substring, or a short key in order; the learner's own statement exempt); the design's §2.4 amended | `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`, `test_the_learners_own_statement_of_the_key_restated_is_no_floor`; the old verbatim-key test replaced |
+| B4: the sweep had no aggregate spend bound | the shared durable daily envelope handed in by the worker; a refusal stores nothing and stops the sweep | `test_the_sweep_stops_when_the_daily_envelope_refuses`, `test_a_spend_refusal_defers_the_display_and_stores_nothing` |
+| B5: below the tag, readers named or read the verdicts (an unmigrated read-only database failed; a predecessor analysis read verdicts) | `Knowledge.reads` from the vault's tag (writer binding or config): below it the ledger-only SQL, the table never named | `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`, `test_below_the_tag_an_unmigrated_read_only_database_reads_as_before` |
+| M1: overlapping jobs in one sidecar paid twice (one shared claim owner) | one owner per execution; one sweep per database at a time | `test_an_overlapping_sweep_never_pays_twice_for_one_display`; `test_a_reload_during_a_sweep_starts_no_second_sweep` (passes on the reviewed tip as well: two contexts there had distinct owners) |
+| M2: a rebuild dropped the verdict audit trail from the debug payload | the payload's reveal facts are read back and carried verbatim; the watermark also lives in `reveal_watermarks`, which a rebuild never clears | `test_a_rebuild_keeps_every_attempts_decision_facts_and_a_late_verdict_moves_no_table` (full payload equality; then every table compared before and after a late verdict and a rebuild, the paid call's own records aside) |
+| M3: the delayed check's topic read used the lesson's end as its knowledge cutoff | the lesson's end bounds displays only; the read is live, and the answer's transaction records the watermark | `test_a_display_window_in_the_past_still_reads_a_verdict_known_now` |
+| M4: the sweep judged without the learner's draft | the input recorded at display time; none recorded, `no_input` | `test_the_job_and_the_sweep_judge_the_same_recorded_input`, `test_a_display_without_a_recorded_input_is_never_judged_on_less` |
+| M5: intervention outcomes ignored verdicts (RA-S1-1) | verdict-aware through the shared read, as of the answer's watermark | `test_intervention_outcomes_read_the_verdicts_the_answer_knew[count_yes_verdict_no]` and `[count_no_verdict_yes]` |
+
+**Judgment calls of this round.** The display window stays a time window (ruling 1); the sweep's openness is therefore
+the read's own window convention (`>=` at the display's instant), as no sequence is shared between attempt rows and
+question events. Decisions whose stored record is itself the decision (a cold task's re-time or withdrawal, an
+administration-stage receipt, AD's serve-input row) record their reveal rows (stand-ins carry the verdict's id) but no
+watermark: none of them is re-derived. An attempt with watermark 0 writes no row (none known, the same reading as no
+row). The field signal reads a verdict only through the question's linked attempt (a practice question's following
+attempt); a feedback question is linked to the attempt before it, whose watermark predates the reply, so the 0.8 flag
+decides there. The envelope is the service's daily one (`source_service.max_daily_cost_usd`), the one the Decider's
+other paths reserve in.
 
 ## Tag, migration, upgrade
 
@@ -199,8 +262,9 @@ COUNTS='import sqlite3, sys; c = sqlite3.connect(f"file:{sys.argv[1]}/state.sqli
   print("open displays", c.execute("SELECT count(*) FROM question_events q WHERE q.practice_item_id IS NOT NULL \
     AND q.answer_status = \"answered\" AND COALESCE(q.answer_md, \"\") != \"\" \
     AND json_extract(COALESCE(q.source_context_json, \"{}\"), \"$.withheld\") IS NULL AND NOT EXISTS (SELECT 1 FROM \
-    practice_attempts a WHERE a.practice_item_id = q.practice_item_id AND a.created_at > \
-    COALESCE(q.answered_at, q.created_at))").fetchone()[0])'
+    practice_attempts a WHERE a.practice_item_id = q.practice_item_id AND a.created_at >= COALESCE((SELECT \
+    MIN(r.created_at) FROM reveal_events r WHERE r.question_event_id = q.id AND r.source_kind = \"tutor_answer\"), \
+    q.answered_at, q.created_at))").fetchone()[0])'
 
 # 1. Copy a (mvp-0.85): the ledger, the primed attempts, and the displays the job would judge after the upgrade.
 uv run --no-sync python -c "$COUNTS" "$WORK/a" > "$PRIVATE/counts_a.txt"
@@ -228,13 +292,14 @@ doctor found no issues, both shadow rebuilds reported `{facet: 0, mastery: 1, sc
 original's `sha256sum -c` said OK. **What to report, counts only:** the upgrades' results; the doctor's issue counts by
 code; `counts_a` against `counts_b` (identical but for the verdicts line, 0 after the upgrade); the shadow digests and
 `schedule` 0, mastery changes only in the version stamp; the open displays (what the first open after the upgrade
-judges, a paid call each, about $0.0002 at the listed price); the original's `sha256sum -c` line.
+marks: a reply shown before the upgrade has no recorded input, so it gets `no_input` and costs nothing); the original's `sha256sum -c` line.
 
 ## Ledger
 
 - **RA-DESIGN-1:** the tutor reply fixed here; the Teacher message stays open for stage 2.
 - **RA-S0-1:** open, not in this path (fixing it moves a stage 0 pin below the tag); deadline before stage 2.
-- **RA-S1-1** (new, open): the intervention outcomes read the count only (above); deadline stage 5.
+- **RA-S1-1:** the intervention outcomes read the count only; fixed in the review fix round.
+- **RA-R-1 to RA-R-9** (the review's other findings): fixed in the review fix round (the table above).
 
 ## Not verified
 
