@@ -21,7 +21,6 @@ from learnloop.teacher import service as S
 from learnloop.vault.loader import load_vault
 from learnloop_sidecar import polled_jobs as PJ
 from learnloop_sidecar.errors import SidecarError
-from learnloop_sidecar.handlers import lesson as H
 from tests.lesson_step_helpers import WAIT, call, opened, teacher_calls, wait_step, world  # noqa: F401
 from tests.teacher_fakes import TeacherFake, build_teacher_vault, check_turn, clients, plan_turn
 
@@ -73,11 +72,10 @@ def test_open_leave_and_continue_during_the_first_call_is_one_paid_call_and_one_
     assert call(world.ctx, "lesson.view", {"lessonId": lesson_id})["working"] is False
 
 
-def test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once(world, monkeypatch):
+def test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once(world):
     """The turn shows a visual and updates the plan; while the worker waits on the visual's figure, a view must not
     apply the pending plan update (the worker would then apply it again from its own state)."""
 
-    from learnloop.figures import build as FB
     from tests.figure_fixtures import AuthorFake
     from tests.reader_rw5d_p4b_teacher_visuals_helpers import GOAL, _aliases, _spec
 
@@ -86,27 +84,28 @@ def test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once(wo
                 "visual": {"goal": GOAL, "anchors": _aliases(context)[:1], "planned_node": None}}
 
     entered, release = threading.Event(), threading.Event()
-    author = AuthorFake([_spec()])
 
-    def held_builder(_ctx, vault, repository):
-        def build(request):
+    class HeldAuthor(AuthorFake):
+        """The figure's author, held inside its request until released (the worker waits on the visual)."""
+
+        def complete(self, request):
             entered.set()
             assert release.wait(WAIT), "the held figure was never released"
-            return FB.build_figure(load_vault(vault.root), repository, request, author_client=author, spawn_rich=None)
+            return super().complete(request)
 
-        return build
-
-    monkeypatch.setattr(H, "_figure_builder", held_builder)
+    world.ctx.figure_author_client = HeldAuthor([_spec()])
     world.fake.turns = [{"message": "What do you know already?", "requests": []}, visual_and_plan]
     lesson_id = opened(world)
     plans = _count(world.repository, "SELECT COUNT(*) FROM lesson_plans WHERE lesson_id = ?", lesson_id)
     call(world.ctx, "lesson.step", {"requestId": "v1", "action": "reply", "lessonId": lesson_id, "text": "a little"})
-    assert entered.wait(WAIT)
-    before = _rows(world.repository)
-    view = call(world.ctx, "lesson.view", {"lessonId": lesson_id})
-    assert _rows(world.repository) == before, "a view during a running turn wrote something"
-    assert view.get("working") is True
-    release.set()
+    try:
+        assert entered.wait(WAIT)
+        before = _rows(world.repository)
+        view = call(world.ctx, "lesson.view", {"lessonId": lesson_id})
+        assert _rows(world.repository) == before, "a view during a running turn wrote something"
+        assert view.get("working") is True
+    finally:
+        release.set()
     assert wait_step(world, "v1")["status"] == "done"
     assert _count(world.repository, "SELECT COUNT(*) FROM lesson_plans WHERE lesson_id = ?", lesson_id) == plans + 1
     assert _count(world.repository, "SELECT COUNT(*) FROM lesson_turns WHERE lesson_id = ? AND action = 'write_plan'",
@@ -116,13 +115,22 @@ def test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once(wo
 def _interrupted_plan(tmp_path, monkeypatch):
     """A lesson whose accepted first turn's plan update did not run (an interrupted action)."""
 
+    from learnloop.db.stores import lessons as lesson_store
+
     paths, repository = build_teacher_vault(tmp_path / "vault")
-    real = S._execute
-    monkeypatch.setattr(S, "_execute", lambda *args, **kwargs: [])
-    view = S.open_lesson(load_vault(paths.root), repository, entry="learning_object", learning_object_ids=["lo_eigen"],
-                         clients=clients(TeacherFake([plan_turn])))
-    monkeypatch.setattr(S, "_execute", real)
-    return paths, repository, view["lesson_id"]
+    real = lesson_store.insert_plan
+
+    def interrupted(*_args, **_kwargs):
+        raise RuntimeError("the process stopped before the plan was written")
+
+    monkeypatch.setattr(lesson_store, "insert_plan", interrupted)
+    with pytest.raises(Exception):
+        S.open_lesson(load_vault(paths.root), repository, entry="learning_object", learning_object_ids=["lo_eigen"],
+                      clients=clients(TeacherFake([plan_turn])))
+    monkeypatch.setattr(lesson_store, "insert_plan", real)
+    with repository.connection() as connection:
+        lesson_id = connection.execute("SELECT id FROM lessons ORDER BY opened_at DESC LIMIT 1").fetchone()[0]
+    return paths, repository, str(lesson_id)
 
 
 def test_a_plan_update_is_recorded_once_even_from_a_stale_state(tmp_path, monkeypatch):
@@ -141,9 +149,15 @@ def test_the_recheck_is_inside_the_write_transaction(tmp_path, monkeypatch):
 
     paths, repository, lesson_id = _interrupted_plan(tmp_path, monkeypatch)
     first, stale = S.load_state(repository, lesson_id), S.load_state(repository, lesson_id)
-    monkeypatch.setattr(S, "_effects_made", lambda *_args: set())
     S.recover(load_vault(paths.root), repository, first, reads=False)
-    S.recover(load_vault(paths.root), repository, stale, reads=False)
+    # The plan update's own write, run again from the stale state (what an execution that read before the first one
+    # committed would do): its transaction finds the marker and rolls back whole, the plan row included.
+    entry = stale.unexecuted
+    turn = S._recovery_turn(entry)
+    request = next(request for request in turn.requests if request.action == "write_plan")
+    with pytest.raises(S._EffectDone):
+        S._write_plan(load_vault(paths.root), repository, stale, turn, request, model=None, clock=None,
+                      turn_entry=entry, effect=f"request:{turn.requests.index(request)}")
     assert _count(repository, "SELECT COUNT(*) FROM lesson_plans WHERE lesson_id = ?", lesson_id) == 1
 
 
@@ -237,14 +251,16 @@ def test_a_cancelled_opening_names_the_lesson_it_saved(world, monkeypatch):
     from its start and in its cancelled record, and the lesson is there to continue."""
 
     reached, release = threading.Event(), threading.Event()
-    real = S._lesson_spend
+    real = type(world.fake).complete
 
-    def held_spend(*args, **kwargs):
-        reached.set()
-        assert release.wait(WAIT)
-        return real(*args, **kwargs)
+    def held_before_request(self, request):
+        # The lesson is written; the teacher's request is not admitted yet.
+        if request.purpose == "teacher_turn":
+            reached.set()
+            assert release.wait(WAIT)
+        return real(self, request)
 
-    monkeypatch.setattr(S, "_lesson_spend", held_spend)
+    monkeypatch.setattr(type(world.fake), "complete", held_before_request)
     started = call(world.ctx, "lesson.step", {"requestId": "oc", "action": "open", "entry": "learning_object",
                                               "learningObjectIds": ["lo_eigen"]})
     lesson_id = started["lessonId"]
@@ -255,8 +271,8 @@ def test_a_cancelled_opening_names_the_lesson_it_saved(world, monkeypatch):
     release.set()
     final = wait_step(world, "oc")
     assert (final["status"], final["sent"], final["lessonId"]) == ("cancelled", False, lesson_id)
-    assert teacher_calls(world.fake) == 0
-    monkeypatch.setattr(S, "_lesson_spend", real)
+    assert teacher_calls(world.fake) == 0  # refused before it was sent
+    monkeypatch.setattr(type(world.fake), "complete", real)
     view = call(world.ctx, "lesson.view", {"lessonId": lesson_id})
     assert view["closed"] is False and view["awaitingTeacher"] is True and view["working"] is False
 
