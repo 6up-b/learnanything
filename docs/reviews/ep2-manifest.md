@@ -14,34 +14,57 @@ tag, kill switch or hand-set constant; no retention change.
   `scheduling/prediction_snapshots.py` (`SnapshotParts.manifest`, written only when stated),
   `diagnosis/forecast_receipts.py` and `diagnosis/split/jobs.py` (the diagnoser's forecasts name its capture).
 
+## 0. Fix round after the review (2026-12-07)
+
+The review (`ep12-astra-review-2026-12-07.md`, static) found one blocker and five majors; the coordinator ruled on
+each. This section supersedes what it contradicts below (the manifest is now `packet_manifest/2`).
+
+| Finding | Fix | Fail-first / proof |
+|---|---|---|
+| **Blocker: existing record identities moved.** Packets drew from the decision records' id stream and model answers took their ids early | The record builders are the base's again (`boundary_records.py` byte for byte as at `cf8a42b4a1`). A new writer (`packets.write_with_packets`, used by the plan block's and the follow-up's writers) writes every record in its former order with the id it always got and, after each routed model answer, its packet under the derived id `<answer id>:packet`: no draw from any stream | A frozen-clock script (counting id streams, `ad23_contract_helpers._deterministic`) dumps every decision record's id, kind, parent, trace and order for six journeys (objective block with both models answering, with the LLM failing, with a failure record allocated during construction; R2 block; R2 restraint; objective follow-up) on a `git archive` export of `cf8a42b4a1` and on the tree. Reviewed EP2 against base: ids moved in all six (7, 12, 11, 5, 5, 6 records). Fix against base: **0 ids moved, same order, in all six**; the only difference is the plan block's wall-clock `created_at` (the two runs ran at different times; it is not frozen by the harness). In-tree: `test_writing_packets_moves_no_other_records_id_or_order` |
+| **Prepared requests reported as sent** | The call records what reached its transport: `ComponentResult.attempts` (each attempt's ordinal, what it corrects, the exact text, its outcome: `pending`, `refused` by the daily guard, `failed`, `rejected` by the contract, `answered`) and `refused` (the reachability probe). The packet's dispatch state is `prepared`, `refused` (with the reason), `dispatched`, `answered` or `answered_late` (answered, but the decision did not take it); `as_recorded` says `not_sent` for anything not dispatched and keeps the prepared request's state apart | `test_a_refused_call_reads_not_sent_and_keeps_its_prepared_request` (an unreachable Decider, a budget-refused LLM) |
+| **Corrected answers paired with the wrong prompt** | The manifest lists every attempt actually sent with the sha256 and size of its text, and names the attempt whose answer was kept (`produced_by`: the last accepted, else the last rejected answer the call kept). A request is `exact` only when the stored bytes are that attempt's; otherwise `missing` with `producing_attempt_not_retained`, the producing attempt, and which attempt the stored bytes are (with their own state) | `test_a_corrected_answer_names_the_attempt_that_produced_it` (a schema-valid answer missing one option, then the correction) |
+| **Inventories absent on R2 and follow-up routes** | Every route's record assembly (`router_chooser._packet_inputs`, called where `_payloads` is) inventories both calls: the card's rows (offered, kept, removed, each kept row's id and hash), the text state's blocks as dispatched, what a follow-up's LLM state added (the learner's statements and the miss causes, counted by their builders through an optional `report`); the action model's own card on the objective block path. A call with no card says `inventory: {"unavailable": <reason>}` | `tests/test_ep2_route_requests.py`: first committed (`1730f14708`) and run against the builders before any inventory existed (4 passed: the four routes' stored payloads and cards under a frozen clock); after the change the same digests hold and each route's two calls carry an inventory |
+| **Decider section counts reported no cuts** | The card builder counts each section's rows before any trim (from the inputs it trims) and keeps its own removal events; the inventory carries offered, kept, rows removed, whether the section was removed whole (still listed, kept 0), and excerpts stripped apart from rows removed; topic-keyed and nested lists (`confidence_7d`, the Reader's section) included | `test_the_decider_cards_counts_are_taken_before_the_trim_with_its_removal_events` |
+| **Retention destroyed row identities and hashes** | The whole core (dispatch, inventories with kept-row ids and hashes, request, response and attempt hashes, cutoff, builder and prompt versions) is written to the packet's `versions_json`, which retention never touches (migration 254's trigger keeps it); `facts_json` holds a three-key summary. Only payload bytes are pruned, and `pruned` is per payload (a call never sent stays `not_sent`). No migration | `test_retention_prunes_only_bytes_and_the_manifest_core_stays` |
+
+**Serve path.** Nothing EP2 adds runs ahead of a request or waits on a deadline: the card builder only counts (no
+copy, no hash) while it builds; the calls' attempts keep a reference to the text sent and hash nothing; the
+inventories and hashes are computed where the decision's record is assembled, after the answers are taken and before
+the block's write opens; the writer only builds the record from those inputs and writes it. Measured on the router's
+four routes (wide vault, fakes, three runs each): the record-time inputs median 0.36 ms per decision (max 0.40), the
+in-transaction packet build and write median 0.10 ms per call (max 0.16), the builder's counts 0.013 ms; both calls'
+inputs on a 60-answer card with a 58 KB request: median 1.14 ms (max 1.35). **A packet that cannot be built is logged
+and dropped** (`test_a_packet_that_cannot_be_built_never_fails_the_learners_action`).
+
 ## 1. Judgment calls to read first
 
 1. **No migration, no table.** The manifest is a decision record of kind `packet` (the audit: "a `kind` on the
-   existing table"), written by the container in the block's own transaction with the plan block's other records,
-   through `provenance.write` (never raises, its own savepoint, its own id stream: the router's decision id and seed
-   do not move).
+   existing table"), written by the container in the block's own transaction after the plan block's other records,
+   through `provenance.write` (never raises, its own savepoint) under an id derived from its model answer's.
 2. **The diagnosis family gets no packet row.** D8 made the frozen capture (`diagnosis_input_captures`) that
    family's manifest ("no second record of the same input", `input_captures.packet_detail`), and the capture already
    holds the cutoff, the fragments with their hashes and sizes, and the request's hash and size. `as_recorded` reads a
    capture id, or a diagnosis record (through `text_write_provenance`), with `packet_detail`; a pointer row would add
    nothing it cannot resolve and would add rows to every diagnosis journey.
-3. **Which calls.** The Decider and the action model on every routed decision (the objective path, the R2 mixture
-   and a follow-up's `plan_interrupt` share `component_records`), each when its builder offered something or its
-   request was sent. The numeric policy and the staged rule are not model calls. Other model calls (grading, tutor,
+3. **Which calls.** The Decider and the action model on every routed decision whose record carries packet inputs
+   (the objective block, the R2 block, the R2 restraint and the objective follow-up: every route that asks a model),
+   whatever came of the call (a call never sent gets a packet that says so). The numeric policy and the staged rule
+   are not model calls. Other model calls (grading, tutor,
    authoring) are not decisions the router logs; the capture covers grading where D8 captures it.
 4. **The pointer.** `detail_table = router_decisions`, `detail_id` = the decision row; the payload rows are found by
    `(decision_id, kind)` and checked by recomputing their hash from the stored bytes. The payload row ids are minted
    at the decision write after the records are built, and pointing at them would have meant reordering that write.
-5. **Retention unchanged (Q7 open).** Router payloads go after `router.payload_retention_days` (default 365) and the
-   decision records' facts with them (migration 254). So under today's retention a manifest's row lists and stages
-   are pruned with the payloads; its versions (builder, prompt, evidence hash, request and response hashes) stay for
-   good, because the trigger keeps `versions_json`. `as_recorded` says `pruned` for both. Keeping manifests for good,
-   as the spec's recommendation reads, is the owner's Q7.
+5. **Retention unchanged (Q7 open).** Router payloads go after `router.payload_retention_days` (default 365), and
+   retention replaces the decision records' facts after the same window (migration 254). The manifest's core lives in
+   `versions_json`, which the trigger keeps, so it outlives the window; only payload bytes are gone, and `as_recorded`
+   says `pruned` for each payload that was sent. Whether payloads should be kept longer is the owner's Q7.
 6. **Sections and cuts, honestly.** The action model's card: each history section's offered, kept and byte-cut rows
    (`left_out`, rule `oldest_first_within_section`), and a flag where a source query reached its row limit (its
-   unreturned rows were never counted, so the number is not recorded). The Decider's card: each section's kept rows
-   and the builder's truncation counts by rule as they stand (`dropped_successes`, `dropped_excerpts`, ...); its
-   trims are by kind and not all are per-section rows, so they are recorded as the builder reports them, not mapped.
+   unreturned rows were never counted, so the number is not recorded). The Decider's card: offered before the trim,
+   kept, rows removed, sections removed whole, excerpts stripped, and the builder's events by rule. The source
+   queries' own limits before the builder (`LEARNING_OBJECT_LIMIT`, `OPEN_PROBLEM_LIMIT` in the card gatherer) are
+   not counted: what they never returned was never offered to the builder.
 7. **Snapshot reference, only when stated.** `versions_json.snapshot.manifest` appears only on receipts whose
    producer names a recorded input (today: the diagnoser's next-observation forecasts, naming its capture), so every
    other receipt keeps its bytes and EPp's pins do not move.
@@ -51,28 +74,28 @@ tag, kill switch or hand-set constant; no retention change.
    resolver exists yet, so the target names it `router_option_forecast@unversioned` (the snapshot writer's
    convention for an unversioned field).
 
-## 2. The manifest
+## 2. The manifest (`packet_manifest/2`)
 
-`packet` record: parent = the `model_answer` it fed; status = that answer's; `decided_by` = `router_decider` or
-`router_llm`; `rule` = `packet_manifest/1`; detail = the decision row. Facts (ids, numbers, codes only):
+`packet` record: id `<model answer id>:packet`; parent = the `model_answer` it fed; status = that answer's;
+`decided_by` = `router_decider` or `router_llm`; `rule` = the manifest version; detail = the decision row. Its
+`facts_json` is a summary (`call`, the dispatch state, `core: versions`); its core is in `versions_json.core` (ids,
+numbers, codes only):
 
-| Fact | What |
+| Core | What |
 |---|---|
-| `stages` | `offered` (the builder produced a card), `sent` (a request payload exists), `answered` (sent, answered in time, a response stored) |
-| `sections` | per section: `offered`, `kept`, `cut_by_bytes`, `source_limit_reached`, the cutting `rule` |
-| `kept` | per section, each kept row's id (its evidence, attempt, hypothesis or own id, `provenance.ref`) and the first 16 hex of its content's sha256 |
-| `cuts` | the Decider card's truncation counts by rule |
-| `renderings` | bytes and sha256 of the card's JSON and text (Decider) or the frozen state (action model) |
-| `request`, `response`, `card` | the payload kind, its stored `content_hash`, and the bytes and sha256 of what was dispatched |
+| `dispatch` | `state` (`prepared`, `refused`, `dispatched`, `answered`, `answered_late`, or `unknown` for a call that left no trace), `reason` (`unreachable`, `budget`), `attempts` (per attempt sent: `ordinal`, `correcting`, `state`, `bytes`, `sha256` of the exact text), `produced_by` (the attempt whose answer was kept) |
+| `inventory` | `source` (`learner_state_card` or `objective_card`), `builder`, `sections` (per section: `offered`, `kept`, `rows_removed`, `section_removed`, and on the action model's card the `rule` and `source_limit_reached`), `kept` (per section, each kept row's id and the first 16 hex of its content's sha256), the card builder's `events` and `excerpts_stripped`, `renderings` (bytes and sha256 of the card's JSON and text, or of the frozen state), `state_blocks` (each `# heading` block of the dispatched state, its line count), `added` (what a follow-up's LLM state added, with its builders' counts); or `unavailable` with the reason |
+| `request`, `response` | the payload kind, its stored `content_hash`, and the bytes and sha256 of the prepared request / the kept answer |
+| `prompt` | the request's format version |
 | `cutoff` | the preset (`current`, the router's read at the decision) and the sha256 of its serialization |
 
-Versions: the manifest version, the builder (card version), the prompt (the request's format version), the evidence
-hash and the request and response hashes.
-
-`as_recorded(connection, decision_id, retention_days=, now=)` takes a router decision row, a plan block, a model
-answer, a packet record, a diagnosis record or a capture id, and returns each packet with its manifest (`exact`, or
-`pruned` once retention cleared its facts) and each payload `exact`, `pruned`, `missing` (with the reason:
-`not_stored`, `hash_mismatch`, `no_decision_row`) or `not_sent`; and each capture's `packet_detail`.
+`as_recorded(connection, decision_id, retention_days=, now=)` takes a router decision row, a plan block or follow-up
+record, a model answer, a packet record, a diagnosis record or a capture id, and returns each packet's core with its
+payloads: the request `not_sent` (with the dispatch state, the reason and the prepared request's own state) unless it
+was dispatched; else `exact` when the stored bytes are the producing attempt's, `missing` with
+`producing_attempt_not_retained` when a correction produced the answer, `pruned` after the window, `missing`
+(`not_stored`, `hash_mismatch`, `no_decision_row`) inside it; the response likewise. Each capture: its
+`packet_detail`.
 
 ## 3. The trace adapter
 
@@ -86,34 +109,43 @@ the manifest reference (the decision row and the action model's packet record). 
 ## 4. Proof of no behaviour change
 
 - **No served value moves:** the records are written after the decision, in the block's transaction; the packet
-  inputs ride on the decision's record dict, which the ledger stores by named fields; the action model's card
-  account is computed from the frozen state after the request is built. Only a call that gets a packet takes its
-  `model_answer`'s record id early, so every other record's id is drawn as before.
+  inputs ride on the decision's record dict, which the ledger stores by named fields; the card's inventory rides in
+  its payload dict, of which the ledger stores only the JSON and text. Every request on the four evidence routes is
+  byte for byte what it was (`tests/test_ep2_route_requests.py`), and every existing record keeps its id and order
+  (section 0).
 - **Identity pins:** unchanged; `tests/goldens/identities.toml` and `identity_shapes.toml` untouched, no `--write`.
   No registered identity gains the manifest reference: EPp's pinned snapshot inputs state none, and the key is
   written only when stated. No playbook step is needed.
-- **Goldens:** one regenerated, `tests/fixtures/diagnosis_journey_golden.json`
-  (`DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`): its diff is 12 added lines, three `"manifest": {"detail_id": "<id:N>",
+- **Goldens:** two regenerated, each by its writer. `tests/fixtures/diagnosis_journey_golden.json`
+  (`DIAGNOSIS_JOURNEY_WRITE_GOLDEN=1`): 12 added lines, three `"manifest": {"detail_id": "<id:N>",
   "detail_table": "diagnosis_input_captures"}` blocks in the diagnoser's receipts, each `<id:N>` an existing
-  placeholder (the capture's), so no other placeholder was renumbered and nothing else changed. Every other golden
-  test passes unchanged; no golden journey makes a routed decision with packet rows recorded.
+  placeholder (the capture's), so no other placeholder was renumbered and nothing else changed.
+  `tests/goldens/post_miss_choice.json` (`POST_MISS_CHOICE_WRITE_GOLDEN=1`, fix round): its six digest lines, because
+  each case's digested decision record now carries `packet_inputs`; with that key left out the old golden passed
+  unchanged, and the served tally is identical. Every other golden test passes unchanged; no golden journey records a
+  routed decision's packet rows.
 - **Structure ratchets:** pass with no number raised (`golden_json_lines` absorbed the 12 lines within its
   golden).
 
 ## 5. Tests
 
-`tests/test_ep2_packet_manifests.py` (8), on a routed plan journey (fakes; no model is called): each routed call
-records what it was shown under the answer it fed, with sections that add up and dispatched bytes that match the
-recorded hash; no manifest carries an item's or a learner's text; `as_recorded` reads every payload `exact` and is
-unchanged by a regrade and a held grade, and reads the same from the plan block, a model answer or the packet;
-pruned payloads read `pruned` after the window and `missing` (`not_stored`) inside it, and a manifest whose facts
-retention cleared reads `pruned` with its versioned hashes; a model never asked reads `not_sent`; the trace's
-forecasts read as snapshots linked to the action model's packet, with no receipt written; a diagnosis input reads
-through its capture with no second record; a snapshot names its manifest only when stated.
+`tests/test_ep2_packet_manifests.py` (12, after the fix round), on router journeys (fakes; no model is called): each
+routed call's packet sits under the answer it fed with the derived id and its core in `versions_json`, its dispatched
+bytes matching the recorded attempt; the action model's own card inventoried with sections that add up; no manifest
+carries an item's or a learner's text; the Decider card's counts before the trim with its removal events; a refused
+call reads `not_sent` and keeps its prepared request; a corrected answer names its producing attempt and its request
+reads `missing` (`producing_attempt_not_retained`); `as_recorded` is unchanged by a regrade and a held grade and reads
+the same from the plan block, a model answer or the packet; retention prunes only bytes (pruned after the window,
+`missing`/`not_stored` inside it, a never-sent call still `not_sent`, a pruned manifest keeping its whole core);
+writing packets moves no other record's id or order; a packet that cannot be built never fails the learner's action;
+the trace's forecasts read as snapshots linked to the action model's packet; a diagnosis input reads through its
+capture; a snapshot names its manifest only when stated. `tests/test_ep2_route_requests.py` (4): the four routes'
+request bytes as before, and both calls inventoried on each.
 
-Fail-first: with `boundary_records.py` and `prediction_snapshots.py` at EP1's commit (the new modules present), 4
-failed (no packet records, no manifest key) and 4 passed; two of the four passed vacuously over no packets, and now
-assert the packets exist.
+Fail-first, first round: with `boundary_records.py` and `prediction_snapshots.py` at EP1's commit, 4 failed and 4
+passed. Fix round: the route characterization passed (4) on the builders before any inventory; the new tests against
+the reviewed EP2 code: 12 failed, 4 passed; the identity comparison against base: ids moved on all six journeys before,
+none after (section 0).
 
 ## 6. Commands and results
 
@@ -132,6 +164,16 @@ long runs.
 | `ruff check` | `All checks passed!` |
 | `scripts/affected_tests.py --base <EP1's record commit>`: 733 files, `-m "not arc_close"`, eight chunks behind the suite lock | `1868 passed, 7 skipped`; `1933 passed, 15 skipped, 4 xfailed`; `2248 passed`; `2060 passed, 14 skipped`; `1482 passed, 15 skipped`; `1676 passed, 2 xfailed`; `1816 passed, 12 skipped`; `1687 passed, 6 skipped`: 14,770 passed, 69 skipped, 6 xfailed (existing), 0 failed |
 | `scripts/check_gate_partition.py` | `collected 37007: landing 36941 + arc_close 66` |
+| **Fix round** | |
+| `pytest tests/test_ep2_route_requests.py` on the builders before any inventory (committed first, `1730f14708`) | `4 passed` (at `-n 1` and `-n 4`; the digests leave out the stored hash, which covers minted ids a process's earlier journeys shift) |
+| the new tests against the reviewed EP2 code | `12 failed, 4 passed` |
+| the identity script on base / reviewed EP2 / the fix (six journeys each, frozen clock, counting id streams) | reviewed EP2: ids moved on all six; fix: 0 moved, same order, identical but for the plan block's wall-clock `created_at` |
+| `pytest` EP2 and EP1 tests, `test_identity_pins`, `test_retired_config_identities`, `test_effective_defaults_golden`, `test_cli_help_snapshot`, `test_structure_ratchets`, every `tests/*golden*.py` | `1 failed, 614 passed` (`engine.py` +2 lines over its ratchet: a comment removed, then `3 passed`) |
+| `pytest tests/test_architecture.py` (alone); `tests/test_test_layout.py` (alone) | `18 passed`; `3 passed` |
+| `lint-imports --no-cache`; `ruff check` | `Contracts: 56 kept, 0 broken.`; `All checks passed!` |
+| `scripts/affected_tests.py --base <EP1's record commit>`: 1,021 files, `-m "not arc_close"`, eleven chunks behind the suite lock | 19,230 passed, 78 skipped, 6 xfailed (existing), **1 failed**: `test_post_miss_choice.py::test_the_post_miss_choice_serves_and_records_as_the_golden_says`, whose golden digests each case's whole decision record, which now carries `packet_inputs`. With `packet_inputs` left out of the serialization the old golden passed unchanged; regenerated by its writer (`POST_MISS_CHOICE_WRITE_GOLDEN=1`): six digest lines changed, the served tally identical; the file then `6 passed` |
+| `scripts/check_gate_partition.py` | `collected 37015: landing 36949 + arc_close 66` |
+| packet cost, measured (record-time inputs, in-transaction build and write, the builder's counts) | see section 0 |
 
 ## 7. Not checked
 
