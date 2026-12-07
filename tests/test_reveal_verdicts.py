@@ -5,7 +5,9 @@ criterion judged revealed, or the help giving the answer away, acts. The strict 
 gave the answer away or fully revealed a criterion; priming happens when a verdict in the window gave the answer away
 or the fully revealed criteria in the window together cover the rubric. While a verdict is pending, and when the
 Decider gives no answer, the word count decides as before. A verdict that arrives after a submit changes nothing about
-that attempt. Every Decider here is the in-process :class:`tests.reveal_verdict_fakes.RevealDecider`.
+that attempt: what a decision knew is its watermark (the largest verdict sequence it saw), never a clock. A display
+whose shown text states the key exactly stays a reveal whatever the verdict says. Every Decider here is the
+in-process :class:`tests.reveal_verdict_fakes.RevealDecider`.
 """
 
 from __future__ import annotations
@@ -29,9 +31,11 @@ from tests.reveal_verdict_fakes import (
     LO,
     SVD_ITEM,
     SVD_KEY,
+    SVD_VOCABULARY,
     RevealDecider,
     Verdict,
     ask,
+    envelope,
     at,
     exposure,
     judge,
@@ -106,19 +110,42 @@ def test_shared_vocabulary_above_the_cutoff_primes_nothing_and_holds_no_cold_che
 
 def test_partly_revealed_criteria_prime_nothing_and_hold_nothing(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
-    reply = f"Roughly: {SVD_KEY}"
-    event = ask(vault, repository, reply, minutes=1, item=SVD_ITEM)  # the count alone primes (the key, verbatim)
+    event = ask(vault, repository, SVD_VOCABULARY, minutes=1, item=SVD_ITEM)  # the count alone primes (1.0)
     assert exposure(repository, minutes=1.5, item=SVD_ITEM).primed_by_ledger
-    judge(vault, repository, event, RevealDecider(Verdict(criteria={"correctness": ("partial", reply)})), minutes=2)
+    judge(vault, repository, event, RevealDecider(Verdict(criteria={"correctness": ("partial", SVD_VOCABULARY)})),
+          minutes=2)
     task = se.FollowupTask(id="cold", kind="cold_retry", created_at=utc_now_iso(at(0)), not_before=None,
                            expires_at=None)
     inputs = se.gather(repository, practice_item_id=SVD_ITEM, learning_object_id=LO, at=utc_now_iso(at(2.5)))
     assert not se.submit_exposure(inputs).primed_by_ledger
     assert se.cold_task_holds(inputs, task) == []
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        assert SVD_ITEM not in se.items_shown(connection)
-        assert not se.shown_exists(connection, items=[SVD_ITEM])
+        assert SVD_ITEM not in se.items_shown(connection, knowledge=se.LIVE)
+        assert not se.shown_exists(connection, items=[SVD_ITEM], knowledge=se.LIVE)
     attempt, _debug = submit(vault, repository, minutes=3, item=SVD_ITEM, answer="U Sigma V transpose")
+    assert attempt["primed"] == 0
+
+
+def test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says(tmp_path):
+    _paths, vault, repository = reveal_vault(tmp_path)
+    reply = f"Roughly: {SVD_KEY}"
+    event = ask(vault, repository, reply, minutes=1, item=SVD_ITEM)
+    stored = judge(vault, repository, event, RevealDecider(Verdict(criteria={"correctness": ("partial", reply)})),
+                   minutes=2)
+    assert stored["key_stated"] == 1
+    attempt, debug = submit(vault, repository, minutes=3, item=SVD_ITEM, answer="U Sigma V transpose")
+    assert attempt["primed"] == 1 and debug["reveal_primed_by"] == "count"
+    with closing(connect(repository.sqlite_path, read_only=True)) as connection:
+        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, knowledge=se.LIVE) == {SVD_ITEM}
+
+
+def test_the_learners_own_statement_of_the_key_restated_is_no_floor(tmp_path):
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, SHORT_KEY, minutes=1, draft="I get 2/13")
+    stored = judge(vault, repository, event, RevealDecider(Verdict(criteria={"result": ("partial", SHORT_KEY)})),
+                   minutes=2)
+    assert stored["key_stated"] == 0
+    attempt, _debug = submit(vault, repository, minutes=3)
     assert attempt["primed"] == 0
 
 
@@ -160,8 +187,9 @@ def test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime(tmp_
     ((row, _released, reason),) = se.cold_task_holds(inputs, task)
     assert row.verdict is not None and reason == se.COLD_CHECK_REVEALED_SINCE_SCHEDULED
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        assert ITEM in se.items_shown(connection) and se.shown_exists(connection, items=[ITEM])
-        assert ITEM not in se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD)
+        assert ITEM in se.items_shown(connection, knowledge=se.LIVE)
+        assert se.shown_exists(connection, items=[ITEM], knowledge=se.LIVE)
+        assert ITEM not in se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, knowledge=se.LIVE)
 
 
 # -- pending and no answer: the count decides ----------------------------------------------------------------------------
@@ -169,7 +197,6 @@ def test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime(tmp_
 
 @pytest.mark.parametrize("decider, status", [
     (RevealDecider(error=AIProviderUnavailable("down")), RJ.UNAVAILABLE),
-    (RevealDecider(error=SpendLimitExceeded("capped")), RJ.REFUSED),
     (RevealDecider(error=RuntimeError("boom")), RJ.FAILED),
     (RevealDecider(Verdict(tie=True)), RJ.INVALID),
 ], ids=lambda value: value if isinstance(value, str) else "")
@@ -183,6 +210,15 @@ def test_each_no_answer_status_leaves_the_count_deciding(tmp_path, decider, stat
     assert attempt["primed"] == 1 and "reveal_verdict_ids" not in debug
 
 
+def test_a_spend_refusal_defers_the_display_and_stores_nothing(tmp_path):
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, SHORT_KEY, minutes=1)
+    with pytest.raises(RV.SpendDeferred):
+        judge(vault, repository, event, RevealDecider(error=SpendLimitExceeded("capped")), minutes=2)
+    assert RV.open_displays(vault, repository) == [event]
+    assert exposure(repository, minutes=2.5).primed_by_ledger
+
+
 def test_no_routed_decider_is_no_answer(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
     event = ask(vault, repository, SHORT_KEY, minutes=1)
@@ -190,7 +226,7 @@ def test_no_routed_decider_is_no_answer(tmp_path):
     def unrouted():
         raise AIProviderUnavailable("Decider unavailable")
 
-    stored = RV.judge_display(vault, repository, event, client_factory=unrouted, owner="w", clock=at(2))
+    stored = RV.judge_display(vault, repository, event, envelope=envelope(vault, repository), client_factory=unrouted, owner="w", clock=at(2))
     assert stored["status"] == RJ.UNAVAILABLE and stored["judgment_ids_json"] == "[]"
     assert exposure(repository, minutes=2.5).primed_by_ledger
 
@@ -250,10 +286,9 @@ def test_a_quote_not_in_the_shown_text_is_refused():
 
 def test_the_learners_own_work_before_the_help_is_in_the_request(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
-    event = ask(vault, repository, SHORT_KEY, minutes=1)
+    event = ask(vault, repository, SHORT_KEY, minutes=1, draft="I think it's two of thirteen")
     decider = RevealDecider()
-    RV.judge_display(vault, repository, event, client_factory=lambda: decider, owner="w", clock=at(2),
-                     draft_md="I think it's two of thirteen")
+    judge(vault, repository, event, decider, minutes=2)
     state = decider.calls[0]["state"]
     assert state["learner_prior_work"] == ["How do I start?", "I think it's two of thirteen"]
     assert state["answer_key"] == KEY and [c["id"] for c in state["rubric_criteria"]] == list(CRITERIA)
@@ -275,10 +310,11 @@ def test_a_display_is_judged_once(tmp_path):
 def test_a_cancellation_stores_nothing_and_the_sweep_takes_the_display_up(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
     event = ask(vault, repository, SHORT_KEY, minutes=1)
-    assert judge(vault, repository, event, RevealDecider(error=AIInterrupted("closed")), minutes=2) is None
+    with pytest.raises(AIInterrupted):
+        judge(vault, repository, event, RevealDecider(error=AIInterrupted("closed")), minutes=2)
     assert RV.open_displays(vault, repository) == [event]
     decider = RevealDecider(Verdict(gave_away=True, criteria={"result": ("true", SHORT_KEY)}))
-    assert RV.sweep(vault, repository, client_factory=lambda: decider, owner="w2", clock=at(3)) == 1
+    assert RV.sweep(vault, repository, envelope=envelope(vault, repository), client_factory=lambda: decider, owner="w2", clock=at(3)) == 1
     assert RV.open_displays(vault, repository) == []
 
 
@@ -359,20 +395,33 @@ def test_below_the_tag_the_feedback_carries_no_verdicts(tmp_path):
 # -- the readers' instants ------------------------------------------------------------------------------------------------
 
 
-def test_a_read_bounded_before_the_verdict_was_known_reads_the_count(tmp_path):
+def test_a_read_as_of_a_watermark_below_the_verdict_reads_the_count(tmp_path):
     _paths, vault, repository = reveal_vault(tmp_path)
-    event = ask(vault, repository, SHORT_KEY, minutes=1)
-    judge(vault, repository, event, RevealDecider(Verdict()), minutes=3)
-    before = utc_now_iso(at(2))
-    bounded = se.read_answer_shown(repository, practice_item_id=ITEM, until=before)
+    event = ask(vault, repository, SVD_VOCABULARY, minutes=1, item=SVD_ITEM)
+    stored = judge(vault, repository, event, RevealDecider(Verdict()), minutes=3)
+    before = se.through(stored["seq"] - 1)
+    bounded = se.read_answer_shown(repository, practice_item_id=SVD_ITEM, knowledge=before)
     assert bounded.any_shown and bounded.reaches(se.AUTO_PRIME_REVEAL_THRESHOLD) and bounded.verdict_ids == ()
-    live = se.read_answer_shown(repository, practice_item_id=ITEM)
-    assert not live.any_shown and len(live.verdict_ids) == 1
+    live = se.read_answer_shown(repository, practice_item_id=SVD_ITEM)
+    assert not live.any_shown and live.verdict_ids == (stored["id"],)
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        assert se.shown_exists(connection, items=[ITEM], until=before)
-        assert not se.shown_exists(connection, items=[ITEM])
-        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, until=before) == {ITEM}
-        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD) == set()
+        assert se.shown_exists(connection, items=[SVD_ITEM], knowledge=before)
+        assert not se.shown_exists(connection, items=[SVD_ITEM], knowledge=se.LIVE)
+        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, knowledge=before) == {SVD_ITEM}
+        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, knowledge=se.LIVE) == set()
+        assert se.shown_exists(connection, items=[SVD_ITEM], knowledge=se.NO_VERDICTS)
+
+
+def test_a_display_window_in_the_past_still_reads_a_verdict_known_now(tmp_path):
+    """A delayed check's topic read bounds displays by the lesson's end, not what is known: a verdict stored after
+    that end still answers for a display shown before it."""
+
+    _paths, vault, repository = reveal_vault(tmp_path)
+    event = ask(vault, repository, PARAPHRASE, minutes=1)
+    lesson_end = utc_now_iso(at(2))
+    judge(vault, repository, event, RevealDecider(Verdict(gave_away=True)), minutes=5)
+    during = se.read_answer_shown(repository, practice_item_id=ITEM, learning_object_id=LO, until=lesson_end)
+    assert during.any_shown and during.reaches(se.AUTO_PRIME_REVEAL_THRESHOLD)
 
 
 # -- the coldness receipt and the field signal ---------------------------------------------------------------------------
@@ -380,8 +429,9 @@ def test_a_read_bounded_before_the_verdict_was_known_reads_the_count(tmp_path):
 
 @pytest.mark.parametrize("verdict, hard, why", [
     (None, True, "tutor_answer_leak_suspected_on_cold_item"),
-    (Verdict(gave_away=True, criteria={"result": ("true", SHORT_KEY)}), True, "tutor_answer_gave_away_on_cold_item"),
-    (Verdict(criteria={"result": ("partial", SHORT_KEY)}), False, "tutor_question_on_cold_item"),
+    (Verdict(gave_away=True, criteria={"correctness": ("true", SVD_VOCABULARY)}), True,
+     "tutor_answer_gave_away_on_cold_item"),
+    (Verdict(criteria={"correctness": ("partial", SVD_VOCABULARY)}), False, "tutor_question_on_cold_item"),
     (Verdict(), False, "tutor_question_on_cold_item"),
 ], ids=["pending", "gave_away", "partly", "not_revealed"])
 def test_the_coldness_receipt_reads_the_replys_verdict(tmp_path, verdict, hard, why):
@@ -390,34 +440,40 @@ def test_the_coldness_receipt_reads_the_replys_verdict(tmp_path, verdict, hard, 
     from learnloop.attempts.coldness_receipt import evaluate_final_coldness
 
     _paths, vault, repository = reveal_vault(tmp_path)
-    source, _debug = submit(vault, repository, minutes=0, item=SVD_ITEM, answer="U Sigma V transpose")
-    event = ask(vault, repository, SHORT_KEY, minutes=1)
+    source, _debug = submit(vault, repository, minutes=0)
+    event = ask(vault, repository, SVD_VOCABULARY, minutes=1, item=SVD_ITEM)
     if verdict is not None:
         judge(vault, repository, event, RevealDecider(verdict), minutes=2)
-    cold, _debug = submit(vault, repository, minutes=10)
-    task = {"id": "task_cold", "kind": "cold_retry", "source_attempt_id": source["id"], "selected_item_id": ITEM}
+    cold, _debug = submit(vault, repository, minutes=10, item=SVD_ITEM, answer="U Sigma V transpose")
+    task = {"id": "task_cold", "kind": "cold_retry", "source_attempt_id": source["id"], "selected_item_id": SVD_ITEM}
     evaluation = evaluate_final_coldness(vault, repository, task=task, cold_attempt_id=cold["id"], clock=at(10))
     leakage = evaluation.dimensions["answer_leakage"]
     assert (leakage["status"] == "fail") is hard
-    text = json.dumps(evaluation.dimensions, default=str)
-    assert why in text
+    assert why in json.dumps(evaluation.dimensions, default=str)
 
 
-def test_the_field_signal_leak_flag_follows_gave_away_answer(tmp_path):
+def test_the_field_signal_leak_flag_follows_gave_away_answer_known_to_the_linked_attempt(tmp_path):
     from learnloop.field.signals import load_interaction_signals
 
     _paths, vault, repository = reveal_vault(tmp_path)
-    leaked = ask(vault, repository, SHORT_KEY, minutes=1)  # the 0.8 flag: set
+    leaked = ask(vault, repository, SVD_VOCABULARY, minutes=1, item=SVD_ITEM)  # the 0.8 flag: set
     paraphrased = ask(vault, repository, PARAPHRASE, minutes=2)  # the 0.8 flag: not set
-    judge(vault, repository, leaked, RevealDecider(Verdict(criteria={"result": ("partial", SHORT_KEY)})), minutes=3)
+    judge(vault, repository, leaked, RevealDecider(Verdict()), minutes=3)
     judge(vault, repository, paraphrased, RevealDecider(Verdict(gave_away=True)), minutes=4)
+    submit(vault, repository, minutes=5, item=SVD_ITEM, answer="U Sigma V transpose")
+    submit(vault, repository, minutes=6)
+    late = ask(vault, repository, PARAPHRASE, minutes=7)  # linked to the attempt below, judged after it
+    submit(vault, repository, minutes=8)
+    judge(vault, repository, late, RevealDecider(Verdict(gave_away=True)), minutes=9)
+    from learnloop.field.outcomes import load_attempt_rows
+
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        signals = load_interaction_signals(connection, vault, ())
-    flags = {}
+        signals = load_interaction_signals(connection, vault, load_attempt_rows(connection, vault))
+    flags: dict[str, set[bool]] = {}
     for signal in signals:
-        event_id = signal.signal_id.split(":")[1]
-        flags.setdefault(event_id, set()).add(signal.leak_suspected)
+        flags.setdefault(signal.signal_id.split(":")[1], set()).add(signal.leak_suspected)
     assert flags[leaked] == {False} and flags[paraphrased] == {True}
+    assert flags[late] == {False}  # the verdict came after the attempt it is linked to: the 0.8 flag decides
 
 
 def test_adaptive_difficultys_serve_inputs_read_the_verdicts_known_at_the_serve(tmp_path):
@@ -425,13 +481,11 @@ def test_adaptive_difficultys_serve_inputs_read_the_verdicts_known_at_the_serve(
     from learnloop.adaptive_difficulty.serve_inputs import pre_exposed
 
     _paths, vault, repository = reveal_vault(tmp_path)
-    event = ask(vault, repository, SHORT_KEY, minutes=1)
-    item = vault.practice_items[ITEM]
+    event = ask(vault, repository, SVD_VOCABULARY, minutes=1, item=SVD_ITEM)
+    item = vault.practice_items[SVD_ITEM]
     assert pre_exposed(repository, item, utc_now_iso(at(2)), view=detached_view(vault, repository))
     judge(vault, repository, event, RevealDecider(Verdict()), minutes=3)
-    view = detached_view(vault, repository)
-    assert pre_exposed(repository, item, utc_now_iso(at(2.5)), view=view)  # served before the verdict was known
-    assert not pre_exposed(repository, item, utc_now_iso(at(4)), view=view)
+    assert not pre_exposed(repository, item, utc_now_iso(at(4)), view=detached_view(vault, repository))
 
 
 def test_the_twin_lists_a_stand_in_under_the_verdicts_id(tmp_path):
@@ -439,10 +493,10 @@ def test_the_twin_lists_a_stand_in_under_the_verdicts_id(tmp_path):
     event = ask(vault, repository, PARAPHRASE, minutes=1)
     stored = judge(vault, repository, event, RevealDecider(Verdict(gave_away=True)), minutes=2)
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        rows = se.rows_shown(connection, ("id", "practice_item_id"), items=[ITEM])
+        rows = se.rows_shown(connection, ("id", "practice_item_id"), items=[ITEM], knowledge=se.LIVE)
         assert [tuple(row) for row in rows] == [(stored["id"], ITEM)]
-        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD) == {ITEM}
-        assert se.total_shown(connection, items=[ITEM]) == 0.0
+        assert se.items_shown(connection, cutoff=se.AUTO_PRIME_REVEAL_THRESHOLD, knowledge=se.LIVE) == {ITEM}
+        assert se.total_shown(connection, items=[ITEM], knowledge=se.LIVE) == 0.0
 
 
 # -- the sidecar ----------------------------------------------------------------------------------------------------------
@@ -495,12 +549,13 @@ def test_not_right_now_reads_coldness_through_the_same_decision(tmp_path):
         connection.execute(
             "INSERT INTO followup_tasks(id, kind, case_kind, case_ref, not_before, status, selected_item_id, "
             "learning_object_id, created_at, updated_at) VALUES ('task_cold', 'cold_retry', 'diagnosis', 'case', ?, "
-            "'pending', ?, ?, ?, ?)", (utc_now_iso(at(0.5)), ITEM, LO, utc_now_iso(at(0)), utc_now_iso(at(0))))
+            "'pending', ?, ?, ?, ?)", (utc_now_iso(at(0.5)), SVD_ITEM, LO, utc_now_iso(at(0)), utc_now_iso(at(0))))
         connection.commit()
-    event = ask(vault, repository, SHORT_KEY, minutes=1)
-    assert not se.cold_check_due_now(repository, practice_item_id=ITEM, learning_object_id=LO, at=utc_now_iso(at(2)))
+    event = ask(vault, repository, SVD_VOCABULARY, minutes=1, item=SVD_ITEM)
+    assert not se.cold_check_due_now(repository, practice_item_id=SVD_ITEM, learning_object_id=LO,
+                                     at=utc_now_iso(at(2)))
     judge(vault, repository, event, RevealDecider(Verdict()), minutes=3)
-    assert se.cold_check_due_now(repository, practice_item_id=ITEM, learning_object_id=LO, at=utc_now_iso(at(4)))
+    assert se.cold_check_due_now(repository, practice_item_id=SVD_ITEM, learning_object_id=LO, at=utc_now_iso(at(4)))
 
 
 def test_grading_requests_are_unchanged_by_a_verdict(tmp_path):

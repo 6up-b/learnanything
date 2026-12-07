@@ -29,6 +29,9 @@ CRITERIA = ("setup", "result")
 #: The basic vault's own item (one criterion, a long key).
 SVD_ITEM = "pi_svd_define_001"
 SVD_KEY = "A matrix factorization into U, Sigma, and V transpose."
+#: Every content token of the SVD key, not the key itself: the count reads it as a full reveal (1.0, the 0.8 flag
+#: set), and it is no exact statement of the key.
+SVD_VOCABULARY = "U Sigma V transpose: a matrix factorization into its factors and their shapes."
 
 
 @dataclass
@@ -134,21 +137,29 @@ def reveal_vault(tmp_path, *, version: str | None = None):
 
 
 def ask(vault, repository, answer_md: str, *, minutes: float, item: str = ITEM, context: str = "practice",
-        attempt_id: str | None = None) -> str:
-    """A tutor reply on ``item`` shown at ``minutes``; its question event id."""
+        attempt_id: str | None = None, draft: str | None = None) -> str:
+    """A tutor reply on ``item`` shown at ``minutes`` (its judgment input recorded as shown); its question event id."""
 
     from learnloop.tutor.tutor_qa import ask_question
 
     return ask_question(vault, repository, Tutor(answer_md), context=context, question_md="How do I start?",
                         practice_item_id=item if context == "practice" else None, attempt_id=attempt_id,
-                        clock=at(minutes))["event_id"]
+                        learner_draft_md=draft, clock=at(minutes))["event_id"]
+
+
+def envelope(vault, repository):
+    """The shared daily envelope the sidecar's worker admits every reveal judgment under."""
+
+    from learnloop.source_retrieval.service_spend import daily_envelope
+
+    return daily_envelope(vault, repository)
 
 
 def judge(vault, repository, event_id: str, decider: RevealDecider, *, minutes: float):
     from learnloop.attempts.reveal_verdict_job import judge_display
 
-    return judge_display(vault, repository, event_id, client_factory=lambda: decider, owner="test-worker",
-                         clock=at(minutes))
+    return judge_display(vault, repository, event_id, envelope=envelope(vault, repository),
+                         client_factory=lambda: decider, owner="test-worker", clock=at(minutes))
 
 
 def submit(vault, repository, *, minutes: float, item: str = ITEM, answer: str = "two over thirteen"):
@@ -171,3 +182,9 @@ def exposure(repository, *, minutes: float, item: str = ITEM):
 
     return se.submit_exposure(se.gather(repository, practice_item_id=item, learning_object_id=LO,
                                         at=utc_now_iso(at(minutes))))
+
+
+def parse_iso(value: str):
+    from datetime import datetime
+
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
